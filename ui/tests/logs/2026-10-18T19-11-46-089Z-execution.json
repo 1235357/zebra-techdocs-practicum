@@ -1,0 +1,515 @@
+{
+  "format_version": "ui-execution-evidence/1",
+  "module_id": "05",
+  "contract_version": "1.0",
+  "started_at": "2026-10-18T19:11:46.089Z",
+  "planned_base_commit": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "source_snapshot": [
+    {
+      "path": "adapters.mjs",
+      "sha256": "797e06dfff7d36458b42cba4376ded722647bd5cfcd466287baa037a42d01f84",
+      "bytes": 9473
+    },
+    {
+      "path": "app.mjs",
+      "sha256": "df614a602c23cf6ad5386ac3c3a58c42049d457587419cf4aea9a42aafb54217",
+      "bytes": 16109
+    },
+    {
+      "path": "core.mjs",
+      "sha256": "04abe8f8f3dce52d18d336784f781183361d15e558ba2aa2453f60972f57b1c7",
+      "bytes": 15117
+    },
+    {
+      "path": "fixtures/question-only.json",
+      "sha256": "dc54a9ab348b8d024c9697e7c24f3984783c8918a6b3b06e08e841712edcf4cc",
+      "bytes": 552
+    },
+    {
+      "path": "fixtures/source.html",
+      "sha256": "2afa6f91242cefc7405241a0dc9dce86e185770a0f86d6d6a3938609048714c5",
+      "bytes": 2716
+    },
+    {
+      "path": "index.html",
+      "sha256": "6d7f399070204f1a9845d555a45df87ba807644c48cc7889d1ca8637fc170272",
+      "bytes": 12878
+    },
+    {
+      "path": "styles.css",
+      "sha256": "ea4626c618d7d9a4f5c40759f93175e0944800095e37c0dda249f0b57987f534",
+      "bytes": 23540
+    },
+    {
+      "path": "tests/browser.mjs",
+      "sha256": "bad9149634bcf2fd6b6f632af73776f9db5c48b1fdbbedf13cd717bfd02e73d5",
+      "bytes": 44099
+    },
+    {
+      "path": "tests/controller.test.mjs",
+      "sha256": "61967a84a84ffe14e6de6286743014f3ab859667373051adce7c94ea35d64f2b",
+      "bytes": 20970
+    },
+    {
+      "path": "tests/core.test.mjs",
+      "sha256": "ace4dc6ca006ecf535ba59dc132ce70c8f91228b4e652eb510372f420a4c99f1",
+      "bytes": 11776
+    },
+    {
+      "path": "tests/dom-stub.mjs",
+      "sha256": "27619559c650f629699fe159b9a78926cdbe3f6c30477963df570a2ed12c1a22",
+      "bytes": 7199
+    },
+    {
+      "path": "tests/reporting.mjs",
+      "sha256": "4c3fac2431b897afae3cb3c5e37d53576af58ece543fbb3cba0589ba4445451d",
+      "bytes": 1291
+    },
+    {
+      "path": "tests/reporting.test.mjs",
+      "sha256": "b32f8388134eb0c2a3d8fc7a86c14312d6ad6082b499885eb972da5f3a5258f6",
+      "bytes": 2334
+    },
+    {
+      "path": "tests/run.mjs",
+      "sha256": "317476740fd0f1437c4e3de224a5924b817cdf2a5836107b28de73aae56f72a0",
+      "bytes": 5525
+    },
+    {
+      "path": "tests/transport.test.mjs",
+      "sha256": "a4a5579b2c8ea8f1fa78d43a7ae191a14adb2f7651bc3c0a14a03b25eeadce36",
+      "bytes": 13362
+    }
+  ],
+  "checks": [
+    {
+      "id": "core",
+      "category": "NODE_BEHAVIOR",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "ui/tests/core.test.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:11:46.098Z",
+      "finished_at": "2026-10-18T19:11:46.213Z",
+      "status": "PASS",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_log": "tests/logs/2026-10-18T19-11-46-089Z-core.log",
+      "raw_log_sha256": "852c43a0af2f800223e1fec29c9e53cf76fcf36aade60a12e104464bb31ba616"
+    },
+    {
+      "id": "controller",
+      "category": "DOM_STUB_NOT_BROWSER",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "ui/tests/controller.test.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:11:46.213Z",
+      "finished_at": "2026-10-18T19:11:46.352Z",
+      "status": "PASS",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_log": "tests/logs/2026-10-18T19-11-46-089Z-controller.log",
+      "raw_log_sha256": "f02812493ff7840f65c39aa36bfbd332dcd14010c0d7755ea8e39e97e739621c"
+    },
+    {
+      "id": "transport",
+      "category": "SYNTHETIC_LOOPBACK_HTTP",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "ui/tests/transport.test.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:11:46.352Z",
+      "finished_at": "2026-10-18T19:11:46.788Z",
+      "status": "PASS",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_log": "tests/logs/2026-10-18T19-11-46-089Z-transport.log",
+      "raw_log_sha256": "1791a1a7d9a209901aec997fb1eada0ef085c6bed752b127ab8f18ce18a4b6ff"
+    },
+    {
+      "id": "reporting",
+      "category": "NODE_BEHAVIOR",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "ui/tests/reporting.test.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:11:46.788Z",
+      "finished_at": "2026-10-18T19:11:46.877Z",
+      "status": "PASS",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "raw_log": "tests/logs/2026-10-18T19-11-46-089Z-reporting.log",
+      "raw_log_sha256": "ba9295efa31e1ab71e675a81f6f345996f0c463f83258124394c6a48b5cb365e"
+    },
+    {
+      "id": "browser",
+      "category": "ACTUAL_BROWSER_ONLY",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "ui/tests/browser.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:11:46.877Z",
+      "finished_at": "2026-10-18T19:11:47.172Z",
+      "status": "NOT_RUN",
+      "exit_code": 2,
+      "raw_log": "tests/logs/2026-10-18T19-11-46-089Z-browser.log",
+      "raw_log_sha256": "e50df2a6116ce64084bff4a68f87c044296dc7f267e307fc781360e98fc1c566",
+      "details": {
+        "schema_version": "1.0",
+        "kind": "actual_browser_execution_record",
+        "started_at": "2026-10-18T19:11:46.922Z",
+        "status": "NOT_RUN",
+        "exit_code": 2,
+        "environment": {
+          "node": "v24.19.0",
+          "platform": "linux",
+          "architecture": "x64",
+          "playwright_version": "1.62.1",
+          "playwright_module": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.js",
+          "browser_version": null,
+          "browser_executable_override": null,
+          "playwright_selected_by": "installed playwright",
+          "resolution_attempts": []
+        },
+        "fixture_kind": "synthetic_fixture",
+        "scope": "Actual browser/UI and synthetic loopback HTTP transport only. No live Module 04 service, model, device or real support-case evaluation.",
+        "note": "A controlled browser-dispatched IME event is not a full operating-system IME test. Fetch cancellation races do not replace the independent abort-ignoring adapter state tests.",
+        "screenshots": [],
+        "checks": [
+          {
+            "id": "A-local-default",
+            "acceptance": [
+              "A"
+            ],
+            "description": "Local initial load and typing send no API or external requests; no browser persistence.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "B-blank-question",
+            "acceptance": [
+              "B"
+            ],
+            "description": "A blank question is rejected without a turn or request.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "C-D-guided-evidence",
+            "acceptance": [
+              "C",
+              "D",
+              "J"
+            ],
+            "description": "Clarification and versioned follow-up retain immutable snapshots; a keyboard-expanded citation opens the real local source page.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "E-fixture-insufficient",
+            "acceptance": [
+              "E"
+            ],
+            "description": "The insufficient fixture exposes INSUFFICIENT_EVIDENCE without an answered state.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "E-fixture-error",
+            "acceptance": [
+              "E"
+            ],
+            "description": "The error fixture exposes ERROR without an answered state.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "F-J-cancel",
+            "acceptance": [
+              "F",
+              "J"
+            ],
+            "description": "Keyboard Cancel preserves a cancelled turn after a delayed HTTP response; it does not fabricate an answer.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "F-new-conversation-race",
+            "acceptance": [
+              "F"
+            ],
+            "description": "New conversation invalidates a pending HTTP result without clearing the next answer or busy state.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "F-mode-delayed-rejection",
+            "acceptance": [
+              "F"
+            ],
+            "description": "A mode change clears old work and a delayed HTTP rejection cannot overwrite a new local fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "F-G-import-race",
+            "acceptance": [
+              "F",
+              "G"
+            ],
+            "description": "A valid local import cancels a pending response and sends no request for the imported case.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "G-case-import-atomic",
+            "acceptance": [
+              "G"
+            ],
+            "description": "Question-only import preserves supplied case metadata; an answer-bearing file is rejected atomically and never sent.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-explicit-http",
+            "acceptance": [
+              "G",
+              "H"
+            ],
+            "description": "HTTP requires explicit consent and Send; the real request omits credentials/referrer and preserves the exact imported envelope.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-explicit-retry-snapshot",
+            "acceptance": [
+              "H"
+            ],
+            "description": "Retry requires a click and sends the failed turn snapshot exactly once, despite later context edits.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-http-error",
+            "acceptance": [
+              "H"
+            ],
+            "description": "The synthetic /api/error response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-http-empty",
+            "acceptance": [
+              "H"
+            ],
+            "description": "The synthetic /api/empty response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-http-invalid",
+            "acceptance": [
+              "H"
+            ],
+            "description": "The synthetic /api/invalid response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-http-oversized",
+            "acceptance": [
+              "H"
+            ],
+            "description": "The synthetic /api/oversized response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-http-redirect",
+            "acceptance": [
+              "H"
+            ],
+            "description": "The synthetic /api/redirect response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "K-http-wrong-case",
+            "acceptance": [
+              "K"
+            ],
+            "description": "The synthetic /api/wrong-case response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "K-http-duplicates",
+            "acceptance": [
+              "K"
+            ],
+            "description": "The synthetic /api/duplicates response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "K-http-bad-date",
+            "acceptance": [
+              "K"
+            ],
+            "description": "The synthetic /api/bad-date response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-unsafe-endpoint",
+            "acceptance": [
+              "H"
+            ],
+            "description": "An external endpoint is rejected before any network request.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "H-timeout",
+            "acceptance": [
+              "H"
+            ],
+            "description": "The actual HTTP adapter times out its unanswered synthetic request at the documented 30-second boundary.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "K-missing-evidence",
+            "acceptance": [
+              "K"
+            ],
+            "description": "An answered response with missing-evidence visibly discloses the absence instead of implying support.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "K-no-citations",
+            "acceptance": [
+              "K"
+            ],
+            "description": "An answered response with no-citations visibly discloses the absence instead of implying support.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "I-inert-content",
+            "acceptance": [
+              "I"
+            ],
+            "description": "HTML in questions, supplements, clarification, answer and evidence stays inert; a javascript citation cannot be clicked.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "J-keyboard-ime",
+            "acceptance": [
+              "J"
+            ],
+            "description": "Textarea Enter adds a line; controlled IME composition events suppress Ctrl+Enter; Tab reaches Send and keyboard submission/reset work.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          },
+          {
+            "id": "J-mobile-375",
+            "acceptance": [
+              "J"
+            ],
+            "description": "The 375-pixel layout keeps controls and long unbroken strings within the viewport, with a real mobile screenshot.",
+            "status": "NOT_RUN",
+            "reason": "Execution unavailable at browser-launch."
+          }
+        ],
+        "blocker": {
+          "phase": "browser-launch",
+          "name": "Error",
+          "message": "browserType.launch: Executable doesn't exist at /root/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+          "stack": "browserType.launch: Executable doesn't exist at /root/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝\n    at main (/workspace/scratch/1c0ec4b7b020/worktree/ui/tests/browser.mjs:776:48)\n    at /workspace/scratch/1c0ec4b7b020/worktree/ui/tests/browser.mjs:815:7\n    at async node:internal/modules/esm/loader:643:26",
+          "resolution_attempts": null
+        },
+        "infrastructure_errors": [],
+        "completed_at": "2026-10-18T19:11:47.152Z",
+        "counts": {
+          "PASS": 0,
+          "FAIL": 0,
+          "NOT_RUN": 27
+        },
+        "report_path": "/workspace/scratch/1c0ec4b7b020/worktree/ui/tests/logs/browser-2026-10-18T19-11-46-922Z.json"
+      }
+    }
+  ],
+  "limits": [
+    "All data in these tests is synthetic. These checks do not establish model answer correctness, citation support, device compatibility or client acceptance.",
+    "The controller suite uses an explicitly limited DOM stub. It does not execute HTML, layout or browser accessibility behavior."
+  ],
+  "dependencies": {
+    "module04_real_e2e": {
+      "status": "BLOCKED",
+      "command": null,
+      "reason": "No real Module 04 service or authorized frozen real case was supplied to this module."
+    }
+  },
+  "finished_at": "2026-10-18T19:11:47.173Z",
+  "summary": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT_RUN": 1
+  }
+}

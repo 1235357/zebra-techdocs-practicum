@@ -1,0 +1,171 @@
+{
+  "format_version": "ui-execution-evidence/1",
+  "module_id": "05",
+  "contract_version": "1.0",
+  "started_at": "2026-10-18T18:56:51.434Z",
+  "planned_base_commit": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "source_snapshot": [
+    {
+      "path": "adapters.mjs",
+      "sha256": "797e06dfff7d36458b42cba4376ded722647bd5cfcd466287baa037a42d01f84",
+      "bytes": 9473
+    },
+    {
+      "path": "app.mjs",
+      "sha256": "15d253c180a71e10e6695534fc595d507046f3d43688b2518da384c80a16096d",
+      "bytes": 15917
+    },
+    {
+      "path": "core.mjs",
+      "sha256": "04abe8f8f3dce52d18d336784f781183361d15e558ba2aa2453f60972f57b1c7",
+      "bytes": 15117
+    },
+    {
+      "path": "fixtures/question-only.json",
+      "sha256": "dc54a9ab348b8d024c9697e7c24f3984783c8918a6b3b06e08e841712edcf4cc",
+      "bytes": 552
+    },
+    {
+      "path": "fixtures/source.html",
+      "sha256": "2afa6f91242cefc7405241a0dc9dce86e185770a0f86d6d6a3938609048714c5",
+      "bytes": 2716
+    },
+    {
+      "path": "index.html",
+      "sha256": "6d7f399070204f1a9845d555a45df87ba807644c48cc7889d1ca8637fc170272",
+      "bytes": 12878
+    },
+    {
+      "path": "styles.css",
+      "sha256": "3f5148f31e33fd31c990498dd3573793703523210824e9bf8ba3d5dba8376a24",
+      "bytes": 23663
+    },
+    {
+      "path": "tests/browser.mjs",
+      "sha256": "cd3fabf4f57f42c039c38aa24016d00deae8d9b3608d94dee0147c356fd5224f",
+      "bytes": 43831
+    },
+    {
+      "path": "tests/core.test.mjs",
+      "sha256": "ace4dc6ca006ecf535ba59dc132ce70c8f91228b4e652eb510372f420a4c99f1",
+      "bytes": 11776
+    },
+    {
+      "path": "tests/run.mjs",
+      "sha256": "5bd91fd505118e17e025daa0ca618e6df312fa8f63854342c737b64b2697e8e4",
+      "bytes": 5309
+    },
+    {
+      "path": "tests/transport.test.mjs",
+      "sha256": "a4a5579b2c8ea8f1fa78d43a7ae191a14adb2f7651bc3c0a14a03b25eeadce36",
+      "bytes": 13362
+    }
+  ],
+  "checks": [
+    {
+      "id": "core",
+      "category": "NODE_BEHAVIOR",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "ui/tests/core.test.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T18:56:51.444Z",
+      "finished_at": "2026-10-18T18:56:51.565Z",
+      "status": "BLOCKED",
+      "exit_code": 0,
+      "signal": null,
+      "counts": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "cancelled": null,
+        "skipped": null,
+        "todo": null
+      },
+      "raw_log": "tests/logs/2026-10-18T18-56-51-434Z-core.log",
+      "raw_log_sha256": "e82c5269306283506246bf169d88660a9105d1566bdaf9af7c4e791d0f04f4a2",
+      "metadata_correction": "Root read the raw log: child launch failed with EPERM. The initial runner trusted exit_code before checking result.error; no test assertions executed. Classification corrected; raw log preserved."
+    },
+    {
+      "id": "controller",
+      "status": "BLOCKED",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "ui/tests/controller.test.mjs"
+      ],
+      "exit_code": null,
+      "reason": "Test file is unavailable; no test executed."
+    },
+    {
+      "id": "transport",
+      "category": "SYNTHETIC_LOOPBACK_HTTP",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "--test",
+        "ui/tests/transport.test.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T18:56:51.565Z",
+      "finished_at": "2026-10-18T18:56:51.691Z",
+      "status": "BLOCKED",
+      "exit_code": 1,
+      "signal": null,
+      "counts": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "cancelled": null,
+        "skipped": null,
+        "todo": null
+      },
+      "raw_log": "tests/logs/2026-10-18T18-56-51-434Z-transport.log",
+      "raw_log_sha256": "e82c5269306283506246bf169d88660a9105d1566bdaf9af7c4e791d0f04f4a2",
+      "metadata_correction": "Root read the raw log: child launch failed with EPERM. The initial runner trusted exit_code before checking result.error; no test assertions executed. Classification corrected; raw log preserved."
+    },
+    {
+      "id": "browser",
+      "category": "ACTUAL_BROWSER_ONLY",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "ui/tests/browser.mjs"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T18:56:51.691Z",
+      "finished_at": "2026-10-18T18:56:52.062Z",
+      "status": "NOT_RUN",
+      "exit_code": 2,
+      "raw_log": "tests/logs/2026-10-18T18-56-51-434Z-browser.log",
+      "raw_log_sha256": "e82c5269306283506246bf169d88660a9105d1566bdaf9af7c4e791d0f04f4a2",
+      "details": {
+        "status": "BLOCKED",
+        "reason": "Browser runner did not produce its expected JSON; inspect raw log."
+      }
+    }
+  ],
+  "limits": [
+    "All data in these tests is synthetic. These checks do not establish model answer correctness, citation support, device compatibility or client acceptance.",
+    "The controller suite uses an explicitly limited DOM stub. It does not execute HTML, layout or browser accessibility behavior."
+  ],
+  "dependencies": {
+    "module04_real_e2e": {
+      "status": "BLOCKED",
+      "command": null,
+      "reason": "No real Module 04 service or authorized frozen real case was supplied to this module."
+    }
+  },
+  "finished_at": "2026-10-18T18:56:52.062Z",
+  "summary": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 3,
+    "NOT_RUN": 1
+  }
+}

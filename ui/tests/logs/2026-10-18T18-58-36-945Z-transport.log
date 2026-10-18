@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: guided fixture clarifies unknown version, then returns explicitly synthetic evidence
+ok 1 - guided fixture clarifies unknown version, then returns explicitly synthetic evidence
+  ---
+  duration_ms: 9.847651
+  type: 'test'
+  ...
+# Subtest: fixture failure and insufficient-evidence scenarios remain distinct for an imported case
+ok 2 - fixture failure and insufficient-evidence scenarios remain distinct for an imported case
+  ---
+  duration_ms: 3.516979
+  type: 'test'
+  ...
+# Subtest: fixture cancellation rejects instead of producing a replacement answer
+ok 3 - fixture cancellation rejects instead of producing a replacement answer
+  ---
+  duration_ms: 0.812142
+  type: 'test'
+  ...
+# Subtest: HTTP construction makes no request; explicit send posts the exact envelope with privacy options
+ok 4 - HTTP construction makes no request; explicit send posts the exact envelope with privacy options
+  ---
+  duration_ms: 24.513929
+  type: 'test'
+  ...
+# Subtest: unsafe endpoints, invalid input and a pre-aborted signal never call fetch
+ok 5 - unsafe endpoints, invalid input and a pre-aborted signal never call fetch
+  ---
+  duration_ms: 0.619351
+  type: 'test'
+  ...
+# Subtest: HTTP non-2xx rejects once without returning server body or falling back to a fixture
+ok 6 - HTTP non-2xx rejects once without returning server body or falling back to a fixture
+  ---
+  duration_ms: 4.579097
+  type: 'test'
+  ...
+# Subtest: redirect rejection prevents a request reaching its destination
+ok 7 - redirect rejection prevents a request reaching its destination
+  ---
+  duration_ms: 5.095769
+  type: 'test'
+  ...
+# Subtest: empty, malformed and non-JSON responses fail with local summaries
+ok 8 - empty, malformed and non-JSON responses fail with local summaries
+  ---
+  duration_ms: 14.559679
+  type: 'test'
+  ...
+# Subtest: JSON structured media types are accepted and case mismatches are rejected
+ok 9 - JSON structured media types are accepted and case mismatches are rejected
+  ---
+  duration_ms: 4.564415
+  type: 'test'
+  ...
+# Subtest: response byte cap applies to declared, chunked and multibyte bodies
+ok 10 - response byte cap applies to declared, chunked and multibyte bodies
+  ---
+  duration_ms: 16.262965
+  type: 'test'
+  ...
+# Subtest: an explicit abort cancels a real pending HTTP request
+ok 11 - an explicit abort cancels a real pending HTTP request
+  ---
+  duration_ms: 1.776041
+  type: 'test'
+  ...
+# Subtest: timeout covers both waiting for headers and a stalled response body
+ok 12 - timeout covers both waiting for headers and a stalled response body
+  ---
+  duration_ms: 203.407177
+  type: 'test'
+  ...
+# Subtest: an injected transport that ignores abort still cannot keep the UI request pending
+ok 13 - an injected transport that ignores abort still cannot keep the UI request pending
+  ---
+  duration_ms: 21.170145
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 393.80328

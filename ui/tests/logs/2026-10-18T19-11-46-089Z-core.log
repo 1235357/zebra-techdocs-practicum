@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: context normalizes documented unknowns without declaring compatibility
+ok 1 - context normalizes documented unknowns without declaring compatibility
+  ---
+  duration_ms: 2.714632
+  type: 'test'
+  ...
+# Subtest: question-only import preserves identity/provenance and rejects answer/score fields
+ok 2 - question-only import preserves identity/provenance and rejects answer/score fields
+  ---
+  duration_ms: 1.102261
+  type: 'test'
+  ...
+# Subtest: calendar validation preserves valid timestamp and rejects coercible invalid dates
+ok 3 - calendar validation preserves valid timestamp and rejects coercible invalid dates
+  ---
+  duration_ms: 0.222426
+  type: 'test'
+  ...
+# Subtest: link policy leaves malicious and credentialed destinations inert
+ok 4 - link policy leaves malicious and credentialed destinations inert
+  ---
+  duration_ms: 0.170297
+  type: 'test'
+  ...
+# Subtest: endpoint is a same-origin path with no query credentials or protocol-relative escape
+ok 5 - endpoint is a same-origin path with no query credentials or protocol-relative escape
+  ---
+  duration_ms: 0.303046
+  type: 'test'
+  ...
+# Subtest: response validation rejects empty answered and whitespace-only clarifications
+ok 6 - response validation rejects empty answered and whitespace-only clarifications
+  ---
+  duration_ms: 0.429517
+  type: 'test'
+  ...
+# Subtest: response rejects wrong case, duplicate evidence, invalid hashes and dates
+ok 7 - response rejects wrong case, duplicate evidence, invalid hashes and dates
+  ---
+  duration_ms: 0.446362
+  type: 'test'
+  ...
+# Subtest: unresolved references and inert text survive validation without gaining verification
+ok 8 - unresolved references and inert text survive validation without gaining verification
+  ---
+  duration_ms: 0.238239
+  type: 'test'
+  ...
+# Subtest: request prohibits answer-bearing envelope and inconsistent latest context
+ok 9 - request prohibits answer-bearing envelope and inconsistent latest context
+  ---
+  duration_ms: 4.031616
+  type: 'test'
+  ...
+# Subtest: each response captures immutable context and only user supplements enter requests
+ok 10 - each response captures immutable context and only user supplements enter requests
+  ---
+  duration_ms: 1.064674
+  type: 'test'
+  ...
+# Subtest: cancelled adapter that ignores abort cannot settle the turn late
+ok 11 - cancelled adapter that ignores abort cannot settle the turn late
+  ---
+  duration_ms: 0.368355
+  type: 'test'
+  ...
+# Subtest: late rejection after reset cannot clear the newer request pending state
+ok 12 - late rejection after reset cannot clear the newer request pending state
+  ---
+  duration_ms: 3.80916
+  type: 'test'
+  ...
+# Subtest: retry reuses the exact failed snapshot without a duplicate supplement
+ok 13 - retry reuses the exact failed snapshot without a duplicate supplement
+  ---
+  duration_ms: 0.626003
+  type: 'test'
+  ...
+# Subtest: new follow-up after cancelled supplement retains that user supplement once
+ok 14 - new follow-up after cancelled supplement retains that user supplement once
+  ---
+  duration_ms: 0.772384
+  type: 'test'
+  ...
+# Subtest: invalid import leaves pending conversation intact; valid import invalidates late response
+ok 15 - invalid import leaves pending conversation intact; valid import invalidates late response
+  ---
+  duration_ms: 0.338801
+  type: 'test'
+  ...
+# Subtest: twenty user turns means original plus 19 supplements; overflow preserves history
+ok 16 - twenty user turns means original plus 19 supplements; overflow preserves history
+  ---
+  duration_ms: 4.683348
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.520211

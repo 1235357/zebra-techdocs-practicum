@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: reporting: launch errors, signals and missing JSON cannot become browser PASS
+ok 1 - reporting: launch errors, signals and missing JSON cannot become browser PASS
+  ---
+  duration_ms: 0.747113
+  type: 'test'
+  ...
+# Subtest: reporting: PASS requires coherent nonempty checks, counts, browser identity and infrastructure evidence
+ok 2 - reporting: PASS requires coherent nonempty checks, counts, browser identity and infrastructure evidence
+  ---
+  duration_ms: 0.278509
+  type: 'test'
+  ...
+# Subtest: reporting: coherent NOT_RUN and FAIL stay distinct and contradicting exit codes are blocked
+ok 3 - reporting: coherent NOT_RUN and FAIL stay distinct and contradicting exit codes are blocked
+  ---
+  duration_ms: 0.144708
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.169855

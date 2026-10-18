@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: DOM STUB: default typing is passive; IME/repeat guards precede synthetic form submission
+ok 1 - DOM STUB: default typing is passive; IME/repeat guards precede synthetic form submission
+  ---
+  duration_ms: 11.946364
+  type: 'test'
+  ...
+# Subtest: DOM STUB: real fixture adapter clarifies, then preserves independent submitted context snapshots
+ok 2 - DOM STUB: real fixture adapter clarifies, then preserves independent submitted context snapshots
+  ---
+  duration_ms: 6.694069
+  type: 'test'
+  ...
+# Subtest: DOM STUB: insufficient evidence and simulated failure remain distinct non-answer states
+ok 3 - DOM STUB: insufficient evidence and simulated failure remain distinct non-answer states
+  ---
+  duration_ms: 8.489455
+  type: 'test'
+  ...
+# Subtest: DOM STUB: cancellation and explicit retry ignore late output and reuse the original snapshot
+ok 4 - DOM STUB: cancellation and explicit retry ignore late output and reuse the original snapshot
+  ---
+  duration_ms: 2.866841
+  type: 'test'
+  ...
+# Subtest: DOM STUB: new conversation and mode change suppress stale rejection/success without clearing newer busy state
+ok 5 - DOM STUB: new conversation and mode change suppress stale rejection/success without clearing newer busy state
+  ---
+  duration_ms: 3.719626
+  type: 'test'
+  ...
+# Subtest: DOM STUB: connected mode requires valid endpoint and consent before creating an adapter
+ok 6 - DOM STUB: connected mode requires valid endpoint and consent before creating an adapter
+  ---
+  duration_ms: 2.366276
+  type: 'test'
+  ...
+# Subtest: DOM STUB: local case import preserves supplied provenance without upgrading fixture output
+ok 7 - DOM STUB: local case import preserves supplied provenance without upgrading fixture output
+  ---
+  duration_ms: 2.987342
+  type: 'test'
+  ...
+# Subtest: DOM STUB: imported LF, CRLF and CR questions retain canonical identity despite textarea normalization
+ok 8 - DOM STUB: imported LF, CRLF and CR questions retain canonical identity despite textarea normalization
+  ---
+  duration_ms: 7.007711
+  type: 'test'
+  ...
+# Subtest: DOM STUB: malformed and answer-bearing imports leave a pending conversation intact
+ok 9 - DOM STUB: malformed and answer-bearing imports leave a pending conversation intact
+  ---
+  duration_ms: 3.023907
+  type: 'test'
+  ...
+# Subtest: DOM STUB: a delayed file read cannot restore a case after new conversation or mode change
+ok 10 - DOM STUB: a delayed file read cannot restore a case after new conversation or mode change
+  ---
+  duration_ms: 1.193568
+  type: 'test'
+  ...
+# Subtest: DOM STUB: hostile strings use text sinks and unsafe citations remain non-clickable
+ok 11 - DOM STUB: hostile strings use text sinks and unsafe citations remain non-clickable
+  ---
+  duration_ms: 0.949822
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.565072

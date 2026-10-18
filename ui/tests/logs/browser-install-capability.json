@@ -1,0 +1,50 @@
+{
+  "status": "BLOCKED",
+  "timestamp": "2026-10-18T18:30:32.825000+00:00",
+  "playwright_version": "1.62.1",
+  "expected_browser": {
+    "name": "chromium-headless-shell",
+    "revision": "1234",
+    "installByDefault": true,
+    "browserVersion": "151.0.7922.34",
+    "title": "Chrome Headless Shell"
+  },
+  "browser_executable": null,
+  "browser_version": null,
+  "conventional_paths": [
+    {
+      "path": "/usr/bin/chromium",
+      "exists": false
+    },
+    {
+      "path": "/usr/bin/chromium-browser",
+      "exists": false
+    },
+    {
+      "path": "/usr/bin/google-chrome",
+      "exists": false
+    },
+    {
+      "path": "/opt/google/chrome",
+      "exists": false
+    },
+    {
+      "path": "/ms-playwright",
+      "exists": false
+    },
+    {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/.local-browsers",
+      "exists": false
+    }
+  ],
+  "official_download_url": "https://cdn.playwright.dev/builds/cft/151.0.7922.34/linux64/chrome-headless-shell-linux64.zip",
+  "download_http_status": 200,
+  "download_content_type": "text/html",
+  "download_bytes": 195,
+  "download_sha256": "5b131ca14aa96311d3432b0062c7443d3b0e6346ec279bd376a75f0a76bcd5d7",
+  "download_body_utf8": "<html>\n    <head><title>Site Unavailable</title></head>\n    <body>\n      <center>\n        <h1>Site Unavailable</h1>\n        <p>Unable to access this site.</p>\n      </center>\n    </body>\n</html>\n",
+  "repair_attempts": 1,
+  "approval_review_rejection_observed": false,
+  "download_result": "invalid_zip",
+  "scope": "No credentials, site sessions, system packages, repository edits, or browser acceptance claims. Exact commands and outputs are in inventory.log and repair.log."
+}

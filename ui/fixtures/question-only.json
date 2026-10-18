@@ -1,0 +1,18 @@
+{
+  "case_id": "ui-synthetic-question-001",
+  "kind": "synthetic_fixture",
+  "question": "How does this demo preserve known version context and show a clarification before a synthetic response?",
+  "source_url": null,
+  "source_observed_at": null,
+  "question_version_context": {
+    "device_model": null,
+    "android_version": null,
+    "build_version": null,
+    "scan_engine": null,
+    "datawedge_version": null,
+    "feature": null
+  },
+  "verification_status": "PENDING",
+  "partition": "development",
+  "missing_facts": ["DataWedge version"]
+}

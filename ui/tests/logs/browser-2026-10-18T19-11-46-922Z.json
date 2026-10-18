@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0",
+  "kind": "actual_browser_execution_record",
+  "started_at": "2026-10-18T19:11:46.922Z",
+  "status": "NOT_RUN",
+  "exit_code": 2,
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "architecture": "x64",
+    "playwright_version": "1.62.1",
+    "playwright_module": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.js",
+    "browser_version": null,
+    "browser_executable_override": null,
+    "playwright_selected_by": "installed playwright",
+    "resolution_attempts": []
+  },
+  "fixture_kind": "synthetic_fixture",
+  "scope": "Actual browser/UI and synthetic loopback HTTP transport only. No live Module 04 service, model, device or real support-case evaluation.",
+  "note": "A controlled browser-dispatched IME event is not a full operating-system IME test. Fetch cancellation races do not replace the independent abort-ignoring adapter state tests.",
+  "screenshots": [],
+  "checks": [
+    {
+      "id": "A-local-default",
+      "acceptance": [
+        "A"
+      ],
+      "description": "Local initial load and typing send no API or external requests; no browser persistence.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "B-blank-question",
+      "acceptance": [
+        "B"
+      ],
+      "description": "A blank question is rejected without a turn or request.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "C-D-guided-evidence",
+      "acceptance": [
+        "C",
+        "D",
+        "J"
+      ],
+      "description": "Clarification and versioned follow-up retain immutable snapshots; a keyboard-expanded citation opens the real local source page.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "E-fixture-insufficient",
+      "acceptance": [
+        "E"
+      ],
+      "description": "The insufficient fixture exposes INSUFFICIENT_EVIDENCE without an answered state.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "E-fixture-error",
+      "acceptance": [
+        "E"
+      ],
+      "description": "The error fixture exposes ERROR without an answered state.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "F-J-cancel",
+      "acceptance": [
+        "F",
+        "J"
+      ],
+      "description": "Keyboard Cancel preserves a cancelled turn after a delayed HTTP response; it does not fabricate an answer.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "F-new-conversation-race",
+      "acceptance": [
+        "F"
+      ],
+      "description": "New conversation invalidates a pending HTTP result without clearing the next answer or busy state.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "F-mode-delayed-rejection",
+      "acceptance": [
+        "F"
+      ],
+      "description": "A mode change clears old work and a delayed HTTP rejection cannot overwrite a new local fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "F-G-import-race",
+      "acceptance": [
+        "F",
+        "G"
+      ],
+      "description": "A valid local import cancels a pending response and sends no request for the imported case.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "G-case-import-atomic",
+      "acceptance": [
+        "G"
+      ],
+      "description": "Question-only import preserves supplied case metadata; an answer-bearing file is rejected atomically and never sent.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-explicit-http",
+      "acceptance": [
+        "G",
+        "H"
+      ],
+      "description": "HTTP requires explicit consent and Send; the real request omits credentials/referrer and preserves the exact imported envelope.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-explicit-retry-snapshot",
+      "acceptance": [
+        "H"
+      ],
+      "description": "Retry requires a click and sends the failed turn snapshot exactly once, despite later context edits.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-http-error",
+      "acceptance": [
+        "H"
+      ],
+      "description": "The synthetic /api/error response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-http-empty",
+      "acceptance": [
+        "H"
+      ],
+      "description": "The synthetic /api/empty response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-http-invalid",
+      "acceptance": [
+        "H"
+      ],
+      "description": "The synthetic /api/invalid response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-http-oversized",
+      "acceptance": [
+        "H"
+      ],
+      "description": "The synthetic /api/oversized response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-http-redirect",
+      "acceptance": [
+        "H"
+      ],
+      "description": "The synthetic /api/redirect response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "K-http-wrong-case",
+      "acceptance": [
+        "K"
+      ],
+      "description": "The synthetic /api/wrong-case response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "K-http-duplicates",
+      "acceptance": [
+        "K"
+      ],
+      "description": "The synthetic /api/duplicates response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "K-http-bad-date",
+      "acceptance": [
+        "K"
+      ],
+      "description": "The synthetic /api/bad-date response fails visibly without rendering its unvalidated body or falling back to a fixture.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-unsafe-endpoint",
+      "acceptance": [
+        "H"
+      ],
+      "description": "An external endpoint is rejected before any network request.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "H-timeout",
+      "acceptance": [
+        "H"
+      ],
+      "description": "The actual HTTP adapter times out its unanswered synthetic request at the documented 30-second boundary.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "K-missing-evidence",
+      "acceptance": [
+        "K"
+      ],
+      "description": "An answered response with missing-evidence visibly discloses the absence instead of implying support.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "K-no-citations",
+      "acceptance": [
+        "K"
+      ],
+      "description": "An answered response with no-citations visibly discloses the absence instead of implying support.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "I-inert-content",
+      "acceptance": [
+        "I"
+      ],
+      "description": "HTML in questions, supplements, clarification, answer and evidence stays inert; a javascript citation cannot be clicked.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "J-keyboard-ime",
+      "acceptance": [
+        "J"
+      ],
+      "description": "Textarea Enter adds a line; controlled IME composition events suppress Ctrl+Enter; Tab reaches Send and keyboard submission/reset work.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    },
+    {
+      "id": "J-mobile-375",
+      "acceptance": [
+        "J"
+      ],
+      "description": "The 375-pixel layout keeps controls and long unbroken strings within the viewport, with a real mobile screenshot.",
+      "status": "NOT_RUN",
+      "reason": "Execution unavailable at browser-launch."
+    }
+  ],
+  "blocker": {
+    "phase": "browser-launch",
+    "name": "Error",
+    "message": "browserType.launch: Executable doesn't exist at /root/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝",
+    "stack": "browserType.launch: Executable doesn't exist at /root/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝\n    at main (/workspace/scratch/1c0ec4b7b020/worktree/ui/tests/browser.mjs:776:48)\n    at /workspace/scratch/1c0ec4b7b020/worktree/ui/tests/browser.mjs:815:7\n    at async node:internal/modules/esm/loader:643:26",
+    "resolution_attempts": null
+  },
+  "infrastructure_errors": [],
+  "completed_at": "2026-10-18T19:11:47.152Z",
+  "counts": {
+    "PASS": 0,
+    "FAIL": 0,
+    "NOT_RUN": 27
+  },
+  "report_path": "/workspace/scratch/1c0ec4b7b020/worktree/ui/tests/logs/browser-2026-10-18T19-11-46-922Z.json"
+}

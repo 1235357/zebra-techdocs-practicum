@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#163e35">
+    <meta name="description" content="A research conversation workspace for questions, version context, clarifications and inspectable evidence.">
+    <title>TechDocs Lab — Conversation workspace</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">Skip to conversation</a>
+    <div class="app-shell">
+      <aside class="workspace-rail" aria-label="Workspace navigation">
+        <a class="wordmark" href="#workspace" aria-label="TechDocs Lab conversation workspace">
+          <span class="brand-mark" aria-hidden="true">t<span>·</span></span>
+          <span>TechDocs<span class="wordmark-secondary">Lab</span></span>
+        </a>
+        <p class="rail-description">Questions with context.<br>Answers with evidence.</p>
+        <nav class="rail-navigation" aria-label="Page sections">
+          <a class="rail-link rail-link-current" href="#workspace"><span aria-hidden="true">01</span> Conversation</a>
+          <a class="rail-link" href="#known-context"><span aria-hidden="true">02</span> Known context</a>
+          <a class="rail-link" href="#project-connection"><span aria-hidden="true">03</span> Project case</a>
+        </nav>
+        <div class="rail-method" aria-label="Review sequence">
+          <p class="rail-kicker">A useful sequence</p>
+          <ol>
+            <li>Describe the question</li>
+            <li>Resolve missing context</li>
+            <li>Inspect the evidence</li>
+          </ol>
+        </div>
+        <div class="rail-footer">
+          <span class="research-dot" aria-hidden="true"></span>
+          <p>Research workspace<span>Not an official Zebra support service.</span></p>
+        </div>
+      </aside>
+
+      <main id="workspace" class="workspace" tabindex="-1">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">DataWedge · software questions</p>
+            <h1>Start with the question.<br><span>Keep the evidence in view.</span></h1>
+            <p class="page-description">Add what you know, clarify what is missing, and review the source behind each claim.</p>
+          </div>
+          <span id="mode-badge" class="mode-pill">Local fixture · synthetic</span>
+        </header>
+
+        <section class="session-panel" aria-labelledby="session-heading">
+          <div class="section-heading session-heading">
+            <div>
+              <p class="eyebrow">Session setup</p>
+              <h2 id="session-heading">Choose how to run</h2>
+            </div>
+            <button id="new-conversation" class="button button-secondary" type="button" aria-describedby="reset-help">New conversation</button>
+          </div>
+          <div class="session-controls">
+            <div class="field">
+              <label for="mode">Response mode</label>
+              <select id="mode" name="mode" aria-describedby="mode-help">
+                <option value="fixture" selected>Local demo · synthetic fixture</option>
+                <option value="http">Connected service · explicit send</option>
+              </select>
+              <p id="mode-help" class="field-help">Changing mode clears the conversation, imported case and known context.</p>
+            </div>
+            <div id="fixture-options" class="field">
+              <label for="scenario">Demo scenario</label>
+              <select id="scenario" name="scenario" aria-describedby="fixture-help">
+                <option value="guided" selected>Clarification → synthetic answer</option>
+                <option value="insufficient">Insufficient evidence</option>
+                <option value="error">Simulated failure</option>
+              </select>
+              <p id="fixture-help" class="field-help">Runs locally without a model. Start a new conversation to change the scenario.</p>
+            </div>
+          </div>
+          <div id="connection-options" class="connection-options" hidden>
+            <div class="field">
+              <label for="endpoint">Same-origin service path</label>
+              <input id="endpoint" name="endpoint" type="text" placeholder="/api/answer" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="endpoint-help">
+              <p id="endpoint-help" class="field-help">Use the path supplied by your integration owner. A service is not included with this interface. Settings lock when the conversation starts.</p>
+            </div>
+            <label class="checkbox-field" for="network-consent">
+              <input id="network-consent" name="network-consent" type="checkbox">
+              <span>I understand that pressing Send will send this question, its context and my follow-ups to the configured service.</span>
+            </label>
+          </div>
+          <p id="reset-help" class="reset-help">New conversation clears this session, its drafts and known context, and resets permission to send.</p>
+        </section>
+
+        <div class="content-grid">
+          <section class="conversation-pane" aria-labelledby="conversation-heading">
+            <div class="section-heading conversation-heading">
+              <div>
+                <p class="eyebrow">Conversation</p>
+                <h2 id="conversation-heading">One question, with its context</h2>
+              </div>
+              <span class="quiet-label">Plain text · inspectable sources</span>
+            </div>
+
+            <form id="question-form" class="composer-card" novalidate>
+              <label class="composer-label" for="question">Your question</label>
+              <textarea id="question" name="question" rows="4" maxlength="2000" placeholder="What are you trying to understand? Use a synthetic or approved public question." aria-describedby="composer-help privacy-help" required></textarea>
+              <div class="composer-footer">
+                <p id="composer-help" class="field-help">Up to 2,000 characters. Ctrl/⌘ + Enter sends; Enter adds a new line.</p>
+                <button id="send-question" class="button button-primary" type="submit">Send question <span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+
+            <p id="input-error" class="input-error" role="alert"></p>
+
+            <div class="request-toolbar" aria-label="Request status and actions">
+              <p id="progress-label" class="progress-label">Ready for your question.</p>
+              <div class="request-buttons">
+                <button id="cancel-request" class="button button-secondary button-small" type="button" hidden>Cancel request</button>
+                <button id="retry-request" class="button button-secondary button-small" type="button" hidden>Retry this request</button>
+              </div>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+              <div class="empty-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+              <h3>Your conversation starts here</h3>
+              <p>A response may ask for clarification first. Each turn keeps its submitted context, sources and uncertainty together.</p>
+              <div class="empty-state-note"><span aria-hidden="true">◇</span> The default demo illustrates the interface. It does not diagnose a device.</div>
+            </div>
+            <div id="thread" class="conversation-thread" aria-label="Conversation turns" aria-busy="false"></div>
+
+            <form id="followup-form" class="composer-card followup-card" hidden novalidate>
+              <label class="composer-label" for="followup">Add a follow-up</label>
+              <p id="followup-help" class="field-help">Update Known context if needed, then add a short supplement. Earlier turns retain the context they were sent with.</p>
+              <textarea id="followup" name="followup" rows="3" maxlength="2000" placeholder="Add the requested detail, or explain what you would like to clarify." aria-describedby="followup-help composer-help privacy-help" required></textarea>
+              <div class="composer-footer">
+                <p class="field-help">This continues the original question.</p>
+                <button id="send-followup" class="button button-primary" type="submit">Send follow-up <span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+            <p id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+          </section>
+
+          <aside class="context-pane" aria-label="Question context and project case">
+            <section id="known-context" class="context-card" aria-labelledby="context-heading">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">Optional details</p>
+                  <h2 id="context-heading">Known context</h2>
+                </div>
+                <span class="context-icon" aria-hidden="true">＋</span>
+              </div>
+              <p class="context-description">Add what you know. Blank fields remain unknown.</p>
+              <fieldset class="context-fields">
+                <legend class="sr-only">Device and software context</legend>
+                <div class="field">
+                  <label for="ctx-device_model">Device model</label>
+                  <input id="ctx-device_model" name="device_model" type="text" maxlength="160" placeholder="Unknown" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="ctx-android_version">Android version</label>
+                  <input id="ctx-android_version" name="android_version" type="text" maxlength="160" placeholder="Unknown" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="ctx-build_version">Build version</label>
+                  <input id="ctx-build_version" name="build_version" type="text" maxlength="160" placeholder="Unknown" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="ctx-scan_engine">Scan engine</label>
+                  <input id="ctx-scan_engine" name="scan_engine" type="text" maxlength="160" placeholder="Unknown" autocomplete="off">
+                </div>
+                <div class="field field-highlight">
+                  <label for="ctx-datawedge_version">DataWedge version</label>
+                  <input id="ctx-datawedge_version" name="datawedge_version" type="text" maxlength="160" placeholder="Unknown" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="ctx-feature">Feature or workflow</label>
+                  <input id="ctx-feature" name="feature" type="text" maxlength="160" placeholder="Unknown" autocomplete="off">
+                </div>
+              </fieldset>
+              <p class="context-caveat">Complete context helps review a question; it does not establish device compatibility.</p>
+            </section>
+
+            <details id="project-connection" class="project-card">
+              <summary>Load a project case<span class="summary-hint">Question-only JSON</span></summary>
+              <div class="project-content">
+                <p>Load one approved question-only case to retain its ID and supplied provenance. An imported label is not a verification by this interface.</p>
+                <label for="case-file">Local case file · up to 16 KiB</label>
+                <input id="case-file" name="case-file" type="file" accept=".json,application/json" aria-describedby="case-import-help">
+                <p id="case-import-help" class="field-help">A valid import replaces the conversation, its drafts and known context. An invalid file leaves them intact. Reading the file does not send it to a service.</p>
+                <a class="text-link" href="fixtures/question-only.json" download="question-only.json">Download a synthetic example <span aria-hidden="true">↓</span></a>
+                <div id="case-summary" class="case-summary"></div>
+              </div>
+            </details>
+
+            <div class="privacy-note">
+              <span class="privacy-symbol" aria-hidden="true">○</span>
+              <p id="privacy-help"><strong>Keep inputs appropriate to share.</strong> Do not enter credentials, customer barcodes or private identifiers. This page does not save conversations after a reload.</p>
+            </div>
+          </aside>
+        </div>
+        <footer class="workspace-footer">Sources and model identifiers are supplied metadata. Review their support and version fit independently.</footer>
+      </main>
+    </div>
+  </body>
+</html>
