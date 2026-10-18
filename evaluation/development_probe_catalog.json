@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "purpose": "Public-source development cases, not real support tickets or measured results",
+  "cases": [
+    {
+      "id": "DW-FAQ-001",
+      "kind": "official_faq_topic",
+      "question": "Why does DWDemo receive scan data while my own application does not?",
+      "source": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy",
+      "focus": "Application/profile association and configured input/output",
+      "missing_context": [
+        "device_model",
+        "installed_DataWedge_build",
+        "Android_version",
+        "application_profile",
+        "output_method"
+      ],
+      "observed_at": "2026-10-18T01:22:00Z",
+      "question_wording": "paraphrased_or_authored_for_development",
+      "product": "DataWedge",
+      "partition": "development_only",
+      "real_customer_ticket": false,
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING",
+      "leakage_warning": "Source includes relevant answer material; not a held-out customer benchmark."
+    },
+    {
+      "id": "DW-FAQ-002",
+      "kind": "official_faq_topic",
+      "question": "Can DataWedge handle NFC capture?",
+      "source": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc",
+      "focus": "Documented product boundary versus alternatives",
+      "missing_context": [
+        "device_model",
+        "intended_NFC_operation",
+        "installed_software_versions"
+      ],
+      "observed_at": "2026-10-18T01:22:00Z",
+      "question_wording": "paraphrased_or_authored_for_development",
+      "product": "DataWedge",
+      "partition": "development_only",
+      "real_customer_ticket": false,
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING",
+      "leakage_warning": "Source includes relevant answer material; not a held-out customer benchmark."
+    },
+    {
+      "id": "DW-FAQ-003",
+      "kind": "official_faq_topic",
+      "question": "What should an application check before calling DataWedge Intent APIs after reboot?",
+      "source": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot",
+      "focus": "Initialization and status-dependent sequencing",
+      "missing_context": [
+        "installed_DataWedge_build",
+        "observed_status",
+        "API_sequence"
+      ],
+      "observed_at": "2026-10-18T01:22:00Z",
+      "question_wording": "paraphrased_or_authored_for_development",
+      "product": "DataWedge",
+      "partition": "development_only",
+      "real_customer_ticket": false,
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING",
+      "leakage_warning": "Source includes relevant answer material; not a held-out customer benchmark."
+    },
+    {
+      "id": "DW-PROBE-004",
+      "kind": "documentation_derived_probe",
+      "question": "Does knowing only the DataWedge major version establish whether Export Config API is available?",
+      "source": "https://techdocs.zebra.com/datawedge/15-0/guide/about/",
+      "focus": "Exact build applicability rather than monotonic-version assumption",
+      "missing_context": [
+        "installed_DataWedge_build"
+      ],
+      "observed_at": "2026-10-18T01:22:00Z",
+      "question_wording": "paraphrased_or_authored_for_development",
+      "product": "DataWedge",
+      "partition": "development_only",
+      "real_customer_ticket": false,
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING",
+      "leakage_warning": "Source includes relevant answer material; not a held-out customer benchmark."
+    },
+    {
+      "id": "DW-PROBE-005",
+      "kind": "documentation_derived_probe",
+      "question": "What should be checked when direct Intent output opens another Activity instance after each scan?",
+      "source": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/",
+      "focus": "Delivery method and documented Activity configuration",
+      "missing_context": [
+        "delivery_method",
+        "manifest_configuration",
+        "target_SDK",
+        "Android_version",
+        "installed_DataWedge_build"
+      ],
+      "observed_at": "2026-10-18T01:22:00Z",
+      "question_wording": "paraphrased_or_authored_for_development",
+      "product": "DataWedge",
+      "partition": "development_only",
+      "real_customer_ticket": false,
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING",
+      "leakage_warning": "Source includes relevant answer material; not a held-out customer benchmark."
+    },
+    {
+      "id": "SN-PROBE-006",
+      "kind": "documentation_derived_probe",
+      "question": "What version information is needed when an MX 15.2-or-later staging profile fails on a target device?",
+      "source": "https://techdocs.zebra.com/stagenow/5-22/about/",
+      "focus": "Authoring profile MX versus target device MX/Android",
+      "missing_context": [
+        "profile_MX",
+        "device_MX",
+        "device_Android",
+        "staging_method",
+        "exact_error"
+      ],
+      "observed_at": "2026-10-18T01:22:00Z",
+      "question_wording": "paraphrased_or_authored_for_development",
+      "product": "StageNow",
+      "partition": "development_only",
+      "real_customer_ticket": false,
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING",
+      "leakage_warning": "Source includes relevant answer material; not a held-out customer benchmark."
+    }
+  ]
+}
