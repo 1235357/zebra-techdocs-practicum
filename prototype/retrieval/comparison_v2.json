@@ -1,0 +1,76 @@
+{
+  "method": "title_weighted_length_normalized_v2",
+  "executed_at_utc": "2026-10-18T07:15:50.770220+00:00",
+  "source_sha256": "c82c41c4085e4ea6418800e6fca3dcfb0329cb749ab0a63dea387292d07ff371",
+  "partition": "development_only_used_for_tuning_NOT_held_out",
+  "model_run_status": "NOT_RUN",
+  "device_test_status": "NOT_RUN",
+  "results": [
+    {
+      "case_id": "DW-FAQ-001",
+      "expected_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy",
+      "top1_matches_expected": true,
+      "hits": [
+        {
+          "question": "Q: Scanning works in DWDemo but not in my own app. Why?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy",
+          "score": 3.473789
+        },
+        {
+          "question": "Q: Should I use DataWedge or EMDK for my app?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qshouldiusedatawedgeoremdkformyapp",
+          "score": 1.641361
+        },
+        {
+          "question": "Q: How do I temporarily suspend scanning in my DataWedge app?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoitemporarilysuspendscanninginmydatawedgeapp",
+          "score": 1.237164
+        }
+      ]
+    },
+    {
+      "case_id": "DW-FAQ-002",
+      "expected_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc",
+      "top1_matches_expected": true,
+      "hits": [
+        {
+          "question": "Q: Does DataWedge support NFC?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc",
+          "score": 3.783138
+        },
+        {
+          "question": "Q: Can DataWedge APIs control data capture in real-time?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qcandatawedgeapiscontroldatacaptureinrealtime",
+          "score": 1.993102
+        },
+        {
+          "question": "Q: How do I configure DataWedge to capture data in an app without any coding?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiconfiguredatawedgetocapturedatainanappwithoutanycoding",
+          "score": 1.875472
+        }
+      ]
+    },
+    {
+      "case_id": "DW-FAQ-003",
+      "expected_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot",
+      "top1_matches_expected": true,
+      "hits": [
+        {
+          "question": "Q: How do I use DataWedge Intent API calls for an application after a reboot?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot",
+          "score": 5.322417
+        },
+        {
+          "question": "Q: How can I effectively use DataWedge Intent APIs in multithreaded applications?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowcanieffectivelyusedatawedgeintentapisinmultithreadedapplications",
+          "score": 1.717099
+        },
+        {
+          "question": "Q: Some features are not working as expected. Why?",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qsomefeaturesarenotworkingasexpectedwhy",
+          "score": 0.588923
+        }
+      ]
+    }
+  ]
+}
