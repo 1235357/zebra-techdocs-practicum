@@ -1,0 +1,169 @@
+{
+  "contract_version": "1.0",
+  "case_set_version": "dw-public-dev-2026-10-18-v1",
+  "cases": [
+    {
+      "case_id": "DW-SO-69180232",
+      "kind": "forum_real",
+      "question": "I cannot get the enable/disable sample working on my TC75 after a reported DataWedge update from 5.0.17 to 6.2.24. Profile creation through the API fails, so I configured the profile manually. What configuration is required?",
+      "source_url": "https://stackoverflow.com/questions/69180232/zebra-datawedge-6-2-24-enable-disable-not-working-on-zebra-tc75",
+      "source_observed_at": "2026-10-18T17:52:52Z",
+      "question_version_context": {
+        "device_model": "TC75",
+        "android_version": "5.1.1",
+        "datawedge_version": {
+          "source_label": "data wedge version",
+          "value": "6.2.24"
+        },
+        "reported_datawedge_api_version": null,
+        "development_environment": null,
+        "profile_configuration": "Manual DW Quick Suspend Profile enabled; app associated; barcode input and Intent output enabled.",
+        "intent_configuration": "Broadcast intent; action com. Darren Campbell.datawedgequicksuspendscanner.action; category android.intent.category.DEFAULT.",
+        "code_facts": [],
+        "input_representation": "concise_paraphrase",
+        "collector_omissions": [
+          "linked_code",
+          "revision_history"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "partition": "development",
+      "missing_facts": [
+        "Exact sample revision and commands executed",
+        "API result payloads"
+      ]
+    },
+    {
+      "case_id": "DW-SO-67463829",
+      "kind": "forum_real",
+      "question": "Why does scanning not deliver a barcode to my Delphi application even though the TC21 beeps? HandleIntentAction does not run with the posted handlers and profile settings.",
+      "source_url": "https://stackoverflow.com/questions/67463829/how-to-receive-android-intent-from-zebra-tc21-scanner-in-delphi-10-4-1-applicati",
+      "source_observed_at": "2026-10-18T17:52:52Z",
+      "question_version_context": {
+        "device_model": "TC21",
+        "android_version": "10",
+        "datawedge_version": {
+          "source_label": "DataWedge version",
+          "value": "8.2.60"
+        },
+        "reported_datawedge_api_version": null,
+        "development_environment": "Delphi 10.4.1",
+        "profile_configuration": "App associated; barcode input enabled; keystroke output disabled.",
+        "intent_configuration": "Broadcast intent; pl.dplodz.ACTION in app, manifest and profile; DEFAULT category; component empty.",
+        "code_facts": [
+          "RegisterIntentAction, activity messages and getIntent are used; handler reads EXTRA_TEXT; manifest launchMode is singleTask."
+        ],
+        "input_representation": "concise_paraphrase",
+        "collector_omissions": [
+          "full_inline_code",
+          "revision_history"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "partition": "development",
+      "missing_facts": [
+        "Resolved numeric targetSdkVersion",
+        "Runtime diagnostic logs"
+      ]
+    },
+    {
+      "case_id": "DW-SO-63054714",
+      "kind": "forum_real",
+      "question": "My programmatically created profile has no associated apps, and scanning has no effect. Manually adding my package invokes onNewIntent. Why is the association missing in my project when the sample works?",
+      "source_url": "https://stackoverflow.com/questions/63054714/profile-is-created-but-there-are-no-apps-associated-in-datawedge-zebra-tc25",
+      "source_observed_at": "2026-10-18T17:52:52Z",
+      "question_version_context": {
+        "device_model": "TC25",
+        "android_version": null,
+        "datawedge_version": {
+          "source_label": "DataWedge App",
+          "value": "7.0.4"
+        },
+        "reported_datawedge_api_version": null,
+        "development_environment": "Kotlin",
+        "profile_configuration": "Enabled profile; CONFIG_MODE=UPDATE; APP_LIST contains PACKAGE_NAME=BuildConfig.APPLICATION_ID and ACTIVITY_LIST=['*'].",
+        "intent_configuration": "intent_action=BuildConfig.APPLICATION_ID; intent_delivery='0'; manifest action='app.example.dataWedge' and launchMode='singleTop'.",
+        "code_facts": [
+          "SET_CONFIG bundles are broadcast; the activity receives through onNewIntent."
+        ],
+        "input_representation": "concise_paraphrase",
+        "collector_omissions": [
+          "full_inline_code",
+          "linked_code",
+          "screenshot",
+          "revision_history"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "partition": "development",
+      "missing_facts": [
+        "Android version",
+        "Evaluated BuildConfig.APPLICATION_ID",
+        "DataWedge API result payloads"
+      ]
+    },
+    {
+      "case_id": "DW-SO-76280041",
+      "kind": "forum_real",
+      "question": "How can an on-screen button start scanning on my MC33X? The physical trigger works. Can it also scan automatically or continuously?",
+      "source_url": "https://stackoverflow.com/questions/76280041/zebra-datawedge-how-to-trigger-a-scan-from-code",
+      "source_observed_at": "2026-10-18T17:52:52Z",
+      "question_version_context": {
+        "device_model": "MC33X",
+        "android_version": null,
+        "datawedge_version": null,
+        "reported_datawedge_api_version": null,
+        "development_environment": null,
+        "profile_configuration": null,
+        "intent_configuration": null,
+        "code_facts": [],
+        "input_representation": "concise_paraphrase",
+        "collector_omissions": [
+          "revision_history"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "partition": "development",
+      "missing_facts": [
+        "Android version",
+        "DataWedge version",
+        "App language or framework",
+        "Profile settings and attempted API calls"
+      ]
+    },
+    {
+      "case_id": "DW-SO-58771736",
+      "kind": "forum_real",
+      "question": "I want successive scans to populate different TextViews, but data keeps going to the focused edit field. My API attempt to disable keystroke output has no effect. What is wrong with this attempt?",
+      "source_url": "https://stackoverflow.com/questions/58771736/how-to-disable-keystroke-output-in-zebra-tc51",
+      "source_observed_at": "2026-10-18T17:52:52Z",
+      "question_version_context": {
+        "device_model": "TC51",
+        "android_version": null,
+        "datawedge_version": null,
+        "reported_datawedge_api_version": {
+          "source_label": "DataWedge API version",
+          "value": "6.8.50"
+        },
+        "development_environment": "Java syntax in posted snippet",
+        "profile_configuration": null,
+        "intent_configuration": "Broadcast action com.symbol.datawedge.api.ACTION; extra com.symbol.datawedge.api.SET_CONFIG directly contains ksConfig.",
+        "code_facts": [
+          "ksConfig contains PACKAGE_NAME='KEYSTROKE', RESET_CONFIG='true', and PARAM_LIST with keystroke_output_enabled='false'."
+        ],
+        "input_representation": "concise_paraphrase",
+        "collector_omissions": [
+          "full_inline_code",
+          "revision_history"
+        ]
+      },
+      "verification_status": "VERIFIED",
+      "partition": "development",
+      "missing_facts": [
+        "Android version",
+        "Independently established installed DataWedge version",
+        "Active profile and full app configuration"
+      ]
+    }
+  ]
+}

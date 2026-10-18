@@ -1,0 +1,239 @@
+{
+  "schema_version": "1.0",
+  "module_id": "01",
+  "case_set_version": "dw-public-dev-2026-10-18-v1",
+  "input_artifacts": [
+    {
+      "name": "Zebra_01_Task_v1.1.zip",
+      "type": "task_zip",
+      "bytes": 11688,
+      "sha256": "9ef595323c9a176faf6fa8cb8cecb8c02c5a68fc66a1b1e933fb745d65546658",
+      "read_state": "READ",
+      "read_scope": "All 11 UTF-8 payload/manifest files; 10 manifest entries verified",
+      "contents_published": false
+    },
+    {
+      "name": "Zebra_CS338_Clean_Transcript_2026-10-14(1).md",
+      "type": "cleaned_meeting_transcript",
+      "bytes": 53119,
+      "sha256": "c4a67762fef8bbe7dd347a814cbda3f3d83a4ac5c2a48e7c7a1a1ebd9a1ed9b0",
+      "read_state": "READ",
+      "read_scope": "All 1,050 text lines; raw recording and demonstrated screens not verified",
+      "contents_published": false
+    }
+  ],
+  "repository_inputs": [
+    {
+      "path": "evaluation/development_probe_catalog.json",
+      "ref": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+      "git_blob_sha": "44a038a642077c9669279af9433281fb8e9d5161",
+      "read_state": "READ_COMPLETE"
+    },
+    {
+      "path": "evaluation/pilot-case-contract.json",
+      "ref": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+      "git_blob_sha": "3360b456f95a431b5a6ee70a610b906087136799",
+      "read_state": "READ_COMPLETE"
+    },
+    {
+      "path": "evaluation/public-source-review-protocol.md",
+      "ref": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+      "git_blob_sha": "ba2fef7daf6b60f2626dd831e34b0fc7a273989c",
+      "read_state": "READ_COMPLETE"
+    }
+  ],
+  "counts": {
+    "selected_forum_real": 5,
+    "selected_official_faq_dev": 0,
+    "selected_synthetic_fixture": 0,
+    "existing_official_faq_dev": 3,
+    "existing_documentation_probes": 3,
+    "blocked_forum_candidates": 1,
+    "excluded_forum_candidates": 1
+  },
+  "candidates": [
+    {
+      "case_id": "DW-SO-69180232",
+      "source_url": "https://stackoverflow.com/questions/69180232/zebra-datawedge-6-2-24-enable-disable-not-working-on-zebra-tc75",
+      "decision": "KEEP",
+      "reason": "Original current question and inline code, when present, read; distinct problem retained as development."
+    },
+    {
+      "case_id": "DW-SO-67463829",
+      "source_url": "https://stackoverflow.com/questions/67463829/how-to-receive-android-intent-from-zebra-tc21-scanner-in-delphi-10-4-1-applicati",
+      "decision": "KEEP",
+      "reason": "Original current question and inline code, when present, read; distinct problem retained as development."
+    },
+    {
+      "case_id": "DW-SO-63054714",
+      "source_url": "https://stackoverflow.com/questions/63054714/profile-is-created-but-there-are-no-apps-associated-in-datawedge-zebra-tc25",
+      "decision": "KEEP",
+      "reason": "Original current question and inline code, when present, read; distinct problem retained as development."
+    },
+    {
+      "case_id": "DW-SO-76280041",
+      "source_url": "https://stackoverflow.com/questions/76280041/zebra-datawedge-how-to-trigger-a-scan-from-code",
+      "decision": "KEEP",
+      "reason": "Original current question and inline code, when present, read; distinct problem retained as development."
+    },
+    {
+      "case_id": "DW-SO-58771736",
+      "source_url": "https://stackoverflow.com/questions/58771736/how-to-disable-keystroke-output-in-zebra-tc51",
+      "decision": "KEEP",
+      "reason": "Original current question and inline code, when present, read; distinct problem retained as development."
+    },
+    {
+      "case_id": "DW-FORUM-CANDIDATE-SETCONFIG",
+      "source_url": "https://developer.zebra.com/content/datawedge-setconfig-broken",
+      "decision": "BLOCKED",
+      "reason": "Original request returned HTTP 403 in discovery worker; original body not read and not counted."
+    },
+    {
+      "case_id": "DW-SO-77349392",
+      "source_url": "https://stackoverflow.com/questions/77349392/how-to-know-when-the-rfid-gun-button-trigger-is-pressed-on-the-rfd40-tc21",
+      "decision": "EXCLUDE",
+      "reason": "Discovery worker read this external RFD40 reader-trigger question; outside the selected mobile-device software slice. Root did not independently reopen excluded source."
+    }
+  ],
+  "within_set_comparisons": [
+    {
+      "left": "DW-SO-69180232",
+      "right": "DW-SO-67463829",
+      "decision": "DISTINCT",
+      "reason": "Scanner enable/disable sample compatibility differs from barcode delivery into Delphi handlers."
+    },
+    {
+      "left": "DW-SO-69180232",
+      "right": "DW-SO-63054714",
+      "decision": "DISTINCT",
+      "reason": "Scanner input control differs from programmatic application association."
+    },
+    {
+      "left": "DW-SO-69180232",
+      "right": "DW-SO-76280041",
+      "decision": "DISTINCT",
+      "reason": "An existing enable/disable sample failure differs from requesting on-screen and continuous scan capability."
+    },
+    {
+      "left": "DW-SO-69180232",
+      "right": "DW-SO-58771736",
+      "decision": "DISTINCT",
+      "reason": "Scanner input control differs from suppressing keystroke output into a focused field."
+    },
+    {
+      "left": "DW-SO-67463829",
+      "right": "DW-SO-63054714",
+      "decision": "DISTINCT",
+      "reason": "A configured Delphi app fails to receive scans; a Kotlin profile lacks application association. Related delivery pipeline, different immediate failure and context."
+    },
+    {
+      "left": "DW-SO-67463829",
+      "right": "DW-SO-76280041",
+      "decision": "DISTINCT",
+      "reason": "Receiving a barcode in Delphi differs from initiating scanning from a UI control."
+    },
+    {
+      "left": "DW-SO-67463829",
+      "right": "DW-SO-58771736",
+      "decision": "DISTINCT",
+      "reason": "A missing Delphi callback differs from keystroke suppression and routing successive scans."
+    },
+    {
+      "left": "DW-SO-63054714",
+      "right": "DW-SO-76280041",
+      "decision": "DISTINCT",
+      "reason": "Programmatic profile association differs from initiating scanning through the screen."
+    },
+    {
+      "left": "DW-SO-63054714",
+      "right": "DW-SO-58771736",
+      "decision": "DISTINCT",
+      "reason": "Missing profile app association differs from keystroke output continuing after a configuration attempt."
+    },
+    {
+      "left": "DW-SO-76280041",
+      "right": "DW-SO-58771736",
+      "decision": "DISTINCT",
+      "reason": "Starting or continuing acquisition differs from disabling an existing keystroke output route."
+    }
+  ],
+  "existing_catalog_comparisons": [
+    {
+      "catalog_case_id": "DW-FAQ-001",
+      "related_selected_cases": [
+        "DW-SO-67463829",
+        "DW-SO-63054714"
+      ],
+      "decision": "THEMATIC_OVERLAP",
+      "reason": "Existing documentation-derived own-app/profile delivery probe. Not a shared original thread, but overlaps the troubleshooting intent; all remain development."
+    },
+    {
+      "catalog_case_id": "DW-FAQ-002",
+      "related_selected_cases": [],
+      "decision": "NO_SAME_INTENT",
+      "reason": "NFC support differs from these embedded barcode software questions."
+    },
+    {
+      "catalog_case_id": "DW-FAQ-003",
+      "related_selected_cases": [],
+      "decision": "NO_SAME_INTENT",
+      "reason": "Post-reboot API readiness differs from the selected stated circumstances; no reboot problem is imported into them."
+    },
+    {
+      "catalog_case_id": "DW-PROBE-004",
+      "related_selected_cases": [],
+      "decision": "NO_SAME_INTENT",
+      "reason": "Export Config exact-build applicability differs from the selected scan/profile/output intents."
+    },
+    {
+      "catalog_case_id": "DW-PROBE-005",
+      "related_selected_cases": [
+        "DW-SO-67463829",
+        "DW-SO-63054714"
+      ],
+      "decision": "THEMATIC_OVERLAP",
+      "reason": "Activity delivery and lifecycle share a broad area, but the existing repeated-activity symptom is not asserted in these originals."
+    },
+    {
+      "catalog_case_id": "SN-PROBE-006",
+      "related_selected_cases": [],
+      "decision": "NO_SAME_INTENT",
+      "reason": "StageNow profile application is outside this DataWedge slice."
+    }
+  ],
+  "team_dedup_status": "PENDING",
+  "missing_team_materials": [
+    "Standalone team profile",
+    "Team proposal",
+    "Team screenshots",
+    "Team question list",
+    "Customer out-of-scope question set",
+    "Zebra forum export"
+  ],
+  "exposure": {
+    "collector_saw_replies": true,
+    "collector_saw_seed_answer_points": true,
+    "blind_baseline_claimed": false,
+    "model_training_exposure": "UNKNOWN"
+  },
+  "scope_acceptance": {
+    "source_population": "Stack Overflow originals",
+    "source_substitution_acceptance": "PENDING",
+    "client_acceptance": "PENDING"
+  },
+  "inventory_scope": "Uploaded task packet and cleaned transcript, named repository files, and complete repository path inventory at pinned base; not all team files or all repository contents.",
+  "sample_scope": "Purposive convenience sample for an initial question/clarification pilot; no representativeness, Zebra-forum coverage, customer-ticket or model-performance claim.",
+  "local_source_review": "Root compared current question text, inline code, versions and partial workarounds against original-page retrieval records. Independent completed-artifact review follows separately.",
+  "source_origin_counts": {
+    "stack_overflow_selected": 5,
+    "zebra_developer_forum_selected": 0,
+    "customer_tickets_selected": 0
+  },
+  "downstream_status": {
+    "reference_solutions": "NOT_RUN",
+    "model_runs": "NOT_RUN",
+    "device_validation": "NOT_RUN",
+    "scoring": "NOT_RUN",
+    "client_acceptance": "PENDING"
+  }
+}

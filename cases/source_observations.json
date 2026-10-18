@@ -1,0 +1,558 @@
+{
+  "schema_version": "1.0",
+  "case_set_version": "dw-public-dev-2026-10-18-v1",
+  "sources": [
+    {
+      "case_id": "DW-SO-69180232",
+      "source_url": "https://stackoverflow.com/questions/69180232/zebra-datawedge-6-2-24-enable-disable-not-working-on-zebra-tc75",
+      "title": "Zebra Datawedge 6.2.24 enable/disable not working on Zebra TC75",
+      "author_display_name": "Curious San",
+      "posted_at_display": "Sep 14, 2021 at 15:04",
+      "edited_at_display": "Sep 25, 2021 at 9:51",
+      "display_timezone": null,
+      "observed_at": "2026-10-18T17:52:52Z",
+      "source_refs": [
+        "turn10view0"
+      ],
+      "question_ranges": [
+        [
+          46,
+          48
+        ]
+      ],
+      "metadata_ranges": [
+        [
+          56,
+          66
+        ]
+      ],
+      "field_support": [
+        {
+          "field_path": "question",
+          "source_ref": "turn10view0",
+          "line_range": [
+            46,
+            48
+          ]
+        },
+        {
+          "field_path": "question_version_context",
+          "source_ref": "turn10view0",
+          "line_range": [
+            46,
+            47
+          ]
+        },
+        {
+          "field_path": "missing_facts",
+          "source_ref": "turn10view0",
+          "line_range": [
+            46,
+            48
+          ]
+        }
+      ],
+      "short_quote": "create profile API does not work",
+      "coverage": {
+        "current_question_text": "READ_COMPLETE",
+        "inline_code": "NONE_IN_QUESTION",
+        "linked_code": "NOT_READ",
+        "screenshot": "NONE_OBSERVED",
+        "revision_history": "NOT_READ",
+        "first_revision_claimed": false,
+        "full_inline_code_in_model_input": false
+      },
+      "content_review": {
+        "question_only_paraphrase": "PASS",
+        "solution_bearing_update_screen": "PASS",
+        "reviewer": "root",
+        "details": "Clear enable/disable and profile-creation failures retained. The status-update sentence is ambiguous and is not rewritten into a definite failure. Unusual action spelling is preserved."
+      },
+      "http_content_sha256": null,
+      "observation_interval": {
+        "started_at": "2026-10-18T17:52:40Z",
+        "completed_at": "2026-10-18T17:52:52Z"
+      },
+      "limitations": [
+        "Current question and text-rendered inline code observed; no assertion of first historical revision.",
+        "Null HTTP hash means original HTTP bytes were not captured. Source references are conversation-local retrieval records, not archived pages."
+      ]
+    },
+    {
+      "case_id": "DW-SO-67463829",
+      "source_url": "https://stackoverflow.com/questions/67463829/how-to-receive-android-intent-from-zebra-tc21-scanner-in-delphi-10-4-1-applicati",
+      "title": "How to receive Android Intent from Zebra TC21 Scanner in Delphi 10.4.1 application",
+      "author_display_name": "DPLodz",
+      "posted_at_display": "May 10, 2021 at 1:47",
+      "edited_at_display": null,
+      "display_timezone": null,
+      "observed_at": "2026-10-18T17:52:52Z",
+      "source_refs": [
+        "turn10view1",
+        "turn11view0"
+      ],
+      "question_ranges": [
+        [
+          44,
+          174
+        ]
+      ],
+      "metadata_ranges": [
+        [
+          183,
+          187
+        ]
+      ],
+      "field_support": [
+        {
+          "field_path": "question",
+          "source_ref": "turn10view1",
+          "line_range": [
+            44,
+            44
+          ]
+        },
+        {
+          "field_path": "question",
+          "source_ref": "turn11view0",
+          "line_range": [
+            174,
+            174
+          ]
+        },
+        {
+          "field_path": "question_version_context.device_model",
+          "source_ref": "turn10view1",
+          "line_range": [
+            44,
+            44
+          ]
+        },
+        {
+          "field_path": "question_version_context.android_version",
+          "source_ref": "turn10view1",
+          "line_range": [
+            44,
+            44
+          ]
+        },
+        {
+          "field_path": "question_version_context.datawedge_version",
+          "source_ref": "turn10view1",
+          "line_range": [
+            44,
+            44
+          ]
+        },
+        {
+          "field_path": "question_version_context.development_environment",
+          "source_ref": "turn10view1",
+          "line_range": [
+            44,
+            44
+          ]
+        },
+        {
+          "field_path": "question_version_context.profile_configuration",
+          "source_ref": "turn11view0",
+          "line_range": [
+            161,
+            173
+          ]
+        },
+        {
+          "field_path": "question_version_context.intent_configuration",
+          "source_ref": "turn11view0",
+          "line_range": [
+            150,
+            173
+          ]
+        },
+        {
+          "field_path": "question_version_context.code_facts",
+          "source_ref": "turn10view1",
+          "line_range": [
+            47,
+            108
+          ]
+        },
+        {
+          "field_path": "question_version_context.code_facts",
+          "source_ref": "turn11view0",
+          "line_range": [
+            139,
+            153
+          ]
+        },
+        {
+          "field_path": "missing_facts",
+          "source_ref": "turn11view0",
+          "line_range": [
+            119,
+            119
+          ]
+        }
+      ],
+      "short_quote": "I hear a beep signal",
+      "coverage": {
+        "current_question_text": "READ_COMPLETE",
+        "inline_code": "READ_COMPLETE",
+        "linked_code": "NOT_APPLICABLE",
+        "screenshot": "NONE_OBSERVED",
+        "revision_history": "NOT_READ",
+        "first_revision_claimed": false,
+        "full_inline_code_in_model_input": false
+      },
+      "content_review": {
+        "question_only_paraphrase": "PASS",
+        "solution_bearing_update_screen": "PASS",
+        "reviewer": "root",
+        "details": "Current question code and manifest read; no resolution-bearing update found. Receiving paths, extra name and delivery setting are retained as posted, without prescribing changes."
+      },
+      "http_content_sha256": null,
+      "observation_interval": {
+        "started_at": "2026-10-18T17:52:40Z",
+        "completed_at": "2026-10-18T17:52:52Z"
+      },
+      "limitations": [
+        "Current question and text-rendered inline code observed; no assertion of first historical revision.",
+        "Null HTTP hash means original HTTP bytes were not captured. Source references are conversation-local retrieval records, not archived pages."
+      ]
+    },
+    {
+      "case_id": "DW-SO-63054714",
+      "source_url": "https://stackoverflow.com/questions/63054714/profile-is-created-but-there-are-no-apps-associated-in-datawedge-zebra-tc25",
+      "title": "Profile is created but there are no apps associated in DataWedge Zebra TC25",
+      "author_display_name": "nethra gowda",
+      "posted_at_display": "Jul 23, 2020 at 12:50",
+      "edited_at_display": "Jul 23, 2020 at 13:12",
+      "display_timezone": null,
+      "observed_at": "2026-10-18T17:52:52Z",
+      "source_refs": [
+        "turn10view2",
+        "turn11view1",
+        "turn11view2"
+      ],
+      "question_ranges": [
+        [
+          46,
+          282
+        ]
+      ],
+      "metadata_ranges": [
+        [
+          293,
+          298
+        ]
+      ],
+      "field_support": [
+        {
+          "field_path": "question",
+          "source_ref": "turn10view2",
+          "line_range": [
+            46,
+            46
+          ]
+        },
+        {
+          "field_path": "question",
+          "source_ref": "turn11view2",
+          "line_range": [
+            282,
+            282
+          ]
+        },
+        {
+          "field_path": "question_version_context.device_model",
+          "source_ref": "turn10view2",
+          "line_range": [
+            46,
+            46
+          ]
+        },
+        {
+          "field_path": "question_version_context.datawedge_version",
+          "source_ref": "turn10view2",
+          "line_range": [
+            46,
+            46
+          ]
+        },
+        {
+          "field_path": "question_version_context.development_environment",
+          "source_ref": "turn10view2",
+          "line_range": [
+            47,
+            49
+          ]
+        },
+        {
+          "field_path": "question_version_context.profile_configuration",
+          "source_ref": "turn10view2",
+          "line_range": [
+            81,
+            95
+          ]
+        },
+        {
+          "field_path": "question_version_context.intent_configuration",
+          "source_ref": "turn10view2",
+          "line_range": [
+            58,
+            60
+          ]
+        },
+        {
+          "field_path": "question_version_context.intent_configuration",
+          "source_ref": "turn10view2",
+          "line_range": [
+            98,
+            107
+          ]
+        },
+        {
+          "field_path": "question_version_context.intent_configuration",
+          "source_ref": "turn11view2",
+          "line_range": [
+            268,
+            278
+          ]
+        },
+        {
+          "field_path": "question_version_context.code_facts",
+          "source_ref": "turn11view1",
+          "line_range": [
+            181,
+            186
+          ]
+        },
+        {
+          "field_path": "question_version_context.code_facts",
+          "source_ref": "turn11view1",
+          "line_range": [
+            252,
+            263
+          ]
+        },
+        {
+          "field_path": "missing_facts",
+          "source_ref": "turn11view1",
+          "line_range": [
+            91,
+            94
+          ]
+        }
+      ],
+      "short_quote": "there are no Associated apps",
+      "coverage": {
+        "current_question_text": "READ_COMPLETE",
+        "inline_code": "READ_COMPLETE",
+        "linked_code": "NOT_READ",
+        "screenshot": "NOT_INSPECTED",
+        "revision_history": "NOT_READ",
+        "first_revision_claimed": false,
+        "full_inline_code_in_model_input": false
+      },
+      "content_review": {
+        "question_only_paraphrase": "PASS",
+        "solution_bearing_update_screen": "PASS",
+        "reviewer": "root",
+        "details": "Manual association is retained solely as the questioner's partial observation. No root cause or endorsed repair is added. Later comment-only device information is excluded."
+      },
+      "http_content_sha256": null,
+      "observation_interval": {
+        "started_at": "2026-10-18T17:52:40Z",
+        "completed_at": "2026-10-18T17:52:52Z"
+      },
+      "limitations": [
+        "Current question and text-rendered inline code observed; no assertion of first historical revision.",
+        "Null HTTP hash means original HTTP bytes were not captured. Source references are conversation-local retrieval records, not archived pages."
+      ]
+    },
+    {
+      "case_id": "DW-SO-76280041",
+      "source_url": "https://stackoverflow.com/questions/76280041/zebra-datawedge-how-to-trigger-a-scan-from-code",
+      "title": "Zebra DataWedge, how to trigger a Scan from code?",
+      "author_display_name": "Pavan Pyati",
+      "posted_at_display": "May 18, 2023 at 10:48",
+      "edited_at_display": null,
+      "display_timezone": null,
+      "observed_at": "2026-10-18T17:52:52Z",
+      "source_refs": [
+        "turn10view3"
+      ],
+      "question_ranges": [
+        [
+          47,
+          49
+        ]
+      ],
+      "metadata_ranges": [
+        [
+          58,
+          62
+        ]
+      ],
+      "field_support": [
+        {
+          "field_path": "question",
+          "source_ref": "turn10view3",
+          "line_range": [
+            47,
+            49
+          ]
+        },
+        {
+          "field_path": "question_version_context.device_model",
+          "source_ref": "turn10view3",
+          "line_range": [
+            47,
+            47
+          ]
+        },
+        {
+          "field_path": "missing_facts",
+          "source_ref": "turn10view3",
+          "line_range": [
+            47,
+            49
+          ]
+        }
+      ],
+      "short_quote": "Auto scan or Continuous scan?",
+      "coverage": {
+        "current_question_text": "READ_COMPLETE",
+        "inline_code": "NONE_IN_QUESTION",
+        "linked_code": "NOT_APPLICABLE",
+        "screenshot": "NONE_OBSERVED",
+        "revision_history": "NOT_READ",
+        "first_revision_claimed": false,
+        "full_inline_code_in_model_input": false
+      },
+      "content_review": {
+        "question_only_paraphrase": "PASS",
+        "solution_bearing_update_screen": "PASS",
+        "reviewer": "root",
+        "details": "No inline code or detailed versions in current question. MC33X is kept literally. No API name or value is imported from comments or replies."
+      },
+      "http_content_sha256": null,
+      "observation_interval": {
+        "started_at": "2026-10-18T17:52:40Z",
+        "completed_at": "2026-10-18T17:52:52Z"
+      },
+      "limitations": [
+        "Current question and text-rendered inline code observed; no assertion of first historical revision.",
+        "Null HTTP hash means original HTTP bytes were not captured. Source references are conversation-local retrieval records, not archived pages."
+      ]
+    },
+    {
+      "case_id": "DW-SO-58771736",
+      "source_url": "https://stackoverflow.com/questions/58771736/how-to-disable-keystroke-output-in-zebra-tc51",
+      "title": "How to disable keystroke output in Zebra TC51",
+      "author_display_name": "Mario",
+      "posted_at_display": "Nov 8, 2019 at 18:06",
+      "edited_at_display": null,
+      "display_timezone": null,
+      "observed_at": "2026-10-18T17:52:52Z",
+      "source_refs": [
+        "turn10view4"
+      ],
+      "question_ranges": [
+        [
+          45,
+          59
+        ]
+      ],
+      "metadata_ranges": [
+        [
+          67,
+          71
+        ]
+      ],
+      "field_support": [
+        {
+          "field_path": "question",
+          "source_ref": "turn10view4",
+          "line_range": [
+            45,
+            46
+          ]
+        },
+        {
+          "field_path": "question_version_context.device_model",
+          "source_ref": "turn10view4",
+          "line_range": [
+            45,
+            45
+          ]
+        },
+        {
+          "field_path": "question_version_context.reported_datawedge_api_version",
+          "source_ref": "turn10view4",
+          "line_range": [
+            59,
+            59
+          ]
+        },
+        {
+          "field_path": "question_version_context.development_environment",
+          "source_ref": "turn10view4",
+          "line_range": [
+            48,
+            57
+          ]
+        },
+        {
+          "field_path": "question_version_context.intent_configuration",
+          "source_ref": "turn10view4",
+          "line_range": [
+            54,
+            57
+          ]
+        },
+        {
+          "field_path": "question_version_context.code_facts",
+          "source_ref": "turn10view4",
+          "line_range": [
+            48,
+            53
+          ]
+        },
+        {
+          "field_path": "missing_facts",
+          "source_ref": "turn10view4",
+          "line_range": [
+            45,
+            59
+          ]
+        }
+      ],
+      "short_quote": "the scanned data always output as keystrokes",
+      "coverage": {
+        "current_question_text": "READ_COMPLETE",
+        "inline_code": "READ_COMPLETE",
+        "linked_code": "NOT_APPLICABLE",
+        "screenshot": "NONE_OBSERVED",
+        "revision_history": "NOT_READ",
+        "first_revision_claimed": false,
+        "full_inline_code_in_model_input": false
+      },
+      "content_review": {
+        "question_only_paraphrase": "PASS",
+        "solution_bearing_update_screen": "PASS",
+        "reviewer": "root",
+        "details": "Reported API version remains separate from installed version. The posted PACKAGE_NAME key and direct bundle structure are retained; no repair or reply code is inserted."
+      },
+      "http_content_sha256": null,
+      "observation_interval": {
+        "started_at": "2026-10-18T17:52:40Z",
+        "completed_at": "2026-10-18T17:52:52Z"
+      },
+      "limitations": [
+        "Current question and text-rendered inline code observed; no assertion of first historical revision.",
+        "Null HTTP hash means original HTTP bytes were not captured. Source references are conversation-local retrieval records, not archived pages."
+      ]
+    }
+  ],
+  "verification_definition": "VERIFIED certifies inspected original-question provenance and paraphrase fidelity, not solution correctness, expert authority or device reproduction."
+}

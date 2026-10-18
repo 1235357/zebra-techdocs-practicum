@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "module_id": "01",
+  "scope": "Offline local data integrity and adversarial validator checks only",
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux",
+    "working_directory": "repository root"
+  },
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "cases/validate_cases.py"
+      ],
+      "command_text": "python3 cases/validate_cases.py",
+      "working_directory": "repository root",
+      "started_at": "2026-10-18T18:25:01.826520+00:00",
+      "elapsed_seconds": 0.041893087000062224,
+      "exit_code": 0,
+      "log_path": "cases/tests/validation.log"
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "cases/tests",
+        "-v"
+      ],
+      "command_text": "python3 -m unittest discover -s cases/tests -v",
+      "working_directory": "repository root",
+      "started_at": "2026-10-18T18:25:01.868456+00:00",
+      "elapsed_seconds": 0.44409142000040447,
+      "exit_code": 0,
+      "log_path": "cases/tests/validation.log"
+    }
+  ],
+  "unit_tests_run": 36,
+  "result": "PASS",
+  "selected_case_count": 5,
+  "question_set_sha256": "ac31151c9b659bf0013d37e46c9b2f5245c95032a967b4985b3af9d977ad380d",
+  "limitations": {
+    "source_fidelity": "Separate manual source review",
+    "models": "NOT_RUN",
+    "devices": "NOT_RUN",
+    "scores": "NOT_RUN",
+    "ci": "Not evaluated by these local commands",
+    "client_acceptance": "PENDING"
+  }
+}
