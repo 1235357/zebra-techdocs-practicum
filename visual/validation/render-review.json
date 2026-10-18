@@ -1,0 +1,34 @@
+{
+  "review_type": "manual rendered inspection by module author",
+  "reviewer": "root assistant",
+  "observed_at": "2026-10-18T18:56:58.091505+00:00",
+  "status": "PASS",
+  "svg_sha256": "f193cb731606de38795c3c1740eebadabd1f4aeb9628e1e6adc3dbee87193720",
+  "png_sha256": "459c949320d30279dbd10b66998060df2db773fc20d7efb9d50250dfb1efab38",
+  "png_dimensions": [
+    1440,
+    1070
+  ],
+  "inspected_edge_geometry": {
+    "E1": "Request Intent lower edge -> Main Bundle top",
+    "E2": "Main Bundle lower edge -> Plugin Bundle array top",
+    "E3": "array lower left branch -> BARCODE plugin Bundle top",
+    "E4": "array lower right branch -> INTENT plugin Bundle top",
+    "E5": "BARCODE plugin lower edge -> BARCODE parameter Bundle top",
+    "E6": "INTENT plugin lower edge -> INTENT parameter Bundle top"
+  },
+  "checks": [
+    "All seven node labels match their visible group.",
+    "All six arrow tips attach to the intended displayed node boundaries.",
+    "All eight claim groups and five source identifiers have the intended mapping.",
+    "Both plugin branches have comparable size, typography and relationship styling.",
+    "C7 shows the legacy single Bundle, separate requests and same ACTION; C8 limits SUCCESS and marks device validation NOT_RUN.",
+    "No observed clipping, overlap or missing text at the inspected 1440x1070 render.",
+    "Two mixed-font missing-space defects found in the initial render were corrected and the corrected render was personally viewed."
+  ],
+  "limits": [
+    "One author inspection, not domain-expert or customer acceptance.",
+    "No small-screen, print or screen-reader experiment.",
+    "No user comprehension, VLM, device or end-to-end experiment."
+  ]
+}

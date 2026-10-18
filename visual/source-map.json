@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "contract_version": "1.0",
+  "case": {
+    "case_id": "DW-DEV-VISUAL-SETCONFIG-001",
+    "kind": "official_faq_dev",
+    "question": "Where do BARCODE and INTENT parameter Bundles belong in a SET_CONFIG request, how does the structure differ between DataWedge 6.5 and 6.6+, and what does an API success result establish?",
+    "source_url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+    "source_observed_at": "2026-10-18T18:39:58Z",
+    "question_version_context": {
+      "document_versions": [
+        "6.5",
+        "6.6",
+        "15.0"
+      ],
+      "multi_plugin_min_version": "6.6",
+      "legacy_single_bundle_version": "6.5",
+      "installed_version": null
+    },
+    "verification_status": "VERIFIED",
+    "partition": "development",
+    "missing_facts": [
+      "Installed DataWedge version.",
+      "Target hardware, Android and scanner configuration.",
+      "Actual request payload and actual scan/output behavior.",
+      "Formal module02 evidence/case handoff."
+    ]
+  },
+  "diagram_semantics": "containment",
+  "evidence": [
+    {
+      "evidence_id": "S1",
+      "case_id": "DW-DEV-VISUAL-SETCONFIG-001",
+      "url": "https://techdocs.zebra.com/datawedge/6-6/guide/api/setconfig/",
+      "document_version": "6.6",
+      "observed_at": "2026-10-18T18:39:58Z",
+      "content_sha256": null,
+      "supported_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "applicability": "The function prototype supplies ACTION and SET_CONFIG extra nesting. Parameter sections supply the multi-plugin array and each plugin-owned PARAM_LIST.",
+      "uncertainty": [
+        "Versioned web text observed through the web tool; raw HTML was not captured and content_sha256 is null.",
+        "Documentation evidence does not establish the installed version or runtime behavior of a target device.",
+        "The historical Result Codes paragraph says RECEIVE_RESULT while examples/current ResultInfo use SEND_RESULT. This artifact does not specify result-request syntax or claim a device-verified resolution."
+      ],
+      "section": "Function Prototype; MAIN BUNDLE; PLUGIN_CONFIG BUNDLE; PARAM_LIST BUNDLE"
+    },
+    {
+      "evidence_id": "S2",
+      "case_id": "DW-DEV-VISUAL-SETCONFIG-001",
+      "url": "https://techdocs.zebra.com/datawedge/6-5/guide/api/setconfig/",
+      "document_version": "6.5",
+      "observed_at": "2026-10-18T18:39:58Z",
+      "content_sha256": null,
+      "supported_claims": [
+        "C7"
+      ],
+      "applicability": "Legacy single-plugin Bundle and separate plugin requests, using the same API action string.",
+      "uncertainty": [
+        "Versioned web text observed through the web tool; raw HTML was not captured and content_sha256 is null.",
+        "Documentation evidence does not establish the installed version or runtime behavior of a target device.",
+        "The historical Result Codes paragraph says RECEIVE_RESULT while examples/current ResultInfo use SEND_RESULT. This artifact does not specify result-request syntax or claim a device-verified resolution."
+      ],
+      "section": "Function Prototype; MAIN BUNDLE; PLUGIN_CONFIG BUNDLE Notes"
+    },
+    {
+      "evidence_id": "S3",
+      "case_id": "DW-DEV-VISUAL-SETCONFIG-001",
+      "url": "https://techdocs.zebra.com/datawedge/6-6/guide/about/",
+      "document_version": "6.6",
+      "observed_at": "2026-10-18T18:39:58Z",
+      "content_sha256": null,
+      "supported_claims": [
+        "C7"
+      ],
+      "applicability": "Only the multi-plugin-in-one-request introduction part of C7; use S2 for the legacy shape and action.",
+      "uncertainty": [
+        "Versioned web text observed through the web tool; raw HTML was not captured and content_sha256 is null.",
+        "Documentation evidence does not establish the installed version or runtime behavior of a target device."
+      ],
+      "section": "New in DataWedge 6.6"
+    },
+    {
+      "evidence_id": "S4",
+      "case_id": "DW-DEV-VISUAL-SETCONFIG-001",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "document_version": "15.0",
+      "observed_at": "2026-10-18T18:39:58Z",
+      "content_sha256": null,
+      "supported_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "applicability": "The 15.0 function prototype supplies ACTION and SET_CONFIG extra nesting; parameter sections retain the multi-plugin array and nested parameter Bundles.",
+      "uncertainty": [
+        "Versioned web text observed through the web tool; raw HTML was not captured and content_sha256 is null.",
+        "Documentation evidence does not establish the installed version or runtime behavior of a target device."
+      ],
+      "section": "SET_CONFIG; Function Prototype; MAIN BUNDLE; PLUGIN_CONFIG BUNDLE"
+    },
+    {
+      "evidence_id": "S5",
+      "case_id": "DW-DEV-VISUAL-SETCONFIG-001",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/resultinfo/",
+      "document_version": "15.0",
+      "observed_at": "2026-10-18T18:39:58Z",
+      "content_sha256": null,
+      "supported_claims": [
+        "C8"
+      ],
+      "applicability": "RESULT operation status and the stated scanner-input/intent-output parameter-validation limit. Actual device behavior has not been observed.",
+      "uncertainty": [
+        "Versioned web text observed through the web tool; raw HTML was not captured and content_sha256 is null.",
+        "Documentation evidence does not establish the installed version or runtime behavior of a target device."
+      ],
+      "section": "Parameters: RESULT; Comments"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "The request action is com.symbol.datawedge.api.ACTION. Its com.symbol.datawedge.api.SET_CONFIG extra contains the main Bundle.",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "Request envelope documented in 6.6 and 15.0.",
+      "visual_locator": "#claim-C1",
+      "text_locator": "#c1"
+    },
+    {
+      "id": "C2",
+      "text": "For the illustrated 6.6+ multi-plugin form, PLUGIN_CONFIG in the main Bundle holds the plugin Bundle array.",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "Multi-plugin form documented in 6.6 and 15.0; not a requirement for every single-plugin example.",
+      "visual_locator": "#claim-C2",
+      "text_locator": "#c2"
+    },
+    {
+      "id": "C3",
+      "text": "One array member is the plugin Bundle identified by PLUGIN_NAME=BARCODE.",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "BARCODE input plugin configuration in the illustrated multi-plugin form.",
+      "visual_locator": "#claim-C3",
+      "text_locator": "#c3"
+    },
+    {
+      "id": "C4",
+      "text": "The other shown array member is a peer plugin Bundle identified by PLUGIN_NAME=INTENT.",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "INTENT output plugin configuration in the illustrated multi-plugin form.",
+      "visual_locator": "#claim-C4",
+      "text_locator": "#c4"
+    },
+    {
+      "id": "C5",
+      "text": "The BARCODE parameter Bundle is nested under PARAM_LIST in the BARCODE plugin Bundle.",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "BARCODE plugin parameter containment.",
+      "visual_locator": "#claim-C5",
+      "text_locator": "#c5"
+    },
+    {
+      "id": "C6",
+      "text": "The INTENT parameter Bundle is nested under PARAM_LIST in the INTENT plugin Bundle.",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "INTENT plugin parameter containment.",
+      "visual_locator": "#claim-C6",
+      "text_locator": "#c6"
+    },
+    {
+      "id": "C7",
+      "text": "In 6.5, PLUGIN_CONFIG holds one plugin Bundle and each plugin needs its own request. Both requests use com.symbol.datawedge.api.ACTION. Version 6.6 adds multiple plugins in one request.",
+      "evidence_ids": [
+        "S2",
+        "S3"
+      ],
+      "applicability": "S2 supports the 6.5 representation and action; S3 supports the 6.6 introduction of multi-plugin configuration.",
+      "visual_locator": "#claim-C7",
+      "text_locator": "#c7"
+    },
+    {
+      "id": "C8",
+      "text": "RESULT reports operation success/failure. Success alone does not verify scanner-input or intent-output parameter values, or actual scan/output behavior. Check behavior on the target device.",
+      "evidence_ids": [
+        "S5"
+      ],
+      "applicability": "15.0 ResultInfo documents the status and validation limit. Device behavior checking is an engineering consequence, not an executed test or a stronger success guarantee.",
+      "visual_locator": "#claim-C8",
+      "text_locator": "#c8"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "intent",
+      "label": "Request Intent"
+    },
+    {
+      "id": "main",
+      "label": "Main Bundle"
+    },
+    {
+      "id": "plugin-array",
+      "label": "Plugin Bundle array"
+    },
+    {
+      "id": "barcode-plugin",
+      "label": "BARCODE plugin Bundle"
+    },
+    {
+      "id": "intent-plugin",
+      "label": "INTENT plugin Bundle"
+    },
+    {
+      "id": "barcode-params",
+      "label": "BARCODE parameter Bundle"
+    },
+    {
+      "id": "intent-params",
+      "label": "INTENT parameter Bundle"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "from": "intent",
+      "to": "main",
+      "relation": "extra_contains",
+      "key": "com.symbol.datawedge.api.SET_CONFIG",
+      "claim_id": "C1",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "multi_plugin_diagram_6.6_plus"
+    },
+    {
+      "id": "E2",
+      "from": "main",
+      "to": "plugin-array",
+      "relation": "key_contains",
+      "key": "PLUGIN_CONFIG",
+      "claim_id": "C2",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "multi_plugin_diagram_6.6_plus"
+    },
+    {
+      "id": "E3",
+      "from": "plugin-array",
+      "to": "barcode-plugin",
+      "relation": "array_member",
+      "key": null,
+      "claim_id": "C3",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "multi_plugin_diagram_6.6_plus"
+    },
+    {
+      "id": "E4",
+      "from": "plugin-array",
+      "to": "intent-plugin",
+      "relation": "array_member",
+      "key": null,
+      "claim_id": "C4",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "multi_plugin_diagram_6.6_plus"
+    },
+    {
+      "id": "E5",
+      "from": "barcode-plugin",
+      "to": "barcode-params",
+      "relation": "key_contains",
+      "key": "PARAM_LIST",
+      "claim_id": "C5",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "multi_plugin_diagram_6.6_plus"
+    },
+    {
+      "id": "E6",
+      "from": "intent-plugin",
+      "to": "intent-params",
+      "relation": "key_contains",
+      "key": "PARAM_LIST",
+      "claim_id": "C6",
+      "evidence_ids": [
+        "S1",
+        "S4"
+      ],
+      "applicability": "multi_plugin_diagram_6.6_plus"
+    }
+  ],
+  "empirical_status": {
+    "model_baseline": "NOT_RUN",
+    "vlm_comparison": "NOT_RUN",
+    "device_validation": "NOT_RUN",
+    "human_comprehension": "NOT_RUN",
+    "video_render": "NOT_RUN",
+    "cross_module_e2e": "NOT_RUN",
+    "customer_acceptance": "NOT_RUN"
+  },
+  "dependency_status": {
+    "module02_formal_case": "BLOCKED"
+  }
+}

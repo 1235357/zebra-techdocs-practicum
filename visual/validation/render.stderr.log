@@ -1,0 +1,14 @@
+
+** (process:6): WARNING **: 11:54:49.438: Unable to create profile directory (Read-only file system) (30)
+** Message: 11:54:49.444: Cannot create profile directory /root/.config/inkscape.
+** Message: 11:54:49.444: Inkscape will run with default settings, and new settings will not be saved. 
+Fontconfig error: No writable cache directories
+Fontconfig error: No writable cache directories
+
+** (inkscape:6): WARNING **: 11:54:49.524: Could not create directory '/root/.config/inkscape'
+
+** (inkscape:6): WARNING **: 11:54:49.524: Could not create extension error log file '/root/.config/inkscape/extension-errors.log'
+
+(inkscape:6): Gtk-CRITICAL **: 11:54:49.546: Unable to create user data directory '/root/.local/share' for storing the recently used files list: Read-only file system
+
+** (inkscape:6): WARNING **: 11:54:49.546: Failed to wrap object of type 'GtkRecentManager'. Hint: this error is commonly caused by failing to call a library init() function.

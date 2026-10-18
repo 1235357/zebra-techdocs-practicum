@@ -1,0 +1,1 @@
+{"status": "PASS", "cue_count": 12, "narration_matches_srt": true, "subtitle_lines_per_cue": 2, "whitespace_word_count": 133, "max_line_characters": 41, "nominal_words_per_minute_at_planned_75_seconds": 106.4, "render_hash_binding": "PASS", "png_dimensions": [1440, 1070], "limits": "Text timing and byte binding only; no playback or comprehension measurement."}

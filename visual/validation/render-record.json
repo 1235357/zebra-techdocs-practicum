@@ -1,0 +1,21 @@
+{
+  "check_id": "svg_png_render",
+  "command_argv": [
+    "inkscape",
+    "--export-type=png",
+    "--export-width=1440",
+    "--export-filename=../Zebra_06_SET_CONFIG_Preview.png",
+    "visual/diagram.svg"
+  ],
+  "cwd": "repository root",
+  "started_at": "2026-10-18T18:54:49.393253+00:00",
+  "ended_at": "2026-10-18T18:54:49.700691+00:00",
+  "exit_code": 0,
+  "status": "PASS",
+  "stdout_path": "visual/validation/render.stdout.log",
+  "stderr_path": "visual/validation/render.stderr.log",
+  "input_sha256": {
+    "visual/diagram.svg": "f193cb731606de38795c3c1740eebadabd1f4aeb9628e1e6adc3dbee87193720"
+  },
+  "note": "Inkscape used default settings; nonfatal sandbox profile/cache warnings retained in stderr. Render return code is separate from visual inspection."
+}

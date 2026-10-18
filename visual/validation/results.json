@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "module_id": "06",
+  "recorded_at": "2026-10-18T19:12:22.367429+00:00",
+  "status": "PASS",
+  "environment": {
+    "platform": "linux",
+    "versions": [
+      {
+        "check_id": "python_version",
+        "command_argv": [
+          "python",
+          "--version"
+        ],
+        "cwd": "repository root",
+        "started_at": "2026-10-18T19:12:21.888439+00:00",
+        "ended_at": "2026-10-18T19:12:21.890259+00:00",
+        "exit_code": 0,
+        "status": "PASS",
+        "stdout_path": "visual/validation/python_version.stdout.log",
+        "stderr_path": "visual/validation/python_version.stderr.log",
+        "version_output": "Python 3.12.14"
+      },
+      {
+        "check_id": "inkscape_version",
+        "command_argv": [
+          "inkscape",
+          "--version"
+        ],
+        "cwd": "repository root",
+        "started_at": "2026-10-18T19:12:21.890545+00:00",
+        "ended_at": "2026-10-18T19:12:21.940765+00:00",
+        "exit_code": 0,
+        "status": "PASS",
+        "stdout_path": "visual/validation/inkscape_version.stdout.log",
+        "stderr_path": "visual/validation/inkscape_version.stderr.log",
+        "version_output": "Inkscape 1.2.2 (b0a8486541, 2022-12-01)\n\n** (process:6): WARNING **: 12:12:21.933: Unable to create profile directory (Read-only file system) (30)"
+      }
+    ]
+  },
+  "input_sha256": {
+    "visual/DESIGN.md": "f7e17ec20516d02cd074a7d0c31fc2356dc2d0983dadc3e5bea4483738b07ea4",
+    "visual/README.md": "c67ed769d99446186a048a6c7713fb0fd39de5ba15013e63d22b561dce561bbc",
+    "visual/ablation-plan.md": "0af473f3f1be86ba26a3fe46fc8e4a0405989ba0d2eb4ab01afe92d27f01f692",
+    "visual/comparison.md": "6cda01220bf5d994ecc7a830a8d318af1aec05205222e29d7f59fb2307df671e",
+    "visual/diagram.svg": "f193cb731606de38795c3c1740eebadabd1f4aeb9628e1e6adc3dbee87193720",
+    "visual/interface.md": "f0e05673dc83c267739b392f61abed4ea877ee9e605a82f83eb57da920b68441",
+    "visual/source-brief.md": "cb5ed527013f930236327ab21aa761072542f89923b996ba7ad6a4c9f26c82b7",
+    "visual/source-map.json": "27a14b740672efef432007c75ecf49305fa5056188e5011376ea604dc7bb1ed4",
+    "visual/storyboard.md": "309970b4a3d872facf5ea11f72f9003a092aa104ca37a1cfbfd31dcbfdf88a50",
+    "visual/subtitles.srt": "d9be2e6bb5c0b78e2da9526c3a38c0b078bb298a5c1cc894bbd16f43784a853e",
+    "visual/test_validate.py": "d3ea8b344e170c2e5d50796de13619c59e1ddfa915e1a92efa9d6f1e7f8b4de5",
+    "visual/text-equivalent.md": "0bd6a7519c64a60693766f8474249d431ea4a6376e36f14a72a6623b7bcdbb6f",
+    "visual/validate.py": "d744e6e0347d34304da034c4353efe066d880c1e82855fc7b0c22755f86cc783"
+  },
+  "inputs_unchanged_during_checks": true,
+  "checks": [
+    {
+      "check_id": "contract",
+      "command_argv": [
+        "python",
+        "-B",
+        "visual/validate.py"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:12:21.941145+00:00",
+      "ended_at": "2026-10-18T19:12:21.977608+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout_path": "visual/validation/contract.stdout.log",
+      "stderr_path": "visual/validation/contract.stderr.log"
+    },
+    {
+      "check_id": "unit_tests",
+      "command_argv": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "visual",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:12:21.978001+00:00",
+      "ended_at": "2026-10-18T19:12:22.341321+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout_path": "visual/validation/unit_tests.stdout.log",
+      "stderr_path": "visual/validation/unit_tests.stderr.log",
+      "tests_run": 37,
+      "runner_reported_seconds": 0.302
+    },
+    {
+      "check_id": "editorial_binding",
+      "command_argv": [
+        "python",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport hashlib, json, re, struct\nroot = Path.cwd()\nvisual = root / \"visual\"\nblocks = (visual / \"subtitles.srt\").read_text().strip().split(\"\\n\\n\")\ncues = {}\nlines = []\nfor block in blocks:\n    parts = block.splitlines()\n    assert len(parts[2:]) == 2, \"Each cue must have two subtitle lines\"\n    cues[int(parts[0])] = \" \".join(parts[2:])\n    lines.extend(parts[2:])\nrows = {}\nfor line in (visual / \"storyboard.md\").read_text().splitlines():\n    fields = [x.strip() for x in line.split(\"|\")]\n    if len(fields) == 5 and fields[1].isdigit():\n        rows[int(fields[1])] = fields[3]\nassert sorted(cues) == list(range(1, 13))\nassert rows == cues, \"Narration and SRT text differ beyond line breaks\"\nwords = sum(len(text.split()) for text in cues.values())\nlongest = max(map(len, lines))\nassert words == 133 and longest == 41\nreview = json.loads((visual / \"validation/render-review.json\").read_text())\nsvg = (visual / \"diagram.svg\").read_bytes()\npng = (root.parent / \"Zebra_06_SET_CONFIG_Preview.png\").read_bytes()\nassert hashlib.sha256(svg).hexdigest() == review[\"svg_sha256\"]\nassert hashlib.sha256(png).hexdigest() == review[\"png_sha256\"]\nassert png[:8] == b\"\\x89PNG\\r\\n\\x1a\\n\"\ndimensions = list(struct.unpack(\">II\", png[16:24]))\nassert dimensions == review[\"png_dimensions\"] == [1440, 1070]\nprint(json.dumps({\"status\":\"PASS\", \"cue_count\":12, \"narration_matches_srt\":True, \"subtitle_lines_per_cue\":2, \"whitespace_word_count\":words, \"max_line_characters\":longest, \"nominal_words_per_minute_at_planned_75_seconds\":words / 1.25, \"render_hash_binding\":\"PASS\", \"png_dimensions\":dimensions, \"limits\":\"Text timing and byte binding only; no playback or comprehension measurement.\"}))\n"
+      ],
+      "cwd": "repository root",
+      "started_at": "2026-10-18T19:12:22.341909+00:00",
+      "ended_at": "2026-10-18T19:12:22.366126+00:00",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout_path": "visual/validation/editorial_binding.stdout.log",
+      "stderr_path": "visual/validation/editorial_binding.stderr.log"
+    }
+  ],
+  "render": {
+    "check_id": "svg_png_render",
+    "command_argv": [
+      "inkscape",
+      "--export-type=png",
+      "--export-width=1440",
+      "--export-filename=../Zebra_06_SET_CONFIG_Preview.png",
+      "visual/diagram.svg"
+    ],
+    "cwd": "repository root",
+    "started_at": "2026-10-18T18:54:49.393253+00:00",
+    "ended_at": "2026-10-18T18:54:49.700691+00:00",
+    "exit_code": 0,
+    "status": "PASS",
+    "stdout_path": "visual/validation/render.stdout.log",
+    "stderr_path": "visual/validation/render.stderr.log",
+    "input_sha256": {
+      "visual/diagram.svg": "f193cb731606de38795c3c1740eebadabd1f4aeb9628e1e6adc3dbee87193720"
+    },
+    "note": "Inkscape used default settings; nonfatal sandbox profile/cache warnings retained in stderr. Render return code is separate from visual inspection."
+  },
+  "render_inspection_record": "visual/validation/render-review.json",
+  "empirical_status": {
+    "model_baseline": "NOT_RUN",
+    "vlm_comparison": "NOT_RUN",
+    "device_validation": "NOT_RUN",
+    "human_comprehension": "NOT_RUN",
+    "video_render": "NOT_RUN",
+    "cross_module_e2e": "NOT_RUN",
+    "customer_acceptance": "NOT_RUN"
+  },
+  "formal_module02_case_integration": "BLOCKED",
+  "limits": [
+    "This record covers this module's local contract, negative fixtures, text alignment, and render byte binding.",
+    "Manual visual inspection is separately attributed to the author; tests do not prove rendered edge geometry.",
+    "No remote CI run, model response, participant score, device result, or customer acceptance is represented here.",
+    "Other modules and historical project tests were not rerun for this visual-only change."
+  ]
+}

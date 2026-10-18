@@ -1,0 +1,42 @@
+test_arrow_with_no_visible_stroke_fails (test_validate.ContractMutationTests.test_arrow_with_no_visible_stroke_fails) ... ok
+test_boolean_is_not_an_integer (test_validate.ContractMutationTests.test_boolean_is_not_an_integer) ... ok
+test_cli_emits_json_and_uses_zero_and_one_exit_codes (test_validate.ContractMutationTests.test_cli_emits_json_and_uses_zero_and_one_exit_codes) ... ok
+test_closed_schema_and_honest_statuses (test_validate.ContractMutationTests.test_closed_schema_and_honest_statuses) ... ok
+test_coordinated_timeline_change_still_violates_frozen_expectation (test_validate.ContractMutationTests.test_coordinated_timeline_change_still_violates_frozen_expectation) ... ok
+test_coordinated_wrong_nesting_is_rejected_against_frozen_graph (test_validate.ContractMutationTests.test_coordinated_wrong_nesting_is_rejected_against_frozen_graph) ... ok
+test_coordinated_wrong_node_labels_do_not_redefine_the_contract (test_validate.ContractMutationTests.test_coordinated_wrong_node_labels_do_not_redefine_the_contract) ... ok
+test_css_marker_cannot_bypass_arrow_tracking (test_validate.ContractMutationTests.test_css_marker_cannot_bypass_arrow_tracking) ... ok
+test_duplicate_json_keys_at_root_and_in_timeline_fail (test_validate.ContractMutationTests.test_duplicate_json_keys_at_root_and_in_timeline_fail) ... ok
+test_duplicate_string_array_members_fail (test_validate.ContractMutationTests.test_duplicate_string_array_members_fail) ... ok
+test_extra_nested_key_fails (test_validate.ContractMutationTests.test_extra_nested_key_fails) ... ok
+test_functional_color_cannot_conceal_a_required_label (test_validate.ContractMutationTests.test_functional_color_cannot_conceal_a_required_label) ... ok
+test_hidden_correct_label_cannot_rescue_a_wrong_label (test_validate.ContractMutationTests.test_hidden_correct_label_cannot_rescue_a_wrong_label) ... ok
+test_missing_arrow_marker_fails (test_validate.ContractMutationTests.test_missing_arrow_marker_fails) ... ok
+test_missing_edge_and_claim_evidence_fails (test_validate.ContractMutationTests.test_missing_edge_and_claim_evidence_fails) ... ok
+test_missing_file_is_actionable (test_validate.ContractMutationTests.test_missing_file_is_actionable) ... ok
+test_missing_result_validation_limit_fails (test_validate.ContractMutationTests.test_missing_result_validation_limit_fails) ... ok
+test_missing_support_in_evidence_record_fails (test_validate.ContractMutationTests.test_missing_support_in_evidence_record_fails) ... ok
+test_missing_visible_source_fails (test_validate.ContractMutationTests.test_missing_visible_source_fails) ... ok
+test_non_finite_json_numbers_are_rejected_including_overflow (test_validate.ContractMutationTests.test_non_finite_json_numbers_are_rejected_including_overflow) ... ok
+test_null_document_is_not_silently_accepted (test_validate.ContractMutationTests.test_null_document_is_not_silently_accepted) ... ok
+test_reference_artifacts_pass_and_repository_root_is_accepted (test_validate.ContractMutationTests.test_reference_artifacts_pass_and_repository_root_is_accepted) ... ok
+test_srt_empty_draft_fails (test_validate.ContractMutationTests.test_srt_empty_draft_fails) ... ok
+test_srt_gap_fails (test_validate.ContractMutationTests.test_srt_gap_fails) ... ok
+test_srt_invalid_timestamp_fails (test_validate.ContractMutationTests.test_srt_invalid_timestamp_fails) ... ok
+test_svg_active_external_and_foreign_content_fail (test_validate.ContractMutationTests.test_svg_active_external_and_foreign_content_fail) ... ok
+test_timeline_claims_evidence_and_extra_fields_fail (test_validate.ContractMutationTests.test_timeline_claims_evidence_and_extra_fields_fail) ... ok
+test_unknown_claim_anchor_and_missing_text_section_fail (test_validate.ContractMutationTests.test_unknown_claim_anchor_and_missing_text_section_fail) ... ok
+test_untracked_arrow_fails (test_validate.ContractMutationTests.test_untracked_arrow_fails) ... ok
+test_valid_contiguous_srt_can_still_mismatch_storyboard (test_validate.ContractMutationTests.test_valid_contiguous_srt_can_still_mismatch_storyboard) ... ok
+test_wrong_legacy_version_fails (test_validate.ContractMutationTests.test_wrong_legacy_version_fails) ... ok
+test_wrong_multi_plugin_boundary_in_text_fails (test_validate.ContractMutationTests.test_wrong_multi_plugin_boundary_in_text_fails) ... ok
+test_wrong_source_url_version_or_timestamp_fails (test_validate.ContractMutationTests.test_wrong_source_url_version_or_timestamp_fails) ... ok
+test_wrong_visible_legacy_version_fails (test_validate.ContractMutationTests.test_wrong_visible_legacy_version_fails) ... ok
+test_wrong_visible_plugin_label_fails (test_validate.ContractMutationTests.test_wrong_visible_plugin_label_fails) ... ok
+test_wrong_visible_plugin_name_fails (test_validate.ContractMutationTests.test_wrong_visible_plugin_name_fails) ... ok
+test_xml_external_entity_and_stylesheet_processing_instruction_fail (test_validate.ContractMutationTests.test_xml_external_entity_and_stylesheet_processing_instruction_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.302s
+
+OK
