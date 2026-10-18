@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "scope": "Offline implementation checks; no real model evaluation",
+  "status": "PASS",
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39"
+  },
+  "commands": [
+    {
+      "name": "unittest",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "rag/tests",
+        "-t",
+        ".",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/cc42b8f94c76/work/module04",
+      "started_at": "2026-10-18T18:49:24.021864+00:00",
+      "ended_at": "2026-10-18T18:49:24.894470+00:00",
+      "exit_code": 0,
+      "logs": {
+        "stdout": {
+          "path": "rag/tests/logs/unittest.stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "rag/tests/logs/unittest.stderr.log",
+          "bytes": 13678,
+          "sha256": "b6eb53d90e8484766386eabbc73a219a579c760c4368b17ecc6f389d6aa4f77a"
+        }
+      },
+      "tests_run": 70,
+      "observed_ok": true
+    },
+    {
+      "name": "fixture_cli",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "rag",
+        "--fixture-demo"
+      ],
+      "cwd": "/workspace/scratch/cc42b8f94c76/work/module04",
+      "started_at": "2026-10-18T18:49:24.895118+00:00",
+      "ended_at": "2026-10-18T18:49:24.948343+00:00",
+      "exit_code": 0,
+      "logs": {
+        "stdout": {
+          "path": "rag/tests/logs/fixture_cli.stdout.log",
+          "bytes": 7786,
+          "sha256": "7e4f2801949efc23791166ddcf76e61782da45619d44a3849d8d5f426dd8c7e7"
+        },
+        "stderr": {
+          "path": "rag/tests/logs/fixture_cli.stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "mode": "fixture",
+      "execution": {
+        "status": "NOT_RUN",
+        "reason": "MODEL_NOT_CONFIGURED",
+        "invoked": false,
+        "fixture_invoked": false,
+        "fixture_check": null
+      },
+      "answer_status": "ERROR"
+    }
+  ],
+  "inputs_unchanged": true,
+  "input_files": [
+    {
+      "path": "rag/DESIGN.md",
+      "bytes": 29533,
+      "sha256": "81083a10004fd216618b9b5dcaa852a9233d96b578a737a41f8b81121e7dd385"
+    },
+    {
+      "path": "rag/README.md",
+      "bytes": 12758,
+      "sha256": "8c30c8a4f5312a9440803859bc680464036c5a52d5ab5c51720a65a5fd6749c0"
+    },
+    {
+      "path": "rag/__init__.py",
+      "bytes": 552,
+      "sha256": "887eef2897bb6923d8b973c0867cc5cc5d64e3fab30737e93b0e10a9b9d7a314"
+    },
+    {
+      "path": "rag/__main__.py",
+      "bytes": 3254,
+      "sha256": "d7a71c20542700c058d935842725a0905feab84b3e892a794d608e00bd5748af"
+    },
+    {
+      "path": "rag/adapters.py",
+      "bytes": 16079,
+      "sha256": "200b0bd97c1657600c4379ccd142952bf1831477003d7e8fff9f6c07cfbb2a35"
+    },
+    {
+      "path": "rag/corpus.py",
+      "bytes": 8855,
+      "sha256": "f5e9847cf7d7391123d7433ab1c6d4702518385c6a55c359bac3769118695cb8"
+    },
+    {
+      "path": "rag/engine.py",
+      "bytes": 12822,
+      "sha256": "67eaa7ccb3f31b2bc09f2484e175a88cacdc7511cf594a6ed7133f8ec9ce17cf"
+    },
+    {
+      "path": "rag/fixtures/cases.json",
+      "bytes": 334,
+      "sha256": "cd864f7b1412792de37648a6679dd914a751743c829bec0f6639afe00c9e51d0"
+    },
+    {
+      "path": "rag/fixtures/corpus.json",
+      "bytes": 899,
+      "sha256": "4441404db77132f944b7d61bc446df95101bd6489666664d0d309958c60edc0f"
+    },
+    {
+      "path": "rag/fixtures/pins.json",
+      "bytes": 271,
+      "sha256": "a4467e46abe3dffab9e127549b12edce4a0b9601aedcbeb8977ce2096f2f30ca"
+    },
+    {
+      "path": "rag/pending_real_run.json",
+      "bytes": 1761,
+      "sha256": "2de37e187852da05366f9596b599075ca7ab1535915cfd62b634bb8106871523"
+    },
+    {
+      "path": "rag/retrieval.py",
+      "bytes": 9493,
+      "sha256": "aa49fafcec045fd486a01c8bb5b20cf3eb3cc7ab236a51d4797df5ffe1a5ebe3"
+    },
+    {
+      "path": "rag/runs.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rag/schema.py",
+      "bytes": 12150,
+      "sha256": "e19122b9e5dab97d9b58dda14591eee6160da71333d2042dbd770f4b0a804060"
+    },
+    {
+      "path": "rag/tests/__init__.py",
+      "bytes": 74,
+      "sha256": "6a2c8dc64625bc4eb1d4dbb9f0e0fdd9264a85b0b98b03915236eb87d8dc235f"
+    },
+    {
+      "path": "rag/tests/fixture_demo_envelopes.json",
+      "bytes": 17311,
+      "sha256": "614cc9b584a39cdf07ca84e4a3c2d64ec0da6799cace2d4b765dc5375608073c"
+    },
+    {
+      "path": "rag/tests/fixture_runs.jsonl",
+      "bytes": 10802,
+      "sha256": "79550693024cf8c1c4b6bf2d2c50d7fa3a62f0aa185a84f895ad01b82bd6a243"
+    },
+    {
+      "path": "rag/tests/helpers.py",
+      "bytes": 6864,
+      "sha256": "97fbb3b67c0ec3e38cc63214ac5fcb0be7d67fed32b5ce15880194bda3aa5eeb"
+    },
+    {
+      "path": "rag/tests/record_fixtures.py",
+      "bytes": 2579,
+      "sha256": "9f898f9062eb1924c48b4a1dbfd18041a96849c6e178ba9d9d09e12b3d089de9"
+    },
+    {
+      "path": "rag/tests/test_cli_and_files.py",
+      "bytes": 5730,
+      "sha256": "4da976fffbb2a9e78e63ffe6e41dfcf8021b47d0b64305c2d6aa7eefc908db50"
+    },
+    {
+      "path": "rag/tests/test_concurrent_snapshot.py",
+      "bytes": 3267,
+      "sha256": "74246f4771e31f9e32e40747426f547795c9ad0e450b93679a96aa4f37afd0c8"
+    },
+    {
+      "path": "rag/tests/test_contract_behavior.py",
+      "bytes": 63384,
+      "sha256": "69e3ba4908b0a7c9a1dec0cd1526e4e82211040f284cad9968f91918440c650f"
+    },
+    {
+      "path": "rag/tests/test_review_regressions.py",
+      "bytes": 5073,
+      "sha256": "ae7faa9bc3a1757952086bf4a1d247638b7cbf5c2d065707a761eb507d061e74"
+    }
+  ],
+  "actual_model_status": "NOT_RUN",
+  "limitations": [
+    "This observer is task-local and unauthenticated, not the optional EGM gate.",
+    "Passing tests do not establish answer correctness, device support or customer acceptance."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "module_id": "04",
+  "condition": "C_retrieval",
+  "status": "BLOCKED",
+  "actual_model_status": "NOT_RUN",
+  "real_run_count": 0,
+  "base_commit": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+  "observed_repository_inputs": "No module-02 frozen corpus or module-03 run/case export was present at the observed baseline.",
+  "blockers": [
+    {
+      "id": "M02_FROZEN_PASSAGES",
+      "owner": "02",
+      "required": "Reviewed raw public official DataWedge passages in the documented module-local schema, with an independently supplied canonical corpus SHA-256.",
+      "acceptance": "Strict loader passes; source provenance and applicability annotations are independently reviewed; no expert answers, scoring rubrics or holdout questions are indexed."
+    },
+    {
+      "id": "M03_FROZEN_CASES",
+      "owner": "03 and controller",
+      "required": "The actual frozen shared-case JSON array, its exact-byte SHA-256, selected verified case IDs and agreed condition-C execution settings.",
+      "acceptance": "Case pin and question/context binding pass, and the same freeze is coordinated across A/B/C."
+    },
+    {
+      "id": "AUTHORIZED_MODEL_CHANNEL",
+      "owner": "controller and model-integration owner",
+      "required": "An already authorized callable integration with explicit model identity, known or null exact version, provider settings and timeout policy.",
+      "acceptance": "An actual invocation preserves exact messages/output and provider evidence; no new credentials, account or spending authorization is inferred from the code hook."
+    }
+  ],
+  "not_established": [
+    "Real condition-C outputs or answer accuracy",
+    "Cross-module UI/end-to-end integration",
+    "Hardware/device compatibility or customer acceptance"
+  ]
+}
