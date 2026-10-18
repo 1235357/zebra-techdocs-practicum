@@ -8,7 +8,7 @@ from .adapters import (CallableAdapter, FixtureAdapter, ModelResponse,
                        NoModelAdapter, build_request, validate_response)
 from .retrieval import select
 from .schema import (Corpus, RunContext, UNBOUND_CASE_ID, ValidationError,
-                     canonical_json, strict_json)
+                     canonical_json, strict_json, module01_applicability_context)
 
 
 TOOL_ACCESS = 'none granted by rag; external callback access unverified'
@@ -96,6 +96,8 @@ class RagEngine:
 
         # Capture immutable adapter metadata and a fresh copy of its JSON settings
         # before any callback. No later engine/corpus/settings lookups are used.
+        model_context = (strict_json(run_context.model_context_json)
+                         if run_context.model_context_json is not None else dict(retrieval.context))
         adapter_kind = chosen.kind
         display_name = chosen.model_display_name
         exact_version = chosen.model_exact_version
@@ -119,7 +121,7 @@ class RagEngine:
                             'source_content_sha256': {h.document.evidence_id: h.document.content_sha256 for h in retrieval.hits},
                             'partition': run_context.partition, 'case_kind': run_context.kind,
                             'unknowns': unknowns},
-               'input': canonical_json({'question': retrieval.question, 'context': dict(retrieval.context)}),
+               'input': canonical_json({'question': retrieval.question, 'context': model_context}),
                'output': '', 'tool_access': TOOL_ACCESS, 'status': 'NOT_RUN',
                'latency_ms': None, 'cost': None}
         envelope['run'] = run
@@ -130,7 +132,7 @@ class RagEngine:
             envelope['execution'] = _execution('NOT_RUN', reason)
             return envelope
 
-        request = build_request(retrieval)
+        request = build_request(retrieval, model_context=model_context)
         run['input'] = request.input_text
         if not chosen.available:
             run['settings']['reason'] = 'MODEL_NOT_CONFIGURED'
@@ -229,6 +231,13 @@ class RagEngine:
             return 'CASE_MISMATCH'
         if run_context.question != retrieval.question or run_context.context != retrieval.context:
             return 'CASE_MISMATCH'
+        if run_context.model_context_json is not None:
+            try:
+                model_context = strict_json(run_context.model_context_json)
+                if module01_applicability_context(model_context) != retrieval.context:
+                    return 'CASE_MISMATCH'
+            except (ValidationError, TypeError, ValueError):
+                return 'CASE_MISMATCH'
         if run_context.verification_status != 'VERIFIED':
             return 'CASE_UNVERIFIED'
         if (run_context.kind == 'synthetic_fixture') != (mode == 'fixture'):

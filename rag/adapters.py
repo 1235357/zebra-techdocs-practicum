@@ -279,7 +279,7 @@ def _require_ready(retrieval, code) -> None:
         raise ValidationError(code, "Model processing requires a READY retrieval with selected evidence.")
 
 
-def build_request(retrieval: Retrieval) -> ModelRequest:
+def build_request(retrieval: Retrieval, *, model_context=None) -> ModelRequest:
     """Serialize only this immutable selection; do not look up a global corpus."""
     _require_ready(retrieval, "INVALID_INPUT")
     system = _SYSTEM
@@ -289,7 +289,7 @@ def build_request(retrieval: Retrieval) -> ModelRequest:
                    "device compatibility or provide a device-specific procedure.")
     user = canonical_json({
         "question": retrieval.question,
-        "context": dict(retrieval.context),
+        "context": dict(retrieval.context) if model_context is None else model_context,
         "evidence": [hit.to_dict() for hit in retrieval.hits],
         "guidance_only": retrieval.guidance_only,
         "output_schema": _output_schema(),

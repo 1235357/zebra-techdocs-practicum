@@ -260,9 +260,10 @@ class RunContext:
     kind: str
     partition: str
     verification_status: str
+    model_context_json: str | None = None
 
     @classmethod
-    def from_case_set(cls, raw_bytes, *, expected_sha256, case_id, allow_fixtures=False):
+    def from_case_set(cls, raw_bytes, *, expected_sha256, case_id, allow_fixtures=False, case_format="json-array"):
         try:
             if type(allow_fixtures) is not bool:
                 raise ValidationError('INVALID_CASE_SET', 'allow_fixtures must be a boolean.')
@@ -273,7 +274,15 @@ class RunContext:
             if actual_hash != expected_sha256:
                 raise ValidationError('HASH_MISMATCH', 'Case-set bytes differ from the expected pin.')
             require_id(case_id, 'selected case_id')
-            rows = strict_json(raw_bytes)
+            if case_format == "module01-jsonl":
+                lines = raw_bytes.splitlines()
+                if not lines or len(lines) > 1000 or any(not line.strip() for line in lines):
+                    raise ValidationError('INVALID_CASE_SET', 'JSONL requires 1..1000 nonblank records.')
+                rows = [strict_json(line) for line in lines]
+            elif case_format == "json-array":
+                rows = strict_json(raw_bytes)
+            else:
+                raise ValidationError('INVALID_CASE_SET', 'Unsupported explicit case format.')
             if type(rows) is not list or not 1 <= len(rows) <= 1000:
                 raise ValidationError('INVALID_CASE_SET', 'Case set must contain 1..1000 cases.')
             ids, fixture_flags, selected = set(), set(), None
@@ -288,7 +297,13 @@ class RunContext:
                     raise ValidationError('INVALID_CASE_SET', 'Unknown case kind.')
                 fixture_flags.add(kind == 'synthetic_fixture')
                 question = validate_question(row['question'])
-                context = normalize_context(row['question_version_context'])
+                original_context = row['question_version_context']
+                if case_format == "module01-jsonl":
+                    context = module01_applicability_context(original_context)
+                    model_context_json = canonical_json(original_context)
+                else:
+                    context = normalize_context(original_context)
+                    model_context_json = None
                 if row['source_url'] is not None:
                     _case_url(row['source_url'])
                 if row['source_observed_at'] is not None:
@@ -300,7 +315,7 @@ class RunContext:
                 string_list(row['missing_facts'], 'missing_facts', 20, 160)
                 if identity == case_id:
                     selected = cls(identity, question, context, actual_hash, kind,
-                                   row['partition'], row['verification_status'])
+                                   row['partition'], row['verification_status'], model_context_json)
             if len(fixture_flags) != 1 or (True in fixture_flags and not allow_fixtures):
                 raise ValidationError('INVALID_CASE_SET', 'Fixture cases require explicit opt-in and an unmixed case set.')
             if selected is None:
@@ -310,3 +325,36 @@ class RunContext:
             if exc.code in ('HASH_MISMATCH', 'INVALID_CASE_SET'):
                 raise
             raise ValidationError('INVALID_CASE_SET', exc.message) from exc
+
+
+def module01_applicability_context(value):
+    """Separate matching fields from losslessly retained model input. No inference."""
+    keys = ('device_model', 'android_version', 'datawedge_version',
+            'reported_datawedge_api_version', 'development_environment',
+            'profile_configuration', 'intent_configuration', 'code_facts',
+            'input_representation', 'collector_omissions')
+    closed_object(value, keys, 'module01 context')
+    for key in ('device_model','android_version','development_environment',
+                'profile_configuration','intent_configuration'):
+        if value[key] is not None:
+            require_text(value[key], key)
+    for key in ('datawedge_version','reported_datawedge_api_version'):
+        v = value[key]
+        if v is not None:
+            closed_object(v, ('source_label','value'), key)
+            require_text(v['source_label'], key + '.source_label', 160)
+            require_text(v['value'], key + '.value', 160)
+            if key == 'datawedge_version' and re.search(r'\bapi\b',v['source_label'],re.I):
+                raise ValidationError('INVALID_CASE_SET','API label cannot identify installed version.')
+            if key == 'reported_datawedge_api_version' and v['source_label'] != 'DataWedge API version':
+                raise ValidationError('INVALID_CASE_SET','Expected original API-version label.')
+    string_list(value['code_facts'],'code_facts')
+    omissions = string_list(value['collector_omissions'],'collector_omissions',4,80)
+    if len(set(omissions)) != len(omissions) or set(omissions) - {'full_inline_code','linked_code','screenshot','revision_history'}:
+        raise ValidationError('INVALID_CASE_SET','Unknown or duplicated collection omission.')
+    if value['input_representation'] != 'concise_paraphrase':
+        raise ValidationError('INVALID_CASE_SET','Unsupported question representation.')
+    installed = value['datawedge_version']
+    return normalize_context({'device_model':value['device_model'],
+                              'android_version':value['android_version'],
+                              'datawedge_version':installed['value'] if installed else None})
