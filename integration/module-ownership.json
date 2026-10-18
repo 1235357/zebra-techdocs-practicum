@@ -1,0 +1,61 @@
+{
+  "schema_version": "integration-intake-1",
+  "repository": "1235357/zebra-techdocs-practicum",
+  "contract_version": "1.0",
+  "contract_sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b",
+  "accepted_base_commits": [
+    "072c98ba01698c0bbbe7d34227e46ef51fded37e"
+  ],
+  "case_set_sha256": null,
+  "modules": {
+    "01": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    },
+    "02": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    },
+    "03": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    },
+    "04": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    },
+    "05": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    },
+    "06": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    },
+    "07": {
+      "allowed_prefixes": null,
+      "case_set_hash_key": null,
+      "required_input_hashes": {
+        "CONTRACT.json": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      }
+    }
+  }
+}

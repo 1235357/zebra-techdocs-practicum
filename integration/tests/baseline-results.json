@@ -1,0 +1,464 @@
+{
+  "schema_version": "integration-baseline-results-1",
+  "started_at_utc": "2026-10-18T18:40:18.259859+00:00",
+  "finished_at_utc": "2026-10-18T18:40:18.512452+00:00",
+  "base_commit": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+  "status": "PASS",
+  "runtime": {
+    "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "node_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "node_version": "v24.19.0",
+    "node_version_argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "--version"
+    ],
+    "node_version_exit_code": 0,
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+    "python_flags": [
+      "-E",
+      "-B"
+    ],
+    "node_environment_keys_removed": [
+      "NODE_PATH"
+    ],
+    "dependency_installations": []
+  },
+  "source_read_scope": {
+    "read_before_execution": true,
+    "paths_by_origin": {
+      "main": [
+        "work/base/prototype/retrieval/retrieve.py",
+        "work/base/prototype/retrieval/retrieve_v2.py",
+        "work/base/prototype/retrieval/test_retrieve.py",
+        "work/base/prototype/retrieval/test_retrieve_v2.py",
+        "work/base/prototype/compatibility/context_check.py",
+        "work/base/prototype/diagnostic/index.html",
+        "work/base/prototype/diagnostic/test_flow.cjs"
+      ],
+      "seed": [
+        "task08-input/seed/prototype/retrieval/retrieve.py",
+        "task08-input/seed/prototype/retrieval/retrieve_v2.py",
+        "task08-input/seed/prototype/retrieval/test_retrieve.py",
+        "task08-input/seed/prototype/retrieval/test_retrieve_v2.py",
+        "task08-input/seed/prototype/compatibility/context_check.py",
+        "task08-input/seed/prototype/diagnostic/index.html",
+        "task08-input/seed/prototype/diagnostic/test_flow.cjs"
+      ]
+    },
+    "note": "All seven execution-source files from each origin were read in full before running the listed tests. The retrieve.py refresh-public CLI path was not invoked."
+  },
+  "source_identities": {
+    "main": {
+      "retrieval/retrieve.py": {
+        "bytes": 3838,
+        "sha256": "fa7982e55289b73008fe5de16ed2e3b0631517398b823a29055dc173df4dbc33"
+      },
+      "retrieval/retrieve_v2.py": {
+        "bytes": 1402,
+        "sha256": "26707b8aba6d0de20a9bd73d04501df51e38922a6e7c102f44f50a485b19384c"
+      },
+      "retrieval/test_retrieve.py": {
+        "bytes": 1007,
+        "sha256": "f2f2e5f76fd7dd0de99cd0a1d9960d435ce12e86aa4d99f52297c0ea39f0cefe"
+      },
+      "retrieval/test_retrieve_v2.py": {
+        "bytes": 1666,
+        "sha256": "3b1e33bdf32ca2051d25c67b00dd2b5bf265533b5062ae6bbbacbef1aac33591"
+      },
+      "compatibility/context_check.py": {
+        "bytes": 2883,
+        "sha256": "0f810d47bab2098968a5fdc33a49d3edd61cef07a2b19b5271851f574a9d69a8"
+      },
+      "diagnostic/index.html": {
+        "bytes": 4716,
+        "sha256": "f48f4a742e2de18d7d28ef733ba4e78f93310a4be7ec4c1f40e4417c82d81359"
+      },
+      "diagnostic/test_flow.cjs": {
+        "bytes": 2071,
+        "sha256": "668e77112b3c72fa79bb0c0feae8c0daed4d3bbeba17fece25872fe25fefc315"
+      }
+    },
+    "seed": {
+      "retrieval/retrieve.py": {
+        "bytes": 3838,
+        "sha256": "fa7982e55289b73008fe5de16ed2e3b0631517398b823a29055dc173df4dbc33"
+      },
+      "retrieval/retrieve_v2.py": {
+        "bytes": 1402,
+        "sha256": "26707b8aba6d0de20a9bd73d04501df51e38922a6e7c102f44f50a485b19384c"
+      },
+      "retrieval/test_retrieve.py": {
+        "bytes": 1007,
+        "sha256": "f2f2e5f76fd7dd0de99cd0a1d9960d435ce12e86aa4d99f52297c0ea39f0cefe"
+      },
+      "retrieval/test_retrieve_v2.py": {
+        "bytes": 1666,
+        "sha256": "3b1e33bdf32ca2051d25c67b00dd2b5bf265533b5062ae6bbbacbef1aac33591"
+      },
+      "compatibility/context_check.py": {
+        "bytes": 2883,
+        "sha256": "0f810d47bab2098968a5fdc33a49d3edd61cef07a2b19b5271851f574a9d69a8"
+      },
+      "diagnostic/index.html": {
+        "bytes": 5446,
+        "sha256": "0789559b022b36b0b5fd389494cb13584aee801b07930bd7f8b2a330522dc398"
+      },
+      "diagnostic/test_flow.cjs": {
+        "bytes": 3800,
+        "sha256": "b207a4a89d773c0a5143b59e96b8d97b7b9baa12c35d9ca67b665ef81752a3bf"
+      }
+    }
+  },
+  "source_input_hashes_unchanged_after_tests": true,
+  "copied_execution_source_hashes_unchanged_after_tests": true,
+  "temporary_copies_removed_after_runs": true,
+  "runs": [
+    {
+      "run_id": "main-retrieval",
+      "started_at_utc": "2026-10-18T18:40:18.270764+00:00",
+      "finished_at_utc": "2026-10-18T18:40:18.358565+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-E",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_retrieve",
+        "test_retrieve_v2"
+      ],
+      "cwd": "/tmp/zebra08-baseline-1i44m74e/main/prototype/retrieval",
+      "raw_exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 1195,
+      "stderr_sha256": "ab5d1875ff6317a62126c90fa6fe0a43c3558feafd0655992e692e5e6142c88b",
+      "encoding": "UTF-8",
+      "status": "PASS",
+      "origin": "main",
+      "test_count": 18,
+      "evidence_kind": "synthetic_python_unit_tests",
+      "source_files": {
+        "retrieval/retrieve.py": {
+          "bytes": 3838,
+          "sha256": "fa7982e55289b73008fe5de16ed2e3b0631517398b823a29055dc173df4dbc33"
+        },
+        "retrieval/retrieve_v2.py": {
+          "bytes": 1402,
+          "sha256": "26707b8aba6d0de20a9bd73d04501df51e38922a6e7c102f44f50a485b19384c"
+        },
+        "retrieval/test_retrieve.py": {
+          "bytes": 1007,
+          "sha256": "f2f2e5f76fd7dd0de99cd0a1d9960d435ce12e86aa4d99f52297c0ea39f0cefe"
+        },
+        "retrieval/test_retrieve_v2.py": {
+          "bytes": 1666,
+          "sha256": "3b1e33bdf32ca2051d25c67b00dd2b5bf265533b5062ae6bbbacbef1aac33591"
+        }
+      },
+      "log": "integration/tests/logs/baseline-main-retrieval.log",
+      "log_sha256": "dd459279833955d0578e397a997e2caf86e731fce235c1741365621d8c07daee",
+      "checks": null,
+      "result_parse_error": null,
+      "generated_result": null,
+      "reproduce": {
+        "copy_source_files_only": [
+          "prototype/retrieval/retrieve.py",
+          "prototype/retrieval/retrieve_v2.py",
+          "prototype/retrieval/test_retrieve.py",
+          "prototype/retrieval/test_retrieve_v2.py"
+        ],
+        "source_origin": "repository at base_commit",
+        "fresh_copy_required": true,
+        "cwd_relative_to_fresh_copy": "prototype/retrieval",
+        "argv_with_portable_executable": [
+          "python",
+          "-E",
+          "-B",
+          "-m",
+          "unittest",
+          "-v",
+          "test_retrieve",
+          "test_retrieve_v2"
+        ],
+        "note": "Run only after verifying these source SHA-256 values. DOM test writes flow_test_results.json beside its copied test file. Do not run against the immutable source tree."
+      }
+    },
+    {
+      "run_id": "main-context",
+      "started_at_utc": "2026-10-18T18:40:18.359395+00:00",
+      "finished_at_utc": "2026-10-18T18:40:18.400807+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-E",
+        "-B",
+        "context_check.py"
+      ],
+      "cwd": "/tmp/zebra08-baseline-1i44m74e/main/prototype/compatibility",
+      "raw_exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_bytes": 606,
+      "stderr_sha256": "1968b90e5a14b48873f5c5280cfe13b6a2e19ef67bf61799d0761189d71d9962",
+      "encoding": "UTF-8",
+      "status": "PASS",
+      "origin": "main",
+      "test_count": 6,
+      "evidence_kind": "synthetic_python_unit_tests",
+      "source_files": {
+        "compatibility/context_check.py": {
+          "bytes": 2883,
+          "sha256": "0f810d47bab2098968a5fdc33a49d3edd61cef07a2b19b5271851f574a9d69a8"
+        }
+      },
+      "log": "integration/tests/logs/baseline-main-context.log",
+      "log_sha256": "5d536589ed1ba9a5911fcf9ffd2efd9fa1f9a50cf75243114873d421859e7dd1",
+      "checks": null,
+      "result_parse_error": null,
+      "generated_result": null,
+      "reproduce": {
+        "copy_source_files_only": [
+          "prototype/compatibility/context_check.py"
+        ],
+        "source_origin": "repository at base_commit",
+        "fresh_copy_required": true,
+        "cwd_relative_to_fresh_copy": "prototype/compatibility",
+        "argv_with_portable_executable": [
+          "python",
+          "-E",
+          "-B",
+          "context_check.py"
+        ],
+        "note": "Run only after verifying these source SHA-256 values. DOM test writes flow_test_results.json beside its copied test file. Do not run against the immutable source tree."
+      }
+    },
+    {
+      "run_id": "main-dom",
+      "started_at_utc": "2026-10-18T18:40:18.401306+00:00",
+      "finished_at_utc": "2026-10-18T18:40:18.461716+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "test_flow.cjs"
+      ],
+      "cwd": "/tmp/zebra08-baseline-1i44m74e/main/prototype/diagnostic",
+      "raw_exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "stdout_bytes": 709,
+      "stdout_sha256": "79ca86cf55919980a20deb7dd4a5c86bb440c2e76f482922ee492537b199157b",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "UTF-8",
+      "status": "PASS",
+      "origin": "main",
+      "test_count": 6,
+      "evidence_kind": "isolated_javascript_dom_stub_tests",
+      "source_files": {
+        "diagnostic/index.html": {
+          "bytes": 4716,
+          "sha256": "f48f4a742e2de18d7d28ef733ba4e78f93310a4be7ec4c1f40e4417c82d81359"
+        },
+        "diagnostic/test_flow.cjs": {
+          "bytes": 2071,
+          "sha256": "668e77112b3c72fa79bb0c0feae8c0daed4d3bbeba17fece25872fe25fefc315"
+        }
+      },
+      "log": "integration/tests/logs/baseline-main-dom.log",
+      "log_sha256": "d5931eb4b479918462e0780b8a7c703e8b6e0749fdbf00d9636fc13157ca64d4",
+      "checks": [
+        {
+          "name": "unknown context asks output clarification",
+          "status": "PASS"
+        },
+        {
+          "name": "15.0 Intent path includes action/category/delivery",
+          "status": "PASS"
+        },
+        {
+          "name": "other version retains applicability warning",
+          "status": "PASS"
+        },
+        {
+          "name": "keystroke does not prescribe Intent configuration",
+          "status": "PASS"
+        },
+        {
+          "name": "all 27 combinations preserve uncertainty and actual-test boundary",
+          "status": "PASS"
+        },
+        {
+          "name": "no external scripts or network API calls",
+          "status": "PASS"
+        }
+      ],
+      "result_parse_error": null,
+      "generated_result": {
+        "ephemeral_path": "/tmp/zebra08-baseline-1i44m74e/main/prototype/diagnostic/flow_test_results.json",
+        "bytes": 708,
+        "sha256": "44d189b2b3e863abae5d665879fc764dd689a486e7e9c56afa974c75925fbcb8",
+        "kind": "isolated_javascript_dom_stub_tests_not_browser_or_device_tests",
+        "stdout_matches_generated_json": true
+      },
+      "reproduce": {
+        "copy_source_files_only": [
+          "prototype/diagnostic/index.html",
+          "prototype/diagnostic/test_flow.cjs"
+        ],
+        "source_origin": "repository at base_commit",
+        "fresh_copy_required": true,
+        "cwd_relative_to_fresh_copy": "prototype/diagnostic",
+        "argv_with_portable_executable": [
+          "node",
+          "test_flow.cjs"
+        ],
+        "note": "Run only after verifying these source SHA-256 values. DOM test writes flow_test_results.json beside its copied test file. Do not run against the immutable source tree."
+      }
+    },
+    {
+      "run_id": "seed-dom",
+      "started_at_utc": "2026-10-18T18:40:18.462335+00:00",
+      "finished_at_utc": "2026-10-18T18:40:18.510644+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "test_flow.cjs"
+      ],
+      "cwd": "/tmp/zebra08-baseline-1i44m74e/seed/prototype/diagnostic",
+      "raw_exit_code": 0,
+      "timed_out": false,
+      "timeout_seconds": 30,
+      "stdout_bytes": 1172,
+      "stdout_sha256": "2ccfba83a937bd36c7ceb374ed36e6fa4487ecda03e1d02d9b295e191ed6956b",
+      "stderr_bytes": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "encoding": "UTF-8",
+      "status": "PASS",
+      "origin": "seed",
+      "test_count": 10,
+      "evidence_kind": "isolated_javascript_dom_stub_tests",
+      "source_files": {
+        "diagnostic/index.html": {
+          "bytes": 5446,
+          "sha256": "0789559b022b36b0b5fd389494cb13584aee801b07930bd7f8b2a330522dc398"
+        },
+        "diagnostic/test_flow.cjs": {
+          "bytes": 3800,
+          "sha256": "b207a4a89d773c0a5143b59e96b8d97b7b9baa12c35d9ca67b665ef81752a3bf"
+        }
+      },
+      "log": "integration/tests/logs/baseline-seed-dom.log",
+      "log_sha256": "06e243c2a716c5eb027c69113f385d9c51e28b32f57027ed04c3c70ad8b3dfb1",
+      "checks": [
+        {
+          "name": "unknown context asks output clarification",
+          "status": "PASS"
+        },
+        {
+          "name": "15.0 Intent path includes action/category/delivery",
+          "status": "PASS"
+        },
+        {
+          "name": "other version retains applicability warning",
+          "status": "PASS"
+        },
+        {
+          "name": "keystroke does not prescribe Intent configuration",
+          "status": "PASS"
+        },
+        {
+          "name": "all 27 combinations preserve uncertainty and actual-test boundary",
+          "status": "PASS"
+        },
+        {
+          "name": "no external scripts or network API calls",
+          "status": "PASS"
+        },
+        {
+          "name": "keystroke raw bytes boundary and keyboard caveat",
+          "status": "PASS"
+        },
+        {
+          "name": "Intent path does not inherit keystroke-only recommendations",
+          "status": "PASS"
+        },
+        {
+          "name": "repeated submission replaces old path and keeps single heading/list/note",
+          "status": "PASS"
+        },
+        {
+          "name": "unexpected select values cannot become output HTML or external links",
+          "status": "PASS"
+        }
+      ],
+      "result_parse_error": null,
+      "generated_result": {
+        "ephemeral_path": "/tmp/zebra08-baseline-1i44m74e/seed/prototype/diagnostic/flow_test_results.json",
+        "bytes": 1171,
+        "sha256": "2073df043fd687d6a108c9a2fe0f5b6e7db37243d6d585d0dd7cf8762e9c153e",
+        "kind": "isolated_javascript_dom_stub_tests_not_browser_or_device_tests",
+        "stdout_matches_generated_json": true
+      },
+      "reproduce": {
+        "copy_source_files_only": [
+          "prototype/diagnostic/index.html",
+          "prototype/diagnostic/test_flow.cjs"
+        ],
+        "source_origin": "authorized task08 v1.1 seed",
+        "fresh_copy_required": true,
+        "cwd_relative_to_fresh_copy": "prototype/diagnostic",
+        "argv_with_portable_executable": [
+          "node",
+          "test_flow.cjs"
+        ],
+        "note": "Run only after verifying these source SHA-256 values. DOM test writes flow_test_results.json beside its copied test file. Do not run against the immutable source tree."
+      }
+    }
+  ],
+  "totals": {
+    "executed_suites": 4,
+    "executed_checks": 40
+  },
+  "seed_python_deduplication": {
+    "all_five_execution_source_files_sha256_identical_to_main": true,
+    "compared_paths": [
+      "retrieval/retrieve.py",
+      "retrieval/retrieve_v2.py",
+      "retrieval/test_retrieve.py",
+      "retrieval/test_retrieve_v2.py",
+      "compatibility/context_check.py"
+    ],
+    "seed_python_separate_run_status": "NOT_RUN",
+    "evidence_references": [
+      "main-retrieval",
+      "main-context"
+    ],
+    "reason": "Deduplicate byte-identical execution sources and tests; do not count a second execution that did not occur."
+  },
+  "scope_limits": {
+    "real_browser_test_status": "NOT_RUN",
+    "model_api_run_status": "NOT_RUN",
+    "retrieval_to_model_integration_status": "NOT_RUN",
+    "real_case_e2e_status": "NOT_RUN",
+    "device_test_status": "NOT_RUN",
+    "new_official_source_verification_status": "NOT_RUN",
+    "customer_acceptance_status": "NOT_RUN",
+    "network_activity_instrumentation_status": "NOT_RUN",
+    "claims": [
+      "These results cover only the inspected offline synthetic Python checks and JavaScript DOM-stub checks actually executed in fresh temporary copies.",
+      "The current main and supplied seed diagnostic HTML/test files are different and their DOM-stub suites were executed separately.",
+      "A passing test does not establish answer correctness, valid citations, actual device behavior, a blind model baseline, real browser behavior, or customer acceptance.",
+      "No baseline source file was changed, no submitted upstream code was executed, and no model/API/browser was invoked by these test commands.",
+      "Network activity was not instrumented; inspected invoked test paths use embedded synthetic values and do not invoke the available refresh-public command."
+    ]
+  },
+  "seed_source_artifact": {
+    "name": "Zebra_08_Task_v1.1.zip",
+    "bytes": 26301,
+    "sha256": "c3ec1ca13983c665c19e91e5969f92ec1b707f618596a70de40d3e286f965ffc",
+    "role": "Supplied task archive; raw archive is not published to GitHub. Executed source identities are listed separately."
+  }
+}

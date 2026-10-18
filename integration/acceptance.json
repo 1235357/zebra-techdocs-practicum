@@ -1,0 +1,78 @@
+{
+  "schema_version": "integration-acceptance-1",
+  "observed_at_utc": "2026-10-18T19:08:08.567452+00:00",
+  "module_id": "08",
+  "scope": "Independent integration preparation increment under integration/ only",
+  "base_commit": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+  "contract_version": "1.0",
+  "overall_status": "BLOCKED",
+  "preparation": {
+    "implementation_status": "PASS",
+    "synthetic_receiver_tests": {
+      "status": "PASS",
+      "executed_tests": 57,
+      "evidence": "integration/tests/receiver-results-04.json"
+    },
+    "reference_checks": {
+      "status": "PASS",
+      "executed_checks": 40,
+      "evidence": "integration/tests/baseline-results.json"
+    },
+    "fresh_code_review": {
+      "status": "PASS",
+      "scope": "Independent preparation implementation only",
+      "report": "integration/reviews/code-review-v2.json",
+      "independent_receiver_tests": 57
+    },
+    "dot_acceptance": "PENDING",
+    "status": "COMPLETE_PENDING_DOT_REVIEW"
+  },
+  "upstream": {
+    "status": "BLOCKED",
+    "required_module_ids": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "07"
+    ],
+    "received_module_ids": [],
+    "optional_module_06": "NOT_RECEIVED; optional for text flow",
+    "case_set_sha256": null,
+    "ownership_pins": "UNCONFIRMED",
+    "intake_report": "integration/tests/current-intake.json"
+  },
+  "real_e2e": {
+    "status": "NOT_RUN",
+    "attempted_case_count": 0,
+    "verified_case_count": 0,
+    "run_ids": [],
+    "blockers": [
+      "No accepted upstream results have been received by module 08.",
+      "Frozen real-case set and exact per-module ownership/input keys are unreceived.",
+      "Module 04/05 launch, adapter and UI connection contracts are unreceived.",
+      "Authorized model runtime availability for this integration has not been exercised."
+    ]
+  },
+  "evaluation": {
+    "status": "NOT_RUN",
+    "scored_outputs": 0
+  },
+  "dot_review": {
+    "status": "PENDING"
+  },
+  "customer_acceptance": {
+    "status": "NOT_RUN"
+  },
+  "course_acceptance": {
+    "status": "NOT_RUN"
+  },
+  "delivery_accepted": false,
+  "github": {
+    "planned_branch": "collab/08-v1",
+    "merge_status": "NOT_RUN",
+    "delivery_identity": "Final exact PR/head and readback evidence are in the external result handoff to avoid commit self-reference."
+  },
+  "next_action": "Deliver preparation increment for dot review; resume actual integration only upon explicit, verified upstream handoffs."
+}

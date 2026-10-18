@@ -1,0 +1,380 @@
+{
+  "schema_version": "independent-preparation-code-review-1",
+  "reviewed_at_utc": "2026-10-18T19:07:01.998833+00:00",
+  "reviewer": "fresh independent bounded reviewer /root/cold_release_review_v2",
+  "snapshot_root": "/workspace/scratch/ed6a237c07de/work/review/code-v2",
+  "verdict": {
+    "status": "PASS",
+    "scope": "Code approval for the design 1.2 offline intake and evidence preparation increment only.",
+    "material_findings_count": 0,
+    "summary": "The reviewed code implements the declared-size correction and component-based path registry within the documented resource and intake boundaries. The complete supplied suite independently reruns successfully. No material preparation-scope correctness or readiness defect was found.",
+    "real_integration_approved": false,
+    "final_delivery_or_human_approval_granted": false
+  },
+  "review_boundary": {
+    "input_materials": "Only MANIFEST.json and its 11 named inputs were inspected; no prior review, unlisted source, other workspace, or review verdict was used.",
+    "scope": "Practical bounded offline package receiver, including ZIP physical stream validation, path conflicts and allocation, manifest and pin classification, and immutable readiness/approval states.",
+    "excluded": "General ZIP fuzzing or exhaustive archive compatibility, hostile concurrent-filesystem security, upstream content correctness, real model/browser execution, EGM runtime certification, Git/PR verification, and customer/course approval.",
+    "writes": "Only code-review-v2.json and code-review-v2.log were retained; the authorized suite used temporary fixtures. Reviewed inputs were unchanged before and after the rerun.",
+    "test_independence": "This reviewer independently inspected and executed the supplied test source. Test helpers build manifests and controlled physical ZIP entries without calling receiver validation helpers. Test authorship or organizational independence is not established by the manifest alone.",
+    "read_coverage_note": "All input text was read. An initially truncated combined tool result was completed by untruncated checker and configuration reads; the reported ranges contain no omitted source lines."
+  },
+  "manifest": {
+    "path": "MANIFEST.json",
+    "sha256": "63d08b089b579b5e11d88802a4ad80cc3cdeed180f3764ed6eb2bb2fbb1b0577",
+    "bytes": 1879,
+    "read_coverage": "full",
+    "input_count": 11,
+    "all_input_hashes_and_sizes_match": true
+  },
+  "inputs": [
+    {
+      "path": "integration/design.md",
+      "expected_sha256": "ac043403ba3312ae4d3464e4f809aac0c1ae78a0cc9303cd0df7c4587a653e46",
+      "observed_sha256": "ac043403ba3312ae4d3464e4f809aac0c1ae78a0cc9303cd0df7c4587a653e46",
+      "expected_bytes": 25148,
+      "observed_bytes": 25148,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 196,
+        "read_line_ranges": [
+          [
+            1,
+            196
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/check_readiness.py",
+      "expected_sha256": "c6101127991f04cf4254d79ec07800fa28bd5bb91653e256cb653fa2916c36b0",
+      "observed_sha256": "c6101127991f04cf4254d79ec07800fa28bd5bb91653e256cb653fa2916c36b0",
+      "expected_bytes": 30638,
+      "observed_bytes": 30638,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 599,
+        "read_line_ranges": [
+          [
+            1,
+            339
+          ],
+          [
+            340,
+            599
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/tests/test_readiness.py",
+      "expected_sha256": "7f5edeac132f740a344249d6deb92b8b075064703deec3a9726f7738703bb278",
+      "observed_sha256": "7f5edeac132f740a344249d6deb92b8b075064703deec3a9726f7738703bb278",
+      "expected_bytes": 49151,
+      "observed_bytes": 49151,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 982,
+        "read_line_ranges": [
+          [
+            1,
+            330
+          ],
+          [
+            329,
+            659
+          ],
+          [
+            660,
+            982
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/contract-v1.reference.json",
+      "expected_sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b",
+      "observed_sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b",
+      "expected_bytes": 2086,
+      "observed_bytes": 2086,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 77,
+        "read_line_ranges": [
+          [
+            1,
+            77
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/module-ownership.json",
+      "expected_sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df",
+      "observed_sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df",
+      "expected_bytes": 1863,
+      "observed_bytes": 1863,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 61,
+        "read_line_ranges": [
+          [
+            1,
+            61
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/tests/receiver-results-04.json",
+      "expected_sha256": "27e3cbf194fbb458a6d926f599be087ee6ac12c671d0e6b5ae7c923b65f49554",
+      "observed_sha256": "27e3cbf194fbb458a6d926f599be087ee6ac12c671d0e6b5ae7c923b65f49554",
+      "expected_bytes": 3379,
+      "observed_bytes": 3379,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 99,
+        "read_line_ranges": [
+          [
+            1,
+            99
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/tests/current-intake.json",
+      "expected_sha256": "6555c6a3c06de51f338a0d39131952bd459c1f06fb99a3e8fa91e7f5cc1af9a3",
+      "observed_sha256": "6555c6a3c06de51f338a0d39131952bd459c1f06fb99a3e8fa91e7f5cc1af9a3",
+      "expected_bytes": 1539,
+      "observed_bytes": 1539,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 58,
+        "read_line_ranges": [
+          [
+            1,
+            58
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/tests/logs/receiver-unit-04-stderr.log",
+      "expected_sha256": "41594dbfe35325d6a9e8b7b1c186c7f7b1f746133b26d9449117145a3b0a20e9",
+      "observed_sha256": "41594dbfe35325d6a9e8b7b1c186c7f7b1f746133b26d9449117145a3b0a20e9",
+      "expected_bytes": 9571,
+      "observed_bytes": 9571,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 62,
+        "read_line_ranges": [
+          [
+            1,
+            62
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/tests/logs/receiver-unit-04-stdout.log",
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_bytes": 0,
+      "observed_bytes": 0,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "empty file verified",
+        "line_count": 0,
+        "read_line_ranges": []
+      }
+    },
+    {
+      "path": "integration/tests/logs/current-intake-04-stdout.log",
+      "expected_sha256": "6555c6a3c06de51f338a0d39131952bd459c1f06fb99a3e8fa91e7f5cc1af9a3",
+      "observed_sha256": "6555c6a3c06de51f338a0d39131952bd459c1f06fb99a3e8fa91e7f5cc1af9a3",
+      "expected_bytes": 1539,
+      "observed_bytes": 1539,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "full",
+        "line_count": 58,
+        "read_line_ranges": [
+          [
+            1,
+            58
+          ]
+        ]
+      }
+    },
+    {
+      "path": "integration/tests/logs/current-intake-04-stderr.log",
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_bytes": 0,
+      "observed_bytes": 0,
+      "matches_manifest": true,
+      "read_coverage": {
+        "extent": "empty file verified",
+        "line_count": 0,
+        "read_line_ranges": []
+      }
+    }
+  ],
+  "actual_checks": [
+    {
+      "id": "ZIP_PHYSICAL_STREAM",
+      "result": "PASS",
+      "code_ranges": [
+        "integration/check_readiness.py:207-292",
+        "integration/check_readiness.py:333-337"
+      ],
+      "design_ranges": [
+        "integration/design.md:184",
+        "integration/design.md:190-194"
+      ],
+      "test_ranges": [
+        "integration/tests/test_readiness.py:150-198",
+        "integration/tests/test_readiness.py:854-956"
+      ],
+      "observations": [
+        "Source bytes are bounded before parsing. Central records and entry counts are bounded before ZipFile creates member objects. Only stored/deflated entries below the declared per-file and aggregate limits proceed to decoding.",
+        "For stored entries, the compressed span must equal the declared uncompressed size. The exact sliced bytes are checked for decoded length and CRC.",
+        "For deflated entries, the raw stream is decoded with max_length equal to declared_size + 1. Any oversized result fails immediately. An accepted result must have exactly the declared length, EOF true, and both unused_data and unconsumed_tail empty, followed by a CRC comparison.",
+        "Opening each ZipFile member supplies local-name and overlap validation; the code does not use ZipExtFile.read as proof of actual output length. Local flags/method and non-descriptor local size/CRC fields are compared with central metadata.",
+        "The controlled-byte test helper writes mutually consistent local and central headers. Its regressions therefore exercise physical-stream checks instead of merely failing an unrelated metadata comparison. Tests cover stored hidden bytes, understated deflated lengths including an over-limit physical expansion, trailing bytes, concatenated streams, missing terminator despite correct output/CRC, corruption, and valid empty/nonempty streams.",
+        "ZIP and zlib errors become bounded BundleError rejections; invalid capture leaves input_identity null."
+      ]
+    },
+    {
+      "id": "PATH_REGISTRY_AND_BOUNDS",
+      "result": "PASS",
+      "code_ranges": [
+        "integration/check_readiness.py:102-142",
+        "integration/check_readiness.py:170-204",
+        "integration/check_readiness.py:261-292",
+        "integration/check_readiness.py:414-419",
+        "integration/check_readiness.py:552-562"
+      ],
+      "design_ranges": [
+        "integration/design.md:84-90",
+        "integration/design.md:101",
+        "integration/design.md:180",
+        "integration/design.md:194"
+      ],
+      "test_ranges": [
+        "integration/tests/test_readiness.py:355-384",
+        "integration/tests/test_readiness.py:598-642",
+        "integration/tests/test_readiness.py:721-750",
+        "integration/tests/test_readiness.py:762-782",
+        "integration/tests/test_readiness.py:815-829",
+        "integration/tests/test_readiness.py:958-970"
+      ],
+      "observations": [
+        "Canonicalization rejects unsafe components, control/surrogate characters, paths over 4096 UTF-8 bytes, and paths over 32 components before splitting for registry construction. For directories exactly one trailing slash is removed before component validation.",
+        "The registry stores individual component names, kinds and child mappings instead of copies of every cumulative prefix. Explicit duplicates, casefold spelling differences in files or implied directories, and file/directory ancestor conflicts are rejected in either insertion order by the node-kind comparison.",
+        "A directory first implied by a child can later be supplied explicitly with identical spelling and type. Ordinary shared directories and distinct files under overlapping ownership prefixes remain valid.",
+        "Raw bundle paths and explicit directory entries are validated/count-limited before optional wrapper removal. A single wrapper is selected only under the documented manifest/root rule.",
+        "changed_files is limited to 512 entries before its registry is constructed. Cross-module checks use the same canonical component registry over at most the seven recognized modules; a detected conflict keeps overall intake FAIL.",
+        "The 4096-byte ASCII and multibyte rejection cases and the 513-path rejection run successfully. Allocation reasoning comes from the data structure and explicit limits; no empirical peak-memory benchmark or exact-boundary positive test was newly performed."
+      ]
+    },
+    {
+      "id": "CAPTURE_MANIFEST_AND_TRANSPORT",
+      "result": "PASS",
+      "code_ranges": [
+        "integration/check_readiness.py:74-99",
+        "integration/check_readiness.py:145-204",
+        "integration/check_readiness.py:295-337",
+        "integration/check_readiness.py:376-433",
+        "integration/check_readiness.py:467-487"
+      ],
+      "test_ranges": [
+        "integration/tests/test_readiness.py:329-467",
+        "integration/tests/test_readiness.py:554-605",
+        "integration/tests/test_readiness.py:644-663",
+        "integration/tests/test_readiness.py:713-824",
+        "integration/tests/test_readiness.py:972-978"
+      ],
+      "observations": [
+        "Captured files are immutable bytes behind a read-only mapping. Identity is computed from the exact archive and the specified sorted logical content records, with the manifest digest recorded separately.",
+        "Directory capture rejects links and special files, bounds reads and counts, and compares file/directory identity before and after capture. This matches the documented cooperative-change scope rather than claiming a hostile-filesystem sandbox.",
+        "Strict JSON checks reject duplicate keys, invalid UTF-8, non-finite numbers, and excessive nesting/number conversion. Manifest membership, byte counts, SHA-256 values and required transport files are checked before readiness classifications.",
+        "A manifest-declared missing file is FAIL. An otherwise intact manifest with absent changed-file payloads is BLOCKED, with or without an opaque patch. Empty changed_files and undeclared nontransport files are BLOCKED. Missing full payloads are still ownership checked.",
+        "tests/ and patches/ are transport material unless explicitly declared; the receiver neither executes supplied test code nor applies patches. The inert-code marker and input-stability assertions passed."
+      ]
+    },
+    {
+      "id": "PIN_POLICY_AND_STATUS_INVARIANTS",
+      "result": "PASS",
+      "code_ranges": [
+        "integration/check_readiness.py:23-36",
+        "integration/check_readiness.py:345-373",
+        "integration/check_readiness.py:403-433",
+        "integration/check_readiness.py:436-599"
+      ],
+      "test_ranges": [
+        "integration/tests/test_readiness.py:214-327",
+        "integration/tests/test_readiness.py:469-552",
+        "integration/tests/test_readiness.py:665-711",
+        "integration/tests/test_readiness.py:784-790"
+      ],
+      "observations": [
+        "Configuration accepts exactly the documented schema and module IDs. Required modules 01, 02, 03, 04, 05 and 07 are constants; absent optional 06 is allowed while a supplied invalid 06 fails.",
+        "Unknown case/ownership pins, missing expected input hashes and unaccepted bases block readiness. Known hash mismatches and ownership violations fail. Configuration/argument failures use exit 2, contract/bundle failures exit 1, unresolved inputs exit 3, and valid intake exit 0. Failure takes precedence over dependency blocks.",
+        "URL-shaped upstream arguments and repeated/unknown CLI IDs are rejected before capture. Contract and configuration capture are limited to 256 KiB and checked with strict JSON; the supplied reference contract SHA-256 matches the config pin.",
+        "Producer run status is preserved as a claim. Producer FAIL, BLOCKED, NOT_RUN or nonempty blockers cannot upgrade readiness and produce a separate BLOCKED producer check while packaging may still PASS.",
+        "Producer extras cannot override e2e NOT_RUN, dot_review PENDING, customer/course acceptance NOT_RUN or deliverable false. These fields are initialized for ordinary reports and configuration/argument error reports.",
+        "The manifest-listed current intake is correctly BLOCKED with exit 3, all six required modules missing and the frozen case-set pin unresolved. These are intentional dependencies, not a preparation-code rejection."
+      ]
+    },
+    {
+      "id": "EVIDENCE_AND_INDEPENDENT_EXECUTION",
+      "result": "PASS",
+      "observations": [
+        "All four source identities recorded in receiver-results-04.json match the manifest-listed current code, test, policy and contract bytes.",
+        "All four recorded raw log hashes and sizes match their files. receiver-unit-04-stderr.log contains 57 named successful tests and the concluding OK; stdout is empty.",
+        "current-intake-04-stdout.log is byte-identical to current-intake.json and preserves BLOCKED/3, E2E NOT_RUN and deliverable false; current-intake stderr is empty.",
+        "The entire inspected 57-test suite was independently rerun in the frozen review snapshot with -E and -B and returned exit 0. The no-upstream test independently exercised the current unpinned config through the public API.",
+        "No separate standalone current-intake CLI process was rerun by this reviewer; its supplied canonical raw output was checked and the corresponding behavior is covered by the rerun suite."
+      ]
+    }
+  ],
+  "independent_execution": {
+    "command": "python -E -B -m unittest discover -s integration/tests -p 'test_*.py' -v",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "cwd": "/workspace/scratch/ed6a237c07de/work/review/code-v2",
+    "started_at_utc": "2026-10-18T19:04:18.339313+00:00",
+    "finished_at_utc": "2026-10-18T19:04:19.268776+00:00",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+    "raw_exit_code": 0,
+    "executed_tests": 57,
+    "result": "OK",
+    "reported_test_seconds": 0.861,
+    "input_hashes_unchanged": true,
+    "log": {
+      "path": "/workspace/scratch/ed6a237c07de/work/review/code-review-v2.log",
+      "bytes": 10303,
+      "sha256": "042515e44935a64c196af154e47b897fbcb0a5b96e13d55c45c50f0c5e92f97c"
+    }
+  },
+  "material_findings": [],
+  "advisory_findings": [],
+  "limits": [
+    "A finite behavior suite and source review do not establish exhaustive ZIP compatibility or resistance to every malformed archive. The documented conventional ZIP, no ZIP64 and stored/deflated-only boundaries remain in force.",
+    "File identity checks detect cooperative edits and reject ordinary links; hostile concurrent ancestor replacement was neither claimed nor tested.",
+    "Component allocation was reviewed structurally and rejection behavior rerun; no universal runtime or peak-memory guarantee is asserted.",
+    "Exact contract-byte agreement is relative to the supplied reference and receiver pin. No unlisted original contract, repository commit or remote PR was inspected.",
+    "The test suite is synthetic. Package integrity does not prove upstream code semantics, data cleanliness, correct answers, real cases, model execution, human review, or final delivery approval.",
+    "The current unresolved ownership/case pins and missing required upstream bundles continue to block actual integration. E2E remains NOT_RUN, dot review PENDING, customer/course acceptance NOT_RUN, and deliverable false."
+  ]
+}

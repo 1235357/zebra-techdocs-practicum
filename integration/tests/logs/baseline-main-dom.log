@@ -1,0 +1,53 @@
+{
+  "run_id": "main-dom",
+  "started_at_utc": "2026-10-18T18:40:18.401306+00:00",
+  "finished_at_utc": "2026-10-18T18:40:18.461716+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "test_flow.cjs"
+  ],
+  "cwd": "/tmp/zebra08-baseline-1i44m74e/main/prototype/diagnostic",
+  "raw_exit_code": 0,
+  "timed_out": false,
+  "timeout_seconds": 30,
+  "stdout_bytes": 709,
+  "stdout_sha256": "79ca86cf55919980a20deb7dd4a5c86bb440c2e76f482922ee492537b199157b",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "encoding": "UTF-8"
+}
+
+--- RAW STDOUT ---
+{
+  "kind": "isolated_javascript_dom_stub_tests_not_browser_or_device_tests",
+  "checks": [
+    {
+      "name": "unknown context asks output clarification",
+      "status": "PASS"
+    },
+    {
+      "name": "15.0 Intent path includes action/category/delivery",
+      "status": "PASS"
+    },
+    {
+      "name": "other version retains applicability warning",
+      "status": "PASS"
+    },
+    {
+      "name": "keystroke does not prescribe Intent configuration",
+      "status": "PASS"
+    },
+    {
+      "name": "all 27 combinations preserve uncertainty and actual-test boundary",
+      "status": "PASS"
+    },
+    {
+      "name": "no external scripts or network API calls",
+      "status": "PASS"
+    }
+  ]
+}
+
+--- RAW STDERR ---
+
+--- END ---

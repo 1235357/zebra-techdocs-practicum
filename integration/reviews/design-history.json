@@ -1,0 +1,242 @@
+{
+  "review_kind": "Task-specific artifact reviews; no EGM adoption/runtime certificate",
+  "initial_reviews": [
+    {
+      "role": "comprehension",
+      "raw_report_sha256": "ea73c96b8af7a31cf1a8fd55c5cc900941aa7e75257e66d41a16a95da8d1a111",
+      "target_design_sha256": "bba5223fc4c4ca4056b1fa4ae1e4bd54985bc1391c496aa57dc426287d989fdc",
+      "verdict": {
+        "status": "NEEDS_REVISION",
+        "blocking_findings": [
+          "COMP-01"
+        ],
+        "summary": "The purpose, current BLOCKED state, read-only receiver boundary and evidence/approval distinctions are clear. Resolve unsupported-operation recognition and status handling before relying on the design as an implementation contract. Seed evidence also needs reproducible identity before acceptance.",
+        "scope": "Comprehension of the frozen packet only; no code, runtime, product readiness or EGM adoption certification."
+      },
+      "findings": [
+        {
+          "id": "COMP-01",
+          "location": "design.md:101-110,144-147",
+          "evidence": {
+            "observed_text": [
+              "changed_files must name full-file paths present at the same bundle paths.",
+              "Deletions, renames and patch-only payloads are assigned BLOCKED.",
+              "The specified handoff has a changed_files string array but no operation or payload-kind field; patches are opaque."
+            ],
+            "reasoning_example": "An absent declared changed path in an otherwise self-consistent manifest can represent an incomplete full-file delivery, an intended deletion, or a patch-only delivery. No recognition rule or common disposition is specified. A new full file alone also cannot distinguish an addition from a rename whose old path was omitted. These are deductions from the proposed representation, not observed producer defects."
+          },
+          "consequence": "The promise to block unsupported operation kinds lacks a complete recognition rule. Implementers can assign different FAIL/BLOCKED outcomes to the same bytes, or appear to certify operation semantics that a final-state file list cannot establish.",
+          "required_action": "Define unsupported-payload recognition at the receiver boundary. Specify explicit producer declarations for unsupported operations, or state a deterministic disposition for missing/empty changed-file payloads and limit addition/replacement assertions to supplied files. State that undeclared history cannot be detected. Add acceptance examples separating incomplete full-file delivery from unsupported payloads, without parsing opaque patches or inventing shared application-contract fields.",
+          "severity": "medium",
+          "blocking": true,
+          "uncertainty": "The intended policy might block every absent declared file or require a separate unsupported-operation declaration. Neither rule is stated, so this reviewer has not selected one. This is a design interpretation blocker, not a demonstrated implementation defect."
+        },
+        {
+          "id": "COMP-02",
+          "location": "design.md:4,10,128-133",
+          "evidence": {
+            "observed_text": [
+              "The main baseline is identified by an exact commit.",
+              "The seed is described as supplied and already retrieved, with distinct diagnostic bytes.",
+              "No seed artifact hash or source-file identity is included."
+            ]
+          },
+          "consequence": "The intended test groups are understandable, but a cold reader cannot identify which seed bytes the preparation evidence is intended to reproduce.",
+          "required_action": "Before accepting seed execution evidence, record the exact seed artifact identity and captured source paths/hashes in the dependency record or resulting evidence index. Keep seed and main results separate unless shared source identity is demonstrated.",
+          "severity": "medium",
+          "blocking": false,
+          "uncertainty": "A uniquely identified seed capture may exist elsewhere, but it was neither read nor assumed. This does not prevent independent checker implementation; it limits later acceptance of seed evidence."
+        }
+      ],
+      "read_scope": "Frozen v1 design, reference contract, receiver configuration and neutral artifact protocol; independent no-history reviewers."
+    },
+    {
+      "role": "criticism",
+      "raw_report_sha256": "94d704f692a2f01bc73f199ccbd5fc91d6f21284e67dcc39be8c4b74c55eb03d",
+      "target_design_sha256": "bba5223fc4c4ca4056b1fa4ae1e4bd54985bc1391c496aa57dc426287d989fdc",
+      "verdict": {
+        "status": "REVISION_REQUIRED",
+        "reason": "Resolve C1's observable FAIL-versus-BLOCKED classification and unsupported-operation representation before implementing the affected intake rules. C2 and C3 are targeted nonblocking clarifications for resource and aggregate-path acceptance.",
+        "blocking_finding_ids": [
+          "C1"
+        ],
+        "acceptance_claim_assessment": "No unsupported promotion from package integrity to E2E execution or delivery approval was found in the reviewed design. Current unresolved pins are explicitly retained."
+      },
+      "findings": [
+        {
+          "id": "C1",
+          "location": [
+            "design.md:64-66",
+            "design.md:99-103",
+            "design.md:107-110",
+            "design.md:144-147"
+          ],
+          "evidence": {
+            "classification": "Observed specification conflict and missing classification rule",
+            "statements": [
+              "Every declared changed_file must be present at the same path in the bundle, and invalid provided packages receive FAIL/exit 1.",
+              "The same section and A7 require patch-only payloads, deletions and renames to be BLOCKED instead.",
+              "The required handoff representation provides only a nonempty array of changed path strings; it provides no operation or payload discriminator."
+            ],
+            "counterexample": "A manifest-consistent bundle contains the required transport files and patches/source.patch, with changed_files=[\"owned/file.py\"] but without owned/file.py. It simultaneously violates the full-file presence requirement and fits the expressly BLOCKED patch-only case. If a changed path is absent, the listed fields also do not distinguish an intended deletion from an incomplete full-file submission. An intended rename cannot generally be inferred from a snapshot while its patch remains opaque."
+          },
+          "consequence": "Two conforming implementations can emit different exit codes for the same intact unsupported package. The promised deletion/rename handling is not fully representable or testable using the specified handoff fields.",
+          "required_action": "Define a deterministic rule and precedence for manifest-integrity errors versus absent full-file payloads. Either add an explicit receiver-level payload/operation declaration, or narrow the guarantee to what can be observed without interpreting patches or a base tree. Specify that the checker cannot infer undeclared rename/deletion semantics. Add distinct acceptance examples for an integrity failure, an intact patch-only package and an absent changed-file payload.",
+          "severity": "medium",
+          "blocking": true,
+          "uncertainty": "The ambiguity is present in the design bytes; no implementation or actual misclassification was inspected. This is a receiver-policy decision and need not change the shared application data contract."
+        },
+        {
+          "id": "C2",
+          "location": [
+            "design.md:62-64",
+            "design.md:78-88",
+            "design.md:94-99",
+            "design.md:146"
+          ],
+          "evidence": {
+            "classification": "Concrete implementation hazard; not an observed implementation defect",
+            "statements": [
+              "The design sets a 512-entry limit, a 64 MiB ZIP source limit and bounded streamed file reads.",
+              "It does not state when entry-count limits must be enforced relative to constructing archive metadata, nor define bounded reads for the separately supplied config and contract files."
+            ],
+            "counterexample": "A ZIP below the source-byte cap can contain far more than 512 empty members. A reader that constructs all member objects before checking their count can allocate memory for every member before rejecting it. Similarly, an unrestricted read of --config or --contract can consume arbitrary bytes before their schema or hash is checked. These are plausible implementation paths, not observations of existing code."
+          },
+          "consequence": "The later size and entry checks can pass the nominal acceptance test of eventual rejection while allowing substantially larger memory consumption or a hang during initial input parsing.",
+          "required_action": "Make pre-parse input bounds explicit: cap configuration and contract reads, state the permitted archive-metadata strategy or its memory budget, and ensure excessive entries are rejected without retaining the entire excessive entry set. Include targeted acceptance cases for many empty ZIP members and an oversized policy/reference file, with bounded diagnostics.",
+          "severity": "medium",
+          "blocking": false,
+          "uncertainty": "The stated requirement for bounded intake may already be intended to cover these stages, and a careful implementation can satisfy it. This finding requests an explicit implementation/acceptance guard; it does not assert that all use of the Python ZIP library is unsafe."
+        },
+        {
+          "id": "C3",
+          "location": [
+            "design.md:77",
+            "design.md:86-90",
+            "design.md:101",
+            "design.md:146-147"
+          ],
+          "evidence": {
+            "classification": "Cross-module conflict semantics are underspecified",
+            "statements": [
+              "Casefold and file-versus-directory ancestor collisions are expressly rejected inside a bundle.",
+              "For the aggregate changed paths, the design says that a conflict between modules is FAIL but does not explicitly carry over those collision definitions.",
+              "Allowed-prefix configuration does not require prefixes of separate modules to be disjoint or casefold-distinct."
+            ],
+            "counterexample": "Separate valid bundles can declare src/Adapter.py and SRC/adapter.py under their respective configured prefixes, or pkg/node and pkg/node/child.py under nested prefixes. Each bundle can be individually collision-free, while the combined export cannot coexist on a case-insensitive filesystem or as an ordinary file tree."
+          },
+          "consequence": "An implementation that interprets cross-module conflict as exact string equality could report PASS for a combined declared export that cannot be assembled consistently.",
+          "required_action": "Explicitly apply the same canonical, casefold and file-ancestor conflict checks to the union of all included modules' declared changed paths, and add cross-module examples for both collision types. This can be clarified without forbidding intentionally nested ownership prefixes.",
+          "severity": "medium",
+          "blocking": false,
+          "uncertainty": "The broad word 'conflict' may already intend all these cases. This is a candidate failure under a narrower interpretation, not proof that the design requires or an implementation contains that failure."
+        }
+      ],
+      "read_scope": "Frozen v1 design, reference contract, receiver configuration and neutral artifact protocol; independent no-history reviewers."
+    },
+    {
+      "role": "readiness",
+      "raw_report_sha256": "706873ce7fbb31a348fb6e79efed8eb7098fcf9646c6e7168c4385969a80124d",
+      "target_design_sha256": "bba5223fc4c4ca4056b1fa4ae1e4bd54985bc1391c496aa57dc426287d989fdc",
+      "verdict": {
+        "status": "REVISIONS_REQUIRED",
+        "provisional": true,
+        "blocking_findings": [
+          "RDY-001",
+          "RDY-002",
+          "RDY-003"
+        ],
+        "reason": "Resolve the public interface representation, unsupported-payload classification and cross-module path-conflict definition before implementation under the frozen design. The deliberate absence of upstream modules and real cases is already represented appropriately.",
+        "next_gate": "Reconcile comprehension, make the material definitions concrete in a revised frozen packet, and obtain current relevant review before dependent implementation."
+      },
+      "findings": [
+        {
+          "id": "RDY-001",
+          "location": [
+            "design.md:60-66",
+            "design.md:116-123"
+          ],
+          "evidence": "The design names inspect_bundle(path), validate_intake(config_path, contract_path, upstream_paths), a frozen file mapping, package identity and integration-intake-report-1, but supplies no exact public argument/return representation or complete report field types. The output list does not define check/unresolved-item objects, per-module container shape, unavailable hash values, or the representation of directory identity.",
+          "consequence": "An implementer must design externally observable interfaces while claiming to implement an already frozen version. Two implementations can disagree on report structure and whether a directory capture has the same recorded identity. Error reports for unreadable or malformed configuration/contract inputs also have no defined shape.",
+          "required_action": "Freeze the public types and a concrete report schema or equally precise JSON examples. Define mandatory keys and enums, module/check/unresolved-item shapes, unavailable-value handling, stdout behavior on exit codes 1/2/3, and ZIP versus directory identity fields. If a directory identity uses an aggregate digest, specify its exact canonical preimage; otherwise define the complete file-record identity. State the inspect_bundle failure contract and the type of upstream_paths. Internal helper implementation details can remain free.",
+          "severity": "medium",
+          "blocking": true,
+          "uncertainty": "No implementation or report consumer was inspected. The blocker is missing specification for named public interfaces, not an observed incompatible implementation."
+        },
+        {
+          "id": "RDY-002",
+          "location": [
+            "design.md:99-103",
+            "design.md:108-110",
+            "design.md:144-147"
+          ],
+          "evidence": "Line 101 requires every changed_files path to have a full-file payload while classifying deletion, rename and patch-only payloads as BLOCKED. Line 110 requires a nonempty changed_files array. A4 classifies missing bytes as FAIL, while A7 requires patch-only input to be BLOCKED. The supported handoff fields contain no operation or payload-kind discriminator.",
+          "consequence": "A manifest-valid package containing transport metadata plus patches/change.diff and changed_files=['module/file.py'] can be treated either as a damaged full-file package or as an unsupported patch-only delivery. An empty changed_files array also competes with the unsupported-delivery classification. Deletions and renames cannot reliably be distinguished from absent full-file bytes using the specified fields.",
+          "required_action": "Define receiver-side classification and precedence for full-file, patch-only, deletion and rename deliveries without changing the shared application contract. Either specify explicit operation metadata or a deterministic rule that does not infer intent from arbitrary patch contents. Add acceptance examples distinguishing an unsupported but intact package (BLOCKED), a corrupted declared full-file package (FAIL), and malformed handoff metadata.",
+          "severity": "high",
+          "blocking": true,
+          "uncertainty": "These are alternative interpretations of the frozen prose and a constructed counterexample, not observed failures. A classification rule may already be intended, but it is absent from the supplied packet."
+        },
+        {
+          "id": "RDY-003",
+          "location": [
+            "design.md:77",
+            "design.md:86-90",
+            "design.md:101",
+            "design.md:147"
+          ],
+          "evidence": "Per-bundle reading explicitly rejects casefold and file-versus-directory ancestor collisions. The cross-module rule says only that a conflict between changed paths is FAIL. Receiver configuration permits overlapping allowed_prefixes and does not define the cross-module conflict relation.",
+          "consequence": "Two individually valid bundles can declare shared/A.txt versus shared/a.txt, or the file shared/assets versus shared/assets/icon.svg. A literal cross-module path intersection misses both cases. Whether these examples must fail before intake PASS is a material portability and proposed-integration decision.",
+          "required_action": "Define cross-module conflict checks over the union of all included declared file paths: exact equality, casefold equality and file-ancestor conflicts, including casefolded ancestors. State whether overlapping ownership prefixes are themselves allowed or only conflicting payloads fail. Add cross-bundle acceptance cases; per-bundle collision tests do not establish this behavior.",
+          "severity": "medium",
+          "blocking": true,
+          "uncertainty": "The broad word 'conflict' may have been intended to include every case. The finding requests a testable definition and does not assert that the design affirmatively permits these paths."
+        },
+        {
+          "id": "RDY-004",
+          "location": [
+            "design.md:77",
+            "design.md:84-90",
+            "design.md:143"
+          ],
+          "evidence": "Harmless ZIP directory entries are permitted, while the generic bundle-name rules reject empty path components; conventional ZIP directory entries end in '/'. The design also accepts one enclosing directory but does not state which names, depth or entry counts are measured before versus after stripping it.",
+          "consequence": "Ordinary ZIP directory entries and boundary-size wrapper cases can receive different decisions depending on normalization order. Applying file-path validation directly to prefixes ending in '/' would also reject the configuration's required prefix form.",
+          "required_action": "Clarify file-name versus directory-entry/prefix validation, including treatment of the single directory terminator. State that unsafe raw names are checked before any wrapper stripping, and define whether resource counts/depth include the wrapper and explicit directory entries. Include at least one ZIP with explicit directory records.",
+          "severity": "low",
+          "blocking": false,
+          "uncertainty": "Conventional ZIP handling suggests a reasonable implementation. This is a recommended precision improvement rather than an independent reason to stop the checker work."
+        },
+        {
+          "id": "RDY-005",
+          "location": [
+            "design.md:47-50",
+            "design.md:128-137",
+            "design.md:151"
+          ],
+          "evidence": "Baseline and seed execution are required, and several exact expected test counts are stated, but the reviewed packet does not identify the seed snapshot or the allowed local source paths and executable entry points. Only the main baseline commit is specified.",
+          "consequence": "The checker can be implemented, but A11 and the corresponding evidence records cannot be completed from this packet alone without obtaining the actual authorized baseline/seed artifacts. The stated counts cannot serve as execution evidence.",
+          "required_action": "Before the baseline-evidence phase, provide or record the authorized source locations and exact baseline/seed identities plus the commands to run after inspection. Treat unavailable sources or runtimes as explicit blocked observations. Keep this dependency separate from synthetic checker acceptance.",
+          "severity": "medium",
+          "blocking": false,
+          "uncertainty": "The design says the sources were already retrieved. This review did not inspect anything outside the packet and cannot determine whether another authorized implementation input already resolves the dependency."
+        }
+      ],
+      "read_scope": "Frozen v1 design, reference contract, receiver configuration and neutral artifact protocol; independent no-history reviewers."
+    }
+  ],
+  "reconciliation": {
+    "comprehension": "Reconstructed receiver behavior agrees with scope. COMP-01 resolved before readiness use.",
+    "material_changes": [
+      "Manifest integrity failure precedes intact missing-payload BLOCKED; no inferred deletion/rename semantics.",
+      "Report/API/identity and error types fixed.",
+      "Casefold and file-ancestor conflicts apply across modules.",
+      "ZIP/config/contract pre-parse bounds and wrapper normalization explicit.",
+      "Seed archive plus executed source identities recorded."
+    ],
+    "current_fresh_review": "design-review.json",
+    "later_precision": [
+      "Corrected escaped separators notation without semantic change.",
+      "Specified JSON depth 128 and URL argument exit 2 after behavioral checks; current code review sees these exact bytes."
+    ]
+  }
+}

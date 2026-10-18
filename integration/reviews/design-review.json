@@ -1,0 +1,330 @@
+{
+  "report_schema": "task-specific-design-review-1",
+  "report_identity": "design-v2-cold-design-review",
+  "review_session": "/root/cold_design_v2",
+  "role": "design reviewer: comprehension, then criticism, then implementation readiness",
+  "target": {
+    "design_version": "1.1",
+    "scope": "Module 08 integration-only preparation increment: an offline, read-only receiver, its own tests, and evidence/preparation artifacts.",
+    "packet_directory": "/workspace/scratch/ed6a237c07de/work/review/design-v2",
+    "governing_revision": "The Version 1.1 interface and capture clarifications at design.md lines 162-186 override ambiguous earlier prose."
+  },
+  "isolation": {
+    "conversation_history_used": false,
+    "allowed_packet_inputs_only": true,
+    "external_sources_or_prior_reports_read": false,
+    "out_of_packet_protocol_references_followed": false,
+    "submitted_code_executed": false,
+    "files_written": [
+      "/workspace/scratch/ed6a237c07de/work/review/reports-v2/design-review.json"
+    ],
+    "note": "Review was performed from the assigned manifest and its four named inputs. No baseline, implementation, upstream module task, external evidence contract, earlier review, or EGM source was inspected."
+  },
+  "input_verification": {
+    "range_convention": "Byte intervals are zero-based and half-open. Line intervals are one-based and inclusive.",
+    "manifest": {
+      "path": "MANIFEST.json",
+      "bytes": 615,
+      "sha256": "dac2e4ce126515c68225c6b5372ff534e653abaa046fc17808ad2efeefec3378",
+      "read_byte_ranges": [
+        [
+          0,
+          615
+        ]
+      ],
+      "read_lines": [
+        1,
+        21
+      ],
+      "full_bytes_read": true,
+      "external_authentication": "Not asserted; the manifest hash was calculated, not compared with an independently supplied trust anchor."
+    },
+    "review_inputs": [
+      {
+        "path": "contract-v1.reference.json",
+        "bytes": 2086,
+        "sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b",
+        "manifest_size_match": true,
+        "manifest_hash_match": true,
+        "read_byte_ranges": [
+          [
+            0,
+            2086
+          ]
+        ],
+        "read_lines": [
+          1,
+          77
+        ],
+        "full_bytes_read": true
+      },
+      {
+        "path": "design.md",
+        "bytes": 23462,
+        "sha256": "5b4da80bc57f19a752b9aea486ffb08222902794a14144c1de08670b3758666a",
+        "manifest_size_match": true,
+        "manifest_hash_match": true,
+        "read_byte_ranges": [
+          [
+            0,
+            23462
+          ]
+        ],
+        "read_lines": [
+          1,
+          186
+        ],
+        "full_bytes_read": true
+      },
+      {
+        "path": "module-ownership.json",
+        "bytes": 1863,
+        "sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df",
+        "manifest_size_match": true,
+        "manifest_hash_match": true,
+        "read_byte_ranges": [
+          [
+            0,
+            1863
+          ]
+        ],
+        "read_lines": [
+          1,
+          61
+        ],
+        "full_bytes_read": true
+      },
+      {
+        "path": "neutral-protocol.md",
+        "bytes": 3916,
+        "sha256": "fb9d30020efc423903e448523674a6e840e02bfe9a565846e8f2fd2fa6f6529a",
+        "manifest_size_match": true,
+        "manifest_hash_match": true,
+        "read_byte_ranges": [
+          [
+            0,
+            3916
+          ]
+        ],
+        "read_lines": [
+          1,
+          36
+        ],
+        "full_bytes_read": true
+      }
+    ],
+    "all_manifest_members_verified": true,
+    "coverage_gaps": []
+  },
+  "comprehension": {
+    "outcome": "The increment prepares a reproducible receiver and honest evidence structure before upstream deliveries and a frozen real-case set exist. Passing receiver checks only permits subsequent manual content review.",
+    "behavior_reconstruction": [
+      {
+        "stage": "Invocation and policy",
+        "behavior": "Accept explicitly supplied existing local ZIP files or directories for IDs 01-07. Reject duplicate CLI IDs before making a mapping, unknown IDs, URLs and malformed arguments. Resolve explicit relative paths against the caller cwd. Read config and contract from regular non-symlink files with a 256 KiB cap each. Config errors precede bundle checks. The receiver policy has exact module keys and a fixed required set 01, 02, 03, 04, 05, 07; optional 06 is checked fully when supplied.",
+        "evidence": [
+          "design.md:60-80",
+          "design.md:166-176",
+          "design.md:182",
+          "module-ownership.json:1-61"
+        ]
+      },
+      {
+        "stage": "Capture and resource limits",
+        "behavior": "Capture supplied bytes into an immutable snapshot without extraction, submitted imports, command execution, URL access or input mutation. Enforce 512 raw entries, 32 raw path components, 8 MiB per uncompressed file, 32 MiB total uncompressed bytes and 64 MiB ZIP source bytes. Before ZipFile construction, bound and validate conventional ZIP central-directory metadata, rejecting multidisk and ZIP64. Directory capture rejects symlinks, special files and multiple hard links, with before/after identity, size and mtime checks under an expressly cooperative filesystem model.",
+        "evidence": [
+          "design.md:14",
+          "design.md:82-90",
+          "design.md:166",
+          "design.md:180-184"
+        ]
+      },
+      {
+        "stage": "Paths, wrapper and captured identity",
+        "behavior": "Validate raw POSIX names and explicit/implied directory spellings before optional wrapper stripping. Reject traversal, ambiguous components, casefold collisions and file/ancestor conflicts. Permit exactly one enclosing directory only under the stated manifest and common-root rule; do not search for another root. Hash exact archive bytes separately from the logical captured-file content, including the manifest. Failed capture has no invented partial identity.",
+        "evidence": [
+          "design.md:84-90",
+          "design.md:178-180"
+        ]
+      },
+      {
+        "stage": "Packaging and proposed payload",
+        "behavior": "Strictly decode JSON, reject duplicate keys and invalid numeric forms, and accept either stated manifest files representation. Require exact membership, size and digest coverage for every regular file except the manifest. Require RESULT.md, handoff.json and valid producer-specific tests/results.json. Every changed path is unique, canonical, ownership checked and must have its full-file payload. Integrity errors fail; an intact package lacking a changed payload, having no changed files, or having an undeclared nontransport file blocks. Patches and undeclared tests remain inert transport evidence. Deletions and rename semantics require later manual Git diff review.",
+        "evidence": [
+          "design.md:94-110",
+          "design.md:147",
+          "design.md:182"
+        ]
+      },
+      {
+        "stage": "Pins and producer claims",
+        "behavior": "Validate the handoff types, identity, branch and repository-specific PR syntax. Missing known input keys, unresolved ownership/case pins and a syntactically valid unaccepted base block readiness; actual known-hash mismatches or declared paths outside known ownership fail. Compare every included module for exact, casefold and ancestor changed-path conflicts. Producer run_status and blockers remain claims: non-PASS status or nonempty blockers prevents readiness without becoming evidence of local execution. A false customer_data_included field is only a producer declaration.",
+        "evidence": [
+          "design.md:77-80",
+          "design.md:101-112",
+          "design.md:145-149"
+        ]
+      },
+      {
+        "stage": "Public result and delivery boundary",
+        "behavior": "inspect_bundle returns the specified frozen snapshot or a bounded BundleError. validate_intake reports expected input errors. main prints one JSON object plus newline for validation and argument errors, with a conventional help exception. Exit 2 denotes invalid CLI/config, exit 1 an invalid contract/bundle, exit 3 unresolved inputs, and exit 0 passed package/pin checks. Failure outranks blocking. All result shapes preserve E2E NOT_RUN, human dot review PENDING, customer/course acceptance NOT_RUN and deliverable false. The separately prepared integration-only artifacts may later be delivered as a draft PR and result ZIP; the receiver does not itself apply code or approve a delivery.",
+        "evidence": [
+          "design.md:37-56",
+          "design.md:114-124",
+          "design.md:156-178"
+        ]
+      }
+    ],
+    "default_configuration_reconstruction": {
+      "required_modules": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "07"
+      ],
+      "optional_module": "06",
+      "contract_pin_matches_packet_reference": true,
+      "accepted_base_commits": [
+        "072c98ba01698c0bbbe7d34227e46ef51fded37e"
+      ],
+      "case_set_sha256": null,
+      "ownership_and_case_hash_keys": "Null for every module, deliberately unconfirmed.",
+      "no_upstream_expected_result": "BLOCKED, exit 3, all six required IDs missing; E2E NOT_RUN and deliverable false.",
+      "interpretation": "These nulls are explicit upstream dependencies, not a contradiction or a blocker to implementing and testing this receiver."
+    },
+    "implementation_freedom": [
+      "Internal helper names and decomposition can vary while preserving the stated public functions, immutable snapshot and report invariants.",
+      "The exact diagnostic check-code vocabulary and detail wording can be chosen consistently within the specified schema and bounds.",
+      "Producer-specific test JSON requires valid JSON but has no common execution-results schema; stronger semantic interpretation is explicitly deferred.",
+      "Ownership prefixes, frozen case identity, exact case input key names and eventual adapter/UI commands must come from later accepted upstream information."
+    ]
+  },
+  "criticism": {
+    "counterexamples_checked": [
+      {
+        "case": "A manifest lists a changed file that is missing, while a patch is present.",
+        "design_response": "FAIL from manifest membership takes precedence; the patch cannot upgrade it to a represented or checked payload.",
+        "assessment": "Concrete and consistent.",
+        "evidence": [
+          "design.md:101",
+          "design.md:147"
+        ]
+      },
+      {
+        "case": "A manifest is intact but changed_files names an absent destination, or changed_files is empty.",
+        "design_response": "BLOCKED with FULL_PAYLOAD_MISSING or NO_CHANGED_FILES; absent bytes do not suppress ownership checks.",
+        "assessment": "Concrete and consistent; no deletion/rename inference is promised.",
+        "evidence": [
+          "design.md:101"
+        ]
+      },
+      {
+        "case": "Required modules are valid but an optional 06 package is supplied and invalid.",
+        "design_response": "The supplied optional package still participates in validation and can fail the proposed set.",
+        "assessment": "Optionality cannot silently mask an invalid supplied dependency.",
+        "evidence": [
+          "design.md:20",
+          "design.md:172"
+        ]
+      },
+      {
+        "case": "Different modules declare a file and its descendant, or use case variants of the same file or ancestor.",
+        "design_response": "Cross-module exact, casefold and ancestor conflicts fail even if ownership prefixes overlap.",
+        "assessment": "The revision closes the relevant portable-path collision ambiguity.",
+        "evidence": [
+          "design.md:101",
+          "design.md:180"
+        ]
+      },
+      {
+        "case": "A package declares PASS and embeds a test or patch that would write a marker if executed.",
+        "design_response": "All supplied payloads remain bytes; producer claims cannot override E2E, approval or deliverable fields.",
+        "assessment": "The design preserves the distinction between package integrity and observed execution.",
+        "evidence": [
+          "design.md:14",
+          "design.md:99-103",
+          "design.md:124",
+          "design.md:148",
+          "design.md:176"
+        ]
+      },
+      {
+        "case": "ZIP metadata claims an excessive member count, huge directory, embedded NUL name or inconsistent sizes before decompression.",
+        "design_response": "Bound and walk central-directory metadata before ZipFile construction; reject unsupported forms and original-name NULs; then use bounded member reads.",
+        "assessment": "The stated approach is concrete enough to implement; its actual correctness still needs code and adversarial fixture review.",
+        "evidence": [
+          "design.md:84",
+          "design.md:180",
+          "design.md:184"
+        ]
+      },
+      {
+        "case": "No upstream packages or case/ownership pins have arrived.",
+        "design_response": "Return the complete mandatory report with missing dependencies and exit 3, while synthetic fully pinned inputs can exercise the PASS branch.",
+        "assessment": "An intentional staged deliverable, not an implementation-readiness contradiction.",
+        "evidence": [
+          "design.md:8",
+          "design.md:16",
+          "design.md:141-145",
+          "design.md:172-176",
+          "module-ownership.json:9-59"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "id": "D2-LOW-01",
+        "title": "The canonical-serialization example contains literal quote escapes.",
+        "severity": "LOW",
+        "blocking": false,
+        "status": "OPEN_NONBLOCKING",
+        "location": {
+          "path": "design.md",
+          "lines": [
+            178,
+            178
+          ],
+          "byte_range": [
+            20576,
+            21400
+          ]
+        },
+        "evidence": "The json.dumps separators argument in line 178 contains literal backslashes before its quote characters. The bytes were rechecked directly. That argument cannot be copied as executable Python.",
+        "consequence": "An implementer must correct the prose escaping when transcribing the identity helper. The surrounding definition still makes the intended compact comma/colon JSON serialization clear, so this does not leave a material behavioral choice unresolved.",
+        "required_action": "No blocking action is required before implementation. When transcribing or tidying this example, use separators=(\",\", \":\") in executable Python; making the record sort explicitly by path would also remove minor notation doubt.",
+        "uncertainty": "The literal escaping issue is directly observed. This is a document-notation finding, not an assertion that any unseen implementation computes an incorrect digest.",
+        "confidence": "HIGH"
+      }
+    ],
+    "material_blockers_found": [],
+    "deliberate_dependencies_not_reclassified_as_defects": [
+      "Unreceived upstream result bundles and frozen real-case set.",
+      "Null accepted ownership prefixes and per-module case-set input key names.",
+      "Actual model access, adapter/UI commands, manual content review and final human acceptance.",
+      "Baseline/seed source execution evidence that is expressly produced and assessed separately."
+    ]
+  },
+  "readiness": {
+    "verdict": "READY_FOR_PREPARATION_IMPLEMENTATION",
+    "ready_to_implement_this_preparation_increment": true,
+    "rationale": "The current packet supplies concrete public APIs, mandatory report fields, status precedence, immutable byte identities, input/resource bounds, safe capture sequencing, payload/pin classifications and observable acceptance cases. No material contradiction or missing decision was found that prevents implementation of this small read-only preparation increment. The single notation defect can be corrected during transcription without changing the reviewed behavior.",
+    "material_behavior_api_resource_ambiguities": [],
+    "scope_of_readiness": "Implement the integration-only receiver, synthetic tests and honest preparation/evidence artifacts under design version 1.1.",
+    "current_real_intake_readiness": "BLOCKED_BY_DECLARED_UPSTREAM_DEPENDENCIES",
+    "implementation_correctness": "NOT_ASSESSED_NO_IMPLEMENTATION_IN_PACKET",
+    "real_end_to_end_execution": "NOT_ESTABLISHED",
+    "approval_or_runtime_certification": "NOT_ASSESSED",
+    "next_gate": "Review exact implementation bytes and raw locally observed test evidence against this design; reconcile any concrete defects before treating that implementation as checked."
+  },
+  "limits": [
+    "This is a design-only review. A ready verdict means no material blocker was found for the stated preparation increment; it is not proof that future implementation is correct.",
+    "No source code, executed test output, remote Git state, upstream module contract, real case data, model answer or customer data was inspected.",
+    "The reference contract digest matches both packet manifest and receiver configuration. Byte identity with an out-of-packet original CONTRACT.json was not independently checked.",
+    "The stated baseline/seed counts are treated as predicted design statements, not observed executions. Their correctness and source availability were not assessed.",
+    "The cooperative concurrent-filesystem limitation and absence of cryptographic source-origin proof are accepted explicit boundaries, not silently strengthened promises.",
+    "The external evidence-contract.md reference in neutral-protocol.md was not followed under the packet-only assignment. No EGM adoption, source fidelity or runtime certification was assessed.",
+    "No consensus vote, prior finding disposition or unseen baseline was used to determine the verdict."
+  ]
+}

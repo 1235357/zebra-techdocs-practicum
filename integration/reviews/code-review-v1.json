@@ -1,0 +1,469 @@
+{
+  "schema_version": "independent-code-evidence-review-1",
+  "reviewed_at_utc": "2026-10-18T18:58:08.175450+00:00",
+  "review_kind": "Fresh code and execution-evidence assessment of frozen code-v1",
+  "snapshot": {
+    "root": "/workspace/scratch/ed6a237c07de/work/review/code-v1",
+    "manifest_sha256": "8c70b4f3333e63d492ef44332c9d38d3f1bd46202a6c61f9dc2eaabea19fc2ac",
+    "input_count": 22,
+    "hash_verification_before_read": "PASS: all 22 declared byte counts and SHA-256 values matched before content review",
+    "hash_verification_after_execution": "PASS: all 22 declared inputs unchanged after reviewer execution",
+    "read_coverage": [
+      {
+        "path": "integration/README.md",
+        "read": "full",
+        "line_range": [
+          1,
+          95
+        ],
+        "bytes": 10175,
+        "sha256": "d53b6629f75c6b6c72b3f99cd7ec4e0ae910c98c47905f3d3a7aeab0ff76a59b"
+      },
+      {
+        "path": "integration/acceptance.json",
+        "read": "full",
+        "line_range": [
+          1,
+          72
+        ],
+        "bytes": 2247,
+        "sha256": "165636b34e9d6e73ed7b812d365c00a7c1fcf724a597551c1ae9f0d4687b9e2a"
+      },
+      {
+        "path": "integration/check_readiness.py",
+        "read": "full",
+        "line_range": [
+          1,
+          559
+        ],
+        "bytes": 28226,
+        "sha256": "fde46ae8db83af34469eacf07e4712ae555f1a666de26ad29f5bec887f9aaa15"
+      },
+      {
+        "path": "integration/contract-v1.reference.json",
+        "read": "full",
+        "line_range": [
+          1,
+          77
+        ],
+        "bytes": 2086,
+        "sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+      },
+      {
+        "path": "integration/demo-script.md",
+        "read": "full",
+        "line_range": [
+          1,
+          110
+        ],
+        "bytes": 8047,
+        "sha256": "1ad7ce4c52ebe84301eb0551733cc67a2a82f685106d534a2b54fe2e4f33f9d1"
+      },
+      {
+        "path": "integration/design.md",
+        "read": "full",
+        "line_range": [
+          1,
+          188
+        ],
+        "bytes": 23790,
+        "sha256": "91a4688f256a99bf2ab3149e501fa1914c2e79e0ee81dc6cf4a0de852ca9503e"
+      },
+      {
+        "path": "integration/module-ownership.json",
+        "read": "full",
+        "line_range": [
+          1,
+          61
+        ],
+        "bytes": 1863,
+        "sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df"
+      },
+      {
+        "path": "integration/release-checklist.md",
+        "read": "full",
+        "line_range": [
+          1,
+          62
+        ],
+        "bytes": 7754,
+        "sha256": "110980027328e0cc28215907341319899373d3ff8d5832c05761bc45e3958b2e"
+      },
+      {
+        "path": "integration/review-packet.md",
+        "read": "full",
+        "line_range": [
+          1,
+          50
+        ],
+        "bytes": 5937,
+        "sha256": "c7b8d3c97d754db725c6c6b7e9e95e618ac071c703314b168d39c3414fe0293d"
+      },
+      {
+        "path": "integration/tests/baseline-results.json",
+        "read": "full",
+        "line_range": [
+          1,
+          464
+        ],
+        "bytes": 17997,
+        "sha256": "952586de26ffdb1e388523b3999e34106b7a269a90431ab26bf54ce2d9652c4e"
+      },
+      {
+        "path": "integration/tests/current-intake.json",
+        "read": "full",
+        "line_range": [
+          1,
+          58
+        ],
+        "bytes": 1539,
+        "sha256": "f873898437b7aa6d331905861aee3841c8b93cab6bc851f7363fa71d19091e1a"
+      },
+      {
+        "path": "integration/tests/logs/baseline-main-context.log",
+        "read": "full",
+        "line_range": [
+          1,
+          37
+        ],
+        "bytes": 1325,
+        "sha256": "5d536589ed1ba9a5911fcf9ffd2efd9fa1f9a50cf75243114873d421859e7dd1"
+      },
+      {
+        "path": "integration/tests/logs/baseline-main-dom.log",
+        "read": "full",
+        "line_range": [
+          1,
+          53
+        ],
+        "bytes": 1394,
+        "sha256": "d5931eb4b479918462e0780b8a7c703e8b6e0749fdbf00d9636fc13157ca64d4"
+      },
+      {
+        "path": "integration/tests/logs/baseline-main-retrieval.log",
+        "read": "full",
+        "line_range": [
+          1,
+          53
+        ],
+        "bytes": 1970,
+        "sha256": "dd459279833955d0578e397a997e2caf86e731fce235c1741365621d8c07daee"
+      },
+      {
+        "path": "integration/tests/logs/baseline-seed-dom.log",
+        "read": "full",
+        "line_range": [
+          1,
+          69
+        ],
+        "bytes": 1858,
+        "sha256": "06e243c2a716c5eb027c69113f385d9c51e28b32f57027ed04c3c70ad8b3dfb1"
+      },
+      {
+        "path": "integration/tests/logs/current-intake-01-stderr.log",
+        "read": "full",
+        "line_range": [],
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "integration/tests/logs/current-intake-01-stdout.log",
+        "read": "full",
+        "line_range": [
+          1,
+          58
+        ],
+        "bytes": 1539,
+        "sha256": "f873898437b7aa6d331905861aee3841c8b93cab6bc851f7363fa71d19091e1a"
+      },
+      {
+        "path": "integration/tests/logs/receiver-unit-01-stderr.log",
+        "read": "full",
+        "line_range": [
+          1,
+          55
+        ],
+        "bytes": 8335,
+        "sha256": "79abd4f8b58ee297fe497daf9191ea54a752815c71aaf7dafca13d51ef38251d"
+      },
+      {
+        "path": "integration/tests/logs/receiver-unit-01-stdout.log",
+        "read": "full",
+        "line_range": [],
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "integration/tests/receiver-results-01.json",
+        "read": "full",
+        "line_range": [
+          1,
+          98
+        ],
+        "bytes": 3332,
+        "sha256": "c6ab60e4cf7755e251bc781c7a0df8e0df2ad426292b53aa1fb1da12fa027881"
+      },
+      {
+        "path": "integration/tests/results.json",
+        "read": "full",
+        "line_range": [
+          1,
+          406
+        ],
+        "bytes": 14868,
+        "sha256": "9274d8ae1da7bfe479bae5d2e151c1d60fb0822ee8e3172bd7fd64b84bb21c4b"
+      },
+      {
+        "path": "integration/tests/test_readiness.py",
+        "read": "full",
+        "line_range": [
+          1,
+          850
+        ],
+        "bytes": 42481,
+        "sha256": "e60326750e42d5932d023334e224536a30715d49f2b352ce191b3c8a0900284d"
+      }
+    ]
+  },
+  "scope": {
+    "assessed": "Small offline receiver: implementation, FAIL/BLOCKED distinctions, manifest and identity checks, resource/path handling, producer-claim boundaries, recorded tests, acceptance and documentation",
+    "excluded": [
+      "Unlisted files and previous reviews",
+      "Other workspaces and author conversation",
+      "Network and Git operations",
+      "Submitted bundle code execution",
+      "Hostile concurrent-filesystem sandbox certification",
+      "EGM runtime certification",
+      "Real E2E execution, privacy certification, dot/customer/course approval"
+    ],
+    "execution_permission_used": "Reviewed authored receiver/tests and reviewer-generated temporary data only; frozen inputs were not modified"
+  },
+  "verdict": {
+    "status": "REVISION_REQUIRED",
+    "blocking_findings": [
+      "CR1"
+    ],
+    "summary": "All 50 authored receiver tests pass independently, and the recorded status boundaries are generally accurate. A reproducible ZIP member-size validation defect lets malformed stored and deflated packages return packaging/intake PASS contrary to the declared integrity contract. Correct CR1 before treating this exact implementation as approved. CR2 is a measured allocation concern with the maximal failure scenario untested.",
+    "approval_limit": "This review is neither dot acceptance nor real integration/customer/course approval."
+  },
+  "findings": [
+    {
+      "id": "CR1",
+      "severity": "MEDIUM",
+      "blocking": true,
+      "title": "Understated ZIP member sizes pass package integrity because the length check observes a truncated library view",
+      "classification": "Confirmed runtime implementation defect and FAIL-to-PASS misclassification",
+      "code_references": [
+        {
+          "path": "integration/check_readiness.py",
+          "lines": [
+            243,
+            250
+          ]
+        }
+      ],
+      "contract_references": [
+        {
+          "path": "integration/design.md",
+          "lines": [
+            184,
+            184
+          ]
+        }
+      ],
+      "test_gap": {
+        "path": "integration/tests/test_readiness.py",
+        "lines": [
+          803,
+          819
+        ],
+        "detail": "The authored mismatch case increases declared length. It does not test an understated length with CRC matching the truncated output."
+      },
+      "cause": "ZipExtFile restricts returned output using the central directory file_size. Reading file_size + 1 and comparing the returned length with file_size therefore does not independently establish the actual complete stored/deflate payload length. An understated length plus a CRC for the returned prefix can pass.",
+      "reproduction": {
+        "fixture": "Otherwise valid fully pinned six-module synthetic fixture; replace only module 01 ZIP artifact payload with a physical one-byte X while its manifest describes an empty file.",
+        "header_mutations": "Keep compressed size equal to the actual compressed payload length; set uncompressed size and CRC to zero in both local and central headers.",
+        "stored_case": {
+          "physical_payload_hex": "58",
+          "compressed_size": 1,
+          "uncompressed_size": 0,
+          "crc32": 0
+        },
+        "deflated_case": {
+          "actual_decompressed_payload_hex": "58",
+          "compressed_size": 3,
+          "uncompressed_size": 0,
+          "crc32": 0
+        },
+        "actual_for_both": {
+          "captured_artifact_hex": "",
+          "packaging_status": "PASS",
+          "intake_status": "PASS",
+          "exit_code": 0
+        },
+        "expected": "Reject the malformed archive as PACKAGE_INVALID / FAIL / exit 1 because actual member bytes disagree with declared uncompressed size.",
+        "unweakened_invariants": {
+          "e2e_status": "NOT_RUN",
+          "deliverable": false
+        },
+        "raw_evidence": "/workspace/scratch/ed6a237c07de/work/review/code-review-v1.log"
+      },
+      "impact": "A malformed archive can receive a package-integrity PASS while the checker silently drops actual member output. The archive SHA remains an exact source-byte identity, but the package-validity claim and logical content view are incorrect for this accepted input. This is within ordinary offline ZIP handling and requires neither extraction nor concurrent filesystem changes.",
+      "uncertainty": "Reproduced for stored and deflated one-byte payloads on Python 3.12.14. No claim of code execution, unbounded decompression, privacy breach or real E2E success follows from this reproduction.",
+      "recommended_fix": "For stored members independently require actual compressed payload length and uncompressed length to agree. For deflate, validate the complete raw compressed stream with bounded decompression independent of the declared uncompressed size, verify stream completion, actual output length and CRC, and reject excess/truncated output. Merely adding a stored-size equality check would leave the confirmed deflated case. Preserve existing source/file/aggregate bounds and never extract or execute payloads.",
+      "required_validation": "Add both understated stored and understated deflated fixtures with a CRC matching the returned empty/prefix data; both should produce FAIL/1. Re-run the existing receiver suite and update source identities plus captured execution evidence after the correction."
+    },
+    {
+      "id": "CR2",
+      "severity": "MEDIUM",
+      "blocking": false,
+      "title": "Path registry copies long cumulative prefixes, amplifying bounded handoff metadata memory",
+      "classification": "Measured helper allocation behavior; large-input process failure remains an inference",
+      "code_references": [
+        {
+          "path": "integration/check_readiness.py",
+          "lines": [
+            101,
+            132
+          ]
+        },
+        {
+          "path": "integration/check_readiness.py",
+          "lines": [
+            375,
+            379
+          ]
+        },
+        {
+          "path": "integration/check_readiness.py",
+          "lines": [
+            442,
+            443
+          ]
+        },
+        {
+          "path": "integration/check_readiness.py",
+          "lines": [
+            512,
+            518
+          ]
+        }
+      ],
+      "cause": "The 32-component limit does not bound component/path byte length. PathRegistry stores every cumulative prefix plus its casefolded key. A long early component is copied into almost every later node. Handoff changed_files can contain absent paths, so host filesystem filename limits do not prevent this input.",
+      "measured_evidence": {
+        "fixture": "A single ASCII path consisting of module01/, a 128 KiB a-component, then thirty /b components",
+        "path_bytes": 131141,
+        "components": 32,
+        "registry_nodes": 32,
+        "tracemalloc_retained_bytes": 8132698,
+        "tracemalloc_peak_bytes": 8264139,
+        "retained_to_input_ratio": 62.01,
+        "observed": "PathRegistry accepted the path.",
+        "raw_evidence": "/workspace/scratch/ed6a237c07de/work/review/code-review-v1.log"
+      },
+      "inferred_large_case": "A 7 MiB early component with the same 32-component layout fits inside one under-8-MiB handoff. The same cumulative-prefix pattern suggests roughly 434 MiB of retained strings per registry path. The cross-module registry can retain distinct such paths across six modules, suggesting about 2.5 GiB before other/transient allocations. These maximal sizes and an OOM failure were not run.",
+      "impact": "This can make the receiver consume far more memory than the bounded metadata input before it reports FULL_PAYLOAD_MISSING/BLOCKED. Whether the process fails depends on input size and available memory. It is a practical resource-management concern rather than evidence of a current ordinary-fixture failure.",
+      "uncertainty": "Only the bounded 128 KiB helper probe was measured. No maximal-input intake, OOM, timing attack or hostile filesystem test was performed. CR1 independently determines the change-request verdict; CR2 is advisory in this review.",
+      "recommended_fix": "Prefer a component-based path trie or otherwise avoid materializing every complete prefix. Alternatively define and enforce conservative total-path/component limits in the receiver design and test them before registry construction. Consider metadata cardinality alongside raw archive entry counts when documenting resource guarantees."
+    }
+  ],
+  "independent_execution": {
+    "argv": [
+      "python",
+      "-E",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "integration/tests",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "cwd": "/workspace/scratch/ed6a237c07de/work/review/code-v1",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "exit_code": 0,
+    "tests_run": 50,
+    "test_reported_duration_seconds": 0.822,
+    "summary": "Ran 50 tests; OK",
+    "supplemental_probes": [
+      "Stored ZIP understated length: end-to-end PASS counterexample reproduced",
+      "Deflated ZIP understated length: end-to-end PASS counterexample reproduced",
+      "128 KiB long-path helper allocation measured without large-memory or OOM run"
+    ],
+    "raw_log": {
+      "path": "/workspace/scratch/ed6a237c07de/work/review/code-review-v1.log",
+      "bytes": 10118,
+      "sha256": "5ae9db56e99cc916f6984e40851db7467f85026c0879a1e6c903d46f8bbc48e3"
+    },
+    "temporary_fixtures_removed": true
+  },
+  "evidence_and_status_assessment": [
+    {
+      "claim": "50 current receiver tests passed",
+      "assessment": "SUPPORTED for the authored suite, not complete correctness",
+      "evidence": [
+        "integration/tests/receiver-results-01.json:7-59",
+        "integration/tests/logs/receiver-unit-01-stderr.log:1-55",
+        "Independent reviewer run in code-review-v1.log"
+      ],
+      "reason": "Recorded source SHA-256 values match the frozen source and config/reference bytes; recorded raw output reports 50 passing tests; independent rerun agrees. CR1 demonstrates an uncovered case."
+    },
+    {
+      "claim": "Current real intake is BLOCKED with no upstream inputs",
+      "assessment": "SUPPORTED",
+      "evidence": [
+        "integration/tests/current-intake.json:1-58",
+        "integration/tests/receiver-results-01.json:62-94",
+        "integration/tests/test_readiness.py:230-235"
+      ],
+      "reason": "The delivered null case-set pin and missing six required modules produce BLOCKED/3. The test-run record explicitly explains that its PASS means the expected blocking behavior occurred, not that intake passed."
+    },
+    {
+      "claim": "40 baseline/seed checks were recorded as passing",
+      "assessment": "Internally consistent recorded evidence; not independently rerun by this reviewer",
+      "evidence": [
+        "integration/tests/baseline-results.json:116-440",
+        "integration/tests/logs/baseline-main-retrieval.log:1-53",
+        "integration/tests/logs/baseline-main-context.log:1-37",
+        "integration/tests/logs/baseline-main-dom.log:1-53",
+        "integration/tests/logs/baseline-seed-dom.log:1-69"
+      ],
+      "reason": "The logs support 18 retrieval + 6 context + 6 main DOM-stub + 10 seed DOM-stub checks. The seed Python duplicate is explicitly NOT_RUN and not counted twice. Source implementations and original baseline/seed captures are outside the permitted manifest, so their claimed origin and exact executed semantics are not independently certified here."
+    },
+    {
+      "claim": "Preparation can be reviewed while real E2E and acceptance remain incomplete",
+      "assessment": "Scope boundaries are accurately retained; implementation approval must await CR1",
+      "evidence": [
+        "integration/acceptance.json:8-65",
+        "integration/README.md:61-81",
+        "integration/check_readiness.py:408-424",
+        "integration/tests/test_readiness.py:593-621"
+      ],
+      "reason": "No observed output promotes producer PASS or customer_data_included=false into E2E execution, privacy certification or approval. Acceptance states overall BLOCKED, E2E NOT_RUN, fresh review PENDING and delivery_accepted=false. An implementation_status PASS can describe completed implementation work; it should not be represented as this reviewer approving the defect-bearing snapshot."
+    },
+    {
+      "claim": "Demo procedure contains real executed cases",
+      "assessment": "No such claim is made",
+      "evidence": [
+        "integration/demo-script.md:1-71",
+        "integration/demo-script.md:91-110"
+      ],
+      "reason": "All three slots keep case/run/output identities null and execution NOT_RUN. Launch commands are null. The procedure does not invent endpoints, model outputs or successful traces."
+    }
+  ],
+  "additional_limitations": [
+    "All 22 declared review inputs were read in full, including the full 559-line implementation and full 850-line test source. No unlisted evidence-index, final result ZIP, Git diff, commit/PR head, previous review or upstream source was inspected.",
+    "tests/results.json:381-395 expressly says exploratory failures were not retained as raw log files. Those historical failures and their detailed corrections are therefore not independently reproducible from this snapshot; this is a known evidence-retention limitation, not a basis for inventing reconstructed logs or discounting the independently reproduced current suite.",
+    "The reviewer did not verify source/data permissions or the customer-data declaration against actual private material. The checker correctly treats the declaration as a producer claim.",
+    "No real browser, retrieval adapter, model, matching device, independent answer scoring, dot decision, customer acceptance or course acceptance was executed or certified.",
+    "The two ZIP counterexamples and one bounded allocation probe resolve specific code risks. This is not a general archive-format, cross-platform or hostile concurrent-filesystem certification."
+  ],
+  "completion_conditions": [
+    "Resolve CR1 with independent actual-output-length validation for both supported ZIP compression methods.",
+    "Add meaningful regression cases, run the reviewed receiver suite, capture raw results and refresh all affected identities/evidence.",
+    "Obtain review of the corrected frozen snapshot; retain all real-integration and approval blockers until their own evidence exists."
+  ]
+}

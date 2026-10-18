@@ -1,0 +1,98 @@
+{
+  "schema_version": "integration-receiver-tests-1",
+  "runtime": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39"
+  },
+  "source_identities": {
+    "integration/check_readiness.py": {
+      "bytes": 30182,
+      "sha256": "174d4a6b90ee56c9bf36ac63b47d5edf567dc12edd65b058bcdb8cb7b55c9137"
+    },
+    "integration/tests/test_readiness.py": {
+      "bytes": 48379,
+      "sha256": "eaa6285a5b8bdec977d46961fbfa3782a4b435d70644641d37de5184a8dfe904"
+    },
+    "integration/module-ownership.json": {
+      "bytes": 1863,
+      "sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df"
+    },
+    "integration/contract-v1.reference.json": {
+      "bytes": 2086,
+      "sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "receiver-unit-03",
+      "started_at_utc": "2026-10-18T18:58:44.742165+00:00",
+      "finished_at_utc": "2026-10-18T18:58:45.716281+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-E",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "integration/tests",
+        "-p",
+        "test_*.py",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/ed6a237c07de/work/repo",
+      "expected_exit_code": 0,
+      "raw_exit_code": 0,
+      "check_status": "PASS",
+      "logs": {
+        "stdout": {
+          "path": "integration/tests/logs/receiver-unit-03-stdout.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "integration/tests/logs/receiver-unit-03-stderr.log",
+          "bytes": 9221,
+          "sha256": "6bf1b49c55ff66c16906c7736fd72fc3be773b82a70fb08100d6b0cda0c538de"
+        }
+      },
+      "executed_tests": 55
+    },
+    {
+      "run_id": "current-intake-03",
+      "started_at_utc": "2026-10-18T18:58:45.717043+00:00",
+      "finished_at_utc": "2026-10-18T18:58:45.762093+00:00",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-E",
+        "-B",
+        "integration/check_readiness.py",
+        "--config",
+        "integration/module-ownership.json",
+        "--contract",
+        "integration/contract-v1.reference.json"
+      ],
+      "cwd": "/workspace/scratch/ed6a237c07de/work/repo",
+      "expected_exit_code": 3,
+      "raw_exit_code": 3,
+      "check_status": "PASS",
+      "logs": {
+        "stdout": {
+          "path": "integration/tests/logs/current-intake-03-stdout.log",
+          "bytes": 1539,
+          "sha256": "2af7400050fd77da83e4b3d303a125cbed33861547c6644cd12af4c7c17d9805"
+        },
+        "stderr": {
+          "path": "integration/tests/logs/current-intake-03-stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "observed_intake_status": "BLOCKED",
+      "observed_e2e_status": "NOT_RUN",
+      "meaning": "PASS means expected dependency-blocking behavior; actual intake remains BLOCKED."
+    }
+  ],
+  "status": "PASS",
+  "scope": "Synthetic receiver behavior and actual no-upstream intake only. No model or browser run."
+}

@@ -1,0 +1,53 @@
+{
+  "run_id": "main-retrieval",
+  "started_at_utc": "2026-10-18T18:40:18.270764+00:00",
+  "finished_at_utc": "2026-10-18T18:40:18.358565+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-E",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_retrieve",
+    "test_retrieve_v2"
+  ],
+  "cwd": "/tmp/zebra08-baseline-1i44m74e/main/prototype/retrieval",
+  "raw_exit_code": 0,
+  "timed_out": false,
+  "timeout_seconds": 30,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 1195,
+  "stderr_sha256": "ab5d1875ff6317a62126c90fa6fe0a43c3558feafd0655992e692e5e6142c88b",
+  "encoding": "UTF-8"
+}
+
+--- RAW STDOUT ---
+
+--- RAW STDERR ---
+test_empty (test_retrieve.Tests.test_empty) ... ok
+test_long (test_retrieve.Tests.test_long) ... ok
+test_no_overlap (test_retrieve.Tests.test_no_overlap) ... ok
+test_parse (test_retrieve.Tests.test_parse) ... ok
+test_relevant (test_retrieve.Tests.test_relevant) ... ok
+test_tie (test_retrieve.Tests.test_tie) ... ok
+test_corpus_bound (test_retrieve_v2.Tests.test_corpus_bound) ... ok
+test_empty (test_retrieve_v2.Tests.test_empty) ... ok
+test_empty_corpus (test_retrieve_v2.Tests.test_empty_corpus) ... ok
+test_heading_priority (test_retrieve_v2.Tests.test_heading_priority) ... ok
+test_limits (test_retrieve_v2.Tests.test_limits) ... ok
+test_long (test_retrieve_v2.Tests.test_long) ... ok
+test_no_mutation (test_retrieve_v2.Tests.test_no_mutation) ... ok
+test_no_overlap (test_retrieve_v2.Tests.test_no_overlap) ... ok
+test_nonstring (test_retrieve_v2.Tests.test_nonstring) ... ok
+test_repetition_invariant (test_retrieve_v2.Tests.test_repetition_invariant) ... ok
+test_text_is_data (test_retrieve_v2.Tests.test_text_is_data) ... ok
+test_tie_order (test_retrieve_v2.Tests.test_tie_order) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.001s
+
+OK
+
+--- END ---

@@ -1,0 +1,229 @@
+{
+  "schema_version": "integration-evidence-index-1",
+  "observed_at_utc": "2026-10-18T19:08:08.567452+00:00",
+  "base_commit": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+  "groups": {
+    "receiver_final": {
+      "status": "PASS",
+      "executed_test_methods": 57,
+      "results": "integration/tests/receiver-results-04.json",
+      "claims": "Synthetic receiver behavior on the exact final source identities; no model evaluation."
+    },
+    "reference_baselines": {
+      "status": "PASS",
+      "actual_checks": 40,
+      "results": "integration/tests/baseline-results.json",
+      "claims": "18 retrieval + 6 context + 6 main DOM-stub + 10 distinct seed DOM-stub checks. Matching seed Python source not counted as a second execution."
+    },
+    "current_intake": {
+      "status": "BLOCKED",
+      "report": "integration/tests/current-intake.json",
+      "claims": "Six required module handoffs and frozen case-set policy remain unreceived; actual exit3."
+    },
+    "independent_review": {
+      "final_scope_verdict": "PASS",
+      "final_report": "integration/reviews/code-review-v2.json",
+      "history": "integration/reviews/reconciliation.md",
+      "claims": "Fresh exact-artifact design/code reviews and independent local tests; no EGM runtime/source-adoption certificate or human acceptance."
+    },
+    "demo_plan": {
+      "execution_status": "NOT_RUN",
+      "real_case_count": 0,
+      "planned_slots": 3,
+      "file": "integration/demo-script.md",
+      "claims": "Three unfilled planning slots only; all real case/run/output identifiers are null."
+    },
+    "github_delivery": {
+      "identity_record": "External result handoff.json and evidence/github-readback.json",
+      "claims": "Readback after submission is recorded outside the commit to avoid self-referential commit identity."
+    }
+  },
+  "limits": [
+    "No completed upstream module handoff was received by module08.",
+    "No real browser/retrieval/model/citation run or independent answer scoring.",
+    "No matching-device check, client acceptance, course submission, main push, merge or deployment.",
+    "Hashes prove byte identity, not source truth, privacy certification or blind-baseline access isolation."
+  ],
+  "files": {
+    "integration/README.md": {
+      "bytes": 10175,
+      "sha256": "d53b6629f75c6b6c72b3f99cd7ec4e0ae910c98c47905f3d3a7aeab0ff76a59b"
+    },
+    "integration/acceptance.json": {
+      "bytes": 2474,
+      "sha256": "f9b2b238e569283ad6bca1b0b628c246758f7ed8f352c1ac81cd5d2381a67703"
+    },
+    "integration/check_readiness.py": {
+      "bytes": 30638,
+      "sha256": "c6101127991f04cf4254d79ec07800fa28bd5bb91653e256cb653fa2916c36b0"
+    },
+    "integration/contract-v1.reference.json": {
+      "bytes": 2086,
+      "sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b"
+    },
+    "integration/demo-script.md": {
+      "bytes": 8047,
+      "sha256": "1ad7ce4c52ebe84301eb0551733cc67a2a82f685106d534a2b54fe2e4f33f9d1"
+    },
+    "integration/design.md": {
+      "bytes": 25148,
+      "sha256": "ac043403ba3312ae4d3464e4f809aac0c1ae78a0cc9303cd0df7c4587a653e46"
+    },
+    "integration/module-ownership.json": {
+      "bytes": 1863,
+      "sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df"
+    },
+    "integration/release-checklist.md": {
+      "bytes": 7754,
+      "sha256": "110980027328e0cc28215907341319899373d3ff8d5832c05761bc45e3958b2e"
+    },
+    "integration/review-packet.md": {
+      "bytes": 5937,
+      "sha256": "c7b8d3c97d754db725c6c6b7e9e95e618ac071c703314b168d39c3414fe0293d"
+    },
+    "integration/reviews/code-review-v1.json": {
+      "bytes": 21053,
+      "sha256": "69d94b75f0d1f43a873eb2c10c047778b7f2b93e6699999b0baa6f647d5e3416"
+    },
+    "integration/reviews/code-review-v1.log": {
+      "bytes": 10118,
+      "sha256": "5ae9db56e99cc916f6984e40851db7467f85026c0879a1e6c903d46f8bbc48e3"
+    },
+    "integration/reviews/code-review-v2.json": {
+      "bytes": 19871,
+      "sha256": "ce7a803c871c06bc21c6322e58deca6f1109e2daa94b730293736b0d777f9777"
+    },
+    "integration/reviews/code-review-v2.log": {
+      "bytes": 10303,
+      "sha256": "042515e44935a64c196af154e47b897fbcb0a5b96e13d55c45c50f0c5e92f97c"
+    },
+    "integration/reviews/design-history.json": {
+      "bytes": 21525,
+      "sha256": "ff4761d3816072aa866156f9278b51f37c247598e96f2e4f8ab91535831b24eb"
+    },
+    "integration/reviews/design-review.json": {
+      "bytes": 17870,
+      "sha256": "6f6efaad4699f860bc84cd4042d14f58011f3e4f84444bb27f0c5b6f35834882"
+    },
+    "integration/reviews/github-preflight.json": {
+      "bytes": 1391,
+      "sha256": "c9d0c6cc35e1a7a98c78c8d14264e30a7fac2a0d0f2fbc4e8369363c7971f070"
+    },
+    "integration/reviews/reconciliation.md": {
+      "bytes": 3266,
+      "sha256": "27f65db1d6e5467f0cbf2c7e24a2b32aca942281883e98299a0770e211836e30"
+    },
+    "integration/tests/baseline-results.json": {
+      "bytes": 17997,
+      "sha256": "952586de26ffdb1e388523b3999e34106b7a269a90431ab26bf54ce2d9652c4e"
+    },
+    "integration/tests/current-intake.json": {
+      "bytes": 1539,
+      "sha256": "6555c6a3c06de51f338a0d39131952bd459c1f06fb99a3e8fa91e7f5cc1af9a3"
+    },
+    "integration/tests/logs/baseline-main-context.log": {
+      "bytes": 1325,
+      "sha256": "5d536589ed1ba9a5911fcf9ffd2efd9fa1f9a50cf75243114873d421859e7dd1"
+    },
+    "integration/tests/logs/baseline-main-dom.log": {
+      "bytes": 1394,
+      "sha256": "d5931eb4b479918462e0780b8a7c703e8b6e0749fdbf00d9636fc13157ca64d4"
+    },
+    "integration/tests/logs/baseline-main-retrieval.log": {
+      "bytes": 1970,
+      "sha256": "dd459279833955d0578e397a997e2caf86e731fce235c1741365621d8c07daee"
+    },
+    "integration/tests/logs/baseline-seed-dom.log": {
+      "bytes": 1858,
+      "sha256": "06e243c2a716c5eb027c69113f385d9c51e28b32f57027ed04c3c70ad8b3dfb1"
+    },
+    "integration/tests/logs/current-intake-01-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/current-intake-01-stdout.log": {
+      "bytes": 1539,
+      "sha256": "f873898437b7aa6d331905861aee3841c8b93cab6bc851f7363fa71d19091e1a"
+    },
+    "integration/tests/logs/current-intake-02-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/current-intake-02-stdout.log": {
+      "bytes": 1539,
+      "sha256": "5a2378562854a77fccb5f02b20b11578918dde37b104bde96727ecdeace8b858"
+    },
+    "integration/tests/logs/current-intake-03-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/current-intake-03-stdout.log": {
+      "bytes": 1539,
+      "sha256": "2af7400050fd77da83e4b3d303a125cbed33861547c6644cd12af4c7c17d9805"
+    },
+    "integration/tests/logs/current-intake-04-stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/current-intake-04-stdout.log": {
+      "bytes": 1539,
+      "sha256": "6555c6a3c06de51f338a0d39131952bd459c1f06fb99a3e8fa91e7f5cc1af9a3"
+    },
+    "integration/tests/logs/receiver-unit-01-stderr.log": {
+      "bytes": 8335,
+      "sha256": "79abd4f8b58ee297fe497daf9191ea54a752815c71aaf7dafca13d51ef38251d"
+    },
+    "integration/tests/logs/receiver-unit-01-stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/receiver-unit-02-stderr.log": {
+      "bytes": 9221,
+      "sha256": "8185de37ce895b249a83b88a14ad2054c2fedc682b83776232163e0022ec00a6"
+    },
+    "integration/tests/logs/receiver-unit-02-stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/receiver-unit-03-stderr.log": {
+      "bytes": 9221,
+      "sha256": "6bf1b49c55ff66c16906c7736fd72fc3be773b82a70fb08100d6b0cda0c538de"
+    },
+    "integration/tests/logs/receiver-unit-03-stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/logs/receiver-unit-04-stderr.log": {
+      "bytes": 9571,
+      "sha256": "41594dbfe35325d6a9e8b7b1c186c7f7b1f746133b26d9449117145a3b0a20e9"
+    },
+    "integration/tests/logs/receiver-unit-04-stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "integration/tests/receiver-results-01.json": {
+      "bytes": 3332,
+      "sha256": "c6ab60e4cf7755e251bc781c7a0df8e0df2ad426292b53aa1fb1da12fa027881"
+    },
+    "integration/tests/receiver-results-02.json": {
+      "bytes": 3332,
+      "sha256": "a69e76de921a8a807fccca906b626b9af4e286c2d6d146fce5c0e3a0052e12b3"
+    },
+    "integration/tests/receiver-results-03.json": {
+      "bytes": 3332,
+      "sha256": "e0f59ed1b7e15808d185ddf038b574a56ff1a28e6ac2449a597a1d4561b643e7"
+    },
+    "integration/tests/receiver-results-04.json": {
+      "bytes": 3379,
+      "sha256": "27e3cbf194fbb458a6d926f599be087ee6ac12c671d0e6b5ae7c923b65f49554"
+    },
+    "integration/tests/results.json": {
+      "bytes": 15378,
+      "sha256": "1b95bd41cee7399b54cbb4dbbc409c59862dded14118b5bcb2178d283da5a4a8"
+    },
+    "integration/tests/test_readiness.py": {
+      "bytes": 49151,
+      "sha256": "7f5edeac132f740a344249d6deb92b8b075064703deec3a9726f7738703bb278"
+    }
+  }
+}

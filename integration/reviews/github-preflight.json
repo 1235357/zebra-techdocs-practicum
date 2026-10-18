@@ -1,0 +1,40 @@
+{
+  "observed_at_utc": "2026-10-18T19:02:44.500Z",
+  "repository": "1235357/zebra-techdocs-practicum",
+  "private": true,
+  "permissions": {
+    "admin": true,
+    "maintain": true,
+    "push": true,
+    "triage": true,
+    "pull": true
+  },
+  "default_branch": "main",
+  "branches": [
+    {
+      "name": "main",
+      "commit": {
+        "sha": "072c98ba01698c0bbbe7d34227e46ef51fded37e",
+        "url": "https://api.github.com/repos/1235357/zebra-techdocs-practicum/commits/072c98ba01698c0bbbe7d34227e46ef51fded37e"
+      },
+      "protected": false
+    }
+  ],
+  "open_prs": {
+    "issues": []
+  },
+  "observed_actions_runs": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "rulesets": [],
+  "baseline_tree_ci_files": [],
+  "baseline_tree_inspection": "All 30 files at pinned main were captured; no .github or deployment configuration exists in that tree.",
+  "workflow_collection": {
+    "status": "UNAVAILABLE",
+    "error": "HTTPError: 400: GitHub Fetch URL is not an allowed public GitHub repository or search endpoint. (Response: None)",
+    "error_code": "INVALID_ARGUMENT",
+    "interpretation": "Unsupported read endpoint; not a GitHub write refusal. No alternate route was used to fetch this collection."
+  },
+  "limits": "No recorded workflow runs does not certify absence of external CI/deployment integrations. No settings, deployment, merge or main push performed."
+}

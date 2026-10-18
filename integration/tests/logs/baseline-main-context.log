@@ -1,0 +1,37 @@
+{
+  "run_id": "main-context",
+  "started_at_utc": "2026-10-18T18:40:18.359395+00:00",
+  "finished_at_utc": "2026-10-18T18:40:18.400807+00:00",
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-E",
+    "-B",
+    "context_check.py"
+  ],
+  "cwd": "/tmp/zebra08-baseline-1i44m74e/main/prototype/compatibility",
+  "raw_exit_code": 0,
+  "timed_out": false,
+  "timeout_seconds": 30,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_bytes": 606,
+  "stderr_sha256": "1968b90e5a14b48873f5c5280cfe13b6a2e19ef67bf61799d0761189d71d9962",
+  "encoding": "UTF-8"
+}
+
+--- RAW STDOUT ---
+
+--- RAW STDERR ---
+test_bounds_and_types (__main__.ContextTests.test_bounds_and_types) ... ok
+test_complete_does_not_claim_support (__main__.ContextTests.test_complete_does_not_claim_support) ... ok
+test_empty (__main__.ContextTests.test_empty) ... ok
+test_no_mutation (__main__.ContextTests.test_no_mutation) ... ok
+test_reject_identifiers_and_credentials (__main__.ContextTests.test_reject_identifiers_and_credentials) ... ok
+test_unknown_is_not_no_dependency (__main__.ContextTests.test_unknown_is_not_no_dependency) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+
+--- END ---

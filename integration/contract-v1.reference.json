@@ -1,0 +1,77 @@
+{
+  "contract_version": "1.0",
+  "case": {
+    "case_id": "string unique immutable",
+    "kind": "forum_real|official_faq_dev|synthetic_fixture",
+    "question": "string",
+    "source_url": "string|null",
+    "source_observed_at": "ISO8601|null",
+    "question_version_context": "object",
+    "verification_status": "VERIFIED|PENDING|BLOCKED",
+    "partition": "development|pilot_holdout",
+    "missing_facts": [
+      "string"
+    ]
+  },
+  "evidence": {
+    "evidence_id": "string",
+    "case_id": "string",
+    "url": "string",
+    "document_version": "string",
+    "observed_at": "ISO8601",
+    "content_sha256": "string|null",
+    "supported_claims": [
+      "string"
+    ],
+    "applicability": "string",
+    "uncertainty": [
+      "string"
+    ]
+  },
+  "answer": {
+    "case_id": "string",
+    "status": "ANSWERED|NEEDS_CLARIFICATION|INSUFFICIENT_EVIDENCE|ERROR",
+    "answer": "string|null",
+    "clarifying_questions": [
+      "string"
+    ],
+    "citations": [
+      {
+        "claim": "string",
+        "evidence_id": "string"
+      }
+    ],
+    "uncertainty": [
+      "string"
+    ],
+    "model_run_id": "string|null"
+  },
+  "run": {
+    "run_id": "string",
+    "case_set_sha256": "string",
+    "case_id": "string",
+    "condition": "A_question_only|B_given_evidence|C_retrieval",
+    "model_display_name": "string",
+    "model_exact_version": "string|null",
+    "started_at": "ISO8601",
+    "settings": "object; unknown explicit",
+    "input": "exact text or local evidence file",
+    "output": "exact actual text or local evidence file",
+    "tool_access": "string",
+    "status": "PASS|FAIL|NOT_RUN|BLOCKED",
+    "latency_ms": "number|null",
+    "cost": "number|null; unknown not zero"
+  },
+  "review": {
+    "run_id": "string",
+    "reviewer": "string",
+    "technical_correctness": "0|1|2|UNSCORABLE",
+    "citation_support": "0|1|2|UNSCORABLE",
+    "version_fit": "0|1|2|UNSCORABLE",
+    "clarification": "0|1|2|UNSCORABLE",
+    "uncertainty": "0|1|2|UNSCORABLE",
+    "critical_error": "boolean",
+    "rationale": "string",
+    "expert_status": "PENDING|REVIEWED"
+  }
+}

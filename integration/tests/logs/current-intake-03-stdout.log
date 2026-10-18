@@ -1,0 +1,58 @@
+{
+  "schema_version": "integration-intake-report-1",
+  "observed_at_utc": "2026-10-18T18:58:45.755940+00:00",
+  "config_sha256": "d245f762d1d115aa9ba86e896cfc996b6ef9748135b25e9793fd904e1ba431df",
+  "contract_sha256": "3da0e49f749d77bd38acf2e3b12fe206939068e57c82baca22823411654cce1b",
+  "baseline_policy": {
+    "accepted_base_commits": [
+      "072c98ba01698c0bbbe7d34227e46ef51fded37e"
+    ],
+    "case_set_sha256": null
+  },
+  "intake_status": "BLOCKED",
+  "exit_code": 3,
+  "missing_required_modules": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "07"
+  ],
+  "modules": {},
+  "checks": [
+    {
+      "code": "CONTRACT",
+      "stage": "policy",
+      "status": "PASS",
+      "detail": "Exact supplied contract bytes match receiver hash and version."
+    },
+    {
+      "code": "REQUIRED_MODULES",
+      "stage": "policy",
+      "status": "BLOCKED",
+      "detail": "Missing required modules: 01, 02, 03, 04, 05, 07"
+    },
+    {
+      "code": "CASE_SET_UNPINNED",
+      "stage": "pins",
+      "status": "BLOCKED",
+      "detail": "Frozen real-case set has not been received and pinned."
+    }
+  ],
+  "e2e": {
+    "status": "NOT_RUN",
+    "reason": "This command inspects inputs only; it runs no browser, retrieval adapter or model."
+  },
+  "dot_review": {
+    "status": "PENDING"
+  },
+  "customer_acceptance": {
+    "status": "NOT_RUN"
+  },
+  "course_acceptance": {
+    "status": "NOT_RUN"
+  },
+  "deliverable": false,
+  "suggested_next_action": "Supply and reconcile missing inputs, then perform manual content review."
+}
