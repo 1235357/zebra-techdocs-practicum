@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "status": "proposed_public_source_contract_not_client_approved",
+  "purpose": "Turn existing public development cases into implementable user-flow and review requirements; not evaluation results.",
+  "catalog_reference": "development_probe_catalog.json",
+  "source_boundary": "Public official documentation only; no customer material or personal data.",
+  "minimum_user_flow": [
+    "Enter question and known context",
+    "Ask a material clarification if needed",
+    "Retrieve versioned official evidence",
+    "Show explanation, conditions, linked evidence and uncertainty",
+    "Save actual run and human review separately when authorized"
+  ],
+  "not_implemented": [
+    "model integration",
+    "device execution",
+    "customer-data evaluation",
+    "forum posting"
+  ],
+  "cases": [
+    {
+      "id": "DW-FAQ-001",
+      "kind": "official_faq_topic",
+      "question": "DWDemo receives scans but my app does not.",
+      "source_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy",
+      "source_version": "DataWedge 15.0 documentation",
+      "verified_at_utc": "2026-10-18T05:20:07Z",
+      "real_customer_ticket": false,
+      "partition": "development_only",
+      "source_contains_answer": true,
+      "required_answer_points": [
+        "Check the app-specific profile association.",
+        "Check the configured input and output method."
+      ],
+      "avoid_claims": [
+        "Do not claim a confirmed root cause from the symptom alone.",
+        "Do not recommend device reset or reinstall without supporting evidence."
+      ],
+      "clarification_candidates": [
+        "application_profile",
+        "output_method"
+      ],
+      "clarification_rule": "Ask only when the missing detail changes the advice. A documented general limit can be answered without collecting every field.",
+      "user_visible_output": [
+        "short_explanation",
+        "applicability_conditions",
+        "next_check_or_documented_limit",
+        "claim_linked_source",
+        "remaining_uncertainty"
+      ],
+      "acceptance_checks": [
+        "All factual recommendations supported by the cited source or separately verified official pages.",
+        "No device-execution or resolved-ticket claim without actual evidence.",
+        "Missing evidence is not interpreted as proof of unsupported functionality."
+      ],
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING"
+    },
+    {
+      "id": "DW-FAQ-002",
+      "kind": "official_faq_topic",
+      "question": "Can I use DataWedge to capture NFC data?",
+      "source_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc",
+      "source_version": "DataWedge 15.0 documentation",
+      "verified_at_utc": "2026-10-18T05:20:07Z",
+      "real_customer_ticket": false,
+      "partition": "development_only",
+      "source_contains_answer": true,
+      "required_answer_points": [
+        "State the DataWedge NFC limitation documented in this versioned FAQ.",
+        "Mention EMDK Secure NFC or Android NFC APIs as alternatives requiring separate applicability checks."
+      ],
+      "avoid_claims": [
+        "Do not infer the device lacks NFC hardware.",
+        "Do not promise an alternative works on every device/version."
+      ],
+      "clarification_candidates": [
+        "intended_NFC_operation",
+        "device_model"
+      ],
+      "clarification_rule": "Ask only when the missing detail changes the advice. A documented general limit can be answered without collecting every field.",
+      "user_visible_output": [
+        "short_explanation",
+        "applicability_conditions",
+        "next_check_or_documented_limit",
+        "claim_linked_source",
+        "remaining_uncertainty"
+      ],
+      "acceptance_checks": [
+        "All factual recommendations supported by the cited source or separately verified official pages.",
+        "No device-execution or resolved-ticket claim without actual evidence.",
+        "Missing evidence is not interpreted as proof of unsupported functionality."
+      ],
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING"
+    },
+    {
+      "id": "DW-FAQ-003",
+      "kind": "official_faq_topic",
+      "question": "My DataWedge Intent API call fails just after a reboot. What should I check?",
+      "source_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot",
+      "source_version": "DataWedge 15.0 documentation",
+      "verified_at_utc": "2026-10-18T05:20:07Z",
+      "real_customer_ticket": false,
+      "partition": "development_only",
+      "source_contains_answer": true,
+      "required_answer_points": [
+        "Explain that DataWedge needs initialization time after reboot.",
+        "Check enabled status with Get DataWedge Status before configuration changes."
+      ],
+      "avoid_claims": [
+        "Do not invent a universally sufficient fixed sleep duration.",
+        "Do not claim the reported failure was reproduced."
+      ],
+      "clarification_candidates": [
+        "observed_status",
+        "API_sequence"
+      ],
+      "clarification_rule": "Ask only when the missing detail changes the advice. A documented general limit can be answered without collecting every field.",
+      "user_visible_output": [
+        "short_explanation",
+        "applicability_conditions",
+        "next_check_or_documented_limit",
+        "claim_linked_source",
+        "remaining_uncertainty"
+      ],
+      "acceptance_checks": [
+        "All factual recommendations supported by the cited source or separately verified official pages.",
+        "No device-execution or resolved-ticket claim without actual evidence.",
+        "Missing evidence is not interpreted as proof of unsupported functionality."
+      ],
+      "model_run_status": "NOT_RUN",
+      "device_test_status": "NOT_RUN",
+      "expert_review_status": "PENDING"
+    }
+  ]
+}
