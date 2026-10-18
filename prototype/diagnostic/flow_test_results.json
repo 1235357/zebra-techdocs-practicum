@@ -1,0 +1,29 @@
+{
+  "kind": "isolated_javascript_dom_stub_tests_not_browser_or_device_tests",
+  "checks": [
+    {
+      "name": "unknown context asks output clarification",
+      "status": "PASS"
+    },
+    {
+      "name": "15.0 Intent path includes action/category/delivery",
+      "status": "PASS"
+    },
+    {
+      "name": "other version retains applicability warning",
+      "status": "PASS"
+    },
+    {
+      "name": "keystroke does not prescribe Intent configuration",
+      "status": "PASS"
+    },
+    {
+      "name": "all 27 combinations preserve uncertainty and actual-test boundary",
+      "status": "PASS"
+    },
+    {
+      "name": "no external scripts or network API calls",
+      "status": "PASS"
+    }
+  ]
+}
