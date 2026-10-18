@@ -1,0 +1,330 @@
+{
+  "schema_version": "1.0",
+  "scope": "OFFICIAL_DOCUMENT_SOURCE_COMPARISON_ONLY",
+  "status": "PASS",
+  "assembled_at": "2026-10-18T19:46:27.340111Z",
+  "reviewed_artifact_hashes": {
+    "evidence/sources.json": "ae3b6174cfbfc14a16701a0914c2a97dbd60c0db2b47dd0108004bfb7cba0f3d",
+    "evidence/claims.json": "6e69bf80a5a9353d0cbf90b5fef057ade2643e31ccd0f16381589f10bfcb03ac",
+    "evidence/corpus/official-context.jsonl": "df9b5ac5f1b911e519d7302918cd5a92b22e0dc73c609e27bbbe6179df4820cf"
+  },
+  "counts": {
+    "source_urls": 18,
+    "numeric_source_urls": 16,
+    "mutable_latest_aliases": 2,
+    "claims": 34,
+    "documented_claims": 32,
+    "explicit_project_inferences": 2,
+    "source_excerpts": 21,
+    "expanded_citations": 89,
+    "unique_source_heading_pairs": 62
+  },
+  "batches": [
+    {
+      "claim_ids": [
+        "DW-C01",
+        "DW-C02",
+        "DW-C03",
+        "DW-C04",
+        "DW-C05",
+        "DW-C06",
+        "DW-C07",
+        "DW-C08",
+        "DW-C09",
+        "DW-C10",
+        "DW-C11",
+        "DW-C12",
+        "DW-C13",
+        "DW-C14",
+        "DW-C15",
+        "DW-C16",
+        "DW-C17",
+        "DW-C18",
+        "DW-C19"
+      ],
+      "source_reviewer": "/root/artifact_acceptance_v2/clean_source_review",
+      "result": "ACCEPTED_WITH_STATED_QUALIFICATIONS",
+      "source_context": "Fresh reviewer, no prior reviews, private mappings, worker notes or agent summaries read. Supporting official snapshots and relevant Java examples inspected.",
+      "artifact_coordinator": "/root/artifact_acceptance_v2",
+      "coordinator_independence_limit": "The coordinator incidentally saw prior agent summaries. Its hash/code/runner findings are separately attributed; the combined report is not fully cold.",
+      "report_sha256": "afb82bca4917c321d7a943d898b8464b00254e5fd0a854744fb947d2595589cf",
+      "reviewed_seed_sources_sha256": "1ad630420ad8b84d85c1c80184561ef55895308ca2c8a427bffc6678b749489a",
+      "unchanged_first_19_claims_semantic_sha256": "9c9673c9ba86471bf50208be19e3960d2a96b72fdc3b7189fc7c1aa37a28e255",
+      "preservation_check": "Reconstructed first 11 source envelope and first 19 claims excluding review_status retain their reviewed hashes. Only their review_status was promoted."
+    },
+    {
+      "claim_ids": [
+        "DW-C20",
+        "DW-C21",
+        "DW-C22",
+        "DW-C23",
+        "DW-C24",
+        "DW-C25",
+        "DW-C26",
+        "DW-C27",
+        "DW-C28",
+        "DW-C29",
+        "DW-C30",
+        "DW-C31",
+        "DW-C32",
+        "DW-C33",
+        "DW-C34"
+      ],
+      "source_reviewer": "/root/increment_source_review",
+      "result": "ACCEPTED_AFTER_FOUR_LOCATION_REFERENCE_CORRECTIONS",
+      "source_context": "Fresh context; only the frozen selected public records and seven official HTML/metadata snapshots read. No prior reviews, case answers, research findings, conversations, inventories or original forum material read.",
+      "initial_report_sha256": "0f925950e8d1f27c148b3e853cbad97ad0d69179d595dfe25dd0cf34fb24fa03",
+      "final_check_report_sha256": "175f95fd9db595a4fcaddcafdc78d891df3623acaf7007b80e3dfea9c4400c25",
+      "semantic_changes_required": false,
+      "all_four_findings_closed": true,
+      "final_check_scope": "Rechecked two excerpt locations, two added direct qualification references, preservation of all 15 claim meanings, and exact projection of all 34 corpus rows. Older 19 claim source support was not re-reviewed in this batch."
+    }
+  ],
+  "closed_corrections": [
+    {
+      "source_id": "DW82-RECEIVE",
+      "field": "excerpts.anchor",
+      "final_value": "#samplecodewalkthrough",
+      "meaning_changed": false
+    },
+    {
+      "source_id": "DW70-SET",
+      "field": "PACKAGE_NAME excerpt anchor",
+      "final_value": "#app_listbundle",
+      "meaning_changed": false
+    },
+    {
+      "claim_id": "DW-C31",
+      "added_reference": "DW70-SET#setgetresultcodes",
+      "meaning_changed": false
+    },
+    {
+      "claim_id": "DW-C32",
+      "added_reference": "DW70-INTENT#theintentobject",
+      "meaning_changed": false
+    }
+  ],
+  "per_claim": [
+    {
+      "claim_id": "DW-C01",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C02",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C03",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C04",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C05",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C06",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C07",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C08",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C09",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C10",
+      "basis": "INFERRED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C11",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C12",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C13",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C14",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C15",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C16",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C17",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C18",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C19",
+      "basis": "INFERRED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C20",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C21",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C22",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C23",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C24",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C25",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C26",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C27",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C28",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C29",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C30",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C31",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C32",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C33",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    },
+    {
+      "claim_id": "DW-C34",
+      "basis": "DOCUMENTED",
+      "review_status": "INDEPENDENT_SOURCE_REVIEWED",
+      "support": "SUPPORTED_WITH_THE_RECORDED_APPLICABILITY_AND_QUALIFICATIONS"
+    }
+  ],
+  "states": {
+    "source_comparison": "PASS",
+    "schema_tests": "RECORDED_SEPARATELY_IN_RESULTS_JSON",
+    "expert_review": "PENDING",
+    "model_execution": "NOT_RUN",
+    "device_execution": "NOT_RUN",
+    "case_population_acceptance": "PENDING",
+    "customer_acceptance": "NOT_RUN"
+  },
+  "limitations": [
+    "Reviewers compared supplied static HTML bytes and acquisition metadata; they did not independently authenticate the original HTTP transactions or refetch replacements.",
+    "Response-body hashes, excerpt hashes, observation dates, documentation versions and installed-device versions have different meanings.",
+    "No explicit publication/update date was identified; numeric URLs also remain mutable. Two latest aliases matched numeric counterparts only at the recorded retrieval.",
+    "Official Java examples were read without compilation or execution. Main-level reset placement, serialization equivalence and target-device behavior remain bounded as stated in the claims.",
+    "Full raw HTML and detailed scratch review transcripts are not redistributed; reviewed excerpts, authored claim qualifications, official URLs and observed hashes are provided.",
+    "A source-reviewed claim is not a case-specific gold answer, a scored model outcome, Zebra approval, successful scan, CI result or main-branch integration."
+  ]
+}

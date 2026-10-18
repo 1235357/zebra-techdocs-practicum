@@ -1,0 +1,616 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "source_id": "DW64-SET",
+      "title": "Set Config",
+      "url": "https://techdocs.zebra.com/datawedge/6-4/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-4/guide/api/setconfig/",
+      "document_version": "6.4",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:57:43Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 78416,
+        "content_sha256": "c96ae09931b7e3263a39815f20fdba8c330584038978ba21b3f2dba0e61a0d4f",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#set_config",
+          "text": "Introduced in DataWedge 6.4.",
+          "content_sha256": "ade8fd5877bc204370c506104ff34193abf53dc236debeb7bbc3d2b3beb7999e"
+        }
+      ],
+      "applicability": "Official DataWedge 6.4 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW65-SET",
+      "title": "Set Config",
+      "url": "https://techdocs.zebra.com/datawedge/6-5/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-5/guide/api/setconfig/",
+      "document_version": "6.5",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:57:44Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 90040,
+        "content_sha256": "b3b46b16bfb97b9922d9e2f7ffa7ac7ae0a82412b007ebffb9925c2d04f5bf11",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#mainbundle",
+          "text": "CONFIG_MODE [String]: (Default=OVERWRITE)",
+          "content_sha256": "f64a73a0ec8e0718b2bd381fdde96ecad3cd455ef48f87ed6d23a122623be5ae"
+        }
+      ],
+      "applicability": "Official DataWedge 6.5 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW66-SET",
+      "title": "Set Config",
+      "url": "https://techdocs.zebra.com/datawedge/6-6/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-6/guide/api/setconfig/",
+      "document_version": "6.6",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:57:44Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 93908,
+        "content_sha256": "e9ca6d12b9bd7d856e52c985abbdf49f0fdba4130233f5be555f56a0b6cc79e0",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#set_config",
+          "text": "Beginning with DataWedge 6.6, this API can configure multiple Plug-ins with a single intent action.",
+          "content_sha256": "3414bc48be0c338361c5be44dce66d035d10b01d77c770ce5a142bfb4a509f80"
+        }
+      ],
+      "applicability": "Official DataWedge 6.6 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW66-ABOUT",
+      "title": "About DataWedge",
+      "url": "https://techdocs.zebra.com/datawedge/6-6/guide/about/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-6/guide/about/",
+      "document_version": "6.6",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:57:45Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 24103,
+        "content_sha256": "25bf24451ce6f048600e38d38eb1fb55199c108c1b55e1dd0f4a11691c88e6b1",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#newindatawedge66",
+          "text": "The SET_CONFIG API now configures multiple plug-ins with a single intent action.",
+          "content_sha256": "f89da9a416c8a263c50c31912962eb94138ac059dcf5c120decc86a458f5565a"
+        }
+      ],
+      "applicability": "Official DataWedge 6.6 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW65-OVERVIEW",
+      "title": "Using DataWedge APIs",
+      "url": "https://techdocs.zebra.com/datawedge/6-5/guide/api/overview/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-5/guide/api/overview/",
+      "document_version": "6.5",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:57:45Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 26236,
+        "content_sha256": "7e632597f4df9ce5b351dc0996ffca0b1494e8deebd948ef95bfea6625a47d7e",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#nestedbundles",
+          "text": "DataWedge 6.3 implements the concept of nested bundles",
+          "content_sha256": "cb143d797bad1fe676b899bfdcb2fc9ff9a652093cdd508ae791e7a21a8f52f3"
+        }
+      ],
+      "applicability": "Official DataWedge 6.5 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW15-SET",
+      "title": "Set Config",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "document_version": "15.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:54:30Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 260596,
+        "content_sha256": "1f0665b39e6100d80565e071e1751ef7c02ba7567d644d8b7d83e99b25126051",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#mainbundle",
+          "text": "CONFIG_MODE [String]: (Default=OVERWRITE)",
+          "content_sha256": "f64a73a0ec8e0718b2bd381fdde96ecad3cd455ef48f87ed6d23a122623be5ae"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW15-VERSION",
+      "title": "Get Version Info",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/getversioninfo/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/getversioninfo/",
+      "document_version": "15.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:54:31Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 22560,
+        "content_sha256": "a12c7a2e80ce26b252f89eb9ee7a375a3c0a23a089132b62edb4c6892c833628",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#get_version_info",
+          "text": "Introduced in DataWedge 6.4.",
+          "content_sha256": "ade8fd5877bc204370c506104ff34193abf53dc236debeb7bbc3d2b3beb7999e"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW15-RESULT",
+      "title": "Intent Result Codes",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/resultinfo/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/resultinfo/",
+      "document_version": "15.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:54:31Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 41462,
+        "content_sha256": "92c4337a27a74523eb64347d858f3efd1a65a71efa86794e63882dc1df3b4711",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#overview",
+          "text": "Introduced in DataWedge 6.5.",
+          "content_sha256": "0c09a2726e027e7aa4819152738abe7f04fc40b6241ad6363715a67970120010"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW15-PROGRAMMING",
+      "title": "DataWedge Programmer's Guide",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/dw-programming/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/dw-programming/",
+      "document_version": "15.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T17:54:32Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 36825,
+        "content_sha256": "1883125f4aadc14a748d7e7bcc5e2b9a29fd78a5df6337d70db2094b2b3606e1",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#datawedgeapibasics",
+          "text": "Check version information to ensure feature support",
+          "content_sha256": "cc2b89d67493a2deff2306f53886784ca0434c8d939281e5affba7102e5efeeb"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "LATEST-SET",
+      "title": "Set Config: observed latest alias",
+      "url": "https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig/",
+      "document_version": "15.0",
+      "version_url_kind": "MUTABLE_LATEST",
+      "observed_at": "2026-10-18T17:54:32Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 260596,
+        "content_sha256": "1f0665b39e6100d80565e071e1751ef7c02ba7567d644d8b7d83e99b25126051",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#mainbundle",
+          "text": "CONFIG_MODE [String]: (Default=OVERWRITE)",
+          "content_sha256": "f64a73a0ec8e0718b2bd381fdde96ecad3cd455ef48f87ed6d23a122623be5ae"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting.",
+        "The latest alias displayed 15.0 at retrieval; do not use it as a permanent version pin."
+      ]
+    },
+    {
+      "source_id": "LATEST-PROGRAMMING",
+      "title": "DataWedge Programmer's Guide: observed latest alias",
+      "url": "https://techdocs.zebra.com/datawedge/latest/guide/programmers-guides/dw-programming/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/latest/guide/programmers-guides/dw-programming/",
+      "document_version": "15.0",
+      "version_url_kind": "MUTABLE_LATEST",
+      "observed_at": "2026-10-18T17:54:33Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 36825,
+        "content_sha256": "1883125f4aadc14a748d7e7bcc5e2b9a29fd78a5df6337d70db2094b2b3606e1",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#datawedgeapibasics",
+          "text": "Check version information to ensure feature support",
+          "content_sha256": "cc2b89d67493a2deff2306f53886784ca0434c8d939281e5affba7102e5efeeb"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; interpret each claim using its stated version and conditions.",
+      "qualifications": [
+        "This is documentation evidence; no installed device version or successful execution was observed.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A versioned URL and response hash identify this observation, not immutable future hosting.",
+        "The latest alias displayed 15.0 at retrieval; do not use it as a permanent version pin."
+      ]
+    },
+    {
+      "source_id": "DW62-API",
+      "title": "Data Capture API",
+      "url": "https://techdocs.zebra.com/datawedge/6-2/guide/api/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-2/guide/api/",
+      "document_version": "6.2",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:23:30Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 52805,
+        "content_sha256": "a357e835ce05807f3f1a4c37bfc9fd0843a1529941ddd49e438647f7056f38c7",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#scannerinputplugin",
+          "text": "Valid only when Barcode Input is enabled in the active Profile",
+          "content_sha256": "c749aa0ef4ecf03c03d69e25484da887180a7a0468e19a5a638616e08003df14"
+        }
+      ],
+      "applicability": "Official DataWedge 6.2 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW68-SET",
+      "title": "Set Config",
+      "url": "https://techdocs.zebra.com/datawedge/6-8/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/6-8/guide/api/setconfig/",
+      "document_version": "6.8",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:23:31Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 123220,
+        "content_sha256": "0e21485e6396ea46b29e2a5290f46310acc0d3653193cff0ab03103a93dfa1df",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#plugin_configbundle",
+          "text": "PLUGIN_NAME [String]: Name of the Plug-in to configure:",
+          "content_sha256": "c3ad4156bf96b2231bd2bb1991ab79a01b896596a58be61fee64e4639e5844b0"
+        }
+      ],
+      "applicability": "Official DataWedge 6.8 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW82-INTENT",
+      "title": "Intent Output",
+      "url": "https://techdocs.zebra.com/datawedge/8-2/guide/output/intent/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/8-2/guide/output/intent/",
+      "document_version": "8.2",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:23:22Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 40561,
+        "content_sha256": "533e3b652c19ce666a4b5d390a04896bf87c2ef720a080e5d2f63f5fb8ee842f",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#parameters",
+          "text": "com.symbol.datawedge.data_string",
+          "content_sha256": "b47fd9fea02e5133e8e9c692f68399e00543690dce3fd627183ffdbc43c7796e"
+        }
+      ],
+      "applicability": "Official DataWedge 8.2 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW82-RECEIVE",
+      "title": "Tutorial - How to Receive Scanned Barcode Data in Java",
+      "url": "https://techdocs.zebra.com/datawedge/8-2/guide/samples/tutorial-receivescanneddata/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/8-2/guide/samples/tutorial-receivescanneddata/",
+      "document_version": "8.2",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:24:22Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 22308,
+        "content_sha256": "3f82f00a40e5bcec415a4fcb5ade330c3e0d83be00c336e7c00b883645b9f507",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#samplecodewalkthrough",
+          "text": "the application must register a broadcast receiver",
+          "content_sha256": "558dda18acac27105a37a1c54bbb0c052dea6cf741308f2880c4c97aac438d65"
+        }
+      ],
+      "applicability": "Official DataWedge 8.2 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW70-SET",
+      "title": "Set Config",
+      "url": "https://techdocs.zebra.com/datawedge/7-0/guide/api/setconfig/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/7-0/guide/api/setconfig/",
+      "document_version": "7.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:23:22Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 145379,
+        "content_sha256": "c2f22d416faff9b5eba12946527d7f2a18561ef1e2b673514de6fcbdece5ddf2",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#app_listbundle",
+          "text": "PACKAGE_NAME",
+          "content_sha256": "e573c6ef29600655ef97493b9fd54ccaf0e936355a57219b45af184642056375"
+        },
+        {
+          "anchor": "#mainbundle",
+          "text": "Updates only specified settings",
+          "content_sha256": "05aec3ce22c49254d579cf87b524b5172e7ddd68a4fb7997b7026c87a6c2dbdd"
+        },
+        {
+          "anchor": "#param_listbundle",
+          "text": "0 - Start Activity",
+          "content_sha256": "43630b6632a21e320aa7e836e8cf4bd2509a3694efc69c102d5bbf1ff165ee97"
+        },
+        {
+          "anchor": "#resultcodes",
+          "text": "APP_ALREADY_ASSOCIATED",
+          "content_sha256": "77704a8a6f03f101280f5a9d303c04eaf66302dee8cb55ca4befce7469c50a40"
+        }
+      ],
+      "applicability": "Official DataWedge 7.0 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW70-INTENT",
+      "title": "Intent Output",
+      "url": "https://techdocs.zebra.com/datawedge/7-0/guide/output/intent/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/7-0/guide/output/intent/",
+      "document_version": "7.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:23:22Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 34275,
+        "content_sha256": "894ed2f68880f259bf2d8056be4c06abee3d7f03e18917835c2959a397a703b6",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#intentoutputsetup",
+          "text": "singleTop",
+          "content_sha256": "4fdec5dfff4113d3dbb6ebe44326451a96e36ef6bc6dfe97e6bb31bf6b301fe6"
+        }
+      ],
+      "applicability": "Official DataWedge 7.0 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    },
+    {
+      "source_id": "DW15-SOFTSCAN",
+      "title": "Soft Scan Trigger",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+      "retrieved_url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+      "document_version": "15.0",
+      "version_url_kind": "NUMERIC",
+      "observed_at": "2026-10-18T19:29:52Z",
+      "publication_date": null,
+      "publication_date_status": "NOT_IDENTIFIED",
+      "access_status": "READ",
+      "response": {
+        "http_status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "bytes": 29454,
+        "content_sha256": "b8ed7ae41461ef06080a3df9e92a77eb57eeb7bdf77e03ef3829c92349107a9c",
+        "hash_scope": "HTTP_RESPONSE_BODY_BYTES",
+        "null_reason": null
+      },
+      "excerpts": [
+        {
+          "anchor": "#soft_scan_trigger",
+          "text": "only when Barcode Input is enabled in the active Profile",
+          "content_sha256": "d4744c32532eaf81896ec52f9beb65f4689982c242c48a11cb3712df3ef3a0d8"
+        }
+      ],
+      "applicability": "Official DataWedge 15.0 documentation; each claim retains its version and conditions.",
+      "qualifications": [
+        "Documentation-family evidence does not establish behavior on a particular installed point release.",
+        "No explicit publication/update date was identified; the observation timestamp is not a publication date.",
+        "A numeric URL and response hash identify this observation, not immutable future hosting."
+      ]
+    }
+  ]
+}

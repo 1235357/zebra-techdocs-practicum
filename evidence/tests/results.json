@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0",
+  "scope": "PUBLIC_ARTIFACT_STRUCTURE_AND_SYNTHETIC_CONTROLS_ONLY",
+  "status": "PASS",
+  "started_at": "2026-10-18T19:48:05.519592Z",
+  "finished_at": "2026-10-18T19:48:05.588792Z",
+  "environment": {
+    "python_implementation": "CPython",
+    "python_version": "3.12.14",
+    "platform": "linux",
+    "dependencies": "Python standard library only"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "evidence/tests/run_checks.py",
+    "--root",
+    ".",
+    "--write-results",
+    "--require-release-files"
+  ],
+  "exit_code": 0,
+  "tests": [
+    {
+      "test_id": "ACTUAL_PUBLIC_STRUCTURE",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "process_exit_code": null,
+      "observed_diagnostic_codes": []
+    },
+    {
+      "test_id": "SYNTHETIC_VALID_CONTROL",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": null,
+      "observed_validator_status": "PASS",
+      "observed_diagnostic_codes": [],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_UNRESOLVED_SOURCE",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "SOURCE_REFERENCE_UNRESOLVED",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CLAIM_VERSION_UNSUPPORTED",
+        "SOURCE_REFERENCE_UNRESOLVED"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_PRIVATE_ANSWER_FIELD",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "UNKNOWN_FIELD",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "PREMISE_REFERENCE_UNRESOLVED",
+        "UNKNOWN_FIELD"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_STRIPPED_QUALIFIER_FIELD",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "CORPUS_CLAIM_FIELDS_MISMATCH",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CORPUS_CLAIM_FIELDS_MISMATCH"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_STRIPPED_QUALIFIER_TEXT",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "CORPUS_TEXT_MISMATCH",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CORPUS_TEXT_MISMATCH"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_STRIPPED_INFERENCE_MARKER",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "CORPUS_TEXT_MISMATCH",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CORPUS_TEXT_MISMATCH"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_VERSION_URL_MISMATCH",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "VERSION_URL_MISMATCH",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CLAIM_VERSION_UNSUPPORTED",
+        "VERSION_URL_MISMATCH"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_DUPLICATE_JSON_KEY",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "JSON_DUPLICATE_KEY",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "JSON_DUPLICATE_KEY"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_NONFINITE_NAN",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "JSON_NONFINITE_NUMBER",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CLAIM_VERSION_UNSUPPORTED",
+        "JSON_NONFINITE_NUMBER",
+        "SOURCE_REFERENCE_UNRESOLVED"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_NONFINITE_OVERFLOW",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "JSON_NONFINITE_NUMBER",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CLAIM_VERSION_UNSUPPORTED",
+        "JSON_NONFINITE_NUMBER",
+        "SOURCE_REFERENCE_UNRESOLVED"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_CITATION_HASH_SCOPE_MISMATCH",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "CORPUS_CITATIONS_MISMATCH",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CORPUS_CITATIONS_MISMATCH"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_PREMISE_CYCLE",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "PREMISE_CYCLE",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "PREMISE_CYCLE"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_UNEXPECTED_PUBLIC_FILE",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "UNEXPECTED_PUBLIC_FILE",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "UNEXPECTED_PUBLIC_FILE"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_EXCERPT_HASH_MISMATCH",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "EXCERPT_HASH_MISMATCH",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "EXCERPT_HASH_MISMATCH"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_INVALID_UTC_TIMESTAMP",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "INVALID_UTC_TIMESTAMP",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "INVALID_UTC_TIMESTAMP"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_NESTED_UNKNOWN_FIELD",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "UNKNOWN_FIELD",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "UNKNOWN_FIELD"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECT_SYMLINK_SOURCE_FILE",
+      "status": "PASS",
+      "execution_mode": "IN_PROCESS",
+      "expected_diagnostic": "SYMLINK_FILE_FORBIDDEN",
+      "observed_validator_status": "FAIL",
+      "observed_diagnostic_codes": [
+        "CLAIM_VERSION_UNSUPPORTED",
+        "MISSING_PUBLIC_FILE",
+        "SOURCE_REFERENCE_UNRESOLVED",
+        "SYMLINK_FILE_FORBIDDEN"
+      ],
+      "process_exit_code": null
+    },
+    {
+      "test_id": "REJECTION_LOG_REDACTION",
+      "status": "PASS",
+      "execution_mode": "SUBPROCESS",
+      "process_exit_code": 1,
+      "command_template": [
+        "<python>",
+        "evidence/validate.py",
+        "--root",
+        "<synthetic-root>"
+      ],
+      "command_normalization": "Only executable and temporary root locations are normalized.",
+      "observed_diagnostic_codes": [
+        "PREMISE_REFERENCE_UNRESOLVED",
+        "UNEXPECTED_PUBLIC_FILE",
+        "UNKNOWN_FIELD"
+      ],
+      "sentinel_absent_from_stdout_and_stderr": true,
+      "captured_output_policy": "Inspected in memory; rejected payload and captured text are not emitted."
+    }
+  ],
+  "counts": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0
+  },
+  "public_validation": {
+    "schema_version": "1.0",
+    "scope": "PUBLIC_ARTIFACT_STRUCTURE_ONLY",
+    "status": "PASS",
+    "checks": [
+      {
+        "check_id": "PUBLIC_PATH_ALLOWLIST",
+        "status": "PASS"
+      },
+      {
+        "check_id": "SOURCE_REGISTRY_STRUCTURE",
+        "status": "PASS"
+      },
+      {
+        "check_id": "CLAIM_REGISTRY_STRUCTURE",
+        "status": "PASS"
+      },
+      {
+        "check_id": "EXACT_CORPUS_PROJECTION",
+        "status": "PASS"
+      },
+      {
+        "check_id": "RELEASE_RECORD_JSON_INTEGRITY",
+        "status": "PASS"
+      }
+    ],
+    "errors": [],
+    "error_count": 0,
+    "omitted_error_count": 0,
+    "source_count": 18,
+    "claim_count": 34,
+    "corpus_sha256": "df9b5ac5f1b911e519d7302918cd5a92b22e0dc73c609e27bbbe6179df4820cf",
+    "deferred_release_files": [],
+    "ignored_runtime_file_count": 0,
+    "runtime_files_must_not_be_published": true,
+    "limitations": [
+      "Structural checks do not establish technical correctness or source support.",
+      "HTML heading existence and excerpt occurrence require the separate source review.",
+      "HTTP response-body hashes are checked for format and propagation, not re-fetched.",
+      "Publication inventory and release-record content require separate acceptance.",
+      "No model, device, expert, customer, CI, or main-branch integration result is implied."
+    ]
+  },
+  "corpus_sha256": "df9b5ac5f1b911e519d7302918cd5a92b22e0dc73c609e27bbbe6179df4820cf",
+  "limitations": [
+    "Synthetic controls test validator rejection behavior, not product behavior.",
+    "Source meaning, HTML inspection, private mappings and publication readback are separate checks.",
+    "No model, device, expert, customer, CI or main-branch integration result is implied."
+  ]
+}
