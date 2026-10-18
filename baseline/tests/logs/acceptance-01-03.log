@@ -1,0 +1,18 @@
+usage: record_run.py [-h] {prepare,record,validate,compare} ...
+
+Prepare, preserve and audit offline A/B observations without running a model.
+This module uses only the Python standard library. It deliberately separates
+capture admission, execution status, artifact integrity and pair eligibility.
+The local wire format is version 1; the experiment protocol is baseline-1.0.
+
+positional arguments:
+  {prepare,record,validate,compare}
+    prepare             write a new deterministic local request bundle
+    record              append an observed capture with immutable run
+                        artifacts
+    validate            verify an existing ledger and all referenced artifacts
+    compare             report controlled-candidate or observational A/B
+                        eligibility
+
+options:
+  -h, --help            show this help message and exit

@@ -1,0 +1,39 @@
+{
+  "module_id": "03",
+  "contract_version": "1.0",
+  "protocol_version": "baseline-1.0",
+  "run_status": "NOT_RUN",
+  "run_count": 0,
+  "software_verification": "PASS",
+  "real_model_execution": "NOT_RUN",
+  "answer_scoring": "NOT_RUN",
+  "C_integration": "NOT_RUN",
+  "hardware_validation": "NOT_RUN",
+  "customer_acceptance": "NOT_RUN",
+  "dependencies": [
+    {
+      "id": "FROZEN_CASES",
+      "state": "NOT_RECEIVED",
+      "required": "Coordinator-frozen public real question-only JSONL and raw SHA-256 shared with module04."
+    },
+    {
+      "id": "OFFICIAL_CONTEXT",
+      "state": "NOT_RECEIVED",
+      "required": "Reviewed original official excerpts and hashes, separate from reference answers; frozen known user-fact replies when available."
+    },
+    {
+      "id": "MODEL_SURFACE",
+      "state": "NOT_SELECTED",
+      "required": "Separately authorized model surface and explicit observations of tools, model version, settings and session exposure."
+    },
+    {
+      "id": "EXPERIMENT_PLAN",
+      "state": "NOT_FROZEN",
+      "required": "Predeclared AB/BA order, replicates, paired schedule digest and independent scoring rules."
+    }
+  ],
+  "boundary": "Software integrity and test PASS do not establish actual model execution, technical correctness or customer acceptance.",
+  "software_verification_evidence": "tests/results.json",
+  "source_review": "NO_BLOCKERS_WITHIN_REVIEWED_SCOPE",
+  "review_evidence": "review.md"
+}

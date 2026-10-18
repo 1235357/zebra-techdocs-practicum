@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "module_id": "03",
+  "contract_version": "1.0",
+  "protocol_version": "baseline-1.0",
+  "software_verification": "PASS",
+  "real_model_execution": "NOT_RUN",
+  "real_model_run_count": 0,
+  "answer_scoring": "NOT_RUN",
+  "environment": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39"
+  },
+  "latest_attempt": 1,
+  "latest_source_hashes": {
+    "baseline/record_run.py": "1dffa619b2d653b01c0bcf47974166c16d3eea43e423022ee6f170dd1b5967ee",
+    "baseline/tests/test_record_run.py": "7452440dea86bec180a407d11a074f394069be067a1320decd0370e674edda51"
+  },
+  "production_ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "PASS",
+      "unit_tests_reported": 36,
+      "source_hashes_before": {
+        "baseline/record_run.py": "1dffa619b2d653b01c0bcf47974166c16d3eea43e423022ee6f170dd1b5967ee",
+        "baseline/tests/test_record_run.py": "7452440dea86bec180a407d11a074f394069be067a1320decd0370e674edda51"
+      },
+      "source_hashes_after": {
+        "baseline/record_run.py": "1dffa619b2d653b01c0bcf47974166c16d3eea43e423022ee6f170dd1b5967ee",
+        "baseline/tests/test_record_run.py": "7452440dea86bec180a407d11a074f394069be067a1320decd0370e674edda51"
+      },
+      "sources_unchanged": true,
+      "production_ledger_empty_after": true,
+      "commands": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "baseline/tests",
+            "-p",
+            "test_*.py",
+            "-v"
+          ],
+          "working_directory": "repository root",
+          "started_at": "2026-10-18T18:17:57.489618+00:00",
+          "ended_at": "2026-10-18T18:18:21.352914+00:00",
+          "exit_code": 0,
+          "elapsed_seconds": 23.862996,
+          "raw_log": "baseline/tests/logs/acceptance-01-01.log",
+          "raw_log_sha256": "2b5fbfbc29495fba87adab92de2a0f69036cbe635e2a8d670ee1dac69c09e001"
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "baseline/record_run.py",
+            "validate",
+            "--runs",
+            "baseline/runs.jsonl"
+          ],
+          "working_directory": "repository root",
+          "started_at": "2026-10-18T18:18:21.353046+00:00",
+          "ended_at": "2026-10-18T18:18:21.439884+00:00",
+          "exit_code": 0,
+          "elapsed_seconds": 0.086499,
+          "raw_log": "baseline/tests/logs/acceptance-01-02.log",
+          "raw_log_sha256": "cb9659afc3db06be07392a80fc2865b79cb4581e5dd436fac9ebada24204d9dd"
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+            "-B",
+            "baseline/record_run.py",
+            "--help"
+          ],
+          "working_directory": "repository root",
+          "started_at": "2026-10-18T18:18:21.440010+00:00",
+          "ended_at": "2026-10-18T18:18:21.482717+00:00",
+          "exit_code": 0,
+          "elapsed_seconds": 0.042504,
+          "raw_log": "baseline/tests/logs/acceptance-01-03.log",
+          "raw_log_sha256": "7cb561d34496abc609b4cd402c2023a098340103a76137391c405a1858d122c8"
+        }
+      ]
+    }
+  ],
+  "evidence_boundary": "All test questions, excerpts, responses and metadata are manufactured software fixtures in temporary directories. Simulated live-shaped attestations test the actual-mode parser/comparator but are not model execution evidence. No tests populate the production ledger or call an external model."
+}
