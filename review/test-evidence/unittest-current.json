@@ -1,0 +1,59 @@
+{
+  "command": [
+    "python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "review/tests",
+    "-v"
+  ],
+  "cwd": "/workspace/scratch/cff78252f7f0/module07",
+  "started_at": "2026-10-18T19:37:38.836255+00:00",
+  "finished_at": "2026-10-18T19:37:40.581763+00:00",
+  "duration_seconds": 1.747,
+  "exit_code": 0,
+  "environment": {
+    "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39"
+  },
+  "dataset_role": "fixture",
+  "real_evaluation": "NOT_RUN",
+  "source_sha256": {
+    "review/README.md": "1cd72ba5f0b9b4f1153a3a5f8f1b4041314f276509c65c592ac0c7d4a447b8dc",
+    "review/disagreements.md": "035cd0c15a359223fae93375feacb194a54b3eba657e5ef5bf7ce6673a786805",
+    "review/failure-analysis.md": "b19e423c5482892205a68ed19f68e1f61b4562174c4f77d7845213350537ccd4",
+    "review/intake-contract.md": "444ae55721296e780da9e3cf664c6c808ca7e6f729607324a7341c3b0eb2f1d6",
+    "review/review-notes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review/reviews.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review/rubric-freeze.json": "14809a8aa6b867efd73cfe154ba268e841ee46b8cd84cca881e41bd4d37ef763",
+    "review/rubric.md": "e934da84bef6ce61c2e89060b14f67571f893d50c708da159f735d1df6bbb089",
+    "review/tests/_fixtures.py": "b6ec6f0ea1a0272d8b44993251bac17212eff31a2106d9dd10382d13eec54525",
+    "review/tests/test_validate.py": "1f055076b1cde7ea58fdeb175f9d0129d065ce201513ac867c930ec6bd9ae61c",
+    "review/validate.py": "ed28c6d1425d3601edcc637588ea242fe0907437e74b88a74e27f3687ac776c1"
+  },
+  "source_sha256_after": {
+    "review/README.md": "1cd72ba5f0b9b4f1153a3a5f8f1b4041314f276509c65c592ac0c7d4a447b8dc",
+    "review/disagreements.md": "035cd0c15a359223fae93375feacb194a54b3eba657e5ef5bf7ce6673a786805",
+    "review/failure-analysis.md": "b19e423c5482892205a68ed19f68e1f61b4562174c4f77d7845213350537ccd4",
+    "review/intake-contract.md": "444ae55721296e780da9e3cf664c6c808ca7e6f729607324a7341c3b0eb2f1d6",
+    "review/review-notes.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review/reviews.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review/rubric-freeze.json": "14809a8aa6b867efd73cfe154ba268e841ee46b8cd84cca881e41bd4d37ef763",
+    "review/rubric.md": "e934da84bef6ce61c2e89060b14f67571f893d50c708da159f735d1df6bbb089",
+    "review/tests/_fixtures.py": "b6ec6f0ea1a0272d8b44993251bac17212eff31a2106d9dd10382d13eec54525",
+    "review/tests/test_validate.py": "1f055076b1cde7ea58fdeb175f9d0129d065ce201513ac867c930ec6bd9ae61c",
+    "review/validate.py": "ed28c6d1425d3601edcc637588ea242fe0907437e74b88a74e27f3687ac776c1"
+  },
+  "source_unchanged": true,
+  "stdout": {
+    "path": "unittest-current.stdout.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": {
+    "path": "unittest-current.stderr.log",
+    "sha256": "d04d3d4fee7d07b76b1229accc8757eec98e91725a99a1c5ef2904e06f9f07bb"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "command_argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-m",
+    "unittest",
+    "review.tests.test_validate.ValidateContractTests.test_receiving_verified_development_preserves_partition_and_raw_bytes",
+    "review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations",
+    "review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates",
+    "review.tests.test_validate.ValidateContractTests.test_dataset_role_rejects_wrong_case_kind_partition_or_status",
+    "-v"
+  ],
+  "command_display": "python -m unittest review.tests.test_validate.ValidateContractTests.test_receiving_verified_development_preserves_partition_and_raw_bytes review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates review.tests.test_validate.ValidateContractTests.test_dataset_role_rejects_wrong_case_kind_partition_or_status -v",
+  "cwd": "/workspace/scratch/cff78252f7f0/module07",
+  "python_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+  "recursion_limit": 1000,
+  "started_at": "2026-10-18T19:36:56.126518+00:00",
+  "ended_at": "2026-10-18T19:36:56.292288+00:00",
+  "exit_code": 1,
+  "source_hashes_before": {
+    "review/tests/test_validate.py": "1f055076b1cde7ea58fdeb175f9d0129d065ce201513ac867c930ec6bd9ae61c",
+    "review/tests/_fixtures.py": "b6ec6f0ea1a0272d8b44993251bac17212eff31a2106d9dd10382d13eec54525"
+  },
+  "source_hashes_after": {
+    "review/tests/test_validate.py": "1f055076b1cde7ea58fdeb175f9d0129d065ce201513ac867c930ec6bd9ae61c",
+    "review/tests/_fixtures.py": "b6ec6f0ea1a0272d8b44993251bac17212eff31a2106d9dd10382d13eec54525"
+  },
+  "source_hashes_unchanged": true,
+  "frozen_design_manifest_sha256": "5e5ec6628213d285be9cb41d2841ba94a5a1d7ed5c40569e326d0d68b1e5180f",
+  "read_design_hashes_verified": {
+    "REVISION_SCOPE.md": "9565e644f8b27e6302deca1cc01b8dda26989a9190badc3cec7e40535ec30c89",
+    "intake-contract.md": "444ae55721296e780da9e3cf664c6c808ca7e6f729607324a7341c3b0eb2f1d6",
+    "README.md": "1cd72ba5f0b9b4f1153a3a5f8f1b4041314f276509c65c592ac0c7d4a447b8dc"
+  },
+  "validator_sha256_supplied_by_root": "590117945c44d1a933e4a520e09e1e4e75819506a38a58bc337798c26f89318d",
+  "validator_hash_provenance": "Root stated this unchanged target hash; independent test author did not read validator source.",
+  "selected_methods": [
+    "review.tests.test_validate.ValidateContractTests.test_receiving_verified_development_preserves_partition_and_raw_bytes",
+    "review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations",
+    "review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates",
+    "review.tests.test_validate.ValidateContractTests.test_dataset_role_rejects_wrong_case_kind_partition_or_status"
+  ],
+  "suite_test_method_count": 60,
+  "stdout_log": "receiving-regression-before.stdout.log",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_log": "receiving-regression-before.stderr.log",
+  "stderr_sha256": "3a0a9784334b691ab92412a44445919015ccafb13e73bc077c716d64eebd958a",
+  "scope": "Overtly fictional receiving/provenance fixtures only. No real forums, model calls, technical grading or expert review."
+}

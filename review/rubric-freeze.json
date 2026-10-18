@@ -1,0 +1,13 @@
+{
+  "rubric_id": "07-rubric-v1",
+  "contract_version": "1.0",
+  "intake_version": "07-intake-v1",
+  "rubric_path": "review/rubric.md",
+  "rubric_sha256": "e934da84bef6ce61c2e89060b14f67571f893d50c708da159f735d1df6bbb089",
+  "frozen_at": "2026-10-18T18:44:53.687285+00:00",
+  "real_case_set_received": false,
+  "real_03_04_outputs_received": false,
+  "real_review_rows": 0,
+  "real_evaluation_status": "NOT_RUN",
+  "limits": "This freezes the first-wave rules before authentic upstream evaluation outputs were supplied. It is not model execution, expert confirmation, runtime-gate certification or coordinator acceptance."
+}

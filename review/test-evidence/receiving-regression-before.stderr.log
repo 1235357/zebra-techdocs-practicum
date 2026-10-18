@@ -1,0 +1,208 @@
+test_receiving_verified_development_preserves_partition_and_raw_bytes (review.tests.test_validate.ValidateContractTests.test_receiving_verified_development_preserves_partition_and_raw_bytes) ... 
+  test_receiving_verified_development_preserves_partition_and_raw_bytes (review.tests.test_validate.ValidateContractTests.test_receiving_verified_development_preserves_partition_and_raw_bytes) (partition='development') ... ERROR
+test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) ... 
+  test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='A_question_only', protocol='DEVIATION') ... ERROR
+  test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='A_question_only', protocol='UNKNOWN') ... ERROR
+  test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='B_given_evidence', protocol='DEVIATION') ... ERROR
+  test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='B_given_evidence', protocol='UNKNOWN') ... ERROR
+  test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='C_retrieval', protocol='DEVIATION') ... ERROR
+  test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='C_retrieval', protocol='UNKNOWN') ... ERROR
+test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) ... 
+  test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) (partition='development', condition='A_question_only') ... ERROR
+  test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) (partition='development', condition='B_given_evidence') ... ERROR
+  test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) (partition='development', condition='C_retrieval') ... ERROR
+test_dataset_role_rejects_wrong_case_kind_partition_or_status (review.tests.test_validate.ValidateContractTests.test_dataset_role_rejects_wrong_case_kind_partition_or_status) ... ok
+
+======================================================================
+ERROR: test_receiving_verified_development_preserves_partition_and_raw_bytes (review.tests.test_validate.ValidateContractTests.test_receiving_verified_development_preserves_partition_and_raw_bytes) (partition='development')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 233, in test_receiving_verified_development_preserves_partition_and_raw_bytes
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='A_question_only', protocol='DEVIATION')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 285, in test_receiving_informed_development_first_reviews_retain_deviations
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='A_question_only', protocol='UNKNOWN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 285, in test_receiving_informed_development_first_reviews_retain_deviations
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='B_given_evidence', protocol='DEVIATION')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 285, in test_receiving_informed_development_first_reviews_retain_deviations
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='B_given_evidence', protocol='UNKNOWN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 285, in test_receiving_informed_development_first_reviews_retain_deviations
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='C_retrieval', protocol='DEVIATION')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 285, in test_receiving_informed_development_first_reviews_retain_deviations
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_informed_development_first_reviews_retain_deviations (review.tests.test_validate.ValidateContractTests.test_receiving_informed_development_first_reviews_retain_deviations) (partition='development', condition='C_retrieval', protocol='UNKNOWN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 285, in test_receiving_informed_development_first_reviews_retain_deviations
+    report = validate.validate_bundle(b.root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) (partition='development', condition='A_question_only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 318, in test_receiving_development_matched_positive_controls_and_exposure_gates
+    report = self.accepted(b)
+             ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 61, in accepted
+    report = validate.validate_bundle(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) (partition='development', condition='B_given_evidence')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 318, in test_receiving_development_matched_positive_controls_and_exposure_gates
+    report = self.accepted(b)
+             ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 61, in accepted
+    report = validate.validate_bundle(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+======================================================================
+ERROR: test_receiving_development_matched_positive_controls_and_exposure_gates (review.tests.test_validate.ValidateContractTests.test_receiving_development_matched_positive_controls_and_exposure_gates) (partition='development', condition='C_retrieval')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 318, in test_receiving_development_matched_positive_controls_and_exposure_gates
+    report = self.accepted(b)
+             ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/tests/test_validate.py", line 61, in accepted
+    report = validate.validate_bundle(path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 564, in validate_bundle
+    return _validate(bundle_dir)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 506, in _validate
+    _case(row, manifest["dataset_role"], manifest["case_set_path"])
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 303, in _case
+    _require(row["kind"] == "forum_real" and row["partition"] == "pilot_holdout"
+  File "/workspace/scratch/cff78252f7f0/module07/review/validate.py", line 79, in _require
+    raise ValidationError(message, path)
+review.validate.ValidationError: pilot requires verified real forum holdout cases with source context
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.073s
+
+FAILED (errors=10)
