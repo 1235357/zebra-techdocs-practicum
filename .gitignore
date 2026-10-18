@@ -1,0 +1,19 @@
+# Never use this repository as an indiscriminate workspace backup
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+secrets*
+input/
+private/
+confidential/
+raw_transcripts/
+customer_data/
+agreements/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
