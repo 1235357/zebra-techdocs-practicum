@@ -1,0 +1,26 @@
+test_changed_capture_fails_readback (test_capture.CaptureTests.test_changed_capture_fails_readback) ... ok
+test_empty_completed_output (test_capture.CaptureTests.test_empty_completed_output) ... ok
+test_error_preserved (test_capture.CaptureTests.test_error_preserved) ... ok
+test_exact_bytes_readback_and_duplicate_rejection (test_capture.CaptureTests.test_exact_bytes_readback_and_duplicate_rejection) ... ok
+test_extra_system (test_capture.CaptureTests.test_extra_system) ... ok
+test_fixture_never_verifies_model (test_capture.CaptureTests.test_fixture_never_verifies_model) ... ok
+test_fixture_rejected_from_real_path (test_capture.CaptureTests.test_fixture_rejected_from_real_path) ... ok
+test_frozen_input_digest (test_capture.CaptureTests.test_frozen_input_digest) ... ok
+test_input_capture_mismatch (test_capture.CaptureTests.test_input_capture_mismatch) ... ok
+test_unfrozen_clarification (test_capture.CaptureTests.test_unfrozen_clarification) ... ok
+test_a_is_question_only (test_prepare.PreparationTests.test_a_is_question_only) ... ok
+test_a_rejects_evidence (test_prepare.PreparationTests.test_a_rejects_evidence) ... ok
+test_b_exact_excerpt (test_prepare.PreparationTests.test_b_exact_excerpt) ... ok
+test_b_missing_evidence (test_prepare.PreparationTests.test_b_missing_evidence) ... ok
+test_case_digest (test_prepare.PreparationTests.test_case_digest) ... ok
+test_excerpt_tamper (test_prepare.PreparationTests.test_excerpt_tamper) ... ok
+test_no_cross_case_evidence (test_prepare.PreparationTests.test_no_cross_case_evidence) ... ok
+test_no_faq_promotion (test_prepare.PreparationTests.test_no_faq_promotion) ... ok
+test_no_holdout_relabel (test_prepare.PreparationTests.test_no_holdout_relabel) ... ok
+test_original_recorder_gate_unchanged (test_prepare.PreparationTests.test_original_recorder_gate_unchanged) ... ok
+test_rejects_gold_metadata (test_prepare.PreparationTests.test_rejects_gold_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.009s
+
+OK
