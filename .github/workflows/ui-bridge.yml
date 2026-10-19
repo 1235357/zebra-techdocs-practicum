@@ -1,0 +1,40 @@
+name: Zebra UI bridge engineering
+on:
+  push:
+    branches: [controller/rag-ui-boundary-20261019]
+  pull_request:
+    paths: ['controller_ui/**', 'ui/**', '.github/workflows/ui-bridge.yml']
+permissions:
+  contents: read
+concurrency:
+  group: zebra-ui-bridge-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  engineering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read exact tested revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Read pinned module04 support
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: 1235357/zebra-techdocs-practicum
+          ref: 817f319b45dd3b3dbd26ec3efd4687f988958336
+          path: .ci-module04
+          persist-credentials: false
+      - name: Record revision and runtimes
+        run: |
+          git rev-parse HEAD
+          git -C .ci-module04 rev-parse HEAD
+          node --version
+          python3 --version
+      - name: Run bounded fixture engineering checks
+        env:
+          ZEBRA_MODULE04_ROOT: ${{ github.workspace }}/.ci-module04
+        run: node --test controller_ui/bridge.test.mjs controller_ui/journal.test.mjs ui/tests/core.test.mjs ui/tests/controller.test.mjs ui/tests/transport.test.mjs ui/tests/reporting.test.mjs
+      - name: State acceptance boundary
+        if: always()
+        run: echo 'Engineering fixtures only. Actual model, browser, hardware, independent accuracy and customer acceptance NOT_RUN.'
