@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {resolve} from 'node:path';
-import {convertFirstTurn} from './bridge.mjs';
+import {convertFirstTurn, createFirstTurnAdapter} from './bridge.mjs';
 const root=process.env.ZEBRA_MODULE04_ROOT;
 assert.ok(root,'Set ZEBRA_MODULE04_ROOT to independently reviewed module04 source');
 const py=`import json\nfrom pathlib import Path\nfrom rag import FixtureAdapter, ModelResponse, RagEngine, RunContext, load_corpus\np=Path('rag/fixtures')\npins=json.loads((p/'pins.json').read_text())\ncases=(p/'cases.json').read_bytes()\nc=RunContext.from_case_set(cases,expected_sha256=pins['case_set_sha256'],case_id='fixture-demo-01',allow_fixtures=True)\ne=RagEngine(load_corpus(json.loads((p/'corpus.json').read_text()),expected_sha256=pins['corpus_sha256'],allow_fixtures=True))\ndef stub(r):\n d=json.loads(r.user)['evidence'][0]\n return ModelResponse(json.dumps({'status':'ANSWERED','statements':[{'text':d['text'],'evidence_id':d['evidence_id'],'quote':d['text']}],'clarifying_questions':[],'uncertainty':['Synthetic callback; no model.']}))\nprint(json.dumps([e.answer(c.question,dict(c.context),run_context=c),e.answer(c.question,dict(c.context),run_context=c,adapter=FixtureAdapter(stub))]))`;
@@ -49,3 +49,11 @@ for(const [label,change,pattern] of [
  ['same-snapshot invalid date',e=>e.retrieval.hits[0].observed_at='2026-02-30T00:00:00Z',/invalid calendar/],
  ['unrepresentable applicability',e=>e.retrieval.hits[0].applicability={feature:['x'.repeat(2001)]},/2000/],
 ]) test(label,()=>{const e=structuredClone(outputs[1]);change(e);syncHits(e);assert.throws(()=>run(e),pattern);});
+
+test('host binding fails before execution or persistence',async()=>{let n=0;const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>{n++;},persist:async()=>{n++;}});const r=req();r.case.question+='changed';await assert.rejects(()=>a.answer(r),/PINNED_CASE_MISMATCH/);assert.equal(n,0);});
+test('host persists raw output before returning a validated UI response',async()=>{const events=[];const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>{events.push('execute');return JSON.stringify(outputs[1]);},persist:async p=>{events.push('persist');assert.equal(p.validation,'NOT_RUN');assert.equal(p.envelope_text,JSON.stringify(outputs[1]));}});assert.equal((await a.answer(req())).answer.status,'ANSWERED');assert.deepEqual(events,['execute','persist']);});
+test('persistence failure never returns an answer',async()=>{const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>JSON.stringify(outputs[1]),persist:async()=>{throw Error('retention failed');}});await assert.rejects(()=>a.answer(req()),/retention failed/);});
+test('malformed output retained before validation failure',async()=>{let saved;const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>'{broken',persist:async p=>{saved=p;}});await assert.rejects(()=>a.answer(req()));assert.equal(saved.envelope_text,'{broken');});
+test('pre-aborted request never executes',async()=>{let n=0;const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>{n++;},persist:async()=>{n++;}});await assert.rejects(()=>a.answer(req(),{signal:AbortSignal.abort()}),{name:'AbortError'});assert.equal(n,0);});
+test('late completion after abort retained but never delivered',async()=>{const c=new AbortController();let saved;const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>{c.abort();return JSON.stringify(outputs[1]);},persist:async p=>{saved=p;}});await assert.rejects(()=>a.answer(req(),{signal:c.signal}),{name:'AbortError'});assert.equal(saved.cancelled_before_delivery,true);});
+test('retries have separate retention attempt IDs',async()=>{const ids=[];const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>JSON.stringify(outputs[1]),persist:async p=>{ids.push(p.attempt_id);}});await a.answer(req());await a.answer(req());assert.notEqual(ids[0],ids[1]);});

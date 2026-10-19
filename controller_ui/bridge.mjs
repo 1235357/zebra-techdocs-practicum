@@ -1,5 +1,5 @@
 /** Pure first-turn Module04 -> Module05 boundary. No fetch, model or scoring. */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { LIMITS, normalizeContext, validateCase, validateRequest, validateResponse } from '../ui/core.mjs';
 
 const fail = message => { throw new Error(message); };
@@ -11,11 +11,16 @@ const equal = (a, b) => canonical(a) === canonical(b);
  * This boundary checks equality, not the trustworthiness of the caller or model.
  * Return BOTH fields. Persist provenance before exposing response to the UI.
  */
-export function convertFirstTurn(request, pinnedCase, envelopeText) {
+export function validateBoundFirstTurn(request, pinnedCase) {
   const input = validateRequest(request);
   const pinned = validateCase(pinnedCase);
   if (input.turns.length) fail('SUPPLEMENTS_NOT_SUPPORTED: do not silently drop conversation turns');
   if (!equal(input.case, pinned)) fail('PINNED_CASE_MISMATCH');
+  return {input, pinned};
+}
+
+export function convertFirstTurn(request, pinnedCase, envelopeText) {
+  const {input, pinned} = validateBoundFirstTurn(request, pinnedCase);
   if (typeof envelopeText !== 'string' || Buffer.byteLength(envelopeText) > 2 * 1024 * 1024) fail('ENVELOPE_SIZE');
   const envelope = JSON.parse(envelopeText);
   if (envelope.schema_version !== 1 || !['fixture', 'official'].includes(envelope.mode)) fail('ENVELOPE_SCHEMA');
@@ -65,4 +70,28 @@ export function convertFirstTurn(request, pinnedCase, envelopeText) {
     claim_semantics: 'supported_claims are presented answer statements, NOT independently reviewed source support',
     validation: 'STRUCTURAL_ONLY', actual_provider_execution: 'NOT_VERIFIED', independent_accuracy: 'NOT_RUN',
   }};
+}
+
+/** Authorized host supplies execution and durable retention. No fallback fixture.
+ * Cancellation suppresses UI delivery; it cannot prove an external call stopped.
+ * execute must return exact JSON text. persist must reject on failed retention.
+ */
+export function createFirstTurnAdapter({pinnedCase, execute, persist}) {
+  if (typeof execute !== 'function' || typeof persist !== 'function') fail('HOST_HOOKS_REQUIRED');
+  const frozenCase = structuredClone(pinnedCase);
+  return Object.freeze({async answer(request, {signal} = {}) {
+    const {input} = validateBoundFirstTurn(request, frozenCase);
+    if (signal?.aborted) throw new DOMException('Cancelled before execution', 'AbortError');
+    const attempt_id = randomUUID();
+    const raw = await execute(structuredClone(input), {signal});
+    if (typeof raw !== 'string' || Buffer.byteLength(raw) > 2 * 1024 * 1024) fail('ENVELOPE_SIZE');
+    // Retain bounded raw output before parsing, including invalid JSON and late completion.
+    await persist({attempt_id, input: structuredClone(input), envelope_text: raw,
+      envelope_sha256: createHash('sha256').update(raw).digest('hex'),
+      cancelled_before_delivery: Boolean(signal?.aborted), validation: 'NOT_RUN',
+      actual_provider_execution: 'NOT_VERIFIED', independent_accuracy: 'NOT_RUN'});
+    const converted = convertFirstTurn(input, frozenCase, raw);
+    if (signal?.aborted) throw new DOMException('Cancelled before delivery', 'AbortError');
+    return converted.response;
+  }});
 }
