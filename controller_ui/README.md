@@ -1,0 +1,21 @@
+# Module04 to Module05 first-turn conversion
+
+2026-10-19. Engineering integration only; no model, browser, hardware, source-support scoring or customer acceptance is claimed.
+
+Pinned inputs: module05 PR6 3ea711b7486bb8e30cfd3555bdc0ea0f10038d08 (unchanged ui/); module04 PR2 817f319b45dd3b3dbd26ec3efd4687f988958336 (required separately). Only controller_ui/ is owned by this patch. Existing module branches remain unchanged.
+
+`convertFirstTurn(request, pinnedCase, envelopeText)` returns `{response, provenance}`. The host must obtain pinnedCase from its independently verified frozen case bytes, retain provenance before serving response, and label fixture/real execution separately. This conversion does not authenticate the caller, freeze, vendor, model, or execution claims. Never expose an HTTP interface without host input/body/time limits, authorization and cancellation review.
+
+- Supports a matching first-turn request only. Rejects supplements and edited case/context instead of silently ignoring or concatenating them. Does not repair unbound-preflight IDs.
+- Binds the captured model input question/context/evidence to the UI request and the same retrieval snapshot. Retains exact original envelope text and SHA256, including execution/run/citation quotes and errors.
+- Matches every statement citation to its detail and unique snapshot hit. Checks passage-text hash and exact quote containment. These checks prove internal consistency, NOT semantic support or official publisher identity.
+- Converts applicability deterministically without selecting a single version or claiming general guidance proves compatibility. Copies source observation time, never conversion time. Answer statements become presentation supported_claims, not independently reviewed evidence claims.
+- Uses original Module05 validator and response-byte cap; rejects oversized, inconsistent or unrepresentable output rather than truncating it. Does not turn a preflight run ID into model_run_id.
+
+Run from repository root with existing Python3 and Node:
+
+    ZEBRA_MODULE04_ROOT=/path/to/pinned-module04 node --test controller_ui/bridge.test.mjs ui/tests/core.test.mjs ui/tests/controller.test.mjs ui/tests/transport.test.mjs ui/tests/reporting.test.mjs
+
+Actual local result: 66/66 tests PASS (23 new bridge checks plus43 unchanged UI checks). Tests invoke the real pinned Module04 Python engine with its synthetic fixture callback, then the real Module05 validator. No external model or device is invoked; fixture execution stays NOT_RUN and independent accuracy NOT_RUN. Existing UI controller uses a limited DOM stub, not a browser. Tests are isolated and contain no customer records.
+
+Remaining: verified real corpus/case provenance, authorized model channel and tool trace, host wrapper persistence/cancellation, supplement binding policy, Module08 assembly and actual browser acceptance. No network server or new deployed endpoint is claimed by this pure conversion increment. CI has no configured workflows in the base tree and no check runs for the base head; local tests are not CI. No merge, workflow, dependency, deployment, permission or credential changes.
