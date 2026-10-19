@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdtemp,readFile,writeFile,symlink,mkdir} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';import {randomUUID,createHash} from 'node:crypto';
+import {createFileJournal,readRecord} from './journal.mjs';
+const rec=()=>({attempt_id:randomUUID(),input:{fixture:true},envelope_text:'invalid JSON retained',envelope_sha256:createHash('sha256').update('invalid JSON retained').digest('hex'),cancelled_before_delivery:false,validation:'NOT_RUN',actual_provider_execution:'NOT_VERIFIED',independent_accuracy:'NOT_RUN'});
+const setup=async()=>{const dir=await mkdtemp(join(tmpdir(),'zebra-journal-'));return {dir,journal:await createFileJournal(dir)}};
+test('exact invalid JSON envelope survives filesystem reopen',async()=>{const {journal}=await setup();const r=rec();const out=await journal.persist(r);assert.deepEqual(await readRecord(out.file),r)});
+test('same attempt never overwrites',async()=>{const {journal}=await setup();const r=rec();const out=await journal.persist(r);await assert.rejects(journal.persist(r),{code:'EEXIST'});assert.deepEqual(await readRecord(out.file),r)});
+test('eight concurrent independent attempts persist separately',async()=>{const {journal}=await setup();const rows=Array.from({length:8},rec);const out=await Promise.all(rows.map(r=>journal.persist(r)));assert.equal(new Set(out.map(o=>o.file)).size,8);for(let i=0;i<8;i++)assert.deepEqual(await readRecord(out[i].file),rows[i])});
+test('concurrent duplicate attempt has exactly one winner',async()=>{const {journal}=await setup();const r=rec();const out=await Promise.allSettled([journal.persist(r),journal.persist(r)]);assert.equal(out.filter(o=>o.status==='fulfilled').length,1)});
+test('path traversal attempt rejected',async()=>{const {journal}=await setup();await assert.rejects(journal.persist({...rec(),attempt_id:'../escape'}),/ATTEMPT_ID/)});
+test('envelope hash tampering rejected',async()=>{const {journal}=await setup();await assert.rejects(journal.persist({...rec(),envelope_sha256:'0'.repeat(64)}),/ENVELOPE_INTEGRITY/)});
+test('unsupported execution success claim rejected',async()=>{const {journal}=await setup();await assert.rejects(journal.persist({...rec(),actual_provider_execution:'PASS'}),/UNSUPPORTED_ATTESTATION/)});
+test('overall size bound includes input',async()=>{const {journal}=await setup();await assert.rejects(journal.persist({...rec(),input:{large:'x'.repeat(3*1024*1024)}}),/JOURNAL_SIZE/)});
+test('symlink directory rejected',async()=>{const {dir}=await setup();await symlink(dir,join(dir,'link'));await assert.rejects(createFileJournal(join(dir,'link')),/UNTRUSTED_DIRECTORY/)});
+test('partial file rejected without deletion',async()=>{const {dir}=await setup();const file=join(dir,randomUUID()+'.json');await writeFile(file,'{"attempt_id":');await assert.rejects(readRecord(file));assert.equal(await readFile(file,'utf8'),'{"attempt_id":')});
+test('cancelled completion is retained honestly',async()=>{const {journal}=await setup();const r={...rec(),cancelled_before_delivery:true};const out=await journal.persist(r);assert.equal((await readRecord(out.file)).cancelled_before_delivery,true)});

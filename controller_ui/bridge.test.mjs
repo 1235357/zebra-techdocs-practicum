@@ -57,3 +57,14 @@ test('malformed output retained before validation failure',async()=>{let saved;c
 test('pre-aborted request never executes',async()=>{let n=0;const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>{n++;},persist:async()=>{n++;}});await assert.rejects(()=>a.answer(req(),{signal:AbortSignal.abort()}),{name:'AbortError'});assert.equal(n,0);});
 test('late completion after abort retained but never delivered',async()=>{const c=new AbortController();let saved;const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>{c.abort();return JSON.stringify(outputs[1]);},persist:async p=>{saved=p;}});await assert.rejects(()=>a.answer(req(),{signal:c.signal}),{name:'AbortError'});assert.equal(saved.cancelled_before_delivery,true);});
 test('retries have separate retention attempt IDs',async()=>{const ids=[];const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>JSON.stringify(outputs[1]),persist:async p=>{ids.push(p.attempt_id);}});await a.answer(req());await a.answer(req());assert.notEqual(ids[0],ids[1]);});
+
+test('real module04 fixture passes adapter with filesystem retention and reopen',async()=>{
+ const {mkdtemp,readdir}=await import('node:fs/promises');const {tmpdir}=await import('node:os');
+ const {createFileJournal,readRecord}=await import('./journal.mjs');
+ const dir=await mkdtemp(resolve(tmpdir(),'zebra-bridge-journal-'));const journal=await createFileJournal(dir);
+ const a=createFirstTurnAdapter({pinnedCase:pinned,execute:async()=>JSON.stringify(outputs[1]),persist:journal.persist});
+ const response=await a.answer(req());assert.equal(response.answer.status,'ANSWERED');
+ const files=await readdir(dir);assert.equal(files.length,1);
+ const retained=await readRecord(resolve(dir,files[0]));assert.equal(retained.envelope_text,JSON.stringify(outputs[1]));
+ assert.equal(JSON.parse(retained.envelope_text).run.status,'NOT_RUN');
+});
