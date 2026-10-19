@@ -1,0 +1,16 @@
+test_a_is_question_only (test_prepare.PreparationTests.test_a_is_question_only) ... ok
+test_a_rejects_evidence (test_prepare.PreparationTests.test_a_rejects_evidence) ... ok
+test_b_exact_excerpt (test_prepare.PreparationTests.test_b_exact_excerpt) ... ok
+test_b_missing_evidence (test_prepare.PreparationTests.test_b_missing_evidence) ... ok
+test_case_digest (test_prepare.PreparationTests.test_case_digest) ... ok
+test_excerpt_tamper (test_prepare.PreparationTests.test_excerpt_tamper) ... ok
+test_no_cross_case_evidence (test_prepare.PreparationTests.test_no_cross_case_evidence) ... ok
+test_no_faq_promotion (test_prepare.PreparationTests.test_no_faq_promotion) ... ok
+test_no_holdout_relabel (test_prepare.PreparationTests.test_no_holdout_relabel) ... ok
+test_original_recorder_gate_unchanged (test_prepare.PreparationTests.test_original_recorder_gate_unchanged) ... ok
+test_rejects_gold_metadata (test_prepare.PreparationTests.test_rejects_gold_metadata) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK

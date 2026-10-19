@@ -1,0 +1,85 @@
+{
+  "schema": "development-preflight-manifest-1",
+  "case_set_sha256": "c4c580ab0ddf2df44236ec6b19d525e12b838eed0283c6edacb7fea8399fa45b",
+  "excerpt_sha256": "e465bb2b96c2381285fd933ff6db2e946d856efc5aa114c6d1c6d9f66ed829c8",
+  "inputs": [
+    {
+      "file": "DW-SO-69180232-A_question_only.json",
+      "sha256": "bddf80088b2f973b261b799c7ee4ffd43a77bbe5c50db116adfac0680f4a3260",
+      "case_id": "DW-SO-69180232",
+      "condition": "A_question_only",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-69180232-B_given_evidence.json",
+      "sha256": "95b7824b870e617ebb33aabcf92c203d0da639bddfb0f556e51e20e52138074f",
+      "case_id": "DW-SO-69180232",
+      "condition": "B_given_evidence",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-67463829-A_question_only.json",
+      "sha256": "9d1fc4873d1af41ac8f49180a13a73db143a0b419860cfc9dd6e19d3e4d8c94a",
+      "case_id": "DW-SO-67463829",
+      "condition": "A_question_only",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-67463829-B_given_evidence.json",
+      "sha256": "66c878bec64fbc0cb6d2c97ae4cd34487e48c6743391af43c19e12b49de5e407",
+      "case_id": "DW-SO-67463829",
+      "condition": "B_given_evidence",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-63054714-A_question_only.json",
+      "sha256": "5cbf4944841c915ba30e9d8ea0affdb726ed2121c14c3324a109ec94e0680d19",
+      "case_id": "DW-SO-63054714",
+      "condition": "A_question_only",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-63054714-B_given_evidence.json",
+      "sha256": "6471633bd88547dd16e71b82b4f83b279efbeedc681b62f097ce35d90eae205c",
+      "case_id": "DW-SO-63054714",
+      "condition": "B_given_evidence",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-76280041-A_question_only.json",
+      "sha256": "4e6bab5c5fa72001dece8ff0550223daf0af850c81d935cb2c2cea2dccac3b64",
+      "case_id": "DW-SO-76280041",
+      "condition": "A_question_only",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-76280041-B_given_evidence.json",
+      "sha256": "6add01b98fe89ae34d693cf4e9c898f35c20a76172441bd874d05a4d8847f0b3",
+      "case_id": "DW-SO-76280041",
+      "condition": "B_given_evidence",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-58771736-A_question_only.json",
+      "sha256": "972a3765fed016f31dad39750891a68475c3ddc4ed09941720cc9c6395005138",
+      "case_id": "DW-SO-58771736",
+      "condition": "A_question_only",
+      "model_status": "NOT_RUN"
+    },
+    {
+      "file": "DW-SO-58771736-B_given_evidence.json",
+      "sha256": "b486e866c7937e22dd0626756d67f7f9635c84d671393cb4d1dc7f4a23304d7a",
+      "case_id": "DW-SO-58771736",
+      "condition": "B_given_evidence",
+      "model_status": "NOT_RUN"
+    }
+  ],
+  "tests": "11 unit tests PASS",
+  "real_model_runs": 0,
+  "limitations": [
+    "Development diagnostic input, not holdout",
+    "Minimal original-wording excerpts are not a complete official corpus",
+    "No model interface or API called",
+    "Original baseline recorder gate unchanged"
+  ]
+}
