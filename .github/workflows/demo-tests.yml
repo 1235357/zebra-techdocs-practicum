@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.mjs
-      - run: node --check demo/app.mjs && node --check demo/core.mjs && node --check demo/catalog.mjs && node --check demo/project-review.mjs && node --check demo/project-ui.mjs
+      - run: node --check demo/app.mjs && node --check demo/core.mjs && node --check demo/catalog.mjs && node --check demo/project-review.mjs && node --check demo/project-ui.mjs && node --check demo/walkthrough.mjs

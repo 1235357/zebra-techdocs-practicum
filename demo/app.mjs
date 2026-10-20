@@ -1,3 +1,4 @@
+import {setupWalkthrough} from './walkthrough.mjs';
 import {setupProjectReview} from './project-ui.mjs';
 import {caseCards, experimentState} from './catalog.mjs';
 import {CONTEXT, QUESTIONS, DraftStore, validateCatalog, validateRelease, renderText} from './core.mjs';
@@ -27,3 +28,5 @@ $('feedback-form').addEventListener('reset',e=>{e.preventDefault();store.clear()
 renderText($('release-info'),`v${release.demoVersion} · ${release.releaseStage} · Snapshot ${release.asOf} · No model connected`);select(store.caseID);
 
 setupProjectReview(release.demoVersion);
+
+setupWalkthrough();
