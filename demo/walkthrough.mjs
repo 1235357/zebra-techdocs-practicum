@@ -1,0 +1,22 @@
+import {renderText} from './core.mjs';
+export const recordedRun=Object.freeze({
+ id:'ZEBRA-20261020-PUBLIC-EXPLORATORY-01',caseID:'DW-SO-67463829',date:'2026-10-20',kind:'RECORDED_EXPLORATORY_MODEL_RUN',live:false,deviceTested:false,baselineEligible:false,
+ model:'Operator observed ChatGPT UI: initial composer Instant; completed conversation displayed Pro. Exact backend model/version unknown.',
+ sources:[{title:'DataWedge 8.2: Intent Output',url:'https://techdocs.zebra.com/datawedge/8-2/guide/output/intent/'},{title:'DataWedge 8.2: Receive Scanned Data (Java tutorial)',url:'https://techdocs.zebra.com/datawedge/8-2/guide/samples/tutorial-receivescanneddata/'}],
+ steps:[
+ {title:'1 / A specific user task',text:'Public development example, not a Zebra customer ticket. A developer wants scanned barcode data in a Delphi application. Reported: TC21, Android 10, DataWedge 8.2.60, Delphi 10.4.1. The scanner beeps but the application handler does not run. User identity and target-population fit remain unverified.'},
+ {title:'2 / Clarify the missing observation',text:'Actual first model response excerpt: “Is the Delphi application actually receiving a registered broadcast, or is it relying exclusively on activity intent callbacks?” The operator then stated that further code, device access, active-profile verification and receiver logs were unavailable. No missing facts were invented.'},
+ {title:'3 / Inspect the versioned evidence',text:'Two historical DataWedge 8.2 official pages were supplied as checked summaries. Broadcast delivery and activity delivery are distinct. The receiving action/category must fit the configured output; barcode text uses com.symbol.datawedge.data_string. The tutorial is Java, not a verified Delphi fix. This was given-evidence assistance, not autonomous retrieval.'},
+ {title:'4 / See what the model actually said',text:'Actual response excerpts: “Investigate whether the application\'s broadcast-reception mechanism matches the configured delivery mode before changing activity launch behavior.” “Therefore, reading EXTRA_TEXT is worth checking against the documented output contract, but it does not, by itself, explain why the handler never runs.” These are cautious investigation steps, not proof of the cause.'},
+ {title:'5 / Preserve the stopping point',text:'Actual second-response excerpt: “These are verification steps, not confirmed diagnoses.” No device or Delphi code was run. The question remains unresolved. A technical reviewer must verify runtime facts and language-specific code before any fix can be claimed. Missing evidence must not become an unsupported-feature verdict.'},
+ {title:'6 / What this experiment does not prove',text:'One exploratory case, two actual model responses, selected excerpts shown. Independent review found the follow-up exceeded its 180-word cap (209 words) and the first response presupposed how a Delphi method registers a receiver; that behavior was not established. No blinded baseline, representative-sample claim, accuracy percentage or customer acceptance. Project-context isolation and exact model settings were not verified. No website model endpoint exists yet; this page replays a recorded run and never generates a new answer.'}
+ ]
+});
+export function stage(index){if(!Number.isInteger(index)||index<0||index>=recordedRun.steps.length)throw new Error('Invalid walkthrough step.');return {...recordedRun.steps[index]};}
+export function setupWalkthrough(){
+ let index=0;const $=id=>document.getElementById(id);
+ function render(){const item=stage(index);renderText($('walkthrough-title'),item.title);renderText($('walkthrough-text'),item.text);renderText($('walkthrough-status'),`Step ${index+1} of ${recordedRun.steps.length} · recorded run, not live generation`);$('walkthrough-back').disabled=index===0;$('walkthrough-next').disabled=index===recordedRun.steps.length-1;}
+ $('walkthrough-back').addEventListener('click',()=>{if(index>0){index--;render();}});$('walkthrough-next').addEventListener('click',()=>{if(index<recordedRun.steps.length-1){index++;render();}});$('walkthrough-restart').addEventListener('click',()=>{index=0;render();});
+ for(const source of recordedRun.sources){const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';renderText(a,source.title);const p=document.createElement('p');p.append(a);$('walkthrough-sources').append(p);}
+ renderText($('walkthrough-model'),recordedRun.model);render();
+}

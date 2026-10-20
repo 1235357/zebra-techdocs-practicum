@@ -1,16 +1,16 @@
 {
   "schemaVersion": "1.0",
-  "demoVersion": "0.1.2-preview",
+  "demoVersion": "0.1.3-preview",
   "files": [
     {
       "path": ".github/workflows/demo-tests.yml",
-      "bytes": 702,
-      "sha256": "8d0f8223162a0a09f2e0ba3f21df36b639145656983a121cf689ce5067282e49"
+      "bytes": 739,
+      "sha256": "67ea040103d554170e7215aed4f517f2906c80b7c6d9af03526166f7a8a96102"
     },
     {
       "path": "demo/app.mjs",
-      "bytes": 6020,
-      "sha256": "5d6dc765829a705654dcfd4ea915f50a687b0bba94cef849f328af30228b7f81"
+      "bytes": 6093,
+      "sha256": "c1abece763d79d77d5b0049d7e6b92420808a3af739b9f73235e648d8cb4c025"
     },
     {
       "path": "demo/catalog.mjs",
@@ -24,8 +24,8 @@
     },
     {
       "path": "demo/index.html",
-      "bytes": 15815,
-      "sha256": "d0a4d4bd5b8e893cc5e460c620914e60761272da738fb037402f0e1b5a234758"
+      "bytes": 17320,
+      "sha256": "42d6d6fdbd703fe92d1cf979bbeb296bf1dd31942717b18847ec80ca00077889"
     },
     {
       "path": "demo/project-review.mjs",
@@ -40,7 +40,7 @@
     {
       "path": "demo/release.json",
       "bytes": 163,
-      "sha256": "93f0383ffd9215eaa7f14e55f671a940daf565008e038c933e58104500b584da"
+      "sha256": "0ee8b28208895ead82dad3e4e515550afb4b6a317954da19b3447e19eb20f550"
     },
     {
       "path": "demo/styles.css",
@@ -53,19 +53,29 @@
       "sha256": "4ee24d9bd5c7494a611784a9574ba9775d254ccc0fcba629e5da9c3c79e7b34e"
     },
     {
+      "path": "demo/walkthrough.mjs",
+      "bytes": 4515,
+      "sha256": "e186c8955c2ffad3dcb0b859098a31729909a051c360bc6734639c1374b8bfdf"
+    },
+    {
       "path": "docs/demo-preview.md",
-      "bytes": 5594,
-      "sha256": "4c8f3730c00d29277109fe7ac234374cf523850bade583b85d14fa5e86b4a7ab"
+      "bytes": 7033,
+      "sha256": "c3c05f011f9f04df26e5e54d611b9084a198bbacb721698a56878a8960cc84ea"
     },
     {
       "path": "tests/demo.test.mjs",
-      "bytes": 12802,
-      "sha256": "24ab71d6c8b61c4b0d6d5137ee27df9e151060b87a70ba172838e4aaf234885f"
+      "bytes": 12844,
+      "sha256": "3dc0e0c60084755173bff025e0301cfac2eea0d85704ebb2b2bcd120b4dbb3f6"
     },
     {
       "path": "tests/project-review.test.mjs",
       "bytes": 5918,
       "sha256": "b8d8b68f309a5c36c7d5fa867fa20e71a7c045013aa4093248f9d19c14e06503"
+    },
+    {
+      "path": "tests/walkthrough.test.mjs",
+      "bytes": 1773,
+      "sha256": "98cf890aaa23520799ae5c4156f19a611ed56ac7fe60b16ad81bcfe17a75f0a3"
     }
   ]
 }
