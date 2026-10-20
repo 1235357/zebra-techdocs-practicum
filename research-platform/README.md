@@ -22,3 +22,18 @@ Test fixtures are isolated. test_real_seed.py separately exercises the retained 
 This is an explicit localhost reference implementation. It is NOT configured for durable Vercel writes or production authentication. No database binary, credential or customer material belongs in Git. A separately verified isolated cloud database target, approved access configuration, reviewed schema application, deployed API authentication and actual end-to-end readback are required before cloud persistence can be reported. Do not deploy SQLite to temporary serverless storage and call it persistent.
 
 No live model provider, additional AI service, paid plan or credentials have been activated. Existing case-specific qualitative findings are attributed as existing recorded-evidence review, not fresh AI analysis, a proven device fix, or general performance measurements.
+
+## PostgreSQL candidate (not deployed)
+
+The separate PostgresStore adapter is lazy and has no startup/build migration or SQLite fallback. It uses the reviewed fixed zebra_research schema, strict verified TLS, transaction-scoped seed/schema checks, parameterized SQL and idempotency. Preview composition defaults to unavailable (503) until a real adapter and exact HTTPS origin are supplied. Origin validation is not authentication; actual platform Deployment Protection must be independently verified.
+
+The explicit scripts/migrate_postgres.py entrypoint requires a reviewed SQL checksum and independently verified isolated host/database/role. It is not called by the app or CI build. Do not run it on a real target without that target's database-operation authorization. Never pass credentials on command lines or commit them. Test fixtures are not real customer data.
+
+PostgreSQL integration tests are opt-in. The GitHub workflow provisions a bounded ephemeral PostgreSQL 17.11 fixture with no Neon credentials; absent fixture opt-in, tests report NOT_RUN/skipped rather than PASS. The dot-local PostgreSQL server could not create its Unix socket, so local fake-contract tests do not establish server compatibility. Current CI result must be read for the precise commit; do not inherit a previous head's success.
+
+Official runtime and driver references, checked 2026-10-20:
+- https://vercel.com/docs/frameworks/backend/fastapi
+- https://www.psycopg.org/psycopg3/docs/basic/install.html
+- https://github.com/docker-library/postgres/blob/master/17/bookworm/Dockerfile
+
+No Vercel root directory, Production setting, database binding or cloud schema is changed by this source update.

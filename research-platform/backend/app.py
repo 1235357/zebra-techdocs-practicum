@@ -1,4 +1,4 @@
-"""Bounded localhost-only API; no model calls or external network operations."""
+"""Shared bounded API with local persistence and unavailable Preview preparation."""
 
 from pathlib import Path
 import re
@@ -11,7 +11,10 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
 from .contracts import StartupError, load_seed, strict_json
-from .store import IdempotencyConflictError, NotFoundError, Store
+from .store import Store
+from .storage import (AnalysisStore, IdempotencyConflictError, NotFoundError,
+                      StorageUnavailableError, UnavailablePreviewStore)
+from .preview_config import PreviewSettings, validate_preview_origin
 
 
 MAX_BODY_BYTES = 20 * 1024
@@ -63,6 +66,11 @@ def _configuration(db_path, frontend_dir, origin):
         raise StartupError("Database must be outside source, repository and published frontend")
     if not database.parent.is_dir() or (database.exists() and not database.is_file()):
         raise StartupError("Database parent must exist and database path must be a regular file")
+    return database, _frontend_assets(frontend)
+
+
+def _frontend_assets(frontend_dir):
+    frontend = Path(frontend_dir).resolve()
     if not frontend.is_dir():
         raise StartupError("Configured frontend directory is unavailable")
     assets = {}
@@ -75,7 +83,7 @@ def _configuration(db_path, frontend_dir, origin):
             raise StartupError(f"Required fixed frontend asset is unavailable: {filename}")
         # Snapshot only these fixed assets; never serve an arbitrary filesystem path.
         assets[route] = (asset.read_bytes(), media_type)
-    return database, assets
+    return assets
 
 
 async def _read_request(request, origin):
@@ -119,6 +127,24 @@ def create_app(db_path, seed_path, frontend_dir, origin):
     database, assets = _configuration(db_path, frontend_dir, origin)
     seed = load_seed(seed_path)
     store = Store(database, seed)
+    return _compose_app(store, assets, origin)
+
+
+def create_preview_app(settings: PreviewSettings, frontend_dir, *, store=None):
+    """Preparation only: no DB access/migration or authentication implementation.
+
+    Default persistence is unavailable (503), never SQLite or in-memory success.
+    Injected stores are an internal testing/composition seam, not user input.
+    Do not deploy until protected access and real persistence are verified.
+    """
+    if not isinstance(settings, PreviewSettings):
+        raise StartupError("Explicit PreviewSettings are required")
+    origin = validate_preview_origin(settings.origin)
+    assets = _frontend_assets(frontend_dir)
+    return _compose_app(UnavailablePreviewStore() if store is None else store, assets, origin)
+
+
+def _compose_app(store: AnalysisStore, assets, origin):
     app = FastAPI(title="Question analysis", version="0.2.0-dev", docs_url=None,
                   redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.state.store = store
@@ -135,6 +161,10 @@ def create_app(db_path, seed_path, frontend_dir, origin):
     @app.exception_handler(APIError)
     async def api_error_handler(_request, exc):
         return _error(exc.status, exc.code, exc.message)
+
+    @app.exception_handler(StorageUnavailableError)
+    async def unavailable_handler(_request, _exc):
+        return _error(503, "STORAGE_UNAVAILABLE", "Persistent storage is unavailable.")
 
     @app.exception_handler(NotFoundError)
     async def not_found_handler(_request, _exc):
@@ -156,7 +186,7 @@ def create_app(db_path, seed_path, frontend_dir, origin):
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "storage": "sqlite-local", "liveModel": "NOT_CONFIGURED"}
+        return store.readiness()
 
     @app.get("/api/cases")
     def cases():
