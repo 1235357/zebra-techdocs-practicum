@@ -1,0 +1,25 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createExecutionGuard} from './execution_guard.mjs';
+const setup=(execute,extra={})=>{const records=[];return {records,run:createExecutionGuard({execute,persistFailure:async r=>records.push(r),timeoutMs:30,persistTimeoutMs:30,...extra})}};
+test('exact successful output unchanged, no failure attestation',async()=>{const {run,records}=setup(async()=>'{raw}');assert.equal(await run({fixture:true}),'{raw}');assert.equal(records.length,0)});
+test('exception is retained as category without error secret',async()=>{const {run,records}=setup(async()=>{throw Error('secret-token')});await assert.rejects(run({fixture:true}),/EXECUTION_FAILED/);assert.equal(records[0].failure,'EXECUTION_FAILED');assert.ok(!JSON.stringify(records).includes('secret-token'));assert.equal(records[0].actual_provider_execution,'NOT_VERIFIED')});
+test('nonsettling execution has bounded failure',async()=>{const {run,records}=setup(()=>new Promise(()=>{}));await assert.rejects(run({fixture:true}),/TIMEOUT/);assert.equal(records[0].provider_stopped,'UNKNOWN')});
+test('preabort never executes or journals an attempted run',async()=>{let n=0;const {run,records}=setup(async()=>{n++});await assert.rejects(run({}, {signal:AbortSignal.abort()}),/CANCELLED_BEFORE_EXECUTION/);assert.equal(n,0);assert.equal(records.length,0)});
+test('inflight cancellation rejects with uncertain provider stop',async()=>{const c=new AbortController();const {run,records}=setup(()=>new Promise(()=>{}));const p=run({}, {signal:c.signal});c.abort();await assert.rejects(p,/CANCELLED/);assert.equal(records[0].failure,'CANCELLED')});
+for(const [name,value] of [['NON_STRING_OUTPUT',{}],['OVERSIZED_OUTPUT','x'.repeat(2097153)]])test(name,async()=>{const {run,records}=setup(async()=>value);await assert.rejects(run({}),new RegExp(name));assert.equal(records[0].raw_output_retained,false)});
+test('failed retention is not represented as durable',async()=>{const {run}=setup(async()=>{throw 1},{persistFailure:async()=>{throw 2}});await assert.rejects(run({}),/FAILURE_RETENTION_UNCONFIRMED/)});
+test('nonsettling retention is bounded',async()=>{const {run}=setup(async()=>{throw 1},{persistFailure:()=>new Promise(()=>{})});await assert.rejects(run({}),/FAILURE_RETENTION_UNCONFIRMED/)});
+test('late completion cannot become success or duplicate record',async()=>{let finish;const {run,records}=setup(()=>new Promise(r=>{finish=r}));await assert.rejects(run({}),/TIMEOUT/);finish('late');await new Promise(r=>setTimeout(r,5));assert.equal(records.length,1)});
+test('independent failures use distinct attempt IDs',async()=>{const {run,records}=setup(async()=>{throw 1});await Promise.allSettled([run({}),run({})]);assert.notEqual(records[0].attempt_id,records[1].attempt_id)});
+test('invalid deadline rejected',()=>assert.throws(()=>createExecutionGuard({execute:()=>{},persistFailure:()=>{},timeoutMs:Infinity}),/INVALID_DEADLINE/));
+test('mutation after scheduling does not change captured input',async()=>{let seen;const input={text:'original'};const {run}=setup(async x=>{seen=x;return 'ok'});const p=run(input);input.text='changed';await p;assert.equal(seen.text,'original')});
+test('cancel before callback microtask prevents provider callback',async()=>{let count=0;const c=new AbortController();const {run}=setup(async()=>{count++;return 'no'});const p=run({}, {signal:c.signal});c.abort();await assert.rejects(p,/CANCELLED/);assert.equal(count,0)});
+test('caller attempt correlation retained in failure',async()=>{const id='12345678-1234-1234-1234-123456789abc';const {run,records}=setup(async()=>{throw 1});await assert.rejects(run({}, {attempt_id:id}),/EXECUTION_FAILED/);assert.equal(records[0].attempt_id,id)});
+test('failure journal durably reopens host event without claiming model output',async()=>{
+ const {mkdtemp,readdir}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {createFailureJournal}=await import('./execution_guard.mjs');const {readRecord}=await import('./journal.mjs');
+ const dir=await mkdtemp(join(tmpdir(),'zebra-failure-'));const journal=await createFailureJournal(dir);
+ const {run}=setup(async()=>{throw Error('do not log this')},journal);
+ await assert.rejects(run({fixture:true}),/EXECUTION_FAILED/);const names=await readdir(dir);assert.equal(names.length,1);
+ const saved=await readRecord(join(dir,names[0]));assert.equal(saved.input.record_kind,'host_execution_failure');assert.equal(JSON.parse(saved.envelope_text).failure,'EXECUTION_FAILED');assert.equal(saved.actual_provider_execution,'NOT_VERIFIED');
+});

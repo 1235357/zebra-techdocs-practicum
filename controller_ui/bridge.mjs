@@ -83,7 +83,7 @@ export function createFirstTurnAdapter({pinnedCase, execute, persist}) {
     const {input} = validateBoundFirstTurn(request, frozenCase);
     if (signal?.aborted) throw new DOMException('Cancelled before execution', 'AbortError');
     const attempt_id = randomUUID();
-    const raw = await execute(structuredClone(input), {signal});
+    const raw = await execute(structuredClone(input), {signal, attempt_id});
     if (typeof raw !== 'string' || Buffer.byteLength(raw) > 2 * 1024 * 1024) fail('ENVELOPE_SIZE');
     // Retain bounded raw output before parsing, including invalid JSON and late completion.
     await persist({attempt_id, input: structuredClone(input), envelope_text: raw,

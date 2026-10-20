@@ -68,3 +68,9 @@ test('real module04 fixture passes adapter with filesystem retention and reopen'
  const retained=await readRecord(resolve(dir,files[0]));assert.equal(retained.envelope_text,JSON.stringify(outputs[1]));
  assert.equal(JSON.parse(retained.envelope_text).run.status,'NOT_RUN');
 });
+test('guarded host execution failure keeps bridge attempt correlation',async()=>{
+ const {createExecutionGuard}=await import('./execution_guard.mjs');let saved,executedId;
+ const execute=createExecutionGuard({execute:async(_input,{attempt_id})=>{executedId=attempt_id;throw Error('fixture failure');},persistFailure:async record=>{saved=record;},timeoutMs:100,persistTimeoutMs:100});
+ const adapter=createFirstTurnAdapter({pinnedCase:pinned,execute,persist:async()=>{assert.fail('No completed output should be persisted');}});
+ await assert.rejects(adapter.answer(req()),/EXECUTION_FAILED/);assert.equal(saved.attempt_id,executedId);assert.equal(saved.actual_provider_execution,'NOT_VERIFIED');
+});
