@@ -1,7 +1,7 @@
 name: Zebra UI bridge engineering
 on:
   push:
-    branches: [controller/rag-ui-boundary-20261019]
+    branches: [controller/rag-ui-boundary-20261019, controller/execution-guard-20261020]
   pull_request:
     paths: ['controller_ui/**', 'ui/**', '.github/workflows/ui-bridge.yml']
 permissions:
@@ -34,7 +34,7 @@ jobs:
       - name: Run bounded fixture engineering checks
         env:
           ZEBRA_MODULE04_ROOT: ${{ github.workspace }}/.ci-module04
-        run: node --test controller_ui/bridge.test.mjs controller_ui/journal.test.mjs ui/tests/core.test.mjs ui/tests/controller.test.mjs ui/tests/transport.test.mjs ui/tests/reporting.test.mjs
+        run: node --test controller_ui/bridge.test.mjs controller_ui/journal.test.mjs controller_ui/execution_guard.test.mjs ui/tests/core.test.mjs ui/tests/controller.test.mjs ui/tests/transport.test.mjs ui/tests/reporting.test.mjs
       - name: State acceptance boundary
         if: always()
         run: echo 'Engineering fixtures only. Actual model, browser, hardware, independent accuracy and customer acceptance NOT_RUN.'
