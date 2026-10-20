@@ -1,3 +1,4 @@
+import {setupProjectReview} from './project-ui.mjs';
 import {caseCards, experimentState} from './catalog.mjs';
 import {CONTEXT, QUESTIONS, DraftStore, validateCatalog, validateRelease, renderText} from './core.mjs';
 const $ = id => document.getElementById(id);
@@ -24,3 +25,5 @@ $('feedback-form').addEventListener('submit',e=>{e.preventDefault();try{const x=
 $('download').addEventListener('click',()=>{try{const bytes=store.download();renderText($('feedback-preview'),bytes);const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`zebra-feedback-${store.caseID}-${release.demoVersion}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);renderText($('feedback-status'),'Download requested · NOT_SENT. Check your browser downloads.');}catch(error){invalidate();renderText($('feedback-status'),error.message);}});
 $('feedback-form').addEventListener('reset',e=>{e.preventDefault();store.clear();invalidate();renderFields();renderText($('feedback-status'),'Current case draft cleared · NOT_SENT');});
 renderText($('release-info'),`v${release.demoVersion} · ${release.releaseStage} · Snapshot ${release.asOf} · No model connected`);select(store.caseID);
+
+setupProjectReview(release.demoVersion);

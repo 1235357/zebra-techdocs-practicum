@@ -1,9 +1,9 @@
 name: Static demo checks
 on:
   pull_request:
-    paths: ['demo/**', 'tests/demo.test.mjs', '.github/workflows/demo-tests.yml']
+    paths: ['demo/**', 'tests/*.test.mjs', '.github/workflows/demo-tests.yml']
   push:
-    paths: ['demo/**', 'tests/demo.test.mjs', '.github/workflows/demo-tests.yml']
+    paths: ['demo/**', 'tests/*.test.mjs', '.github/workflows/demo-tests.yml']
 permissions:
   contents: read
 jobs:
@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: node --test tests/demo.test.mjs
-      - run: node --check demo/app.mjs && node --check demo/core.mjs && node --check demo/catalog.mjs
+      - run: node --test tests/*.test.mjs
+      - run: node --check demo/app.mjs && node --check demo/core.mjs && node --check demo/catalog.mjs && node --check demo/project-review.mjs && node --check demo/project-ui.mjs
