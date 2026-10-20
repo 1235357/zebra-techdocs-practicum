@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="referrer" content="no-referrer">
+    <title>Question analysis · Research workspace</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a id="skip-to-question" class="skip-link" href="#workspace">Skip to question</a>
+    <header class="page-header">
+      <div><p class="eyebrow">Research workspace</p><h1>Question analysis</h1></div>
+      <p class="local-note">Local reference implementation <span>0.2.0-dev</span></p>
+    </header>
+    <p class="intro">Review a public development question, inspect its evidence, and save a traceable analysis.</p>
+    <main class="layout">
+      <nav class="question-nav" aria-labelledby="questions-title">
+        <div class="section-heading"><h2 id="questions-title">Questions</h2><span id="question-count" class="count"></span></div>
+        <p class="muted small">Public questions · not customer tickets</p>
+        <ul id="question-list" class="question-list"></ul>
+        <p id="catalog-message" class="muted" role="status">Loading questions…</p>
+        <button id="retry-catalog" class="secondary" type="button" hidden>Retry loading questions</button>
+      </nav>
+      <section id="workspace" class="workspace" aria-labelledby="question-title" tabindex="-1">
+        <div id="page-message" role="status" aria-live="polite"></div>
+        <button id="retry-route" class="secondary" type="button" hidden>Retry loading this view</button>
+        <div id="question-detail" hidden>
+          <p id="case-id" class="eyebrow"></p>
+          <h2 id="question-title"></h2>
+          <div id="question-source" class="source-line"></div>
+          <section class="context-section" aria-labelledby="context-title">
+            <h3 id="context-title">Reported context</h3>
+            <dl id="context" class="context-grid"></dl>
+            <p id="missing-context" class="muted small"></p>
+          </section>
+          <section class="evidence-section" aria-labelledby="evidence-title">
+            <h3 id="evidence-title">Evidence to review</h3>
+            <p id="evidence-summary" class="muted"></p>
+            <div id="evidence"></div>
+          </section>
+          <section class="analysis-section" aria-labelledby="analysis-title">
+            <h3 id="analysis-title">Analysis record</h3>
+            <p class="muted">Deterministic review of the available evidence—not a new AI answer. No live model, device test, or benchmark is run.</p>
+            <button id="create-analysis" type="button">Create analysis from recorded evidence</button>
+            <p id="write-status" class="small" role="status" aria-live="polite"></p>
+            <div id="analysis-result" hidden></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer>Saved records use local SQLite storage. This is not cloud persistence or production authentication. Evidence may be incomplete; an unverified feature is not an unsupported feature.</footer>
+    <noscript>This workspace requires JavaScript to read questions and create analysis records.</noscript>
+  </body>
+</html>

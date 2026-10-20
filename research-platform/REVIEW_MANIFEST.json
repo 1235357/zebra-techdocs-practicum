@@ -1,0 +1,21 @@
+{
+  "DESIGN.md": "da5b9d63a9543c732991c4533fab0ef3274aee2ff58f7bdbce028e56356da2c5",
+  "run_local.py": "7193185debab0bf1fd45a5a496db445c143386aeb742e14c954bb322f4f7a699",
+  "requirements.txt": "e4c3d99443793e7d829f8ffd132d4b53ebcaf3297ba59902d069697ebdc063fd",
+  "README.md": "9eb873778fb9943e9da42350b064c086924fd7eb4b2533fe0d95bdf943e079b9",
+  "data/seed.json": "32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408",
+  "data/PROVENANCE.md": "7b33fb69e863d5bedb21440ee86199aa12ba5c408c0b118b214b6db26b6937eb",
+  "backend/__init__.py": "0c634a41d717c9657fc56b91ed7354043aa4df60e3e9ea1603dfefb521f3ea84",
+  "backend/app.py": "a04e3dbb0cd726300d0c8e1d94e7ae337166413e418bd989ff444ef30d8b574a",
+  "backend/store.py": "84da69197ed8342b158e8877e24a89d4c028e025fd102cad7556583280cd3179",
+  "backend/contracts.py": "bf44d3819398b41e7088ad182ed2ce1acdc9087aeeda289bf1754f90f1ba7c4b",
+  "frontend/index.html": "849629b36193a1a6b7158cc16135c9d22c2217978d2f7b19cc6216f9e73bc684",
+  "frontend/app.js": "38b06d12d6091b38069826ecd05e80f0499722a226db11479022cc3638820526",
+  "frontend/style.css": "8055784ca93a576170d25ddf278ad25809924380974c1058418a386d258d7f57",
+  "frontend/app.test.js": "ad4a8bf31c3a768e3a394abc7cbb394e6ba0d07d81f179711a346f2669b71a09",
+  "tests/test_backend.py": "d44367286ccd406847732e9e90fc8d529efa615609e63d1d730097d192069a04",
+  "tests/test_real_seed.py": "1ba81b03a84aa21dcae193fa848906f72eaecef035e4475a4933d05d29465859",
+  "tests/verify_local_http.py": "11dfa009ed7ff20398ef97087a0437a47cb5aeafdd9a3c375a1dda9d8bd07e13",
+  "requirements.lock": "474943f31ef3d54003091f2e27e44fea51c40a6489d6645abaaaef1bcfdcc1fa",
+  ".github/workflows/research-platform-tests.yml": "e9d65a1d1258b48ceb12956651ef5e27e6c90e01374d5aada0a0260931cfcf4e"
+}
