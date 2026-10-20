@@ -1,3 +1,13 @@
+# Current engineering state — 2026-10-20
+
+The current protected entry point and all bounds are documented in EXECUTION_GUARD.md. Use createGuardedFirstTurnAdapter for separate execution, failure-retention and completed-output-retention deadlines; createFirstTurnAdapter alone does not bound execution. Filesystem retention is fsync plus immediate reopen, not power-loss durability. Fixture/official consistency is not independent provider attestation.
+
+Current related suite: 192/192 local and hosted CI tests pass for integrated source329a3514c6a9a8424d00e1d3902bc3349b89394b. The test-only workflow is now configured. controller_ui/tests.log and the notes below are preserved historical85-test evidence, not current acceptance. Actual model, browser, hardware, independent scoring and customer/course acceptance remain NOT_RUN. Module08 host wiring and supplement policy remain separate work; no server or provider is configured.
+
+Run: ZEBRA_MODULE04_ROOT=/path/to/pinned-module04 node --test controller_ui/*.test.mjs ui/tests/*.test.mjs
+
+## Historical implementation notes (superseded where above differs)
+
 # Module04 to Module05 first-turn conversion
 
 2026-10-19. Engineering integration only; no model, browser, hardware, source-support scoring or customer acceptance is claimed.
