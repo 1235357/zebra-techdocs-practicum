@@ -26,6 +26,10 @@ export const secondRecordedRun=Object.freeze({
  ]
 });
 export const recordedRuns=Object.freeze({TC21:recordedRun,MC33X:secondRecordedRun});
+export function replayStatus(caseID){
+ if(typeof caseID !== 'string')return 'No recorded exploratory replay in this demo';
+ return Object.values(recordedRuns).some(run=>run.caseID===caseID)?'Recorded exploratory replay available':'No recorded exploratory replay in this demo';
+}
 export function stage(index,key='TC21'){if(typeof key!=='string'||!Object.hasOwn(recordedRuns,key)||!Number.isInteger(index)||index<0||index>=recordedRuns[key].steps.length)throw new Error('Invalid walkthrough step.');return {...recordedRuns[key].steps[index]};}
 export function setupWalkthrough(){
  let index=0,key='TC21';const $=id=>document.getElementById(id);

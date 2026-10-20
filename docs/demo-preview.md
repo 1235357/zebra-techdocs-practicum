@@ -2,7 +2,7 @@
 
 Publish root: `demo/`. This is an isolated, dependency-free static display, not the model or evaluation runner. Preserve deployment protection and review the output file list before sharing. No production rollout is requested by these files.
 
-Run with Node 22+: `node --test tests/*.test.mjs`, then `node --check` each of the five `demo/*.mjs` modules.
+Run with Node 22+: `node --test tests/*.test.mjs`, then `node --check` each of the six `demo/*.mjs` modules.
 
 The five cases are short task-level public-question paraphrases from the frozen Module 01 case set at source commit 0b67fbce094d2c108e21fd3fdf5ce26ed2cd7a7a. Full posts, usernames, code and private materials are excluded. This is a condensed display projection, not an equivalent experiment input. Source timestamps retain their original instant while normalizing UTC serialization from `...52Z` to `...52.000Z`.
 
@@ -37,3 +37,7 @@ The public walkthrough uses selected excerpts, not the complete input/output. Fu
 Publish allowlist adds walkthrough.mjs; no new network/storage dependencies. 36 Node tests and six syntax checks pass locally. Candidate browser/CI/remote/deploy checks remain pending until exact source is pushed. The previous0.1.2 live deployment was verified separately; that does not verify this increment.
 
 Second public task added to the same increment: MC33X screen-button scanning with unknown installed software version. One actual ordinary-ChatGPT response preserves the distinction between documented DataWedge15.0 behavior and unverified applicability; no unsupported verdict. Independent review counted190words against180requested. Total recorded exploration: two public cases, three responses. This is not the frozen A/B/C protocol. Case selection resets the walkthrough only and switches its official source links. 37local tests pass; all six modules pass syntax checks.
+
+## 0.1.4 candidate: distinguish case execution evidence
+
+The case badge explicitly refers to the A/B/C benchmark, which remains NOT_RUN. A separate indicator is derived from recordedRuns by exact caseID: two cases have recorded exploratory replays; the other three do not. Unknown IDs cannot inherit another case status. No new model execution, benchmark result, customer acceptance, endpoint or storage is introduced. The previous 0.1.3 main deployment was independently verified at fd64546bf182b11beb7dd368e4948e81457cf985; this candidate needs its own CI and preview verification. Local checks: 40 tests and six syntax checks pass.
