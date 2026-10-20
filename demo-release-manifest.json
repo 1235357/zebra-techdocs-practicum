@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "demoVersion": "0.1.3-preview",
+  "demoVersion": "0.1.4-preview",
   "files": [
     {
       "path": ".github/workflows/demo-tests.yml",
@@ -9,8 +9,8 @@
     },
     {
       "path": "demo/app.mjs",
-      "bytes": 6093,
-      "sha256": "c1abece763d79d77d5b0049d7e6b92420808a3af739b9f73235e648d8cb4c025"
+      "bytes": 6161,
+      "sha256": "cafb885b948e6258e43069464e80d10a79dec5ea37224a8faf839843628ad5f6"
     },
     {
       "path": "demo/catalog.mjs",
@@ -24,8 +24,8 @@
     },
     {
       "path": "demo/index.html",
-      "bytes": 17604,
-      "sha256": "1c05bca28d9e76efc47bf833561f7927975cc2886009fa6bf6b0fd2a5e75098b"
+      "bytes": 17672,
+      "sha256": "cbe4e51332c900734f20bbd499b54fd576a930373b56cdfa65474df4e39a1947"
     },
     {
       "path": "demo/project-review.mjs",
@@ -40,7 +40,7 @@
     {
       "path": "demo/release.json",
       "bytes": 163,
-      "sha256": "0ee8b28208895ead82dad3e4e515550afb4b6a317954da19b3447e19eb20f550"
+      "sha256": "6365049a0531379a5c38582bd7b4726bcdab4c0296d50a1f09a2b06217149da1"
     },
     {
       "path": "demo/styles.css",
@@ -54,13 +54,13 @@
     },
     {
       "path": "demo/walkthrough.mjs",
-      "bytes": 7682,
-      "sha256": "f03ed0ab39dd44e36718c95f42e46117f0d9e2f758faf61e0c6b056e9a35e60b"
+      "bytes": 7961,
+      "sha256": "3db0abe613a1f00da865210f169bb655d5d9af667a2f303752a400b40006226a"
     },
     {
       "path": "docs/demo-preview.md",
-      "bytes": 7608,
-      "sha256": "4caa28b419d4d9769d541de855485abb299a919eb53e7c306bfb140b0334adb6"
+      "bytes": 8243,
+      "sha256": "80f8f96c90213924202a508f66206e9098b44c0e065a5dc9bcd2d855e9ab72e5"
     },
     {
       "path": "tests/demo.test.mjs",
@@ -74,8 +74,8 @@
     },
     {
       "path": "tests/walkthrough.test.mjs",
-      "bytes": 2386,
-      "sha256": "32592d297ed034c30dc70215439a7b2c4ddc6e51067a28503e38ac54fd3b4253"
+      "bytes": 3576,
+      "sha256": "5e7dd4f6ae87503acc548badb8ca5022c960b41e466dcd684102dc8258f1f768"
     }
   ]
 }
