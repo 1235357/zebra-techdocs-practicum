@@ -1,5 +1,5 @@
 {
-  ".github/workflows/research-platform-tests.yml": "7602dd972348af83be8a8de6768b511002d917fde0c781d452bfc01b1ee0fcb9",
+  ".github/workflows/research-platform-tests.yml": "2ac0868c06ceeaa09efa91a47372808d9cad59000d702f99319626d5549a7158",
   "DESIGN.md": "1621fdb1dc41d513635e87ee442509cc54a4d3e09677a982b8069687d6579ea1",
   "README.md": "22f980de6bb0ad7c79fac80566f93acdf3a48a3b58e61ad466e2812d7a5b10da",
   "backend/__init__.py": "0c634a41d717c9657fc56b91ed7354043aa4df60e3e9ea1603dfefb521f3ea84",
@@ -24,7 +24,7 @@
   "scripts/migrate_postgres.py": "32dd1927fdcb467d11d5ad88c9b0c05b7ca8d5d134071ce62236e460f2798eac",
   "tests/test_backend.py": "d44367286ccd406847732e9e90fc8d529efa615609e63d1d730097d192069a04",
   "tests/test_postgres_contract.py": "f45ca430e022a345a00524c5c0a0f3d6b985ed1fde2e93cda4d964fd5763c622",
-  "tests/test_postgres_integration.py": "1910129902e382d9a591165c5070ea4510d3945008f6b60bc241736de3709946",
+  "tests/test_postgres_integration.py": "d7814990ddc2509891bdf9b3006c617e21c300c34f3e5f4971cbae03afd08d19",
   "tests/test_preview_preparation.py": "2d4b0c5fa6d1cb803d948dc4b1c5e71930354d0562587a576e18d77b6ec419c4",
   "tests/test_real_seed.py": "1ba81b03a84aa21dcae193fa848906f72eaecef035e4475a4933d05d29465859",
   "tests/verify_local_http.py": "11dfa009ed7ff20398ef97087a0437a47cb5aeafdd9a3c375a1dda9d8bd07e13"

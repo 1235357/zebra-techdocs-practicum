@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:17.11-bookworm
+        image: postgres:17.11-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: fixture-only-not-a-secret
@@ -46,4 +46,4 @@ jobs:
           ZEBRA_PG_FIXTURE_ALLOW: '1'
           ZEBRA_PG_FIXTURE_DSN: postgresql://postgres:fixture-only-not-a-secret@127.0.0.1:${{ job.services.postgres.ports[5432] }}/zebra_fixture?sslmode=disable
       - name: Record fixture image identity
-        run: docker image inspect postgres:17.11-bookworm --format '{{json .RepoDigests}}'
+        run: docker image inspect postgres:17.11-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826 --format '{{json .RepoDigests}}'

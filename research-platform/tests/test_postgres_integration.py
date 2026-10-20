@@ -123,9 +123,10 @@ class PostgresIntegrationTests(unittest.TestCase):
         self.assertEqual(self.migrate()["status"], "ok")
 
     def test_digest_mismatch_rejected_before_connection(self):
-        with patch("scripts.migrate_postgres.migration_sha256", return_value="0" * 64):
-            with self.assertRaises(StartupError):
-                self.migrate()
+        # Exercise the public reviewed-digest gate, not an unused helper mock.
+        self.digest = "0" * 64
+        with self.assertRaises(StartupError):
+            self.migrate()
         self.assertEqual(self.pids, [])
 
     def test_content_tamper_rejected_without_repair(self):
