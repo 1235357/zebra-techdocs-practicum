@@ -24,8 +24,8 @@
     },
     {
       "path": "demo/index.html",
-      "bytes": 17320,
-      "sha256": "42d6d6fdbd703fe92d1cf979bbeb296bf1dd31942717b18847ec80ca00077889"
+      "bytes": 17604,
+      "sha256": "1c05bca28d9e76efc47bf833561f7927975cc2886009fa6bf6b0fd2a5e75098b"
     },
     {
       "path": "demo/project-review.mjs",
@@ -54,13 +54,13 @@
     },
     {
       "path": "demo/walkthrough.mjs",
-      "bytes": 4515,
-      "sha256": "e186c8955c2ffad3dcb0b859098a31729909a051c360bc6734639c1374b8bfdf"
+      "bytes": 7682,
+      "sha256": "f03ed0ab39dd44e36718c95f42e46117f0d9e2f758faf61e0c6b056e9a35e60b"
     },
     {
       "path": "docs/demo-preview.md",
-      "bytes": 7033,
-      "sha256": "c3c05f011f9f04df26e5e54d611b9084a198bbacb721698a56878a8960cc84ea"
+      "bytes": 7608,
+      "sha256": "4caa28b419d4d9769d541de855485abb299a919eb53e7c306bfb140b0334adb6"
     },
     {
       "path": "tests/demo.test.mjs",
@@ -74,8 +74,8 @@
     },
     {
       "path": "tests/walkthrough.test.mjs",
-      "bytes": 1773,
-      "sha256": "98cf890aaa23520799ae5c4156f19a611ed56ac7fe60b16ad81bcfe17a75f0a3"
+      "bytes": 2386,
+      "sha256": "32592d297ed034c30dc70215439a7b2c4ddc6e51067a28503e38ac54fd3b4253"
     }
   ]
 }
