@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "demoVersion": "0.1.0-preview",
+  "demoVersion": "0.1.1-preview",
   "files": [
     {
       "path": ".github/workflows/demo-tests.yml",
@@ -24,18 +24,18 @@
     },
     {
       "path": "demo/index.html",
-      "bytes": 8746,
-      "sha256": "6f8e7d22f7eab4fa3b0a3be48a8d25daff29ab89cf353b006018e1ece50d9deb"
+      "bytes": 14365,
+      "sha256": "2309e283dcab103ef0e5e53218e9df96332085b176dcfb2cb91dc1e55f86bc8d"
     },
     {
       "path": "demo/release.json",
       "bytes": 163,
-      "sha256": "e2e2d821aa20c028b6885833cadf3a487a9253c22dd46fd743cb28bdb4d7b0a1"
+      "sha256": "8868652e2bb68c981eb7bc7ab0313b479df47181d9c32e9e9d94f519d2f8020f"
     },
     {
       "path": "demo/styles.css",
-      "bytes": 5872,
-      "sha256": "c9843dd8427172c98827a5df65c1f04256f7da53a4bfc7c2305e7c0b9689a535"
+      "bytes": 6910,
+      "sha256": "257867eadc6448b9ab2de0b2a7558bed1f1bae63c623ff3bb1fc5d1e944692d5"
     },
     {
       "path": "demo/vercel.json",
@@ -44,13 +44,13 @@
     },
     {
       "path": "docs/demo-preview.md",
-      "bytes": 2009,
-      "sha256": "1bbfc5ff695696697690b4bb1a9795205eb5ed8fa4a87cb66bbebb2218971d88"
+      "bytes": 3150,
+      "sha256": "db7eb428ed46b6c87da32f8a35ff3b9b4a4a8da5f4b225c8d30c762b2fa4f2d2"
     },
     {
       "path": "tests/demo.test.mjs",
-      "bytes": 9868,
-      "sha256": "c3a49550ac439eda37b71a76a1b7d4f4f0624f1a4ff80d5a0294df0362a1fcf5"
+      "bytes": 12765,
+      "sha256": "0cc411d5e8af4dd60b425d59f79a86e63c00305c33efa41ac2cd5900b015ef7c"
     }
   ]
 }

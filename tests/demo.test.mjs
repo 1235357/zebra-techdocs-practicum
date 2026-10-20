@@ -23,3 +23,39 @@ test('publish directory positive allowlist and no external/network/data leakage 
 test('static html labels, stylesheet, safe config and script loading',async()=>{const html=await readFile(new URL('../demo/index.html',import.meta.url),'utf8');assert.match(html,/type="module" src="app.mjs"/);assert.match(html,/id="download" type="button" disabled/);assert.match(html,/Browser acceptance and client access verification remain PENDING/);assert.doesNotMatch(html,/<script[^>]*>[^<\s]/);const config=JSON.parse(await readFile(new URL('../demo/vercel.json',import.meta.url)));assert.equal(config.buildCommand,null);assert.equal(config.outputDirectory,'.');const csp=config.headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;assert.match(csp,/connect-src 'self'/);assert.match(csp,/form-action 'none'/);assert.match(csp,/frame-ancestors 'none'/);});
 
 test('URL and revision reject coercible non-string types',()=>{const sha='a'.repeat(40),url=caseCards[0].sourceURL;for(const v of [[sha],40,{},true,{toString:()=>sha}])assert.throws(()=>validateRelease({...release,sourceRevision:v}));for(const v of [[url],123,{},true,null,{toString:()=>url}]){assert.equal(sourceURL(v,IDS[0]),null);badCatalog(c=>c[0].sourceURL=v);}assert.equal(sourceURL(url,[IDS[0]]),null);});
+
+test('opening review distinguishes source-supported needs, hypotheses and user questions',async()=>{
+ const html=await readFile(new URL('../demo/index.html',import.meta.url),'utf8');
+ const start=html.indexOf('<section id="review-decisions"'),end=html.indexOf('<section id="cases"');
+ assert.ok(start>=0&&end>start,'Scope review must precede public cases.');
+ const opening=html.slice(start,end);
+ assert.match(html,/<a href="#review-decisions">00 \/ Decide the scope<\/a>/);
+ for(const [id,layer,label] of [['client-source-needs','client-source-supported','Client-source-supported needs'],['team-hypotheses','team-hypotheses','Team hypotheses'],['user-review-questions','user-centered-questions','User-centered review questions']]){
+  const article=opening.match(new RegExp(`<article id="${id}"[^>]*data-review-layer="${layer}"[^>]*>([\\s\\S]*?)<\\/article>`));
+  assert.ok(article,`Missing distinct layer: ${layer}`);assert.ok(article[1].includes(label));
+ }
+ assert.equal((opening.match(/data-review-layer=/g)||[]).length,3);
+ assert.match(opening,/No client requirement is asserted as confirmed in this candidate/);
+ assert.match(opening,/Source link and provenance<\/dt><dd>Pending verification and publication approval/);
+ assert.match(opening,/PROPOSED \/ UNVALIDATED/);
+ assert.match(opening,/Visual and diagram assistance/);assert.match(opening,/Single-entry navigation/);
+ assert.match(opening,/discussion-only ideas, not working features/);
+ assert.match(opening,/no commitment to build every option/);
+ assert.match(opening,/not attributed quotations or evidence of an agreed user profile/);
+ assert.doesNotMatch(opening,/Hammond|<blockquote|https?:\/\/|<time\b/);
+});
+
+test('scope review allows rejection and missing scenarios without pretending to capture decisions',async()=>{
+ const html=await readFile(new URL('../demo/index.html',import.meta.url),'utf8');
+ const opening=html.slice(html.indexOf('<section id="review-decisions"'),html.indexOf('<section id="cases"'));
+ assert.match(opening,/None of these/);assert.match(opening,/missing scenario/);assert.match(opening,/not an exhaustive set/);
+ assert.match(opening,/no real-time submission/);
+ assert.match(opening,/The per-case form below does not record project-level decisions/);
+ assert.doesNotMatch(opening,/<(?:form|input|textarea|select|button)\b/);
+ assert.match(opening,/Evaluation state: NOT_RUN/);
+ assert.match(opening,/No acceptance, measured improvement or completed experiment is claimed/);
+ assert.match(opening,/review preview is not client acceptance or a deployed service/);
+ assert.doesNotMatch(opening,/\b(?:experiment completed|run completed|client accepted|validated improvement)\b|[0-9]+(?:\.[0-9]+)?%/i);
+ for(const condition of Object.values(experimentState.conditions))assert.equal(condition.status,'NOT_RUN');
+ for(const value of Object.values(experimentState.metrics))assert.equal(value,null);
+});
