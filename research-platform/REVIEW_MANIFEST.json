@@ -17,5 +17,5 @@
   "tests/test_real_seed.py": "1ba81b03a84aa21dcae193fa848906f72eaecef035e4475a4933d05d29465859",
   "tests/verify_local_http.py": "11dfa009ed7ff20398ef97087a0437a47cb5aeafdd9a3c375a1dda9d8bd07e13",
   "requirements.lock": "474943f31ef3d54003091f2e27e44fea51c40a6489d6645abaaaef1bcfdcc1fa",
-  ".github/workflows/research-platform-tests.yml": "e9d65a1d1258b48ceb12956651ef5e27e6c90e01374d5aada0a0260931cfcf4e"
+  ".github/workflows/research-platform-tests.yml": "db6d043b29056851b2f10d016e0c6081013ec4558b34d1a89a54a21639999c48"
 }
