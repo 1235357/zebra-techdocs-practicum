@@ -77,7 +77,7 @@ class PostgresIntegrationTests(unittest.TestCase):
     def factory(self, _uri, **kwargs):
         self.assertEqual(kwargs["sslmode"], "verify-full")
         self.assertEqual(kwargs["connect_timeout"], 5)
-        self.assertIn("statement_timeout=5000", kwargs["options"])
+        self.assertNotIn("options", kwargs)
         self.assertEqual(kwargs.pop("sslrootcert"), "system")
         kwargs["sslmode"] = "disable"  # Test-only service, not application TLS policy.
         params = dict(self.fixture_params)
@@ -170,6 +170,10 @@ class PostgresIntegrationTests(unittest.TestCase):
         for readonly in (True, False):
             with self.store()._transaction(readonly=readonly) as conn:
                 self.assertEqual(conn.execute("SHOW transaction_isolation").fetchone()[0], "read committed")
+                self.assertEqual(conn.execute("SHOW search_path").fetchone()[0], "pg_catalog")
+                self.assertEqual(conn.execute("SHOW statement_timeout").fetchone()[0], "5s")
+                self.assertEqual(conn.execute("SHOW lock_timeout").fetchone()[0], "2s")
+                self.assertEqual(conn.execute("SHOW idle_in_transaction_session_timeout").fetchone()[0], "10s")
                 self.assertEqual(conn.execute("SHOW transaction_read_only").fetchone()[0],
                                  "on" if readonly else "off")
         with self.assertRaises(self.driver.errors.ReadOnlySqlTransaction):

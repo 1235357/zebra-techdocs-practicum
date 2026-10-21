@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from backend.contracts import StartupError, canonical_json, load_seed
 from backend.evidence import build_analysis
 from backend.postgres_schema import migration_sha256, verify_database
-from backend.postgres_store import PostgresStore, validate_database_url
+from backend.postgres_store import PostgresStore, TRANSACTION_SETTINGS, validate_database_url
 from backend.storage import IdempotencyConflictError, NotFoundError, StorageUnavailableError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +29,7 @@ class FakeConnection:
     def execute(self, sql, parameters=None):
         self.calls.append((sql, parameters))
         cursor = Mock()
-        value = None if sql.startswith("SET TRANSACTION") else next(self.rows)
+        value = None if sql.startswith(("SET TRANSACTION", "SET LOCAL")) else next(self.rows)
         cursor.fetchone.return_value = value
         cursor.fetchall.return_value = value
         return cursor
@@ -80,11 +80,40 @@ class PostgresContractTests(unittest.TestCase):
         self.assertEqual(kwargs["connect_timeout"], 5)
         self.assertEqual(kwargs["sslmode"], "verify-full")
         self.assertEqual(kwargs["sslrootcert"], "system")
-        for setting in ("statement_timeout=5000", "lock_timeout=2000", "search_path=pg_catalog"):
-            self.assertIn(setting, kwargs["options"])
+        self.assertNotIn("options", kwargs)
+        self.assertEqual([sql for sql, _ in connection.calls[1:]], list(TRANSACTION_SETTINGS))
         self.assertTrue(connection.committed and connection.closed)
         self.assertIn("READ ONLY", connection.calls[0][0])
         store._verify.assert_called_once_with(connection)
+
+    def test_transaction_settings_precede_verification_for_reads_and_writes(self):
+        for readonly in (True, False):
+            connection = FakeConnection()
+            store, _ = self.store(connection)
+            def verify(conn):
+                self.assertEqual([sql for sql, _ in conn.calls], [
+                    "SET TRANSACTION ISOLATION LEVEL READ COMMITTED" +
+                    (" READ ONLY" if readonly else " READ WRITE"), *TRANSACTION_SETTINGS])
+            store._verify.side_effect = verify
+            with store._transaction(readonly=readonly):
+                store._verify.assert_called_once_with(connection)
+            self.assertTrue(connection.committed)
+
+    def test_each_local_setting_failure_rolls_back_before_verification(self):
+        for setting in TRANSACTION_SETTINGS:
+            connection = FakeConnection()
+            execute = connection.execute
+            def fail_setting(sql, parameters=None):
+                if sql == setting:
+                    raise DriverError("fixture failure")
+                return execute(sql, parameters)
+            connection.execute = fail_setting
+            store, _ = self.store(connection)
+            with self.subTest(setting=setting), self.assertRaises(StorageUnavailableError):
+                store.readiness()
+            store._verify.assert_not_called()
+            self.assertTrue(connection.rolled_back and connection.closed)
+            self.assertFalse(connection.committed)
 
     def test_rejects_weaker_tls_and_dsn_option_injection(self):
         for dsn in (None, "", "host=localhost", DSN.replace("verify-full", "require"),
@@ -99,7 +128,7 @@ class PostgresContractTests(unittest.TestCase):
         connection = FakeConnection(self.case_rows())
         store, _ = self.store(connection)
         self.assertEqual(store.get_case("' OR true --"), {"case": self.case, "runs": self.runs})
-        self.assertEqual(connection.calls[1][1], ("' OR true --",))
+        self.assertEqual(connection.calls[1 + len(TRANSACTION_SETTINGS)][1], ("' OR true --",))
         connection = FakeConnection([(canonical_json(self.analysis),)])
         store, _ = self.store(connection)
         self.assertEqual(store.get_analysis("saved-id"), self.analysis)
@@ -187,7 +216,7 @@ class PostgresContractTests(unittest.TestCase):
         store._verify.side_effect = StartupError("schema mismatch")
         with self.assertRaises(StorageUnavailableError):
             store.create_analysis(self.case["id"], "same-key")
-        self.assertEqual(len(connection.calls), 1)
+        self.assertEqual(len(connection.calls), 1 + len(TRANSACTION_SETTINGS))
 
     def test_complete_seed_mismatch_rejected(self):
         with patch("backend.postgres_schema.verify_schema"):
@@ -284,6 +313,21 @@ class MigrationContractTests(unittest.TestCase):
         self.assertTrue(connection.rolled_back and connection.closed)
         self.assertFalse(any("CREATE" in sql or "INSERT" in sql for sql, _ in connection.calls))
 
+    def test_local_setting_failure_prevents_migration_queries(self):
+        for setting in TRANSACTION_SETTINGS:
+            connection = FakeConnection()
+            execute = connection.execute
+            def fail_setting(sql, parameters=None):
+                if sql == setting:
+                    raise DriverError("fixture failure")
+                return execute(sql, parameters)
+            connection.execute = fail_setting
+            with self.subTest(setting=setting), self.assertRaises(DriverError):
+                self.migrate(Mock(return_value=connection))
+            self.assertTrue(connection.rolled_back and connection.closed)
+            self.assertFalse(connection.committed)
+            self.assertTrue(all(sql.startswith("SET ") for sql, _ in connection.calls))
+
     def test_existing_schema_is_readonly_noop_and_independent_readback(self):
         connection = FakeConnection([("db", "fixture"), None, (1,)])
         connection.info = Mock(host="fixture.invalid")
@@ -297,6 +341,11 @@ class MigrationContractTests(unittest.TestCase):
         independent.assert_called_once()
         self.assertIsNot(initial.call_args.args[0], independent.call_args.args[0])
         self.assertTrue(connection.committed and readback.committed)
+        for conn in (connection, readback):
+            self.assertEqual([sql for sql, _ in conn.calls[1:5]], list(TRANSACTION_SETTINGS))
+        self.assertEqual(connection.calls[5][0], "SELECT current_database(),current_user")
+        for call in factory.call_args_list:
+            self.assertNotIn("options", call.kwargs)
         self.assertFalse(any("CREATE" in sql or "INSERT" in sql for sql, _ in connection.calls))
 
     def test_existing_drift_is_not_repaired(self):

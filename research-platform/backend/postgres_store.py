@@ -18,6 +18,22 @@ from .storage import IdempotencyConflictError, NotFoundError, StorageUnavailable
 
 _UNAVAILABLE = "Persistent storage is unavailable"
 
+# Transaction-local settings work through transaction poolers without unsupported
+# startup options or session state leaking to the next pooled client. Bound the
+# subsequent setup statements before any schema/application query runs.
+TRANSACTION_SETTINGS = (
+    "SET LOCAL statement_timeout = 5000",
+    "SET LOCAL lock_timeout = 2000",
+    "SET LOCAL idle_in_transaction_session_timeout = 10000",
+    "SET LOCAL search_path = pg_catalog",
+)
+
+
+def apply_transaction_settings(connection):
+    """Call immediately after SET TRANSACTION, before any target/data query."""
+    for statement in TRANSACTION_SETTINGS:
+        connection.execute(statement)
+
 
 def validate_database_url(value):
     """Accept a single verified-TLS URI, never libpq services or injected options."""
@@ -74,8 +90,6 @@ class PostgresStore:
             factory = psycopg.connect
             self._database_errors = (psycopg.OperationalError, psycopg.InterfaceError)
         return factory(self._database_url, connect_timeout=5, sslmode="verify-full", sslrootcert="system",
-                       options="-c search_path=pg_catalog -c statement_timeout=5000 -c lock_timeout=2000 "
-                               "-c idle_in_transaction_session_timeout=10000",
                        autocommit=False)
 
     def _verify(self, connection):
@@ -92,6 +106,7 @@ class PostgresStore:
             stage = "TRANSACTION_BEGIN_FAILED"
             connection.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED" +
                                (" READ ONLY" if readonly else " READ WRITE"))
+            apply_transaction_settings(connection)
             stage = "SCHEMA_CONTRACT_FAILED"
             self._verify(connection)
             stage = "OPERATION_FAILED"

@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 from backend.contracts import StartupError, canonical_json, load_seed
 from backend.postgres_schema import (MIGRATION, SCHEMA, expected_metadata,
                                      migration_sha256, verify_database)
-from backend.postgres_store import PostgresStore
+from backend.postgres_store import PostgresStore, apply_transaction_settings
 
 
 def migrate(database_url, seed, *, reviewed_sha256, expected_host,
@@ -35,6 +35,7 @@ def migrate(database_url, seed, *, reviewed_sha256, expected_host,
     connection = store._connect()
     try:
         connection.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED READ WRITE")
+        apply_transaction_settings(connection)
         actual = connection.execute("SELECT current_database(),current_user").fetchone()
         if (connection.info.host != expected_host or
                 tuple(actual) != (expected_database, expected_role)):
