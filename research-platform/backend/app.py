@@ -87,6 +87,8 @@ def _frontend_assets(frontend_dir):
 
 
 async def _read_request(request, origin):
+    if origin is None:
+        raise APIError(503, "STORAGE_UNAVAILABLE", "Persistent storage is unavailable.")
     origins = request.headers.getlist("origin")
     if origins != [origin]:
         raise APIError(403, "ORIGIN_DENIED", "Request origin is not allowed.")
@@ -142,6 +144,11 @@ def create_preview_app(settings: PreviewSettings, frontend_dir, *, store=None):
     origin = validate_preview_origin(settings.origin)
     assets = _frontend_assets(frontend_dir)
     return _compose_app(UnavailablePreviewStore() if store is None else store, assets, origin)
+
+
+def create_unavailable_preview_app(frontend_dir):
+    """Render fixed UI, but deny all data operations without a trusted origin."""
+    return _compose_app(UnavailablePreviewStore(), _frontend_assets(frontend_dir), None)
 
 
 def _compose_app(store: AnalysisStore, assets, origin):

@@ -1,9 +1,9 @@
 {
   ".github/workflows/research-platform-tests.yml": "6a6010a5356374cf6812c0f97d5fd92ce82acb8cd3f5706deee77b04af414380",
   "DESIGN.md": "1621fdb1dc41d513635e87ee442509cc54a4d3e09677a982b8069687d6579ea1",
-  "README.md": "22f980de6bb0ad7c79fac80566f93acdf3a48a3b58e61ad466e2812d7a5b10da",
+  "README.md": "dd4fd1ac7da8bf64a4616f82c6ddaa60aabb2886bf4708692618c39351cbd2eb",
   "backend/__init__.py": "0c634a41d717c9657fc56b91ed7354043aa4df60e3e9ea1603dfefb521f3ea84",
-  "backend/app.py": "e59922f282d2dc902ea72b2e595a0260554c66674a4f70cc8525bf62ff6914f0",
+  "backend/app.py": "fe93409501f4c56f05fbd8c7f57a6fc360c6dc44689bff71b7db3f883bf5a23b",
   "backend/contracts.py": "bf44d3819398b41e7088ad182ed2ce1acdc9087aeeda289bf1754f90f1ba7c4b",
   "backend/evidence.py": "26dc2387e1f7efdb957bb329ab44af329599f02ea886159e56c506486e50d601",
   "backend/postgres_schema.py": "dd85bf21682ccdd4b9d6290f1c748179c48213358f1ca14ca3423829caac388d",
@@ -27,5 +27,8 @@
   "tests/test_postgres_integration.py": "d7814990ddc2509891bdf9b3006c617e21c300c34f3e5f4971cbae03afd08d19",
   "tests/test_preview_preparation.py": "2d4b0c5fa6d1cb803d948dc4b1c5e71930354d0562587a576e18d77b6ec419c4",
   "tests/test_real_seed.py": "1ba81b03a84aa21dcae193fa848906f72eaecef035e4475a4933d05d29465859",
-  "tests/verify_local_http.py": "11dfa009ed7ff20398ef97087a0437a47cb5aeafdd9a3c375a1dda9d8bd07e13"
+  "tests/verify_local_http.py": "11dfa009ed7ff20398ef97087a0437a47cb5aeafdd9a3c375a1dda9d8bd07e13",
+  "app.py": "b18afc5a1019bad9d9356347e67f55e88b6c7ded2230c204a6138f0100df6057",
+  "backend/vercel_preview.py": "17e709dd38b33483256e57f413d8fbf1f318a7900a5ed98a6a06d38859e39fc4",
+  "tests/test_vercel_entrypoint.py": "359fb092f0ee5f39215e960247d9a63b29eff6163426fb8796a5d0d76641e2f4"
 }

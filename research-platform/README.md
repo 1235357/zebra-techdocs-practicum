@@ -19,7 +19,7 @@ Test fixtures are isolated. test_real_seed.py separately exercises the retained 
 
 ## Deployment boundary
 
-This is an explicit localhost reference implementation. It is NOT configured for durable Vercel writes or production authentication. No database binary, credential or customer material belongs in Git. A separately verified isolated cloud database target, approved access configuration, reviewed schema application, deployed API authentication and actual end-to-end readback are required before cloud persistence can be reported. Do not deploy SQLite to temporary serverless storage and call it persistent.
+The local runner remains an explicit localhost reference implementation. A separate Preview-only ASGI entrypoint is available for deployment review; it does not establish durable Vercel writes or production authentication. No database binary, credential or customer material belongs in Git. A separately verified isolated cloud database target, approved access configuration, reviewed schema application, deployed API authentication and actual end-to-end readback are required before cloud persistence can be reported. Do not deploy SQLite to temporary serverless storage and call it persistent.
 
 No live model provider, additional AI service, paid plan or credentials have been activated. Existing case-specific qualitative findings are attributed as existing recorded-evidence review, not fresh AI analysis, a proven device fix, or general performance measurements.
 
@@ -37,3 +37,40 @@ Official runtime and driver references, checked 2026-10-20:
 - https://github.com/docker-library/postgres/blob/master/17/bookworm/Dockerfile
 
 No Vercel root directory, Production setting, database binding or cloud schema is changed by this source update.
+
+## Preview-only ASGI entrypoint (not deployment evidence)
+
+Root `app.py` exports the FastAPI `app` for Vercel discovery without changing the
+local runner. Only `VERCEL_ENV=preview` enables the PostgreSQL adapter. The exact
+HTTPS write origin comes from the platform's `VERCEL_BRANCH_URL`, falling back to
+`VERCEL_URL` only when the branch variable is absent/empty. These variables must be
+canonical bare DNS hosts, not full URLs. A malformed branch value fails closed;
+request Host/Forwarded headers never establish trust. When a branch URL exists,
+open that branch URL for the UI: writes from the deployment-specific URL are
+intentionally rejected. Origin validation is not authentication.
+
+The existing `DATABASE_URL` is parsed without logging or modifying its stored
+value. Provider `sslmode=require` is strengthened in memory to
+`sslmode=verify-full&sslrootcert=system`; other insecure modes, custom CA paths,
+unknown options and loopback targets are rejected. Construction reads only fixed
+local assets/seed/migration digest and creates a lazy adapter: no driver import,
+connection, migration or seed write happens at import/build time. Every actual
+store operation retains its transaction-scoped schema and evidence verification.
+The reviewed migration SHA256 is pinned in `backend/vercel_preview.py`; changed
+migration bytes fail closed and require explicit review, not automatic adoption.
+
+Missing or invalid configuration, and all non-Preview environments including
+Production, serve only the fixed frontend with data API responses unavailable
+(503), never SQLite or fake persistence. The frontend displays the existing
+persistent-storage-unavailable message. This fail-closed behavior is not a
+Production deployment authorization. Platform Deployment Protection, isolated
+database target identity, schema readiness and a real independent end-to-end
+readback must still be verified separately. This entrypoint does not migrate or
+repair a database and does not change root settings, deployment manifests or
+provider configuration.
+
+`tests/test_vercel_entrypoint.py` covers these boundaries using credential-free
+fixtures, including fresh-process import under network/file-write guards. The
+full local Python suite in the existing psycopg-enabled environment reports 78 tests (69 passed), with 9 PostgreSQL integration tests
+NOT_RUN/skipped without fixture opt-in; the frontend suite reports 16 passed.
+Those local results are not a cloud deployment or PostgreSQL integration pass.
