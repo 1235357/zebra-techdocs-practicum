@@ -13,6 +13,7 @@ from .contracts import StartupError, load_seed
 from .postgres_schema import migration_sha256
 from .postgres_store import PostgresStore, validate_database_url
 from .preview_config import PreviewSettings, validate_preview_origin
+from .runtime_diagnostics import report_stage
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEWED_MIGRATION_SHA256 = "1cb50906fefccead59c7373c7c0c5066881a5e7cb3c07073d21244fe40e4fcc8"
@@ -64,14 +65,24 @@ def create_vercel_preview_app(values=None):
     while the frontend loads its ordinary persistent-storage-unavailable state.
     """
     values = os.environ if values is None else values
+    stage = "ENVIRONMENT_REJECTED"
     try:
+        if values.get("VERCEL_ENV") != "preview":
+            raise StartupError("Preview runtime is unavailable")
+        stage = "ORIGIN_REJECTED"
         settings = PreviewSettings(preview_origin(values))
+        stage = "DATABASE_CONFIG_REJECTED"
         database_url = verified_database_url(values.get("DATABASE_URL"))
+        stage = "MIGRATION_DIGEST_REJECTED"
         if migration_sha256() != REVIEWED_MIGRATION_SHA256:
             raise StartupError("Preview runtime is unavailable")
-        store = PostgresStore(database_url, load_seed(ROOT / "data" / "seed.json"),
+        stage = "SEED_REJECTED"
+        seed = load_seed(ROOT / "data" / "seed.json")
+        stage = "STORE_CONFIG_REJECTED"
+        store = PostgresStore(database_url, seed,
                               migration_sha256=REVIEWED_MIGRATION_SHA256)
     except (StartupError, OSError):
+        report_stage(stage)
         # No exception diagnostics, environment values or secret-bearing reprs.
         return create_unavailable_preview_app(ROOT / "frontend")
     return create_preview_app(settings, ROOT / "frontend", store=store)

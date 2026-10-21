@@ -85,13 +85,16 @@ class VercelEntrypointTests(unittest.TestCase):
                    URI.replace("fixture.example.com", "127.0.0.1"), URI + "#fragment",
                    URI.replace("DO_NOT_DISCLOSE", "DO_NOT_DISCLOSE%zz"), URI + "\n"]
         stdout, stderr = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr), \
+                self.assertLogs("zebra.runtime", level="WARNING") as logs:
             for value in invalid:
                 with self.assertRaises(StartupError) as raised:
                     verified_database_url(value)
                 self.assertNotIn("DO_NOT_DISCLOSE", str(raised.exception))
                 self.assertEqual(self.client({**VALUES, "DATABASE_URL": value}).get("/api/health").status_code, 503)
         self.assertEqual(stdout.getvalue() + stderr.getvalue(), "")
+        self.assertTrue(all(record.getMessage() == "ZEBRA_RUNTIME DATABASE_CONFIG_REJECTED"
+                            and record.exc_info is None for record in logs.records))
 
     def test_schema_digest_drift_fails_closed_before_connection(self):
         with patch("backend.vercel_preview.migration_sha256", return_value="0" * 64):

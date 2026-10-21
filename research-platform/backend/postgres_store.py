@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from .contracts import StartupError, canonical_json
 from .evidence import build_analysis
+from .runtime_diagnostics import report_stage
 from .storage import IdempotencyConflictError, NotFoundError, StorageUnavailableError
 
 
@@ -68,6 +69,7 @@ class PostgresStore:
             try:
                 import psycopg
             except ImportError:
+                report_stage("DRIVER_IMPORT_FAILED")
                 raise StorageUnavailableError(_UNAVAILABLE) from None
             factory = psycopg.connect
             self._database_errors = (psycopg.OperationalError, psycopg.InterfaceError)
@@ -84,13 +86,18 @@ class PostgresStore:
     @contextmanager
     def _transaction(self, *, readonly=True):
         connection = None
+        stage = "CONNECT_TLS_FAILED"
         try:
             connection = self._connect()
+            stage = "TRANSACTION_BEGIN_FAILED"
             connection.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED" +
                                (" READ ONLY" if readonly else " READ WRITE"))
+            stage = "SCHEMA_CONTRACT_FAILED"
             self._verify(connection)
+            stage = "OPERATION_FAILED"
             yield connection
             # Returning from callers' with blocks occurs only after successful commit.
+            stage = "COMMIT_FAILED"
             connection.commit()
         except BaseException as exc:
             if connection is not None:
@@ -99,6 +106,7 @@ class PostgresStore:
                 except Exception:
                     pass  # Preserve the original error; no speculative success.
             if isinstance(exc, (StartupError, *self._database_errors)):
+                report_stage(stage)
                 raise StorageUnavailableError(_UNAVAILABLE) from None
             raise
         finally:
@@ -106,6 +114,7 @@ class PostgresStore:
                 try:
                     connection.close()
                 except self._database_errors:
+                    report_stage("CLOSE_FAILED")
                     raise StorageUnavailableError(_UNAVAILABLE) from None
 
     def readiness(self):
