@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from .contracts import StartupError, canonical_json
 from .evidence import build_analysis
-from .runtime_diagnostics import report_stage
+from .runtime_diagnostics import connection_failure_code, report_stage
 from .storage import IdempotencyConflictError, NotFoundError, StorageUnavailableError
 
 
@@ -89,8 +89,14 @@ class PostgresStore:
                 raise StorageUnavailableError(_UNAVAILABLE) from None
             factory = psycopg.connect
             self._database_errors = (psycopg.OperationalError, psycopg.InterfaceError)
-        return factory(self._database_url, connect_timeout=5, sslmode="verify-full", sslrootcert="system",
-                       autocommit=False)
+        try:
+            return factory(self._database_url, connect_timeout=5, sslmode="verify-full", sslrootcert="system",
+                           autocommit=False)
+        except self._database_errors as exc:
+            report_stage(connection_failure_code(exc))
+            # One attempt only. Never retry authentication, weaken TLS, or expose
+            # the driver's diagnostic through application responses/log records.
+            raise StorageUnavailableError(_UNAVAILABLE) from None
 
     def _verify(self, connection):
         # Shared verifier is read-only and rejects drift, not an initializer.

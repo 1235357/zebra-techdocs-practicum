@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 from fastapi.testclient import TestClient
 from backend.contracts import StartupError
 from backend.postgres_store import PostgresStore
-from backend.runtime_diagnostics import report_stage
+from backend.runtime_diagnostics import connection_failure_code, report_stage
 from backend.storage import StorageUnavailableError
 from backend.vercel_preview import create_vercel_preview_app
 
@@ -111,3 +111,45 @@ class RuntimeDiagnosticTests(unittest.TestCase):
             report_stage(CANARY)
             report_stage(RuntimeError(CANARY))
         self.assert_codes(logs, "DIAGNOSTIC_UNKNOWN", "DIAGNOSTIC_UNKNOWN")
+
+
+    def test_connection_failure_categories_emit_only_fixed_code_and_never_retry(self):
+        for wording, code in [
+            ("root certificate file does not exist", "TLS_TRUST_FAILED"),
+            ("SSL error: certificate verify failed", "TLS_TRUST_FAILED"),
+            ("unsupported startup parameter: options", "STARTUP_OPTIONS_REJECTED"),
+            ("password authentication failed for user", "AUTHENTICATION_FAILED"),
+            ("password authentication failed; certificate verify failed", "AUTHENTICATION_FAILED"),
+            ("unrecognized connection failure", "CONNECT_TLS_FAILED"),
+        ]:
+            factory = Mock(side_effect=FixtureDriverError(CANARY + " " + wording + " " + CANARY))
+            store = self.store(factory)
+            with self.subTest(code=code), self.assertLogs("zebra.runtime", level="WARNING") as logs, \
+                    self.assertRaises(StorageUnavailableError) as raised:
+                store.readiness()
+            self.assert_codes(logs, code)
+            self.assertEqual(logs.records[0].args, (code,))
+            self.assertEqual(str(raised.exception), "Persistent storage is unavailable")
+            factory.assert_called_once()
+            store._verify.assert_not_called()
+
+    def test_unknown_or_broken_exception_rendering_remains_generic(self):
+        class BrokenException(Exception):
+            def __str__(self):
+                raise RuntimeError(CANARY)
+        with self.assertNoLogs("zebra.runtime", level="WARNING"):
+            self.assertEqual(connection_failure_code(BrokenException()), "CONNECT_TLS_FAILED")
+            self.assertEqual(connection_failure_code(FixtureDriverError(CANARY)), "CONNECT_TLS_FAILED")
+
+    def test_classified_connect_failure_still_has_generic_public_response(self):
+        app = create_vercel_preview_app(VALUES)
+        app.state.store._database_errors = (FixtureDriverError,)
+        app.state.store._connection_factory = Mock(side_effect=FixtureDriverError(
+            "password authentication failed " + CANARY))
+        with self.assertLogs("zebra.runtime", level="WARNING") as logs, TestClient(app) as client:
+            response = client.get("/api/health")
+        self.assert_codes(logs, "AUTHENTICATION_FAILED")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {"error": {"code": "STORAGE_UNAVAILABLE",
+                                                      "message": "Persistent storage is unavailable."}})
+        app.state.store._connection_factory.assert_called_once()
