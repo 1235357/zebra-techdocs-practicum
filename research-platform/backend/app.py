@@ -201,7 +201,10 @@ def _compose_app(store: AnalysisStore, assets, origin):
 
     @app.get("/api/cases/{case_id}")
     def case_detail(case_id: str):
-        return store.get_case(case_id)
+        from .source_review import source_review
+        detail = store.get_case(case_id)
+        review = source_review(detail["case"])
+        return {**detail, "sourceReview": review} if review else detail
 
     @app.post("/api/analyses")
     async def create_analysis(request: Request):

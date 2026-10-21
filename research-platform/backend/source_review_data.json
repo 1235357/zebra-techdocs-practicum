@@ -1,0 +1,32 @@
+{
+  "DW-SO-63054714": {
+    "caseSha256": "8564b8a9213fec2904b7bceca263d2f21b9b92cb930ab91bac284edb3c412391",
+    "reviewedAt": "2026-10-21",
+    "kind": "OFFICIAL_SOURCE_REVIEW",
+    "modelRun": false,
+    "deviceTested": false,
+    "title": "Profile-to-application association",
+    "url": "https://techdocs.zebra.com/datawedge/7-0/guide/api/setconfig/",
+    "documentVersion": "7.0",
+    "applicability": "VERSION_FAMILY_MATCH_NOT_DEVICE_VERIFIED",
+    "finding": "The 7.0 documentation describes APP_LIST as application-association bundles containing PACKAGE_NAME and ACTIVITY_LIST. Profile creation alone does not establish that the intended application is associated.",
+    "condition": "The question reports installed DataWedge 7.0.4. This is a documentation-family match, not a test of that patch or device.",
+    "nextCheck": "Compare the actual application package and activity against the association bundle; inspect the API result and active profile before claiming a fix.",
+    "notEstablished": "No new model answer, device execution, confirmed root cause or successful scan is established."
+  },
+  "DW-SO-58771736": {
+    "caseSha256": "7b2146d8cafd901188e335e1b1261da0a30e1ece400933edcbe8bbd484939f8c",
+    "reviewedAt": "2026-10-21",
+    "kind": "OFFICIAL_SOURCE_REVIEW",
+    "modelRun": false,
+    "deviceTested": false,
+    "title": "Keystroke delivery and application fields",
+    "url": "https://techdocs.zebra.com/datawedge/6-8/guide/output/keystroke/",
+    "documentVersion": "6.8",
+    "applicability": "INSTALLED_VERSION_UNKNOWN",
+    "finding": "The 6.8 documentation describes delivery as simulated keystrokes and supports special characters such as TAB for cursor movement. This is not evidence that successive scans will reach application-selected fields.",
+    "condition": "The question labels 6.8.50 as an API version. The installed DataWedge version remains unknown and must not be silently replaced with that value.",
+    "nextCheck": "Verify the installed version, active profile and intended delivery mode; then test how the application chooses the receiving field.",
+    "notEstablished": "A documentation mechanism is not a confirmed fix. No new model answer or device test has been run."
+  }
+}

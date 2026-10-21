@@ -209,6 +209,16 @@
       Object.entries(item.reportedContext).forEach(([key, value]) => definition(context, FIELD_LABELS[key] || key, value === null ? "Not reported" : value, value === null ? "unknown" : ""));
       byId("missing-context").textContent = item.missingContext.length ? "Still missing: " + item.missingContext.map(key => FIELD_LABELS[key] || key).join("; ") + "." : "No missing fields recorded. This does not establish runtime verification.";
       const runs = detail.runs;
+      const reviewPanel = byId("source-review"); reviewPanel.replaceChildren();
+      const review = detail.sourceReview;
+      if (review) {
+        reviewPanel.append(element("h3", "Official documentation research"),
+          sourceLink(review.title + " · DataWedge " + review.documentVersion, review.url),
+          element("p", review.finding), element("p", "Applicability: " + review.condition),
+          element("p", "Next check: " + review.nextCheck),
+          element("p", review.notEstablished, "muted"),
+          element("p", "Reviewed " + review.reviewedAt + ". Supplementary source research, not a model run or part of an earlier saved analysis.", "small muted"));
+      }
       byId("evidence-summary").textContent = runs.length ?
         "Recorded exploratory evidence: selected excerpts and editorial descriptions, not complete raw model output. Open a run to inspect its sources and limits." :
         "No recorded model evidence is available for this question. A saved review will preserve that gap, not manufacture an answer.";
@@ -270,6 +280,10 @@
       renderResult(result);
     }
     function validDetail(value, id) {
+      const review = value && value.sourceReview;
+      if (review != null && (review.kind !== "OFFICIAL_SOURCE_REVIEW" || review.modelRun !== false ||
+          review.deviceTested !== false || !["title", "url", "documentVersion", "applicability", "finding", "condition", "nextCheck", "notEstablished", "reviewedAt", "caseSha256"].every(key => typeof review[key] === "string") ||
+          !safeSourceUrl(review.url))) throw new Error("The supplementary source review did not match its contract.");
       if (!value || !value.case || value.case.id !== id || typeof value.case.question !== "string" ||
           !value.case.reportedContext || Array.isArray(value.case.reportedContext) || typeof value.case.reportedContext !== "object" ||
           !Object.values(value.case.reportedContext).every(item => item === null || typeof item === "string") ||

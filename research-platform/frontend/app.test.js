@@ -277,3 +277,23 @@ test("requester uses only same-origin session credentials and retains redirect/c
   }
   assert.equal(calls.length, 5);
 });
+
+test("supplementary source review remains separate from missing model evidence", async () => {
+  const current = detail();
+  current.sourceReview = {kind:"OFFICIAL_SOURCE_REVIEW",modelRun:false,deviceTested:false,title:"Official source",url:"https://techdocs.zebra.com/datawedge/6-8/guide/output/keystroke/",documentVersion:"6.8",applicability:"INSTALLED_VERSION_UNKNOWN",finding:"<script>fixture</script>",condition:"Installed version unknown",nextCheck:"Verify active profile",notEstablished:"No device test",reviewedAt:"2026-10-21",caseSha256:"fixture"};
+  const {win,nodes}=makeWindow(async url => url==="/api/cases"?fixtureCatalog:current);
+  mount(win); await tick();
+  assert.match(nodes["source-review"].textContent,/Installed version unknown/);
+  assert.match(nodes["source-review"].textContent,/not a model run or part of an earlier saved analysis/);
+  assert.match(nodes["evidence-summary"].textContent,/No recorded model evidence/);
+  assert.equal(nodes["source-review"].children[2].children.length,0);
+});
+test("supplementary review rejects live claims and disallowed source URLs", async () => {
+  for(const bad of [{modelRun:true},{url:"https://evil.example"}]) {
+    const current=detail(); current.sourceReview={kind:"OFFICIAL_SOURCE_REVIEW",modelRun:false,deviceTested:false,...bad};
+    const {win,nodes}=makeWindow(async url=>url==="/api/cases"?fixtureCatalog:current);
+    mount(win);await tick();
+    assert.match(nodes["page-message"].textContent,/supplementary source review/);
+    assert.equal(nodes["source-review"].children.length,0);
+  }
+});
