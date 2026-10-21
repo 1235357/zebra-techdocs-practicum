@@ -1,5 +1,6 @@
 """Bounded offline adapter contracts. Real PostgreSQL integration: NOT_RUN here."""
 import hashlib
+import certifi
 import json
 from pathlib import Path
 import unittest
@@ -79,12 +80,36 @@ class PostgresContractTests(unittest.TestCase):
         kwargs = factory.call_args.kwargs
         self.assertEqual(kwargs["connect_timeout"], 5)
         self.assertEqual(kwargs["sslmode"], "verify-full")
-        self.assertEqual(kwargs["sslrootcert"], "system")
+        self.assertEqual(kwargs["sslrootcert"], certifi.where())
+        self.assertTrue(Path(kwargs["sslrootcert"]).is_file())
         self.assertNotIn("options", kwargs)
         self.assertEqual([sql for sql, _ in connection.calls[1:]], list(TRANSACTION_SETTINGS))
         self.assertTrue(connection.committed and connection.closed)
         self.assertIn("READ ONLY", connection.calls[0][0])
         store._verify.assert_called_once_with(connection)
+
+    def test_missing_packaged_ca_fails_closed_before_connection(self):
+        for missing in ("/nonexistent/zebra-fixture-ca.pem", ".", "relative-ca.pem", None):
+            store, factory = self.store(FakeConnection())
+            with self.subTest(missing=missing), patch("certifi.where", return_value=missing), \
+                    self.assertLogs("zebra.runtime", level="WARNING") as logs, \
+                    self.assertRaises(StorageUnavailableError):
+                store.readiness()
+            self.assertEqual([record.getMessage() for record in logs.records],
+                             ["ZEBRA_RUNTIME TLS_TRUST_FAILED"])
+            factory.assert_not_called()
+            store._verify.assert_not_called()
+
+    def test_ca_discovery_error_is_sanitized_and_never_falls_back(self):
+        store, factory = self.store(FakeConnection())
+        with patch("certifi.where", side_effect=OSError("DO_NOT_LOG_CA_PATH")), \
+                self.assertLogs("zebra.runtime", level="WARNING") as logs, \
+                self.assertRaises(StorageUnavailableError) as raised:
+            store.readiness()
+        self.assertEqual(str(raised.exception), "Persistent storage is unavailable")
+        self.assertEqual([record.getMessage() for record in logs.records],
+                         ["ZEBRA_RUNTIME TLS_TRUST_FAILED"])
+        factory.assert_not_called()
 
     def test_transaction_settings_precede_verification_for_reads_and_writes(self):
         for readonly in (True, False):

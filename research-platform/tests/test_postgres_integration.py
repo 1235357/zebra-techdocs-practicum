@@ -78,7 +78,8 @@ class PostgresIntegrationTests(unittest.TestCase):
         self.assertEqual(kwargs["sslmode"], "verify-full")
         self.assertEqual(kwargs["connect_timeout"], 5)
         self.assertNotIn("options", kwargs)
-        self.assertEqual(kwargs.pop("sslrootcert"), "system")
+        import certifi
+        self.assertEqual(kwargs.pop("sslrootcert"), certifi.where())
         kwargs["sslmode"] = "disable"  # Test-only service, not application TLS policy.
         params = dict(self.fixture_params)
         params.pop("sslmode", None)

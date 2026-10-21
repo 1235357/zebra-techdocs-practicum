@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
 import json
+from pathlib import Path
 import re
 from urllib.parse import parse_qsl, urlsplit
 from uuid import uuid4
@@ -90,7 +91,18 @@ class PostgresStore:
             factory = psycopg.connect
             self._database_errors = (psycopg.OperationalError, psycopg.InterfaceError)
         try:
-            return factory(self._database_url, connect_timeout=5, sslmode="verify-full", sslrootcert="system",
+            # The existing pinned certifi package supplies the CA bundle. Never
+            # infer a path from the DSN, environment or user input. Discovery is
+            # lazy so import/build remains independent of TLS/driver resources.
+            import certifi
+            ca_bundle = certifi.where()
+            if type(ca_bundle) is not str or not Path(ca_bundle).is_absolute() or not Path(ca_bundle).is_file():
+                raise ValueError
+        except (ImportError, OSError, ValueError, TypeError):
+            report_stage("TLS_TRUST_FAILED")
+            raise StorageUnavailableError(_UNAVAILABLE) from None
+        try:
+            return factory(self._database_url, connect_timeout=5, sslmode="verify-full", sslrootcert=ca_bundle,
                            autocommit=False)
         except self._database_errors as exc:
             report_stage(connection_failure_code(exc))
