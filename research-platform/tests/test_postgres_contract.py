@@ -211,7 +211,7 @@ class SchemaContractTests(unittest.TestCase):
         constraints += [("analyses", "u", "UNIQUE (idempotency_key)", True, False, False)]
         indexes = [(n, t, u, True, True, True, True, True, list(c), ["pg_catalog.C"])
                    for n, (t, u, c) in INDEXES.items()]
-        return [relations, types, columns, constraints, indexes, (False,)]
+        return [relations, types, columns, [row + (True,) for row in constraints], indexes, (False,)]
 
     def test_exact_catalog_contract_passes(self):
         from backend.postgres_schema import verify_schema
@@ -219,6 +219,23 @@ class SchemaContractTests(unittest.TestCase):
         verify_schema(connection)
         self.assertEqual(len(connection.calls), 6)
         self.assertTrue(all(sql.startswith("SELECT") for sql, _ in connection.calls))
+
+    def test_pg18_complete_not_null_catalog(self):
+        from backend.postgres_schema import verify_schema, COLUMNS
+        rows = self.rows()
+        rows[3] += [(t, "n", "NOT NULL " + c, True, False, False, True)
+                    for t, columns in COLUMNS.items() for c in columns]
+        verify_schema(FakeConnection(rows))
+        rows[3].pop()
+        with self.assertRaises(StartupError):
+            verify_schema(FakeConnection(rows))
+
+    def test_not_enforced_constraint_rejected(self):
+        from backend.postgres_schema import verify_schema
+        rows = self.rows()
+        rows[3][0] = rows[3][0][:-1] + (False,)
+        with self.assertRaises(StartupError):
+            verify_schema(FakeConnection(rows))
 
     def test_schema_drift_fails_closed(self):
         from backend.postgres_schema import verify_schema

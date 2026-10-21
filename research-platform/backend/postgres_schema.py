@@ -63,7 +63,8 @@ def verify_schema(connection):
                                       for table in sorted(COLUMNS) for name in COLUMNS[table]])
     rows = connection.execute(
         "SELECT c.relname,con.contype,pg_catalog.pg_get_constraintdef(con.oid),"
-        "con.convalidated,con.condeferrable,con.condeferred "
+        "con.convalidated,con.condeferrable,con.condeferred, "
+        "COALESCE((pg_catalog.to_jsonb(con)->>'conenforced')::boolean,true) "
         "FROM pg_catalog.pg_constraint con JOIN pg_catalog.pg_class c ON c.oid=con.conrelid "
         "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
         "WHERE n.nspname=%s LIMIT 100", (SCHEMA,)).fetchall()
@@ -72,7 +73,15 @@ def verify_schema(connection):
     expected += [(table, "f", "FOREIGN KEY (case_id) REFERENCES zebra_research.cases(id)",
                   True, False, False) for table in ("runs", "analyses")]
     expected += [("analyses", "u", "UNIQUE (idempotency_key)", True, False, False)]
-    _require(sorted(map(tuple, rows)) == sorted(expected))
+    # PostgreSQL 18 represents every NOT NULL in pg_constraint; 17 uses
+    # attnotnull only. Accept exactly either complete representation, not a
+    # filtered constraint set, and reject 18's NOT ENFORCED constraints.
+    _require(all(len(row) == 7 and row[6] is True for row in rows))
+    actual_constraints = sorted(tuple(row[:6]) for row in rows)
+    with_not_null = expected + [
+        (table, "n", "NOT NULL " + column, True, False, False)
+        for table, columns in COLUMNS.items() for column in columns]
+    _require(actual_constraints in (sorted(expected), sorted(with_not_null)))
     rows = connection.execute(
         "SELECT i.relname,c.relname,x.indisunique,x.indisvalid,x.indisready,"
         "x.indpred IS NULL,x.indexprs IS NULL,x.indnkeyatts=x.indnatts,"
