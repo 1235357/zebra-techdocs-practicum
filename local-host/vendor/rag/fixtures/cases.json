@@ -1,0 +1,13 @@
+[
+  {
+    "case_id": "fixture-demo-01",
+    "kind": "synthetic_fixture",
+    "question": "Where does the synthetic amber profile transfer?",
+    "source_url": null,
+    "source_observed_at": null,
+    "question_version_context": {},
+    "verification_status": "VERIFIED",
+    "partition": "development",
+    "missing_facts": []
+  }
+]

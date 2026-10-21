@@ -1,0 +1,92 @@
+[
+  {
+    "path": "controller_ui/bridge.mjs",
+    "ref": "9211200ecb0822271f777e4d98bb23291dd0c1b5",
+    "git_blob": "87b3281d9a7c2ccd6081f13d0197f28ea5cd0e27",
+    "sha256": "ca8af264d0b2a4de4f178afc86a0fb91912dc2bb95b64ef1aec44aaa8696ebc0"
+  },
+  {
+    "path": "controller_ui/execution_guard.mjs",
+    "ref": "9211200ecb0822271f777e4d98bb23291dd0c1b5",
+    "git_blob": "f6cbaa559e7502163d0d6097c5a5a554a66e6e29",
+    "sha256": "cbedb2cd1c4a307b5c0d99226d4b7a8ee64124eebb0c381b9034e7c24d605b2c"
+  },
+  {
+    "path": "controller_ui/journal.mjs",
+    "ref": "9211200ecb0822271f777e4d98bb23291dd0c1b5",
+    "git_blob": "9fdd6bf2338c4e1e59525855b051096011527f28",
+    "sha256": "68ff1bca3ef80f14c119a3bdd721fcd08b90bc5940b9aa3c914a5d0d852defa2"
+  },
+  {
+    "path": "controller_ui/README.md",
+    "ref": "9211200ecb0822271f777e4d98bb23291dd0c1b5",
+    "git_blob": "d5b536d6bc7a36c98fb183323dff972294c220a5",
+    "sha256": "49615a65631d4b47f8dd907bf908e17ad3c1530790bb8e92a5a837b2404b4e92"
+  },
+  {
+    "path": "controller_ui/EXECUTION_GUARD.md",
+    "ref": "9211200ecb0822271f777e4d98bb23291dd0c1b5",
+    "git_blob": "d56138a6a6b9a0798a250989ebab86acae0c70a3",
+    "sha256": "9b6712285a12e0c4a2a52a77d101119bac897c9c58ab775c5c6784247091e8b4"
+  },
+  {
+    "path": "ui/core.mjs",
+    "ref": "9211200ecb0822271f777e4d98bb23291dd0c1b5",
+    "git_blob": "10458fc3d050620b0dd03ea151a4ab18ff49bd99",
+    "sha256": "04abe8f8f3dce52d18d336784f781183361d15e558ba2aa2453f60972f57b1c7"
+  },
+  {
+    "path": "rag/__init__.py",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "a429a7132d4260f00aeb9ee4508741fbd268002e",
+    "sha256": "887eef2897bb6923d8b973c0867cc5cc5d64e3fab30737e93b0e10a9b9d7a314"
+  },
+  {
+    "path": "rag/adapters.py",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "474034c7160cef73ca4915042ea292e97bc19894",
+    "sha256": "200b0bd97c1657600c4379ccd142952bf1831477003d7e8fff9f6c07cfbb2a35"
+  },
+  {
+    "path": "rag/corpus.py",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "44c5fe68eb564fbb2af0dff511516a073ed5c61d",
+    "sha256": "f5e9847cf7d7391123d7433ab1c6d4702518385c6a55c359bac3769118695cb8"
+  },
+  {
+    "path": "rag/engine.py",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "8a86bebe6f3fe2b317afcd4e14112d63eb263e22",
+    "sha256": "67eaa7ccb3f31b2bc09f2484e175a88cacdc7511cf594a6ed7133f8ec9ce17cf"
+  },
+  {
+    "path": "rag/retrieval.py",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "4629b1812134623c05ebb69e4b33cd4bf20055b4",
+    "sha256": "aa49fafcec045fd486a01c8bb5b20cf3eb3cc7ab236a51d4797df5ffe1a5ebe3"
+  },
+  {
+    "path": "rag/schema.py",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "6f685fd944f8b0ab9ce7edd2af1e507876b36fc1",
+    "sha256": "e19122b9e5dab97d9b58dda14591eee6160da71333d2042dbd770f4b0a804060"
+  },
+  {
+    "path": "rag/fixtures/cases.json",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "e6418d2ca1f7c0c7f41238b9cf4d64ff0ec3c30b",
+    "sha256": "cd864f7b1412792de37648a6679dd914a751743c829bec0f6639afe00c9e51d0"
+  },
+  {
+    "path": "rag/fixtures/corpus.json",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "5b722dfa876826924adf2e122297abdb56c1a4c6",
+    "sha256": "4441404db77132f944b7d61bc446df95101bd6489666664d0d309958c60edc0f"
+  },
+  {
+    "path": "rag/fixtures/pins.json",
+    "ref": "817f319b45dd3b3dbd26ec3efd4687f988958336",
+    "git_blob": "8e57b27472720c9277cfc89911f8505f340800a2",
+    "sha256": "a4467e46abe3dffab9e127549b12edce4a0b9601aedcbeb8977ce2096f2f30ca"
+  }
+]

@@ -1,0 +1,151 @@
+{
+  "status": "LOCAL_VERIFIED_PROVIDER_NOT_RUN",
+  "model_execution": "NOT_RUN",
+  "liveModel": "NOT_CONFIGURED",
+  "review": "Parent-directed independent local review found inherited-pipe lifecycle issue; corrected group implementation and regression passed. External publication/hosted CI not claimed.",
+  "tests": {
+    "node": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0
+    },
+    "python": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "commands": [
+    "ZEBRA_TEST_PYTHON=\"$(command -v python3)\" node --test tests/host.test.mjs",
+    "python3 -B -m unittest discover -s tests -p 'test_*.py' -v"
+  ],
+  "publish_rule": "Publish these files plus IMPLEMENTATION_MANIFEST.json itself; preserve relative paths.",
+  "excluded_local_files": [
+    "source-downloads.json",
+    "node-tests.log",
+    "python-tests.log",
+    "__pycache__/"
+  ],
+  "files": [
+    {
+      "path": "DESIGN.md",
+      "sha256": "6411896474296f38732343d71dec4d5a6e65c0943ea7047bdc43e91669fd340d",
+      "bytes": 5229
+    },
+    {
+      "path": "LOCAL_INCREMENT.patch",
+      "sha256": "79e2fed26631aa0e55867b8f5e19aeb406a09fbc718cfd8438d5733701747f52",
+      "bytes": 35353
+    },
+    {
+      "path": "README.md",
+      "sha256": "96b384237ad329b3fd132fef396268001760067b269c66ab80d3cc8cb33f6a4b",
+      "bytes": 5024
+    },
+    {
+      "path": "SOURCE_MANIFEST.json",
+      "sha256": "8f8833aeb8c8adfb0bf9565fcc5e079a96d8ca8bf7a3ccec05e8e3fab3ac588a",
+      "bytes": 3620
+    },
+    {
+      "path": "host/host.mjs",
+      "sha256": "c75905bf117b0b053c03ea67e780ebd903782b4875b8cea50f7dd4d23f24ad9a",
+      "bytes": 3208
+    },
+    {
+      "path": "host/process.mjs",
+      "sha256": "71fc5c0138d0e565a5e83aa3a993b768ac5748f3b88d31c828ffbd6816c1d594",
+      "bytes": 3427
+    },
+    {
+      "path": "host/worker.py",
+      "sha256": "e62120f038e19135a828bc283c5f2540828d2f0718facb94970f8b72771852bb",
+      "bytes": 3772
+    },
+    {
+      "path": "tests/host.test.mjs",
+      "sha256": "0839fcb553ab65a2d65856ce6db54bc66af0a24c88c0675594f68e675d4fd5de",
+      "bytes": 10620
+    },
+    {
+      "path": "tests/test_worker.py",
+      "sha256": "01eba5a9757ea238e7feec15ab5694138e678de202cda22da305c7bc266db861",
+      "bytes": 3213
+    },
+    {
+      "path": "vendor/controller_ui/EXECUTION_GUARD.md",
+      "sha256": "9b6712285a12e0c4a2a52a77d101119bac897c9c58ab775c5c6784247091e8b4",
+      "bytes": 10354
+    },
+    {
+      "path": "vendor/controller_ui/README.md",
+      "sha256": "49615a65631d4b47f8dd907bf908e17ad3c1530790bb8e92a5a837b2404b4e92",
+      "bytes": 6520
+    },
+    {
+      "path": "vendor/controller_ui/bridge.mjs",
+      "sha256": "ca8af264d0b2a4de4f178afc86a0fb91912dc2bb95b64ef1aec44aaa8696ebc0",
+      "bytes": 9754
+    },
+    {
+      "path": "vendor/controller_ui/execution_guard.mjs",
+      "sha256": "cbedb2cd1c4a307b5c0d99226d4b7a8ee64124eebb0c381b9034e7c24d605b2c",
+      "bytes": 4525
+    },
+    {
+      "path": "vendor/controller_ui/journal.mjs",
+      "sha256": "68ff1bca3ef80f14c119a3bdd721fcd08b90bc5940b9aa3c914a5d0d852defa2",
+      "bytes": 2753
+    },
+    {
+      "path": "vendor/rag/__init__.py",
+      "sha256": "887eef2897bb6923d8b973c0867cc5cc5d64e3fab30737e93b0e10a9b9d7a314",
+      "bytes": 552
+    },
+    {
+      "path": "vendor/rag/adapters.py",
+      "sha256": "200b0bd97c1657600c4379ccd142952bf1831477003d7e8fff9f6c07cfbb2a35",
+      "bytes": 16079
+    },
+    {
+      "path": "vendor/rag/corpus.py",
+      "sha256": "f5e9847cf7d7391123d7433ab1c6d4702518385c6a55c359bac3769118695cb8",
+      "bytes": 8855
+    },
+    {
+      "path": "vendor/rag/engine.py",
+      "sha256": "67eaa7ccb3f31b2bc09f2484e175a88cacdc7511cf594a6ed7133f8ec9ce17cf",
+      "bytes": 12822
+    },
+    {
+      "path": "vendor/rag/fixtures/cases.json",
+      "sha256": "cd864f7b1412792de37648a6679dd914a751743c829bec0f6639afe00c9e51d0",
+      "bytes": 334
+    },
+    {
+      "path": "vendor/rag/fixtures/corpus.json",
+      "sha256": "4441404db77132f944b7d61bc446df95101bd6489666664d0d309958c60edc0f",
+      "bytes": 899
+    },
+    {
+      "path": "vendor/rag/fixtures/pins.json",
+      "sha256": "a4467e46abe3dffab9e127549b12edce4a0b9601aedcbeb8977ce2096f2f30ca",
+      "bytes": 271
+    },
+    {
+      "path": "vendor/rag/retrieval.py",
+      "sha256": "aa49fafcec045fd486a01c8bb5b20cf3eb3cc7ab236a51d4797df5ffe1a5ebe3",
+      "bytes": 9493
+    },
+    {
+      "path": "vendor/rag/schema.py",
+      "sha256": "e19122b9e5dab97d9b58dda14591eee6160da71333d2042dbd770f4b0a804060",
+      "bytes": 12150
+    },
+    {
+      "path": "vendor/ui/core.mjs",
+      "sha256": "04abe8f8f3dce52d18d336784f781183361d15e558ba2aa2453f60972f57b1c7",
+      "bytes": 15117
+    }
+  ]
+}

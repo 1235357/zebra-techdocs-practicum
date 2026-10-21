@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "corpus_id": "module04-synthetic-demo",
+  "kind": "synthetic_fixture",
+  "producer": "module04_fixture",
+  "documents": [
+    {
+      "evidence_id": "fixture-passage-01",
+      "title": "Synthetic amber profile transfer",
+      "text": "Synthetic fixture only: the amber profile transfers to the blue slot. This is not a Zebra product statement.",
+      "url": "https://example.invalid/fixture/profile",
+      "document_version": "synthetic-document-v1",
+      "observed_at": "2026-10-18T00:00:00Z",
+      "content_sha256": "f5a56bd63458be03727db7882648e7341c2d3113b22094fd2eb9bcd7da459d20",
+      "scope": "datawedge_mobile",
+      "applicability": {},
+      "requires_context": [],
+      "general_guidance": true,
+      "claim_key": null,
+      "claim_value": null,
+      "uncertainty": [
+        "Constructed fixture; no official-source assertion."
+      ]
+    }
+  ]
+}

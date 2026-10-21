@@ -1,0 +1,514 @@
+--- /dev/null
++++ b/DESIGN.md
+@@ -0,0 +1,24 @@
++# Bounded local host composition — review candidate
++
++## Problem
++PR11 already implements first-turn conversion, guarded asynchronous execution and bounded verified retention. PR12 repaired retention/provenance and is merged into PR11. Module04 supplies provider-neutral RAG. Missing is a concrete host hook that invokes that pinned Python engine. Rebuilding these libraries or activating PR16's recorded-evidence database as a live ledger would duplicate work or violate its seed contract.
++
++## Technical plan
++Use exactly PR11 `9211200ecb0822271f777e4d98bb23291dd0c1b5` plus module04 `817f319b45dd3b3dbd26ec3efd4687f988958336`, retaining all 15 downloaded files unchanged under vendor. A Node host composes existing guarded first-turn adapter and distinct existing completed/failure journals. Its async execute hook runs an isolated-mode Python worker with a bounded JSON stdin packet and no inherited environment. Worker verifies sources, case byte pin, canonical corpus pin, first-turn case equality and existing module04 schemas before RagEngine execution. CLI always uses NoModelAdapter.
++
++The Python import API alone permits an existing typed adapter argument. CallableAdapter retains literal-True authorization construction; FixtureAdapter requires explicit fixture opt-in. This is a host-only seam, not an HTTP parameter, dynamic module import or credential/provider configuration. No provider-specific implementation is supplied.
++
++## Alternatives
++Do not rewrite guard/journal or relax source/model predicates. Do not introduce an HTTP server, extra package, DB migration or new cloud deployment. Do not duplicate Node guard semantics in Python: the process hook handles owned Linux process-group lifecycle and stream limits, existing guard owns public attempt/failure/retention semantics. Do not silently return a fixture answer when no provider exists.
++
++## Detailed implementation
++- `host/host.mjs`: independently supplied immutable case/corpus text and pins, selected case ID, explicit fixture opt-in, absolute trusted Python executable and pre-existing separate journal directories. Verify vendored SHA256; build pinned first-turn adapter with existing timeout defaults. `answer(request,{signal})` has unchanged Module05 response shape. `liveModel` remains NOT_CONFIGURED.
++- `host/worker.py`: strict bounded stdin JSON with exact keys, no model CLI switch. `run_request(payload,adapter=None)` permits only existing module04 adapter classes. Request contract 1.0, exact case and no supplements. Shared raw run/answer/envelope output is not rewritten. Worker error output is fixed HOST_WORKER_FAILED; host never exposes process stderr.
++- `host/process.mjs`: trusted host-only process primitive. No shell; env `{}`; absolute executable/cwd; stdin <=5 MiB; stdout <=2 MiB, stderr counted <=64 KiB, no raw stderr retention; UTF-8 strictly decoded. Linux-only detached spawn creates an owned session/process group. Only that captured group receives SIGTERM on abort/size/time failure, then SIGKILL after100ms if unresolved. The group is also cleaned on leader close. Wait for close before process promise settles. Same-group descendants retaining inherited pipes are covered; deliberately escaped sessions are not. Existing guard may already return while child closes; it continues reporting provider_stopped UNKNOWN. Standalone process timeout max120s; protected guard normally aborts at30s. Async OS semantics are required, not hard real-time guarantees.
++- Tests use local synthetic data/processes only. An actual Python subprocess + noModel result + existing filesystem journal is engineering evidence, NOT live provider execution. A synthetic adapter test never creates a real model ID.
++
++## Limits and stopping condition
++Trusted local filesystem, Linux runtime executable and same-group descendants only; no defense against hostile source replacement, deliberately escaped sessions, permission changes or blocking kernel/process states. Manifest and downloaded source pins establish byte identity, not provider authenticity or official evidence quality. Existing PR11 fsync/readback is not power-loss durability. No browser, real model, independent scoring, customer/course acceptance, service binding, or PR16 integration is claimed. Complete this increment after source identity verification, local tests and handoff for independent root review. Parent-directed independent review identified the inherited-pipe issue recorded below; the corrected local tests passed. External publication and hosted CI remain separate pending gates. This document records the design communicated before implementation and its concrete realization; it is not an EGM gate-completion certificate.
++
++## Independent-review correction
++An independent reviewer demonstrated that direct-child termination alone allowed inherited descendant pipes to retain the close event beyond the configured timeout. The candidate now spawns its own Linux process group, terminates that group and tests an actual grandchild retaining stdout/stderr after the leader exits. The first 19-test snapshot is superseded by the current 20-test Node suite. This is a bounded same-group lifecycle repair, not a general sandbox or escaped-provider termination guarantee.
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,36 @@
++# Zebra local host composition (unpublished review candidate)
++
++Status: `LOCAL_VERIFIED_PROVIDER_NOT_RUN`.
++
++Small local-only increment: actual async Node → pinned Python RagEngine → existing PR11 guard/journal → Module05 response. No provider, network service, database, credentials, dependency installation or deployment. PR16 research-platform is untouched.
++
++## Reproduce
++With the existing Node24 and Python3.12 environment:
++
++```sh
++ZEBRA_TEST_PYTHON="$(command -v python3)" node --test tests/host.test.mjs
++python3 -B -m unittest discover -s tests -p 'test_*.py' -v
++```
++
++The Node test harness requires test-only ZEBRA_TEST_PYTHON to name an existing absolute Python executable. The shown command resolves that explicitly in the caller's shell; CI may pass the setup-python output. Host code still accepts only its explicit pythonExecutable argument and uses an empty child environment. No ambient provider/credential lookup is added.
++
++`SOURCE_MANIFEST.json` lists 15 unchanged files fetched via the authorized GitHub connector, with exact upstream commit, Git blob identity and SHA256. `vendor/controller_ui/*` and `vendor/ui/core.mjs` use PR11 head9211200ecb0822271f777e4d98bb23291dd0c1b5. `vendor/rag/*` uses module04 head817f319b45dd3b3dbd26ec3efd4687f988958336. Do not independently edit or present them as new implementation.
++
++## Host API
++Import `createLocalHost` from `host/host.mjs`. Supply `pythonExecutable`, exact `casesText`, its `caseSha256`, `corpusText`, independently reviewed canonical `corpusSha256`, `caseId`, and pre-existing `completedDirectory`/`failureDirectory`. `allowFixtures` defaults false. Journal directories must be distinct and trusted. Optional deadlines keep existing PR11 bounds. Call `host.answer(request,{signal})` with unchanged Module05 contract1.0 first-turn request.
++
++CLI worker always leaves the model unavailable; `host.liveModel === 'NOT_CONFIGURED'`. With eligible evidence, the noModel response is ERROR / MODEL_NOT_CONFIGURED, run NOT_RUN and null model ID. Missing-context/insufficient-evidence cases preserve their existing RAG statuses. The protected path stores exact completed envelope text before UI conversion. Execution errors produce the existing no-output-retained failure record; raw stderr is neither exposed nor journaled. There is no fallback canned answer.
++
++Trusted Python callers can use `host/worker.py:run_request(payload, adapter=...)` with the existing explicitly authorized CallableAdapter or explicit FixtureAdapter. This import seam is not automatically connected to the subprocess CLI: activation requires a separately reviewed authorized host/provider composition. Do not add a provider key, dynamic module name or model switch to request JSON. This package does not claim live wiring is complete.
++
++## Evidence and limits
++`node-tests.log` and `python-tests.log` retain actual outputs in the local producer directory; these ephemeral timing logs are excluded from the publish list. IMPLEMENTATION_MANIFEST.json records the current commands and observed counts. All data/callbacks are fixtures; actual Python/OS/filesystem operations are real engineering tests. Original PR11 historical192-test suite is not relabeled as this increment's test count. Prior source suite may be rerun separately when its full unchanged test inputs are assembled.
++
++The isolated test directories are created under `/tmp/zebra-local-host-*` and `/tmp/zebra-child-proof-*`; no real database is used. Failure and success journals are separate. Temporary engineering evidence is retained, not silently deleted.
++
++See DESIGN.md for scope, lifecycle assumptions and remaining gates. Local source/behavior review was performed by the parent and its independent reviewer; the inherited-pipe finding was corrected and retested. Publication, hosted CI and real-provider acceptance are separate outstanding gates. Real provider, browser acceptance, C-to-module07 exporter, actual scoring, PR16 hosted integration and production readiness remain NOT_RUN/not supplied. No main merge, push, dependency change or deployment occurred.
++
++### Required gate before any provider activation
++The process hook is explicitly Linux-only. A detached spawn creates an owned session/process group; timeout/abort/output-limit paths signal only that group (SIGTERM, then SIGKILL after100ms), with leftover group cleanup on close. An actual regression confirms a grandchild retaining inherited stdout/stderr after the leader exits is terminated within the test bound. Adopted zombies may await container-init reaping; they are not running processes.
++
++This is not a process sandbox: a deliberately escaped session, changed permissions or blocking kernel state is outside the trusted local-host scope. Provider activation requires separate review of its process behavior, tools, credentials and real trace. Existing guard continues to report provider_stopped UNKNOWN, rather than treating group cleanup as proof of an external request being cancelled. The current CLI intentionally activates no provider.
+--- /dev/null
++++ b/host/host.mjs
+@@ -0,0 +1,53 @@
++/** Local first-turn composition; no server, provider activation, DB or env reads. */
++import {readFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {fileURLToPath} from 'node:url';
++import {resolve} from 'node:path';
++import {createGuardedFirstTurnAdapter, createFailureJournal} from '../vendor/controller_ui/execution_guard.mjs';
++import {createFileJournal} from '../vendor/controller_ui/journal.mjs';
++import {validateCase} from '../vendor/ui/core.mjs';
++import {runProcess} from './process.mjs';
++const ROOT = fileURLToPath(new URL('../', import.meta.url));
++const sha = text => createHash('sha256').update(text).digest('hex');
++
++export async function verifySources() {
++  const manifest = JSON.parse(await readFile(resolve(ROOT, 'SOURCE_MANIFEST.json'), 'utf8'));
++  for (const row of manifest) {
++    if (sha(await readFile(resolve(ROOT, 'vendor', row.path))) !== row.sha256) throw Error('SOURCE_PIN');
++  }
++}
++
++/** All config is trusted local host input, never browser-supplied paths/settings.
++ * Corpus pin is module04 canonical JSON, case pin is exact UTF-8 file bytes.
++ * CLI model availability is intentionally NOT_CONFIGURED; there is no fixture
++ * answer fallback. Python run_request exposes the separate adapter injection seam.
++ */
++export async function createLocalHost({pythonExecutable, casesText, caseSha256, corpusText,
++  corpusSha256, caseId, allowFixtures = false, completedDirectory, failureDirectory,
++  timeoutMs = 30000, persistTimeoutMs = 5000, retentionTimeoutMs = 5000}) {
++  await verifySources();
++  if (typeof casesText !== 'string' || typeof corpusText !== 'string' ||
++      Buffer.byteLength(casesText) > 2 * 1024 * 1024 || Buffer.byteLength(corpusText) > 2 * 1024 * 1024 ||
++      typeof allowFixtures !== 'boolean' || !/^[0-9a-f]{64}$/.test(corpusSha256) ||
++      sha(casesText) !== caseSha256) throw Error('SOURCE_INPUT');
++  const cases = JSON.parse(casesText);
++  if (!Array.isArray(cases)) throw Error('CASE_SET');
++  const selected = cases.filter(row => row?.case_id === caseId);
++  if (selected.length !== 1) throw Error('CASE_SET');
++  const pinnedCase = validateCase(selected[0]);
++  if (pinnedCase.kind === 'synthetic_fixture' && !allowFixtures) throw Error('FIXTURE_OPT_IN');
++  if (resolve(completedDirectory) === resolve(failureDirectory)) throw Error('SEPARATE_JOURNALS_REQUIRED');
++  const completed = await createFileJournal(completedDirectory);
++  const failed = await createFailureJournal(failureDirectory);
++  const execute = async (request, {signal}) => {
++    await verifySources();
++    if (signal?.aborted) throw Error('PROCESS_CANCELLED');
++    const payload = {request, cases_text: casesText, case_sha256: caseSha256,
++      corpus_text: corpusText, corpus_sha256: corpusSha256, allow_fixtures: allowFixtures};
++    return runProcess({executable: pythonExecutable, args: ['-I', '-B', resolve(ROOT, 'host/worker.py')],
++      cwd: ROOT, stdin: JSON.stringify(payload), signal});
++  };
++  const adapter = createGuardedFirstTurnAdapter({pinnedCase, execute, persist: completed.persist,
++    persistFailure: failed.persistFailure, timeoutMs, persistTimeoutMs, retentionTimeoutMs});
++  return Object.freeze({answer: adapter.answer, liveModel: 'NOT_CONFIGURED'});
++}
+--- /dev/null
++++ b/host/process.mjs
+@@ -0,0 +1,65 @@
++/** Linux-only trusted process-group primitive. No shell or inherited environment. */
++import {spawn} from 'node:child_process';
++import {isAbsolute} from 'node:path';
++const failure = code => Object.assign(new Error(code), {code});
++
++export function runProcess({executable, args, cwd, stdin, signal,
++  maxOutputBytes = 2 * 1024 * 1024, timeoutMs = 120000}) {
++  if (process.platform !== 'linux') return Promise.reject(failure('LINUX_REQUIRED'));
++  if (!isAbsolute(executable) || !isAbsolute(cwd) || !Array.isArray(args) ||
++      args.some(x => typeof x !== 'string') || typeof stdin !== 'string' ||
++      Buffer.byteLength(stdin) > 5 * 1024 * 1024 ||
++      !Number.isInteger(maxOutputBytes) || maxOutputBytes < 1 || maxOutputBytes > 2 * 1024 * 1024 ||
++      !Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000)
++    return Promise.reject(failure('PROCESS_CONFIG'));
++  if (signal?.aborted) return Promise.reject(failure('PROCESS_CANCELLED'));
++  return new Promise((resolve, reject) => {
++    let child, timer, killTimer, settled = false, reason, size = 0, errSize = 0;
++    const chunks = [];
++    const cleanup = () => {clearTimeout(timer); clearTimeout(killTimer); signal?.removeEventListener('abort', onAbort);};
++    const finish = (error, text) => {if (settled) return; settled = true; cleanup(); error ? reject(error) : resolve(text);};
++    // detached:true creates this child as leader of a new Linux session/group.
++    // Never accept a PID from the request or signal our parent's group.
++    const killGroup = signalName => {
++      if (!Number.isInteger(child?.pid) || child.pid <= 0) return;
++      try {process.kill(-child.pid, signalName);}
++      catch (error) {if (error.code !== 'ESRCH') reason = failure('PROCESS_TERMINATION_UNCONFIRMED');}
++    };
++    const stop = code => {
++      if (reason || settled) return;
++      reason = failure(code); chunks.length = 0;
++      killGroup('SIGTERM');
++      killTimer = setTimeout(() => killGroup('SIGKILL'), 100);
++    };
++    const onAbort = () => stop('PROCESS_CANCELLED');
++    try {
++      child = spawn(executable, args, {cwd, env: {}, shell: false, detached: true, stdio: ['pipe', 'pipe', 'pipe']});
++    } catch {finish(failure('PROCESS_START')); return;}
++    signal?.addEventListener('abort', onAbort, {once: true});
++    if (signal?.aborted) onAbort();
++    timer = setTimeout(() => stop('PROCESS_TIMEOUT'), timeoutMs);
++    child.on('error', () => finish(failure('PROCESS_START')));
++    child.stdin.on('error', () => stop('PROCESS_INPUT'));
++    child.stdout.on('data', chunk => {
++      if (reason) return;
++      size += chunk.length;
++      if (size > maxOutputBytes) {stop('PROCESS_OUTPUT_SIZE'); return;}
++      chunks.push(chunk);
++    });
++    child.stderr.on('data', chunk => {
++      errSize += chunk.length;
++      if (errSize > 64 * 1024) stop('PROCESS_STDERR_SIZE');
++      // Count but never retain or expose potentially sensitive process stderr.
++    });
++    child.on('close', code => {
++      // Reap leftover owned-group work even if the leader completed normally.
++      // This is not a guarantee against deliberately escaped sessions.
++      killGroup('SIGKILL');
++      if (reason) {finish(reason); return;}
++      if (code !== 0) {finish(failure('PROCESS_FAILED')); return;}
++      try {finish(null, new TextDecoder('utf-8', {fatal: true}).decode(Buffer.concat(chunks)));}
++      catch {finish(failure('PROCESS_UTF8'));}
++    });
++    child.stdin.end(stdin);
++  });
++}
+--- /dev/null
++++ b/host/worker.py
+@@ -0,0 +1,80 @@
++"""Local one-request worker. CLI never imports a provider or reads credentials."""
++import hashlib
++import json
++from pathlib import Path
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++MAX_INPUT = 5 * 1024 * 1024
++
++
++def verify_sources():
++    for row in json.loads((ROOT / 'SOURCE_MANIFEST.json').read_text()):
++        raw = (ROOT / 'vendor' / row['path']).read_bytes()
++        if hashlib.sha256(raw).hexdigest() != row['sha256']:
++            raise ValueError('SOURCE_PIN')
++
++
++verify_sources()
++sys.path.insert(0, str(ROOT / 'vendor'))
++from rag import CallableAdapter, FixtureAdapter, NoModelAdapter, RagEngine, RunContext, load_corpus
++from rag.schema import normalize_context, strict_json
++
++
++def run_request(payload, *, adapter=None):
++    """Trusted Python callers may inject an already-authorized module04 adapter.
++
++    The CLI always uses None. No dynamic provider loading or environment fallback.
++    FixtureAdapter is allowed only with explicit fixture data opt-in. Authorization
++    of CallableAdapter remains its existing literal-True constructor requirement,
++    NOT independent proof of provider invocation. Host must bound injected calls.
++    """
++    expected = {'request', 'cases_text', 'case_sha256', 'corpus_text',
++                'corpus_sha256', 'allow_fixtures'}
++    if type(payload) is not dict or set(payload) != expected:
++        raise ValueError('PAYLOAD_SCHEMA')
++    if type(payload['allow_fixtures']) is not bool:
++        raise ValueError('FIXTURE_OPT_IN')
++    if adapter is not None and type(adapter) not in (CallableAdapter, FixtureAdapter, NoModelAdapter):
++        raise ValueError('ADAPTER_TYPE')
++    if type(adapter) is FixtureAdapter and not payload['allow_fixtures']:
++        raise ValueError('FIXTURE_OPT_IN')
++    request = payload['request']
++    if (type(request) is not dict or set(request) != {'contract_version', 'case', 'turns'}
++            or request['contract_version'] != '1.0' or request['turns'] != []):
++        raise ValueError('FIRST_TURN_ONLY')
++    if type(payload['cases_text']) is not str or type(payload['corpus_text']) is not str:
++        raise ValueError('SOURCE_TEXT')
++    raw_cases = payload['cases_text'].encode('utf-8')
++    supplied_case = request['case']
++    case = RunContext.from_case_set(raw_cases, expected_sha256=payload['case_sha256'],
++        case_id=supplied_case['case_id'], allow_fixtures=payload['allow_fixtures'])
++    original = next(row for row in strict_json(raw_cases) if row['case_id'] == case.case_id)
++    normalized = dict(original, question_version_context=dict(normalize_context(original['question_version_context'])))
++    supplied = dict(supplied_case, question_version_context=dict(normalize_context(supplied_case['question_version_context'])))
++    if supplied != normalized:
++        raise ValueError('PINNED_CASE_MISMATCH')
++    corpus = load_corpus(strict_json(payload['corpus_text'].encode('utf-8')),
++        expected_sha256=payload['corpus_sha256'], allow_fixtures=payload['allow_fixtures'])
++    return RagEngine(corpus).answer(case.question, dict(case.context), run_context=case, adapter=adapter)
++
++
++def main():
++    try:
++        raw = sys.stdin.buffer.read(MAX_INPUT + 1)
++        if len(raw) > MAX_INPUT:
++            raise ValueError('INPUT_SIZE')
++        envelope = run_request(strict_json(raw, max_bytes=MAX_INPUT))
++        text = json.dumps(envelope, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
++        if len(text.encode('utf-8')) > 2 * 1024 * 1024:
++            raise ValueError('OUTPUT_SIZE')
++        sys.stdout.write(text)
++        return 0
++    except Exception:
++        # No raw parser, provider, file, or configuration text crosses this boundary.
++        sys.stderr.write('HOST_WORKER_FAILED\n')
++        return 2
++
++
++if __name__ == '__main__':
++    raise SystemExit(main())
+--- /dev/null
++++ b/tests/host.test.mjs
+@@ -0,0 +1,166 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile, mkdtemp, mkdir, readdir, stat} from 'node:fs/promises';
++import {resolve, isAbsolute} from 'node:path';
++import {tmpdir} from 'node:os';
++import {fileURLToPath} from 'node:url';
++import {createLocalHost, verifySources} from '../host/host.mjs';
++import {runProcess} from '../host/process.mjs';
++import {readRecord} from '../vendor/controller_ui/journal.mjs';
++import {createGuardedFirstTurnAdapter} from '../vendor/controller_ui/execution_guard.mjs';
++const root = fileURLToPath(new URL('../', import.meta.url));
++const python = process.env.ZEBRA_TEST_PYTHON;
++assert.ok(typeof python === 'string' && isAbsolute(python),
++  'Set test-only ZEBRA_TEST_PYTHON to an existing absolute Python executable path.');
++let pythonInfo;
++try {pythonInfo = await stat(python);} catch {assert.fail('ZEBRA_TEST_PYTHON must name an existing file.');}
++assert.ok(pythonInfo.isFile(), 'ZEBRA_TEST_PYTHON must name an existing file.');
++const casesText = await readFile(resolve(root, 'vendor/rag/fixtures/cases.json'), 'utf8');
++const corpusText = await readFile(resolve(root, 'vendor/rag/fixtures/corpus.json'), 'utf8');
++const pins = JSON.parse(await readFile(resolve(root, 'vendor/rag/fixtures/pins.json'), 'utf8'));
++const pinnedCase = JSON.parse(casesText)[0];
++const request = () => ({contract_version: '1.0', case: structuredClone(pinnedCase), turns: []});
++async function config(overrides = {}) {
++  const dir = await mkdtemp(resolve(tmpdir(), 'zebra-local-host-'));
++  const completedDirectory = resolve(dir, 'completed'), failureDirectory = resolve(dir, 'failure');
++  await mkdir(completedDirectory); await mkdir(failureDirectory);
++  return {pythonExecutable: python, casesText, corpusText, caseSha256: pins.case_set_sha256,
++    corpusSha256: pins.corpus_sha256, caseId: pinnedCase.case_id, allowFixtures: true,
++    completedDirectory, failureDirectory, ...overrides};
++}
++const processOptions = (code, rest = {}) => ({executable: process.execPath,
++  args: ['-e', code], cwd: root, stdin: '', ...rest});
++
++test('15 exact pinned source files verify', verifySources);
++test('actual Python no-model process -> existing guard -> exact journal -> UI', async () => {
++  const cfg = await config(); const host = await createLocalHost(cfg);
++  const answer = await host.answer(request());
++  assert.equal(host.liveModel, 'NOT_CONFIGURED'); assert.equal(answer.answer.status, 'ERROR');
++  assert.equal(answer.answer.model_run_id, null);
++  const files = await readdir(cfg.completedDirectory); assert.equal(files.length, 1);
++  const record = await readRecord(resolve(cfg.completedDirectory, files[0]));
++  const envelope = JSON.parse(record.envelope_text);
++  assert.equal(envelope.execution.reason, 'MODEL_NOT_CONFIGURED');
++  assert.equal(envelope.execution.invoked, false); assert.equal(envelope.run.status, 'NOT_RUN');
++  assert.equal(record.actual_provider_execution, 'NOT_VERIFIED');
++  assert.equal(record.independent_accuracy, 'NOT_RUN');
++  assert.deepEqual(await readdir(cfg.failureDirectory), []);
++});
++test('concurrent attempts have distinct independently readable files', async () => {
++  const cfg = await config(); const host = await createLocalHost(cfg);
++  await Promise.all([host.answer(request()), host.answer(request())]);
++  const files = await readdir(cfg.completedDirectory); assert.equal(files.length, 2);
++  const records = await Promise.all(files.map(f => readRecord(resolve(cfg.completedDirectory, f))));
++  assert.notEqual(records[0].attempt_id, records[1].attempt_id);
++});
++test('fixture requires explicit opt-in', async () => {
++  await assert.rejects(createLocalHost(await config({allowFixtures: false})), /FIXTURE_OPT_IN/);
++});
++test('case byte pin mismatch rejected before execution', async () => {
++  await assert.rejects(createLocalHost(await config({casesText: casesText + ' '})), /SOURCE_INPUT/);
++});
++test('corpus mismatch produces bounded failure event, no completed output', async () => {
++  const cfg = await config({corpusSha256: '0'.repeat(64)}); const host = await createLocalHost(cfg);
++  await assert.rejects(host.answer(request()), /EXECUTION_FAILED/);
++  assert.deepEqual(await readdir(cfg.completedDirectory), []);
++  const files = await readdir(cfg.failureDirectory); assert.equal(files.length, 1);
++  const record = await readRecord(resolve(cfg.failureDirectory, files[0]));
++  const event = JSON.parse(record.envelope_text);
++  assert.equal(event.raw_output_retained, false); assert.equal(event.provider_stopped, 'UNKNOWN');
++});
++test('edited request and supplements reject before journal creation', async () => {
++  const cfg = await config(); const host = await createLocalHost(cfg);
++  const edited = request(); edited.case.question += ' changed';
++  await assert.rejects(host.answer(edited), /PINNED_CASE_MISMATCH/);
++  const followup = request(); followup.turns = [{turn_id:'t1',text:'more',question_version_context:{}}];
++  await assert.rejects(host.answer(followup), /SUPPLEMENTS_NOT_SUPPORTED/);
++  assert.deepEqual(await readdir(cfg.completedDirectory), []);
++  assert.deepEqual(await readdir(cfg.failureDirectory), []);
++});
++test('pre-aborted host request never journals an invocation', async () => {
++  const cfg = await config(); const host = await createLocalHost(cfg);
++  await assert.rejects(host.answer(request(), {signal: AbortSignal.abort()}));
++  assert.deepEqual(await readdir(cfg.completedDirectory), []);
++  assert.deepEqual(await readdir(cfg.failureDirectory), []);
++});
++test('shared journal roots rejected', async () => {
++  const cfg = await config(); cfg.failureDirectory = cfg.completedDirectory;
++  await assert.rejects(createLocalHost(cfg), /SEPARATE_JOURNALS_REQUIRED/);
++});
++test('raw exact stdout, including whitespace, preserved', async () => {
++  assert.equal(await runProcess(processOptions("process.stdout.write(' \\nraw\\t')")), ' \nraw\t');
++});
++test('process uses empty inherited environment', async () => {
++  assert.equal(await runProcess(processOptions('process.stdout.write(JSON.stringify(process.env))')), '{}');
++});
++test('oversized stdout fails before successful capture', async () => {
++  await assert.rejects(runProcess(processOptions("process.stdout.write('x'.repeat(20000))", {maxOutputBytes: 100})), /PROCESS_OUTPUT_SIZE/);
++});
++test('oversized stderr and error text never escape', async () => {
++  await assert.rejects(runProcess(processOptions("process.stderr.write('SECRET'.repeat(20000))")), error => {
++    assert.equal(error.message, 'PROCESS_STDERR_SIZE'); return true;
++  });
++  await assert.rejects(runProcess(processOptions("process.stderr.write('SECRET_SENTINEL');process.exit(2)")), {message:'PROCESS_FAILED'});
++});
++test('invalid UTF8 rejected rather than replacement decoded', async () => {
++  await assert.rejects(runProcess(processOptions('process.stdout.write(Buffer.from([255]))')), /PROCESS_UTF8/);
++});
++test('process timeout terminates a real child', {timeout: 3000}, async () => {
++  await assert.rejects(runProcess(processOptions('setInterval(()=>{},1000)', {timeoutMs: 30})), /PROCESS_TIMEOUT/);
++});
++test('abort propagates through existing guard to child; one failure record only', {timeout: 3000}, async () => {
++  let observedAbort = false, failures = [], completed = [];
++  const execute = async (input, {signal}) => {
++    signal.addEventListener('abort', () => {observedAbort = true;}, {once:true});
++    return runProcess(processOptions('setInterval(()=>{},1000)', {signal}));
++  };
++  const adapter = createGuardedFirstTurnAdapter({pinnedCase, execute,
++    persist: async r => completed.push(r), persistFailure: async r => failures.push(r), timeoutMs: 30});
++  await assert.rejects(adapter.answer(request()), /TIMEOUT/);
++  assert.equal(observedAbort, true); assert.equal(failures.length, 1);
++  assert.equal(failures[0].raw_output_retained, false); assert.deepEqual(completed, []);
++});
++test('malformed completed output retained exactly before conversion rejection', async () => {
++  let saved;
++  const adapter = createGuardedFirstTurnAdapter({pinnedCase,
++    execute: () => runProcess(processOptions("process.stdout.write('{broken\\n')")),
++    persist: async r => {saved = r;}, persistFailure: async () => assert.fail('not an execution failure')});
++  await assert.rejects(adapter.answer(request()), /ENVELOPE_JSON/);
++  assert.equal(saved.envelope_text, '{broken\n');
++});
++test('invalid executable fails bounded without raw path exposure', async () => {
++  await assert.rejects(runProcess({...processOptions(''), executable:'/missing/zebra-python'}), {message:'PROCESS_START'});
++});
++
++test('abort escalates and reaps a SIGTERM-ignoring direct child', {timeout: 4000}, async () => {
++  const dir = await mkdtemp(resolve(tmpdir(), 'zebra-child-proof-'));
++  const pidFile = resolve(dir, 'pid');
++  const controller = new AbortController();
++  const code = `require('node:fs').writeFileSync(${JSON.stringify(pidFile)},String(process.pid));process.on('SIGTERM',()=>{});setInterval(()=>{},1000);`;
++  const pending = runProcess(processOptions(code, {signal:controller.signal}));
++  // Attach rejection observation before triggering cancellation.
++  const rejection = assert.rejects(pending, /PROCESS_CANCELLED/);
++  let pid;
++  for (let n=0;n<100;n++) {
++    try {pid=Number(await readFile(pidFile,'utf8'));break;} catch {await new Promise(r=>setTimeout(r,10));}
++  }
++  assert.ok(Number.isInteger(pid) && pid>0, 'real child startup receipt');
++  controller.abort(); await rejection;
++  assert.throws(()=>process.kill(pid,0), {code:'ESRCH'});
++});
++
++test('Linux owned group kills inherited-pipe grandchild after leader exit', {timeout:4000}, async () => {
++  const dir = await mkdtemp(resolve(tmpdir(), 'zebra-group-proof-'));
++  const receipt = resolve(dir, 'grandchild');
++  const grandchild = "process.on('SIGTERM',()=>{});setInterval(()=>{},1000)";
++  const code = `const c=require('node:child_process').spawn(process.execPath,['-e',${JSON.stringify(grandchild)}],{stdio:['ignore','inherit','inherit']});require('node:fs').writeFileSync(${JSON.stringify(receipt)},String(c.pid));c.unref();process.exit(0);`;
++  const before=performance.now();
++  await assert.rejects(runProcess(processOptions(code,{timeoutMs:150})),/PROCESS_TIMEOUT/);
++  assert.ok(performance.now()-before<1500,'bounded completion despite inherited pipes');
++  const pid=Number(await readFile(receipt,'utf8'));
++  // An adopted zombie can await container init reaping, but is no longer running.
++  let state;
++  try {const stat=await readFile(`/proc/${pid}/stat`,'utf8');state=stat.slice(stat.lastIndexOf(')')+2).split(' ')[0];}
++  catch(error) {assert.equal(error.code,'ENOENT');state='gone';}
++  assert.ok(['gone','Z'].includes(state),`grandchild still active: ${state}`);
++});
+--- /dev/null
++++ b/tests/test_worker.py
+@@ -0,0 +1,69 @@
++"""All callback responses are manufactured fixtures, never actual model evidence."""
++import copy
++import importlib.util
++import json
++from pathlib import Path
++import unittest
++ROOT = Path(__file__).resolve().parents[1]
++spec = importlib.util.spec_from_file_location('host_worker', ROOT/'host/worker.py')
++worker = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(worker)
++from rag import CallableAdapter, FixtureAdapter, ModelResponse
++
++
++def payload():
++    fixture = ROOT/'vendor/rag/fixtures'
++    cases = (fixture/'cases.json').read_text()
++    pins = json.loads((fixture/'pins.json').read_text())
++    return {'request': {'contract_version':'1.0', 'case':json.loads(cases)[0], 'turns':[]},
++            'cases_text':cases, 'case_sha256':pins['case_set_sha256'],
++            'corpus_text':(fixture/'corpus.json').read_text(), 'corpus_sha256':pins['corpus_sha256'],
++            'allow_fixtures':True}
++
++
++class WorkerTests(unittest.TestCase):
++    def test_default_unavailable(self):
++        result=worker.run_request(payload())
++        self.assertEqual(result['execution']['reason'], 'MODEL_NOT_CONFIGURED')
++        self.assertEqual(result['run']['status'], 'NOT_RUN')
++        self.assertIsNone(result['answer']['model_run_id'])
++
++    def test_explicit_fixture_injection_never_claims_model(self):
++        def fake(request):
++            doc=json.loads(request.user)['evidence'][0]
++            return ModelResponse(json.dumps({'status':'ANSWERED', 'statements':[
++                {'text':doc['text'],'evidence_id':doc['evidence_id'],'quote':doc['text']}],
++                'clarifying_questions':[], 'uncertainty':['Synthetic fixture only.']}))
++        result=worker.run_request(payload(), adapter=FixtureAdapter(fake))
++        self.assertEqual(result['answer']['status'], 'ANSWERED')
++        self.assertEqual(result['run']['status'], 'NOT_RUN')
++        self.assertFalse(result['execution']['invoked'])
++        self.assertIsNone(result['answer']['model_run_id'])
++
++    def test_untyped_callback_rejected(self):
++        with self.assertRaisesRegex(ValueError, 'ADAPTER_TYPE'):
++            worker.run_request(payload(), adapter=lambda request: 'no')
++
++    def test_authorized_callback_gate_preserved(self):
++        with self.assertRaises(Exception):
++            CallableAdapter(lambda request: None, authorized=False,
++                model_display_name='synthetic test label', model_exact_version=None, settings={})
++
++    def test_changed_case_rejected(self):
++        data=payload();data['request']['case']['question']+=' change'
++        with self.assertRaisesRegex(ValueError,'PINNED_CASE_MISMATCH'):worker.run_request(data)
++
++    def test_supplement_rejected(self):
++        data=payload();data['request']['turns']=[{'text':'not allowed'}]
++        with self.assertRaisesRegex(ValueError,'FIRST_TURN_ONLY'):worker.run_request(data)
++
++    def test_fixture_not_implicit(self):
++        data=payload();data['allow_fixtures']=False
++        with self.assertRaises(Exception):worker.run_request(data)
++
++    def test_no_payload_provider_switch(self):
++        data=payload();data['provider']='anything'
++        with self.assertRaisesRegex(ValueError,'PAYLOAD_SCHEMA'):worker.run_request(data)
++
++
++if __name__=='__main__':unittest.main()
