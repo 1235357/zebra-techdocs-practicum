@@ -10,9 +10,16 @@ jobs:
   research-platform:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        pg_image:
+          - postgres:17.11-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826
+          - postgres:18.6-bookworm@sha256:afc7e2d441324c0388fa80c3d24f733b4194a4eb7f47dd8ee2b08eb1a24a647c
     services:
       postgres:
-        image: postgres:17.11-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826
+        image: ${{ matrix.pg_image }}
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: fixture-only-not-a-secret
@@ -46,4 +53,4 @@ jobs:
           ZEBRA_PG_FIXTURE_ALLOW: '1'
           ZEBRA_PG_FIXTURE_DSN: postgresql://postgres:fixture-only-not-a-secret@127.0.0.1:${{ job.services.postgres.ports[5432] }}/zebra_fixture?sslmode=disable
       - name: Record fixture image identity
-        run: docker image inspect postgres:17.11-bookworm@sha256:3645570cccdfa447589da9f57dd740faa29b30938e861289a5574b6ca6b03826 --format '{{json .RepoDigests}}'
+        run: docker image inspect "${{ matrix.pg_image }}" --format '{{json .RepoDigests}}'
