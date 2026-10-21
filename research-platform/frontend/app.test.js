@@ -119,7 +119,7 @@ test("analysis contract does not accept live or benchmark claims", () => {
 test("request errors remain plain strings and timeout/network errors are explicit", async () => {
   const request = createRequester(async () => ({ ok: false, status: 409, json: async () => ({ error: { code: "IDEMPOTENCY_CONFLICT", message: "<script>alert(1)</script>" } }) }));
   await assert.rejects(request("/api/analyses"), /<script>alert\(1\)<\/script> \(IDEMPOTENCY_CONFLICT\)/);
-  await assert.rejects(createRequester(async () => { throw new TypeError("network error"); })("/api/cases"), /local server could not be reached/);
+  await assert.rejects(createRequester(async () => { throw new TypeError("network error"); })("/api/cases"), /service could not be reached/);
   await assert.rejects(createRequester(async () => { const error = new Error("aborted"); error.name = "AbortError"; throw error; })("/api/cases"), /outcome is not yet confirmed/);
 });
 test("DOM source has no unsafe HTML insertion or inline handlers", () => {
@@ -239,4 +239,41 @@ test("DOM double: keyboard navigation nodes survive selection and skip link leav
   assert.equal(prevented, true);
   assert.equal(nodes.workspace.focused, true);
   assert.equal(win.location.hash, "#case=case-b");
+});
+
+
+test("shared UI copy does not assume local storage or promise unverified persistence", () => {
+  const code = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  assert.doesNotMatch(html, /Local reference implementation|local SQLite storage|not cloud persistence/);
+  assert.doesNotMatch(code, /local server|local database|Open this local app/);
+  assert.match(html, /Storage availability depends on this deployment/);
+  assert.match(html, /independent API read-back is required/);
+  assert.match(code, /Submitting the evidence review to the API/);
+  assert.match(code, /Verifying through an independent GET before marking this record saved/);
+});
+
+
+test("requester uses only same-origin session credentials and retains redirect/cache boundaries", async () => {
+  const calls = [];
+  const request = createRequester(async (url, options) => {
+    calls.push({ url, options });
+    return { ok: true, json: async () => ({ fixture: true }) };
+  });
+  await request("/api/health", { credentials: "include", redirect: "follow", cache: "default" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "/api/health");
+  assert.equal(calls[0].options.credentials, "same-origin");
+  assert.equal(calls[0].options.redirect, "error");
+  assert.equal(calls[0].options.cache, "no-store");
+  for (const path of ["https://evil.example/api/cases", "//evil.example/api/cases", "http://localhost/api/cases",
+    "api/cases", "/api/../external", "/api/cases/../../external", "/api/cases/%2f%2fevil.example",
+    "/api/cases?next=https://evil.example", "/api/cases#fragment", "/api/cases\\evil", "/api/cases\n", null]) {
+    await assert.rejects(request(path), /not a supported same-origin API route/);
+  }
+  assert.equal(calls.length, 1, "invalid paths never reach fetch");
+  for (const path of ["/api/cases", "/api/cases/case-1", "/api/analyses", "/api/analyses/analysis_1"]) {
+    await request(path);
+  }
+  assert.equal(calls.length, 5);
 });

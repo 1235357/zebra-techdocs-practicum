@@ -51,12 +51,17 @@
   }
   function createRequester(fetchImpl, timeoutMs = 15000) {
     return async function request(path, options = {}) {
+      // Only fixed same-origin API routes may carry the existing authorized session.
+      // Reject URLs, backslashes, encoded separators and browser-normalized paths.
+      if (typeof path !== "string" || !/^\/api\/(?:health|cases(?:\/[A-Za-z0-9_-]{1,120})?|analyses(?:\/[A-Za-z0-9_-]{1,120})?)$/.test(path)) {
+        throw new Error("The request path is not a supported same-origin API route.");
+      }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const response = await fetchImpl(path, {
           ...options, headers: { Accept: "application/json", ...(options.headers || {}) },
-          credentials: "omit", cache: "no-store", redirect: "error", signal: controller.signal
+          credentials: "same-origin", cache: "no-store", redirect: "error", signal: controller.signal
         });
         let payload;
         try { payload = await response.json(); }
@@ -70,7 +75,7 @@
         return payload;
       } catch (error) {
         if (error.name === "AbortError") throw new Error("The request timed out. Its outcome is not yet confirmed.");
-        if (error instanceof TypeError) throw new Error("The local server could not be reached. Check that it is running, then retry.");
+        if (error instanceof TypeError) throw new Error("The service could not be reached. Check your connection and service availability, then retry.");
         throw error;
       } finally { clearTimeout(timer); }
     };
@@ -148,7 +153,7 @@
     let renderedCatalog = null;
     const catalogLinks = new Map();
     const store = createAnalysisStore({ request, storage: sessionStore, newKey: () => {
-      if (typeof win.crypto.randomUUID !== "function") throw new Error("Secure request IDs are unavailable. Open this local app through localhost or 127.0.0.1.");
+      if (typeof win.crypto.randomUUID !== "function") throw new Error("Secure request IDs are unavailable. Use a supported browser over HTTPS, or localhost for local development.");
       return win.crypto.randomUUID();
     }, onChange: caseId => { if (state.selectedId === caseId) renderWrite(); } });
 
@@ -259,9 +264,9 @@
         (entry.analysisId ? "Retry will read record " + entry.analysisId + "; it will not create another record." :
           entry.key ? "Retry will reuse the same request key to avoid duplicate records." : "No write was sent.") +
         (entry.key && !entry.persisted ? " Keep this tab open: the browser could not retain the retry key across reloads." : "");
-      else if (entry.busy) status.textContent = entry.stage === "verifying" ? "Create response received. Verifying through an independent GET before marking this record saved." : "Saving the evidence review to the local database…";
+      else if (entry.busy) status.textContent = entry.stage === "verifying" ? "Create response received. Verifying through an independent GET before marking this record saved." : "Submitting the evidence review to the API…";
       else if (entry.key && !result) status.textContent = "An unfinished request was retained. Retry safely to establish its outcome.";
-      else status.textContent = result ? "This record was fetched from the API. Its link can be reopened while the same local database is available." : "Only the reported context and existing evidence are reviewed.";
+      else status.textContent = result ? "This record was fetched from the API. Reopening its link requires the same service and stored record to remain available." : "Only the reported context and existing evidence are reviewed.";
       renderResult(result);
     }
     function validDetail(value, id) {
