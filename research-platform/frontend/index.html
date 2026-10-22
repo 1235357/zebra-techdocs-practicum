@@ -13,9 +13,10 @@
     <a id="skip-to-question" class="skip-link" href="#workspace">Skip to question</a>
     <header class="page-header">
       <div><p class="eyebrow">Research workspace</p><h1>Question analysis</h1></div>
-      <p class="local-note">Development demo <span>0.2.1-source-review-dev</span></p>
+      <p class="local-note">Development demo <span>0.2.2-public-review-dev</span></p>
     </header>
-    <p class="intro">Review a public development question, inspect its evidence, and save a traceable analysis.</p>
+    <p class="intro">Review a public development question and inspect its recorded evidence and official-source research.</p>
+    <p id="deployment-mode" class="intro" role="status">Checking deployment capabilities. Saving is disabled until verified.</p>
     <main class="layout">
       <nav class="question-nav" aria-labelledby="questions-title">
         <div class="section-heading"><h2 id="questions-title">Questions</h2><span id="question-count" class="count"></span></div>
@@ -42,10 +43,10 @@
             <p id="evidence-summary" class="muted"></p>
             <div id="evidence"></div>
           </section>
-          <section class="analysis-section" aria-labelledby="analysis-title">
+          <section id="analysis-section" class="analysis-section" hidden aria-labelledby="analysis-title">
             <h3 id="analysis-title">Analysis record</h3>
             <p class="muted">Deterministic review of the available evidence—not a new AI answer. No live model, device test, or benchmark is run.</p>
-            <button id="create-analysis" type="button">Create analysis from recorded evidence</button>
+            <button id="create-analysis" type="button" disabled>Create analysis from recorded evidence</button>
             <p id="write-status" class="small" role="status" aria-live="polite"></p>
             <div id="analysis-result" hidden></div>
           </section>
@@ -53,6 +54,6 @@
       </section>
     </main>
     <footer>Storage availability depends on this deployment. A create response alone does not verify a saved record; independent API read-back is required. This demo does not establish production readiness. Evidence may be incomplete; an unverified feature is not an unsupported feature.</footer>
-    <noscript>This workspace requires JavaScript to read questions and create analysis records.</noscript>
+    <noscript>This workspace requires JavaScript to read question evidence.</noscript>
   </body>
 </html>

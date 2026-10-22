@@ -1,4 +1,4 @@
-# Question analysis: local frontend / API / database slice
+# Question analysis: public evidence demo and protected review workspace
 
 Select a real public development question, inspect its linked sources and recorded experimental evidence, save a traceable analysis through the API, and independently retrieve that saved record. This is not a new AI answer or an accepted customer deliverable.
 
@@ -19,7 +19,7 @@ Test fixtures are isolated. test_real_seed.py separately exercises the retained 
 
 ## Deployment boundary
 
-The local runner remains an explicit localhost reference implementation. A separate Preview-only ASGI entrypoint is available for deployment review; it does not establish durable Vercel writes or production authentication. No database binary, credential or customer material belongs in Git. A separately verified isolated cloud database target, approved access configuration, reviewed schema application, deployed API authentication and actual end-to-end readback are required before cloud persistence can be reported. Do not deploy SQLite to temporary serverless storage and call it persistent.
+The local runner remains an explicit localhost reference implementation. The ASGI entrypoint separates a fixed public read-only production demo from a Preview-only persistence adapter; it does not establish durable Vercel writes or production authentication. No database binary, credential or customer material belongs in Git. A separately verified isolated cloud database target, approved access configuration, reviewed schema application, deployed API authentication and actual end-to-end readback are required before cloud persistence can be reported. Do not deploy SQLite to temporary serverless storage and call it persistent.
 
 No live model provider, additional AI service, paid plan or credentials have been activated. Existing case-specific qualitative findings are attributed as existing recorded-evidence review, not fresh AI analysis, a proven device fix, or general performance measurements.
 
@@ -38,10 +38,33 @@ Official runtime and driver references, checked 2026-10-20:
 
 No Vercel root directory, Production setting, database binding or cloud schema is changed by this source update.
 
-## Preview-only ASGI entrypoint (not deployment evidence)
+## Public main deployment (not deployment evidence)
+
+Root `app.py` dispatches using explicit platform environment only. Production is
+available solely when `VERCEL_ENV=production` and the exact
+`VERCEL_PROJECT_PRODUCTION_URL=zebra-techdocs-practicum.vercel.app` are both set.
+Missing, unknown or malformed configuration remains unavailable (503); request
+Host/Forwarded headers never establish trust.
+
+The public mode serves only the fixed reviewed `data/seed.json` projection and
+matching supplementary `sourceReview` records. It does not read `DATABASE_URL`,
+import the PostgreSQL adapter, connect to a database, migrate, or simulate saves.
+Both POST `/api/analyses` and GET `/api/analyses/{id}` are rejected with 403
+`PUBLIC_READ_ONLY`, including requests with a matching Origin. The public UI
+identifies its read-only capability, hides/disables saving and refuses saved
+analysis hashes. It retains the five public questions, two recorded exploratory
+runs and official-documentation research with their existing evidence limits.
+No live model, device test, benchmark or customer-data service is implied.
+
+A successful public health response establishes only static evidence readiness,
+not persistence readiness. `PERSISTENT_REVIEW` is a capability, not authentication.
+Deployment Protection for DB-backed Preview must still be independently verified.
+Main-only deployment is a platform/Git policy and is not established by this code.
+
+## Preview ASGI entrypoint (not deployment evidence)
 
 Root `app.py` exports the FastAPI `app` for Vercel discovery without changing the
-local runner. Only `VERCEL_ENV=preview` enables the PostgreSQL adapter. The exact
+local runner. Its Preview branch preserves the existing isolated adapter. Only `VERCEL_ENV=preview` enables the PostgreSQL adapter. The exact
 HTTPS write origin comes from the platform's `VERCEL_BRANCH_URL`, falling back to
 `VERCEL_URL` only when the branch variable is absent/empty. These variables must be
 canonical bare DNS hosts, not full URLs. A malformed branch value fails closed;
@@ -59,9 +82,10 @@ store operation retains its transaction-scoped schema and evidence verification.
 The reviewed migration SHA256 is pinned in `backend/vercel_preview.py`; changed
 migration bytes fail closed and require explicit review, not automatic adoption.
 
-Missing or invalid configuration, and all non-Preview environments including
-Production, serve only the fixed frontend with data API responses unavailable
-(503), never SQLite or fake persistence. The frontend displays the existing
+Missing or invalid Preview configuration, and unrecognized runtime environments,
+serve only the fixed frontend with data API responses unavailable (503), never
+SQLite or fake persistence. The explicitly gated public production mode above
+is separate and never falls back to this adapter. The frontend displays the existing
 persistent-storage-unavailable message. This fail-closed behavior is not a
 Production deployment authorization. Platform Deployment Protection, isolated
 database target identity, schema readiness and a real independent end-to-end
@@ -74,3 +98,20 @@ fixtures, including fresh-process import under network/file-write guards. The
 full local Python suite in the existing psycopg-enabled environment reports 78 tests (69 passed), with 9 PostgreSQL integration tests
 NOT_RUN/skipped without fixture opt-in; the frontend suite reports 16 passed.
 Those local results are not a cloud deployment or PostgreSQL integration pass.
+
+## Local public-mode verification
+
+The previously recorded local run reported 99 Python tests: 89 passed, with
+9 PostgreSQL integration tests and 1 optional-driver-absence check skipped;
+22 frontend tests passed. These historical counts do not establish new-head CI.
+Public tests guard DB configuration access, driver import, network/file writes,
+unknown environment/host gates, analysis denial and the fixed public projection.
+These are isolated tests, not cloud deployment or real PostgreSQL evidence.
+
+## Source integrity
+
+`REVIEW_MANIFEST.json` lists SHA-256 values for every regular source file in this
+research-platform directory except itself. Paths are relative to this directory.
+The test workflow stays at repository-root `.github/workflows/`; a local mirror
+is not copied into research-platform. Exact commit and hosted CI belong in the
+PR and the external delivery manifest, not a self-referential source hash.

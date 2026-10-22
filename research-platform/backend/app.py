@@ -151,7 +151,7 @@ def create_unavailable_preview_app(frontend_dir):
     return _compose_app(UnavailablePreviewStore(), _frontend_assets(frontend_dir), None)
 
 
-def _compose_app(store: AnalysisStore, assets, origin):
+def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False):
     app = FastAPI(title="Question analysis", version="0.2.0-dev", docs_url=None,
                   redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.state.store = store
@@ -197,7 +197,7 @@ def _compose_app(store: AnalysisStore, assets, origin):
 
     @app.get("/api/cases")
     def cases():
-        return {"cases": store.list_cases()}
+        return {"cases": store.list_cases(), "mode": "PUBLIC_READ_ONLY" if public_read_only else "PERSISTENT_REVIEW"}
 
     @app.get("/api/cases/{case_id}")
     def case_detail(case_id: str):
@@ -208,11 +208,15 @@ def _compose_app(store: AnalysisStore, assets, origin):
 
     @app.post("/api/analyses")
     async def create_analysis(request: Request):
+        if public_read_only:
+            raise APIError(403, "PUBLIC_READ_ONLY", "This public demo is read-only; saved analyses are unavailable.")
         data = await _read_request(request, origin)
         return await run_in_threadpool(store.create_analysis, data["caseId"], data["idempotencyKey"])
 
     @app.get("/api/analyses/{analysis_id}")
     def analysis_detail(analysis_id: str):
+        if public_read_only:
+            raise APIError(403, "PUBLIC_READ_ONLY", "This public demo is read-only; saved analyses are unavailable.")
         return {"analysis": store.get_analysis(analysis_id)}
 
     @app.get("/")

@@ -1,0 +1,26 @@
+"""Explicit public/Preview separation; unknown environments remain unavailable."""
+import os
+from pathlib import Path
+
+from .app import create_unavailable_preview_app
+from .contracts import StartupError
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_HOST = "zebra-techdocs-practicum.vercel.app"
+
+
+def create_vercel_app(values=None):
+    values = os.environ if values is None else values
+    environment = values.get("VERCEL_ENV")
+    if environment == "preview":
+        from .vercel_preview import create_vercel_preview_app
+        return create_vercel_preview_app(values)
+    if (environment == "production" and
+            values.get("VERCEL_PROJECT_PRODUCTION_URL") == PUBLIC_HOST):
+        # DATABASE_URL is neither read nor validated in the public branch.
+        try:
+            from .public_demo import create_public_demo_app
+            return create_public_demo_app()
+        except (StartupError, OSError):
+            pass
+    return create_unavailable_preview_app(ROOT / "frontend")

@@ -149,7 +149,7 @@
     const request = createRequester(win.fetch.bind(win));
     let sessionStore = null;
     try { sessionStore = win.sessionStorage; } catch (_) { /* Private browser mode. */ }
-    const state = { cases: [], selectedId: null, detail: null, analysis: null, epoch: 0, loading: false };
+    const state = { mode: null, cases: [], selectedId: null, detail: null, analysis: null, epoch: 0, loading: false };
     let renderedCatalog = null;
     const catalogLinks = new Map();
     const store = createAnalysisStore({ request, storage: sessionStore, newKey: () => {
@@ -221,7 +221,7 @@
       }
       byId("evidence-summary").textContent = runs.length ?
         "Recorded exploratory evidence: selected excerpts and editorial descriptions, not complete raw model output. Open a run to inspect its sources and limits." :
-        "No recorded model evidence is available for this question. A saved review will preserve that gap, not manufacture an answer.";
+        "No recorded model evidence is available for this question. Official-source research, where shown, does not manufacture a model answer.";
       const evidence = byId("evidence"); evidence.replaceChildren();
       runs.forEach((run, index) => {
         const disclosure = element("details");
@@ -261,6 +261,13 @@
     }
     function renderWrite() {
       if (!state.selectedId) return;
+      const writable = state.mode === "PERSISTENT_REVIEW";
+      byId("analysis-section").hidden = !writable;
+      if (!writable) {
+        byId("create-analysis").disabled = true;
+        renderResult(null);
+        return;
+      }
       const entry = store.get(state.selectedId);
       const result = state.analysis || entry.saved;
       const button = byId("create-analysis");
@@ -314,6 +321,7 @@
         let analysis = null;
         let caseId = route.id;
         if (route.type === "analysis") {
+          if (state.mode !== "PERSISTENT_REVIEW") throw new Error("Saved analyses are unavailable in this public read-only demo. Choose a public question.");
           const reply = await request("/api/analyses/" + encodeURIComponent(route.id));
           analysis = validateAnalysis(reply.analysis, null, route.id);
           caseId = analysis.caseId;
@@ -340,6 +348,12 @@
       try {
         const payload = await request("/api/cases");
         if (!Array.isArray(payload.cases) || !payload.cases.every(item => typeof item.id === "string" && /^[A-Za-z0-9_-]{1,120}$/.test(item.id) && typeof item.question === "string" && Number.isInteger(item.recordedRunCount) && item.recordedRunCount >= 0)) throw new Error("The question list did not match the expected data contract.");
+        if (!["PUBLIC_READ_ONLY", "PERSISTENT_REVIEW"].includes(payload.mode)) throw new Error("Deployment capabilities could not be verified; saving remains disabled.");
+        state.mode = payload.mode;
+        byId("deployment-mode").textContent = state.mode === "PUBLIC_READ_ONLY" ?
+          "Public read-only demo · Public questions, recorded exploratory runs and official-source research only. No saved analyses, database access or live model calls." :
+          "Persistent review workspace · Creating a record requires independent API read-back. No live model or device test is run.";
+        byId("analysis-section").hidden = state.mode !== "PERSISTENT_REVIEW";
         state.cases = payload.cases; renderCatalog();
         byId("catalog-message").textContent = state.cases.length ? "" : "No questions are available.";
         await loadRoute();
@@ -350,7 +364,7 @@
       }
     }
     byId("create-analysis").addEventListener("click", async () => {
-      if (state.loading || !state.selectedId || state.analysis) return;
+      if (state.mode !== "PERSISTENT_REVIEW" || state.loading || !state.selectedId || state.analysis) return;
       const caseId = state.selectedId, epoch = state.epoch;
       try {
         const saved = await store.create(caseId);

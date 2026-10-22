@@ -160,7 +160,7 @@ function makeWindow(handler, initialHash = "") {
   const navigate = async hash => { win.location.hash = hash; await listeners.hashchange(); };
   return { win, nodes, navigate };
 }
-const fixtureCatalog = { cases: [{ id: "case-a", question: "Fixture question A", recordedRunCount: 0 }, { id: "case-b", question: "Fixture question B", recordedRunCount: 0 }] };
+const fixtureCatalog = { mode: "PERSISTENT_REVIEW", cases: [{ id: "case-a", question: "Fixture question A", recordedRunCount: 0 }, { id: "case-b", question: "Fixture question B", recordedRunCount: 0 }] };
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 test("DOM double: a slower previous question cannot overwrite the newer selection", async () => {
@@ -296,4 +296,34 @@ test("supplementary review rejects live claims and disallowed source URLs", asyn
     assert.match(nodes["page-message"].textContent,/supplementary source review/);
     assert.equal(nodes["source-review"].children.length,0);
   }
+});
+
+test("public read-only mode shows evidence but never sends or retrieves saved analysis", async () => {
+  const calls = [];
+  const { win, nodes, navigate } = makeWindow(async url => {
+    calls.push(url);
+    if (url === "/api/cases") return { ...fixtureCatalog, mode: "PUBLIC_READ_ONLY" };
+    if (url === "/api/cases/case-a") return detail();
+    throw new Error("Unexpected private endpoint");
+  });
+  mount(win); await tick();
+  assert.equal(nodes["question-title"].textContent, "Fixture question A");
+  assert.equal(nodes["analysis-section"].hidden, true);
+  assert.equal(nodes["create-analysis"].disabled, true);
+  assert.match(nodes["deployment-mode"].textContent, /Public read-only demo/);
+  await nodes["create-analysis"].listeners.click();
+  await navigate("#analysis=private-analysis");
+  assert.match(nodes["page-message"].textContent, /Saved analyses are unavailable/);
+  assert.deepEqual(calls, ["/api/cases", "/api/cases/case-a"]);
+  await navigate("#case=case-a");
+  assert.equal(nodes["analysis-section"].hidden, true);
+});
+
+test("unknown capability never enables writes", async () => {
+  const calls = [];
+  const { win, nodes } = makeWindow(async url => { calls.push(url); return { ...fixtureCatalog, mode: undefined }; });
+  mount(win); await tick();
+  await nodes["create-analysis"].listeners.click();
+  assert.match(nodes["catalog-message"].textContent, /capabilities could not be verified/);
+  assert.deepEqual(calls, ["/api/cases"]);
 });
