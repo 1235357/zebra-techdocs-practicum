@@ -1,0 +1,77 @@
+name: Development capture engineering checks
+'on':
+  push:
+    branches:
+      - controller/development-inputs-20261019
+      - dev/controller-capture-ci-20261022
+    paths:
+      - 'controller_development/**'
+      - 'baseline/**'
+      - '.github/workflows/development-capture-tests.yml'
+  pull_request:
+    branches:
+      - controller/development-inputs-20261019
+      - collab/03-v1-20261018-bf43c3d3
+    paths:
+      - 'controller_development/**'
+      - 'baseline/**'
+      - '.github/workflows/development-capture-tests.yml'
+permissions:
+  contents: read
+concurrency:
+  group: development-capture-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline-checks:
+    if: >-
+      github.repository == '1235357/zebra-techdocs-practicum' &&
+      (github.event_name == 'push' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out tested revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+      - name: Check out independently pinned Module 07
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: 1235357/zebra-techdocs-practicum
+          ref: 97f980c8ecfe13a3f05f2ca19807f2eeb3c5a66f
+          path: .ci-module07
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify revision and dependency identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git -C .ci-module07 rev-parse HEAD)" = 97f980c8ecfe13a3f05f2ca19807f2eeb3c5a66f
+          python --version
+          echo '1dffa619b2d653b01c0bcf47974166c16d3eea43e423022ee6f170dd1b5967ee  baseline/record_run.py' | sha256sum -c -
+          echo 'ed28c6d1425d3601edcc637588ea242fe0907437e74b88a74e27f3687ac776c1  .ci-module07/review/validate.py' | sha256sum -c -
+      - name: Test original baseline
+        run: python -B -m unittest discover -s baseline/tests -p 'test_*.py' -v
+      - name: Test controller and actual receiving validator
+        env:
+          ZEBRA_REVIEW07_ROOT: ${{ github.workspace }}/.ci-module07/review
+        run: python -B -m unittest discover -s controller_development -p 'test_*.py' -v
+      - name: Check retained ledger and tracked source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -s baseline/runs.jsonl
+          git diff --exit-code -- baseline controller_development
+      - name: State acceptance boundary
+        if: always()
+        run: echo 'Offline synthetic engineering checks only. Real model execution, provenance verification, scoring, hardware and customer acceptance remain NOT_RUN.'
