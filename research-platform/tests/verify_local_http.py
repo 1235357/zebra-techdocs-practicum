@@ -53,7 +53,10 @@ def main():
             assert not saved['liveModelRun']
             assert request('/api/analyses',{'caseId':'DW-SO-67463829','idempotencyKey':'http-smoke-20261020'})['reused']
             with urllib.request.urlopen(ORIGIN+'/',timeout=5) as page:
-                assert b'Question analysis' in page.read()
+                body = page.read()
+                assert b'Developer support lab' in body
+                assert b'id="question-detail"' in body
+                assert b'id="evidence"' in body
         finally:
             stop(server,thread)
         server,thread=start(database)

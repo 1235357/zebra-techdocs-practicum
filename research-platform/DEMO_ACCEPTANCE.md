@@ -65,3 +65,11 @@ No installation, deploy, push, real database operation or external client messag
 Root reran the final files using the existing /tmp/zebra-pg-venv Python: 106 total, 97 PASS, 9 disposable-PostgreSQL tests skipped; Node 30/30 PASS. The independent reviewer used /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python 3.12.14; its additional driver-dependent skip explains the different count. No new dependency was installed.
 
 Actual hosted review of the first candidate found an unnecessary request for a separate API version despite a known installed version. The UI now uses at most two case-specific suggested checks, clearly not proven fixes. A new regression failed the old behavior and passed the fix. The corrected hosted build is still pending at this ledger revision.
+
+## Independent HTTP-smoke repair review — 00:43 UTC
+
+Root reported CI run `39879532164` failed the loopback HTTP smoke's obsolete `Question analysis` page-label assertion. This reviewer independently diffed `tests/verify_local_http.py` against the read-only baseline: the sole change reads the response body once, checks the current `Developer support lab` label and additionally requires `id="question-detail"` and `id="evidence"`. Health, five-case catalog, analysis create, exact independent read-back, no-live-model, idempotency and restart-persistence assertions are unchanged. This is alignment with the changed page, not weakening a business invariant.
+
+Independently executed `/tmp/zebra-pg-venv/bin/python -m tests.verify_local_http` against temporary local SQLite storage: **PASS** for real loopback HTTP, five seed cases, independent read-back, restart persistence and idempotency. The process reported browser `NOT_RUN`, cloud database `NOT_CONFIGURED`, and no new model execution. No source/test changes were made by this reviewer during this repair review; only this ledger was appended.
+
+**CI rerun after this repair remains pending/unverified by this reviewer.** The historical failure must not be represented as an already-green CI run.
