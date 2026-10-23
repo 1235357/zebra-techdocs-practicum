@@ -1,0 +1,199 @@
+{
+  "source": {
+    "url": "https://techdocs.zebra.com/",
+    "bytes": 103633,
+    "sha256": "585840273897b6567dbfea128ade072926a985303bb5f45cf836a37290605fbf"
+  },
+  "transformations": [
+    {
+      "file": "assets/home/css/uikit.min.css",
+      "change": "Original embedded SVG data images inspected for active/external content and extracted byte-for-byte to local hashed assets for strict same-origin CSP.",
+      "images": [
+        {
+          "path": "assets/embedded/dac0c9564e2cbaa56f95431b8342dbf2d65e2f752781c0be087ed8d75024fdbe.svg",
+          "sha256": "dac0c9564e2cbaa56f95431b8342dbf2d65e2f752781c0be087ed8d75024fdbe"
+        },
+        {
+          "path": "assets/embedded/edf2dc4112dd69e7d48fedd1623ebcdf4c1790ba630d9d7189e0a163f27c1fca.svg",
+          "sha256": "edf2dc4112dd69e7d48fedd1623ebcdf4c1790ba630d9d7189e0a163f27c1fca"
+        },
+        {
+          "path": "assets/embedded/8c66db7153e51bf96d8c5db8e5cae83333235462e3bcae23056459634f68a149.svg",
+          "sha256": "8c66db7153e51bf96d8c5db8e5cae83333235462e3bcae23056459634f68a149"
+        },
+        {
+          "path": "assets/embedded/455eb3b5f502961018a7194384509b60840d1b7f90f47600738ddb4962088644.svg",
+          "sha256": "455eb3b5f502961018a7194384509b60840d1b7f90f47600738ddb4962088644"
+        },
+        {
+          "path": "assets/embedded/85799e7e345142a6765601c74265c3b65f910fe9fd2687ae3dd9c9099adffa2f.svg",
+          "sha256": "85799e7e345142a6765601c74265c3b65f910fe9fd2687ae3dd9c9099adffa2f"
+        },
+        {
+          "path": "assets/embedded/f5790913fb6267876ffa93908d7bf0146b0c49dc73b27cfcce65fe3c7a43f7e7.svg",
+          "sha256": "f5790913fb6267876ffa93908d7bf0146b0c49dc73b27cfcce65fe3c7a43f7e7"
+        },
+        {
+          "path": "assets/embedded/b12144f24861f41beb388778ce89675e92ef0a7597ad773b451741ffda7e0250.svg",
+          "sha256": "b12144f24861f41beb388778ce89675e92ef0a7597ad773b451741ffda7e0250"
+        },
+        {
+          "path": "assets/embedded/eddc3b8a27167d772e3a057d05dd7c05ed94c7ab569f6832569c5a3add55ce18.svg",
+          "sha256": "eddc3b8a27167d772e3a057d05dd7c05ed94c7ab569f6832569c5a3add55ce18"
+        },
+        {
+          "path": "assets/embedded/9a86e6a5a485e2e7992be17ee909c7ef37bbcb43c56b038209ce5b7231e26df3.svg",
+          "sha256": "9a86e6a5a485e2e7992be17ee909c7ef37bbcb43c56b038209ce5b7231e26df3"
+        },
+        {
+          "path": "assets/embedded/221005bbd8b21ab877cf0cf52e33eef0455d76d14ebba8f0cf2e6249f896baa3.svg",
+          "sha256": "221005bbd8b21ab877cf0cf52e33eef0455d76d14ebba8f0cf2e6249f896baa3"
+        },
+        {
+          "path": "assets/embedded/d804ae7dab0518dda43ed5dad7f64027c7ac4cc2ac1f74d5a8d063bb36f166ca.svg",
+          "sha256": "d804ae7dab0518dda43ed5dad7f64027c7ac4cc2ac1f74d5a8d063bb36f166ca"
+        },
+        {
+          "path": "assets/embedded/f54ba065e03174f3e4ab77706fda9812a50e6b00034cecb79c5d7ad45c1d91cc.svg",
+          "sha256": "f54ba065e03174f3e4ab77706fda9812a50e6b00034cecb79c5d7ad45c1d91cc"
+        },
+        {
+          "path": "assets/embedded/f5e3160ddfae0d5c4f9bcabe80193f0f18886c58138a855163f3afbfbb8a87ab.svg",
+          "sha256": "f5e3160ddfae0d5c4f9bcabe80193f0f18886c58138a855163f3afbfbb8a87ab"
+        },
+        {
+          "path": "assets/embedded/9f2ecd651790a2e969feae8f2a4b231ed9e25f36fab430f4481bd81e7777a9e9.svg",
+          "sha256": "9f2ecd651790a2e969feae8f2a4b231ed9e25f36fab430f4481bd81e7777a9e9"
+        },
+        {
+          "path": "assets/embedded/7fd21054cc632f4b68fa9f2ef7c61f12846d0e85164525388e03416e5ecc6809.svg",
+          "sha256": "7fd21054cc632f4b68fa9f2ef7c61f12846d0e85164525388e03416e5ecc6809"
+        },
+        {
+          "path": "assets/embedded/a8da0eca82a747f98da93aea04e8d343b1892741cd374386858ba20c218e3689.svg",
+          "sha256": "a8da0eca82a747f98da93aea04e8d343b1892741cd374386858ba20c218e3689"
+        },
+        {
+          "path": "assets/embedded/c3b7bf17392809d5cb14fee530164e932e38f658966f9e4fe2c7ea492599756e.svg",
+          "sha256": "c3b7bf17392809d5cb14fee530164e932e38f658966f9e4fe2c7ea492599756e"
+        },
+        {
+          "path": "assets/embedded/ff31b118a9f37fd346422ceb63b716ae26baf3bd187d583e1258ec15a33ef006.svg",
+          "sha256": "ff31b118a9f37fd346422ceb63b716ae26baf3bd187d583e1258ec15a33ef006"
+        },
+        {
+          "path": "assets/embedded/f0fd19a491415ca5cca84e9c91e29c85bf038bf0100862f330b00f7e82187807.svg",
+          "sha256": "f0fd19a491415ca5cca84e9c91e29c85bf038bf0100862f330b00f7e82187807"
+        },
+        {
+          "path": "assets/embedded/5325df9508f0c0864210ed96954c41eae5c15b75090e7f28bab0309ca3c290a9.svg",
+          "sha256": "5325df9508f0c0864210ed96954c41eae5c15b75090e7f28bab0309ca3c290a9"
+        },
+        {
+          "path": "assets/embedded/8d3e6aa602c021fdc00abd86b1d1e26fb6abfdab961700815aab136b629acd18.svg",
+          "sha256": "8d3e6aa602c021fdc00abd86b1d1e26fb6abfdab961700815aab136b629acd18"
+        },
+        {
+          "path": "assets/embedded/e43bc54f5c2d09311c4e5ff94be074bd45d512984472079bb1f3bca8136ae8fe.svg",
+          "sha256": "e43bc54f5c2d09311c4e5ff94be074bd45d512984472079bb1f3bca8136ae8fe"
+        },
+        {
+          "path": "assets/embedded/c19154d540ef20483ce288ffe85070c27ade50cefbfd129805802cd2393947f4.svg",
+          "sha256": "c19154d540ef20483ce288ffe85070c27ade50cefbfd129805802cd2393947f4"
+        },
+        {
+          "path": "assets/embedded/5c42300d9666c915c749605eaa20507c87590b0ec5bff753078a1c8a7ea87062.svg",
+          "sha256": "5c42300d9666c915c749605eaa20507c87590b0ec5bff753078a1c8a7ea87062"
+        },
+        {
+          "path": "assets/embedded/41cfd45a7062d2cc4c0031a6eadc3ff691acb47a1e1648b27374fc687ddad0c6.svg",
+          "sha256": "41cfd45a7062d2cc4c0031a6eadc3ff691acb47a1e1648b27374fc687ddad0c6"
+        },
+        {
+          "path": "assets/embedded/c2e6a4e2b41d04280bc4bd31f599e830d1671abd6dd75c24bec656c557e7ab46.svg",
+          "sha256": "c2e6a4e2b41d04280bc4bd31f599e830d1671abd6dd75c24bec656c557e7ab46"
+        }
+      ]
+    },
+    {
+      "change": "All original script elements removed.",
+      "scripts": [
+        {
+          "src": "//load.sumome.com/",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "https://www.googletagmanager.com/gtag/js?id=G-01QJCMQM9N",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": null,
+          "inlineSha256": "66d46b86544a58620aa3d41c42ca69700bad009e44ceb994ecdc269d9c71e9d3",
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "https://cse.google.com/cse.js?cx=b1a0d9a15fb0443fe",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "/home/js/uikit.min.js",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "/home/js/uikit-icons.min.js",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "/home/js/main.js",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": "/js/jquery.js",
+          "inlineSha256": null,
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": null,
+          "inlineSha256": "a20d1af6e1aa985c71b3cdd4e72ef71bdd3c7c90f0bc4032e2efbd0d514adde8",
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        },
+        {
+          "src": null,
+          "inlineSha256": "b16f4992409d5cfe2462bf9482deb01e66bd5ad96fc308fce1438e532852acdd",
+          "reason": "Never fetched or executed; tracking, remote search and source UI JavaScript excluded."
+        }
+      ]
+    },
+    {
+      "change": "Unavailable source stylesheet omitted.",
+      "url": "https://techdocs.zebra.com/home/css/font-awesome.min.css"
+    },
+    {
+      "change": "Inline CSS blocks and style attributes externalized.",
+      "styleAttributes": 7
+    },
+    {
+      "change": "All navigable source links resolved to official source URLs and open separately with noopener/noreferrer."
+    },
+    {
+      "change": "Added static UIkit grid/cover classes and pinned carousel first card; source UI JS is not executed."
+    },
+    {
+      "change": "Google Programmable Search dynamically generated visual shell reconstructed inertly from source screenshot, with visible disabled-in-preview label; no form/input/backend/tracking."
+    },
+    {
+      "change": "Modern woff2/woff font sources retained; obsolete EOT/TTF/SVG fallbacks omitted."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+/* Load this stylesheet INSIDE the enhancement ShadowRoot, never into the original page. */
+:host { all: initial; position: fixed; inset: auto 18px 18px auto; z-index: 2147483646; display: block; max-width: calc(100vw - 36px); color-scheme: light; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.ze-shell { width: min(454px, calc(100vw - 36px)); font: 14px/1.55 Arial, Helvetica, sans-serif; color: #20242b; background: #fff; border: 1px solid #ccd3d9; border-radius: 12px; box-shadow: 0 8px 32px #0003; overflow: hidden; }
+.ze-shell[data-mode="original"] { width: min(374px, calc(100vw - 36px)); }
+.ze-toolbar { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 10px 12px; background: #fff; }
+.ze-identity { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ze-mark { display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0; color: #fff; background: #0067b1; border-radius: 5px; font-size: 23px; line-height: 1; }
+.ze-label { font-size: 12px; line-height: 1.3; font-weight: 700; }
+.ze-modes { display: flex; gap: 4px; flex-shrink: 0; }
+button, select { font: inherit; }
+button, a, select, summary { -webkit-tap-highlight-color: transparent; }
+.ze-button { padding: 8px 10px; min-height: 40px; border: 1px solid #a9b6c0; border-radius: 5px; color: #263d50; background: #fff; cursor: pointer; font-size: 12px; font-weight: 700; }
+.ze-button:hover, .ze-text-button:hover { background: #eef6fc; }
+.ze-button[aria-pressed="true"] { color: #fff; background: #0067b1; border-color: #0067b1; }
+button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #d37b00; outline-offset: 3px; }
+.ze-panel { max-height: min(76dvh, 740px); overflow: auto; overscroll-behavior: contain; padding: 20px; border-top: 1px solid #d4dee5; overflow-wrap: anywhere; }
+.ze-heading { margin: 0 0 6px; font-size: 23px; line-height: 1.2; font-weight: 700; letter-spacing: -.4px; }
+.ze-intro { color: #4b5c69; margin: 0 0 14px; }
+.ze-disclosure { margin: 0 0 20px; padding: 10px 12px; border-left: 3px solid #0067b1; background: #eef6fc; font-size: 12px; line-height: 1.6; }
+.ze-select-label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.ze-select { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #8ca3b6; border-radius: 4px; color: #162e40; background: #fff; text-overflow: ellipsis; }
+.ze-select:disabled { color: #687985; background: #f4f6f8; }
+.ze-status { margin: 9px 0 16px; font-size: 12px; color: #566977; }
+.ze-retry { margin-bottom: 14px; }
+.ze-case-heading { padding-bottom: 6px; }
+h3 { font-size: 16px; line-height: 1.4; margin: 0 0 10px; }
+h4 { font-size: 13px; margin: 16px 0 6px; }
+p { margin: 8px 0; }
+.ze-eyebrow { margin: 0 0 5px; font-size: 11px; letter-spacing: .7px; color: #546a7b; }
+.ze-muted { font-size: 11px; color: #596d7a; }
+.ze-source, .ze-workbench { color: #005f9f; text-underline-offset: 3px; }
+.ze-source { font-size: 12px; }
+.ze-section { margin-top: 18px; padding-top: 17px; border-top: 1px solid #dce3e8; }
+.ze-context { margin: 0; }
+.ze-context-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid #edf0f3; }
+dt { color: #526574; font-size: 12px; }
+dd { margin: 0; font-size: 12px; font-weight: 700; }
+.ze-unknown { color: #986000; }
+.ze-unknown-box { padding: 13px; background: #fff8e9; border: 1px solid #ead9b9; border-radius: 6px; }
+.ze-unknown-box h3 { font-size: 14px; }
+.ze-unknown-box p { font-size: 12px; color: #614b20; }
+.ze-condition, .ze-limits, .ze-model { font-size: 12px; }
+.ze-limits { color: #68572d; }
+.ze-record + .ze-record { margin-top: 18px; padding-top: 12px; border-top: 1px solid #dce3e8; }
+.ze-badge { display: inline-block; background: #e8f0f5; color: #24485f; font-weight: 700; font-size: 10px; padding: 4px 7px; border-radius: 3px; }
+.ze-step { margin-top: 7px; border: 1px solid #dce3e8; border-radius: 5px; background: #fff; }
+.ze-step summary { cursor: pointer; padding: 10px 11px; font-size: 12px; font-weight: 700; }
+.ze-step[open] summary { background: #f3f7fa; }
+.ze-step p { padding: 0 11px 10px; font-size: 12px; white-space: pre-wrap; }
+.ze-sources { padding-left: 18px; margin: 7px 0; }
+.ze-sources li { margin: 5px 0; }
+.ze-footer { border-top: 1px solid #dce3e8; margin-top: 20px; padding-top: 14px; display: grid; justify-items: start; gap: 12px; }
+.ze-workbench { font-size: 13px; font-weight: 700; }
+.ze-text-button { padding: 7px 0; min-height: 40px; border: 0; background: #fff; color: #455d6f; cursor: pointer; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) {
+  :host { inset: auto 8px 8px 8px; max-width: calc(100vw - 16px); }
+  .ze-shell, .ze-shell[data-mode="original"] { width: 100%; }
+  .ze-panel { max-height: 68dvh; padding: 16px; }
+  .ze-toolbar { gap: 8px; padding: 9px; }
+  .ze-label { max-width: 120px; }
+  .ze-button { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print { :host { display: none !important; } }

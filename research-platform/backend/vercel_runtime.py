@@ -18,7 +18,7 @@ def create_vercel_app(values=None):
         # Fixed public evidence only; no database configuration, migration or writes.
         try:
             from .public_demo import create_public_demo_app
-            return create_public_demo_app()
+            return create_public_demo_app(enable_original_snapshot=True)
         except (StartupError, OSError):
             return create_unavailable_preview_app(ROOT / "frontend")
     if environment == "preview":

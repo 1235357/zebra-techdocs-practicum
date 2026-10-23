@@ -29,7 +29,8 @@ class PublicEvidence:
             [run for run in self._seed["runs"] if run["caseId"] == case_id], key=lambda run: run["id"])})
 
 
-def create_public_demo_app():
+def create_public_demo_app(*, enable_original_snapshot=False):
     # Deliberately no configurable store, URL, filesystem path or database fallback.
     store = PublicEvidence(load_seed(ROOT / "data" / "seed.json"))
-    return _compose_app(store, _frontend_assets(ROOT / "frontend"), None, public_read_only=True)
+    assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=enable_original_snapshot)
+    return _compose_app(store, assets, None, public_read_only=True)
