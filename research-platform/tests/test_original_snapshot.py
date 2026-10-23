@@ -30,7 +30,7 @@ class OriginalSnapshotTests(unittest.TestCase):
         for name, content in {
             "index.html": "<!doctype html><title>Existing fixture</title>",
             "app.js": '"use strict";', "style.css": "body { color: black; }",
-            "concept-demo.js": "", "concept-demo.css": "",
+            "source-research.html": "<html>Fixture research page</html>", "concept-demo.js": "", "concept-demo.css": "",
             "review-workspace.js": "", "review-workspace.css": "",
         }.items():
             (self.frontend / name).write_text(content, encoding="utf-8")

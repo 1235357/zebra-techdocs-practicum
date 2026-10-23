@@ -98,6 +98,7 @@ def _frontend_assets(frontend_dir, *, allow_original_snapshot=False):
     assets = {}
     for route, filename, media_type in (
             ("/", "index.html", "text/html"),
+            ("/source-research.html", "source-research.html", "text/html"),
             ("/app.js", "app.js", "application/javascript"),
             ("/style.css", "style.css", "text/css"),
             ("/concept-demo.js", "concept-demo.js", "application/javascript"),
@@ -372,6 +373,7 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
         return {"analysis": store.get_analysis(analysis_id)}
 
     @app.get("/")
+    @app.get("/source-research.html")
     @app.get("/app.js")
     @app.get("/style.css")
     @app.get("/concept-demo.js")
