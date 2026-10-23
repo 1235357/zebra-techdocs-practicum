@@ -12,6 +12,21 @@ Independent student prototype, not official Zebra support. Scope: mobile compute
 - Source URLs below are copied from those local records, not freshly checked remote pages. Original question observations are dated 2026-10-18; runs 2026-10-20; supplementary reviews 2026-10-21.
 - `DEMO_CAPABILITIES.json` contains case-by-case provenance, missing context, evidence status and next steps. `IMPLEMENTED_IN_CODE` is not a browser-test or deployment-success claim.
 
+## Current meeting entry: original page to reviewed evidence
+
+Start at `/original/` on the exact verified Preview deployment, not the production domain. Customer link access is a separate preflight; an owner-authenticated browser does not prove anonymous access.
+
+1. Show **Original** for 15 seconds: this is the bounded static TechDocs homepage snapshot, not the complete live site. Search and dynamic navigation are intentionally not reproduced.
+2. Select **Enhanced**. Begin with TC21. Show the original public question, reported context, **Key clarification before recommending**, and **This week’s review · findings and next experiment**. These findings are exploratory observations, not benchmark scores; planned experiments remain NOT_RUN.
+3. Expand the historical response steps. Contrast what the response actually said with the unresolved receiver-registration assumption; do not present the replay as a fresh model answer.
+4. Select MC33X to show why an unknown installed version requires clarification before applying a DataWedge 15.0 source. Do not infer unsupported continuous scanning from missing evidence.
+5. Use **Open the evidence workbench**. Confirm the selected case remains the same. Show the explicitly illustrative concept diagram if applicable, then **Session-only human review**.
+6. Explain the five review dimensions: question relevance, explanation detail, source support, clarification sufficiency, and unresolved boundary. Leave them Not reviewed until a person actually judges the displayed evidence. A UI test is not a customer review.
+7. If demonstrating the export, label the optional comment “Demonstration only, not customer acceptance”, select only the intended judgment, and explicitly click **Export this case’s review JSON**. Inspect the downloaded schema 1.1 case ID and five fields. Export is local only; reload clears drafts and nothing is sent to Zebra.
+8. Close with the next experiment, its required evidence and the question for the customer: which failure type and review criterion should be prioritized? Use browser Back to return to the previous original-page view, or reopen the same `/original/` entry; no dedicated return-link is claimed.
+
+The previous three-/ten-minute evidence walkthroughs below remain useful after this entry sequence. This tour describes actions to rehearse; actual browser acceptance is recorded separately for the deployed commit.
+
 ## Three-minute tour
 
 | Time | Action | What to say / establish |

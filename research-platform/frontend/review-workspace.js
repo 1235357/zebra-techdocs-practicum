@@ -12,13 +12,13 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
   const CASE_IDS = Object.freeze(['DW-SO-67463829', 'DW-SO-63054714', 'DW-SO-76280041', 'DW-SO-58771736', 'DW-SO-69180232']);
-  const FIELDS = Object.freeze(['sourceSupport', 'clarificationSufficiency', 'unresolvedBoundary']);
+  const FIELDS = Object.freeze(['questionRelevance', 'explanationDetail', 'sourceSupport', 'clarificationSufficiency', 'unresolvedBoundary']);
   const VALUES = Object.freeze(['NOT_REVIEWED', 'SUPPORTED', 'NEEDS_REVISION', 'INSUFFICIENT_EVIDENCE']);
   const mounts = new WeakMap();
-  function emptyDraft() { return { sourceSupport: 'NOT_REVIEWED', clarificationSufficiency: 'NOT_REVIEWED', unresolvedBoundary: 'NOT_REVIEWED', comment: '' }; }
+  function emptyDraft() { return { questionRelevance: 'NOT_REVIEWED', explanationDetail: 'NOT_REVIEWED', sourceSupport: 'NOT_REVIEWED', clarificationSufficiency: 'NOT_REVIEWED', unresolvedBoundary: 'NOT_REVIEWED', comment: '' }; }
   function validDraft(draft) {
     return Boolean(draft && typeof draft === 'object' && !Array.isArray(draft) &&
-      Object.keys(draft).length === 4 && [...FIELDS, 'comment'].every(field => Object.prototype.hasOwnProperty.call(draft, field)) && FIELDS.every(field => VALUES.includes(draft[field])) &&
+      Object.keys(draft).length === FIELDS.length + 1 && [...FIELDS, 'comment'].every(field => Object.prototype.hasOwnProperty.call(draft, field)) && FIELDS.every(field => VALUES.includes(draft[field])) &&
       typeof draft.comment === 'string' && Array.from(draft.comment).length <= 1000);
   }
   function canExport(caseId, draft) {
@@ -26,8 +26,8 @@
   }
   function createPacket(caseId, draft) {
     if (!canExport(caseId, draft)) throw new Error('Choose a public case, review at least one rubric item, and limit the comment to 1,000 Unicode characters.');
-    return { schemaVersion: '1.0', kind: 'HUMAN_DEMO_REVIEW', caseId,
-      review: { sourceSupport: draft.sourceSupport, clarificationSufficiency: draft.clarificationSufficiency, unresolvedBoundary: draft.unresolvedBoundary, comment: draft.comment },
+    return { schemaVersion: '1.1', kind: 'HUMAN_DEMO_REVIEW', caseId,
+      review: { questionRelevance: draft.questionRelevance, explanationDetail: draft.explanationDetail, sourceSupport: draft.sourceSupport, clarificationSufficiency: draft.clarificationSufficiency, unresolvedBoundary: draft.unresolvedBoundary, comment: draft.comment },
       modelExecution: 'NOT_RUN', customerAcceptance: 'NOT_ESTABLISHED', deviceExecution: 'NOT_RUN', benchmark: 'NOT_RUN',
       assessmentProvenance: 'UNAUTHENTICATED_HUMAN_REVIEW_OF_DISPLAYED_PUBLIC_MATERIAL' };
   }
@@ -64,6 +64,8 @@
     const explanation = element('p', 'Your judgments concern the displayed public material—not model scores, device validation or customer approval. No reviewer identity is verified. Drafts stay only in this page’s memory; reload clears all drafts. Switching cases or views preserves drafts. Export downloads a local file only.');
     const fields = element('fieldset'), legend = element('legend', 'Review the displayed material'); fields.append(legend);
     const labels = {
+      questionRelevance: 'Question relevance — does the displayed guidance address this question?',
+      explanationDetail: 'Explanation detail — is the explanation sufficiently detailed to understand the guidance and its limits?',
       sourceSupport: 'Source support — are the displayed claims supported by the cited material?',
       clarificationSufficiency: 'Clarification sufficiency — do the suggested checks address the information needed?',
       unresolvedBoundary: 'Unresolved boundary — are the remaining unknowns and untested behavior stated clearly?'

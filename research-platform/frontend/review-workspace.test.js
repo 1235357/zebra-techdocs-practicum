@@ -17,7 +17,7 @@ test('export schema is explicit and defensive, comments preserve literal text', 
   const draft = { ...api.emptyDraft(), sourceSupport: 'SUPPORTED', comment: hostile };
   const packet = api.createPacket(A, draft);
   assert.deepEqual(Object.keys(packet).sort(), ['schemaVersion', 'kind', 'caseId', 'review', 'modelExecution', 'customerAcceptance', 'deviceExecution', 'benchmark', 'assessmentProvenance'].sort());
-  assert.equal(packet.kind, 'HUMAN_DEMO_REVIEW'); assert.equal(packet.schemaVersion, '1.0');
+  assert.equal(packet.kind, 'HUMAN_DEMO_REVIEW'); assert.equal(packet.schemaVersion, '1.1');
   assert.equal(packet.modelExecution, 'NOT_RUN'); assert.equal(packet.deviceExecution, 'NOT_RUN');
   assert.equal(packet.benchmark, 'NOT_RUN'); assert.equal(packet.customerAcceptance, 'NOT_ESTABLISHED');
   assert.equal(JSON.parse(JSON.stringify(packet)).review.comment, hostile);
@@ -84,4 +84,48 @@ test('DOM lifecycle, explicit export only, literal input and single mount', () =
   comment.value = '😀'.repeat(1001); comment.dispatch('input'); assert.equal(button.disabled, true); button.click(); assert.equal(h.downloads.length, 1);
   reset.click(); assert.equal(comment.value, ''); assert.equal(button.disabled, true);
   assert.equal(harness().controller.session.selected(), null);
+});
+
+// Client-requested judgments are separate, explicit human choices, not scores.
+test('question relevance and explanation detail require explicit judgment and survive per-case export', () => {
+  assert.deepEqual(api.FIELDS, ['questionRelevance', 'explanationDetail', 'sourceSupport', 'clarificationSufficiency', 'unresolvedBoundary']);
+  for (const field of ['questionRelevance', 'explanationDetail']) {
+    const s = api.createSession(); s.select(A);
+    assert.equal(s.draft()[field], 'NOT_REVIEWED');
+    assert.equal(api.canExport(A, s.draft()), false);
+    assert.equal(s.update(field, 5), false);
+    assert.equal(s.update(field, 'CUSTOMER_ACCEPTED'), false);
+    s.update(field, 'NEEDS_REVISION');
+    const packet = s.packet();
+    assert.equal(packet.review[field], 'NEEDS_REVISION');
+    assert.deepEqual(Object.keys(packet.review).sort(), [...api.FIELDS, 'comment'].sort());
+    assert.equal(packet.customerAcceptance, 'NOT_ESTABLISHED');
+    assert.equal(packet.benchmark, 'NOT_RUN');
+    const missing = { ...s.draft() }; delete missing[field];
+    assert.equal(api.validDraft(missing), false);
+    s.select(B); assert.equal(s.draft()[field], 'NOT_REVIEWED');
+    s.select(null); assert.throws(() => s.packet());
+    s.select(A); assert.equal(s.draft()[field], 'NEEDS_REVISION');
+    s.reset(); assert.equal(s.draft()[field], 'NOT_REVIEWED');
+  }
+});
+test('new review controls are labelled, independently editable and exported only after click', () => {
+  const h = harness(), nodes = () => all(h.host), get = id => nodes().find(n => n.id === id);
+  const button = nodes().find(n => n.tagName === 'button' && n.textContent.startsWith('Export'));
+  h.event({ caseId: A });
+  for (const [field, choice] of [['questionRelevance', 'SUPPORTED'], ['explanationDetail', 'INSUFFICIENT_EVIDENCE']]) {
+    const select = get('human-review-' + field);
+    assert.ok(nodes().some(n => n.tagName === 'label' && n.attributes.for === select.id));
+    assert.equal(select.value, 'NOT_REVIEWED');
+    select.value = choice; select.dispatch('change');
+    assert.equal(h.downloads.length, 0);
+  }
+  assert.equal(button.disabled, false); button.click();
+  const packet = JSON.parse(h.blobs[0].parts[0]);
+  assert.equal(packet.review.questionRelevance, 'SUPPORTED');
+  assert.equal(packet.review.explanationDetail, 'INSUFFICIENT_EVIDENCE');
+  assert.equal(packet.review.sourceSupport, 'NOT_REVIEWED');
+  h.event({ caseId: B }); assert.equal(get('human-review-questionRelevance').value, 'NOT_REVIEWED');
+  assert.equal(button.disabled, true);
+  h.event({ caseId: A }); assert.equal(get('human-review-explanationDetail').value, 'INSUFFICIENT_EVIDENCE');
 });

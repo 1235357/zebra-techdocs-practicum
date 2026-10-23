@@ -109,3 +109,53 @@ test('API text remains literal and unsupported source links are withheld', async
   assert.match(api.host.shadowRoot.textContent, /source link withheld/);
   assert.equal(find(api.host.shadowRoot, node => node.tagName === 'img'), null); api.detach();
 });
+
+test('meeting findings reuse the exact selected recorded review and case-specific checks without new calls', async () => {
+  const { win, calls } = fixture(); const api = mount(win); api.setMode('enhanced'); await flush();
+  const select = get(api, 'ze-case');
+  for (const id of ['DW-SO-67463829', 'DW-SO-76280041']) {
+    const before = calls.length; select.value = id; select.emit('change'); await flush();
+    assert.equal(calls.length, before + 1);
+    const finding = byClass(api, 'ze-section ze-meeting-findings');
+    const run = seed.runs.find(run => run.caseId === id);
+    assert.ok(finding.textContent.includes(run.steps.find(step => step.title.startsWith('6 / ')).text));
+    assert.ok(finding.textContent.includes(run.id));
+    assert.match(finding.textContent, /planned only \/ NOT_RUN/);
+    assert.match(finding.textContent, /No baseline result, measured improvement or customer acceptance/);
+    const checks = byClass(api, 'ze-checks'); assert.equal(checks.children.length, 2);
+    assert.match(checks.textContent, id === 'DW-SO-67463829' ? /do not assume how Delphi/ : /before applying the supplied 15.0 documentation/);
+    assert.doesNotMatch(checks.textContent, id === 'DW-SO-67463829' ? /one button press/ : /Delphi/);
+  }
+  assert.ok(calls.every(call => call.options.method === 'GET'));
+  api.detach();
+});
+test('source-only and absent-evidence cases never inherit a recorded finding or manufacture a model response', async () => {
+  const { win } = fixture(); const api = mount(win); api.setMode('enhanced'); await flush();
+  const select = get(api, 'ze-case');
+  for (const id of ['DW-SO-63054714', 'DW-SO-58771736', 'DW-SO-69180232']) {
+    select.value = id; select.emit('change'); await flush();
+    const finding = byClass(api, 'ze-section ze-meeting-findings');
+    assert.doesNotMatch(finding.textContent, /Recorded review ·|209 words|190whitespace/);
+    assert.match(finding.textContent, /no response or score is supplied/);
+    if (reviews[id]) assert.ok(finding.textContent.includes(reviews[id].finding));
+    else assert.match(finding.textContent, /No recorded review finding is available/);
+  }
+  api.detach();
+});
+test('new recap clears while another case loads and renders API review text literally', async () => {
+  let pending;
+  const { win } = fixture(url => {
+    if (url.endsWith('/DW-SO-76280041')) return new Promise(resolve => { pending = resolve; });
+    return Promise.resolve(response(url.endsWith('/api/cases') ? catalog : details(url.split('/').pop())));
+  });
+  const api = mount(win); api.setMode('enhanced'); await flush();
+  const select = get(api, 'ze-case'); select.value = 'DW-SO-76280041'; select.emit('change');
+  assert.equal(byClass(api, 'ze-section ze-meeting-findings'), null);
+  const value = structuredClone(details('DW-SO-76280041'));
+  value.runs[0].steps.find(step => step.title.startsWith('6 / ')).text = '<img src=x onerror=alert(1)>';
+  pending(response(value)); await flush();
+  const finding = byClass(api, 'ze-section ze-meeting-findings');
+  assert.ok(finding.textContent.includes('<img src=x onerror=alert(1)>'));
+  assert.equal(find(finding, node => node.tagName === 'img'), null);
+  api.detach();
+});

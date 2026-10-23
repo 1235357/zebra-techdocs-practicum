@@ -12,6 +12,29 @@
     installedDataWedgeVersion: 'Installed DataWedge version', reportedApiVersion: 'Reported API version',
     developmentEnvironment: 'Development environment'
   });
+  // Same bounded editorial prompts as the evidence workbench; not new runtime facts.
+  const CHECKS_BY_CASE = {
+        "DW-SO-67463829": [
+          "Confirm the active Profile and its Intent Output delivery mode, action and category.",
+          "Inspect the application's receiver setup and logs to establish whether a broadcast or activity callback is reached; do not assume how Delphi registers the receiver."
+        ],
+        "DW-SO-63054714": [
+          "Compare the actual application package and activity with PACKAGE_NAME and ACTIVITY_LIST in the association bundle.",
+          "Inspect the API result and active profile before treating profile creation as successful application association."
+        ],
+        "DW-SO-76280041": [
+          "Establish the installed DataWedge and Android versions before applying the supplied 15.0 documentation.",
+          "Verify Barcode Input in the active Profile and clarify whether the intended interaction is one button press or scanning without repeated presses."
+        ],
+        "DW-SO-58771736": [
+          "Verify the installed DataWedge version; the reported API version 6.8.50 is not a substitute.",
+          "Inspect the active profile and delivery mode, then how application focus or navigation chooses the receiving text field."
+        ],
+        "DW-SO-69180232": [
+          "Confirm which Profile is active when the enable/disable sample is used.",
+          "Collect the command actually sent and any returned error or observed result before inferring a cause. No recorded run or supplementary source review establishes a fix."
+        ]
+  };
   const SOURCE_HOSTS = new Set(['techdocs.zebra.com', 'stackoverflow.com']);
   const BAD_DATA = 'The evidence service returned an unexpected record. No result is being presented.';
   const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
@@ -201,6 +224,29 @@
       unknown.append(el('p', null, missing.length ? 'Not established: ' + missing.map(key => FIELDS[key]).join('; ') + '.' : 'No missing schema fields recorded. Runtime behavior is still unverified.'));
       unknown.append(el('p', null, 'No device execution or new model request is performed here. Unknown does not mean unsupported.'));
       content.append(unknown);
+      const checks = Object.hasOwn(CHECKS_BY_CASE, item.id) ? CHECKS_BY_CASE[item.id] : [];
+      const clarification = el('section', 'ze-section ze-key-clarification');
+      clarification.append(el('h3', null, 'Key clarification before recommending'),
+        el('p', 'ze-muted', 'Suggested checks from the existing public-case review, not a new model answer or a proven fix. Missing fields alone are not a diagnosis.'));
+      const checkList = el('ul', 'ze-checks');
+      for (const check of checks) checkList.append(el('li', null, check));
+      if (!checks.length) checkList.append(el('li', null, 'No case-specific clarification is recorded. Inspect the available evidence before proposing a recommendation.'));
+      clarification.append(checkList); content.append(clarification);
+      const findings = el('section', 'ze-section ze-meeting-findings');
+      findings.append(el('h3', null, 'This week’s review · findings and next experiment'),
+        el('p', 'ze-muted', 'Existing evidence recap for this selected public case; no fresh experiment has been run.'));
+      const recordedReviews = detail.runs.flatMap(run => run.steps
+        .filter(step => step.title.startsWith('6 / '))
+        .map(step => ({ run, step })));
+      for (const { run, step } of recordedReviews) findings.append(
+        el('p', 'ze-muted', 'Recorded review · ' + run.id + ' · observed ' + run.observedAt),
+        el('p', null, step.text));
+      if (detail.sourceReview) findings.append(el('p', 'ze-muted', 'Official-source review only · ' + detail.sourceReview.reviewedAt), el('p', null, detail.sourceReview.finding));
+      if (!recordedReviews.length && !detail.sourceReview) findings.append(el('p', null, 'No recorded review finding is available for this case. Evidence absence is not a successful answer or a diagnosed documentation failure.'));
+      findings.append(el('h4', null, 'Next experiment · planned only / NOT_RUN'),
+        el('p', null, detail.runs.length ? 'Resolve the key clarification above, then compare a preserved answer against the same predefined source-support, relevance, detail and clarification rubric. Keep model settings, permitted outputs and unresolved failures; do not infer improvement from these exploratory records.' : 'Establish the missing case evidence and runtime context before an answer-quality experiment. A source review is not a model response; no response or score is supplied here.'),
+        el('p', 'ze-limits', 'Any device-specific conclusion requires a separate authorized runtime test. No baseline result, measured improvement or customer acceptance is established.'));
+      content.append(findings);
       const review = detail.sourceReview;
       if (review) {
         const section = el('section', 'ze-section');
