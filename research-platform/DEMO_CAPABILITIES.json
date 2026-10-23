@@ -4,18 +4,18 @@
   "asOf": "2026-10-23",
   "identity": "Independent student prototype; not official Zebra support",
   "scope": "Mobile computers/tablets; this seed contains five mobile-computer questions, no tablet evidence",
-  "sourcePolicy": "Existing local public records only. URLs copied from records; no fresh remote availability/content verification claimed. No client transcript accessed.",
+  "sourcePolicy": "Existing public records, plus TC75 official 6.2 documentation and original question independently rechecked on 2026-10-23 in dot cloud browser. Other source dates retain prior scope. No client transcript copied.",
   "provenance": {
     "DEMO_CONTRACT.md": "7eb23905e57df9dc2e3874ef78f6db4ce58eeba5c2bea73d5fa69968070e7d88",
     "data/seed.json": "32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408",
-    "backend/source_review_data.json": "c7d1cb33316e95069f9f8a874d7510677abbe742dd27566343dbeeb1530e864f",
+    "backend/source_review_data.json": "4c71e7720d8d608b8ab54867ee48b8295108b7ec87eaae9003eb629ab231ac3a",
     "backend/evidence.py": "26dc2387e1f7efdb957bb329ab44af329599f02ea886159e56c506486e50d601"
   },
   "counts": {
     "publicQuestions": 5,
     "recordedRuns": 2,
     "casesWithRecordedRuns": 2,
-    "supplementarySourceReviews": 2,
+    "supplementarySourceReviews": 3,
     "deviceTests": 0
   },
   "capabilities": [
@@ -113,11 +113,19 @@
       ],
       "modelEvidenceStatus": "ABSENT",
       "recordedRunIds": [],
-      "officialSources": [],
-      "sourceReviewStatus": "ABSENT",
+      "officialSources": [
+        {
+          "title": "Legacy scanner control in DataWedge 6.2",
+          "url": "https://techdocs.zebra.com/datawedge/6-2/guide/api/#scannerinputplugin",
+          "documentVersion": "6.2",
+          "applicability": "VERSION_FAMILY_MATCH_NOT_DEVICE_VERIFIED",
+          "evidenceKind": "OFFICIAL_SOURCE_REVIEW"
+        }
+      ],
+      "sourceReviewStatus": "RECORDED_OFFICIAL_SOURCE_REVIEW",
       "clarification": "What API/action, development environment, active profile and actual response/logs are involved in enable/disable?",
-      "failureOrLimit": "No recorded model run or supplementary official-source review is present. Reported installed version 6.2.24 and device name alone establish no fix.",
-      "nextStep": "First obtain version-matched official documentation and verified runtime context in an authorized investigation; record actual observations rather than invent an answer.",
+      "failureOrLimit": "No model run or hardware reproduction. The original questioner reported success after restricting APIs to supported versions; that is author-reported, not independently tested. The exact final code and a unique root cause remain unverified.",
+      "nextStep": "Verify the active profile and actual caller intent, then observe disable/enable and activity-return behavior with DWAPI logs. ScannerInputPlugin documents no return value: missing feedback alone does not establish failure.",
       "deviceTestStatus": "NOT_RUN",
       "resolutionStatus": "NOT_VERIFIED"
     },
@@ -223,7 +231,7 @@
       ],
       "officialSources": [
         {
-          "title": "DataWedge 15.0: Soft Scan Trigger — applicability to this device NOT_VERIFIED",
+          "title": "DataWedge 15.0: Soft Scan Trigger \u2014 applicability to this device NOT_VERIFIED",
           "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
           "evidenceKind": "SUPPLIED_TO_RECORDED_RUN"
         }

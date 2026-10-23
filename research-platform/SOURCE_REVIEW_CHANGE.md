@@ -19,3 +19,7 @@ Next: restore visibility of the existing authorized Vercel project, verify branc
 
 ## Browser target verification,18:32UTC
 User explicitly requested dot cloud browser continuation. Existing logged-in1235357/Spartina Dev project is readable in browser. Connected Git repository1235357/zebra-techdocs-practicum; root research-platform; FastAPI; install wheels-only locked requirements; build override disabled; no migration command; no settings changed. Connector404 is a connector-specific read failure, not proof project is absent. Development branch publication and existing Preview workflow may continue; main/production unchanged.
+
+## TC75 additive source review, 2026-10-23
+
+The historical October 21 unavailable-path observation above remains unchanged. Today the official 6.2 API index and original StackOverflow question are readable and independently checked in dot cloud browser. A third exact-case-bound source review distinguishes legacy scanner intent syntax, enabled Barcode Input, runtime-only state, and absent return values. The public author's reported success is explicitly not our hardware reproduction. Frozen seed, model runs, storage and publishing behavior remain unchanged. This increment is a local candidate until its exact branch and deployment are separately verified.
