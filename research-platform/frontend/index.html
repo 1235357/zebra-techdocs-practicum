@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
-  <title>Developer support lab · Zebra research demo</title>
+  <title>Forum maintenance agent demo · Zebra research prototype</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/concept-demo.css"><link rel="stylesheet" href="/review-workspace.css">
   <script src="/concept-demo.js" defer></script><script src="/review-workspace.js" defer></script><script src="/app.js" defer></script>
@@ -11,23 +11,23 @@
 <body>
   <a id="skip-to-question" class="skip-link" href="#workspace">Skip to question</a>
   <header class="page-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">D /</span><div><p class="eyebrow">Independent student prototype</p><h1>Developer support lab</h1></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">D /</span><div><p class="eyebrow">Independent student prototype</p><h1>Forum maintenance agent demo</h1></div></div>
     <p class="local-note">Zebra public-source research<span>Not official Zebra support</span></p>
   </header>
   <section class="hero" aria-labelledby="hero-title">
-    <div><p class="eyebrow">Mobile computers &amp; tablets / DataWedge</p><h2 id="hero-title">From a question.<br>To a defensible next step.</h2><p>Explore public developer questions, check version context, and inspect the evidence before making a recommendation.</p></div>
-    <div class="hero-note"><span class="status-dot" aria-hidden="true"></span><strong>Evidence, not simulated answers</strong><p>Existing exploratory records and official documentation research. No live AI, device test, or invented conversation.</p></div>
+    <div><p class="eyebrow">Mobile computers &amp; tablets / DataWedge</p><h2 id="hero-title">Question queue.<br>Human-assisted replies.</h2><p>Triage a question, inspect context, clarify missing information, draft a reply and review it before any action. Human assistance is the default; automatic-action policy is configurable locally but posting is blocked in this demo.</p></div>
+    <div class="hero-note"><span class="status-dot" aria-hidden="true"></span><strong>Evidence, not simulated answers</strong><p>Public StackOverflow samples and existing research records—not a connected Zebra forum. No live AI, posting, device test or invented conversation.</p></div>
   </section>
   <p id="deployment-mode" class="mode-banner" role="status">Checking deployment capabilities. Saving is disabled until verified.</p>
   <section class="tour-bar" aria-labelledby="tour-title">
-    <div><p class="eyebrow">Meeting walkthrough</p><h2 id="tour-title">Three ways to inspect the evidence</h2><p class="small muted">Choose a path; Previous / Next stays within the public case catalog. No new model calls.</p></div>
+    <div><p class="eyebrow">Meeting walkthrough</p><h2 id="tour-title">Question queue → triage → reply draft → human review</h2><p class="small muted">Choose a path; Previous / Next stays within the public case catalog. No new model calls.</p></div>
     <div id="tour-paths" class="tour-paths"></div>
   </section>
   <section class="tour-bar" aria-label="Comparison view"><div><strong>Compare the presentation</strong><p class="small muted">Source summary is our summary, not a replica of the original website.</p></div><div><button id="view-source" class="secondary" type="button" aria-pressed="false">Source summary</button> <button id="view-enhanced" class="secondary" type="button" aria-pressed="true">Enhanced review</button></div></section>
   <main class="layout">
     <nav class="question-nav" aria-labelledby="questions-title">
-      <div class="section-heading"><h2 id="questions-title">Public questions</h2><span id="question-count" class="count"></span></div>
-      <p class="muted small">Source cases · not customer tickets</p>
+      <div class="section-heading"><h2 id="questions-title">Question queue</h2><span id="question-count" class="count"></span></div>
+      <p class="muted small">Public StackOverflow samples · not live forum tickets</p>
       <ul id="question-list" class="question-list"></ul>
       <p id="catalog-message" class="muted" role="status">Loading questions…</p>
       <button id="retry-catalog" class="secondary" type="button" hidden>Retry loading questions</button>
@@ -39,17 +39,17 @@
       <div id="question-detail" hidden>
         <div class="case-toolbar"><p id="case-id" class="eyebrow"></p><div class="case-controls"><button id="previous-case" class="secondary" type="button">← Previous</button><button id="next-case" class="secondary" type="button">Next →</button></div></div>
         <p id="tour-status" class="tour-status" role="status" aria-live="polite"></p>
-        <section class="original-panel" aria-labelledby="question-title"><p class="section-label">01 / Original-source context</p><h2 id="question-title"></h2><div id="question-source" class="source-line"></div><p class="small muted">Public-question summary and reported fields. Follow the original link for the full post; this is not an embedded or replicated source website.</p>
+        <section class="original-panel" aria-labelledby="question-title"><p class="section-label">01 / Triage · Original-source context</p><h2 id="question-title"></h2><div id="question-source" class="source-line"></div><p class="small muted">Public-question summary and reported fields. Follow the original link for the full post; this is not an embedded or replicated source website.</p>
           <section class="context-section" aria-labelledby="context-title"><h3 id="context-title">Reported context</h3><dl id="context" class="context-grid"></dl><p id="missing-context" class="muted small"></p></section>
         </section>
-        <section class="enhancement-panel" aria-labelledby="enhancement-title"><p class="section-label">02 / Our enhancement</p><h3 id="enhancement-title">Make uncertainty visible</h3><p class="muted small">A review workflow layered over public sources—not a generated answer.</p><div class="review-grid"><section><h4>Clarify before recommending</h4><ul id="clarification-list" class="clarification-list"></ul><p class="small muted">Prompts only. No response is submitted or saved.</p></section><section><h4>Version applicability</h4><p id="version-guidance"></p><p class="small muted">Documentation coverage is not proof that a specific device or application works.</p></section></div></section>
-        <section class="evidence-section" aria-labelledby="evidence-title"><p class="section-label">03 / Inspect the evidence</p><div id="source-review"></div><h3 id="evidence-title">Recorded answer &amp; evidence</h3><p id="evidence-summary" class="muted"></p><div id="evidence"></div></section>
+        <section class="enhancement-panel" aria-labelledby="enhancement-title"><p class="section-label">02 / Our enhancement · Clarification and version checks</p><h3 id="enhancement-title">Clarify before drafting</h3><p class="muted small">Human-assisted forum-maintenance workflow over public samples—not an autonomous answer or a connected forum.</p><div class="review-grid"><section><h4>Clarify before recommending</h4><ul id="clarification-list" class="clarification-list"></ul><p class="small muted">Use these checks to prepare a local draft below. No response is submitted or saved to a server; nothing is posted to a forum.</p></section><section><h4>Version applicability</h4><p id="version-guidance"></p><p class="small muted">Documentation coverage is not proof that a specific device or application works.</p></section></div></section>
+        <section id="review-workspace" class="interactive-enhancement" aria-label="Reply drafting and human review"></section>
+        <section class="evidence-section" aria-labelledby="evidence-title"><p class="section-label">04 / Inspect the evidence</p><div id="source-review"></div><h3 id="evidence-title">Recorded answer &amp; evidence</h3><p id="evidence-summary" class="muted"></p><div id="evidence"></div></section>
         <section id="analysis-section" class="analysis-section" hidden aria-labelledby="analysis-title"><h3 id="analysis-title">Analysis record</h3><p class="muted">Deterministic review of the available evidence—not a new AI answer. No live model, device test, or benchmark is run.</p><button id="create-analysis" type="button" disabled>Create analysis from recorded evidence</button><p id="write-status" class="small" role="status" aria-live="polite"></p><div id="analysis-result" hidden></div></section>
       </div>
     </section>
   </main>
   <section id="concept-demo" class="interactive-enhancement"></section>
-  <section id="review-workspace" class="interactive-enhancement"></section>
   <section class="readiness" aria-labelledby="readiness-title"><div><p class="eyebrow">What this demonstration establishes</p><h2 id="readiness-title">Capability ≠ validation</h2></div><div class="status-grid"><article><span class="badge available">Prototype capability</span><h3>Review the public evidence</h3><p>Case navigation, source links, reported / missing context, version checks and recorded-evidence inspection.</p></article><article><span class="badge recorded">Recorded exploration</span><h3>Inspect, don’t benchmark</h3><p>Selected run excerpts and source reviews retain their provenance. Exact backend model version is unknown where stated. No comparative score is claimed.</p></article><article><span class="badge pending">NOT_RUN / NOT_VERIFIED</span><h3>Evaluate before recommending</h3><p>Fresh model comparisons, device execution, customer acceptance and production readiness remain unestablished.</p></article></div>
     <details class="evaluation-plan"><summary>Evaluation plan · from observed failure to a testable recommendation</summary><div class="details-body"><p><strong>Planned only — NOT_RUN.</strong> Freeze the public cases and exact model/configuration before running a comparison. No scores or expected winners are supplied.</p><ol><li><strong>Check answer quality:</strong> independent review of correctness, source support, version fit and whether necessary clarification is requested.</li><li><strong>Classify failures:</strong> unsupported claim → require evidence; wrong version → gate on installed version; missing context → ask first; unverified device behavior → state the boundary.</li><li><strong>Test the recommendation:</strong> apply the proposed change to the same bounded case set, retain full authorized outputs, compare the same rubric, and record unresolved failures.</li><li><strong>Separate device validation:</strong> any runtime claim needs an authorized test on the named hardware, OS and DataWedge version. No hardware result is present here.</li></ol><p class="muted">This is an evaluation design, not evidence of improvement, customer approval, or a production release.</p></div></details>
   </section>

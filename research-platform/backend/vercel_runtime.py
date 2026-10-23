@@ -29,7 +29,9 @@ def create_vercel_app(values=None):
         # DATABASE_URL is neither read nor validated in the public branch.
         try:
             from .public_demo import create_public_demo_app
-            return create_public_demo_app()
+            # The approved forum showcase is limited to this exact main target.
+            return create_public_demo_app(
+                enable_original_snapshot=values.get("VERCEL_GIT_COMMIT_REF") == "main")
         except (StartupError, OSError):
             pass
     return create_unavailable_preview_app(ROOT / "frontend")

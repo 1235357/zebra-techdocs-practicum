@@ -199,9 +199,9 @@
       const path = tourPaths.find(item => item.id === state.selectedId);
       byId("tour-status").textContent = path ? path.purpose : "Inspect the original source, missing context and available evidence before recommending a next step.";
     }
-    function emitCase(caseId) {
+    function emitCase(caseId, clarificationPrompts = []) {
       if (typeof win.dispatchEvent === "function" && typeof win.CustomEvent === "function") {
-        win.dispatchEvent(new win.CustomEvent("zebra-case-selected", { detail: { caseId } }));
+        win.dispatchEvent(new win.CustomEvent("zebra-case-selected", { detail: { caseId, clarificationPrompts: caseId ? clarificationPrompts.slice(0, 2) : [] } }));
       }
     }
     let enhancedView = true;
@@ -307,6 +307,7 @@
       });
       byId("question-detail").hidden = false;
       renderCatalog(); renderWrite(); applyView();
+      return checks.slice(0, 2);
     }
     function renderResult(analysis) {
       const result = byId("analysis-result");
@@ -400,8 +401,8 @@
         const detail = validDetail(await request("/api/cases/" + encodeURIComponent(caseId)), caseId);
         if (epoch !== state.epoch) return;
         state.selectedId = caseId; state.detail = detail; state.analysis = analysis; state.loading = false;
-        renderDetail(detail);
-        emitCase(route.type === "case" ? caseId : null);
+        const clarificationPrompts = renderDetail(detail);
+        emitCase(route.type === "case" ? caseId : null, clarificationPrompts);
         byId("page-message").textContent = "";
       } catch (error) {
         if (epoch !== state.epoch) return;

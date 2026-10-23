@@ -70,6 +70,7 @@ test('DOM lifecycle, explicit export only, literal input and single mount', () =
   assert.equal(h.controller.session.selected(), null); assert.equal(button.disabled, true);
   assert.equal(api.mount(h.win), h.controller); assert.equal(h.listeners['zebra-case-selected'].length, 1);
   h.event({ caseId: A }); assert.equal(h.downloads.length, 0);
+  get('maintenance-reply').value = 'Please confirm the active profile.'; get('maintenance-reply').dispatch('input');
   const comment = get('human-review-comment'); comment.value = '<script>bad()</script>'; comment.dispatch('input');
   assert.equal(button.disabled, true);
   const select = get('human-review-sourceSupport'); select.value = 'SUPPORTED'; select.dispatch('change');
@@ -95,7 +96,7 @@ test('question relevance and explanation detail require explicit judgment and su
     assert.equal(api.canExport(A, s.draft()), false);
     assert.equal(s.update(field, 5), false);
     assert.equal(s.update(field, 'CUSTOMER_ACCEPTED'), false);
-    s.update(field, 'NEEDS_REVISION');
+    s.setReply('Please confirm the active profile.'); s.update(field, 'NEEDS_REVISION');
     const packet = s.packet();
     assert.equal(packet.review[field], 'NEEDS_REVISION');
     assert.deepEqual(Object.keys(packet.review).sort(), [...api.FIELDS, 'comment'].sort());
@@ -113,6 +114,7 @@ test('new review controls are labelled, independently editable and exported only
   const h = harness(), nodes = () => all(h.host), get = id => nodes().find(n => n.id === id);
   const button = nodes().find(n => n.tagName === 'button' && n.textContent.startsWith('Export'));
   h.event({ caseId: A });
+  get('maintenance-reply').value = 'Please confirm the installed version.'; get('maintenance-reply').dispatch('input');
   for (const [field, choice] of [['questionRelevance', 'SUPPORTED'], ['explanationDetail', 'INSUFFICIENT_EVIDENCE']]) {
     const select = get('human-review-' + field);
     assert.ok(nodes().some(n => n.tagName === 'label' && n.attributes.for === select.id));
@@ -128,4 +130,69 @@ test('new review controls are labelled, independently editable and exported only
   h.event({ caseId: B }); assert.equal(get('human-review-questionRelevance').value, 'NOT_REVIEWED');
   assert.equal(button.disabled, true);
   h.event({ caseId: A }); assert.equal(get('human-review-explanationDetail').value, 'INSUFFICIENT_EVIDENCE');
+});
+
+test('reply revisions invalidate every judgment; empty, stale and oversized drafts cannot export', () => {
+  const s = api.createSession(); s.select(A);
+  assert.equal(s.workflow().replyText, '');
+  s.update('sourceSupport', 'SUPPORTED'); assert.equal(s.canExport(), false); assert.throws(() => s.packet());
+  s.setReply('Confirm the active profile.'); assert.equal(s.workflow().revision, 1);
+  assert.deepEqual(s.draft(), api.emptyDraft());
+  for (const field of api.FIELDS) s.update(field, 'SUPPORTED');
+  s.update('comment', 'Old revision comment');
+  assert.equal(s.canExport(), true);
+  const before = s.packet(); assert.equal(before.schemaVersion, '1.2');
+  assert.equal(before.replyDraft.revision, before.replyDraft.reviewedRevision);
+  s.setReply('Confirm the active profile and delivery mode.');
+  assert.equal(s.workflow().revision, 2); assert.equal(s.workflow().reviewedRevision, null);
+  assert.deepEqual(s.draft(), api.emptyDraft()); assert.equal(s.canExport(), false); assert.throws(() => s.packet());
+  assert.equal(before.replyDraft.text, 'Confirm the active profile.');
+  s.update('questionRelevance', 'SUPPORTED'); assert.equal(s.canExport(), true);
+  s.setReply(s.workflow().replyText); assert.equal(s.workflow().revision, 2); assert.equal(s.canExport(), true);
+  s.setReply('😀'.repeat(4001)); s.update('sourceSupport', 'SUPPORTED'); assert.equal(s.canExport(), false);
+  s.setReply('   '); s.update('sourceSupport', 'SUPPORTED'); assert.equal(s.canExport(), false);
+});
+test('case-isolated prompt adoption is explicit and invalid inputs fail closed', () => {
+  const s = api.createSession(); s.select(A, ['Check active profile.', 'Confirm delivery mode.']);
+  assert.equal(s.workflow().replyText, ''); assert.equal(s.adoptPrompts(), true);
+  assert.equal(s.workflow().replyText, 'Check active profile.\n\nConfirm delivery mode.');
+  s.update('explanationDetail', 'SUPPORTED'); s.setPolicy('AUTOMATIC');
+  s.select(B, ['Check installed version.']); assert.equal(s.workflow().replyText, '');
+  assert.equal(s.workflow().policy, 'ASSISTED'); s.adoptPrompts();
+  s.select(A); assert.equal(s.workflow().replyText, 'Check active profile.\n\nConfirm delivery mode.');
+  assert.equal(s.workflow().policy, 'AUTOMATIC'); assert.equal(s.canExport(), true);
+  assert.equal(s.adoptPrompts(), false); // old events have no prompts; manual editing remains usable
+  s.select(null); assert.equal(s.setReply('orphan'), false); assert.equal(s.setPolicy('AUTOMATIC'), false);
+  assert.equal(s.canExport(), false);
+  for (const prompts of ['text', [null], [''], ['x'.repeat(2001)], ['a','b','c']]) {
+    s.select(B, prompts); assert.deepEqual(s.workflow().prompts, []); assert.equal(s.adoptPrompts(), false);
+  }
+});
+test('automatic policy never grants authority, executes a model or publishes even with complete review', () => {
+  const s = api.createSession(); s.select(A); s.setReply('Please confirm your version.');
+  for (const field of api.FIELDS) s.update(field, 'SUPPORTED');
+  assert.equal(s.packet().policyPreview.state, 'REQUIRES_HUMAN');
+  assert.equal(s.setPolicy('AUTOMATIC'), true);
+  const packet = s.packet();
+  assert.equal(packet.policyPreview.state, 'BLOCKED');
+  assert.equal(packet.policyPreview.forumConnection, 'NOT_CONNECTED');
+  assert.equal(packet.policyPreview.executionAuthorization, 'NOT_GRANTED');
+  assert.equal(packet.publication, 'NOT_SENT'); assert.equal(packet.modelExecution, 'NOT_RUN');
+  assert.equal(s.setPolicy('EXECUTE'), false); assert.throws(() => api.policyPlan('EXECUTE'));
+});
+test('DOM prompt adoption and policy preview never post; reply editing revokes export', () => {
+  const h = harness(), nodes = () => all(h.host), get = id => nodes().find(n => n.id === id);
+  const download = nodes().find(n => n.tagName === 'button' && n.textContent.startsWith('Export'));
+  const adopt = nodes().find(n => n.tagName === 'button' && n.textContent.startsWith('Use existing'));
+  h.event({ caseId: A, clarificationPrompts: ['<script>literal only</script>'], executionAuthorization: 'GRANTED' });
+  const reply = get('maintenance-reply'); assert.equal(reply.value, ''); assert.equal(download.disabled, true);
+  adopt.click(); assert.equal(reply.value, '<script>literal only</script>'); assert.equal(h.downloads.length, 0);
+  const choice = get('human-review-questionRelevance'); choice.value = 'SUPPORTED'; choice.dispatch('change');
+  assert.equal(download.disabled, false);
+  const policy = get('maintenance-policy'); policy.value = 'AUTOMATIC'; policy.dispatch('change');
+  assert.match(get('maintenance-plan').textContent, /BLOCKED/); assert.equal(h.downloads.length, 0);
+  download.click(); assert.equal(JSON.parse(h.blobs[0].parts[0]).publication, 'NOT_SENT');
+  reply.value = 'Changed'; reply.dispatch('input'); assert.equal(download.disabled, true);
+  assert.equal(choice.value, 'NOT_REVIEWED'); download.click(); assert.equal(h.downloads.length, 1);
+  assert.equal(nodes().some(n => n.tagName === 'script'), false);
 });

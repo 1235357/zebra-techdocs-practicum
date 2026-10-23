@@ -54,7 +54,7 @@ def main():
             assert request('/api/analyses',{'caseId':'DW-SO-67463829','idempotencyKey':'http-smoke-20261020'})['reused']
             with urllib.request.urlopen(ORIGIN+'/',timeout=5) as page:
                 body = page.read()
-                assert b'Developer support lab' in body
+                assert '<title>Forum maintenance agent demo · Zebra research prototype</title>'.encode('utf-8') in body
                 assert b'id="question-detail"' in body
                 assert b'id="evidence"' in body
         finally:
