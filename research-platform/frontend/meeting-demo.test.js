@@ -23,11 +23,12 @@ class NodeDouble {
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function harness(id, transform = x => x, empty = false) {
   const nodes = Object.fromEntries([...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], new NodeDouble("div")]));
+  if (empty) delete nodes["research-workbench"]; // Exercise the retained historical empty-catalog branch.
   const calls = [], listeners = {};
   const win = {
     document: { getElementById: id => nodes[id], createElement: tag => new NodeDouble(tag) },
     crypto: { randomUUID() { throw new Error("Public demo must not generate write keys"); } },
-    location: { hash: id ? "#case=" + id : "" },
+    location: { hash: empty ? "" : "#case=" + (id || seed.cases[0].id) },
     history: { replaceState(_, __, hash) { win.location.hash = hash; }, pushState(_, __, hash) { win.location.hash = hash; } },
     addEventListener(event, handler) { listeners[event] = handler; },
     fetch: async (url, options) => {

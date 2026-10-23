@@ -148,3 +148,30 @@ p, li, h2, h3, h4 { overflow-wrap: anywhere; }
 @media (max-width: 1050px) { body { padding: 0 24px 25px; } .hero { gap: 25px; grid-template-columns: 1fr 250px; } .tour-bar { align-items: flex-start; flex-direction: column; } .workspace { padding: 24px; } .context-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 30px; } .hero-note { max-width: 520px; } .layout { display: block; } .question-nav { border-right: 0; border-bottom: 1px solid #dce2eb; } .question-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; } .question-list li + li { margin-top: 0; } .nav-note { margin-top: 12px; padding-top: 12px; } .status-grid { grid-template-columns: 1fr; } .local-note { max-width: 170px; } }
 @media (max-width: 480px) { body { padding: 0 14px 20px; } .brand { gap: 9px; } .brand-mark { width: 33px; height: 36px; } h1 { font-size: 1rem; } .page-header .eyebrow { font-size: .54rem; } .local-note { font-size: .6rem; max-width: 105px; } .question-list { display: block; } .workspace { padding: 20px 17px; } .review-grid { grid-template-columns: 1fr; gap: 10px; } .enhancement-panel { padding: 17px; } .case-toolbar { align-items: flex-start; flex-direction: column; } .tour-paths { width: 100%; } .tour-paths button { flex: 1 1 auto; } .context-grid { gap: 13px; } }
+/* Research-first view: self-contained, no remote assets. */
+.research-nav { display:flex; flex-wrap:wrap; gap:12px 28px; padding:22px 0; margin-bottom:12px; border-bottom:1px solid #cdd8d1; font-size:.9rem; }
+.research-hero { padding:30px 0 22px; max-width:880px; }
+.research-hero h2 { font-size:clamp(1.9rem,4vw,3.1rem); line-height:1.15; letter-spacing:-.04em; }
+.research-hero > p:not(.eyebrow) { max-width:720px; color:#52615b; }
+.research-steps { display:flex; flex-wrap:wrap; gap:12px 30px; padding:18px 24px; background:#e8eee9; border-radius:6px; font-size:.85rem; }
+#research-content { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; margin:22px 0 36px; }
+#research-content > :first-child, #research-content > :nth-child(4), #research-content > :last-child { grid-column:1 / -1; }
+.research-card { min-width:0; padding:26px; background:#fff; border:1px solid #d9dfda; border-radius:8px; overflow-wrap:anywhere; }
+.research-card h3 { color:#305b4c; margin-bottom:20px; }
+.research-card h2 { font-size:1.55rem; max-width:850px; }
+.research-card .context-grid { padding:18px; }
+.research-card label { display:block; font-size:.85rem; font-weight:600; margin:16px 0 6px; }
+.research-card select, .research-card textarea { width:100%; max-width:100%; padding:12px; font:inherit; color:inherit; border:1px solid #8c9d92; background:white; border-radius:4px; }
+.research-card select { margin-bottom:18px; }
+.research-card textarea { min-height:260px; }
+.research-card pre { white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; padding:14px; background:#f5f7f4; font: .8rem/1.6 ui-monospace,monospace; max-height:440px; overflow:auto; }
+.research-note { padding:14px 16px; border-left:3px solid #9cae7a; background:#f3f5ed; font-size:.88rem; }
+.digest { font: .74rem/1.6 ui-monospace,monospace; overflow-wrap:anywhere; }
+.run-record { border-top:1px solid #d9dfda; padding-top:18px; margin-top:18px; font-size:.9rem; }
+.requirement-list { list-style:none; padding:0; margin:0 0 20px; }
+.requirement-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:10px 20px; padding:16px 0; border-bottom:1px solid #e2e7e0; }
+.requirement-list strong { font-weight:500; flex:1 1 310px; }
+.result-state { font-size:.8rem; color:#64654b; background:#f2f1e7; padding:4px 10px; border-radius:4px; }
+#research-catalog { display:flex; flex-wrap:wrap; gap:12px; font-size:.85rem; }
+#research-status { font-size:.85rem; color:#52615b; }
+@media(max-width:700px) { #research-content { grid-template-columns:minmax(0,1fr); gap:14px; } .research-card { padding:20px 16px; } .research-hero { padding-top:20px; } .research-steps { gap:10px 22px; } .research-card button { max-width:100%; } }

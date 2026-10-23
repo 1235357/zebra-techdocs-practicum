@@ -9,13 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_HOST = "zebra-techdocs-practicum.vercel.app"
 MEETING_DEMO_BRANCH = "dev/client-meeting-demo-20261023"
 SOURCE_REVIEW_BRANCH = "dev/tc75-source-review-20261023"
+RESEARCH_DEMO_BRANCH = "dev/docs-adequacy-20261023"
 
 
 def create_vercel_app(values=None):
     values = os.environ if values is None else values
     environment = values.get("VERCEL_ENV")
     if (environment == "preview" and
-            values.get("VERCEL_GIT_COMMIT_REF") in (MEETING_DEMO_BRANCH, SOURCE_REVIEW_BRANCH)):
+            values.get("VERCEL_GIT_COMMIT_REF") in (MEETING_DEMO_BRANCH, SOURCE_REVIEW_BRANCH, RESEARCH_DEMO_BRANCH)):
         # Fixed public evidence only; no database configuration, migration or writes.
         try:
             from .public_demo import create_public_demo_app

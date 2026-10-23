@@ -145,7 +145,7 @@ class NodeDouble {
 function detail(id = "case-a", question = "Fixture question A") {
   return { case: { id, question, sourceUrl: "https://stackoverflow.com/questions/1", reportedContext: { deviceModel: "Fixture device", androidVersion: null }, missingContext: ["androidVersion"], sourceObservedAt: null }, runs: [] };
 }
-function makeWindow(handler, initialHash = "") {
+function makeWindow(handler, initialHash = "#case=case-a") {
   const ids = [...fs.readFileSync(path.join(__dirname, "index.html"), "utf8").matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   const nodes = Object.fromEntries(ids.map(id => [id, new NodeDouble("div")]));
   const listeners = {};

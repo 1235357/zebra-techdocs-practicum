@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
-  <title>Forum maintenance agent demo · Zebra research prototype</title>
+  <title>Documentation adequacy · Research workbench</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/concept-demo.css"><link rel="stylesheet" href="/review-workspace.css">
   <script src="/concept-demo.js" defer></script><script src="/review-workspace.js" defer></script><script src="/app.js" defer></script>
@@ -11,13 +11,19 @@
 <body>
   <a id="skip-to-question" class="skip-link" href="#workspace">Skip to question</a>
   <header class="page-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">D /</span><div><p class="eyebrow">Independent student prototype</p><h1>Forum maintenance agent demo</h1></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">D /</span><div><p class="eyebrow">Independent student prototype</p><h1>Documentation adequacy</h1></div></div>
     <p class="local-note">Zebra public-source research<span>Not official Zebra support</span></p>
   </header>
-  <section class="hero" aria-labelledby="hero-title">
-    <div><p class="eyebrow">Mobile computers &amp; tablets / DataWedge</p><h2 id="hero-title">Question queue.<br>Human-assisted replies.</h2><p>Triage a question, inspect context, clarify missing information, draft a reply and review it before any action. Human assistance is the default; automatic-action policy is configurable locally but posting is blocked in this demo.</p></div>
-    <div class="hero-note"><span class="status-dot" aria-hidden="true"></span><strong>Evidence, not simulated answers</strong><p>Public StackOverflow samples and existing research records—not a connected Zebra forum. No live AI, posting, device test or invented conversation.</p></div>
-  </section>
+  <nav class="research-nav" aria-label="Evidence views"><a href="#research=WEB-DOCS-PILOT-01">Current investigation</a><a href="#case=DW-SO-67463829">Historical exploratory evidence</a></nav>
+  <main id="research-workbench" tabindex="-1" aria-label="Documentation research workbench">
+    <section class="research-hero"><p class="eyebrow">One question · Seven developer requirements</p><h2>Can the documentation support<br>an implementation decision?</h2><p>Inspect the question and exact input, then distinguish actual observations from work still to do. This workbench does not run AI or test devices.</p><ol class="research-steps"><li>Inspect question</li><li>Freeze input</li><li>Record a run</li><li>Review evidence</li></ol></section>
+    <p id="research-status" role="status" aria-live="polite">Loading the approved public case…</p>
+    <button id="research-retry" type="button" class="secondary" hidden>Retry research evidence</button>
+    <nav id="research-catalog" aria-label="Research cases"></nav>
+    <div id="research-content"></div>
+  </main>
+  <div id="historical-archive" hidden>
+  <section class="hero" aria-labelledby="hero-title"><div><p class="eyebrow">Historical exploratory evidence</p><h2 id="hero-title">Earlier public-question investigations</h2><p>Selected excerpts and deterministic reviews, not new runs, a benchmark, or validated fixes. Interactive drafting below is illustrative only.</p></div></section>
   <p id="deployment-mode" class="mode-banner" role="status">Checking deployment capabilities. Saving is disabled until verified.</p>
   <section class="tour-bar" aria-labelledby="tour-title">
     <div><p class="eyebrow">Meeting walkthrough</p><h2 id="tour-title">Question queue → triage → reply draft → human review</h2><p class="small muted">Choose a path; Previous / Next stays within the public case catalog. No new model calls.</p></div>
@@ -53,6 +59,7 @@
   <section class="readiness" aria-labelledby="readiness-title"><div><p class="eyebrow">What this demonstration establishes</p><h2 id="readiness-title">Capability ≠ validation</h2></div><div class="status-grid"><article><span class="badge available">Prototype capability</span><h3>Review the public evidence</h3><p>Case navigation, source links, reported / missing context, version checks and recorded-evidence inspection.</p></article><article><span class="badge recorded">Recorded exploration</span><h3>Inspect, don’t benchmark</h3><p>Selected run excerpts and source reviews retain their provenance. Exact backend model version is unknown where stated. No comparative score is claimed.</p></article><article><span class="badge pending">NOT_RUN / NOT_VERIFIED</span><h3>Evaluate before recommending</h3><p>Fresh model comparisons, device execution, customer acceptance and production readiness remain unestablished.</p></article></div>
     <details class="evaluation-plan"><summary>Evaluation plan · from observed failure to a testable recommendation</summary><div class="details-body"><p><strong>Planned only — NOT_RUN.</strong> Freeze the public cases and exact model/configuration before running a comparison. No scores or expected winners are supplied.</p><ol><li><strong>Check answer quality:</strong> independent review of correctness, source support, version fit and whether necessary clarification is requested.</li><li><strong>Classify failures:</strong> unsupported claim → require evidence; wrong version → gate on installed version; missing context → ask first; unverified device behavior → state the boundary.</li><li><strong>Test the recommendation:</strong> apply the proposed change to the same bounded case set, retain full authorized outputs, compare the same rubric, and record unresolved failures.</li><li><strong>Separate device validation:</strong> any runtime claim needs an authorized test on the named hardware, OS and DataWedge version. No hardware result is present here.</li></ol><p class="muted">This is an evaluation design, not evidence of improvement, customer approval, or a production release.</p></div></details>
   </section>
+  </div>
   <footer>Independent student prototype · Not affiliated with or endorsed by Zebra. Scope: mobile computers and tablets; public DataWedge examples shown. No private customer tickets. Original sources open separately. Evidence may be incomplete; an unverified feature is not an unsupported feature. Storage availability depends on this deployment. A create response alone does not verify a saved record; independent API read-back is required.</footer>
   <noscript>This workspace requires JavaScript to read question evidence.</noscript>
 </body>

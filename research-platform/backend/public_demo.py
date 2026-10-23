@@ -5,6 +5,7 @@ from pathlib import Path
 from .app import _compose_app, _frontend_assets
 from .contracts import load_seed
 from .storage import NotFoundError
+from .research_public import PublicResearch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,4 +34,5 @@ def create_public_demo_app(*, enable_original_snapshot=False):
     # Deliberately no configurable store, URL, filesystem path or database fallback.
     store = PublicEvidence(load_seed(ROOT / "data" / "seed.json"))
     assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=enable_original_snapshot)
-    return _compose_app(store, assets, None, public_read_only=True)
+    return _compose_app(store, assets, None, public_read_only=True,
+                        research_store=PublicResearch(ROOT / "data" / "research_public.json"))

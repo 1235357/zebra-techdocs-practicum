@@ -284,7 +284,7 @@ def create_unavailable_preview_app(frontend_dir, *, allow_original_snapshot=Fals
         frontend_dir, allow_original_snapshot=allow_original_snapshot), None)
 
 
-def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False):
+def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False, research_store=None):
     app = FastAPI(title="Question analysis", version="0.2.0-dev", docs_url=None,
                   redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.state.store = store
@@ -330,6 +330,22 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get("/api/health")
     def health():
         return store.readiness()
+
+    def require_research():
+        if research_store is None:
+            raise APIError(503, "RESEARCH_UNAVAILABLE", "The research projection is unavailable.")
+        return research_store
+
+    @app.get("/api/research/cases")
+    def research_cases():
+        return require_research().list_cases()
+
+    @app.get("/api/research/cases/{case_id}")
+    def research_case(case_id: str):
+        service = require_research()
+        if re.fullmatch(r"[A-Za-z0-9_-]{1,120}", case_id) is None:
+            raise NotFoundError("Invalid research ID")
+        return service.get_case(case_id)
 
     @app.get("/api/cases")
     def cases():

@@ -35,7 +35,7 @@ function harness() {
   const body = new Element('body'); body.append(...Object.values(nodes), ...enhancedPanels);
   const doc = new EventBus(); Object.assign(doc, {readyState:'complete', body, createElement:tag=>new Element(tag), getElementById:id=>nodes[id] || all(body).find(n=>n.id===id), querySelectorAll:selector=>selector === '.enhancement-panel, .readiness' ? enhancedPanels : []});
   const win = new EventBus(); const events = [], payloads = [], calls = [], pending = [];
-  Object.assign(win, {document:doc, CustomEvent:class {constructor(type, options) {this.type=type;this.detail=options.detail;}}, location:{hash:''}, crypto:{randomUUID(){throw Error('write key forbidden');}}, Blob:globalThis.Blob,
+  Object.assign(win, {document:doc, CustomEvent:class {constructor(type, options) {this.type=type;this.detail=options.detail;}}, location:{hash:'#case='+seed.cases[0].id}, crypto:{randomUUID(){throw Error('write key forbidden');}}, Blob:globalThis.Blob,
     URL:{createObjectURL(){throw Error('automatic export forbidden');},revokeObjectURL(){}},
     history:{replaceState(a,b,hash){win.location.hash=hash;},pushState(a,b,hash){win.location.hash=hash;}},
     fetch:async (url,options)=>{ calls.push(url); assert.equal(options.method, undefined); if(url==='/api/cases') return {ok:true,json:async()=>({mode:'PUBLIC_READ_ONLY',cases:seed.cases.map(c=>({id:c.id,question:c.question,recordedRunCount:0}))})}; return new Promise(resolve=>pending.push({url,resolve})); }});

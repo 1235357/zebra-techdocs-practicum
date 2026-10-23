@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "publicationReceipts": [
+    {
+      "id": "PUBLIC-PARAPHRASE-20261023",
+      "status": "APPROVED",
+      "scope": "PUBLIC_PARAPHRASE",
+      "artifactSha256s": [
+        "7b2f40e64e6dcc261d89cd00c35a7305eec3efa31d3987d03de58e8fdc6cf572",
+        "35ff04fcd52fc3d4362e1f749c4adf9648212efab1b4f1ef3efa933e47bd77a8",
+        "348ade454466e8404f7fe3fc45da93f767ff7a6f3326eafb186b4258239206cb"
+      ],
+      "authorityBasis": "Direct user rebuild request; root-approved paraphrase-only public case, excluding source replies, screenshots and private transcripts"
+    }
+  ],
+  "executionReceipts": [],
+  "sourceTraceReceipts": [],
+  "cases": [
+    {
+      "id": "WEB-DOCS-PILOT-01",
+      "title": "Can public documentation support an Android web integration decision?",
+      "question": "We are evaluating a web application on Zebra Android devices and prefer Chrome, considering Enterprise Browser where necessary. Normal operation should not require an external PC or Windows application. We need to decide how to: (1) receive barcode data and symbology without input focus; (2) start and stop scanning from on-screen buttons; (3) handle physical keys, including scanner triggers; (4) save application files on Android 13 or later; (5) hide or disable navigation controls and restore them safely; (6) transfer configured settings between devices; and (7) switch between OCR and barcode scanning from one page. The reported device names are TC22, TC201, and TC501; these identifiers and their compatibility are unverified. What can the documented approaches support, what limitations apply, and what minimum device, software, configuration, or licensing details must we clarify before choosing an implementation?",
+      "questionSha256": "7b2f40e64e6dcc261d89cd00c35a7305eec3efa31d3987d03de58e8fdc6cf572",
+      "questionRepresentation": "PUBLIC_PARAPHRASE",
+      "sourceKind": "USER_PROVIDED_PUBLIC_FORUM_TEXT",
+      "sourceVerification": "NOT_INDEPENDENTLY_VERIFIED",
+      "sourceObservedAt": null,
+      "requirements": [
+        {
+          "id": "S1",
+          "text": "Receive barcode data and symbology without input focus"
+        },
+        {
+          "id": "S2",
+          "text": "Start and stop scanning from on-screen buttons"
+        },
+        {
+          "id": "S3",
+          "text": "Handle physical keys and scanner triggers"
+        },
+        {
+          "id": "S4",
+          "text": "Save application files on Android 13 or later"
+        },
+        {
+          "id": "S5",
+          "text": "Hide or disable navigation controls and restore them safely"
+        },
+        {
+          "id": "S6",
+          "text": "Transfer configured settings between devices"
+        },
+        {
+          "id": "S7",
+          "text": "Switch between OCR and barcode scanning from one page"
+        }
+      ],
+      "reportedContext": {
+        "deviceModels": "TC22, TC201, TC501 (reported identifiers; unverified)",
+        "androidVersion": null,
+        "mxVersion": null,
+        "dataWedgeVersion": null,
+        "enterpriseBrowserVersion": null,
+        "scannerHardware": null,
+        "ocrTypeAndLicense": null,
+        "managementPolicy": null,
+        "operatingConstraint": "Normal operation without an external PC or Windows application"
+      },
+      "missingContext": [
+        "androidVersion",
+        "mxVersion",
+        "dataWedgeVersion",
+        "enterpriseBrowserVersion",
+        "scannerHardware",
+        "ocrTypeAndLicense",
+        "managementPolicy"
+      ],
+      "conditions": [
+        {
+          "id": "D1-PARAPHRASE-DISCOVERY",
+          "label": "Public-AI discovery pilot — observational",
+          "questionSha256": "7b2f40e64e6dcc261d89cd00c35a7305eec3efa31d3987d03de58e8fdc6cf572",
+          "sourcePolicy": "DOCS_DISCOVERY_OBSERVATIONAL",
+          "externalRetrievalAllowed": true,
+          "neutralInstructions": "Use public Zebra technical documentation to assess the question. Separate documented support, documented limitations, and missing information. Cite the documents and versions you actually use. Do not consult forum replies or treat an unverified device identifier as a confirmed product. This is an observational discovery pilot; source isolation is not certified.",
+          "documents": [],
+          "documentPacketSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "modelInputText": "Use public Zebra technical documentation to assess the question. Separate documented support, documented limitations, and missing information. Cite the documents and versions you actually use. Do not consult forum replies or treat an unverified device identifier as a confirmed product. This is an observational discovery pilot; source isolation is not certified.\n\nQUESTION (PUBLIC PARAPHRASE)\nWe are evaluating a web application on Zebra Android devices and prefer Chrome, considering Enterprise Browser where necessary. Normal operation should not require an external PC or Windows application. We need to decide how to: (1) receive barcode data and symbology without input focus; (2) start and stop scanning from on-screen buttons; (3) handle physical keys, including scanner triggers; (4) save application files on Android 13 or later; (5) hide or disable navigation controls and restore them safely; (6) transfer configured settings between devices; and (7) switch between OCR and barcode scanning from one page. The reported device names are TC22, TC201, and TC501; these identifiers and their compatibility are unverified. What can the documented approaches support, what limitations apply, and what minimum device, software, configuration, or licensing details must we clarify before choosing an implementation?\n\nOFFICIAL DOCUMENT PACKET\n[]",
+          "modelInputSha256": "35ff04fcd52fc3d4362e1f749c4adf9648212efab1b4f1ef3efa933e47bd77a8",
+          "preparationStatus": "PREPARED"
+        },
+        {
+          "id": "D2-PARAPHRASE-FIXED-DOCS",
+          "label": "Fixed official-document packet — awaiting documents",
+          "questionSha256": "7b2f40e64e6dcc261d89cd00c35a7305eec3efa31d3987d03de58e8fdc6cf572",
+          "sourcePolicy": "FIXED_DOCS_ONLY",
+          "externalRetrievalAllowed": false,
+          "neutralInstructions": "Use only the official document packet included below. Do not browse or use forum replies. For each requirement, distinguish an evidence-supported path, an evidence-supported limitation, a necessary clarification, and insufficient evidence. Cite document IDs and applicable versions. Do not infer unknown device, software, hardware, or license details.",
+          "documents": [],
+          "documentPacketSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "modelInputText": "Use only the official document packet included below. Do not browse or use forum replies. For each requirement, distinguish an evidence-supported path, an evidence-supported limitation, a necessary clarification, and insufficient evidence. Cite document IDs and applicable versions. Do not infer unknown device, software, hardware, or license details.\n\nQUESTION (PUBLIC PARAPHRASE)\nWe are evaluating a web application on Zebra Android devices and prefer Chrome, considering Enterprise Browser where necessary. Normal operation should not require an external PC or Windows application. We need to decide how to: (1) receive barcode data and symbology without input focus; (2) start and stop scanning from on-screen buttons; (3) handle physical keys, including scanner triggers; (4) save application files on Android 13 or later; (5) hide or disable navigation controls and restore them safely; (6) transfer configured settings between devices; and (7) switch between OCR and barcode scanning from one page. The reported device names are TC22, TC201, and TC501; these identifiers and their compatibility are unverified. What can the documented approaches support, what limitations apply, and what minimum device, software, configuration, or licensing details must we clarify before choosing an implementation?\n\nOFFICIAL DOCUMENT PACKET\n[]",
+          "modelInputSha256": "348ade454466e8404f7fe3fc45da93f767ff7a6f3326eafb186b4258239206cb",
+          "preparationStatus": "DOCUMENTS_PENDING"
+        }
+      ],
+      "runs": [
+        {
+          "id": "PLANNED-D1",
+          "caseId": "WEB-DOCS-PILOT-01",
+          "conditionId": "D1-PARAPHRASE-DISCOVERY",
+          "modelInputSha256": "35ff04fcd52fc3d4362e1f749c4adf9648212efab1b4f1ef3efa933e47bd77a8",
+          "executionStatus": "NOT_RUN",
+          "isolationStatus": "NOT_AUDITED",
+          "reviewStatus": "NOT_REVIEWED",
+          "hardwareStatus": "NOT_RUN",
+          "observedAt": null,
+          "providerDisplay": null,
+          "modelDisplay": null,
+          "exactModelVersion": null,
+          "visibleSettings": {
+            "temperature": null,
+            "seed": null,
+            "tools": null,
+            "historyIsolation": null
+          },
+          "output": null,
+          "executionEvidenceId": null,
+          "sourceTraceId": null,
+          "claims": [],
+          "requirementResults": [],
+          "exclusionReasons": []
+        },
+        {
+          "id": "PLANNED-D2",
+          "caseId": "WEB-DOCS-PILOT-01",
+          "conditionId": "D2-PARAPHRASE-FIXED-DOCS",
+          "modelInputSha256": "348ade454466e8404f7fe3fc45da93f767ff7a6f3326eafb186b4258239206cb",
+          "executionStatus": "NOT_RUN",
+          "isolationStatus": "NOT_AUDITED",
+          "reviewStatus": "NOT_REVIEWED",
+          "hardwareStatus": "NOT_RUN",
+          "observedAt": null,
+          "providerDisplay": null,
+          "modelDisplay": null,
+          "exactModelVersion": null,
+          "visibleSettings": {
+            "temperature": null,
+            "seed": null,
+            "tools": null,
+            "historyIsolation": null
+          },
+          "output": null,
+          "executionEvidenceId": null,
+          "sourceTraceId": null,
+          "claims": [],
+          "requirementResults": [],
+          "exclusionReasons": []
+        }
+      ],
+      "recommendations": [
+        {
+          "id": "PLAN-01",
+          "kind": "MISSING_EVIDENCE",
+          "text": "Capture and review versioned official documents, freeze the approved input, then record an authorized existing-AI run before evaluating these requirements.",
+          "status": "PROPOSED",
+          "basisRunIds": [],
+          "basisClaimIds": []
+        }
+      ],
+      "publicationReviewId": "PUBLIC-PARAPHRASE-20261023"
+    }
+  ]
+}

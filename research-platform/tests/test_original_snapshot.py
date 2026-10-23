@@ -275,6 +275,8 @@ class OriginalSnapshotTests(unittest.TestCase):
     def seed_fixture(self):
         data = self.root / "data"
         data.mkdir(exist_ok=True)
+        (data / "research_public.json").write_bytes(
+            (Path(__file__).resolve().parents[1] / "data" / "research_public.json").read_bytes())
         seed = data / "seed.json"
         seed.write_text(json.dumps({"schemaVersion": 1, "cases": [], "runs": []}))
         return seed
