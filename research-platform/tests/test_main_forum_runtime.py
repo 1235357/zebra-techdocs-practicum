@@ -72,3 +72,20 @@ class MainForumRuntimeTests(unittest.TestCase):
                 self.assertEqual(client.get("/original/").status_code, 404)
                 self.assertEqual(client.get("/api/cases").status_code, 503)
                 self.assertEqual(client.post("/api/analyses").status_code, 503)
+
+    def test_exact_tc75_preview_uses_public_snapshot_without_database(self):
+        values = self.values(VERCEL_ENV="preview", VERCEL_GIT_COMMIT_REF="dev/tc75-source-review-20261023")
+        with patch("backend.vercel_preview.create_vercel_preview_app", side_effect=AssertionError("Persistent fallback")), TestClient(create_vercel_app(values)) as client:
+            self.assertEqual(client.get("/original/").status_code, 200)
+            self.assertEqual(client.get("/api/health").json()["mode"], "PUBLIC_READ_ONLY")
+            self.assertFalse(client.get("/api/health").json()["persistentStorage"])
+            self.assertEqual(client.post("/api/analyses").status_code, 403)
+            detail = client.get("/api/cases/DW-SO-69180232").json()
+            self.assertEqual(detail["sourceReview"]["documentVersion"], "6.2")
+            self.assertEqual(detail["runs"], [])
+
+    def test_tc75_preview_near_match_does_not_select_public_exception(self):
+        for ref in ("dev/tc75-source-review-20261023-x", "dev/tc75-source-review-20261023/", "DEV/tc75-source-review-20261023"):
+            with self.subTest(ref=ref), patch("backend.vercel_preview.create_vercel_preview_app", return_value="existing-preview-path") as existing:
+                self.assertEqual(create_vercel_app(self.values(VERCEL_ENV="preview", VERCEL_GIT_COMMIT_REF=ref)), "existing-preview-path")
+                existing.assert_called_once()

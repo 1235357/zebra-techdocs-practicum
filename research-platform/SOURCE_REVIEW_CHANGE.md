@@ -23,3 +23,5 @@ User explicitly requested dot cloud browser continuation. Existing logged-in1235
 ## TC75 additive source review, 2026-10-23
 
 The historical October 21 unavailable-path observation above remains unchanged. Today the official 6.2 API index and original StackOverflow question are readable and independently checked in dot cloud browser. A third exact-case-bound source review distinguishes legacy scanner intent syntax, enabled Barcode Input, runtime-only state, and absent return values. The public author's reported success is explicitly not our hardware reproduction. Frozen seed, model runs, storage and publishing behavior remain unchanged. This increment is a local candidate until its exact branch and deployment are separately verified.
+
+Preview acceptance found that the newly named development branch selected the existing persistent Preview adapter. No save was performed. The exact dev/tc75-source-review-20261023 branch now uses the existing public-read-only snapshot constructor before database configuration is read; no other Preview branch or production behavior changes. Added exact-target and near-match regression tests.
