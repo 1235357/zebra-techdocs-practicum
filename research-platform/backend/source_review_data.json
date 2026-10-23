@@ -28,5 +28,20 @@
     "condition": "The question labels 6.8.50 as an API version. The installed DataWedge version remains unknown and must not be silently replaced with that value.",
     "nextCheck": "Verify the installed version, active profile and intended delivery mode; then test how the application chooses the receiving field.",
     "notEstablished": "A documentation mechanism is not a confirmed fix. No new model answer or device test has been run."
+  },
+  "DW-SO-69180232": {
+    "caseSha256": "afda9cc9f2a717fcc78478cf5efe12d6f4d39db42e22ee547f62792486ce7619",
+    "reviewedAt": "2026-10-23",
+    "kind": "OFFICIAL_SOURCE_REVIEW",
+    "modelRun": false,
+    "deviceTested": false,
+    "title": "Legacy scanner control in DataWedge 6.2",
+    "url": "https://techdocs.zebra.com/datawedge/6-2/guide/api/#scannerinputplugin",
+    "documentVersion": "6.2",
+    "applicability": "VERSION_FAMILY_MATCH_NOT_DEVICE_VERIFIED",
+    "finding": "Official 6.2 documentation specifies scanner action com.symbol.datawedge.api.ACTION_SCANNERINPUTPLUGIN, extra com.symbol.datawedge.api.EXTRA_PARAMETER and ENABLE_PLUGIN or DISABLE_PLUGIN. This controls runtime scanner state, not persistent profile configuration. The generic ACTION also exists for other 6.2 commands; the two formats are not interchangeable.",
+    "condition": "Barcode Input must be enabled in the active profile. The case reports installed 6.2.24, a version-family match rather than exact-patch or TC75 verification. Suspend/resume are not listed scanner parameters.",
+    "nextCheck": "Verify the active profile and actual caller intent, then observe disable/enable and activity-return behavior with DWAPI logs. ScannerInputPlugin documents no return value: missing feedback alone does not establish failure.",
+    "notEstablished": "No model run or hardware reproduction. The original questioner reported success after restricting APIs to supported versions; that is author-reported, not independently tested. The exact final code and a unique root cause remain unverified."
   }
 }

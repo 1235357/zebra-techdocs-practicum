@@ -7,9 +7,9 @@ Independent student prototype, not official Zebra support. Scope: mobile compute
 ## Evidence contract
 
 - Sources: `data/seed.json`, `backend/source_review_data.json`, `backend/evidence.py`, `backend/public_demo.py`, and the existing frontend, bounded by `DEMO_CONTRACT.md`.
-- Five questions; two recorded exploratory runs; two additional supplementary official-source reviews. One case has neither a recorded run nor a supplementary review.
+- Five questions; two recorded exploratory runs; three supplementary official-source reviews. TC75 has a source review but still no model run.
 - Recorded evidence contains selected actual-response excerpts and editorial process notes, **not full raw outputs**. Exact backend model/version is unknown. No new model request is made by replaying it.
-- Source URLs below are copied from those local records, not freshly checked remote pages. Original question observations are dated 2026-10-18; runs 2026-10-20; supplementary reviews 2026-10-21.
+- Most source URLs below are copied from local records. The TC75 original question and official 6.2 API page were independently checked in dot cloud browser on 2026-10-23. Original question observations are dated 2026-10-18; runs 2026-10-20; supplementary reviews 2026-10-21 and 2026-10-23.
 - `DEMO_CAPABILITIES.json` contains case-by-case provenance, missing context, evidence status and next steps. `IMPLEMENTED_IN_CODE` is not a browser-test or deployment-success claim.
 
 ## Primary story: assist the engineer maintaining a forum
@@ -57,7 +57,7 @@ The previous three-/ten-minute evidence walkthroughs below remain useful after t
 | 3:00–4:45 | `#case=DW-SO-76280041`: unknown context → recorded run → 15.0 documentation applicability → next check. | Run `ZEBRA-20261020-PUBLIC-EXPLORATORY-02`: one exploratory response; recorded 190 words against 180. No silent version substitution; continuous behavior remains unverified. |
 | 4:45–6:00 | `#case=DW-SO-63054714`: no model evidence → supplementary official-source review. | DataWedge 7.0 APP_LIST / PACKAGE_NAME / ACTIVITY_LIST review. Reported 7.0.4 is a family match only; inspect actual association, API result and active profile before claiming resolution. |
 | 6:00–7:15 | `#case=DW-SO-58771736`: separate reported API version from installed version. | 6.8.50 is labelled an API version in the question, not a verified installation. 6.8 keystroke/TAB mechanisms do not prove routing to app-selected fields. No model run exists here. |
-| 7:15–8:00 | `#case=DW-SO-69180232`: deliberately show evidence absence. | TC75 / Android 5.1.1 / DataWedge 6.2.24 reported. No recorded model run and no supplementary official-source review. A blank evidence state must not be filled with an invented answer. |
+| 7:15–8:00 | `#case=DW-SO-69180232`: version-specific source review. | TC75 / Android 5.1.1 / DataWedge 6.2.24 reported. Show the legacy scanner API and missing return-value distinction. Historical author-reported success is not our device test or a new model answer. |
 | 8:00–9:00 | Return to a recorded case and failure review. | Connect observed problems to recommendations: verify receiver behavior; preserve installed-version unknown; enforce output-length requirements in a future experiment. Keep findings conditional. |
 | 9:00–10:00 | Close with evaluation plan and acceptance boundary. | Frozen authorized sample, comparison baseline, blinded rubric, preserved outputs/settings, held-out cases and runtime checks are future work. No benchmark has run. Deployment/browser acceptance is separate and must be independently verified. |
 
@@ -86,7 +86,8 @@ The previous three-/ten-minute evidence walkthroughs below remain useful after t
 
 ### DW-SO-69180232 — TC75 / enable or disable scanning
 - [Original public question](https://stackoverflow.com/questions/69180232/zebra-datawedge-6-2-24-enable-disable-not-working-on-zebra-tc75)
-- Status: **no recorded model evidence or supplementary official-source review**. No official URL is invented for this tour. Obtain matching official evidence and verified runtime context before proposing a diagnosis.
+- [DataWedge 6.2: ScannerInputPlugin](https://techdocs.zebra.com/datawedge/6-2/guide/api/#scannerinputplugin)
+- Status: official-source review only, not a model run. Contrast legacy scanner intent syntax with the newer sample, and distinguish absent return values from execution failure. The original author reported success with supported APIs; we have not reproduced it on hardware.
 
 ## Failure → recommendation → verification plan
 
