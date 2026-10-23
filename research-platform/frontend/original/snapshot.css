@@ -1,0 +1,54 @@
+/* Own static snapshot adapters. Original bytes remain in source/. */
+
+            .btn-zebra {
+            background-color: #00a7ff;
+            border: 2px solid #00a7ff;
+            color: #fff;
+            padding: 5px 10px;
+            width: auto;
+            display: inline-block;
+            font-size: 14px;
+            font-weight: bold;
+            box-sizing: border-box;
+            text-align: center;
+            transition: all .2s ease;
+            text-transform: capitalize;
+            box-shadow: 0 2px 3px 1px rgba(0,0,0,0.2);
+            }
+
+            .btn-center {
+                text-align: center;
+            }
+        
+
+            button.gsc-search-button-v2 {
+                height: 26px !important;
+                margin-top: 0 !important;
+                min-width: 13px !important;
+                padding: 5px 26px !important;
+                width: 68px !important;
+            }
+        
+.snapshot-inline-1{font-size: 16px;}
+.snapshot-inline-2{font-size: 12px;}
+.snapshot-inline-3{font-size: 16px;}
+.snapshot-inline-4{font-size: 12px;}
+.snapshot-inline-5{font-size: 16px;}
+.snapshot-inline-6{font-size: 12px;}
+.snapshot-inline-7{width:100%}
+
+[uk-slider] {overflow: hidden;}
+[uk-slider] .uk-slider-items > li {flex: 0 0 100%; width: 100%;}
+[uk-slider] .uk-slider-items > li:not(:first-child) {display: none;}
+[uk-cover] {height: 100%; width: 100%; object-fit: cover;}
+[uk-slider-item], .uk-slider-nav {visibility: hidden;}
+.gcse-search {min-height: 92px; box-sizing: border-box; padding: 16px 24px; background: #fff; border-radius: 15px; display: flex; align-items: center; gap: 20px;}
+.snapshot-search-box {height: 58px; width: 63%; max-width: 644px; border: 1px solid #dadce0; border-radius: 4px; display: flex; align-items: center; gap: 8px; color: #5f6368; padding: 0 20px; flex-shrink: 0;}
+.snapshot-search-icon {width: 14px; height: 14px; border: 2px solid #4d5156; border-radius: 50%; position: relative; margin-right: 14px;}
+.snapshot-search-icon::after {content: ''; width: 7px; height: 2px; position: absolute; background: #4d5156; transform: rotate(45deg); top: 10px; left: 9px;}
+.snapshot-search-small {font: 9px Arial, sans-serif;}
+.snapshot-search-google {font: 14px Arial, sans-serif;}
+.snapshot-search-note {font-size: 12px; color: #666;}
+.nws_link [uk-icon]::before {content: ''; display: inline-block; width: 8px; height: 8px; border-right: 1px solid currentColor; border-top: 1px solid currentColor; transform: rotate(45deg);}
+@media(max-width: 600px) {.gcse-search {display: block; padding: 12px;} .snapshot-search-box {width: 100%; height: 48px;} .snapshot-search-note {display: block; margin-top: 8px;}}
+

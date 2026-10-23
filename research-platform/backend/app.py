@@ -1,0 +1,378 @@
+"""Shared bounded API with local persistence and unavailable Preview preparation."""
+
+from pathlib import Path
+import hashlib
+import os
+import re
+import stat
+from urllib.parse import urlsplit
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
+
+from .contracts import StartupError, load_seed, strict_json
+from .store import Store
+from .storage import (AnalysisStore, IdempotencyConflictError, NotFoundError,
+                      StorageUnavailableError, UnavailablePreviewStore)
+from .preview_config import PreviewSettings, validate_preview_origin
+
+
+MAX_BODY_BYTES = 20 * 1024
+MAX_ORIGINAL_FILES = 256
+MAX_ORIGINAL_FILE_BYTES = 4 * 1024 * 1024
+MAX_ORIGINAL_TOTAL_BYTES = 30 * 1024 * 1024
+MAX_ORIGINAL_MANIFEST_BYTES = 256 * 1024
+ORIGINAL_MEDIA_TYPES = {
+    ".html": "text/html", ".css": "text/css", ".js": "application/javascript",
+    ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml",
+    ".webp": "image/webp", ".avif": "image/avif", ".ico": "image/x-icon",
+    ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
+    ".otf": "font/otf", ".eot": "application/vnd.ms-fontobject",
+}
+SECURITY_HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
+                               "connect-src 'self'; img-src 'none'; font-src 'none'; "
+                               "object-src 'none'; base-uri 'none'; form-action 'none'; "
+                               "frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+# This snapshot feature may render only same-origin images/fonts. It does not
+# enable remote resources, inline script/style, eval, frames, or form submission.
+ORIGINAL_SECURITY_HEADERS = {
+    **SECURITY_HEADERS,
+    "Content-Security-Policy": SECURITY_HEADERS["Content-Security-Policy"].replace(
+        "img-src 'none'; font-src 'none'", "img-src 'self'; font-src 'self'"),
+}
+
+
+class APIError(Exception):
+    def __init__(self, status, code, message):
+        self.status, self.code, self.message = status, code, message
+
+
+def _error(status, code, message):
+    return JSONResponse(status_code=status, content={"error": {"code": code, "message": message}})
+
+
+def _configuration(db_path, frontend_dir, origin, *, allow_original_snapshot=False):
+    if not isinstance(origin, str):
+        raise StartupError("An exact loopback origin must be configured")
+    try:
+        parsed = urlsplit(origin)
+        if (parsed.scheme not in {"http", "https"}
+                or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
+                or parsed.username is not None or parsed.password is not None
+                or parsed.path or parsed.query or parsed.fragment
+                or parsed.port is None
+                or origin != f"{parsed.scheme}://{parsed.netloc}"):
+            raise ValueError("Not an exact loopback origin with port")
+    except ValueError as exc:
+        raise StartupError("An exact loopback origin with explicit port must be configured") from exc
+    frontend = Path(frontend_dir).resolve()
+    source_root = Path(__file__).resolve().parents[1]
+    repository = next((parent for parent in (source_root, *source_root.parents)
+                       if (parent / ".git").exists()), source_root)
+    raw_db = Path(db_path)
+    if not raw_db.is_absolute():
+        raise StartupError("Database path must be explicit and absolute")
+    database = raw_db.resolve()
+    if any(database.is_relative_to(root) for root in (source_root, repository, frontend)):
+        raise StartupError("Database must be outside source, repository and published frontend")
+    if not database.parent.is_dir() or (database.exists() and not database.is_file()):
+        raise StartupError("Database parent must exist and database path must be a regular file")
+    return database, _frontend_assets(frontend, allow_original_snapshot=allow_original_snapshot)
+
+
+def _frontend_assets(frontend_dir, *, allow_original_snapshot=False):
+    frontend = Path(frontend_dir).resolve()
+    if not frontend.is_dir():
+        raise StartupError("Configured frontend directory is unavailable")
+    assets = {}
+    for route, filename, media_type in (
+            ("/", "index.html", "text/html"),
+            ("/app.js", "app.js", "application/javascript"),
+            ("/style.css", "style.css", "text/css"),
+            ("/concept-demo.js", "concept-demo.js", "application/javascript"),
+            ("/concept-demo.css", "concept-demo.css", "text/css"),
+            ("/review-workspace.js", "review-workspace.js", "application/javascript"),
+            ("/review-workspace.css", "review-workspace.css", "text/css")):
+        asset = (frontend / filename).resolve()
+        if not asset.is_relative_to(frontend) or not asset.is_file():
+            raise StartupError(f"Required fixed frontend asset is unavailable: {filename}")
+        # Snapshot only these fixed assets; never serve an arbitrary filesystem path.
+        assets[route] = (asset.read_bytes(), media_type)
+    if allow_original_snapshot is True:
+        assets.update(_original_assets(frontend))
+    return assets
+
+
+def _read_original_file(root_fd, parts, limit):
+    """Read a bounded regular file, without following any relative symlink.
+
+    Directory descriptors pin the traversed directory even if a path is renamed
+    during startup. No path supplied by an HTTP request reaches this function.
+    """
+    directories = []
+    parent_fd = root_fd
+    try:
+        for part in parts[:-1]:
+            parent_fd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                dir_fd=parent_fd)
+            directories.append(parent_fd)
+        descriptor = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                             dir_fd=parent_fd)
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode):
+                raise StartupError("Original snapshot assets must be regular files")
+            if metadata.st_size > limit:
+                raise StartupError("Original snapshot file exceeds its byte limit")
+            with os.fdopen(descriptor, "rb", closefd=False) as source:
+                content = source.read(limit + 1)
+            if len(content) > limit:
+                raise StartupError("Original snapshot file exceeds its byte limit")
+            return content
+        finally:
+            os.close(descriptor)
+    finally:
+        for descriptor in reversed(directories):
+            os.close(descriptor)
+
+
+def _original_assets(frontend):
+    """Load an optional, strictly allowlisted immutable snapshot at construction.
+
+    Manifest schema: {"files": [{"path", "sha256", "mediaType"}]}. Unlisted
+    files (including the manifest itself) are never exposed. An absent directory
+    or manifest leaves all existing routes unchanged; a present invalid manifest
+    fails startup rather than partially publishing files.
+    """
+    root_fd = None
+    try:
+        try:
+            root_fd = os.open(frontend / "original",
+                              os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        except FileNotFoundError:
+            return {}
+        try:
+            raw_manifest = _read_original_file(
+                root_fd, ["asset-manifest.json"], MAX_ORIGINAL_MANIFEST_BYTES)
+        except FileNotFoundError:
+            return {}
+        manifest = strict_json(raw_manifest)
+        if (type(manifest) is not dict or set(manifest) != {"files"}
+                or type(manifest["files"]) is not list
+                or len(manifest["files"]) > MAX_ORIGINAL_FILES):
+            raise StartupError("Invalid original snapshot manifest schema or file count")
+        assets, seen, components = {}, set(), {}
+        total = 0
+        for item in manifest["files"]:
+            if type(item) is not dict or set(item) != {"path", "sha256", "mediaType"}:
+                raise StartupError("Invalid original snapshot file fields")
+            path, digest, media_type = item["path"], item["sha256"], item["mediaType"]
+            if (type(path) is not str or len(path) > 512
+                    or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)*", path) is None
+                    or any(len(part) > 128 or part.endswith(".") for part in path.split("/"))
+                    or path.casefold() == "asset-manifest.json"):
+                raise StartupError("Invalid original snapshot relative path")
+            if path.casefold() in seen:
+                raise StartupError("Duplicate or case-colliding original snapshot path")
+            seen.add(path.casefold())
+            # Also reject A/one.js versus a/two.js: sibling directories cannot
+            # acquire platform-dependent case aliases even with distinct files.
+            parts = path.split("/")
+            for index in range(len(parts)):
+                prefix = "/".join(parts[:index + 1])
+                prior = components.setdefault(prefix.casefold(), prefix)
+                if prior != prefix:
+                    raise StartupError("Case-colliding original snapshot path component")
+            if (type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                    or type(media_type) is not str
+                    or ORIGINAL_MEDIA_TYPES.get(Path(path).suffix) != media_type):
+                raise StartupError("Invalid original snapshot digest or media type")
+            content = _read_original_file(
+                root_fd, parts, min(MAX_ORIGINAL_FILE_BYTES, MAX_ORIGINAL_TOTAL_BYTES - total))
+            total += len(content)
+            if total > MAX_ORIGINAL_TOTAL_BYTES:
+                raise StartupError("Original snapshot exceeds its total byte limit")
+            if hashlib.sha256(content).hexdigest() != digest:
+                raise StartupError("Original snapshot hash mismatch")
+            assets["/original/" + path] = (content, media_type)
+        if "/original/index.html" in assets:
+            assets["/original/"] = assets["/original/index.html"]
+        return assets
+    except (OSError, ValueError, RecursionError) as exc:
+        raise StartupError("Unable to load the original snapshot safely") from exc
+    finally:
+        if root_fd is not None:
+            os.close(root_fd)
+
+
+async def _read_request(request, origin):
+    if origin is None:
+        raise APIError(503, "STORAGE_UNAVAILABLE", "Persistent storage is unavailable.")
+    origins = request.headers.getlist("origin")
+    if origins != [origin]:
+        raise APIError(403, "ORIGIN_DENIED", "Request origin is not allowed.")
+    content_types = request.headers.getlist("content-type")
+    if (len(content_types) != 1
+            or content_types[0].split(";", 1)[0].strip().lower() != "application/json"
+            or request.headers.get("content-encoding", "identity").lower() != "identity"):
+        raise APIError(415, "UNSUPPORTED_MEDIA_TYPE", "Use application/json with UTF-8 encoding.")
+    lengths = request.headers.getlist("content-length")
+    if lengths:
+        if len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,20}", lengths[0]):
+            raise APIError(400, "BAD_JSON", "Invalid request body metadata.")
+        if int(lengths[0]) > MAX_BODY_BYTES:
+            raise APIError(413, "BODY_TOO_LARGE", "JSON body exceeds 20 KiB.")
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_BODY_BYTES:
+            raise APIError(413, "BODY_TOO_LARGE", "JSON body exceeds 20 KiB.")
+        body.extend(chunk)
+    try:
+        data = strict_json(body)
+    except (ValueError, RecursionError):
+        raise APIError(400, "BAD_JSON", "Body must be valid strict UTF-8 JSON.") from None
+    if (type(data) is not dict or set(data) != {"caseId", "idempotencyKey"}
+            or type(data["caseId"]) is not str or not data["caseId"]
+            or type(data["idempotencyKey"]) is not str
+            or re.fullmatch(r"[A-Za-z0-9_-]{8,80}", data["idempotencyKey"]) is None):
+        raise APIError(422, "INVALID_REQUEST", "Expected caseId and a valid idempotencyKey only.")
+    return data
+
+
+def create_app(db_path, seed_path, frontend_dir, origin, *, allow_original_snapshot=False):
+    """Explicit local startup; construction validates and atomically initializes SQLite.
+
+    The caller must bind only to loopback. This is not production authentication,
+    a live model endpoint, or durable serverless/cloud storage.
+    """
+    database, assets = _configuration(db_path, frontend_dir, origin,
+                                     allow_original_snapshot=allow_original_snapshot)
+    seed = load_seed(seed_path)
+    store = Store(database, seed)
+    return _compose_app(store, assets, origin)
+
+
+def create_preview_app(settings: PreviewSettings, frontend_dir, *, store=None,
+                       allow_original_snapshot=False):
+    """Preparation only: no DB access/migration or authentication implementation.
+
+    Default persistence is unavailable (503), never SQLite or in-memory success.
+    Injected stores are an internal testing/composition seam, not user input.
+    Do not deploy until protected access and real persistence are verified.
+    """
+    if not isinstance(settings, PreviewSettings):
+        raise StartupError("Explicit PreviewSettings are required")
+    origin = validate_preview_origin(settings.origin)
+    assets = _frontend_assets(frontend_dir, allow_original_snapshot=allow_original_snapshot)
+    return _compose_app(UnavailablePreviewStore() if store is None else store, assets, origin)
+
+
+def create_unavailable_preview_app(frontend_dir, *, allow_original_snapshot=False):
+    """Render fixed UI, but deny all data operations without a trusted origin."""
+    return _compose_app(UnavailablePreviewStore(), _frontend_assets(
+        frontend_dir, allow_original_snapshot=allow_original_snapshot), None)
+
+
+def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False):
+    app = FastAPI(title="Question analysis", version="0.2.0-dev", docs_url=None,
+                  redoc_url=None, openapi_url=None, redirect_slashes=False)
+    app.state.store = store
+    original_enabled = any(route.startswith("/original/") for route in assets)
+
+    @app.middleware("http")
+    async def secure_errors_and_headers(request, call_next):
+        try:
+            response = await call_next(request)
+        except Exception:
+            response = _error(500, "INTERNAL_ERROR", "The local service could not complete the request.")
+        headers = (ORIGINAL_SECURITY_HEADERS if original_enabled and request.url.path.startswith("/original/")
+                   else SECURITY_HEADERS)
+        response.headers.update(headers)
+        return response
+
+    @app.exception_handler(APIError)
+    async def api_error_handler(_request, exc):
+        return _error(exc.status, exc.code, exc.message)
+
+    @app.exception_handler(StorageUnavailableError)
+    async def unavailable_handler(_request, _exc):
+        return _error(503, "STORAGE_UNAVAILABLE", "Persistent storage is unavailable.")
+
+    @app.exception_handler(NotFoundError)
+    async def not_found_handler(_request, _exc):
+        return _error(404, "NOT_FOUND", "Requested record was not found.")
+
+    @app.exception_handler(IdempotencyConflictError)
+    async def conflict_handler(_request, _exc):
+        return _error(409, "IDEMPOTENCY_CONFLICT", "Idempotency key belongs to a different request.")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_handler(_request, _exc):
+        return _error(422, "INVALID_REQUEST", "Request does not match the supported interface.")
+
+    @app.exception_handler(HTTPException)
+    async def http_error_handler(_request, exc):
+        if exc.status_code in {404, 405}:
+            return _error(404, "NOT_FOUND", "Requested route was not found.")
+        return _error(500, "INTERNAL_ERROR", "The local service could not complete the request.")
+
+    @app.get("/api/health")
+    def health():
+        return store.readiness()
+
+    @app.get("/api/cases")
+    def cases():
+        return {"cases": store.list_cases(), "mode": "PUBLIC_READ_ONLY" if public_read_only else "PERSISTENT_REVIEW"}
+
+    @app.get("/api/cases/{case_id}")
+    def case_detail(case_id: str):
+        from .source_review import source_review
+        detail = store.get_case(case_id)
+        review = source_review(detail["case"])
+        return {**detail, "sourceReview": review} if review else detail
+
+    @app.post("/api/analyses")
+    async def create_analysis(request: Request):
+        if public_read_only:
+            raise APIError(403, "PUBLIC_READ_ONLY", "This public demo is read-only; saved analyses are unavailable.")
+        data = await _read_request(request, origin)
+        return await run_in_threadpool(store.create_analysis, data["caseId"], data["idempotencyKey"])
+
+    @app.get("/api/analyses/{analysis_id}")
+    def analysis_detail(analysis_id: str):
+        if public_read_only:
+            raise APIError(403, "PUBLIC_READ_ONLY", "This public demo is read-only; saved analyses are unavailable.")
+        return {"analysis": store.get_analysis(analysis_id)}
+
+    @app.get("/")
+    @app.get("/app.js")
+    @app.get("/style.css")
+    @app.get("/concept-demo.js")
+    @app.get("/concept-demo.css")
+    @app.get("/review-workspace.js")
+    @app.get("/review-workspace.css")
+    def frontend(request: Request):
+        content, media_type = assets[request.url.path]
+        return Response(content=content, media_type=media_type)
+
+    @app.get("/original/")
+    @app.get("/original/{path:path}")
+    def original_frontend(request: Request):
+        asset = assets.get(request.url.path)
+        if asset is None:
+            raise APIError(404, "NOT_FOUND", "Requested route was not found.")
+        content, media_type = asset
+        return Response(content=content, media_type=media_type)
+
+    return app

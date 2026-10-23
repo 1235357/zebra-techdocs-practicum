@@ -1,0 +1,201 @@
+{
+  "capturedAt": "2026-10-23T02:05:31.058577+00:00",
+  "homepage": {
+    "url": "https://techdocs.zebra.com/",
+    "bytes": 103633,
+    "sha256": "585840273897b6567dbfea128ade072926a985303bb5f45cf836a37290605fbf"
+  },
+  "bounds": {
+    "maxBytes": 31457280,
+    "maxFileBytes": 4194304,
+    "maxAssets": 64,
+    "maxConcurrentFetches": 4
+  },
+  "resources": [
+    {
+      "url": "https://techdocs.zebra.com/favicon.ico",
+      "status": 200,
+      "contentType": "image/vnd.microsoft.icon",
+      "bytes": 15086,
+      "sha256": "820282fd1ab89cbc2ef504c869eafb5c375c4cb15cf2a33ffc5b3de7de569258",
+      "sourcePath": "source/favicon.ico"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/css/bootstrap.min.css",
+      "status": "preserved",
+      "bytes": 113498,
+      "sha256": "04a5b2ddea54cfdee90861e77e75d2dde2125ab9017a6fa8282beabe1ede7792",
+      "sourcePath": "source/home/css/bootstrap.min.css"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/css/font-awesome.min.css",
+      "status": 404,
+      "excluded": true,
+      "reason": "Origin returned HTTP error; no substitute source used."
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/css/style.css",
+      "status": "preserved",
+      "bytes": 17954,
+      "sha256": "5a2c0e2ccdc8a0531c95e29e2c6c5a843598c749659739ac1a160247061f672f",
+      "sourcePath": "source/home/css/style.css"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/css/uikit.min.css",
+      "status": "preserved",
+      "bytes": 273317,
+      "sha256": "037caedf28806bec3890f0cd576f86a861d8f0f20643d64057bf4fcf96bc7f71",
+      "sourcePath": "source/home/css/uikit.min.css"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/fonts/ProximaNova-Bold.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 39420,
+      "sha256": "78eb01b9e4d08ec8b13d725bf903b5d093f5c0b3f5931e929a27bee2603fcce5",
+      "sourcePath": "source/home/fonts/ProximaNova-Bold.woff2"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/fonts/ProximaNova-Regular.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 31036,
+      "sha256": "34a99a600903d201b655b2ff68e0bd12a51f8aa6590e2d99515c1d3f8de4d6e3",
+      "sourcePath": "source/home/fonts/ProximaNova-Regular.woff2"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/fonts/ProximaNova-Semibold.woff2",
+      "status": 200,
+      "contentType": "font/woff2",
+      "bytes": 30604,
+      "sha256": "f4b77f4522f1806b424b02d21a3dad6ba4e4f295b81dcfb4d4be3eede2f1bcf6",
+      "sourcePath": "source/home/fonts/ProximaNova-Semibold.woff2"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/fonts/glyphicons-halflings-regular.woff",
+      "status": 404,
+      "excluded": true,
+      "reason": "Origin returned HTTP error; no substitute source used."
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/admin-icon.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 13646,
+      "sha256": "75f667970c48caff519591068c7f7c87a21a5b31e2295d542c03828083d38ab5",
+      "sourcePath": "source/home/images/admin-icon.svg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/barcode-scanners.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 22032,
+      "sha256": "1586bf74cb21cd36bc118bcb918dd1c39ad9d31149598b9fd956a3e14edec756",
+      "sourcePath": "source/home/images/barcode-scanners.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/dev-icon.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 8836,
+      "sha256": "9e441bfb67810984ab3e572d6283e8b0bf98f452139128736b0f28f1289ed629",
+      "sourcePath": "source/home/images/dev-icon.svg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/logo.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 5676,
+      "sha256": "0421b7cd115bab81d2be9ee1e35d8f2d34ba8a3774c25108b9257f1d007460ad",
+      "sourcePath": "source/home/images/logo.png"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/mobile-computers.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 55467,
+      "sha256": "60a21b068e397e7711bddcf4df3cd1cfee4bc772dd3d081c0391c79ada517b68",
+      "sourcePath": "source/home/images/mobile-computers.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/nws2.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 86352,
+      "sha256": "df93902425f4a8aaf3a3f11f7b8cdba5ddab9c4ad5942d67b370080794cf5df5",
+      "sourcePath": "source/home/images/nws2.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/nws4.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 41256,
+      "sha256": "c595873ab65166f5a052202371a0d837920b60ea06086fa31e1450cf83ae39a1",
+      "sourcePath": "source/home/images/nws4.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/partner-laptop.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 255956,
+      "sha256": "d20cd1126fb7dd54a93ab601ed318add6707761bd1d790a5403bd8f71c141cbf",
+      "sourcePath": "source/home/images/partner-laptop.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/partner-whiteboard.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 111511,
+      "sha256": "36b1b8056a2c9c9a60464ef22ff74dcec49aa282b544f6a21d8892c7234185c6",
+      "sourcePath": "source/home/images/partner-whiteboard.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/partner.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 106737,
+      "sha256": "b99eba1ced392e4f142fc122f7d1fc908f7a36ac24fb1778630be68acddd45bb",
+      "sourcePath": "source/home/images/partner.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/printers.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 25862,
+      "sha256": "bfe3aae82203d6dd7619a3ab776a73d9e98d18e9fe2106370c56aa9819380443",
+      "sourcePath": "source/home/images/printers.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/productivity-icon.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 8492,
+      "sha256": "d40630395a4ca72b6dd67f097cdfb6493479b683b15eb689ec6a34a12937cf92",
+      "sourcePath": "source/home/images/productivity-icon.svg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/rfid.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 81298,
+      "sha256": "cbf3cb9df00d589464940dffbd83ff8242c098fb2ebaad66c2efe246d4b089d2",
+      "sourcePath": "source/home/images/rfid.jpg"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/solutions.png",
+      "status": 200,
+      "contentType": "image/png",
+      "bytes": 1025897,
+      "sha256": "20d63282d1e691758977ace90047c81e0b7076d4ee92afd8e4d6fa00ee5d9cb8",
+      "sourcePath": "source/home/images/solutions.png"
+    },
+    {
+      "url": "https://techdocs.zebra.com/home/images/tc5x-tools.jpg",
+      "status": 200,
+      "contentType": "image/jpeg",
+      "bytes": 87598,
+      "sha256": "7ceabf7690a6ff6f82409b186b3538ee48509bf5bb4968f8600823232dc7fe58",
+      "sourcePath": "source/home/images/tc5x-tools.jpg"
+    }
+  ]
+}

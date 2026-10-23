@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "artifactPurpose": "Meeting evidence inventory; not an API schema or evaluation result",
+  "asOf": "2026-10-23",
+  "identity": "Independent student prototype; not official Zebra support",
+  "scope": "Mobile computers/tablets; this seed contains five mobile-computer questions, no tablet evidence",
+  "sourcePolicy": "Existing local public records only. URLs copied from records; no fresh remote availability/content verification claimed. No client transcript accessed.",
+  "provenance": {
+    "DEMO_CONTRACT.md": "7eb23905e57df9dc2e3874ef78f6db4ce58eeba5c2bea73d5fa69968070e7d88",
+    "data/seed.json": "32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408",
+    "backend/source_review_data.json": "c7d1cb33316e95069f9f8a874d7510677abbe742dd27566343dbeeb1530e864f",
+    "backend/evidence.py": "26dc2387e1f7efdb957bb329ab44af329599f02ea886159e56c506486e50d601"
+  },
+  "counts": {
+    "publicQuestions": 5,
+    "recordedRuns": 2,
+    "casesWithRecordedRuns": 2,
+    "supplementarySourceReviews": 2,
+    "deviceTests": 0
+  },
+  "capabilities": [
+    {
+      "id": "public_question_navigation",
+      "status": "IMPLEMENTED_IN_CODE",
+      "claim": "Five seeded questions; single #case=<id> routes and original-source links.",
+      "evidence": "frontend/app.js; data/seed.json"
+    },
+    {
+      "id": "reported_and_missing_context",
+      "status": "IMPLEMENTED_IN_CODE",
+      "claim": "Reported installed version and API version are distinct; missing values stay unknown.",
+      "evidence": "frontend/app.js; data/seed.json"
+    },
+    {
+      "id": "recorded_response_inspection",
+      "status": "RECORDED_EXPLORATORY",
+      "claim": "Two runs across two cases; selected excerpts and process notes, not full raw output or live responses.",
+      "evidence": "data/seed.json"
+    },
+    {
+      "id": "official_source_review",
+      "status": "RECORDED_SOURCE_REVIEW",
+      "claim": "Two additional cases have supplementary official-source research; these are not model runs.",
+      "evidence": "backend/source_review_data.json; backend/source_review.py"
+    },
+    {
+      "id": "public_read_only_boundary",
+      "status": "IMPLEMENTED_IN_CODE",
+      "claim": "Public application has no persistent storage; code sets public_read_only=True. Actual deployment must be checked separately.",
+      "evidence": "backend/public_demo.py"
+    },
+    {
+      "id": "deterministic_analysis",
+      "status": "IMPLEMENTED_IN_CODE",
+      "claim": "Evidence review helper is not a live AI answer. Public presentation must not imply saved analysis or enable writes.",
+      "evidence": "backend/evidence.py; frontend/app.js"
+    },
+    {
+      "id": "live_model_endpoint",
+      "status": "NOT_IMPLEMENTED",
+      "claim": "Recorded evidence explicitly states no website model endpoint exists.",
+      "evidence": "data/seed.json"
+    },
+    {
+      "id": "representative_blinded_evaluation",
+      "status": "NOT_RUN",
+      "claim": "No baseline, representative population, general accuracy estimate or customer acceptance.",
+      "evidence": "data/seed.json; backend/evidence.py"
+    },
+    {
+      "id": "hardware_and_language_specific_fix",
+      "status": "NOT_RUN",
+      "claim": "No device or Delphi code execution; causes and fixes unresolved.",
+      "evidence": "data/seed.json"
+    },
+    {
+      "id": "exact_backend_model_and_context_isolation",
+      "status": "NOT_VERIFIED",
+      "claim": "Observed UI labels do not identify backend version; Project-context isolation unverified.",
+      "evidence": "data/seed.json; backend/evidence.py"
+    },
+    {
+      "id": "zebra_forum_and_private_tickets",
+      "status": "NOT_IN_DATASET",
+      "claim": "All five original links are public StackOverflow, not Zebra forum posts or private customer tickets.",
+      "evidence": "data/seed.json"
+    },
+    {
+      "id": "shareable_deployment_and_browser_acceptance",
+      "status": "NOT_VERIFIED",
+      "claim": "Root must verify exact deployment, real browser path, keyboard/mobile behavior and test results before delivery claims.",
+      "evidence": "DEMO_CONTRACT.md"
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "DW-SO-69180232",
+      "route": "#case=DW-SO-69180232",
+      "question": "Enable or disable scanning using the sample on a TC75.",
+      "origin": "PUBLIC_STACKOVERFLOW",
+      "originalUrl": "https://stackoverflow.com/questions/69180232/zebra-datawedge-6-2-24-enable-disable-not-working-on-zebra-tc75",
+      "sourceObservedAt": "2026-10-18T17:52:52.000Z",
+      "reportedContext": {
+        "deviceModel": "TC75",
+        "androidVersion": "5.1.1",
+        "installedDataWedgeVersion": "6.2.24",
+        "reportedApiVersion": null,
+        "developmentEnvironment": null
+      },
+      "missingContext": [
+        "reportedApiVersion",
+        "developmentEnvironment"
+      ],
+      "modelEvidenceStatus": "ABSENT",
+      "recordedRunIds": [],
+      "officialSources": [],
+      "sourceReviewStatus": "ABSENT",
+      "clarification": "What API/action, development environment, active profile and actual response/logs are involved in enable/disable?",
+      "failureOrLimit": "No recorded model run or supplementary official-source review is present. Reported installed version 6.2.24 and device name alone establish no fix.",
+      "nextStep": "First obtain version-matched official documentation and verified runtime context in an authorized investigation; record actual observations rather than invent an answer.",
+      "deviceTestStatus": "NOT_RUN",
+      "resolutionStatus": "NOT_VERIFIED"
+    },
+    {
+      "caseId": "DW-SO-67463829",
+      "route": "#case=DW-SO-67463829",
+      "question": "Receive scan results in a Delphi application on a TC21.",
+      "origin": "PUBLIC_STACKOVERFLOW",
+      "originalUrl": "https://stackoverflow.com/questions/67463829/how-to-receive-android-intent-from-zebra-tc21-scanner-in-delphi-10-4-1-applicati",
+      "sourceObservedAt": "2026-10-18T17:52:52.000Z",
+      "reportedContext": {
+        "deviceModel": "TC21",
+        "androidVersion": "10",
+        "installedDataWedgeVersion": "8.2.60",
+        "reportedApiVersion": null,
+        "developmentEnvironment": "Delphi 10.4.1"
+      },
+      "missingContext": [
+        "reportedApiVersion"
+      ],
+      "modelEvidenceStatus": "RECORDED_EXPLORATORY",
+      "recordedRunIds": [
+        "ZEBRA-20261020-PUBLIC-EXPLORATORY-01"
+      ],
+      "officialSources": [
+        {
+          "title": "DataWedge 8.2: Intent Output",
+          "url": "https://techdocs.zebra.com/datawedge/8-2/guide/output/intent/",
+          "evidenceKind": "SUPPLIED_TO_RECORDED_RUN"
+        },
+        {
+          "title": "DataWedge 8.2: Receive Scanned Data (Java tutorial)",
+          "url": "https://techdocs.zebra.com/datawedge/8-2/guide/samples/tutorial-receivescanneddata/",
+          "evidenceKind": "SUPPLIED_TO_RECORDED_RUN"
+        }
+      ],
+      "sourceReviewStatus": "ABSENT",
+      "clarification": "Does the app receive a registered broadcast, or rely on activity intent callbacks? Verify actual registration, action/category and active profile; runtime logs and Delphi code are unavailable.",
+      "failureOrLimit": "The recorded first answer presupposed receiver-registration behavior not established by evidence. The follow-up was recorded as 209 words against a 180-word cap.",
+      "nextStep": "Obtain authorized receiver logs and inspect Delphi-specific registration before testing a version-matched change. Data extra selection alone does not explain a handler that never runs.",
+      "deviceTestStatus": "NOT_RUN",
+      "resolutionStatus": "NOT_VERIFIED"
+    },
+    {
+      "caseId": "DW-SO-63054714",
+      "route": "#case=DW-SO-63054714",
+      "question": "Associate an application with a programmatically created DataWedge profile.",
+      "origin": "PUBLIC_STACKOVERFLOW",
+      "originalUrl": "https://stackoverflow.com/questions/63054714/profile-is-created-but-there-are-no-apps-associated-in-datawedge-zebra-tc25",
+      "sourceObservedAt": "2026-10-18T17:52:52.000Z",
+      "reportedContext": {
+        "deviceModel": "TC25",
+        "androidVersion": null,
+        "installedDataWedgeVersion": "7.0.4",
+        "reportedApiVersion": null,
+        "developmentEnvironment": "Kotlin"
+      },
+      "missingContext": [
+        "androidVersion",
+        "reportedApiVersion"
+      ],
+      "modelEvidenceStatus": "ABSENT",
+      "recordedRunIds": [],
+      "officialSources": [
+        {
+          "title": "Profile-to-application association",
+          "url": "https://techdocs.zebra.com/datawedge/7-0/guide/api/setconfig/",
+          "evidenceKind": "OFFICIAL_SOURCE_REVIEW",
+          "documentVersion": "7.0",
+          "applicability": "VERSION_FAMILY_MATCH_NOT_DEVICE_VERIFIED"
+        }
+      ],
+      "sourceReviewStatus": "RECORDED_OFFICIAL_SOURCE_REVIEW",
+      "clarification": "What package/activity association bundle and API result are observed? Which Android version and active profile?",
+      "failureOrLimit": "A 7.0 documentation-family match is not verification of DataWedge 7.0.4 on TC25. No model answer exists in this seed.",
+      "nextStep": "Inspect APP_LIST, PACKAGE_NAME and ACTIVITY_LIST against the actual app, then inspect API result and active profile before claiming a fix.",
+      "deviceTestStatus": "NOT_RUN",
+      "resolutionStatus": "NOT_VERIFIED"
+    },
+    {
+      "caseId": "DW-SO-76280041",
+      "route": "#case=DW-SO-76280041",
+      "question": "Start scanning from an on-screen button on an MC33X.",
+      "origin": "PUBLIC_STACKOVERFLOW",
+      "originalUrl": "https://stackoverflow.com/questions/76280041/zebra-datawedge-how-to-trigger-a-scan-from-code",
+      "sourceObservedAt": "2026-10-18T17:52:52.000Z",
+      "reportedContext": {
+        "deviceModel": "MC33X",
+        "androidVersion": null,
+        "installedDataWedgeVersion": null,
+        "reportedApiVersion": null,
+        "developmentEnvironment": null
+      },
+      "missingContext": [
+        "androidVersion",
+        "installedDataWedgeVersion",
+        "reportedApiVersion",
+        "developmentEnvironment"
+      ],
+      "modelEvidenceStatus": "RECORDED_EXPLORATORY",
+      "recordedRunIds": [
+        "ZEBRA-20261020-PUBLIC-EXPLORATORY-02"
+      ],
+      "officialSources": [
+        {
+          "title": "DataWedge 15.0: Soft Scan Trigger — applicability to this device NOT_VERIFIED",
+          "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+          "evidenceKind": "SUPPLIED_TO_RECORDED_RUN"
+        }
+      ],
+      "sourceReviewStatus": "ABSENT",
+      "clarification": "What DataWedge and Android versions are installed? Which framework and active profile? One button press or repeated/continuous scanning?",
+      "failureOrLimit": "Recorded review reports 190 whitespace-delimited words against a 180-word cap. Supplied 15.0 documentation does not verify the installed version or continuous behavior.",
+      "nextStep": "Verify installed versions and active Barcode Input profile, then test the intended single-trigger or continuous behavior on an authorized device.",
+      "deviceTestStatus": "NOT_RUN",
+      "resolutionStatus": "NOT_VERIFIED"
+    },
+    {
+      "caseId": "DW-SO-58771736",
+      "route": "#case=DW-SO-58771736",
+      "question": "Route successive scans into different application text fields.",
+      "origin": "PUBLIC_STACKOVERFLOW",
+      "originalUrl": "https://stackoverflow.com/questions/58771736/how-to-disable-keystroke-output-in-zebra-tc51",
+      "sourceObservedAt": "2026-10-18T17:52:52.000Z",
+      "reportedContext": {
+        "deviceModel": "TC51",
+        "androidVersion": null,
+        "installedDataWedgeVersion": null,
+        "reportedApiVersion": "6.8.50",
+        "developmentEnvironment": "Java syntax in posted snippet"
+      },
+      "missingContext": [
+        "androidVersion",
+        "installedDataWedgeVersion"
+      ],
+      "modelEvidenceStatus": "ABSENT",
+      "recordedRunIds": [],
+      "officialSources": [
+        {
+          "title": "Keystroke delivery and application fields",
+          "url": "https://techdocs.zebra.com/datawedge/6-8/guide/output/keystroke/",
+          "evidenceKind": "OFFICIAL_SOURCE_REVIEW",
+          "documentVersion": "6.8",
+          "applicability": "INSTALLED_VERSION_UNKNOWN"
+        }
+      ],
+      "sourceReviewStatus": "RECORDED_OFFICIAL_SOURCE_REVIEW",
+      "clarification": "What is the installed DataWedge version, active profile, intended delivery mode and field-selection behavior?",
+      "failureOrLimit": "Reported API version 6.8.50 must not be substituted for the unknown installed version. Simulated keystrokes/TAB documentation does not prove application-selected scan routing.",
+      "nextStep": "Verify installed version and delivery mode; then test how the application chooses the receiving field.",
+      "deviceTestStatus": "NOT_RUN",
+      "resolutionStatus": "NOT_VERIFIED"
+    }
+  ],
+  "tours": {
+    "threeMinute": {
+      "durationSeconds": 180,
+      "caseSequence": [
+        "DW-SO-67463829",
+        "DW-SO-76280041"
+      ],
+      "script": "DEMO_TOUR.md#three-minute-tour"
+    },
+    "tenMinute": {
+      "durationSeconds": 600,
+      "caseSequence": [
+        "DW-SO-67463829",
+        "DW-SO-76280041",
+        "DW-SO-63054714",
+        "DW-SO-58771736",
+        "DW-SO-69180232"
+      ],
+      "script": "DEMO_TOUR.md#ten-minute-tour"
+    }
+  },
+  "nextEvaluation": {
+    "status": "NOT_RUN",
+    "plan": [
+      "Freeze an authorized task sample and target-user definition; do not represent this convenience sample as representative.",
+      "Record exact available model/configuration metadata, supplied sources, prompts, complete permitted outputs and missing metadata.",
+      "Predefine blinded rubric: source fidelity, version applicability, necessary clarification, unsupported assumptions, actionable bounded next step and response-length compliance.",
+      "Compare a frozen baseline with the candidate on the same tasks; separate runtime/device outcomes from answer-review scores.",
+      "Preserve failures and test recommendations on held-out cases; publish denominators and uncertainty, not invented success rates."
+    ],
+    "authorization": "Plan only; new model calls, runtime/device tests or external changes require applicable authorization."
+  }
+}

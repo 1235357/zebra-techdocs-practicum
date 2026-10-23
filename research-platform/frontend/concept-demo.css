@@ -1,0 +1,14 @@
+.concept-demo { margin-block: 1.5rem; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid #b5c8d2; border-radius: 1rem; background: #f5f9fb; color: #183545; }
+.concept-demo .concept-warning { border-left: 4px solid #a76810; padding-left: .8rem; font-weight: 600; }
+.concept-demo fieldset { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; border: 1px solid #b5c8d2; padding: 1rem; }
+.concept-demo label { display: grid; gap: .4rem; flex: 1 1 12rem; }
+.concept-demo select { width: 100%; padding: .6rem; color: inherit; background: white; border: 1px solid #657d8c; border-radius: .35rem; font: inherit; }
+.concept-demo .concept-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; padding-left: 1.5rem; }
+.concept-demo .concept-flow li { padding: .8rem; border: 1px solid #b5c8d2; border-radius: .5rem; overflow-wrap: anywhere; }
+.concept-demo .concept-flow [aria-current="step"] { background: #e0eef5; border: 2px solid #205e7b; font-weight: 700; }
+.concept-demo .concept-navigation { display: flex; flex-wrap: wrap; gap: .65rem; }
+.concept-demo .concept-status { font-weight: 700; }
+.concept-demo :focus-visible { outline: 3px solid #1b668b; outline-offset: 3px; }
+.concept-demo button:disabled, .concept-demo select:disabled { opacity: .65; cursor: not-allowed; }
+@media (max-width: 650px) { .concept-demo .concept-flow { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .concept-demo *, .concept-demo { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

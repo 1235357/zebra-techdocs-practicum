@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-10-23T02:11:17Z",
+  "python": {
+    "run": 122,
+    "passed": 113,
+    "skippedPostgres": 9
+  },
+  "node": {
+    "passed": 60,
+    "failed": 0
+  },
+  "assembledSnapshot": {
+    "assets": 53,
+    "httpStatusAndSha256Readback": "PASS"
+  },
+  "localHTTPSmoke": "PASS",
+  "browser": "NOT_RUN until hosted verification",
+  "modelCalls": "NOT_RUN",
+  "deployment": "PENDING",
+  "integrationFix": "Test source-file relative path adjusted after relocation; all assertions retained."
+}

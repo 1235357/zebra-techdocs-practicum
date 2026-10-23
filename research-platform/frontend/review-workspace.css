@@ -1,0 +1,15 @@
+#review-workspace { margin-block: 1.5rem; padding: 1.5rem; border: 1px solid var(--line, #cbd5e1); border-radius: 1rem; background: #f8fafc; overflow-wrap: anywhere; }
+#review-workspace h3 { margin-top: 0; }
+#review-workspace .review-case { font-weight: 700; }
+#review-workspace fieldset { min-width: 0; border: 0; padding: 0; margin: 1rem 0; }
+#review-workspace legend { font-weight: 700; margin-bottom: .5rem; }
+#review-workspace label { display: block; margin-top: 1rem; margin-bottom: .4rem; }
+#review-workspace select, #review-workspace textarea { display: block; box-sizing: border-box; width: 100%; max-width: 100%; padding: .65rem; border: 1px solid #64748b; border-radius: .35rem; background: white; color: #142333; font: inherit; }
+#review-workspace textarea { resize: vertical; }
+#review-workspace .review-count { font-size: .875rem; }
+#review-workspace .review-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+#review-workspace button { white-space: normal; }
+#review-workspace :focus-visible { outline: 3px solid #165ab6; outline-offset: 3px; }
+#review-workspace fieldset:disabled { opacity: .65; }
+#review-workspace [aria-invalid="true"] { border-color: #b42318; }
+@media (max-width: 520px) { #review-workspace { padding: 1rem; } #review-workspace .review-actions button { width: 100%; } }
