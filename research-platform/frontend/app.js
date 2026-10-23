@@ -181,6 +181,24 @@
       sources.forEach(source => { const li = element("li"); li.append(sourceLink(source.title, source.url)); list.append(li); });
       return list;
     }
+    const tourPaths = [
+      { id: "DW-SO-67463829", label: "01 · Recorded answer", purpose: "Inspect the Delphi / TC21 case: compare reported context with recorded exploratory evidence and its limitations." },
+      { id: "DW-SO-63054714", label: "02 · Version check", purpose: "Inspect profile association: distinguish installed version, official documentation applicability and unverified runtime behavior." },
+      { id: "DW-SO-76280041", label: "03 · Missing context", purpose: "Inspect the on-screen scan question: notice what must be clarified before a device-specific recommendation." }
+    ];
+    function goToCase(id) {
+      if (!state.cases.some(item => item.id === id)) return;
+      if (win.location.hash !== routeHash("case", id)) win.location.hash = routeHash("case", id);
+      byId("workspace").focus();
+      byId("workspace").scrollIntoView({ block: "start" });
+    }
+    function renderTour() {
+      const index = state.cases.findIndex(item => item.id === state.selectedId);
+      byId("previous-case").disabled = index <= 0;
+      byId("next-case").disabled = index < 0 || index >= state.cases.length - 1;
+      const path = tourPaths.find(item => item.id === state.selectedId);
+      byId("tour-status").textContent = path ? path.purpose : "Inspect the original source, missing context and available evidence before recommending a next step.";
+    }
     function renderCatalog() {
       // Do not replace focused navigation links when only selection changes.
       if (renderedCatalog !== state.cases) {
@@ -190,6 +208,13 @@
           link.href = routeHash("case", item.id);
           link.append(element("span", item.recordedRunCount ? item.recordedRunCount + " recorded exploratory run" + (item.recordedRunCount === 1 ? "" : "s") : "No recorded model evidence"));
           const li = element("li"); li.append(link); list.append(li); catalogLinks.set(item.id, link);
+        });
+        const paths = byId("tour-paths"); paths.replaceChildren();
+        tourPaths.filter(path => state.cases.some(item => item.id === path.id)).forEach(path => {
+          const button = element("button", path.label, "secondary");
+          button.type = "button";
+          button.addEventListener("click", () => goToCase(path.id));
+          paths.append(button);
         });
         renderedCatalog = state.cases;
       }
@@ -208,6 +233,14 @@
       const context = byId("context"); context.replaceChildren();
       Object.entries(item.reportedContext).forEach(([key, value]) => definition(context, FIELD_LABELS[key] || key, value === null ? "Not reported" : value, value === null ? "unknown" : ""));
       byId("missing-context").textContent = item.missingContext.length ? "Still missing: " + item.missingContext.map(key => FIELD_LABELS[key] || key).join("; ") + "." : "No missing fields recorded. This does not establish runtime verification.";
+      const clarifications = byId("clarification-list"); clarifications.replaceChildren();
+      item.missingContext.forEach(key => clarifications.append(element("li", "Confirm " + (FIELD_LABELS[key] || key).toLowerCase() + " before applying version-specific advice.")));
+      if (!item.missingContext.length) clarifications.append(element("li", "Confirm that the reported setup is still current; complete fields do not verify runtime behavior."));
+      const installed = item.reportedContext.installedDataWedgeVersion;
+      byId("version-guidance").textContent = detail.sourceReview ?
+        "Installed DataWedge: " + (installed || "not reported") + ". Reviewed documentation: " + detail.sourceReview.documentVersion + ". " + detail.sourceReview.condition :
+        "Installed DataWedge: " + (installed || "not reported") + ". No supplementary official-source applicability review is available for this case. Do not infer compatibility from another case.";
+      renderTour();
       const runs = detail.runs;
       const reviewPanel = byId("source-review"); reviewPanel.replaceChildren();
       const review = detail.sourceReview;
@@ -373,6 +406,14 @@
         win.history.pushState(null, "", routeHash("analysis", saved.id));
         renderWrite();
       } catch (_) { /* Store renders the explicit retry state; do not create a new key. */ }
+    });
+    byId("previous-case").addEventListener("click", () => {
+      const index = state.cases.findIndex(item => item.id === state.selectedId);
+      if (index > 0) goToCase(state.cases[index - 1].id);
+    });
+    byId("next-case").addEventListener("click", () => {
+      const index = state.cases.findIndex(item => item.id === state.selectedId);
+      if (index >= 0 && index < state.cases.length - 1) goToCase(state.cases[index + 1].id);
     });
     byId("retry-catalog").addEventListener("click", loadCatalog);
     byId("retry-route").addEventListener("click", loadRoute);

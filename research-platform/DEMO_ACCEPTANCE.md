@@ -1,0 +1,61 @@
+# Meeting demo acceptance — 2026-10-23
+
+## Decision
+
+**Local automated checks PASS, subject to the explicit skips below. Shareable deployment, real-browser layout and customer acceptance are NOT_VERIFIED by this reviewer.** This is an independent student prototype, not official Zebra support, a production support assistant or a cloned original site. Review performed against `DEMO_CONTRACT.md` and existing public seed/source-review records, without client transcript access or redistribution.
+
+## Contract critique and remaining gates
+
+- The contract establishes strong evidence, scope and read-only boundaries. A full transcript-to-deliverable coverage claim requires the root's requirement mapping; this reviewer cannot establish completeness against an unseen transcript.
+- Original-source context is a project-rendered companion view with external original links, not the original website embedded in the demo. That distinction is now visible.
+- DOM doubles exercise controller behavior and focus calls, not real keyboard events, accessibility-tree behavior, viewport layout or browser network requests. Root must verify those in the actual preview before claiming browser acceptance.
+- The meeting Preview branch must be verified against the deployed commit and exact branch; tests of the local environment selector do not prove Vercel deployment configuration or delivery.
+- Source links are checked against the existing canonical records, not freshly crawled. Live availability and source changes are not established here.
+
+## Executed checks
+
+| Check | Actual result | Scope |
+|---|---|---|
+| `python -m unittest discover -s tests -v` | 106 total; 96 PASS; 10 SKIP | Existing backend suite plus seven new meeting/API/isolation cases |
+| `node --test frontend/*.test.js` | 29/29 PASS | Existing 22 regressions plus seven new meeting DOM/static checks |
+| `node --check frontend/app.js` | PASS | Syntax only |
+| Real PostgreSQL fixtures | NOT_RUN | Nine tests require explicit disposable database; no database was provisioned |
+| Actual psycopg classification | NOT_RUN | Driver unavailable; no dependency installed |
+| Real browser, mobile rendering, live network inspection | NOT_RUN by this reviewer | Requires root verification |
+| Model quality, device execution, customer acceptance | NOT_RUN / NOT_VERIFIED | No such empirical evidence generated |
+
+Existing test regression found during UI change: storage/read-back disclosure wording disappeared. UI owner restored it, and the existing assertion passes without weakening the test.
+
+## New regression coverage
+
+`tests/test_meeting_demo.py`:
+- Every public case and run equals the canonical stored evidence; supplemental reviews stay distinct; seed and review bytes remain unchanged.
+- TC51 reported API 6.8.50 remains separate from its unknown installed DataWedge version.
+- Same-origin CSP only; external embedding, images, fonts, forms and referrer leakage disallowed. Public artifact/proxy endpoints unavailable.
+- Public writes and private analysis reads denied. Catalog unchanged after attempts.
+- Exact `preview` + `dev/client-meeting-demo-20261023` uses fixed public evidence without reading database configuration or invoking SQLite/Postgres/persistent Preview factories.
+- Near-match branches retain the existing Preview selector; unrelated environment/untrusted production host remains unavailable. Seed startup failures fail closed without persistence fallback.
+
+`frontend/meeting-demo.test.js`:
+- All five canonical case deep links preserve full recorded step text, failures/limitations, model uncertainty, original question and official source URLs.
+- Long hostile strings (12,000 Unicode characters plus HTML-like text) remain text; unknown context remains unknown.
+- Empty catalog, invalid multi-parameter route and private analysis route do not invent records or send writes.
+- Static assets contain no iframe, remote executable assets, forms, unsafe HTML insertion, CSS remote imports or common tracking/streaming APIs.
+- Three tour paths navigate only existing cases; previous/next remains bounded; focus calls and original navigation-node identities are preserved.
+- UI visibly separates prototype capabilities, recorded exploration and NOT_RUN / NOT_VERIFIED evaluation; no fabricated score or customer approval.
+- Clarifications and version guidance distinguish reported API, installed version, documentation-family match and unverified device behavior.
+
+The asset/static checks are bounded regression guards, not a universal proof that no possible data exfiltration can ever occur. Backend CSP and request allowlisting provide independent enforcement.
+
+## Reviewed source digests
+
+```
+52f85cffe62e0133017bc43a0e8f405d3aa9b0c14e1a8dfe1dbd692723aecfca  frontend/index.html
+977edb6573c8a6a1db44ab5310937b4ac2a128bf2a15927bc8458ea4d31b08c9  frontend/app.js
+de08e991d0e1f1ccd65000b229ec86f4b9bf61fc030ed502c238154a6020ab5d  frontend/style.css
+4609b1747f6f10f74644e00d05127e88cf9b4da9992ccd8d9527f661e4db4340  backend/vercel_runtime.py
+32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408  data/seed.json
+c7d1cb33316e95069f9f8a874d7510677abbe742dd27566343dbeeb1530e864f  backend/source_review_data.json
+```
+
+No installation, deploy, push, real database operation or external client message was performed by this reviewer. Only the two owned new test files and this acceptance ledger were written.

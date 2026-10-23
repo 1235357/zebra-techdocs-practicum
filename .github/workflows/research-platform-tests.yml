@@ -42,7 +42,7 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: -r research-platform/requirements.lock
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
         working-directory: research-platform
-      - run: node --check frontend/app.js && node --test frontend/app.test.js
+      - run: node --check frontend/app.js && node --test frontend/*.test.js
         working-directory: research-platform
       - run: PYTHONPATH=. python tests/verify_local_http.py
         working-directory: research-platform

@@ -7,11 +7,20 @@ from .contracts import StartupError
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_HOST = "zebra-techdocs-practicum.vercel.app"
+MEETING_DEMO_BRANCH = "dev/client-meeting-demo-20261023"
 
 
 def create_vercel_app(values=None):
     values = os.environ if values is None else values
     environment = values.get("VERCEL_ENV")
+    if (environment == "preview" and
+            values.get("VERCEL_GIT_COMMIT_REF") == MEETING_DEMO_BRANCH):
+        # Fixed public evidence only; no database configuration, migration or writes.
+        try:
+            from .public_demo import create_public_demo_app
+            return create_public_demo_app()
+        except (StartupError, OSError):
+            return create_unavailable_preview_app(ROOT / "frontend")
     if environment == "preview":
         from .vercel_preview import create_vercel_preview_app
         return create_vercel_preview_app(values)
