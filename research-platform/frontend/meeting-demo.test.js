@@ -156,8 +156,34 @@ test("clarification and version guidance retain unknown installation versus repo
   assert.match(h.nodes["version-guidance"].textContent, /Installed DataWedge: not reported/);
   assert.match(h.nodes["version-guidance"].textContent, /Reviewed documentation: 6\.8/);
   assert.match(h.nodes["version-guidance"].textContent, /API version.*installed DataWedge version remains unknown/);
-  assert.match(h.nodes["clarification-list"].textContent, /installed datawedge version/);
+  assert.match(h.nodes["clarification-list"].textContent, /installed DataWedge version/i);
   await h.navigate("#case=DW-SO-63054714");
   assert.match(h.nodes["version-guidance"].textContent, /Installed DataWedge: 7\.0\.4/);
   assert.match(h.nodes["version-guidance"].textContent, /not a test of that patch or device/);
+});
+
+
+test("suggested checks are bounded and case-specific, not mandatory nullable-field completion", async () => {
+  for (const item of seed.cases) {
+    const h = harness(item.id); await tick();
+    const list = h.nodes["clarification-list"];
+    assert.ok(list.children.length > 0 && list.children.length <= 2, item.id + " has at most two essential checks");
+    for (const check of list.children) assert.match(check.textContent, /^Suggested check \(not a proven fix\): /);
+    if (item.id === "DW-SO-67463829") {
+      assert.doesNotMatch(list.textContent, /reported api version|separate api version/i);
+      assert.match(list.textContent, /profile/i);
+      assert.match(list.textContent, /receiver|broadcast|delivery/i);
+      assert.match(h.nodes.context.textContent, /Installed DataWedge version8\.2\.60/);
+    }
+    if (item.id === "DW-SO-76280041") {
+      assert.match(list.textContent, /installed.*version/i);
+      assert.match(list.textContent, /active.*profile/i);
+    }
+    if (item.id === "DW-SO-58771736") {
+      assert.match(list.textContent, /installed DataWedge version/i);
+      assert.match(list.textContent, /API/i);
+      assert.match(h.nodes.context.textContent, /Installed DataWedge versionNot reported/);
+      assert.match(h.nodes.context.textContent, /Reported API version6\.8\.50/);
+    }
+  }
 });

@@ -234,8 +234,32 @@
       Object.entries(item.reportedContext).forEach(([key, value]) => definition(context, FIELD_LABELS[key] || key, value === null ? "Not reported" : value, value === null ? "unknown" : ""));
       byId("missing-context").textContent = item.missingContext.length ? "Still missing: " + item.missingContext.map(key => FIELD_LABELS[key] || key).join("; ") + "." : "No missing fields recorded. This does not establish runtime verification.";
       const clarifications = byId("clarification-list"); clarifications.replaceChildren();
-      item.missingContext.forEach(key => clarifications.append(element("li", "Confirm " + (FIELD_LABELS[key] || key).toLowerCase() + " before applying version-specific advice.")));
-      if (!item.missingContext.length) clarifications.append(element("li", "Confirm that the reported setup is still current; complete fields do not verify runtime behavior."));
+      // Missing schema fields stay visible above, but are not all necessary follow-up questions.
+      // These bounded prompts derive from existing public evidence, not a live diagnosis.
+      const checksByCase = {
+        "DW-SO-67463829": [
+          "Confirm the active Profile and its Intent Output delivery mode, action and category.",
+          "Inspect the application's receiver setup and logs to establish whether a broadcast or activity callback is reached; do not assume how Delphi registers the receiver."
+        ],
+        "DW-SO-63054714": [
+          "Compare the actual application package and activity with PACKAGE_NAME and ACTIVITY_LIST in the association bundle.",
+          "Inspect the API result and active profile before treating profile creation as successful application association."
+        ],
+        "DW-SO-76280041": [
+          "Establish the installed DataWedge and Android versions before applying the supplied 15.0 documentation.",
+          "Verify Barcode Input in the active Profile and clarify whether the intended interaction is one button press or scanning without repeated presses."
+        ],
+        "DW-SO-58771736": [
+          "Verify the installed DataWedge version; the reported API version 6.8.50 is not a substitute.",
+          "Inspect the active profile and delivery mode, then how application focus or navigation chooses the receiving text field."
+        ],
+        "DW-SO-69180232": [
+          "Confirm which Profile is active when the enable/disable sample is used.",
+          "Collect the command actually sent and any returned error or observed result before inferring a cause. No recorded run or supplementary source review establishes a fix."
+        ]
+      };
+      const checks = checksByCase[item.id] || ["Identify the missing runtime observation that would change the recommendation; absent metadata alone does not establish a required question."];
+      checks.forEach(text => clarifications.append(element("li", "Suggested check (not a proven fix): " + text)));
       const installed = item.reportedContext.installedDataWedgeVersion;
       byId("version-guidance").textContent = detail.sourceReview ?
         "Installed DataWedge: " + (installed || "not reported") + ". Reviewed documentation: " + detail.sourceReview.documentVersion + ". " + detail.sourceReview.condition :
