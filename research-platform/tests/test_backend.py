@@ -66,7 +66,9 @@ class BackendTests(unittest.TestCase):
         self.frontend_dir = self.root / "frontend"
         self.frontend_dir.mkdir()
         for name, value in {"index.html": "<!doctype html><title>Fixture</title>",
-                            "app.js": '"use strict";', "style.css": "body { color: black; }"}.items():
+                            "app.js": '"use strict";', "style.css": "body { color: black; }",
+                            "concept-demo.js": "\"use strict\";", "concept-demo.css": "",
+                            "review-workspace.js": "\"use strict\";", "review-workspace.css": ""}.items():
             (self.frontend_dir / name).write_text(value, encoding="utf-8")
         self.write_seed()
         self.app = self.make_app()

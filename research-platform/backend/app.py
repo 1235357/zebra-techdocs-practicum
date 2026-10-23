@@ -77,7 +77,11 @@ def _frontend_assets(frontend_dir):
     for route, filename, media_type in (
             ("/", "index.html", "text/html"),
             ("/app.js", "app.js", "application/javascript"),
-            ("/style.css", "style.css", "text/css")):
+            ("/style.css", "style.css", "text/css"),
+            ("/concept-demo.js", "concept-demo.js", "application/javascript"),
+            ("/concept-demo.css", "concept-demo.css", "text/css"),
+            ("/review-workspace.js", "review-workspace.js", "application/javascript"),
+            ("/review-workspace.css", "review-workspace.css", "text/css")):
         asset = (frontend / filename).resolve()
         if not asset.is_relative_to(frontend) or not asset.is_file():
             raise StartupError(f"Required fixed frontend asset is unavailable: {filename}")
@@ -222,6 +226,10 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get("/")
     @app.get("/app.js")
     @app.get("/style.css")
+    @app.get("/concept-demo.js")
+    @app.get("/concept-demo.css")
+    @app.get("/review-workspace.js")
+    @app.get("/review-workspace.css")
     def frontend(request: Request):
         content, media_type = assets[request.url.path]
         return Response(content=content, media_type=media_type)

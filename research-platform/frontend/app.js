@@ -199,6 +199,18 @@
       const path = tourPaths.find(item => item.id === state.selectedId);
       byId("tour-status").textContent = path ? path.purpose : "Inspect the original source, missing context and available evidence before recommending a next step.";
     }
+    function emitCase(caseId) {
+      if (typeof win.dispatchEvent === "function" && typeof win.CustomEvent === "function") {
+        win.dispatchEvent(new win.CustomEvent("zebra-case-selected", { detail: { caseId } }));
+      }
+    }
+    let enhancedView = true;
+    function applyView() {
+      ["concept-demo", "review-workspace"].forEach(id => { const node = byId(id); if (node) node.hidden = !enhancedView; });
+      if (typeof doc.querySelectorAll === "function") doc.querySelectorAll(".enhancement-panel, .readiness").forEach(node => { node.hidden = !enhancedView; });
+      byId("view-source").setAttribute("aria-pressed", String(!enhancedView));
+      byId("view-enhanced").setAttribute("aria-pressed", String(enhancedView));
+    }
     function renderCatalog() {
       // Do not replace focused navigation links when only selection changes.
       if (renderedCatalog !== state.cases) {
@@ -294,7 +306,7 @@
         disclosure.append(body); evidence.append(disclosure);
       });
       byId("question-detail").hidden = false;
-      renderCatalog(); renderWrite();
+      renderCatalog(); renderWrite(); applyView();
     }
     function renderResult(analysis) {
       const result = byId("analysis-result");
@@ -363,6 +375,7 @@
     }
     async function loadRoute() {
       const epoch = ++state.epoch;
+      emitCase(null);
       state.loading = true; renderWrite();
       byId("page-message").className = "muted";
       byId("page-message").textContent = "Loading question evidence…";
@@ -388,6 +401,7 @@
         if (epoch !== state.epoch) return;
         state.selectedId = caseId; state.detail = detail; state.analysis = analysis; state.loading = false;
         renderDetail(detail);
+        emitCase(route.type === "case" ? caseId : null);
         byId("page-message").textContent = "";
       } catch (error) {
         if (epoch !== state.epoch) return;
@@ -446,6 +460,9 @@
       byId("workspace").focus();
       byId("workspace").scrollIntoView({ block: "start" });
     });
+    byId("view-source").addEventListener("click", () => { enhancedView = false; applyView(); });
+    byId("view-enhanced").addEventListener("click", () => { enhancedView = true; applyView(); });
+    applyView();
     win.addEventListener("hashchange", loadRoute);
     loadCatalog();
     return { state, store, loadRoute };
