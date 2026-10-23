@@ -40,7 +40,7 @@
     {
       "id": "official_source_review",
       "status": "RECORDED_SOURCE_REVIEW",
-      "claim": "Two additional cases have supplementary official-source research; these are not model runs.",
+      "claim": "Three additional cases have supplementary official-source research; these are not model runs.",
       "evidence": "backend/source_review_data.json; backend/source_review.py"
     },
     {
