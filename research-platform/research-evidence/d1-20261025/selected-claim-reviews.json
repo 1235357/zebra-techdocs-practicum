@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "scope": "Three selected claims only, not complete-answer grading or a blind benchmark",
+  "outputSha256": "b262606fd2aafd505f673a0914fa8cc792569a83cda3fab8c0b216d8f4834cb4",
+  "observedAt": "2026-10-25T10:06:03Z",
+  "claims": [
+    {
+      "id": "C1",
+      "exactOutputSpan": "Data Capture Plus supplies a floating on-screen trigger: pressing and holding starts capture, and releasing stops it.",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/",
+      "assessments": [
+        {
+          "reviewerId": "independent-review-a",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Standard hold/release operation is documented. Camera quick touch-release can leave viewfinder open; BACK is the documented exit. DCP and Barcode Input must be enabled; not an unconditional guarantee."
+        },
+        {
+          "reviewerId": "independent-review-b",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Standard hold/release operation is documented. Camera quick touch-release can leave viewfinder open; BACK is the documented exit. DCP and Barcode Input must be enabled; not an unconditional guarantee."
+        }
+      ],
+      "rootAdjudication": {
+        "needed": false,
+        "reason": "Both independent assessments agree; same-page caveats retained, no majority-vote correctness claim"
+      },
+      "limitations": "Standard hold/release operation is documented. Camera quick touch-release can leave viewfinder open; BACK is the documented exit. DCP and Barcode Input must be enabled; not an unconditional guarantee."
+    },
+    {
+      "id": "C2",
+      "exactOutputSpan": "documents per-device commercial licensing and License Manager 15.0.4+ for its current activation process. Online and offline activation have different infrastructure requirements.",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/licensing/",
+      "assessments": [
+        {
+          "reviewerId": "independent-review-a",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Current EB5.6 guide supports these narrow statements. Requirements says Windows server; Off-line Licensing says Linux or Windows. Do not infer Windows-only or server-free offline activation."
+        },
+        {
+          "reviewerId": "independent-review-b",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Current EB5.6 guide supports these narrow statements. Requirements says Windows server; Off-line Licensing says Linux or Windows. Do not infer Windows-only or server-free offline activation."
+        }
+      ],
+      "rootAdjudication": {
+        "needed": false,
+        "reason": "Both independent assessments agree; same-page caveats retained, no majority-vote correctness claim"
+      },
+      "limitations": "Current EB5.6 guide supports these narrow statements. Requirements says Windows server; Off-line Licensing says Linux or Windows. Do not infer Windows-only or server-free offline activation."
+    },
+    {
+      "id": "C3",
+      "exactOutputSpan": "For Android 13, that guide specifies DataWedge 13.0.103 or later for EB intent support. It does not supply an equivalent explicit minimum for every later Android release.",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/datawedge/",
+      "assessments": [
+        {
+          "reviewerId": "independent-review-a",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Applies to DataWedge intent API integration in EB. The guide separately lists Android11/DW11.4.205+ and Android13/DW13.0.103+; absence of later-version entries neither denies support nor guarantees the same minimum."
+        },
+        {
+          "reviewerId": "independent-review-b",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Applies to DataWedge intent API integration in EB. The guide separately lists Android11/DW11.4.205+ and Android13/DW13.0.103+; absence of later-version entries neither denies support nor guarantees the same minimum."
+        }
+      ],
+      "rootAdjudication": {
+        "needed": false,
+        "reason": "Both independent assessments agree; same-page caveats retained, no majority-vote correctness claim"
+      },
+      "limitations": "Applies to DataWedge intent API integration in EB. The guide separately lists Android11/DW11.4.205+ and Android13/DW13.0.103+; absence of later-version entries neither denies support nor guarantees the same minimum."
+    }
+  ],
+  "hardwareStatus": "NOT_RUN",
+  "fullRunReviewStatus": "IN_REVIEW",
+  "sourceSelection": "Same three official pages supplied independently; each reviewer checked full relevant page and counterexamples",
+  "integrationBoundary": "Sidecar only; no retroactive insertion into D1 condition.documents or input hash; current application schema binds review refs to input docs and cannot encode discovered review sources separately",
+  "assessmentRepresentation": "Root summaries of two independent reviews, not verbatim reviewer transcripts"
+}

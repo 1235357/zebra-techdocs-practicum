@@ -17,8 +17,12 @@ https://techdocs.zebra.com/enterprise-browser/5-6/api/keycapture/
 https://techdocs.zebra.com/stagenow/5-20/csp/touch/
 https://techdocs.zebra.com/enterprise-browser/5-6/guide/about/
 
-Citation limitation: rendered-output.json preserves37 visible anchor entries (22 unique hrefs). Citation chips marked+1/+2 are not exhaustively expanded; visible links are not a complete browser/tool trace. No sourceTrace receipt is fabricated. The original /latest/ citations remain unchanged; fixed-version review links above are separate independent evidence, not a rewritten model answer.
+At initial capture, citation limitation: rendered-output.json preserves37 visible anchor entries (22 unique hrefs). Citation chips marked+1/+2 are not exhaustively expanded; visible links are not a complete browser/tool trace. No sourceTrace receipt is fabricated. The original /latest/ citations remain unchanged; fixed-version review links above are separate independent evidence, not a rewritten model answer.
 
 Local integration: research_public.candidate.json validates under the existing closed research_contracts schema; strict_eligible is false. This is a candidate offline projection and does not replace the public demo's current data. No database writes, hardware runs, customer acceptance, course acceptance, production release or main merge is claimed.
 
 Next: complete citation-trace audit and per-claim review before activating the candidate in the demo. Keep D1 discoveries separate from a future frozen D2 condition; do not retroactively edit D1 documents or its input hash. No private transcript, heldout reference answer, full external document dump or credentials are included.
+
+2026-10-25 continuation: All37 visible citation groups were read; all15 multi-source groups were traversed to their displayed counters.32 distinct href strings are now retained in citation-cards-20261025.json. This closes collapsed citation-card enumeration only, not exhaustive tool-history auditing. selected-claim-reviews.json records two independent assessments of each of three exact output spans. All three narrow statements are supported with the documented caveats, but full-answer review remains IN_REVIEW. No model rerun, answer rewrite, default demo activation or device test.
+
+Assessment reasons in selected-claim-reviews.json are root summaries of the independent reviews, not verbatim reviewer transcripts.

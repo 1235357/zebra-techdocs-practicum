@@ -1,0 +1,608 @@
+{
+  "observedAt": "2026-10-25T10:05:29Z",
+  "method": "Root read-only UI click and Next source traversal; visible citation cards only, not exhaustive tool history",
+  "index": [
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/datawedge?utm_source=chatgpt.com",
+      "index": 0,
+      "label": "Zebra Technologies TechDocs: Using DataWedge with EB, https://techdocs.zebra.com/enterprise-browser/latest/guide/datawedge?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com",
+      "index": 1,
+      "label": "Zebra Technologies TechDocs: Intent Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com",
+      "index": 2,
+      "label": "Zebra Technologies TechDocs: Barcode Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com, 2 additional sources",
+      "text": "Zebra Technologies TechDocs\n+2"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com",
+      "index": 3,
+      "label": "Zebra Technologies TechDocs: Intent Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com",
+      "index": 4,
+      "label": "Zebra Technologies TechDocs: Barcode, https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/keystroke/?utm_source=chatgpt.com",
+      "index": 5,
+      "label": "Zebra Technologies TechDocs: Keystroke Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/keystroke/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com",
+      "index": 6,
+      "label": "Zebra Technologies TechDocs: Soft Scan Trigger, https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com",
+      "index": 7,
+      "label": "Zebra Technologies TechDocs: Barcode, https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com",
+      "index": 8,
+      "label": "Zebra Technologies TechDocs: Soft Scan Trigger, https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/datawedge?utm_source=chatgpt.com",
+      "index": 9,
+      "label": "Zebra Technologies TechDocs: Using DataWedge with EB, https://techdocs.zebra.com/enterprise-browser/latest/guide/datawedge?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/keycapture/?utm_source=chatgpt.com",
+      "index": 10,
+      "label": "Zebra Technologies TechDocs: KeyCapture, https://techdocs.zebra.com/enterprise-browser/latest/api/keycapture/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/keycapture/?utm_source=chatgpt.com",
+      "index": 11,
+      "label": "Zebra Technologies TechDocs: KeyCapture, https://techdocs.zebra.com/enterprise-browser/latest/api/keycapture/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com",
+      "index": 12,
+      "label": "Zebra Technologies TechDocs: Barcode Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/file/?utm_source=chatgpt.com",
+      "index": 13,
+      "label": "Zebra Technologies TechDocs: RhoFile, https://techdocs.zebra.com/enterprise-browser/latest/api/file/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/scopedstorage/?utm_source=chatgpt.com",
+      "index": 14,
+      "label": "Zebra Technologies TechDocs: Scoped Storage Guide, https://techdocs.zebra.com/enterprise-browser/latest/guide/scopedstorage/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/scopedstorage/?utm_source=chatgpt.com",
+      "index": 15,
+      "label": "Zebra Technologies TechDocs: Scoped Storage Guide, https://techdocs.zebra.com/enterprise-browser/latest/guide/scopedstorage/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/configreference/?utm_source=chatgpt.com",
+      "index": 16,
+      "label": "Zebra Technologies TechDocs: Config.xml Reference, https://techdocs.zebra.com/enterprise-browser/latest/guide/configreference/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/mx/uimgr/?utm_source=chatgpt.com",
+      "index": 17,
+      "label": "TechDocs: UI Manager, https://techdocs.zebra.com/mx/uimgr/?utm_source=chatgpt.com",
+      "text": "TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/configreference/?utm_source=chatgpt.com",
+      "index": 18,
+      "label": "Zebra Technologies TechDocs: Config.xml Reference, https://techdocs.zebra.com/enterprise-browser/latest/guide/configreference/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/ehs/latest/guide/features/?utm_source=chatgpt.com",
+      "index": 19,
+      "label": "Zebra Technologies TechDocs: Zebra EHS Special Features, https://techdocs.zebra.com/ehs/latest/guide/features/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/?utm_source=chatgpt.com",
+      "index": 20,
+      "label": "Zebra Technologies TechDocs: On-device Configuration, https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com",
+      "index": 21,
+      "label": "Zebra Technologies TechDocs: DataWedge Settings, https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com",
+      "index": 22,
+      "label": "Zebra Technologies TechDocs: DataWedge Settings, https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com",
+      "index": 23,
+      "label": "Zebra Technologies TechDocs: DataWedge Settings, https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/ssm/?utm_source=chatgpt.com",
+      "index": 24,
+      "label": "Zebra Technologies TechDocs: Secure Storage Manager File Deployment, https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/ssm/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/?utm_source=chatgpt.com",
+      "index": 25,
+      "label": "Zebra Technologies TechDocs: Enterprise Browser Setup, https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+      "index": 26,
+      "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/?utm_source=chatgpt.com",
+      "index": 27,
+      "label": "Zebra Technologies TechDocs: Set Config, https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/?utm_source=chatgpt.com",
+      "index": 28,
+      "label": "Zebra Technologies TechDocs: Switch to Profile, https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+      "index": 29,
+      "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+      "index": 30,
+      "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+      "index": 31,
+      "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com",
+      "index": 32,
+      "label": "Zebra Technologies TechDocs: Soft Scan Trigger, https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com, 1 additional source",
+      "text": "Zebra Technologies TechDocs\n+1"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/?utm_source=chatgpt.com",
+      "index": 33,
+      "label": "Zebra Technologies TechDocs: On-device Configuration, https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/?utm_source=chatgpt.com, 2 additional sources",
+      "text": "Zebra Technologies TechDocs\n+2"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/ip/?utm_source=chatgpt.com",
+      "index": 34,
+      "label": "Zebra Technologies TechDocs: IP Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/ip/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/licensing/?utm_source=chatgpt.com",
+      "index": 35,
+      "label": "TechDocs: Enterprise Browser Licensing, https://techdocs.zebra.com/enterprise-browser/latest/guide/licensing/?utm_source=chatgpt.com",
+      "text": "TechDocs"
+    },
+    {
+      "href": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/secure-intent-apis/?utm_source=chatgpt.com",
+      "index": 36,
+      "label": "Zebra Technologies TechDocs: Control Access to DataWedge Intent APIs, https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/secure-intent-apis/?utm_source=chatgpt.com",
+      "text": "Zebra Technologies TechDocs"
+    }
+  ],
+  "expanded": [
+    {
+      "index": 1,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Intent Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: About Enterprise Browser, https://techdocs.zebra.com/enterprise-browser/latest/guide/about/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "expected": 3,
+      "cards": [
+        {
+          "counter": "1/3",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Barcode Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/3",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/stagenow/5-20/csp/touch/?utm_source=chatgpt.com",
+              "label": "TechDocs: Touch Manager, https://techdocs.zebra.com/stagenow/5-20/csp/touch/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "3/3",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: About Enterprise Browser, https://techdocs.zebra.com/enterprise-browser/latest/guide/about/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Intent Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Configure DataWedge from EB, https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/output/keystroke/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Keystroke Output, https://techdocs.zebra.com/datawedge/15-0/guide/output/keystroke/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Barcode Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Soft Scan Trigger, https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Configure DataWedge from EB, https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Barcode, https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: DCP Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Soft Scan Trigger, https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Barcode, https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: DataWedge Settings, https://techdocs.zebra.com/datawedge/15-0/guide/settings/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/13-0/guide/settings/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: DataWedge Settings, https://techdocs.zebra.com/datawedge/13-0/guide/settings/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Barcode Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Set Config, https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Configure DataWedge from EB, https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Switch to Profile, https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Switch Data Capture, https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/samples/free-form-ocr/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Free Form OCR in Java, https://techdocs.zebra.com/datawedge/15-0/guide/samples/free-form-ocr/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Workflow Input, https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/enumerateworkflows/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Enumerate Workflows, https://techdocs.zebra.com/datawedge/15-0/guide/api/enumerateworkflows/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "expected": 2,
+      "cards": [
+        {
+          "counter": "1/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Soft Scan Trigger, https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/2",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/datawedge/15-0/guide/samples/free-form-ocr/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: Free Form OCR in Java, https://techdocs.zebra.com/datawedge/15-0/guide/samples/free-form-ocr/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "expected": 3,
+      "cards": [
+        {
+          "counter": "1/3",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/?utm_source=chatgpt.com",
+              "label": "Zebra Technologies TechDocs: On-device Configuration, https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "2/3",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/stagenow/latest/installing/?utm_source=chatgpt.com",
+              "label": "TechDocs: Installing StageNow, https://techdocs.zebra.com/stagenow/latest/installing/?utm_source=chatgpt.com"
+            }
+          ]
+        },
+        {
+          "counter": "3/3",
+          "links": [
+            {
+              "href": "https://techdocs.zebra.com/stagenow/5-22/gettingstarted/?utm_source=chatgpt.com",
+              "label": "TechDocs: Getting Started, https://techdocs.zebra.com/stagenow/5-22/gettingstarted/?utm_source=chatgpt.com"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

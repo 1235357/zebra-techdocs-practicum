@@ -35,6 +35,27 @@ class D1ObservationArtifactTests(unittest.TestCase):
         self.assertEqual(condition['documents'], [])
         self.assertEqual(case['runs'][1]['executionStatus'], 'NOT_RUN')
 
+    def test_all_visible_citation_groups_are_enumerated(self):
+        cards = json.loads((EVIDENCE / 'citation-cards-20261025.json').read_text())
+        self.assertEqual(len(cards['index']), 37)
+        expected = {r['index'] for r in cards['index'] if 'additional source' in r['label']}
+        self.assertEqual({r['index'] for r in cards['expanded']}, expected)
+        for group in cards['expanded']:
+            n = group['expected']
+            self.assertEqual({r['counter'] for r in group['cards']}, {f'{i}/{n}' for i in range(1, n + 1)})
+            self.assertEqual(len(group['cards']), n)
+
+    def test_selected_reviews_bind_unchanged_output_not_full_score(self):
+        reviews = json.loads((EVIDENCE / 'selected-claim-reviews.json').read_text())
+        output = (EVIDENCE / 'response-visible.txt').read_text()
+        self.assertEqual(hashlib.sha256(output.encode()).hexdigest(), reviews['outputSha256'])
+        self.assertEqual(reviews['fullRunReviewStatus'], 'IN_REVIEW')
+        self.assertEqual(len(reviews['claims']), 3)
+        for claim in reviews['claims']:
+            self.assertIn(claim['exactOutputSpan'], output)
+            self.assertEqual(len({r['reviewerId'] for r in claim['assessments']}), 2)
+            self.assertTrue(claim['limitations'])
+
     def test_candidate_not_activated_in_default_demo(self):
         shipped = load_research(ROOT / 'data/research_public.json')
         self.assertTrue(all(r['executionStatus'] == 'NOT_RUN' for r in shipped['cases'][0]['runs']))
