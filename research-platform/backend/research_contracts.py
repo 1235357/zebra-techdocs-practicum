@@ -32,7 +32,7 @@ def hash_text(value):
 def timestamp(value, nullable=False):
     if nullable and value is None:
         return
-    require(type(value) is str and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', value) is not None, 'invalid UTC time')
+    require(type(value) is str and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', value) is not None, 'invalid UTC time')
     try:
         datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')
     except ValueError as exc:

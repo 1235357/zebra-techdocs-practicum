@@ -119,7 +119,7 @@ class ReviewSidecarTests(unittest.TestCase):
         projection=copy.deepcopy(self.projection)
         projection['cases'][0]['runs'][0]['observedAt']='２０２６-10-25T09:35:08Z'
         projection['executionReceipts'][0]['observedAt']='２０２６-10-25T09:35:08Z'
-        with self.assertRaisesRegex(StartupError, 'canonical ASCII run time'):
+        with self.assertRaisesRegex(StartupError, 'invalid UTC time'):
             validate_sidecar(self.data, projection)
 
     def test_completion_promotions_rejected(self):

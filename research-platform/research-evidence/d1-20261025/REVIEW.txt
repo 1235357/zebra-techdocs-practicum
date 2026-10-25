@@ -28,3 +28,5 @@ Next: complete citation-trace audit and per-claim review before activating the c
 Assessment reasons in selected-claim-reviews.json are root summaries of the independent reviews, not verbatim reviewer transcripts.
 
 2026-10-25 v1.2 continuation: six selected claims now have two independent source reviews each. Added standalone offline sidecar v2 structural validation, separate from frozen input/application projection. URL-only source references have no captured-source snapshot claim. See SELECTED_REVIEW_SIDECAR.md. No new model run, full-answer score, hardware result or default demo activation.
+
+2026-10-25 v1.3 continuation: added an offline static HTML exporter, with explicit output representation/completeness/redaction metadata and six selected-review panels. Shared projection UTC timestamp syntax now requires ASCII digits, closing the prior parser gap at receipt/document/run call sites. Default projection and original observation remain unchanged; visual browser acceptance is NOT_RUN due to environment/protocol blockers. No new hosted route, model execution or hardware result. See OFFLINE_REVIEW_VIEWER.md.
