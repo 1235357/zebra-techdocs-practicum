@@ -1,0 +1,24 @@
+D1 observational discovery pilot: evidence and review
+2026-10-25
+
+Actual execution: one ordinary ChatGPT web Chat in the existing CS338 Project; display Pro, underlying model/version, temperature and seed unknown. Source isolation is not certified. Final response complete was observed at09:35:08 UTC. Final answer preserved as unmodified visible DOM text (20,369 UTF-8 bytes), not API transport bytes. The input matched the frozen condition at UI level. No second trial or answer-selection rerun.
+
+Result: seven requirements are discussed, with conditions and unknowns. This is coverage of a response, not seven successful device tests or an accuracy percentage. Two independent reviewers checked disjoint S1–S3 and S4–S7/public prerequisites against official documents; root rechecked critical findings. No full per-claim two-reviewer scoring has been completed, so formal review remains IN_REVIEW and claims/results stay empty in the candidate projection.
+
+Necessary qualification: the Data Capture Plus release-to-stop description omits a documented camera-mode quick-touch exception. The camera viewfinder can remain open and Back is the documented exit. This is a missing operational caveat, not evidence that DCP never works.
+https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/
+
+Document conflict: the EB5.6 Licensing Requirements section names a Windows server for offline activation, while its Off-line Licensing section explicitly says Linux or Windows. Do not turn this into a definitive Windows-only requirement or mark the model's cautious infrastructure statement as false. Verify the intended Local License Server version and supported OS. Root identified this conflict after a reviewer initially over-specified Windows; the reviewer withdrew that recommendation. Model output remains unchanged.
+https://techdocs.zebra.com/enterprise-browser/5-6/guide/licensing/
+
+Version boundaries: root verified EB5.6 integration guidance lists DW13.0.103+ for Android13; this does not establish a minimum for every later Android. KeyCapture distinguishes observing triggers from absorbing them. Reviewers verified the reported TC201 and TC501 strings occur in official documentation; they are not silently corrected to older model names. Installed hardware/software and feature compatibility remain unknown.
+https://techdocs.zebra.com/enterprise-browser/5-6/guide/datawedge/
+https://techdocs.zebra.com/enterprise-browser/5-6/api/keycapture/
+https://techdocs.zebra.com/stagenow/5-20/csp/touch/
+https://techdocs.zebra.com/enterprise-browser/5-6/guide/about/
+
+Citation limitation: rendered-output.json preserves37 visible anchor entries (22 unique hrefs). Citation chips marked+1/+2 are not exhaustively expanded; visible links are not a complete browser/tool trace. No sourceTrace receipt is fabricated. The original /latest/ citations remain unchanged; fixed-version review links above are separate independent evidence, not a rewritten model answer.
+
+Local integration: research_public.candidate.json validates under the existing closed research_contracts schema; strict_eligible is false. This is a candidate offline projection and does not replace the public demo's current data. No database writes, hardware runs, customer acceptance, course acceptance, production release or main merge is claimed.
+
+Next: complete citation-trace audit and per-claim review before activating the candidate in the demo. Keep D1 discoveries separate from a future frozen D2 condition; do not retroactively edit D1 documents or its input hash. No private transcript, heldout reference answer, full external document dump or credentials are included.

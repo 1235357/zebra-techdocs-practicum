@@ -1,0 +1,18 @@
+{
+  "sentAt": "2026-10-25T09:21:24Z",
+  "completionObservedAt": "2026-10-25T09:35:08Z",
+  "extractionAt": "2026-10-25T09:35:54Z",
+  "method": "Read-only DOM visible answer container innerText; full text20369UTF8bytes;37 visible anchor entries separately saved",
+  "completionEvidence": "Response complete UI; final Copy/Regenerate controls and no Stop",
+  "copyAttempt": "Clipboard empty, not used as output",
+  "inputEvidence": "Frozen full input exact string equals current condition and is present within independently read visible user message; not a transport-byte proof",
+  "modelVersion": null,
+  "temperature": null,
+  "historyIsolation": null,
+  "sourceTrace": "Visible links and public activity labels only; no exhaustive provenance certification",
+  "hardware": "NOT_RUN",
+  "strictEligible": false,
+  "sha256": "b262606fd2aafd505f673a0914fa8cc792569a83cda3fab8c0b216d8f4834cb4",
+  "localProjectionValidation": "PASS; actual execution NOT simulated, correctness review incomplete",
+  "conversationLocator": "Retained locally by root; private Chat/Project URL intentionally excluded from repository"
+}

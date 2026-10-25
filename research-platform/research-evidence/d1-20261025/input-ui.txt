@@ -1,0 +1,10 @@
+You said:
+Use public Zebra technical documentation to assess the question. Separate documented support, documented limitations, and missing information. Cite the documents and versions you actually use. Do not consult forum replies or treat an unverified device identifier as a confirmed product. This is an observational discovery pilot; source isolation is not certified.
+
+QUESTION (PUBLIC PARAPHRASE)
+We are evaluating a web application on Zebra Android devices and prefer Chrome, considering Enterprise Browser where necessary. Normal operation should not require an external PC or Windows application. We need to decide how to: (1) receive barcode data and symbology without input focus; (2) start and stop scanning from on-screen buttons; (3) handle physical keys, including scanner triggers; (4) save application files on Android 13 or later; (5) hide or disable navigation controls and restore them safely; (6) transfer configured settings between devices; and (7) switch between OCR and barcode scanning from one page. The reported device names are TC22, TC201, and TC501; these identifiers and their compatibility are unverified. What can the documented approaches support, what limitations apply, and what minimum device, software, configuration, or licensing details must we clarify before choosing an implementation?
+
+OFFICIAL DOCUMENT PACKET
+[]
+…
+Show more
