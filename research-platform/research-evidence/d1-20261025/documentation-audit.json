@@ -1,0 +1,1718 @@
+{
+  "schemaVersion": 1,
+  "kind": "ROOT_RECONCILED_DOCUMENTATION_COVERAGE_NOT_BENCHMARK",
+  "observedAt": "2026-10-25T11:16:28Z",
+  "caseId": "WEB-DOCS-PILOT-01",
+  "runId": "D1-20261025-092124",
+  "inputSha256": "35ff04fcd52fc3d4362e1f749c4adf9648212efab1b4f1ef3efa933e47bd77a8",
+  "outputSha256": "b262606fd2aafd505f673a0914fa8cc792569a83cda3fab8c0b216d8f4834cb4",
+  "result": "All seven requested requirement areas and device/licensing/recommendation portions received two separate documentation audits. No material contradiction found in enumerated groups; bounded mechanisms and architectural inferences are distinct from demonstrated implementation.",
+  "reviewScopeStatus": "COMPLETE_FOR_ENUMERATED_DOCUMENTATION_GROUPS",
+  "fullRunReviewStatus": "IN_REVIEW",
+  "hardwareStatus": "NOT_RUN",
+  "semanticAccuracy": "NOT_ESTABLISHED",
+  "sourceIsolation": "NOT_VERIFIED",
+  "countBoundary": "ReviewA47groups andReviewB43groups are different groupings, not90unique questions, not a pooled accuracy denominator or one-to-one dual adjudication. No success percentage is computed.",
+  "sourceBoundary": "32 unique official URLs inspected in both audits; rollinglatest pages preserve observed versions, not historical source snapshots or proof of all model retrievals.",
+  "provenanceFinding": {
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "outputLine": 8,
+    "claim": "No forum replies used as evidence",
+    "reason": "Visible official citation cards do not establish exhaustive original retrieval history. This is unverified, not a proved violation."
+  },
+  "requirementCoverage": [
+    {
+      "id": "S1",
+      "finding": "Structured EB scan callbacks and code-type paths are documented; Chrome no-focus/background behavior remains unverified.",
+      "reviewA": [
+        "R1a",
+        "R1b",
+        "R1c",
+        "R1d"
+      ],
+      "reviewB": [
+        "G05",
+        "G06",
+        "G07",
+        "G08"
+      ]
+    },
+    {
+      "id": "S2",
+      "finding": "Software trigger paths are documented subject to readiness, ownership and configuration. DCP camera quick-tap requires a recovery check.",
+      "reviewA": [
+        "R2a",
+        "R2b",
+        "R2c",
+        "R2d",
+        "R2e"
+      ],
+      "reviewB": [
+        "G09",
+        "G10",
+        "G11",
+        "G12"
+      ]
+    },
+    {
+      "id": "S3",
+      "finding": "Key capture, trigger capture and remapping have distinct limits. Remap precedence and reserved keys must enter device tests.",
+      "reviewA": [
+        "R3a",
+        "R3b",
+        "R3c",
+        "R3d"
+      ],
+      "reviewB": [
+        "G13",
+        "G14",
+        "G15",
+        "G16"
+      ]
+    },
+    {
+      "id": "S4",
+      "finding": "EB file operations are directory-scoped; permitted app-specific storage does not establish arbitrary access or Chrome behavior.",
+      "reviewA": [
+        "R4a",
+        "R4b",
+        "R4c"
+      ],
+      "reviewB": [
+        "G17",
+        "G18",
+        "G19"
+      ]
+    },
+    {
+      "id": "S5",
+      "finding": "Navigation controls are documented; reachability of restoration under final policy is not demonstrated. Programmatic exit is not a PIN.",
+      "reviewA": [
+        "R5a",
+        "R5b",
+        "R5c",
+        "R5d",
+        "R5e",
+        "R5f"
+      ],
+      "reviewB": [
+        "G20",
+        "G21",
+        "G22",
+        "G23",
+        "G24"
+      ]
+    },
+    {
+      "id": "S6",
+      "finding": "Configuration/profile imports differ and depend on versions, associations and scanners; they are not whole-device cloning.",
+      "reviewA": [
+        "R6a",
+        "R6b",
+        "R6c",
+        "R6d",
+        "R6e",
+        "R6f"
+      ],
+      "reviewB": [
+        "G25",
+        "G26",
+        "G27",
+        "G28",
+        "G29"
+      ]
+    },
+    {
+      "id": "S7",
+      "finding": "OCR modes and intents support a conditional design; actual hardware, entitlements, preview transitions and accuracy remain untested.",
+      "reviewA": [
+        "R7a",
+        "R7b",
+        "R7c",
+        "R7d",
+        "R7e",
+        "R7f",
+        "R7g",
+        "R7h",
+        "R7i"
+      ],
+      "reviewB": [
+        "G30",
+        "G31",
+        "G32",
+        "G33",
+        "G34",
+        "G35",
+        "G36",
+        "G37"
+      ]
+    }
+  ],
+  "reviewAIndex": [
+    {
+      "id": "A01",
+      "outputLines": [
+        3
+      ],
+      "group": "Recommendation of DW through EB intent APIs",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S01:Overview",
+        "S07:Regarding EB Barcode Scanning APIs"
+      ]
+    },
+    {
+      "id": "A02",
+      "outputLines": [
+        3,
+        6,
+        257,
+        259,
+        261,
+        263,
+        265
+      ],
+      "group": "Conditional implementation decision: EB/DW leading candidate, narrowed Chrome pilot, optional native companion",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "conditional architectural inference",
+      "sourceSections": [
+        "S01:Overview",
+        "S06:Using DataWedge",
+        "S08:Keystroke Output Setup",
+        "S10:Overview/Notes",
+        "S11:Methods",
+        "S12:Methods",
+        "S23:Picklist+OCR"
+      ]
+    },
+    {
+      "id": "A03",
+      "outputLines": [
+        8
+      ],
+      "group": "Documentation versions and EB build",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S02:New in v5.6",
+        "S05:page header"
+      ]
+    },
+    {
+      "id": "A04",
+      "outputLines": [
+        8
+      ],
+      "group": "No forum replies used; documentation-only/source-isolation boundary",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "evidenceKind": "provenance limitation",
+      "sourceSections": []
+    },
+    {
+      "id": "D01",
+      "outputLines": [
+        14
+      ],
+      "group": "Reported identifiers occur but do not establish the units or full compatibility",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S03:Scanner Selection",
+        "S04:Device Type",
+        "S02:New in v5.6"
+      ]
+    },
+    {
+      "id": "R1a",
+      "outputLines": [
+        22,
+        24,
+        25,
+        27
+      ],
+      "group": "Structured scan text/type and an EB JavaScript delivery route independent of editable-field destination",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S05:Single Decode Mode; Intent Output Setup",
+        "S06:Using DataWedge I-III"
+      ]
+    },
+    {
+      "id": "R1b",
+      "outputLines": [
+        31
+      ],
+      "group": "Direct EB barcode callback and foreground scope",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S07:Overview/Other Notes; enable callback"
+      ]
+    },
+    {
+      "id": "R1c",
+      "outputLines": [
+        34,
+        42
+      ],
+      "group": "Keystroke DOM events and Code ID can carry a type identifier",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S08:Keystroke Output Setup",
+        "S03:Scan Params"
+      ]
+    },
+    {
+      "id": "R1d",
+      "outputLines": [
+        40,
+        44
+      ],
+      "group": "No-focus Chrome guarantee deliberately withheld",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "bounded evidence-gap statement",
+      "sourceSections": [
+        "S08:Overview; Keystroke Output Setup; keyboard options"
+      ]
+    },
+    {
+      "id": "R2a",
+      "outputLines": [
+        50
+      ],
+      "group": "Start/stop/toggle scanning by DW intent from EB",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S09:SOFT_SCAN_TRIGGER; Parameters",
+        "S06:Using DataWedge III"
+      ]
+    },
+    {
+      "id": "R2b",
+      "outputLines": [
+        54
+      ],
+      "group": "EB start/stop and DCP press-hold/release alternative",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S07:enable; start; stop",
+        "S10:Scanning with DCP"
+      ]
+    },
+    {
+      "id": "R2c",
+      "outputLines": [
+        60
+      ],
+      "group": "Busy-scanner command loss and unsuccessful direct-API scan lifecycle",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S09:SOFT_SCAN_TRIGGER",
+        "S07:start"
+      ]
+    },
+    {
+      "id": "R2d",
+      "outputLines": [
+        64
+      ],
+      "group": "DW versus direct-EB configuration, exclusivity and Android 13 minimum",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S01:Android prerequisites; DW 6.5+; Re-enable EB APIs",
+        "S18:Disable DataWedge"
+      ]
+    },
+    {
+      "id": "R2e",
+      "outputLines": [
+        67
+      ],
+      "group": "Clarify button location and meaning of Stop",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "requirements analysis",
+      "sourceSections": [
+        "S09:Parameters",
+        "S10:Overview",
+        "S07:disable; stop"
+      ]
+    },
+    {
+      "id": "R3a",
+      "outputLines": [
+        73,
+        75,
+        76,
+        77,
+        78,
+        80
+      ],
+      "group": "Key capture, trigger capture and remapping semantics",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S11:captureKey; captureTrigger; remapKey"
+      ]
+    },
+    {
+      "id": "R3b",
+      "outputLines": [
+        85
+      ],
+      "group": "Unabsorbable triggers, Home/Power/PTT limits and navigation persistence",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S11:captureTrigger; Remarks; Persistence Behavior"
+      ]
+    },
+    {
+      "id": "R3c",
+      "outputLines": [
+        88
+      ],
+      "group": "Disabled hardware trigger can still cancel software-started beam",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S03:Hardware Trigger"
+      ]
+    },
+    {
+      "id": "R3d",
+      "outputLines": [
+        91,
+        93
+      ],
+      "group": "Chrome-wide key/trigger guarantee withheld; per-button contract requested",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "bounded evidence-gap statement",
+      "sourceSections": [
+        "S11:Methods/Remarks",
+        "S03:Hardware Trigger"
+      ]
+    },
+    {
+      "id": "R4a",
+      "outputLines": [
+        99
+      ],
+      "group": "EB local file API can create/open/write/close",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S12:Constructor; write; close"
+      ]
+    },
+    {
+      "id": "R4b",
+      "outputLines": [
+        102,
+        107
+      ],
+      "group": "Android 11+ storage restrictions with permitted app-specific alternative",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S13:Overview; Restriction Resolutions",
+        "S12:SD Card Access"
+      ]
+    },
+    {
+      "id": "R4c",
+      "outputLines": [
+        110,
+        112
+      ],
+      "group": "Chrome file behavior not established; destination/sharing/retention questions",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "bounded evidence-gap statement",
+      "sourceSections": [
+        "S12:Overview",
+        "S13:Overview/Restriction Resolutions"
+      ]
+    },
+    {
+      "id": "R5a",
+      "outputLines": [
+        118
+      ],
+      "group": "EB fullscreen/system-bar configuration",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S14:HideSystemBar; FullScreen"
+      ]
+    },
+    {
+      "id": "R5b",
+      "outputLines": [
+        121,
+        123,
+        124,
+        125,
+        127
+      ],
+      "group": "MX navigation values, version floors, Android 13 restart and query limits",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S15:Navigation Bar Enable/Disable; overview query warning"
+      ]
+    },
+    {
+      "id": "R5c",
+      "outputLines": [
+        132,
+        134
+      ],
+      "group": "Separate browser/OS/physical control scopes and avoid conflicting EB/MX ownership",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S14:MX User Notes",
+        "S15:Navigation Bar Enable/Disable"
+      ]
+    },
+    {
+      "id": "R5d",
+      "outputLines": [
+        137
+      ],
+      "group": "EHS kiosk exit is not guaranteed safe on-device recovery",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S16:Kiosk Mode; Disable Kiosk Mode; programmatic control"
+      ]
+    },
+    {
+      "id": "R5e",
+      "outputLines": [
+        140
+      ],
+      "group": "On-device settings and password-mediated exit",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S17:Using On-Device Config; Action Buttons"
+      ]
+    },
+    {
+      "id": "R5f",
+      "outputLines": [
+        143,
+        145
+      ],
+      "group": "Explicit baseline/restoration and failure recovery tests",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "implementation recommendation",
+      "sourceSections": [
+        "S15:NavigationBarUsage",
+        "S14:MX User Notes",
+        "S16:Disable Kiosk Mode"
+      ]
+    },
+    {
+      "id": "R6a",
+      "outputLines": [
+        151,
+        153,
+        154,
+        155,
+        157
+      ],
+      "group": "Full configuration/profile export scopes, names and cross-device import",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S18:Export/Import Config/Profile; Cross-device Import"
+      ]
+    },
+    {
+      "id": "R6b",
+      "outputLines": [
+        162
+      ],
+      "group": "Import affected by associations, scanner selection and disabled list",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S18:Import Profile; Cross-device Import",
+        "S03:Scanner Selection"
+      ]
+    },
+    {
+      "id": "R6c",
+      "outputLines": [
+        165,
+        167,
+        168,
+        170
+      ],
+      "group": "DW 15 public-folder paths versus DW 13 app-specific paths",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S18:Export/Import Config/Profile",
+        "S19:Import Config/Profile"
+      ]
+    },
+    {
+      "id": "R6d",
+      "outputLines": [
+        174
+      ],
+      "group": "Auto import differs from SSM deployment; download is not import",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S18:Enterprise Folder/Auto Import",
+        "S20:DataWedge Config File/Deploy via StageNow"
+      ]
+    },
+    {
+      "id": "R6e",
+      "outputLines": [
+        177
+      ],
+      "group": "EB 5.5+ ZIP bundles are separate from DW export",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S21:Overview; Bundling Files"
+      ]
+    },
+    {
+      "id": "R6f",
+      "outputLines": [
+        180
+      ],
+      "group": "Define transfer scope and source/target versions",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "requirements analysis",
+      "sourceSections": [
+        "S18:Deployment",
+        "S21:Bundling Files"
+      ]
+    },
+    {
+      "id": "R7a",
+      "outputLines": [
+        186
+      ],
+      "group": "Distinct OCR mechanisms, including decoder OCR-A/OCR-B",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S22:Overview; Free-Form OCR; Picklist+OCR; OCR Wedge",
+        "S03:Overview"
+      ]
+    },
+    {
+      "id": "R7b",
+      "outputLines": [
+        190
+      ],
+      "group": "Picklist modes and EB profile/config control support a one-page architecture",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented mechanisms plus integration inference",
+      "sourceSections": [
+        "S23:SET_CONFIG; Picklist+OCR",
+        "S06:Using DataWedge I-III"
+      ]
+    },
+    {
+      "id": "R7c",
+      "outputLines": [
+        196
+      ],
+      "group": "SwitchToProfile requires existing unassociated profile and lifecycle care",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S24:SWITCH_TO_PROFILE; Usage Scenario; Notes"
+      ]
+    },
+    {
+      "id": "R7d",
+      "outputLines": [
+        197
+      ],
+      "group": "Switch Data Capture is not a universal OCR/barcode switch",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S25:SWITCH_DATACAPTURE; examples; Result Codes"
+      ]
+    },
+    {
+      "id": "R7e",
+      "outputLines": [
+        203
+      ],
+      "group": "One page does not guarantee a browser-only visual experience",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S22:Picklist+OCR configuration"
+      ]
+    },
+    {
+      "id": "R7f",
+      "outputLines": [
+        206
+      ],
+      "group": "General Workflow versus Free-Form sample prerequisites",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S22:Requirements",
+        "S26:Devices; Requirements"
+      ]
+    },
+    {
+      "id": "R7g",
+      "outputLines": [
+        212,
+        213,
+        214
+      ],
+      "group": "Separate OCR entitlements and enumeration not license proof",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S22:Requirements",
+        "S27:ENUMERATE_WORKFLOWS"
+      ]
+    },
+    {
+      "id": "R7h",
+      "outputLines": [
+        218
+      ],
+      "group": "Soft-trigger overview/sample boundary",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S09:SOFT_SCAN_TRIGGER",
+        "S26:Overview; APIs Used"
+      ]
+    },
+    {
+      "id": "R7i",
+      "outputLines": [
+        222
+      ],
+      "group": "OCR task/language/accuracy/UI/license clarification",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "requirements analysis",
+      "sourceSections": [
+        "S22:Free-Form OCR; Picklist+OCR; OCR Wedge",
+        "S26:Using This Sample"
+      ]
+    },
+    {
+      "id": "P01",
+      "outputLines": [
+        224,
+        226,
+        228
+      ],
+      "group": "On-device runtime differs from Windows-based StageNow provisioning",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented facts plus scoped inference",
+      "sourceSections": [
+        "S06:Overview",
+        "S17:Overview",
+        "S28:Requirements",
+        "S29:StageNow Staging Solution"
+      ]
+    },
+    {
+      "id": "P02",
+      "outputLines": [
+        232
+      ],
+      "group": "IP Output protocols, optional IPWedge, unsupported alternative receiver",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S30:Overview; Prerequisites; Using without IPWedge"
+      ]
+    },
+    {
+      "id": "P03",
+      "outputLines": [
+        235
+      ],
+      "group": "EB per-device license and current License Manager activation prerequisites",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S31:Overview; Requirements; Off-line Licensing"
+      ]
+    },
+    {
+      "id": "M01",
+      "outputLines": [
+        240,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250
+      ],
+      "group": "Minimum implementation inventory",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "requirements synthesis",
+      "sourceSections": [
+        "S03:Scanner Selection",
+        "S15:About SmartDocs",
+        "S18:Deployment",
+        "S22:Requirements",
+        "S31:Requirements",
+        "S32:Control Access"
+      ]
+    },
+    {
+      "id": "M02",
+      "outputLines": [
+        252
+      ],
+      "group": "Secure intent API restrictions can block valid commands",
+      "verdict": "SUPPORTED",
+      "evidenceKind": "documented",
+      "sourceSections": [
+        "S32:Overview; Whitelist Approved App; Restrict APIs"
+      ]
+    }
+  ],
+  "reviewBIndex": [
+    {
+      "id": "G01",
+      "outputAnchor": "response-visible.txt:3;257-265",
+      "group": "EB + DataWedge is leading candidate; all-seven ordinary Chrome path is not established.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_DW:Overview",
+        "EB_INT:OCR Workflow App",
+        "EB_KEYS",
+        "EB_FILE"
+      ]
+    },
+    {
+      "id": "G02",
+      "outputAnchor": "response-visible.txt:8",
+      "group": "Principal documentation DW 15.0 / EB 5.6 and EB build 5.6.0.10.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_ABOUT:New in v5.6",
+        "DW_INT:page header"
+      ]
+    },
+    {
+      "id": "G03",
+      "outputAnchor": "response-visible.txt:8",
+      "group": "No forum replies used as evidence; source isolation not certified.",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "sourceSections": []
+    },
+    {
+      "id": "G04",
+      "outputAnchor": "response-visible.txt:14",
+      "group": "TC22, TC201, TC501 occur in official docs but do not identify the user's hardware.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_BC:Scanner Selection affected-device list",
+        "SN_TOUCH:Device Type row 14",
+        "EB_ABOUT:New in v5.6"
+      ]
+    },
+    {
+      "id": "G05",
+      "outputAnchor": "response-visible.txt:22-27",
+      "group": "data_string and label_type plus EB intent receiver yield programmatic JS delivery without an editable-field destination.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_INT:Single Decode Mode",
+        "EB_INT:Enable DataWedge / Configure DataWedge"
+      ]
+    },
+    {
+      "id": "G06",
+      "outputAnchor": "response-visible.txt:31",
+      "group": "Direct EB Barcode callback has data, decoder description, type; foreground scope.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_BC:enable callback; Overview/Other Notes"
+      ]
+    },
+    {
+      "id": "G07",
+      "outputAnchor": "response-visible.txt:34;42",
+      "group": "Keystroke DOM events and Code ID prefix can convey type information.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_KEY:Keystroke Output Setup",
+        "DW_BC:Scan Params / Code ID Type"
+      ]
+    },
+    {
+      "id": "G08",
+      "outputAnchor": "response-visible.txt:6;27;40;44",
+      "group": "No-focus Chrome behavior and background/locked-screen delivery remain unestablished.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_KEY:Overview and Setup",
+        "DW_INT:Overview",
+        "EB_INT:receiver configuration"
+      ]
+    },
+    {
+      "id": "G09",
+      "outputAnchor": "response-visible.txt:50",
+      "group": "START_SCANNING, STOP_SCANNING and TOGGLE_SCANNING through DW intents; EB supplies a JS sender route.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SOFT:SOFT_SCAN_TRIGGER / Parameters",
+        "EB_INT:Deploy JavaScript"
+      ]
+    },
+    {
+      "id": "G10",
+      "outputAnchor": "response-visible.txt:54",
+      "group": "EB direct start/stop and DCP press/hold/release.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_BC:enable/start/stop",
+        "DW_DCP:Scanning with DCP"
+      ]
+    },
+    {
+      "id": "G11",
+      "outputAnchor": "response-visible.txt:60",
+      "group": "Busy scanners can ignore soft commands; notifications advised; unsuccessful EB start needs stop before retry.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SOFT:SOFT_SCAN_TRIGGER",
+        "EB_BC:start"
+      ]
+    },
+    {
+      "id": "G12",
+      "outputAnchor": "response-visible.txt:64",
+      "group": "usedwforscanning 1/0 selects DW/direct EB; exclusive scanner ownership; Android 13 DW 13.0.103+ minimum.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_DW:Overview; DW 6.5+; Re-enable EB APIs",
+        "DW_SETTINGS15:Disable DataWedge"
+      ]
+    },
+    {
+      "id": "G13",
+      "outputAnchor": "response-visible.txt:73-80",
+      "group": "captureKey, captureTrigger and remapKey behaviors; OS key identifiers.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_KEYS:captureKey; captureTrigger; remapKey"
+      ]
+    },
+    {
+      "id": "G14",
+      "outputAnchor": "response-visible.txt:85",
+      "group": "Trigger cannot be absorbed; Home/Power unavailable; PTT reservations; registrations persist across navigation.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_KEYS:captureTrigger; Remarks; Persistence"
+      ]
+    },
+    {
+      "id": "G15",
+      "outputAnchor": "response-visible.txt:88",
+      "group": "Disabling DW hardware-trigger scan-start does not make trigger inert; it can cancel a software-started beam.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_BC:Hardware Trigger"
+      ]
+    },
+    {
+      "id": "G16",
+      "outputAnchor": "response-visible.txt:91-93",
+      "group": "Sources do not establish universal Chrome trigger observation/suppression.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_KEYS",
+        "DW_BC:Hardware Trigger"
+      ]
+    },
+    {
+      "id": "G17",
+      "outputAnchor": "response-visible.txt:99",
+      "group": "RhoFile creates/opens/writes/closes local files.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_FILE:Constructor; write; close"
+      ]
+    },
+    {
+      "id": "G18",
+      "outputAnchor": "response-visible.txt:102-107",
+      "group": "Android 11+ scoped-storage guide allows enterprise and app-specific EB paths; neither universal /sdcard access nor total prohibition is accurate.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_STORAGE:Overview and Restriction Resolutions",
+        "EB_ABOUT:Platform Notes",
+        "EB_FILE:SD Card Access"
+      ]
+    },
+    {
+      "id": "G19",
+      "outputAnchor": "response-visible.txt:110-112",
+      "group": "EB docs do not establish Chrome file writing; destination/sharing/retention must be clarified.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_FILE",
+        "EB_STORAGE"
+      ]
+    },
+    {
+      "id": "G20",
+      "outputAnchor": "response-visible.txt:118;134",
+      "group": "EB FullScreen / HideSystemBar and other navigation settings exist; conflicting EB/MX controls can reverse settings.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_CONFIG:FullScreen; HideSystemBar; MX User Notes"
+      ]
+    },
+    {
+      "id": "G21",
+      "outputAnchor": "response-visible.txt:121-127",
+      "group": "NavigationBarUsage 1 enable/2 disable/0 unchanged; MX 7.1+, OSX 6.2+; Android 13 restart and Android 11+ query caveats.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "MX_UI:Navigation Bar Enable/Disable; query warning"
+      ]
+    },
+    {
+      "id": "G22",
+      "outputAnchor": "response-visible.txt:132;143-145",
+      "group": "Separate browser, OS and physical controls; explicit restoration baseline; 0 is not restore-defaults.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "MX_UI:NavigationBarUsage table",
+        "EB_CONFIG:MX User Notes",
+        "EHS:Disable Kiosk Mode"
+      ]
+    },
+    {
+      "id": "G23",
+      "outputAnchor": "response-visible.txt:137",
+      "group": "EHS kiosk exit can require configuration/debug access or factory reset without custom exit code.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EHS:Kiosk Mode; Disable Kiosk Mode; programmatic control"
+      ]
+    },
+    {
+      "id": "G24",
+      "outputAnchor": "response-visible.txt:140",
+      "group": "EB on-device settings and password exit can contribute to administrative recovery.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_ONDEVICE:Using On-Device Config; Action Buttons; Settings/Exit controls"
+      ]
+    },
+    {
+      "id": "G25",
+      "outputAnchor": "response-visible.txt:151-157",
+      "group": "Whole datawedge.db vs individual dwprofile export/import; filename/manual-edit warnings; cross-device 6.5+.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SETTINGS15:Export/Import Config/Profile; Cross-device Import"
+      ]
+    },
+    {
+      "id": "G26",
+      "outputAnchor": "response-visible.txt:162",
+      "group": "Associations, scanner choice and disabled apps affect imported behavior.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SETTINGS15:Import a Profile; Cross-device Import",
+        "DW_BC:Scanner Selection"
+      ]
+    },
+    {
+      "id": "G27",
+      "outputAnchor": "response-visible.txt:165-170",
+      "group": "DW 15 uses public folders/Download default; DW 13 manual import uses app-specific files directory.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SETTINGS15:Import Config/Profile",
+        "DW_SETTINGS13:Import a Config"
+      ]
+    },
+    {
+      "id": "G28",
+      "outputAnchor": "response-visible.txt:174",
+      "group": "SSM deployment is separate from downloading/import; FileMgr application deployment requires MX 11.3+.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SSM:DataWedge Config File / Deploy via StageNow / Deploy via Application"
+      ]
+    },
+    {
+      "id": "G29",
+      "outputAnchor": "response-visible.txt:177-180",
+      "group": "EB 5.5+ ZIP bundles are separate from DW export and not whole-solution cloning.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_SETUP:Overview; Bundling Files",
+        "DW_SETTINGS15:Export a Config",
+        "EB_LICENSE:Overview"
+      ]
+    },
+    {
+      "id": "G30",
+      "outputAnchor": "response-visible.txt:186",
+      "group": "Free-form, Picklist+OCR, specialized OCR Wedge and OCR-A/B decoders differ.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_WORKFLOW:Overview",
+        "DW_BC:Overview"
+      ]
+    },
+    {
+      "id": "G31",
+      "outputAnchor": "response-visible.txt:190",
+      "group": "Picklist modes are OCR-or-barcode, OCR-only, barcode-only; EB intent/profile control supports same-page mode-selection design.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SET:Workflow Input Parameters / Picklist + OCR",
+        "EB_INT:Deploy JavaScript; OCR Workflow App"
+      ]
+    },
+    {
+      "id": "G32",
+      "outputAnchor": "response-visible.txt:196",
+      "group": "SWITCH_TO_PROFILE needs an existing unassociated destination; foreground changes can select another profile.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SWITCHPROFILE:SWITCH_TO_PROFILE; Usage Scenario; Notes"
+      ]
+    },
+    {
+      "id": "G33",
+      "outputAnchor": "response-visible.txt:197",
+      "group": "SWITCH_DATACAPTURE is not universal for every barcode/OCR pairing.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SWITCHCAPTURE:overview; Result Codes"
+      ]
+    },
+    {
+      "id": "G34",
+      "outputAnchor": "response-visible.txt:203",
+      "group": "Picklist camera preview always shown, imager preview configurable.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_WORKFLOW:Picklist + OCR / Viewfinder"
+      ]
+    },
+    {
+      "id": "G35",
+      "outputAnchor": "response-visible.txt:206",
+      "group": "General prerequisites and Free-Form OCR sample prerequisites differ; neither forms device matrix.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_WORKFLOW:Requirements",
+        "DW_OCR_SAMPLE:Devices; Requirements"
+      ]
+    },
+    {
+      "id": "G36",
+      "outputAnchor": "response-visible.txt:212-214",
+      "group": "Professional-series OCR features need Enterprise entitlement; specialized OCR Wedge licenses/camera; enumeration not license proof.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_WORKFLOW:Requirements",
+        "DW_ENUM:ENUMERATE_WORKFLOWS"
+      ]
+    },
+    {
+      "id": "G37",
+      "outputAnchor": "response-visible.txt:218",
+      "group": "General soft-trigger Barcode Input prerequisite vs official Free-Form OCR sample Workflow Input/soft trigger.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SOFT:SOFT_SCAN_TRIGGER",
+        "DW_OCR_SAMPLE:Overview; APIs Used"
+      ]
+    },
+    {
+      "id": "G38",
+      "outputAnchor": "response-visible.txt:226-228",
+      "group": "Runtime and provisioning differ; EB selected settings editable on device; StageNow needs Windows authoring and staging content availability.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_ONDEVICE:Overview",
+        "SN_INSTALL:Requirements",
+        "SN_START:StageNow Staging Solution"
+      ]
+    },
+    {
+      "id": "G39",
+      "outputAnchor": "response-visible.txt:232",
+      "group": "DW IP Output TCP/UDP; Windows/IPWedge recommended not mandatory; alternative receiver scenario unsupported by Zebra.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_IP:Overview; Using IP Output Plug-in without IPWedge"
+      ]
+    },
+    {
+      "id": "G40",
+      "outputAnchor": "response-visible.txt:235",
+      "group": "Commercial EB per-device license; guide dated 2026-09-18; License Manager15.0.4+; online/offline requirements.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "EB_LICENSE:Overview; Requirements; Off-line Licensing"
+      ]
+    },
+    {
+      "id": "G41",
+      "outputAnchor": "response-visible.txt:243-250",
+      "group": "Hardware/software/scanning/config/OCR/keys/files/deployment inventory must be clarified.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_BC:Scanner Selection",
+        "EB_DW:version requirements",
+        "DW_SECURE",
+        "EB_LICENSE",
+        "EB_STORAGE",
+        "MX_UI"
+      ]
+    },
+    {
+      "id": "G42",
+      "outputAnchor": "response-visible.txt:252",
+      "group": "DW APIs may be restricted by category and approved caller identity.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_SECURE:Overview; Control Access; whitelisting"
+      ]
+    },
+    {
+      "id": "G43",
+      "outputAnchor": "response-visible.txt:6;263",
+      "group": "On-device native companion is possible architecture; ready-made supported Chrome bridge not established.",
+      "verdict": "SUPPORTED",
+      "sourceSections": [
+        "DW_INT:Android application components",
+        "EB_INT:EB-specific JS route"
+      ]
+    }
+  ],
+  "sourceRegistryA": [
+    {
+      "id": "S01",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/datawedge/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "Overview; Android 11/13 prerequisites; DW 6.5 and later; Re-enable EB APIs",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S02",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "New in v5.6 (5.6.0.10); Device Support",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S03",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview; Scanner Selection; Hardware Trigger; Scan Params",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S04",
+      "url": "https://techdocs.zebra.com/stagenow/5-20/csp/touch/",
+      "version": "StageNow 5.20 versioned URL",
+      "reviewed_sections": "Device Type; TC201 entry",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S05",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview; Intent Output Setup; Single Decode Mode; UDI/Multiple Decode Mode; Other Decode Tags",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S06",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "Overview; Requirements; Using DataWedge I-III",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S07",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "Overview/Other Notes; enable callback; start; stop",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S08",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/keystroke/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview; Raw Data; Keystroke Output Setup; DataWedge keyboard options; Workflow Data Output",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S09",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "SOFT_SCAN_TRIGGER; Function Prototype; Parameters; Result Codes",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S10",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview/Notes; Dock/Start in/Drag Detect; Scanning with DCP",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S11",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/api/keycapture/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "captureKey; captureTrigger; remapKey; Remarks, precedence, persistence and PTT keys",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S12",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/api/file/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "Overview; close; Constructor; write; SD Card Access",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S13",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/scopedstorage/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "Overview; Restriction Resolutions (including EB API read/write row)",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S14",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/configreference/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest",
+      "reviewed_sections": "MX User Notes; HideSystemBar; FullScreen",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S15",
+      "url": "https://techdocs.zebra.com/mx/uimgr/",
+      "version": "Rolling MX reference, no fixed release inferred",
+      "reviewed_sections": "Overview query warning; Navigation Bar Enable/Disable",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S16",
+      "url": "https://techdocs.zebra.com/ehs/latest/guide/features/",
+      "version": "Enterprise Home Screen 8.0 displayed; rolling latest",
+      "reviewed_sections": "Kiosk Mode; Enable/Disable Kiosk Mode; programmatic control",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S17",
+      "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/",
+      "version": "Enterprise Browser 5.6 versioned URL",
+      "reviewed_sections": "Overview; Using On-Device Config; Action Buttons; Configurable Settings; Notes",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S18",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Disable Apps/DataWedge; Deployment; Export/Import Config/Profile; Cross-device Import; Enterprise Folder/Auto Import",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S19",
+      "url": "https://techdocs.zebra.com/datawedge/13-0/guide/settings/",
+      "version": "DataWedge 13.0 versioned URL",
+      "reviewed_sections": "Export Profile; Import Config; Import Profile; Cross-device Import",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S20",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/ssm/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview; DataWedge Config File; Deploy via StageNow; Deploy via Application",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S21",
+      "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/",
+      "version": "Enterprise Browser 5.6 versioned URL",
+      "reviewed_sections": "Overview; Developer/Administrator Requirements; Bundling Files",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S22",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview/Requirements; Free-Form OCR; Picklist+OCR including complete configuration and default decoder table; OCR Wedge overview and License Plate limitations",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S23",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "SET_CONFIG/main and plugin bundles; Picklist+OCR parameter table; License Plate and Identification Document input-source entries",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S24",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "SWITCH_TO_PROFILE; Profiles Recap; Usage Scenario; Notes",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S25",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "SWITCH_DATACAPTURE; Parameters/Result Codes; barcode/highlighting and workflow examples",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S26",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/samples/free-form-ocr/",
+      "version": "DataWedge 15.0 sample page; prerequisites separately say DW 13.0+",
+      "reviewed_sections": "Devices; Overview; Requirements; APIs Used; Using This Sample",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S27",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/enumerateworkflows/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "ENUMERATE_WORKFLOWS; Return Values",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S28",
+      "url": "https://techdocs.zebra.com/stagenow/latest/installing/",
+      "version": "StageNow 5.22 displayed; rolling latest",
+      "reviewed_sections": "Overview; Requirements",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S29",
+      "url": "https://techdocs.zebra.com/stagenow/5-22/gettingstarted/",
+      "version": "StageNow 5.22 versioned URL",
+      "reviewed_sections": "Staging; StageNow Staging Solution; Devices Supported",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S30",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/ip/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview; Prerequisites; IP Output Setup; Using without IPWedge; Set Up IPWedge",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S31",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/licensing/",
+      "version": "Enterprise Browser 5.6 displayed; rolling latest; updated 2026-09-18",
+      "reviewed_sections": "Overview; Important Licensing Information; Requirements; License Activation; Off-line Licensing; Local Server Activation",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    },
+    {
+      "id": "S32",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/secure-intent-apis/",
+      "version": "DataWedge 15.0 versioned URL",
+      "reviewed_sections": "Overview; Control Access; Whitelist Approved App (11.3+ versus earlier); Restrict DataWedge Intent APIs",
+      "access_date": "2026-10-25",
+      "fixed_snapshot": false
+    }
+  ],
+  "sourceRegistryB": [
+    {
+      "id": "EB_DW",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/datawedge/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Overview; DW 6.5 and later; Re-enable EB APIs; exclusive scanner ownership"
+    },
+    {
+      "id": "EB_INT",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/dwintents/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Overview; Requirements; Enable DataWedge; Configure DataWedge; Deploy JavaScript; OCR Workflow App"
+    },
+    {
+      "id": "EB_ABOUT",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/",
+      "observed_version": "Enterprise Browser 5.6; build 5.6.0.10",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "New in v5.6; Device Support; Platform Notes"
+    },
+    {
+      "id": "DW_INT",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Intent Output Setup; Single Decode Mode; UDI/Multiple Decode Mode"
+    },
+    {
+      "id": "DW_KEY",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/keystroke/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Outputting Raw Data; Keystroke Output Setup"
+    },
+    {
+      "id": "EB_BC",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/api/barcode/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Recommendation; Overview/Other Notes; enable callback; start; stop; take"
+    },
+    {
+      "id": "DW_SOFT",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "SOFT_SCAN_TRIGGER; Parameters; Result Codes; SCANNER_STATUS sample"
+    },
+    {
+      "id": "DW_DCP",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview and Notes; Drag Detect Time; Scanning with DCP"
+    },
+    {
+      "id": "EB_KEYS",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/api/keycapture/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "captureKey; captureTrigger; remapKey; Remarks; Persistence; Precedence"
+    },
+    {
+      "id": "EB_FILE",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/api/file/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Overview; close; Constructor; write; SD Card Access"
+    },
+    {
+      "id": "EB_STORAGE",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/scopedstorage/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Overview; complete Restriction Resolutions table and third-party access note"
+    },
+    {
+      "id": "EB_CONFIG",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/configreference/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "MX User Notes; Substitution Variables; HideSystemBar; FullScreen"
+    },
+    {
+      "id": "MX_UI",
+      "url": "https://techdocs.zebra.com/mx/uimgr/",
+      "observed_version": "Unversioned rolling MX UI Manager reference",
+      "version_binding": "rolling unversioned reference; parameter-level minimums",
+      "sections": "Query warning; Navigation Bar Enable/Disable; HomeKeyUsage and LongPressHomeKeyUsage"
+    },
+    {
+      "id": "EHS",
+      "url": "https://techdocs.zebra.com/ehs/latest/guide/features/",
+      "observed_version": "Enterprise Home Screen 8.0",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Kiosk Mode; Disable Kiosk Mode; programmatic control; Security Notes"
+    },
+    {
+      "id": "EB_ONDEVICE",
+      "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/ondeviceconfig/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Using On-Device Config; Action Buttons; exit/settings password controls"
+    },
+    {
+      "id": "DW_BC",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/barcode/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Scanner Selection and framework migration notes; Hardware Trigger; Scan Params / Code ID Type"
+    },
+    {
+      "id": "DW_SETTINGS15",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Disable Apps; Disable DataWedge; Export Config/Profile; Import Config/Profile; Cross-device Import"
+    },
+    {
+      "id": "DW_SETTINGS13",
+      "url": "https://techdocs.zebra.com/datawedge/13-0/guide/settings/",
+      "observed_version": "DataWedge 13.0",
+      "version_binding": "versioned URL",
+      "sections": "Deployment; Export Config/Profile; Import Config/Profile"
+    },
+    {
+      "id": "DW_SSM",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/ssm/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; DataWedge Config File; Deploy via StageNow; Deploy via Application"
+    },
+    {
+      "id": "EB_SETUP",
+      "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/",
+      "observed_version": "Enterprise Browser 5.6",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Developer/Administrator Requirements; Bundling Files"
+    },
+    {
+      "id": "DW_WORKFLOW",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Requirements; Free-Form OCR configuration; Picklist + OCR configuration, preview and confirmation exceptions"
+    },
+    {
+      "id": "DW_SET",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "SET_CONFIG; MAIN/PLUGIN_CONFIG bundles; Workflow Input Parameters / Picklist + OCR"
+    },
+    {
+      "id": "DW_SWITCHPROFILE",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "SWITCH_TO_PROFILE; Usage Scenario; Notes; Result Codes"
+    },
+    {
+      "id": "DW_SWITCHCAPTURE",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/switchdatacapture/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "SWITCH_DATACAPTURE; Parameters; Result Codes; supported transitions"
+    },
+    {
+      "id": "DW_ENUM",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/enumerateworkflows/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "ENUMERATE_WORKFLOWS; Return Values"
+    },
+    {
+      "id": "DW_OCR_SAMPLE",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/samples/free-form-ocr/",
+      "observed_version": "DataWedge 15.0 sample; requires DW 13.0+",
+      "version_binding": "versioned URL",
+      "sections": "Devices; Overview; Requirements; APIs Used; Using This Sample"
+    },
+    {
+      "id": "DW_IP",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/ip/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Prerequisites; IP Output Setup; Using IP Output Plug-in without IPWedge"
+    },
+    {
+      "id": "EB_LICENSE",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/licensing/",
+      "observed_version": "Enterprise Browser 5.6; Last updated September 18, 2026",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Overview; Requirements; Off-line Licensing; Local Server Activation"
+    },
+    {
+      "id": "SN_TOUCH",
+      "url": "https://techdocs.zebra.com/stagenow/5-20/csp/touch/",
+      "observed_version": "StageNow 5.20",
+      "version_binding": "versioned URL",
+      "sections": "Device Type table, row 14 TC201"
+    },
+    {
+      "id": "SN_INSTALL",
+      "url": "https://techdocs.zebra.com/stagenow/latest/installing/",
+      "observed_version": "StageNow 5.22",
+      "version_binding": "rolling latest URL; observed label only, not immutable version",
+      "sections": "Overview; Requirements"
+    },
+    {
+      "id": "SN_START",
+      "url": "https://techdocs.zebra.com/stagenow/5-22/gettingstarted/",
+      "observed_version": "StageNow 5.22",
+      "version_binding": "versioned URL",
+      "sections": "Staging; StageNow Staging Solution; workstation/client/server dependency"
+    },
+    {
+      "id": "DW_SECURE",
+      "url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/secure-intent-apis/",
+      "observed_version": "DataWedge 15.0",
+      "version_binding": "versioned URL",
+      "sections": "Overview; Control Access; whitelisting approved caller; API categories"
+    }
+  ],
+  "limitations": [
+    "No physical device, actual installed versions or licenses verified",
+    "No Chrome, OCR-performance, import, recovery or retention experiment",
+    "No full reference-answer/holdout scoring or certified original tool trace",
+    "No customer/professor acceptance; no external contact",
+    "No new model invocation; six-claim sidecar and original input/output unchanged"
+  ],
+  "next": "Use the independent design probe to plan combined capture/recovery acceptance only after exact device, versions, authority and safe recovery route are verified."
+}

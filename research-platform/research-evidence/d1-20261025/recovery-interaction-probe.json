@@ -1,0 +1,20 @@
+{
+  "id": "DESIGN-PROBE-DCP-KIOSK-RECOVERY-01",
+  "kind": "DESIGN_PROBE_NOT_REAL_FORUM_CASE",
+  "observedAt": "2026-10-25T11:10:46Z",
+  "goal": "Verify that the chosen scanning mode and navigation restrictions compose with a reachable recovery path",
+  "relatedRequirements": ["S2", "S5"],
+  "documentedPremises": [
+    {"url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/", "version": "DataWedge15.0", "section": "Drag Detect Time; Scanning with DCP", "summary": "A quick touch-release can leave the camera-scanner viewfinder open; BACK is the documented exit. This is conditional, not every scan."},
+    {"url": "https://techdocs.zebra.com/ehs/8-0/guide/features/", "version": "EHS8.0", "section": "Kiosk Mode; Disable Kiosk Mode", "summary": "Kiosk Mode changes Back/Home exit behavior. Without custom program code, documented recovery depends on User Mode USB-debugging availability; programmatic Intent control is separately described."}
+  ],
+  "inference": "Combining camera DCP with restricted navigation creates a recovery interaction worth testing. These documents do NOT prove that the viewfinder's Back exit is blocked in a specific deployment or that a lockup occurred.",
+  "prerequisites": ["Verified test-device SKU and installed versions", "Actual camera-scanner/profile configuration", "Approved disposable device with no business data", "Owner-approved recovery plan and separately authorized policy changes"],
+  "proposedObservation": "On an approved test setup, distinguish normal hold-release from quick-touch release; record whether the viewfinder persists, which Back/exit action remains reachable, and whether the approved recovery works when the page fails or network is unavailable. Do not rely on disabling safeguards or perform a factory reset as an automatic test.",
+  "passCriterion": "A documented, authorized, reachable recovery path is actually demonstrated for the exact combined configuration; a scan success alone is insufficient.",
+  "failureCriterion": "Record a failure only if observed; missing device or recovery evidence remains NOT_RUN/NOT_VERIFIED, not FAIL.",
+  "hardwareExecution": "NOT_RUN",
+  "modelExecution": "NOT_RUN",
+  "realForumCaseCountIncrement": 0,
+  "productionAction": false
+}

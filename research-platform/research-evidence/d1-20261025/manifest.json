@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "scope": "Actual observational D1, local candidate only; no formal accuracy or hardware claim",
   "files": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "REVIEW.txt",
-      "bytes": 5300,
-      "sha256": "7518bdaf66f99de08eb9d4e2b983aea0ef39911c137a1d49f9c1f84ffd745d9f"
+      "bytes": 5785,
+      "sha256": "8202857ced20324f1b08012294d852e6f8f2a4351b900a417f0e8077b2b0569c"
     },
     {
       "path": "citation-cards-20261025.json",
@@ -46,6 +46,16 @@
       "path": "selected-claim-reviews.json",
       "bytes": 10606,
       "sha256": "eb587922d21db6c35a41fc170d7f879b3187834497a9460a21e52a6b772b8482"
+    },
+    {
+      "path": "documentation-audit.json",
+      "bytes": 56545,
+      "sha256": "a76033eea8f49420fd9a3e721f0cf76c67af0d43a269a29ff550ee467b79679f"
+    },
+    {
+      "path": "recovery-interaction-probe.json",
+      "bytes": 2250,
+      "sha256": "39984bd70dd1ef15a4b20d2e6008a4dd62ac1b3831143a172489e396db10d799"
     }
   ]
 }

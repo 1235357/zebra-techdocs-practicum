@@ -56,6 +56,30 @@ class D1ObservationArtifactTests(unittest.TestCase):
             self.assertEqual(len({r['reviewerId'] for r in claim['assessments']}), 2)
             self.assertTrue(claim['limitations'])
 
+    def test_documentation_coverage_is_not_benchmark_or_hardware_acceptance(self):
+        audit=json.loads((EVIDENCE/'documentation-audit.json').read_text())
+        self.assertEqual(audit['outputSha256'],hashlib.sha256((EVIDENCE/'response-visible.txt').read_bytes()).hexdigest())
+        self.assertEqual(audit['inputSha256'],hashlib.sha256((EVIDENCE/'input.txt').read_bytes()).hexdigest())
+        self.assertEqual(audit['fullRunReviewStatus'],'IN_REVIEW')
+        self.assertEqual(audit['hardwareStatus'],'NOT_RUN')
+        self.assertEqual(audit['semanticAccuracy'],'NOT_ESTABLISHED')
+        self.assertEqual(audit['sourceIsolation'],'NOT_VERIFIED')
+        self.assertEqual({r['id'] for r in audit['requirementCoverage']},{f'S{i}' for i in range(1,8)})
+        for label,count in [('A',47),('B',43)]:
+            rows=audit['review'+label+'Index'];ids={r['id'] for r in rows}
+            self.assertEqual(len(rows),count);self.assertEqual(len(ids),count)
+            sources={r['id'] for r in audit['sourceRegistry'+label]}
+            self.assertEqual(len(sources),32)
+            for row in rows:
+                self.assertTrue(all(ref.split(':',1)[0] in sources for ref in row['sourceSections']))
+            for section in audit['requirementCoverage']:
+                self.assertTrue(section['review'+label])
+                self.assertTrue(set(section['review'+label])<=ids)
+        probe=json.loads((EVIDENCE/'recovery-interaction-probe.json').read_text())
+        self.assertEqual(probe['kind'],'DESIGN_PROBE_NOT_REAL_FORUM_CASE')
+        self.assertEqual(probe['hardwareExecution'],'NOT_RUN')
+        self.assertEqual(probe['realForumCaseCountIncrement'],0)
+
     def test_candidate_not_activated_in_default_demo(self):
         shipped = load_research(ROOT / 'data/research_public.json')
         self.assertTrue(all(r['executionStatus'] == 'NOT_RUN' for r in shipped['cases'][0]['runs']))
