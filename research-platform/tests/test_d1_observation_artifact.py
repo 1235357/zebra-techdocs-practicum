@@ -50,7 +50,7 @@ class D1ObservationArtifactTests(unittest.TestCase):
         output = (EVIDENCE / 'response-visible.txt').read_text()
         self.assertEqual(hashlib.sha256(output.encode()).hexdigest(), reviews['outputSha256'])
         self.assertEqual(reviews['fullRunReviewStatus'], 'IN_REVIEW')
-        self.assertEqual(len(reviews['claims']), 3)
+        self.assertEqual(len(reviews['claims']), 6)
         for claim in reviews['claims']:
             self.assertIn(claim['exactOutputSpan'], output)
             self.assertEqual(len({r['reviewerId'] for r in claim['assessments']}), 2)

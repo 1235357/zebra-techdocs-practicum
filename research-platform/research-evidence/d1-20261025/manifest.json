@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "scope": "Actual observational D1, local candidate only; no formal accuracy or hardware claim",
   "files": [
     {
@@ -34,8 +34,8 @@
     },
     {
       "path": "REVIEW.txt",
-      "bytes": 4388,
-      "sha256": "377f583899a3c6de7823d68ce4183d873f76c93229275b2438605464a54daff3"
+      "bytes": 4775,
+      "sha256": "b611ee1babcc39c34616cf1dbe0df21fdb25032fe294f57c48088a3c94d92e4b"
     },
     {
       "path": "citation-cards-20261025.json",
@@ -44,8 +44,8 @@
     },
     {
       "path": "selected-claim-reviews.json",
-      "bytes": 5384,
-      "sha256": "69b7ae3fd97359cc76a89bc20da6af3e84face61f2079d5d067d2e3b03ffe5a2"
+      "bytes": 10606,
+      "sha256": "eb587922d21db6c35a41fc170d7f879b3187834497a9460a21e52a6b772b8482"
     }
   ]
 }

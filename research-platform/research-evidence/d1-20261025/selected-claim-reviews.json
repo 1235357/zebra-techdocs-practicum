@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
-  "scope": "Three selected claims only, not complete-answer grading or a blind benchmark",
+  "schemaVersion": 2,
+  "scope": "Six selected claims only, not complete-answer grading or a blind benchmark",
   "outputSha256": "b262606fd2aafd505f673a0914fa8cc792569a83cda3fab8c0b216d8f4834cb4",
-  "observedAt": "2026-10-25T10:06:03Z",
+  "observedAt": "2026-10-25T10:28:05Z",
   "claims": [
     {
       "id": "C1",
@@ -26,7 +26,8 @@
         "needed": false,
         "reason": "Both independent assessments agree; same-page caveats retained, no majority-vote correctness claim"
       },
-      "limitations": "Standard hold/release operation is documented. Camera quick touch-release can leave viewfinder open; BACK is the documented exit. DCP and Barcode Input must be enabled; not an unconditional guarantee."
+      "limitations": "Standard hold/release operation is documented. Camera quick touch-release can leave viewfinder open; BACK is the documented exit. DCP and Barcode Input must be enabled; not an unconditional guarantee.",
+      "exactOutputSpanSha256": "878e491526daa7b583850d28101f9de20c56a269964430a8f30b6d20ed9326ed"
     },
     {
       "id": "C2",
@@ -50,7 +51,8 @@
         "needed": false,
         "reason": "Both independent assessments agree; same-page caveats retained, no majority-vote correctness claim"
       },
-      "limitations": "Current EB5.6 guide supports these narrow statements. Requirements says Windows server; Off-line Licensing says Linux or Windows. Do not infer Windows-only or server-free offline activation."
+      "limitations": "Current EB5.6 guide supports these narrow statements. Requirements says Windows server; Off-line Licensing says Linux or Windows. Do not infer Windows-only or server-free offline activation.",
+      "exactOutputSpanSha256": "0aef0c3a289739e6d6e88dbe84a369cb9d7e41f70b22fdef36d367fbc0156d7d"
     },
     {
       "id": "C3",
@@ -74,12 +76,93 @@
         "needed": false,
         "reason": "Both independent assessments agree; same-page caveats retained, no majority-vote correctness claim"
       },
-      "limitations": "Applies to DataWedge intent API integration in EB. The guide separately lists Android11/DW11.4.205+ and Android13/DW13.0.103+; absence of later-version entries neither denies support nor guarantees the same minimum."
+      "limitations": "Applies to DataWedge intent API integration in EB. The guide separately lists Android11/DW11.4.205+ and Android13/DW13.0.103+; absence of later-version entries neither denies support nor guarantees the same minimum.",
+      "exactOutputSpanSha256": "2496665901a7353a8119fba0049393098ece43a84866d346789eedbaf656e4be"
+    },
+    {
+      "id": "C4",
+      "exactOutputSpan": "Its guidance warns that a kiosk application without suitable exit code can require configuration/debugging access, with factory reset as the remaining recovery path in some circumstances.",
+      "exactOutputSpanSha256": "dbfd3fa9c5504e1991680cd3daf12a359f482b159e9ca39a28ad3166e4a2f288",
+      "sourceUrl": "https://techdocs.zebra.com/ehs/8-0/guide/features/",
+      "assessments": [
+        {
+          "reviewerId": "next-three-review-a",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Kiosk Mode / Disable Kiosk Mode describes recovery without custom program code: config push when User Mode USB debugging remains available, otherwise factory reset; adjacent Intent control is a programmatic alternative."
+        },
+        {
+          "reviewerId": "next-three-review-b",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "The stated conditional warning is supported. Exit code should mean custom programmatic exit mechanism, not a password/PIN. Factory reset is not universally required."
+        }
+      ],
+      "rootAdjudication": {
+        "needed": false,
+        "reason": "Two independent narrow assessments agree; applicability and wording caveats remain, not overall-answer approval"
+      },
+      "limitations": "EHS8.0; no custom program code is the documented premise. USB-debugging availability affects config-push recovery. Preserve original answer, but interpret exit code as programmatic exit logic, not a secret code. No recovery has been tested."
+    },
+    {
+      "id": "C5",
+      "exactOutputSpan": "For Picklist + OCR, SET_CONFIG documents modes for OCR-or-barcode, OCR-only, and barcode-only.",
+      "exactOutputSpanSha256": "4f0a17c4758b584ec99519b25fd43415b3828c51ddb5b0f714baeb75eca253ef",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "assessments": [
+        {
+          "reviewerId": "next-three-review-a",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Picklist + OCR lists picklist_mode in MlKitExModule:0 OCR or Barcode default,1 OCR Only,2 Barcode Only."
+        },
+        {
+          "reviewerId": "next-three-review-b",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "The fixed DW15.0 SET_CONFIG parameter table directly supports the three enumerated mode values, not three distinct APIs or a tested complete configuration."
+        }
+      ],
+      "rootAdjudication": {
+        "needed": false,
+        "reason": "Two independent narrow assessments agree; applicability and wording caveats remain, not overall-answer approval"
+      },
+      "limitations": "DW15.0 mode enumeration only; not simultaneous capture, universal device compatibility, license eligibility or the following single-page implementation inference."
+    },
+    {
+      "id": "C6",
+      "exactOutputSpan": "datawedge.db\tEntire DataWedge configuration; importing replaces existing settings and profiles.",
+      "exactOutputSpanSha256": "0ef543fd174ec2e84276d77f2310cf12232c371441e6891f81cbac42f39ab5d0",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/",
+      "assessments": [
+        {
+          "reviewerId": "next-three-review-a",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "Export a Config/Import a Config says datawedge.db contains profiles, plug-ins and DataWedge-wide settings; successful import replaces prior DataWedge settings and profiles."
+        },
+        {
+          "reviewerId": "next-three-review-b",
+          "verdict": "SUPPORTED",
+          "scope": "Narrow documented statement with limitations",
+          "reason": "The fixed DW15.0 guide documents overwrite semantics and immediate effect. Single-profile import instead adds or changes the named profile, and is a different operation."
+        }
+      ],
+      "rootAdjudication": {
+        "needed": false,
+        "reason": "Two independent narrow assessments agree; applicability and wording caveats remain, not overall-answer approval"
+      },
+      "limitations": "Entire means DataWedge configuration, not a device or other-app backup. Successful import and cross-device scanner compatibility are separate conditions; no import or device operation was performed."
     }
   ],
   "hardwareStatus": "NOT_RUN",
   "fullRunReviewStatus": "IN_REVIEW",
-  "sourceSelection": "Same three official pages supplied independently; each reviewer checked full relevant page and counterexamples",
+  "sourceSelection": "Two disjoint batches of three official pages; each batch supplied independently to two reviewers, with root reconciliation. Versioned URLs are review references, not proof of model tool history.",
   "integrationBoundary": "Sidecar only; no retroactive insertion into D1 condition.documents or input hash; current application schema binds review refs to input docs and cannot encode discovered review sources separately",
-  "assessmentRepresentation": "Root summaries of two independent reviews, not verbatim reviewer transcripts"
+  "assessmentRepresentation": "Root summaries of two independent reviews, not verbatim reviewer transcripts",
+  "caseId": "WEB-DOCS-PILOT-01",
+  "runId": "D1-20261025-092124",
+  "conditionId": "D1-PARAPHRASE-DISCOVERY",
+  "modelInputSha256": "35ff04fcd52fc3d4362e1f749c4adf9648212efab1b4f1ef3efa933e47bd77a8",
+  "sourceEvidenceStatus": "VERSIONED_URL_ONLY_NO_CAPTURED_SNAPSHOT"
 }
