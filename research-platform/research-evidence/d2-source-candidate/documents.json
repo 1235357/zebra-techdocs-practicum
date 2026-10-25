@@ -1,0 +1,128 @@
+[
+  {
+    "id": "D2DOC01",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+    "documentVersion": "DataWedge 15.0",
+    "observedAt": "2026-10-25T11:57:25Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nDocument title (source metadata): Set Config\nSource sections: Picklist + OCR\n\n[Excerpt 1; table column Parameter Name; label is editorial metadata]\nPicklist Mode\n\n[Excerpt 2; table column Parameter ID; label is editorial metadata]\npicklist_mode\n\n[Excerpt 3; table column Module ID; label is editorial metadata]\nMlKitExModule\n\n[Excerpt 4; table column Parameter Value; label is editorial metadata]\n0 – OCR or Barcode (Default)\n1 – OCR Only\n2 – Barcode Only",
+    "contentSha256": "caa85b9870b13ff4b9691aa8cfc9b2df90f3f4599b7a7fdd8a3528c396b32688",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC02",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+    "documentVersion": "DataWedge 15.0",
+    "observedAt": "2026-10-25T12:03:29Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: SOFT_SCAN_TRIGGER\n\n[Excerpt 1; label is editorial metadata]\nUsed to start, stop or toggle a software scanning trigger.\n\n[Excerpt 2; label is editorial metadata]\nThis API is functional only when Barcode Input is enabled in the active Profile.",
+    "contentSha256": "fdd6f84a9f1f98ec167ec12ff18e8d89a1d5712470261107ffd488747be49408",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC03",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/",
+    "documentVersion": "DataWedge 15.0",
+    "observedAt": "2026-10-25T11:49:25Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: Overview\n\n[Excerpt 1; label is editorial metadata]\nBarcode Input must be enabled.\n\n[Excerpt 2; label is editorial metadata]\nDCP does not appear if the scanner is disabled in the active Profile.",
+    "contentSha256": "9452f392f72245a5e125826834498f1524cc977175d5f579eaddd89d55292ff6",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC04",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/",
+    "documentVersion": "DataWedge 15.0",
+    "observedAt": "2026-10-25T11:57:25Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: Requirements\n\n[Excerpt 1; label is editorial metadata]\nFor Zebra Professional-series devices:\n\n[Excerpt 2; label is editorial metadata]\nFree-Form OCR, Picklist+OCR, and NextGen SimulScan Plus require a Mobility DNA Enterprise license.",
+    "contentSha256": "dfad0f6e6abd2a14945142e703d067e26b4f28affaa5ef8db5ccb6f2d020c91d",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC05",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/",
+    "documentVersion": "DataWedge 15.0",
+    "observedAt": "2026-10-25T11:57:11Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nDocument title (source metadata): Intent Output\nSource sections: Single Decode Mode; Parameters\n\n[Excerpt 1; discrete single-decode field entry, presentation order; label is editorial metadata]\nName: \"com.symbol.datawedge.data_string\"\nType: [String]\nContents: Acquired barcode characters\n\n[Excerpt 2; discrete single-decode field entry, presentation order; label is editorial metadata]\nName: \"com.symbol.datawedge.label_type\"\nType: [String]\nContents: Barcode label type (i.e. \"EAN128\")",
+    "contentSha256": "e66188195e9f72fa601c39c99520b97c7f93c6a5578feffbb8f35099384ce220",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC06",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/secure-intent-apis/",
+    "documentVersion": "DataWedge15.0 displayed",
+    "observedAt": "2026-10-25T11:51:49Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nDocument title (source metadata): Control Access to DataWedge Intent APIs\nSource sections: Overview (leading clause); Overview MX prerequisite\n\n[Excerpt 1; context: access-control feature, not a generic prerequisite for every intent API; label is editorial metadata]\nDataWedge provides an option for admins to control access to DataWedge intent APIs\n\n[Excerpt 2; context: access-control feature, not a generic prerequisite for every intent API; label is editorial metadata]\nMX version 10.1.1 or above is required on the device.",
+    "contentSha256": "bc985d9e560e22e30596c86c50dd386de17cb0485c833658a4fa4e5ed948465f",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC07",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/",
+    "documentVersion": "DataWedge 15.0",
+    "observedAt": "2026-10-25T11:57:25Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: Import a Config\n\n[Excerpt 1; label is editorial metadata]\nImporting a Config file overwrites all DataWedge settings and Profiles previously stored on the device.",
+    "contentSha256": "decd4bb839cfb5d378285f31455740fcbfeb3832066cbf8d3d355435ebdaea78",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC08",
+    "url": "https://techdocs.zebra.com/ehs/8-0/guide/features/",
+    "documentVersion": "Enterprise Home Screen 8.0",
+    "observedAt": "2026-10-25T11:57:25Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: Kiosk Mode; Control Kiosk Mode Programmatically\n\n[Excerpt 1; label is editorial metadata]\nKiosk Mode can be controlled from within an Android application using Android Intents.",
+    "contentSha256": "3aa5cc8c44438aa6c8451b312d934c4d2e655a03a2c7a220acfab8a67f67abc4",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC09",
+    "url": "https://techdocs.zebra.com/enterprise-browser/5-6/api/file/",
+    "documentVersion": "Enterprise Browser 5.6",
+    "observedAt": "2026-10-25T12:03:29Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: Constructor new EB.RhoFile; OPEN_FOR_APPEND\n\n[Excerpt 1; label is editorial metadata]\nConstant: EB.RhoFile.OPEN_FOR_APPEND\n\n[Excerpt 2; label is editorial metadata]\nOpen file for output at the end of a file. The file is created if it does not exist.",
+    "contentSha256": "4c18a87d6796cce7736cc99694f443656e50bfdccf9c45dec1ba3d33b67542d4",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC10",
+    "url": "https://techdocs.zebra.com/enterprise-browser/5-6/api/keycapture/",
+    "documentVersion": "Enterprise Browser 5.6",
+    "observedAt": "2026-10-25T11:50:02Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: captureTrigger()\n\n[Excerpt 1; label is editorial metadata]\nThe trigger presses cannot be absorbed. All trigger presses will propagate to the Enterprise Browser.",
+    "contentSha256": "e811ef1840fce1eb0c39651b957424a16032f7c27f7dd7bd735c8d52626ec2d7",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC11",
+    "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/dwintents/",
+    "documentVersion": "Enterprise Browser 5.6",
+    "observedAt": "2026-10-25T11:50:50Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: I. Enable DataWedge in EB\n\n[Excerpt 1; label is editorial metadata]\nSettings in the IntentReceiver section allow EB app to retrieve scanned data through a JavaScript callback.",
+    "contentSha256": "a0f3b520a18803630825d961c828e63eb0c673ebb21e567c7360768d3b3778ae",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC12",
+    "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/licensing/",
+    "documentVersion": "Enterprise Browser 5.6; page labels last updated September18,2026",
+    "observedAt": "2026-10-25T11:51:49Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nDocument title (source metadata): Enterprise Browser Licensing\nSource sections: Overview; Requirements\n\n[Excerpt 1; Overview; label is editorial metadata]\nCommercial deployment of Enterprise Browser requires an end-user license for each device.\n\n[Excerpt 2; Requirements for license activation; label is editorial metadata]\nAndroid: License Manager 15.0.4 (or later) pre-installed on supported devices.",
+    "contentSha256": "ef06b61e6574933e28e5b51acc567bb40192e5553964b054fcf226c9aced49ce",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC13",
+    "url": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/scopedstorage/",
+    "documentVersion": "Enterprise Browser 5.6",
+    "observedAt": "2026-10-25T12:03:29Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nSource sections: Restriction Resolutions; third-party access note\n\n[Excerpt 1; label is editorial metadata]\nNOTE: If the use case requires an EMM client or other third-party app to access EB-created files, store the files in the /enterprise/ directory.",
+    "contentSha256": "0b99c44a728dd7fc35155b0e6df85d7e9b94f8a1e8f2680d306e7798841f0dcd",
+    "publicationReviewId": null
+  },
+  {
+    "id": "D2DOC14",
+    "url": "https://techdocs.zebra.com/stagenow/5-22/installing/",
+    "documentVersion": "StageNow5.22 displayed",
+    "observedAt": "2026-10-25T11:51:49Z",
+    "contentText": "EDITORIAL LAYOUT: bounded excerpts, not the complete page. Segments may be non-contiguous or reordered; omitted content is not evidence of absence.\nDocument title (source metadata): Installing StageNow\nSource sections: Requirements (leading fragment before language parenthesis); On-device Staging Software\n\n[Excerpt 1; Requirements for StageNow desktop installation; label is editorial metadata]\nA PC with Microsoft Windows 7, 10 or 11\n\n[Excerpt 2; On-device Staging Software; label is editorial metadata]\nThe StageNow on-device client software supports all Zebra devices running Android KitKat and higher.",
+    "contentSha256": "d658c38c6318aab4ad242dc3922113a0ee575e0b0897c0f06dc73f2e9d8684b8",
+    "publicationReviewId": null
+  }
+]

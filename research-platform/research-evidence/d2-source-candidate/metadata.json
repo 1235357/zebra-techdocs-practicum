@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "status": "LIMITED_SOURCE_CANDIDATE_NOT_MODEL_INPUT",
+  "candidateRevision": 2,
+  "candidateSourceSha256": "aaf56be8e07d43600ba5b0a0ce5b133fe09e84b4be04aae31d5f90d36121cd62",
+  "modelSend": "NOT_RUN",
+  "modelInputSha256": null,
+  "authorization": "PENDING_SPECIFIC_CONFIRMATION",
+  "selectionBoundary": "Root已知D1结果后的来源选择，非盲法、非预先登记的公平因果对照。收集者不读取D1回答或评审；这不证明模型先验或最终运行隔离。",
+  "freshnessBoundary": "实际读取的是工具提供的网页抽取内容，可能来自缓存；记录读取后UTC时间，不宣称origin实时抓取或完整HTTP归档。",
+  "scopeBoundary": "有限原文片段，不是完整文档或每项需求的完整证明。编辑性布局标签不是原文；未覆盖不等于不支持。",
+  "sources": [
+    {
+      "documentId": "D2DOC01",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+      "documentVersionObserved": "DataWedge 15.0",
+      "observedAtUtc": "2026-10-25T11:57:25Z",
+      "sectionNames": [
+        "Picklist + OCR"
+      ],
+      "excerptWordCount": 18,
+      "excerptUtf8Sha256": "9fbd76ecfcf217fc5fce02b828400db3e1fe2da206ba407ea77032c6234e22c6",
+      "coverageLimitations": [
+        "已重新读取 Picklist + OCR 完整参数表，并保留此前主配置和插件配置入口的读取。",
+        "摘录为同一模式参数的名称、标识、模块和全部模式值，按列顺序保留；表格排版符不属于摘录。",
+        "未摘录该行说明列、其他参数、配置嵌套、触发与授权条件；这不是完整调用示例，也不能独立证明浏览器单页可直接调用。"
+      ],
+      "method": "使用 web.run 的 open/find 读取官方网页的工具抽取文本；摘录保留所读文本措辞，未获取、保存或校验原始 HTTP 响应字节。observedAtUtc 为相关读取完成后调用 clock.curr_time 获得的秒级 UTC 时间，不是工具显示的抓取时间。",
+      "contentSha256": "caa85b9870b13ff4b9691aa8cfc9b2df90f3f4599b7a7fdd8a3528c396b32688"
+    },
+    {
+      "documentId": "D2DOC02",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+      "documentVersionObserved": "DataWedge 15.0",
+      "observedAtUtc": "2026-10-25T12:03:29Z",
+      "sectionNames": [
+        "SOFT_SCAN_TRIGGER"
+      ],
+      "excerptWordCount": 24,
+      "excerptUtf8Sha256": "37d0a18bb92474d74ee120307890cbd06cba0e0e8f1c3726ebfe951b67052c4d",
+      "coverageLimitations": [
+        "只选择功能概述与完整启用前提，不包含具体参数值、忙碌时序、多扫描器选择或代码。"
+      ],
+      "method": "Root重新读取固定官方页面相应完整小节后选择短原文；时间为随后实际clock读数，不是原始HTTP抓取或历史捕获时间。",
+      "contentSha256": "fdd6f84a9f1f98ec167ec12ff18e8d89a1d5712470261107ffd488747be49408"
+    },
+    {
+      "documentId": "D2DOC03",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/input/dcp/",
+      "documentVersionObserved": "DataWedge 15.0",
+      "observedAtUtc": "2026-10-25T11:49:25Z",
+      "sectionNames": [
+        "Overview"
+      ],
+      "excerptWordCount": 18,
+      "excerptUtf8Sha256": "e2cffef6282a387ee4c6141eab25dac4b22af2faf5e3f07a650a552e0edcd702",
+      "coverageLimitations": [
+        "只保留两条启用或可见性条件；不是全部可见性规则。",
+        "已读取完整概述及其全部注释、控件选项、扫描步骤和配置段；摘录不覆盖系统浮窗限制、多扫描器情形、硬件触发功能差异或操作模式。",
+        "未覆盖按住、松开、相机预览与运行时位置保存行为，未执行设备验证。"
+      ],
+      "method": "使用 web.run 打开固定版本官方 URL 并读取其提取文字；非 HTTP 响应原始字节、非原始 HTML 归档，未检查图片或下载附件。observedAtUtc 是相关文字读取后实际 clock.curr_time 返回值，不是服务器抓取、页面发布或旧捕获时间。",
+      "contentSha256": "9452f392f72245a5e125826834498f1524cc977175d5f579eaddd89d55292ff6"
+    },
+    {
+      "documentId": "D2DOC04",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/input/workflow/",
+      "documentVersionObserved": "DataWedge 15.0",
+      "observedAtUtc": "2026-10-25T11:57:25Z",
+      "sectionNames": [
+        "Requirements"
+      ],
+      "excerptWordCount": 17,
+      "excerptUtf8Sha256": "26e71ab001cf03e30b97bbe6a1252901a657d9c0b3ae365e9b93a2d566bfa078",
+      "coverageLimitations": [
+        "已重新读取 Overview 与 Requirements 完整小节，并读 Picklist + OCR 规则和自动捕获条件；前次亦已完整读取该功能的配置、解码器及操作步骤。",
+        "仅摘录含适用设备系列前提的完整许可条目；未将该前提省略或扩大到全部设备。",
+        "其他平台与版本要求、另外的许可分组、演示例外、单页交互路径、输出、触发和配置步骤未纳入摘录；不确认题面未核实的设备标识或兼容性。"
+      ],
+      "method": "使用 web.run 的 open/find 读取官方网页的工具抽取文本；摘录保留所读文本措辞，未获取、保存或校验原始 HTTP 响应字节。observedAtUtc 为相关读取完成后调用 clock.curr_time 获得的秒级 UTC 时间，不是工具显示的抓取时间。",
+      "contentSha256": "dfad0f6e6abd2a14945142e703d067e26b4f28affaa5ef8db5ccb6f2d020c91d"
+    },
+    {
+      "documentId": "D2DOC05",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/",
+      "documentVersionObserved": "DataWedge 15.0",
+      "observedAtUtc": "2026-10-25T11:57:11Z",
+      "sectionNames": [
+        "Single Decode Mode",
+        "Parameters"
+      ],
+      "excerptWordCount": 18,
+      "excerptUtf8Sha256": "3bb209f47673844a133e074792a2f397ee7f555b522da5804339ec10d8ff37a2",
+      "coverageLimitations": [
+        "针对 S1 只保留单条解码中的两个字段定义；两段是同一参数小节的不同字段，不是连续原文。码制枚举值列表及示例未全部摘录。",
+        "已重新读取对应完整字段、单条解码小节及输出设置上下文；摘录未覆盖无输入焦点接收、Chrome 与专用浏览器之间的能力边界。",
+        "未摘录应用关联、目标组件验证、交付方式与系统版本条件、多条解码数据结构或实现步骤；不能由字段定义推定题面设备或网页运行时兼容。"
+      ],
+      "method": "使用 web.run 打开固定版本官方 URL 并读取其提取文字；非 HTTP 响应原始字节、非原始 HTML 归档，未检查图片或下载附件。observedAtUtc 是相关文字读取后实际 clock.curr_time 返回值，不是服务器抓取、页面发布或旧捕获时间。",
+      "contentSha256": "e66188195e9f72fa601c39c99520b97c7f93c6a5578feffbb8f35099384ce220"
+    },
+    {
+      "documentId": "D2DOC06",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides/secure-intent-apis/",
+      "documentVersionObserved": "DataWedge15.0 displayed",
+      "observedAtUtc": "2026-10-25T11:51:49Z",
+      "sectionNames": [
+        "Overview (leading clause)",
+        "Overview MX prerequisite"
+      ],
+      "excerptWordCount": 23,
+      "excerptUtf8Sha256": "8a73e7254b70472190807032646954600a6f08ece2baa21806eb2d8f0e6c9761",
+      "coverageLimitations": [
+        "Only the existence of optional administrative API control and MX prerequisite are excerpted.",
+        "Caller/signature/delegation scopes,token procedures and actual device policy are not supplied."
+      ],
+      "method": "Exact short segments selected from current official web-tool extracted text, not original HTTP bytes",
+      "contentSha256": "bc985d9e560e22e30596c86c50dd386de17cb0485c833658a4fa4e5ed948465f"
+    },
+    {
+      "documentId": "D2DOC07",
+      "sourceUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/settings/",
+      "documentVersionObserved": "DataWedge 15.0",
+      "observedAtUtc": "2026-10-25T11:57:25Z",
+      "sectionNames": [
+        "Import a Config"
+      ],
+      "excerptWordCount": 15,
+      "excerptUtf8Sha256": "b12c97fdd458ed0157137bf0498c55354cfe92ec6ca706528390261c610c632d",
+      "coverageLimitations": [
+        "已读 Import a Config、Import a Profile、Cross-device Import 完整小节，含重复应用、禁用应用、外设差异及旧版转换等相关条件；亦读导出配置与导出单项配置的小节。",
+        "仅摘录配置文件导入的完整覆盖警告，未摘录单项配置导入的作用、同名处理、失败条件、跨设备前提、导出及分发步骤；不能作为完整设备间转移方案。"
+      ],
+      "method": "使用 web.run 的 open/find 读取官方网页的工具抽取文本；摘录保留所读文本措辞，未获取、保存或校验原始 HTTP 响应字节。observedAtUtc 为相关读取完成后调用 clock.curr_time 获得的秒级 UTC 时间，不是工具显示的抓取时间。",
+      "contentSha256": "decd4bb839cfb5d378285f31455740fcbfeb3832066cbf8d3d355435ebdaea78"
+    },
+    {
+      "documentId": "D2DOC08",
+      "sourceUrl": "https://techdocs.zebra.com/ehs/8-0/guide/features/",
+      "documentVersionObserved": "Enterprise Home Screen 8.0",
+      "observedAtUtc": "2026-10-25T11:57:25Z",
+      "sectionNames": [
+        "Kiosk Mode",
+        "Control Kiosk Mode Programmatically"
+      ],
+      "excerptWordCount": 13,
+      "excerptUtf8Sha256": "a4c45d6e9a352f57931f6cb6e86e75930948409a672c91ebf3d17babfb610579",
+      "coverageLimitations": [
+        "已重新读取 Kiosk Mode 完整小节，含启用、禁用、程序化控制及安全提示。",
+        "仅摘录程序化控制这一完整陈述；配置标签、禁用方式的条件、意图示例及安全提示未纳入摘录，导航隐藏与安全恢复的完整流程仍未被摘录覆盖。"
+      ],
+      "method": "使用 web.run 的 open/find 读取官方网页的工具抽取文本；摘录保留所读文本措辞，未获取、保存或校验原始 HTTP 响应字节。observedAtUtc 为相关读取完成后调用 clock.curr_time 获得的秒级 UTC 时间，不是工具显示的抓取时间。",
+      "contentSha256": "3aa5cc8c44438aa6c8451b312d934c4d2e655a03a2c7a220acfab8a67f67abc4"
+    },
+    {
+      "documentId": "D2DOC09",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/api/file/",
+      "documentVersionObserved": "Enterprise Browser 5.6",
+      "observedAtUtc": "2026-10-25T12:03:29Z",
+      "sectionNames": [
+        "Constructor new EB.RhoFile",
+        "OPEN_FOR_APPEND"
+      ],
+      "excerptWordCount": 21,
+      "excerptUtf8Sha256": "962768fcfa4b2919080b9f72224e88fd426964e6fda3a2f402273b7ea496927d",
+      "coverageLimitations": [
+        "仅覆盖追加模式及不存在时创建文件，不是完整文件API、权限或路径指南。",
+        "不提供其他模式的覆盖/截断行为，不据此证明Chrome或实际设备写文件成功。"
+      ],
+      "method": "Root重新读取固定官方页面相应完整小节后选择短原文；时间为随后实际clock读数，不是原始HTTP抓取或历史捕获时间。",
+      "contentSha256": "4c18a87d6796cce7736cc99694f443656e50bfdccf9c45dec1ba3d33b67542d4"
+    },
+    {
+      "documentId": "D2DOC10",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/api/keycapture/",
+      "documentVersionObserved": "Enterprise Browser 5.6",
+      "observedAtUtc": "2026-10-25T11:50:02Z",
+      "sectionNames": [
+        "captureTrigger()"
+      ],
+      "excerptWordCount": 15,
+      "excerptUtf8Sha256": "185ba382a61e1560ad484da9bdc3b7846db04d340317028a248711b6a91fcdc8",
+      "coverageLimitations": [
+        "只保留指定硬件触发方法的两句传播限制；不能扩展为所有按键、所有设备或所有浏览器的行为。",
+        "已读取该方法的完整描述、参数、返回、平台及访问小节，也读取完整备注；摘录不覆盖回调清除、状态编码、平台范围、PTT 或设备专有例外。",
+        "未覆盖其他按键捕获与重映射方法、优先级、跨页持久性或实际扫描触发结果。",
+        "对 S3 仅有触发方法的一项局部限制，不能覆盖一般物理键处理或题面所列设备的兼容性。"
+      ],
+      "method": "使用 web.run 打开固定版本官方 URL 并读取其提取文字；非 HTTP 响应原始字节、非原始 HTML 归档，未检查图片或下载附件。observedAtUtc 是相关文字读取后实际 clock.curr_time 返回值，不是服务器抓取、页面发布或旧捕获时间。",
+      "contentSha256": "e811ef1840fce1eb0c39651b957424a16032f7c27f7dd7bd735c8d52626ec2d7"
+    },
+    {
+      "documentId": "D2DOC11",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/dwintents/",
+      "documentVersionObserved": "Enterprise Browser 5.6",
+      "observedAtUtc": "2026-10-25T11:50:50Z",
+      "sectionNames": [
+        "I. Enable DataWedge in EB"
+      ],
+      "excerptWordCount": 16,
+      "excerptUtf8Sha256": "2bcbd6498980067e8d4ab37dc9b167684f6423de2831aac14123ea7d069c1670",
+      "coverageLimitations": [
+        "只保留指南示例关于接收配置与回调的一句话，不构成可运行配置或一般浏览器能力证明。",
+        "已读取完整概述、要求、使用流程及代码示例；摘录不包含示例的设备、软件版本、模块和配置前提。",
+        "未覆盖配置标签值、动作及类别对应、配置档切换、部署步骤或 OCR 许可边界；未下载示例附件。"
+      ],
+      "method": "使用 web.run 打开固定版本官方 URL 并读取其提取文字；非 HTTP 响应原始字节、非原始 HTML 归档，未检查图片或下载附件。observedAtUtc 是相关文字读取后实际 clock.curr_time 返回值，不是服务器抓取、页面发布或旧捕获时间。",
+      "contentSha256": "a0f3b520a18803630825d961c828e63eb0c673ebb21e567c7360768d3b3778ae"
+    },
+    {
+      "documentId": "D2DOC12",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/licensing/",
+      "documentVersionObserved": "Enterprise Browser 5.6; page labels last updated September18,2026",
+      "observedAtUtc": "2026-10-25T11:51:49Z",
+      "sectionNames": [
+        "Overview",
+        "Requirements"
+      ],
+      "excerptWordCount": 22,
+      "excerptUtf8Sha256": "c3b80f803ebbc74cd21e2f33ebeae0e114cdcd3a913bfc9deb57c2f1f9347903",
+      "coverageLimitations": [
+        "Only commercial per-device licensing and the displayed Android License Manager requirement are excerpted.",
+        "Online/offline server arrangements, activation procedure, trials and device-specific exceptions are not supplied."
+      ],
+      "method": "Exact short segments selected from current official web-tool extracted text, not original HTTP bytes",
+      "contentSha256": "ef06b61e6574933e28e5b51acc567bb40192e5553964b054fcf226c9aced49ce"
+    },
+    {
+      "documentId": "D2DOC13",
+      "sourceUrl": "https://techdocs.zebra.com/enterprise-browser/5-6/guide/scopedstorage/",
+      "documentVersionObserved": "Enterprise Browser 5.6",
+      "observedAtUtc": "2026-10-25T12:03:29Z",
+      "sectionNames": [
+        "Restriction Resolutions; third-party access note"
+      ],
+      "excerptWordCount": 24,
+      "excerptUtf8Sha256": "7248aed257e8a1905b6f23feaf8998472e4de90ce7dfbd5386d08aacf705dfa1",
+      "coverageLimitations": [
+        "仅覆盖需要第三方应用读取EB文件时的完整条件，不替代全部应用读写或部署路径表。",
+        "不把未摘录的应用专属目录例外解释为不受支持。"
+      ],
+      "method": "Root重新读取固定官方页面相应完整小节后选择短原文；时间为随后实际clock读数，不是原始HTTP抓取或历史捕获时间。",
+      "contentSha256": "0b99c44a728dd7fc35155b0e6df85d7e9b94f8a1e8f2680d306e7798841f0dcd"
+    },
+    {
+      "documentId": "D2DOC14",
+      "sourceUrl": "https://techdocs.zebra.com/stagenow/5-22/installing/",
+      "documentVersionObserved": "StageNow5.22 displayed",
+      "observedAtUtc": "2026-10-25T11:51:49Z",
+      "sectionNames": [
+        "Requirements (leading fragment before language parenthesis)",
+        "On-device Staging Software"
+      ],
+      "excerptWordCount": 23,
+      "excerptUtf8Sha256": "43c12cbd919803322b1e9315d27c01f8668db48e5633911a9fe826c95db08696",
+      "coverageLimitations": [
+        "Only host OS requirement and the documented client-platform statement are excerpted.",
+        "RAM,storage,Java,.NET,language options,staging content availability and exact configuration compatibility are not supplied."
+      ],
+      "method": "Exact short segments selected from current official web-tool extracted text, not original HTTP bytes",
+      "contentSha256": "d658c38c6318aab4ad242dc3922113a0ee575e0b0897c0f06dc73f2e9d8684b8"
+    }
+  ]
+}
