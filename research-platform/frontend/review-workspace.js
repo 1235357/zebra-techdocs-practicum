@@ -11,7 +11,7 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
-  const CASE_IDS = Object.freeze(['DW-SO-67463829', 'DW-SO-63054714', 'DW-SO-76280041', 'DW-SO-58771736', 'DW-SO-69180232']);
+  const CASE_IDS = Object.freeze(["ZF-TC52X-MAUI-SERIAL", 'DW-SO-67463829', 'DW-SO-63054714', 'DW-SO-76280041', 'DW-SO-58771736', 'DW-SO-69180232']);
   const FIELDS = Object.freeze(['questionRelevance', 'explanationDetail', 'sourceSupport', 'clarificationSufficiency', 'unresolvedBoundary']);
   const VALUES = Object.freeze(['NOT_REVIEWED', 'SUPPORTED', 'NEEDS_REVISION', 'INSUFFICIENT_EVIDENCE']);
   const mounts = new WeakMap();

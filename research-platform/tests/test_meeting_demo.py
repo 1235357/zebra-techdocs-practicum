@@ -79,7 +79,7 @@ class MeetingPreviewIsolationTests(unittest.TestCase):
             self.assertEqual(catalog["mode"], "PUBLIC_READ_ONLY")
             self.assertFalse(client.get("/api/health").json()["persistentStorage"])
             seed = json.loads((ROOT / "data/seed.json").read_text())
-            self.assertEqual({c["id"] for c in catalog["cases"]}, {c["id"] for c in seed["cases"]})
+            self.assertEqual({c["id"] for c in catalog["cases"]}, {c["id"] for c in seed["cases"]} | {"ZF-TC52X-MAUI-SERIAL"})
             for case in seed["cases"]:
                 self.assertEqual(client.get("/api/cases/" + case["id"]).json()["case"], case)
             self.assertEqual(client.post("/api/analyses", json={"caseId": seed["cases"][0]["id"], "idempotencyKey": "meeting-preview-test"}).status_code, 403)

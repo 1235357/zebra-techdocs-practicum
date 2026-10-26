@@ -1,29 +1,30 @@
 {
   "schemaVersion": 1,
   "artifactPurpose": "Meeting evidence inventory; not an API schema or evaluation result",
-  "asOf": "2026-10-23",
+  "asOf": "2026-10-26",
   "identity": "Independent student prototype; not official Zebra support",
-  "scope": "Mobile computers/tablets; this seed contains five mobile-computer questions, no tablet evidence",
-  "sourcePolicy": "Existing public records, plus TC75 official 6.2 documentation and original question independently rechecked on 2026-10-23 in dot cloud browser. Other source dates retain prior scope. No client transcript copied.",
+  "scope": "Six public cases: one screenshot-derived Zebra forum case and five frozen historical supplementary StackOverflow cases. No private tickets.",
+  "sourcePolicy": "Zebra case is a public-post paraphrase from supplied screenshots; original page currently Access Denied. Official OEMinfo9.0.1.894 documentation reviewed separately. No expert reply copied into model input; no live forum connection.",
   "provenance": {
     "DEMO_CONTRACT.md": "7eb23905e57df9dc2e3874ef78f6db4ce58eeba5c2bea73d5fa69968070e7d88",
     "data/seed.json": "32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408",
-    "backend/source_review_data.json": "4c71e7720d8d608b8ab54867ee48b8295108b7ec87eaae9003eb629ab231ac3a",
-    "backend/evidence.py": "26dc2387e1f7efdb957bb329ab44af329599f02ea886159e56c506486e50d601"
+    "backend/source_review_data.json": "cca212d2564d34b547efd0dbdfdd829900d2735872d3fd2ae5b88748fe81b71b",
+    "backend/evidence.py": "26dc2387e1f7efdb957bb329ab44af329599f02ea886159e56c506486e50d601",
+    "backend/forum_case.py": "9ce720004826bcb5741ca9c7a7ddc4fd9416582ad1af80814580599679ed7977"
   },
   "counts": {
-    "publicQuestions": 5,
+    "publicQuestions": 6,
     "recordedRuns": 2,
     "casesWithRecordedRuns": 2,
-    "supplementarySourceReviews": 3,
+    "supplementarySourceReviews": 4,
     "deviceTests": 0
   },
   "capabilities": [
     {
       "id": "public_question_navigation",
       "status": "IMPLEMENTED_IN_CODE",
-      "claim": "Five seeded questions; single #case=<id> routes and original-source links.",
-      "evidence": "frontend/app.js; data/seed.json"
+      "claim": "Six public questions; real Zebra forum case first, with historical examples preserved.",
+      "evidence": "backend/forum_case.py; backend/public_demo.py; frontend/app.js"
     },
     {
       "id": "reported_and_missing_context",
@@ -93,6 +94,15 @@
     }
   ],
   "cases": [
+    {
+      "id": "ZF-TC52X-MAUI-SERIAL",
+      "provenance": "User-supplied public forum screenshots; bounded paraphrase",
+      "recordedRuns": 0,
+      "sourceReview": "OEMinfo9.0.1.894; installed version unknown",
+      "deviceExecution": "NOT_RUN",
+      "customerAcceptance": "NOT_ESTABLISHED",
+      "nextStep": "Maintainer checks version and authorization evidence; drafts conditional clarification for human review."
+    },
     {
       "caseId": "DW-SO-69180232",
       "route": "#case=DW-SO-69180232",

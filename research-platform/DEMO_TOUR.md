@@ -1,3 +1,17 @@
+# Current maintainer demo: 2026-10-26
+
+Use the exact verified dev/forum-maintainer-case-20261026 Preview. The new default case is ZF-TC52X-MAUI-SERIAL: a paraphrase of an actual Zebra Developer Portal question supplied as screenshots. It is not a live mirrored forum. The six-case catalog retains the five historical supplementary cases. There are four supplementary source reviews and two earlier exploratory response records; the new Zebra case has no model run.
+
+1. Show the user-provided original forum screenshot separately, cropped to public post content. Never upload full desktop screenshots containing unrelated materials.
+2. Open the default Zebra case. A forum maintainer sees reported failure, unknown versions, the Android13 applicability question, and provenance.
+3. Inspect the OEMinfo source review. It establishes a documented permission/authorization path, not a diagnosis or successful device repair.
+4. Explicitly adopt existing clarification checks into an unsent draft. This is not AI generation. Edit, review a field, edit again and observe judgments invalidate. Case-bound export stays NOT_SENT.
+5. State remaining work: protected DeepSeek server integration, real authorized response records and independent review. No measured time saving is claimed.
+
+The old /original/ snapshot remains TechDocs. It must not be described as a forum mirror. It is not the primary walkthrough for this new direction.
+
+## Historical walkthrough (superseded; retained for provenance)
+
 # Forum-maintenance agent demonstration tour
 
 **Meeting takeaway:** the prototype makes a public support investigation inspectable: question → context → clarification → versioned evidence → recorded guidance → limits → next check. It does **not** demonstrate a live AI support service or a verified device fix.

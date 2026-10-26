@@ -43,5 +43,20 @@
     "condition": "Barcode Input must be enabled in the active profile. The case reports installed 6.2.24, a version-family match rather than exact-patch or TC75 verification. Suspend/resume are not listed scanner parameters.",
     "nextCheck": "Verify the active profile and actual caller intent, then observe disable/enable and activity-return behavior with DWAPI logs. ScannerInputPlugin documents no return value: missing feedback alone does not establish failure.",
     "notEstablished": "No model run or hardware reproduction. The original questioner reported success after restricting APIs to supported versions; that is author-reported, not independently tested. The exact final code and a unique root cause remain unverified."
+  },
+  "ZF-TC52X-MAUI-SERIAL": {
+    "caseSha256": "aad66cf986c4acb29733ea3e73cd481e23ee236948a0e10584a8dbdf8981ea32",
+    "reviewedAt": "2026-10-26",
+    "kind": "OFFICIAL_SOURCE_REVIEW",
+    "modelRun": false,
+    "deviceTested": false,
+    "title": "OEMinfo app authorization and serial-number URI",
+    "url": "https://techdocs.zebra.com/oeminfo/consume/",
+    "documentVersion": "OEMinfo 9.0.1.894",
+    "applicability": "INSTALLED_VERSION_UNKNOWN",
+    "finding": "The official guide separates manifest read permission from Access Manager authorization. Access configuration identifies the service URI, caller package and caller signature. Android package visibility is also documented.",
+    "condition": "Installed Android, MX and OEMinfo versions are unknown. The guide version is not a verified match to this device. Android 13+ is a question in the post, not a reported installed version.",
+    "nextCheck": "Confirm software versions and compare the exact service URI, package, app signature and returned authorization status. Check target-SDK visibility requirements before drafting a conditional next step.",
+    "notEstablished": "This source review does not establish the root cause or a successful repair. No generated answer, hardware test, benchmark score or customer acceptance is claimed."
   }
 }
