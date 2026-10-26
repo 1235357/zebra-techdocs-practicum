@@ -1,11 +1,12 @@
 """Immutable approved research projection; no network, database or import API."""
 from copy import deepcopy
-from .research_contracts import load_research
+from .research_contracts import load_research, hash_text, canonical_json
 from .storage import NotFoundError
 
 class PublicResearch:
     def __init__(self, path):
         self._data = load_research(path)
+        self.projection_digest = hash_text(canonical_json(self._data))
 
     def list_cases(self):
         return {'schemaVersion': 1, 'mode': 'PUBLIC_READ_ONLY', 'cases': [
