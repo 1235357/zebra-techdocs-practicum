@@ -33,7 +33,7 @@ function harness() {
 }
 test("fixed case/source contracts exactly match public seed", () => {
   const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/seed.json"), "utf8"));
-  assert.deepEqual([...api.CASE_IDS].sort(), [...seed.cases.map(c => c.id), "ZF-TC52X-MAUI-SERIAL"].sort());
+  assert.deepEqual([...api.CASE_IDS].sort(), [...seed.cases.map(c => c.id), "ZF-TC52X-MAUI-SERIAL", "ZF-WEB-INTEGRATION"].sort());
   assert.ok(seed.runs.some(r => r.caseId === api.CASE_ID && r.sources.some(s => s.url === api.SOURCE_URL)));
   assert.equal(seed.cases.find(c => c.id === api.CASE_ID).reportedContext.installedDataWedgeVersion, null);
 });

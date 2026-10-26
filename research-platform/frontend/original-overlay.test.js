@@ -83,3 +83,14 @@ test('implementation uses text rendering and no persistence, iframe or arbitrary
   assert.match(js, /attachShadow\(\{ mode: 'open' \}\)/);
   assert.match(js, /\/original\/enhancement\/overlay\.css/);
 });
+
+test('actual screenshot-derived forum case is supported without invented observation time',()=>{
+ const item=require('../tests/forum_case_fixture.json'); const value={case:item,runs:[],sourceReview:reviews[item.id]};
+ assert.equal(overlay.validateDetail(value,item.id).case.sourceObservedAt,null);
+ assert.ok(overlay.safeSourceUrl(item.sourceUrl));
+ assert.equal(overlay.safeSourceUrl('https://developer.zebra.com.evil.example/'),null);
+ const invalid=structuredClone(value);invalid.case.reportedContext.privateSecret='not allowed';
+ assert.throws(()=>overlay.validateDetail(invalid,item.id));
+});
+
+test('supplied meeting web-thread case validates independently of historical replies',()=>{const item=require('../tests/web_forum_case_fixture.json'); assert.equal(overlay.validateDetail({case:item,runs:[],sourceReview:reviews[item.id]},item.id).runs.length,0);});

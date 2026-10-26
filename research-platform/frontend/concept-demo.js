@@ -10,7 +10,7 @@
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
   const CASE_ID = "DW-SO-76280041";
-  const CASE_IDS = Object.freeze(["ZF-TC52X-MAUI-SERIAL", "DW-SO-69180232", "DW-SO-67463829", "DW-SO-63054714", CASE_ID, "DW-SO-58771736"]);
+  const CASE_IDS = Object.freeze(["ZF-WEB-INTEGRATION", "ZF-TC52X-MAUI-SERIAL", "DW-SO-69180232", "DW-SO-67463829", "DW-SO-63054714", CASE_ID, "DW-SO-58771736"]);
   const SOURCE_URL = "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/";
   const STEPS = Object.freeze([
     "User button intention",

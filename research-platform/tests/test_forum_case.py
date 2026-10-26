@@ -11,7 +11,7 @@ class ForumCaseTests(unittest.TestCase):
     def test_case_is_default_public_question_without_expert_output(self):
         with TestClient(create_public_demo_app()) as c:
             catalog=c.get('/api/cases').json()['cases']
-            self.assertEqual(catalog[0]['id'], FORUM_CASE_ID)
+            self.assertEqual(catalog[0]['id'], 'ZF-WEB-INTEGRATION')
             self.assertEqual(catalog[0]['recordedRunCount'],0)
             d=c.get('/api/cases/'+FORUM_CASE_ID).json()
             self.assertEqual(d['runs'],[])

@@ -3,8 +3,8 @@
   "artifactPurpose": "Meeting evidence inventory; not an API schema or evaluation result",
   "asOf": "2026-10-26",
   "identity": "Independent student prototype; not official Zebra support",
-  "scope": "Six public cases: one screenshot-derived Zebra forum case and five frozen historical supplementary StackOverflow cases. No private tickets.",
-  "sourcePolicy": "Zebra case is a public-post paraphrase from supplied screenshots; original page currently Access Denied. Official OEMinfo9.0.1.894 documentation reviewed separately. No expert reply copied into model input; no live forum connection.",
+  "scope": "Meeting public forum thread is primary: seven web-integration requirements, one user-supplied single-thread static mirror; serial-number case and five historical supplementary samples retained.",
+  "sourcePolicy": "Forum mirror comes only from the user-supplied authorized HTML/assets ZIP, not a retry against denied origin. Historical replies are displayed as source comments, not official evidence or model results.",
   "provenance": {
     "DEMO_CONTRACT.md": "7eb23905e57df9dc2e3874ef78f6db4ce58eeba5c2bea73d5fa69968070e7d88",
     "data/seed.json": "32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408",
@@ -13,10 +13,10 @@
     "backend/forum_case.py": "9ce720004826bcb5741ca9c7a7ddc4fd9416582ad1af80814580599679ed7977"
   },
   "counts": {
-    "publicQuestions": 6,
+    "publicQuestions": 7,
     "recordedRuns": 2,
     "casesWithRecordedRuns": 2,
-    "supplementarySourceReviews": 4,
+    "supplementarySourceReviews": 5,
     "deviceTests": 0
   },
   "capabilities": [
@@ -321,5 +321,14 @@
       "Preserve failures and test recommendations on held-out cases; publish denominators and uncertainty, not invented success rates."
     ],
     "authorization": "Plan only; new model calls, runtime/device tests or external changes require applicable authorization."
+  },
+  "mirror": {
+    "route": "/original/forum/index.html",
+    "source": "https://developer.zebra.com/content/zebra-android-web-application-development-datawedge-and-enterprise-browser-integration-1",
+    "status": "STATIC_SINGLE_THREAD",
+    "user": "Forum maintainers and responders",
+    "TechDocsRole": "Supporting evidence for responder checks",
+    "automaticPosting": false,
+    "liveAI": false
   }
 }
