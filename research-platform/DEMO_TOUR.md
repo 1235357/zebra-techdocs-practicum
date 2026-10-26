@@ -1,3 +1,9 @@
+# Current meeting entry: supplied real forum thread + maintainer tools
+
+Open /original/forum/index.html. Original mode preserves the supplied rendered question and three historical comments. It is one thread, not the whole live forum; login, voting, search and posting are disabled. Enhanced mode adds separate responder tools, using ZF-WEB-INTEGRATION by default. That scenario corresponds to the WEB-DOCS-PILOT-01 evaluation question but does not mix in its evaluation outputs or expert comments as generated results.
+
+Target user: the forum maintainer/responder. TechDocs is supporting evidence, not a separate customer-facing product. Show the seven requests, unresolved device/version choices, then use bounded clarification and the unsent draft/review workbench. No measured time saving or live DeepSeek response is claimed. Do not present any historical comment as official guidance without independent verification.
+
 # Current maintainer demo: 2026-10-26
 
 Use the exact verified dev/forum-maintainer-case-20261026 Preview. The new default case is ZF-TC52X-MAUI-SERIAL: a paraphrase of an actual Zebra Developer Portal question supplied as screenshots. It is not a live mirrored forum. The six-case catalog retains the five historical supplementary cases. There are four supplementary source reviews and two earlier exploratory response records; the new Zebra case has no model run.

@@ -58,5 +58,20 @@
     "condition": "Installed Android, MX and OEMinfo versions are unknown. The guide version is not a verified match to this device. Android 13+ is a question in the post, not a reported installed version.",
     "nextCheck": "Confirm software versions and compare the exact service URI, package, app signature and returned authorization status. Check target-SDK visibility requirements before drafting a conditional next step.",
     "notEstablished": "This source review does not establish the root cause or a successful repair. No generated answer, hardware test, benchmark score or customer acceptance is claimed."
+  },
+  "ZF-WEB-INTEGRATION": {
+    "caseSha256": "2f3b56da88254e74f1f111fe4985706b874f2b1feb163bb68e54fbd136887b23",
+    "reviewedAt": "2026-10-26",
+    "kind": "OFFICIAL_SOURCE_REVIEW",
+    "modelRun": false,
+    "deviceTested": false,
+    "title": "Scan control is conditional on the active DataWedge profile",
+    "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/",
+    "documentVersion": "15.0",
+    "applicability": "INSTALLED_VERSION_UNKNOWN",
+    "finding": "DataWedge documents software scan start, stop and toggle commands with Barcode Input enabled in the active profile. A documented native command does not by itself establish how JavaScript in Chrome sends that command.",
+    "condition": "No device, Android or installed DataWedge version is fixed in the question. This is one source for one sub-requirement, not coverage of all seven.",
+    "nextCheck": "For on-screen scanning, verify the browser-to-native integration and profile prerequisites separately. Retain the other six requirements as unresolved review work.",
+    "notEstablished": "No new model answer, browser/device runtime, measured maintainer time saving or accepted solution is established."
   }
 }

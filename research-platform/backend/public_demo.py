@@ -5,7 +5,7 @@ from pathlib import Path
 from .app import _compose_app, _frontend_assets
 from .contracts import load_seed
 from .storage import NotFoundError
-from .forum_case import forum_case, FORUM_CASE_ID
+from .forum_case import forum_case, FORUM_CASE_ID, web_case, WEB_CASE_ID
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,9 +20,11 @@ class PublicEvidence:
     def list_cases(self):
         return [{"id": case["id"], "question": case["question"],
                  "recordedRunCount": sum(run["caseId"] == case["id"] for run in self._seed["runs"])}
-                for case in [forum_case(), *sorted(self._seed["cases"], key=lambda case: case["id"])]]
+                for case in [web_case(), forum_case(), *sorted(self._seed["cases"], key=lambda case: case["id"])]]
 
     def get_case(self, case_id):
+        if case_id == WEB_CASE_ID:
+            return {"case": web_case(), "runs": []}
         if case_id == FORUM_CASE_ID:
             return {"case": forum_case(), "runs": []}
         case = next((case for case in self._seed["cases"] if case["id"] == case_id), None)

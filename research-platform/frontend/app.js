@@ -10,7 +10,7 @@
   const STORAGE_PREFIX = "question-analysis.pending.v1.";
   const FIELD_LABELS = {
     deviceModel: "Device", androidVersion: "Android version",
-    mxVersion: "MX version", oemInfoVersion: "OEMinfo version", symptoms: "Reported symptoms", futureRequirement: "Requested applicability", sourceProvenance: "Source provenance", resolutionStatus: "Resolution status",
+    enterpriseBrowserVersion: "Enterprise Browser version", licensing: "Required feature licenses", integrationNeeds: "Requested capabilities", operatingConstraint: "Operating constraint", mxVersion: "MX version", oemInfoVersion: "OEMinfo version", symptoms: "Reported symptoms", futureRequirement: "Requested applicability", sourceProvenance: "Source provenance", resolutionStatus: "Resolution status",
     installedDataWedgeVersion: "Installed DataWedge version", reportedApiVersion: "Reported API version",
     developmentEnvironment: "Development environment"
   };
@@ -183,6 +183,7 @@
       return list;
     }
     const tourPaths = [
+      {id:"ZF-WEB-INTEGRATION",label:"Meeting case · Web integration",purpose:"Support the forum responder: seven requirements, missing versions, versioned evidence, and a reviewed unsent reply."},
       { id: "ZF-TC52X-MAUI-SERIAL", label: "Start · Zebra forum", purpose: "Help a forum maintainer inspect a real question, separate missing version context from failure evidence, and prepare an unsent reply for human review." },
       { id: "DW-SO-67463829", label: "01 · Recorded answer", purpose: "Inspect the Delphi / TC21 case: compare reported context with recorded exploratory evidence and its limitations." },
       { id: "DW-SO-63054714", label: "02 · Version check", purpose: "Inspect profile association: distinguish installed version, official documentation applicability and unverified runtime behavior." },
@@ -251,6 +252,7 @@
       // Missing schema fields stay visible above, but are not all necessary follow-up questions.
       // These bounded prompts derive from existing public evidence, not a live diagnosis.
       const checksByCase = {
+        "ZF-WEB-INTEGRATION": ["Confirm exact device identifiers, installed Android/DataWedge/Enterprise Browser/MX versions and OCR licensing before device-specific guidance.", "For each requirement, distinguish the original question, versioned official evidence and an untested integration path; draft a bounded clarification instead of assuming Chrome and Enterprise Browser are equivalent."],
         "ZF-TC52X-MAUI-SERIAL": [
           "Confirm installed Android, MX and OEMinfo versions; Android 13+ is a requested compatibility check, not a reported installed version.",
           "Compare the exact OEMinfo service URI, caller package and signing certificate with the authorization result before proposing a fix; keep the reply conditional until device behavior is tested."
@@ -279,11 +281,13 @@
       const checks = checksByCase[item.id] || ["Identify the missing runtime observation that would change the recommendation; absent metadata alone does not establish a required question."];
       checks.forEach(text => clarifications.append(element("li", "Suggested check (not a proven fix): " + text)));
       const isForum = item.id === "ZF-TC52X-MAUI-SERIAL";
+      const isWeb = item.id === "ZF-WEB-INTEGRATION";
       const installed = isForum ? item.reportedContext.oemInfoVersion : item.reportedContext.installedDataWedgeVersion;
       const versionLabel = isForum ? "Installed OEMinfo: " : "Installed DataWedge: ";
       byId("version-guidance").textContent = detail.sourceReview ?
         versionLabel + (installed || "not reported") + ". Reviewed documentation: " + detail.sourceReview.documentVersion + ". " + detail.sourceReview.condition :
         versionLabel + (installed || "not reported") + ". No supplementary official-source applicability review is available for this case. Do not infer compatibility from another case.";
+      if (isWeb) byId("version-guidance").textContent = "Device and software choices are not finalized. Match each requirement to the relevant official product/version; no historical forum reply or model response proves compatibility.";
       renderTour();
       const runs = detail.runs;
       const reviewPanel = byId("source-review"); reviewPanel.replaceChildren();

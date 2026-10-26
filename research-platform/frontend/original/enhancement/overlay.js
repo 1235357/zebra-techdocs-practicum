@@ -9,11 +9,14 @@
   const CASE_ID = /^[A-Za-z0-9_-]{1,120}$/;
   const FIELDS = Object.freeze({
     deviceModel: 'Device', androidVersion: 'Android version',
+    enterpriseBrowserVersion: "Enterprise Browser version", licensing: "Required feature licenses", integrationNeeds: "Requested capabilities", operatingConstraint: "Operating constraint", mxVersion:'MX version', oemInfoVersion:'OEMinfo version', symptoms:'Reported symptoms', futureRequirement:'Requested applicability', sourceProvenance:'Source provenance', resolutionStatus:'Resolution status',
     installedDataWedgeVersion: 'Installed DataWedge version', reportedApiVersion: 'Reported API version',
     developmentEnvironment: 'Development environment'
   });
   // Same bounded editorial prompts as the evidence workbench; not new runtime facts.
   const CHECKS_BY_CASE = {
+        "ZF-WEB-INTEGRATION": ["Confirm exact device identifiers, installed Android/DataWedge/Enterprise Browser/MX versions and OCR licensing before device-specific guidance.", "For each requirement, distinguish the original question, versioned official evidence and an untested integration path; draft a bounded clarification instead of assuming Chrome and Enterprise Browser are equivalent."],
+    "ZF-TC52X-MAUI-SERIAL": ["Confirm installed Android, MX and OEMinfo versions; Android 13+ is an applicability question, not a reported version.", "Compare the service URI, caller package and signing certificate with the authorization result before proposing a conditional next step."],
         "DW-SO-67463829": [
           "Confirm the active Profile and its Intent Output delivery mode, action and category.",
           "Inspect the application's receiver setup and logs to establish whether a broadcast or activity callback is reached; do not assume how Delphi registers the receiver."
@@ -35,7 +38,7 @@
           "Collect the command actually sent and any returned error or observed result before inferring a cause. No recorded run or supplementary source review establishes a fix."
         ]
   };
-  const SOURCE_HOSTS = new Set(['techdocs.zebra.com', 'stackoverflow.com']);
+  const SOURCE_HOSTS = new Set(['techdocs.zebra.com', 'stackoverflow.com', 'developer.zebra.com']);
   const BAD_DATA = 'The evidence service returned an unexpected record. No result is being presented.';
   const isObject = value => !!value && typeof value === 'object' && !Array.isArray(value);
   const isText = value => typeof value === 'string' && value.length <= 30000;
@@ -67,7 +70,7 @@
   function validateDetail(value, id) {
     const item = value && value.case;
     if (!isObject(value) || !isObject(item) || item.id !== id || !CASE_ID.test(id) ||
-        !isText(item.question) || !isText(item.sourceUrl) || !isText(item.sourceObservedAt) ||
+        !isText(item.question) || !isText(item.sourceUrl) || !(item.sourceObservedAt === null || isText(item.sourceObservedAt)) ||
         !isObject(item.reportedContext) || Object.keys(item.reportedContext).some(key =>
           !Object.hasOwn(FIELDS, key) || !(item.reportedContext[key] === null || isText(item.reportedContext[key]))) ||
         !texts(item.missingContext) || item.missingContext.some(key => !Object.hasOwn(FIELDS, key)) ||
@@ -130,6 +133,7 @@
     const doc = win.document;
     if (mounts.has(doc)) return mounts.get(doc);
     const previousFocus = doc.activeElement;
+    const forumSnapshot = win.location.pathname === "/original/forum/index.html";
     const host = doc.createElement('div');
     host.setAttribute('data-zebra-evidence-overlay', 'public-read-only');
     if (typeof host.attachShadow !== 'function') throw new Error('Shadow DOM is required. Original content was not changed.');
@@ -157,11 +161,11 @@
       pair.append(el('dt', null, label), el('dd', unknown ? 'ze-unknown' : null, text)); list.append(pair);
     }
     const css = el('link'); css.rel = 'stylesheet'; css.href = new URL('/original/enhancement/overlay.css', win.location.origin).href;
-    const shell = el('section', 'ze-shell'); shell.setAttribute('aria-label', 'TechDocs project enhancement');
+    const shell = el('section', 'ze-shell'); shell.setAttribute('aria-label', forumSnapshot ? 'Forum maintainer enhancement' : 'TechDocs project enhancement');
     const toolbar = el('div', 'ze-toolbar');
     toolbar.setAttribute('role', 'group'); toolbar.setAttribute('aria-label', 'Original or Enhanced view');
     const identity = el('div', 'ze-identity');
-    identity.append(el('span', 'ze-mark', '+'), el('span', 'ze-label', 'TechDocs snapshot · demo'));
+    identity.append(el('span', 'ze-mark', '+'), el('span', 'ze-label', forumSnapshot ? 'Forum snapshot · demo' : 'TechDocs snapshot · demo'));
     const modes = el('div', 'ze-modes');
     const original = button('Original', () => setMode('original'));
     const enhanced = button('Enhanced', () => setMode('enhanced'));
@@ -170,12 +174,12 @@
     const panel = el('section', 'ze-panel'); panel.id = 'ze-panel'; panel.hidden = true;
     panel.setAttribute('aria-labelledby', 'ze-heading');
     const heading = el('h2', 'ze-heading', 'From question to evidence'); heading.id = 'ze-heading';
-    const introduction = el('p', 'ze-intro', 'Explore a public development case alongside the static original TechDocs snapshot.');
-    const disclosure = el('p', 'ze-disclosure', 'Separate project enhancement · read-only. The base is a static TechDocs snapshot; live search and dynamic controls are not reproduced. Historical exploratory responses, not a live AI assistant, verified device fix, or customer ticket.');
+    const introduction = el('p', 'ze-intro', forumSnapshot ? 'Assist the responder alongside the supplied original forum thread.' : 'Explore a public development case alongside the static original TechDocs snapshot.');
+    const disclosure = el('p', 'ze-disclosure', forumSnapshot ? 'Separate maintainer tools. Original thread and replies are historical source content. No live model call or forum post is performed.' : 'Separate project enhancement · read-only. The base is a static TechDocs snapshot; live search and dynamic controls are not reproduced. Historical exploratory responses, not a live AI assistant, verified device fix, or customer ticket.');
     const selectionLabel = el('label', 'ze-select-label', 'Public development question'); selectionLabel.htmlFor = 'ze-case';
     const select = el('select', 'ze-select'); select.id = 'ze-case'; select.disabled = true;
     select.append(el('option', null, 'Load the public cases to begin'));
-    const status = el('p', 'ze-status', 'Enhancement hidden. Static TechDocs snapshot remains visible.'); status.setAttribute('role', 'status');
+    const status = el('p', 'ze-status', 'Enhancement hidden. Original source snapshot remains visible.'); status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
     const retry = button('Retry loading evidence', retryLoad, 'ze-button ze-retry'); retry.hidden = true;
     const content = el('div', 'ze-content');
@@ -210,17 +214,18 @@
       const caseHeader = el('header', 'ze-case-heading');
       caseHeader.append(el('p', 'ze-eyebrow', item.id), el('h3', null, item.question),
         sourceLink('Original public question', item.sourceUrl),
-        el('p', 'ze-muted', 'Source observed: ' + item.sourceObservedAt));
+        el('p', 'ze-muted', 'Source observed: ' + (item.sourceObservedAt || 'Not recorded; see provenance')));
       content.append(caseHeader);
       const contextSection = el('section', 'ze-section'); contextSection.append(el('h3', null, 'Reported context'));
       const context = el('dl', 'ze-context');
-      for (const [key, label] of Object.entries(FIELDS)) {
+      for (const key of Object.keys(item.reportedContext)) {
+        const label = FIELDS[key];
         const value = item.reportedContext[key]; row(context, label, value == null ? 'Not reported' : value, value == null);
       }
       contextSection.append(context); content.append(contextSection);
       const unknown = el('section', 'ze-section ze-unknown-box');
       unknown.append(el('h3', null, 'Known unknowns'));
-      const missing = Object.keys(FIELDS).filter(key => item.reportedContext[key] == null || item.missingContext.includes(key));
+      const missing = [...new Set([...item.missingContext, ...Object.keys(item.reportedContext).filter(key => item.reportedContext[key] == null)])];
       unknown.append(el('p', null, missing.length ? 'Not established: ' + missing.map(key => FIELDS[key]).join('; ') + '.' : 'No missing schema fields recorded. Runtime behavior is still unverified.'));
       unknown.append(el('p', null, 'No device execution or new model request is performed here. Unknown does not mean unsupported.'));
       content.append(unknown);
@@ -309,7 +314,7 @@
           status.textContent = 'The read-only service returned no public cases.'; retry.hidden = false; return;
         }
         select.disabled = false;
-        const selected = catalog.find(item => item.id === state.selectedId) || catalog.find(item => item.recordedRunCount > 0) || catalog[0];
+        const selected = catalog.find(item => item.id === state.selectedId) || catalog.find(item => item.id === "ZF-WEB-INTEGRATION") || catalog.find(item => item.id === "ZF-TC52X-MAUI-SERIAL") || catalog.find(item => item.recordedRunCount > 0) || catalog[0];
         await loadCase(selected.id);
       } catch (error) { fail(error, token); }
     }

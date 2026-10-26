@@ -7,7 +7,7 @@ const api = require('./review-workspace.js');
 const [A, B] = api.CASE_IDS;
 test('allowlist matches exact public seed and defaults never export', () => {
   const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/seed.json'), 'utf8'));
-  assert.deepEqual([...api.CASE_IDS].sort(), [...seed.cases.map(c => c.id), "ZF-TC52X-MAUI-SERIAL"].sort());
+  assert.deepEqual([...api.CASE_IDS].sort(), [...seed.cases.map(c => c.id), "ZF-TC52X-MAUI-SERIAL", "ZF-WEB-INTEGRATION"].sort());
   const draft = api.emptyDraft(); draft.comment = 'A comment alone is not review';
   assert.equal(api.canExport(A, draft), false);
   assert.throws(() => api.createPacket(A, draft));
