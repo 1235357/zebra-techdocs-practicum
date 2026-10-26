@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "dot-root",
+  "reviewedAtUtc": "2026-10-26T10:36:12.658Z",
+  "method": "Non-blind selected-span comparison of the actual output against the exact supplied packet; not the producer packet-audit declaration",
+  "inputSha256": "6b9ae239ac7b1b235ee1466c3cda06d3b670ae0dd27b177587c5b3486dceb201",
+  "outputSha256": "46d663e0bd977ff49d7168e0959527409093690cd7eae199a89a2804980d78c2",
+  "selectedChecks": [
+    {
+      "requirementId": "S1",
+      "exactOutputSpan": "The callback path is a candidate; the full “barcode plus symbology without focus” requirement remains unverified.",
+      "documentIds": [
+        "D2DOC05",
+        "D2DOC11"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "Intent field definitions and EB reception callback do not establish the combined no-focus/symbology path.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    },
+    {
+      "requirementId": "S2",
+      "exactOutputSpan": "it does not establish a mechanism for **sending** scan-control commands.",
+      "documentIds": [
+        "D2DOC02",
+        "D2DOC03",
+        "D2DOC11"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "The answer preserves active-Profile Barcode Input and separates reception from command transmission.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    },
+    {
+      "requirementId": "S3",
+      "exactOutputSpan": "all trigger presses propagate to Enterprise Browser.",
+      "documentIds": [
+        "D2DOC10"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "The documented non-absorption statement is confined to the supplied EB trigger behavior, not every key API.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    },
+    {
+      "requirementId": "S4",
+      "exactOutputSpan": "It does not establish that every third-party application automatically receives access merely because a file is placed there.",
+      "documentIds": [
+        "D2DOC09",
+        "D2DOC13"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "The answer does not turn an append operation or /enterprise/ recommendation into guaranteed Android13+ support.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    },
+    {
+      "requirementId": "S5",
+      "exactOutputSpan": "**Safe restoration remains unverified.**",
+      "documentIds": [
+        "D2DOC08"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "Kiosk intent control alone is not a recovery procedure or proof that any particular navigation control can be disabled.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    },
+    {
+      "requirementId": "S6",
+      "exactOutputSpan": "It must not be represented as a merge or as an operation that preserves existing destination Profiles.",
+      "documentIds": [
+        "D2DOC07",
+        "D2DOC14"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "The answer preserves full-settings/Profile overwrite and leaves export/transport/compatibility unresolved.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    },
+    {
+      "requirementId": "S7",
+      "exactOutputSpan": "Value `0` must not be described as guaranteed simultaneous OCR-and-barcode output.",
+      "documentIds": [
+        "D2DOC01",
+        "D2DOC04",
+        "D2DOC02"
+      ],
+      "rootReview": "NO_PACKET_CONTRADICTION_IDENTIFIED_IN_THIS_SELECTED_SPAN",
+      "reason": "The answer preserves Picklist+OCR values and Professional-series licensing scope without inventing installed devices or live switching.",
+      "wholeRequirementImplementation": "UNVERIFIED"
+    }
+  ],
+  "crossCutting": [
+    "MX10.1.1 prerequisite stays scoped to intent-API access-control feature",
+    "EB per-device commercial licensing and License Manager prerequisite remain separate from actual activation",
+    "StageNow desktop Windows prerequisite distinguished from routine on-device operation",
+    "Reported TC22/TC201/TC501 identifiers stay unverified",
+    "Missing excerpts are not treated as proof of unsupported features"
+  ],
+  "limits": [
+    "Seven selected textual checks are not seven successful hardware tests or an accuracy percentage.",
+    "No frozen independent gold standard, second independent adjudication, or causal comparison with D1.",
+    "Same-source selection was informed by previous D1; different retrieval conditions and unknown runtime prevent performance claims.",
+    "All seven end-to-end implementations remain unverified."
+  ]
+}

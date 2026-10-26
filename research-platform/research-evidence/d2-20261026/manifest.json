@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "artifactKind": "RAW_OBSERVATIONAL_EVIDENCE_NOT_RUNTIME_PROJECTION",
+  "files": [
+    {
+      "path": "input.txt",
+      "bytes": 11956,
+      "sha256": "6b9ae239ac7b1b235ee1466c3cda06d3b670ae0dd27b177587c5b3486dceb201"
+    },
+    {
+      "path": "response-original.md",
+      "bytes": 16031,
+      "sha256": "46d663e0bd977ff49d7168e0959527409093690cd7eae199a89a2804980d78c2"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 2214,
+      "sha256": "fad3e7b3e612e552a135d287b33ccc2a8993d896585cae793324bd958e898a17"
+    },
+    {
+      "path": "root-review.json",
+      "bytes": 4738,
+      "sha256": "2553d9bdbc2290a928e858132d83cf229f3a502cede730637cd5437555d5f895"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 2083,
+      "sha256": "396b7151ae85d39a6f5dacdfef9e29e5458e9ef6478458c65a2f56d7803c6700"
+    }
+  ],
+  "modelExecution": "COMPLETED",
+  "deviceExecution": "NOT_RUN",
+  "formalReview": "IN_REVIEW",
+  "runtimeActivated": false
+}
