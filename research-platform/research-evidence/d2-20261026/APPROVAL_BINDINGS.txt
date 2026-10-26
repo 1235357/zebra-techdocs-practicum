@@ -1,0 +1,21 @@
+D2 offline review candidate with external approval bindings
+
+Scope
+research_public.v2.candidate.json is a new derived review artifact, not the deployed/default projection. It carries the existing D1 observation and the actual D2 observation. Original D1 and D2 artifacts remain unchanged. No new model call, device execution, database operation, default activation or browser acceptance is claimed.
+
+Why version 2
+The exact D2 prompt has null publicationReviewId in its fourteen document objects. Inserting receipt IDs would rewrite the historical input. Version 2 therefore binds each exact case/condition/document target to both the content hash and canonical original-document snapshot hash through a separate PUBLIC_DOCUMENT receipt. The receipts are after-run root review attestations for this private candidate, not a claim that such records existed before execution, not identity proof, and not answer correctness. Existing v1 approval behavior remains unchanged.
+
+Preservation
+D2 input: 6b9ae239ac7b1b235ee1466c3cda06d3b670ae0dd27b177587c5b3486dceb201
+D2 original output: 46d663e0bd977ff49d7168e0959527409093690cd7eae199a89a2804980d78c2
+D1 input: 35ff04fcd52fc3d4362e1f749c4adf9648212efab1b4f1ef3efa933e47bd77a8
+D1 original output: b262606fd2aafd505f673a0914fa8cc792569a83cda3fab8c0b216d8f4834cb4
+The existing D1 v1 candidate and v1.3 HTML are not replaced.
+
+Review and API limitations
+Both runs remain observational and IN_REVIEW. Hardware NOT_RUN. No trace is invented to certify source isolation. D2 packet selection followed D1; no blinded comparison or population accuracy is claimed.
+PublicResearch validates the complete root before returning a deep-copied case. Its catalog stays schema1, but a selected v2 case can contain null inline approval references. The API case alone omits external bindings and is NOT a portable approval proof; audit the full candidate with its receipts. Local API tests are not browser compatibility or hosted activation. The shipped default remains zero observed runs.
+
+Verification
+Tests include wrong/duplicate/dangling targets, snapshot/content/scope rejection, mixed inline/external approvals, repeated document IDs across case/condition scopes, whole-input approval, preserved real observation hashes, default-state preservation, and read-only local API response. Synthetic fixtures are explicitly not model observations. PostgreSQL local tests require an existing disposable fixture and are otherwise skipped; repository CI supplies its configured isolated fixture. See exact-commit delivery test records for actual results.

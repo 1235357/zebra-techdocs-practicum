@@ -79,8 +79,11 @@ def _budget(value):
 
 def validate_projection(data):
     _budget(data)
-    fields(data, 'schemaVersion publicationReceipts executionReceipts sourceTraceReceipts cases')
-    require(type(data['schemaVersion']) is int and data['schemaVersion'] == 1, 'schema version')
+    require(type(data) is dict, 'projection object')
+    version = data.get('schemaVersion')
+    require(type(version) is int and version in (1, 2), 'schema version')
+    root_fields = 'schemaVersion publicationReceipts executionReceipts sourceTraceReceipts cases'
+    fields(data, root_fields + (' documentPublicationBindings' if version == 2 else ''))
     publications = indexed(data['publicationReceipts'])
     executions = indexed(data['executionReceipts'])
     traces = indexed(data['sourceTraceReceipts'])
@@ -99,6 +102,21 @@ def validate_projection(data):
         require(ref in publications, 'missing publication receipt')
         receipt = publications[ref]
         require(receipt['scope'] == scope and set(hashes) <= set(receipt['artifactSha256s']), 'publication scope/hash mismatch')
+    bindings = {}
+    consumed_bindings = set()
+    if version == 2:
+        records = indexed(data['documentPublicationBindings'])
+        require(bool(records), 'external bindings must not be empty')
+        for binding in records.values():
+            fields(binding, 'id caseId conditionId documentId contentSha256 documentSnapshotSha256 publicationReviewId')
+            for key in ('caseId', 'conditionId', 'documentId'):
+                identifier(binding[key])
+            digest(binding['contentSha256']); digest(binding['documentSnapshotSha256'])
+            target = (binding['caseId'], binding['conditionId'], binding['documentId'])
+            require(target not in bindings, 'duplicate document binding target')
+            published(binding['publicationReviewId'], 'PUBLIC_DOCUMENT',
+                      [binding['contentSha256'], binding['documentSnapshotSha256']])
+            bindings[target] = binding
     for receipt in executions.values():
         fields(receipt, 'id caseId conditionId modelInputSha256 originalOutputSha256 observedAt reviewerId recordStatus')
         for key in ('caseId', 'conditionId', 'reviewerId'):
@@ -145,7 +163,17 @@ def validate_projection(data):
                 require(not any(c.isspace() or ord(c) < 32 for c in url) and '\\' not in url and parsed.scheme == 'https' and parsed.hostname == 'techdocs.zebra.com' and parsed.username is None and parsed.password is None and parsed.port in (None, 443), 'unapproved source URL')
                 timestamp(doc['observedAt']); digest(doc['contentSha256'])
                 require(doc['contentSha256'] == hash_text(doc['contentText']), 'document hash')
-                published(doc['publicationReviewId'], 'PUBLIC_DOCUMENT', [doc['contentSha256']])
+                target = (case['id'], condition['id'], doc['id'])
+                if version == 1 or doc['publicationReviewId'] is not None:
+                    require(target not in bindings, 'inline document cannot have external binding')
+                    published(doc['publicationReviewId'], 'PUBLIC_DOCUMENT', [doc['contentSha256']])
+                else:
+                    require(version == 2 and target in bindings, 'missing external document binding')
+                    binding = bindings[target]
+                    require(binding['contentSha256'] == doc['contentSha256'] and
+                            binding['documentSnapshotSha256'] == hash_text(canonical_json(doc)),
+                            'external document snapshot/hash mismatch')
+                    consumed_bindings.add(target)
             require(condition['documentPacketSha256'] == hash_text(canonical_json(condition['documents'])), 'document packet hash')
             assembled = assemble_model_input(case['question'], condition['neutralInstructions'], condition['documents'])
             require(condition['modelInputText'] == assembled and condition['modelInputSha256'] == hash_text(assembled), 'model input assembly/hash')
@@ -171,6 +199,7 @@ def validate_projection(data):
                     require(basis['runId'] in recommendation['basisRunIds'] and effective_verdict(claim_map[basis['claimId']]) is not None, 'unresolved recommendation basis')
             if recommendation['status'] == 'REVIEWED':
                 require(bool(recommendation['basisRunIds']) and bool(seen) and all(runs[r]['executionStatus'] == 'COMPLETED' for r in recommendation['basisRunIds']), 'reviewed recommendation needs completed evidence')
+    require(consumed_bindings == set(bindings), 'unconsumed document bindings')
     for receipt in executions.values():
         require(receipt['caseId'] in cases, 'execution case reference')
         conditions = {c['id']: c for c in cases[receipt['caseId']]['conditions']}
