@@ -267,7 +267,16 @@
       claimsToggle.addEventListener("click", () => { claimsPanel.hidden = !claimsPanel.hidden; claimsToggle.setAttribute("aria-expanded", String(!claimsPanel.hidden)); }); claimsToggle.setAttribute("aria-expanded", "false");
       results.append(claimsToggle, claimsPanel);
       const documents = node("details"); const summary = node("summary", condition.documents.length ? "Inspect supplied official documents (" + condition.documents.length + ")" : "No supplied documents — source inspection unavailable"); documents.append(summary);
-      condition.documents.forEach(source => documents.append(node("h4", source.id + " · " + source.documentVersion), node("pre", source.contentText), node("p", "Supplied text SHA-256: " + source.contentSha256, "digest")));
+      condition.documents.forEach(source => {
+        documents.append(node("h4", source.id + " · " + source.documentVersion));
+        const safe = safeSourceUrl(source.url);
+        if (safe && new URL(safe).hostname === "techdocs.zebra.com") {
+          const link = node("a", "Open official source · " + source.id);
+          link.href = safe; link.target = "_blank"; link.rel = "noopener noreferrer";
+          documents.append(link);
+        }
+        documents.append(node("pre", source.contentText), node("p", "Supplied text SHA-256: " + source.contentSha256, "digest"));
+      });
       if (condition.documents.length) results.append(documents);
       else { const noSources = node("button", "Sources unavailable — no supplied document evidence"); noSources.type = "button"; noSources.disabled = true; results.append(noSources); }
       content.append(results);

@@ -491,9 +491,12 @@
         {
           "id": "PLAN-01",
           "kind": "MISSING_EVIDENCE",
-          "text": "Capture and review versioned official documents, freeze the approved input, then record an authorized existing-AI run before evaluating these requirements.",
+          "text": "Independently review the recorded D1 and D2 claims against their available evidence, identify missing interface and recovery coverage, and confirm actual device/software/licensing details before any hardware validation. Preserve the historical inputs; these observations do not establish a causal method comparison.",
           "status": "PROPOSED",
-          "basisRunIds": [],
+          "basisRunIds": [
+            "D1-20261025-092124",
+            "D2-20261026-101956"
+          ],
           "basisClaimIds": []
         }
       ],

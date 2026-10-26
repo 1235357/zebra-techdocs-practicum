@@ -94,3 +94,17 @@ test('critical contradiction stays prominently visible without requirement resul
   assert.ok(h.find(n=>n.tagName==='button'&&n.textContent==='Inspect claims and source support'));
   assert.equal((h.nodes['research-content'].textContent.match(/Not evaluated/g)||[]).length,7);
 });
+
+test('supplied source links are inspectable before claim scoring',async()=>{
+  const item=fixture();item.conditions[0].documents=[{id:'DOC',url:'https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/',documentVersion:'Synthetic version label',contentText:'Synthetic excerpt',contentSha256:'f'.repeat(64)}];
+  const h=harness(requester(item));await h.view.load();
+  const link=h.find(n=>n.tagName==='a'&&n.textContent==='Open official source · DOC');
+  assert.ok(link);assert.equal(link.href,item.conditions[0].documents[0].url);assert.equal(link.target,'_blank');assert.equal(link.rel,'noopener noreferrer');
+  assert.ok(h.find(n=>n.tagName==='button'&&n.textContent.startsWith('Claims unavailable')).disabled);
+});
+test('unscored source cards never link unsafe or nonofficial URLs',async()=>{
+  for(const url of ['javascript:alert(1)','https://techdocs.zebra.com@evil.test/x','https://evil.test/x','http://techdocs.zebra.com/x']){
+    const item=fixture();item.conditions[0].documents=[{id:'DOC',url,documentVersion:'Synthetic',contentText:'<script>literal</script>',contentSha256:'f'.repeat(64)}];
+    const h=harness(requester(item));await h.view.load();assert.equal(h.find(n=>n.tagName==='a'&&n.textContent==='Open official source · DOC'),undefined);assert.equal(h.find(n=>n.tagName==='script'),undefined);
+  }
+});

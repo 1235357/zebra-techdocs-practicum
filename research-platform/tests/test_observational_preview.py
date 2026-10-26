@@ -60,9 +60,15 @@ class ObservationalPreviewTests(unittest.TestCase):
                 self.assertEqual(client.get(route).status_code,404)
             self.assertEqual(client.post('/api/analyses',json={}).status_code,403)
             for method in ['post','put','delete','patch']:self.assertEqual(client.request(method.upper(),'/api/research/cases',json={}).status_code,404)
-    def test_public_copy_changes_only_receipt_authority_basis(self):
+    def test_public_copy_changes_only_authority_and_current_next_action(self):
         old=load_research(E/'research_public.v2.candidate.json');new=load_research(E/'research_public.preview.json');copy=deepcopy(new)
         self.assertEqual(len(old['publicationReceipts']),len(new['publicationReceipts']))
         for prior,current in zip(old['publicationReceipts'],copy['publicationReceipts']):
             self.assertIn('specific owner approval',current['authorityBasis']);current['authorityBasis']=prior['authorityBasis']
+        proposal=copy['cases'][0]['recommendations'][0]
+        self.assertEqual(proposal['basisRunIds'],[r['id'] for r in copy['cases'][0]['runs']])
+        self.assertTrue(proposal['text'].startswith('Independently review the recorded D1 and D2 claims'))
+        self.assertEqual(proposal['status'],'PROPOSED')
+        proposal['text']=old['cases'][0]['recommendations'][0]['text']
+        proposal['basisRunIds']=old['cases'][0]['recommendations'][0]['basisRunIds']
         self.assertEqual(copy,old)
