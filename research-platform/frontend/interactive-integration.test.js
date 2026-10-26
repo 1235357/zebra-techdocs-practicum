@@ -28,7 +28,8 @@ class Element extends EventBus {
 }
 const all = n => [n, ...n.children.flatMap(all)];
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function harness() {
+function harness(extraCases = []) {
+  const cases = [...extraCases, ...seed.cases];
   const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   const nodes = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], new Element('div')]));
   const enhancedPanels = [new Element('section'), new Element('section')];
@@ -38,12 +39,12 @@ function harness() {
   Object.assign(win, {document:doc, CustomEvent:class {constructor(type, options) {this.type=type;this.detail=options.detail;}}, location:{hash:''}, crypto:{randomUUID(){throw Error('write key forbidden');}}, Blob:globalThis.Blob,
     URL:{createObjectURL(){throw Error('automatic export forbidden');},revokeObjectURL(){}},
     history:{replaceState(a,b,hash){win.location.hash=hash;},pushState(a,b,hash){win.location.hash=hash;}},
-    fetch:async (url,options)=>{ calls.push(url); assert.equal(options.method, undefined); if(url==='/api/cases') return {ok:true,json:async()=>({mode:'PUBLIC_READ_ONLY',cases:seed.cases.map(c=>({id:c.id,question:c.question,recordedRunCount:0}))})}; return new Promise(resolve=>pending.push({url,resolve})); }});
+    fetch:async (url,options)=>{ calls.push(url); assert.equal(options.method, undefined); if(url==='/api/cases') return {ok:true,json:async()=>({mode:'PUBLIC_READ_ONLY',cases:cases.map(c=>({id:c.id,question:c.question,recordedRunCount:0}))})}; return new Promise(resolve=>pending.push({url,resolve})); }});
   win.addEventListener('zebra-case-selected', e=>{events.push(e.detail.caseId);payloads.push(e.detail);});
   const concept = require('./concept-demo.js').mount(win);
   const review = require('./review-workspace.js').mount(win);
   const app = mount(win);
-  function deliver(index, valid=true) { const p=pending[index]; const item=seed.cases.find(c=>p.url==='/api/cases/'+c.id); p.resolve({ok:valid,status:valid?200:404,json:async()=> valid?{case:item,runs:seed.runs.filter(r=>r.caseId===item.id)}:{error:{message:'not found'}}}); }
+  function deliver(index, valid=true) { const p=pending[index]; const item=cases.find(c=>p.url==='/api/cases/'+c.id); p.resolve({ok:valid,status:valid?200:404,json:async()=> valid?{case:item,runs:seed.runs.filter(r=>r.caseId===item.id)}:{error:{message:'not found'}}}); }
   return {win,nodes,events,payloads,calls,pending,deliver,app,concept,review,body,enhancedPanels};
 }
 test('real multi-listener event dispatch follows validated render; loading, stale and invalid routes fail closed', async()=>{
@@ -152,4 +153,23 @@ test('validated prompts become an explicit unsent draft; edits invalidate review
   assert.equal(packet.replyDraft.text,reply.value); assert.equal(packet.replyDraft.revision,packet.replyDraft.reviewedRevision);
   assert.equal(packet.policyPreview.state,'BLOCKED'); assert.equal(packet.publication,'NOT_SENT');
   assert.equal(h.calls.length,2,'drafts, policies and export never call an external or posting endpoint');
+});
+
+test('Zebra forum first entry renders domain-specific context and unsent maintainer flow', async()=>{
+  const item={id:'ZF-TC52X-MAUI-SERIAL',question:'Retrieve serial from MAUI',sourceUrl:'https://developer.zebra.com/content/retrieve-serial-number-zebra-device-0',sourceObservedAt:null,reportedContext:{deviceModel:'TC52x',androidVersion:null,oemInfoVersion:null,mxVersion:null,sourceProvenance:'User-provided public screenshot; live page unavailable'},missingContext:['androidVersion','oemInfoVersion','mxVersion']};
+  const h=harness([item]);await tick();h.deliver(0);await tick();
+  assert.equal(h.events.at(-1),item.id);assert.equal(h.review.session.selected(),item.id);
+  assert.ok(h.nodes['version-guidance'].textContent.startsWith('Installed OEMinfo:'));
+  assert.ok(h.nodes['clarification-list'].textContent.includes('Android 13+'));
+  assert.ok(!h.nodes['clarification-list'].textContent.includes('DataWedge'));
+  assert.equal(h.payloads.at(-1).clarificationPrompts.length,2);
+  h.review.session.adoptPrompts();h.review.session.update('sourceSupport','NEEDS_REVISION');
+  const packet=h.review.session.packet();assert.equal(packet.caseId,item.id);assert.equal(packet.publication,'NOT_SENT');assert.equal(packet.modelExecution,'NOT_RUN');
+  h.review.session.setReply('Edited conditional draft');assert.equal(h.review.session.draft().sourceSupport,'NOT_REVIEWED');
+  assert.equal(h.calls.length,2);
+});
+test('forum source links are exact-host HTTPS navigation, not lookalike fetch targets',()=>{
+ const {safeSourceUrl}=require('./app.js');
+ assert.ok(safeSourceUrl('https://developer.zebra.com/content/example'));
+ for(const x of ['https://developer.zebra.com.evil.example/','https://developer.zebra.com@evil.example/','http://developer.zebra.com/','javascript:alert(1)'])assert.equal(safeSourceUrl(x),null);
 });

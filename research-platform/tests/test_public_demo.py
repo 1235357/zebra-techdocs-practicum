@@ -28,7 +28,7 @@ class PublicDemoTests(unittest.TestCase):
                 seed = load_seed(ROOT / "data/seed.json")
                 catalog = client.get("/api/cases").json()
                 self.assertEqual(catalog["mode"], "PUBLIC_READ_ONLY")
-                self.assertEqual({c["id"] for c in catalog["cases"]}, {c["id"] for c in seed["cases"]})
+                self.assertEqual({c["id"] for c in catalog["cases"]}, {c["id"] for c in seed["cases"]} | {"ZF-TC52X-MAUI-SERIAL"})
                 self.assertFalse(client.get("/api/health").json()["persistentStorage"])
                 for case in seed["cases"]:
                     response = client.get("/api/cases/" + case["id"])

@@ -6,10 +6,11 @@
   if (root.document) api.mount(root);
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
-  const SOURCE_HOSTS = new Set(["stackoverflow.com", "techdocs.zebra.com"]);
+  const SOURCE_HOSTS = new Set(["stackoverflow.com", "techdocs.zebra.com", "developer.zebra.com"]);
   const STORAGE_PREFIX = "question-analysis.pending.v1.";
   const FIELD_LABELS = {
     deviceModel: "Device", androidVersion: "Android version",
+    mxVersion: "MX version", oemInfoVersion: "OEMinfo version", symptoms: "Reported symptoms", futureRequirement: "Requested applicability", sourceProvenance: "Source provenance", resolutionStatus: "Resolution status",
     installedDataWedgeVersion: "Installed DataWedge version", reportedApiVersion: "Reported API version",
     developmentEnvironment: "Development environment"
   };
@@ -182,6 +183,7 @@
       return list;
     }
     const tourPaths = [
+      { id: "ZF-TC52X-MAUI-SERIAL", label: "Start · Zebra forum", purpose: "Help a forum maintainer inspect a real question, separate missing version context from failure evidence, and prepare an unsent reply for human review." },
       { id: "DW-SO-67463829", label: "01 · Recorded answer", purpose: "Inspect the Delphi / TC21 case: compare reported context with recorded exploratory evidence and its limitations." },
       { id: "DW-SO-63054714", label: "02 · Version check", purpose: "Inspect profile association: distinguish installed version, official documentation applicability and unverified runtime behavior." },
       { id: "DW-SO-76280041", label: "03 · Missing context", purpose: "Inspect the on-screen scan question: notice what must be clarified before a device-specific recommendation." }
@@ -249,6 +251,10 @@
       // Missing schema fields stay visible above, but are not all necessary follow-up questions.
       // These bounded prompts derive from existing public evidence, not a live diagnosis.
       const checksByCase = {
+        "ZF-TC52X-MAUI-SERIAL": [
+          "Confirm installed Android, MX and OEMinfo versions; Android 13+ is a requested compatibility check, not a reported installed version.",
+          "Compare the exact OEMinfo service URI, caller package and signing certificate with the authorization result before proposing a fix; keep the reply conditional until device behavior is tested."
+        ],
         "DW-SO-67463829": [
           "Confirm the active Profile and its Intent Output delivery mode, action and category.",
           "Inspect the application's receiver setup and logs to establish whether a broadcast or activity callback is reached; do not assume how Delphi registers the receiver."
@@ -272,17 +278,19 @@
       };
       const checks = checksByCase[item.id] || ["Identify the missing runtime observation that would change the recommendation; absent metadata alone does not establish a required question."];
       checks.forEach(text => clarifications.append(element("li", "Suggested check (not a proven fix): " + text)));
-      const installed = item.reportedContext.installedDataWedgeVersion;
+      const isForum = item.id === "ZF-TC52X-MAUI-SERIAL";
+      const installed = isForum ? item.reportedContext.oemInfoVersion : item.reportedContext.installedDataWedgeVersion;
+      const versionLabel = isForum ? "Installed OEMinfo: " : "Installed DataWedge: ";
       byId("version-guidance").textContent = detail.sourceReview ?
-        "Installed DataWedge: " + (installed || "not reported") + ". Reviewed documentation: " + detail.sourceReview.documentVersion + ". " + detail.sourceReview.condition :
-        "Installed DataWedge: " + (installed || "not reported") + ". No supplementary official-source applicability review is available for this case. Do not infer compatibility from another case.";
+        versionLabel + (installed || "not reported") + ". Reviewed documentation: " + detail.sourceReview.documentVersion + ". " + detail.sourceReview.condition :
+        versionLabel + (installed || "not reported") + ". No supplementary official-source applicability review is available for this case. Do not infer compatibility from another case.";
       renderTour();
       const runs = detail.runs;
       const reviewPanel = byId("source-review"); reviewPanel.replaceChildren();
       const review = detail.sourceReview;
       if (review) {
         reviewPanel.append(element("h3", "Official documentation research"),
-          sourceLink(review.title + " · DataWedge " + review.documentVersion, review.url),
+          sourceLink(review.title + (isForum ? " · " : " · DataWedge ") + review.documentVersion, review.url),
           element("p", review.finding), element("p", "Applicability: " + review.condition),
           element("p", "Next check: " + review.nextCheck),
           element("p", review.notEstablished, "muted"),

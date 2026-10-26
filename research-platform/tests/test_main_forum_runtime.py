@@ -39,7 +39,7 @@ class MainForumRuntimeTests(unittest.TestCase):
             self.assertFalse(health["persistentStorage"])
             before = client.get("/api/cases").json()
             self.assertEqual(before["mode"], "PUBLIC_READ_ONLY")
-            self.assertEqual(len(before["cases"]), 5)
+            self.assertEqual(len(before["cases"]), 6)
             for response in (client.post("/api/analyses", json={"caseId": before["cases"][0]["id"], "idempotencyKey": "main-gate"}, headers={"Origin": "https://" + PUBLIC_HOST}), client.get("/api/analyses/private-sentinel")):
                 self.assertEqual(response.status_code, 403)
                 self.assertEqual(response.json()["error"]["code"], "PUBLIC_READ_ONLY")
