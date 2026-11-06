@@ -1,0 +1,173 @@
+{
+  "cases": [
+    {
+      "absolute_post_date": null,
+      "answer_correctness": "UNKNOWN",
+      "device_run": "NOT_RUN",
+      "documentation_ids": [
+        "xamarin70"
+      ],
+      "evidence": [
+        {
+          "claim_type": "DOCUMENTED_LIFECYCLE_STEP_NOT_PROVEN_FIX",
+          "document_id": "xamarin70",
+          "normalized_text_char_range": [
+            12531,
+            12548
+          ],
+          "quote": "scanner.Enable();",
+          "source_html_sha256": "eb34d6202c86747644408b992b68b17604ca0222b0d8548a77783753d8857281",
+          "text_sha256": "e8ec2fc79034c0469c1b1144b1d7d1ce9a47ca3279c65cffeabb73bf8c55a077"
+        },
+        {
+          "claim_type": "DOCUMENTED_READ_STEP_NOT_PROVEN_FIX",
+          "document_id": "xamarin70",
+          "normalized_text_char_range": [
+            16392,
+            16407
+          ],
+          "quote": "scanner.Read();",
+          "source_html_sha256": "eb34d6202c86747644408b992b68b17604ca0222b0d8548a77783753d8857281",
+          "text_sha256": "e8ec2fc79034c0469c1b1144b1d7d1ce9a47ca3279c65cffeabb73bf8c55a077"
+        }
+      ],
+      "expert_signoff": false,
+      "finding": "The linked 7.0 tutorial describes a complete scanner lifecycle beyond GetInstance: obtain the scanner, attach data/status handlers, enable it, configure it, submit Read when idle, and release resources during pause. The question shows only the acquisition line; missing surrounding code prevents diagnosing which steps or scanner owner apply.",
+      "gold": false,
+      "member_sha256": "46b77307cb3f34a42fdefd91ee96231ccd0e76d711f77106b2e96606f3c0159b",
+      "missing_evidence": [
+        "Installed EMDK, Android and DataWedge versions",
+        "Full initialization, read, status and lifecycle code",
+        "Which component currently owns scanner hardware",
+        "Actual exception/status traces and authorized device reproduction"
+      ],
+      "model_run": "NOT_RUN",
+      "primary_subsystem": "EMDK_BARCODE",
+      "qa_admitted": false,
+      "question_sha256": "b57f6b359e66b480e5f153e8b22d3cd705116da700ec3bad3edfd2576b24f6ba",
+      "question_summary": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "record_id": "ZF-13bfdb2fe504ac65",
+      "reply_summary": "One respondent reports the same issue; another points to a Stack Overflow resolution. That external answer was not opened and no successful device retest is established here.",
+      "resolution_status": "UNCONFIRMED_EXTERNAL_RESOLUTION_LINK_NOT_READ",
+      "scope_reason": "The question concerns application control of a Zebra mobile-computer barcode scanner using EMDK for Xamarin.",
+      "scope_rule_version": "MOBILE_COMPUTING_SOFTWARE_EXCLUDES_INDEPENDENT_RFID_1.0",
+      "scope_status": "IN_SCOPE",
+      "source_capture": {
+        "archive_member": "threads/00976.html",
+        "archive_sha256": "af45e352c1bac728928a82f618e4f1e08520383e1e55bd518d982f7d574187f7",
+        "forum_snapshot_date": "2026-10-26",
+        "independent_source_review_date": "2026-11-06",
+        "live_forum_refresh": "NOT_ATTEMPTED_AFTER_ROBOTS_HTTP403",
+        "source_review_is_not_answer_correctness": true
+      },
+      "source_url": "https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin",
+      "topic": "TC26 Xamarin scanner becomes inactive after BarcodeManager acquisition",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ]
+    },
+    {
+      "absolute_post_date": null,
+      "answer_correctness": "UNKNOWN",
+      "device_run": "NOT_RUN",
+      "documentation_ids": [
+        "datawedge81"
+      ],
+      "evidence": [
+        {
+          "claim_type": "PROFESSIONAL_SERIES_CONDITIONAL_REQUIREMENT",
+          "document_id": "datawedge81",
+          "normalized_text_char_range": [
+            2260,
+            2383
+          ],
+          "quote": "For Zebra Professional-series devices, such as TC21 and TC26, NextGen SimulScan requires a Mobility DNA Enterprise license.",
+          "source_html_sha256": "0829c3a308306b7f37ca343da175ada291fad812a159e823163ca4fbfdff2fb8",
+          "text_sha256": "57ea2a23a56b43fa2896f82df40ae91e252648b0643d2b2c95fe426ae5125536"
+        },
+        {
+          "claim_type": "PATCH_VERSION_BOUNDARY",
+          "document_id": "datawedge81",
+          "normalized_text_char_range": [
+            11701,
+            11722
+          ],
+          "quote": "For DataWedge 8.1.45:",
+          "source_html_sha256": "0829c3a308306b7f37ca343da175ada291fad812a159e823163ca4fbfdff2fb8",
+          "text_sha256": "57ea2a23a56b43fa2896f82df40ae91e252648b0643d2b2c95fe426ae5125536"
+        }
+      ],
+      "expert_signoff": false,
+      "finding": "The current 8.1 documentation requires a Mobility DNA Enterprise license for NextGen SimulScan on Professional-series devices, including TC21/TC26. It separately lists scanning-mode and naming changes under 8.1.45. The question reports 8.1.39 and does not identify its device model or license status, so the missing UI option is not a proven licensing failure or a verified software defect. Current clarified text does not reconstruct the page as seen when the question was posted.",
+      "gold": false,
+      "member_sha256": "a256c2944f57dfeb7a16d9c62e9eb4b827d42b248bf07e221bd9ea9c3f7c0885",
+      "missing_evidence": [
+        "Actual device model and product series",
+        "License entitlement and active status",
+        "Scanner type and supported mode",
+        "Exact 8.1.39 UI/profile evidence and subsequent retest",
+        "Historical documentation bytes corresponding to the question date"
+      ],
+      "model_run": "NOT_RUN",
+      "primary_subsystem": "DATAWEDGE",
+      "qa_admitted": false,
+      "question_sha256": "c57848010dc89f140f832c3e7fd341ec7903d8d36903c04fc63720c84b24ddbf",
+      "question_summary": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "record_id": "ZF-1b034c8f202807a0",
+      "reply_summary": "A respondent says the documentation was clarified and points to NextGen SimulScan configuration for Enterprise devices or licensed Professional devices. No subsequent author retest is present.",
+      "resolution_status": "DOCUMENTATION_CLARIFICATION_REPORTED_DEVICE_OUTCOME_UNKNOWN",
+      "scope_reason": "The question concerns DataWedge licensing and barcode configuration on Zebra mobile computers.",
+      "scope_rule_version": "MOBILE_COMPUTING_SOFTWARE_EXCLUDES_INDEPENDENT_RFID_1.0",
+      "scope_status": "IN_SCOPE",
+      "source_capture": {
+        "archive_member": "threads/resume-00538.html",
+        "archive_sha256": "af45e352c1bac728928a82f618e4f1e08520383e1e55bd518d982f7d574187f7",
+        "forum_snapshot_date": "2026-10-26",
+        "independent_source_review_date": "2026-11-06",
+        "live_forum_refresh": "NOT_ATTEMPTED_AFTER_ROBOTS_HTTP403",
+        "source_review_is_not_answer_correctness": true
+      },
+      "source_url": "https://developer.zebra.com/forum/25681",
+      "topic": "DataWedge 8.1 MultiBarcode licensing and missing configuration option",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        },
+        {
+          "product": "DataWedge documentation",
+          "role": "CURRENT_CAPTURE_OF_VERSIONED_DOCUMENT_NOT_HISTORICAL_SNAPSHOT",
+          "value": "8.1"
+        },
+        {
+          "product": "DataWedge UI changes",
+          "role": "DOCUMENTED_CHANGE_THRESHOLD_NOT_REPORTER_INSTALLED_VERSION",
+          "value": "8.1.45"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "cases": 2,
+    "expert_gold": 0,
+    "new_live_questions": 0,
+    "verified_qa": 0
+  },
+  "dataset_id": "zebra-mobile-software-evidence-20261106-v1",
+  "schema_version": "1.0.0",
+  "scope": {
+    "excluded": "Independent RFID SDK and reader business line; host device/Android keywords do not establish inclusion",
+    "included": "Zebra mobile-computing software: EMDK barcode lifecycle and DataWedge configuration",
+    "selection": "Two purposively selected historical questions; not representative or unseen evaluation data"
+  }
+}
