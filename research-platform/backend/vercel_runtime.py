@@ -11,11 +11,41 @@ MEETING_DEMO_BRANCH = "dev/client-meeting-demo-20261023"
 MIRROR_BRANCH = "dev/forum-mirror-overlay-20261026"
 FORUM_MAINTAINER_BRANCH = "dev/forum-maintainer-case-20261026"
 SOURCE_REVIEW_BRANCH = "dev/tc75-source-review-20261023"
+READ_ONLY_REVIEW_BRANCHES = (
+    "dev/http-smoke-guard-20261106",
+    "dev/mobile-software-evidence-20261106",
+)
+
+
+def _unavailable_review_app():
+    # No fixed assets are reopened on a failed or mismatched review deployment.
+    from fastapi import FastAPI
+    from .app import SECURITY_HEADERS, _error
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @app.middleware("http")
+    async def unavailable(_request, _call_next):
+        response = _error(503, "STORAGE_UNAVAILABLE", "Review preview is unavailable.")
+        response.headers.update(SECURITY_HEADERS)
+        return response
+
+    return app
 
 
 def create_vercel_app(values=None):
     values = os.environ if values is None else values
     environment = values.get("VERCEL_ENV")
+    if (environment == "preview" and
+            values.get("VERCEL_GIT_COMMIT_REF") in READ_ONLY_REVIEW_BRANCHES):
+        # These exact review branches must never read Preview database config,
+        # even if project metadata is missing, incorrect, or asset loading fails.
+        if values.get("VERCEL_PROJECT_PRODUCTION_URL") != PUBLIC_HOST:
+            return _unavailable_review_app()
+        try:
+            from .public_demo import create_public_demo_app
+            return create_public_demo_app(enable_original_snapshot=False)
+        except (StartupError, OSError):
+            return _unavailable_review_app()
     if (environment == "preview" and
             values.get("VERCEL_GIT_COMMIT_REF") in (MEETING_DEMO_BRANCH, SOURCE_REVIEW_BRANCH, FORUM_MAINTAINER_BRANCH, MIRROR_BRANCH)):
         # Fixed public evidence only; no database configuration, migration or writes.
