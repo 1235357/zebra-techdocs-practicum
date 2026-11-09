@@ -68,7 +68,7 @@ class MainForumRuntimeTests(unittest.TestCase):
 
     def test_snapshot_or_seed_failure_stays_unavailable_without_persistence_fallback(self):
         for failure in (StartupError("invalid fixture"), OSError("unavailable fixture")):
-            with self.subTest(failure=type(failure).__name__), patch("backend.public_demo.create_public_demo_app", side_effect=failure), patch("backend.vercel_preview.create_vercel_preview_app", side_effect=AssertionError("Persistent fallback")), TestClient(create_vercel_app(self.values())) as client:
+            with self.subTest(failure=type(failure).__name__), patch("backend.mobile_evidence.create_mobile_evidence_app", side_effect=failure), patch("backend.vercel_preview.create_vercel_preview_app", side_effect=AssertionError("Persistent fallback")), TestClient(create_vercel_app(self.values())) as client:
                 self.assertEqual(client.get("/original/").status_code, 404)
                 self.assertEqual(client.get("/api/cases").status_code, 503)
                 self.assertEqual(client.post("/api/analyses").status_code, 503)

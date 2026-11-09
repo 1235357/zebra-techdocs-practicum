@@ -152,7 +152,7 @@ class ScopedReviewPreviewTests(unittest.TestCase):
             with self.subTest(branch=branch), patch('backend.public_demo.create_public_demo_app', return_value=sentinel) as factory:
                 self.assertIs(runtime.create_vercel_app(values(branch)), sentinel)
                 factory.assert_called_once_with(enable_original_snapshot=True)
-        for branch in ('main', *BRANCHES):
+        for branch in ('other', *BRANCHES):
             configured = values(branch)
             configured['VERCEL_ENV'] = 'production'
             with self.subTest(branch=branch), patch('backend.public_demo.create_public_demo_app', return_value=sentinel) as factory:

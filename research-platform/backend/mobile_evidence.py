@@ -34,9 +34,9 @@ def _report_assets():
             os.close(descriptor)
 
 
-def create_mobile_evidence_app():
+def create_mobile_evidence_app(*, enable_original_snapshot=False):
     # Public-only fixed data. No Preview configuration, driver, model, or I/O service.
-    assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=False)
+    assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=enable_original_snapshot)
     report_assets = _report_assets()
     home, media_type = assets["/"]
     if home.count(HOME_MARKER) != 1:

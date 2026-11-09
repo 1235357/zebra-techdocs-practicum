@@ -1,10 +1,19 @@
-# Two-case evidence report preview
+# Two-case evidence report routing
 
-The report at `/mobile-evidence/` is enabled only for the exact Preview branch
-`dev/mobile-evidence-view-20261106`, with the existing fixed project production
-host metadata `zebra-techdocs-practicum.vercel.app`. Wrong/missing host metadata
-or unavailable fixed assets fails closed with 503. This route is not enabled
-for production, other review branches, or the local persistent runner.
+The report at `/mobile-evidence/` is selected by either:
+- The exact Preview branch `dev/mobile-evidence-view-20261106`.
+- The exact `main` branch with `VERCEL_ENV=production`.
+
+Both require the existing fixed project production-host metadata
+`zebra-techdocs-practicum.vercel.app`. Other branches keep their existing
+behavior. Missing or incorrect host metadata does not expose this report.
+The main composition retains the existing approved original-page routes;
+the Preview composition does not enable them. Asset or seed failures do not
+fall back to a database or persistent adapter.
+
+This is source routing only, not deployment evidence. The local candidate
+has not been pushed, merged, or deployed. A separately verified target,
+exact deployed commit, and hosted readback remain required.
 
 The homepage links to a static, script-free report over the two public-source
 cases already published in the PR32 research snapshot. Question paraphrases,
@@ -32,3 +41,9 @@ suite in normal and optimized modes, its frontend Node suite, the snapshot
 validator/tests and the scoped runtime tests before publication. Actual hosted
 readiness and browser rendering must be checked for the precise deployed head;
 passing local tests is not evidence of a successful hosted deployment.
+
+The exact review branch `dev/main-mobile-evidence-local-20261109` returns
+a fixed, asset-free 503 in every environment, before database configuration
+is read. This branch does not expose the proposed main report. Creating a
+review branch may trigger the existing Vercel integration; that is not
+evidence of a published report or a main deployment.

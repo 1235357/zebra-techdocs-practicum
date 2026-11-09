@@ -1,4 +1,4 @@
-"""Preview-only static report: no database, answers in inputs, or production changes."""
+"""Fixed public report routing: no database access or answer leakage into inputs."""
 import builtins
 from contextlib import ExitStack, contextmanager
 import json
@@ -153,9 +153,9 @@ class MobileEvidenceViewTests(unittest.TestCase):
                 os.mkfifo(assets / 'index.html')
                 with self.assertRaises(StartupError): report._report_assets()
 
-    def test_production_and_existing_review_routes_do_not_expose_report(self):
+    def test_nonmain_production_and_other_review_routes_do_not_expose_report(self):
         configured = [values(branch=b) for b in runtime.READ_ONLY_REVIEW_BRANCHES]
-        configured += [values(branch=b, environment='production') for b in (BRANCH, 'main')]
+        configured += [values(branch=b, environment='production') for b in (BRANCH, 'other')]
         with TestClient(create_public_demo_app(enable_original_snapshot=False)) as baseline:
             expected_cases = baseline.get('/api/cases').content
             expected_home = baseline.get('/').content
@@ -166,6 +166,49 @@ class MobileEvidenceViewTests(unittest.TestCase):
                 self.assertEqual(client.get('/').content, expected_home)
                 self.assertEqual(client.get('/api/cases').content, expected_cases)
                 self.assertEqual(client.get('/mobile-evidence/').status_code, 404)
+
+    def test_production_main_report_preserves_public_boundary(self):
+        with TestClient(create_public_demo_app(enable_original_snapshot=True)) as old:
+            paths = ['/api/cases', '/app.js', '/review-workspace.js', '/concept-demo.js',
+                     '/original/', '/original/forum/']
+            expected = {p: (old.get(p).status_code, old.get(p).content) for p in paths}
+        with no_database_or_network(), TestClient(runtime.create_vercel_app(values(branch='main', environment='production'))) as client:
+            self.assertEqual(client.get('/api/health').json()['mode'], 'PUBLIC_READ_ONLY')
+            self.assertFalse(client.get('/api/health').json()['persistentStorage'])
+            for path, expected_reply in expected.items():
+                actual=client.get(path)
+                self.assertEqual((actual.status_code,actual.content),expected_reply,path)
+            for route, filename, media in report.REPORT_FILES:
+                self.assertEqual(client.get(route).content,(ROOT/'frontend/mobile-evidence'/filename).read_bytes())
+            self.assertEqual(client.post('/api/analyses',json={}).status_code,403)
+            self.assertEqual(client.get('/api/analyses/fixture').status_code,403)
+            for path in ['/mobile-evidence/dataset.json','/mobile-evidence/sources.json','/.env','/data/seed.json','/api/local-candidates']:
+                self.assertEqual(client.get(path).status_code,404,path)
+
+    def test_main_routing_review_branch_is_asset_free_for_all_environments(self):
+        for environment in ('preview', 'production', None, ''):
+            for host in (HOST, None, '', 'wrong.example'):
+                with self.subTest(environment=environment,host=host), no_database_or_network(), patch.object(report, '_frontend_assets', side_effect=AssertionError('Assets opened')), patch.object(report, '_report_assets', side_effect=AssertionError('Report opened')), TestClient(runtime.create_vercel_app(values(host=host, branch=runtime.MAIN_ROUTING_REVIEW_BRANCH, environment=environment))) as client:
+                    for path in ('/', '/mobile-evidence/', '/mobile-evidence/question-only.json', '/original/', '/api/cases', '/api/health'):
+                        response=client.get(path)
+                        self.assertEqual(response.status_code,503)
+                        self.assertNotIn('TC26',response.text)
+                        for key,value in SECURITY_HEADERS.items(): self.assertEqual(response.headers[key],value)
+                    self.assertEqual(client.post('/api/analyses',json={}).status_code,503)
+
+    def test_main_report_requires_exact_production_host(self):
+        for host in (None, '', HOST + '.example.com', 'https://' + HOST, HOST.upper()):
+            with self.subTest(host=host), no_database_or_network(), TestClient(runtime.create_vercel_app(values(host=host, branch='main', environment='production'))) as client:
+                self.assertEqual(client.get('/mobile-evidence/').status_code, 404)
+                self.assertEqual(client.get('/api/health').status_code, 503)
+                self.assertEqual(client.post('/api/analyses', json={}).status_code, 503)
+
+    def test_production_report_failure_never_falls_through(self):
+        for target in ('_report_assets','_frontend_assets','load_seed'):
+            for error in (StartupError('fixture'),OSError('fixture')):
+                with no_database_or_network(), patch.object(report,target,side_effect=error), TestClient(runtime.create_vercel_app(values(branch='main',environment='production'))) as client:
+                    self.assertEqual(client.get('/api/health').status_code,503)
+                    self.assertEqual(client.post('/api/analyses',json={}).status_code,503)
 
     def test_branch_lookalikes_retain_existing_preview_dispatch(self):
         import backend.vercel_preview as preview
