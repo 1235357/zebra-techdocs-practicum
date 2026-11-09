@@ -11,9 +11,9 @@ The main composition retains the existing approved original-page routes;
 the Preview composition does not enable them. Asset or seed failures do not
 fall back to a database or persistent adapter.
 
-This is source routing only, not deployment evidence. The local candidate
-has not been pushed, merged, or deployed. A separately verified target,
-exact deployed commit, and hosted readback remain required.
+This is source routing only, not deployment evidence. The candidate is
+submitted for development review, not merged to main. A separately verified
+target, exact deployed commit, and hosted readback remain required.
 
 The homepage links to a static, script-free report over the two public-source
 cases already published in the PR32 research snapshot. Question paraphrases,
@@ -29,7 +29,8 @@ the existing case/model/draft input catalog. There are no model calls, forms,
 storage APIs, database access or external automatic requests on the report.
 
 The existing seven-case public projection is unchanged. All saved-analysis
-requests remain denied. No original-page archive or private files are served.
+requests remain denied. The report adds no original-page archives or private
+files; the exact main composition retains its existing approved original-page routes.
 Only three fixed, bounded, no-symlink report assets have explicit GET routes.
 The shared security headers are retained. This change does not modify a Vercel
 setting, workflow, database, dependency, main branch or production deployment.
