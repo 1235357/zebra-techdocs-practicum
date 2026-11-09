@@ -1,0 +1,28 @@
+{
+  "engineering_only": true,
+  "normal_platform": {
+    "tests": 197,
+    "passed": 187,
+    "skipped": 10
+  },
+  "optimized_platform": {
+    "tests": 197,
+    "passed": 187,
+    "skipped": 10
+  },
+  "nested_pilot_tests": 13,
+  "skip_reason": "Disposable PostgreSQL fixture / actual driver not available locally",
+  "source_base_head": "755f2780400a96a9b13789c6ea668b17fb48af10",
+  "base_tree": "a2b808c27125e338a6ac16062c245ca65ba7f5fe",
+  "unchanged_base_files_verified_by_git_blob_hash": 283,
+  "model": "NOT_RUN",
+  "scoring": "NOT_RUN",
+  "device": "NOT_RUN",
+  "grammarly": "NOT_RUN",
+  "branch": "dev/methods-pilot-v2-20261109",
+  "commands": [
+    "cd research-platform && python -B -m unittest discover -s tests -p test_*.py",
+    "cd research-platform && python -B -O -m unittest discover -s tests -p test_*.py"
+  ],
+  "runtime_source_sha256": "4a64c5820c17d672ed6c67dd246cb0e8b49c999bc78d61ab9226aab226346e82"
+}

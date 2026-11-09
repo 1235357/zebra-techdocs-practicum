@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "record_id": "ZF-13bfdb2fe504ac65",
+      "source_url": "https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ]
+    },
+    {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "record_id": "ZF-1b034c8f202807a0",
+      "source_url": "https://developer.zebra.com/forum/25681",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ]
+    }
+  ],
+  "dataset_id": "zebra-mobile-software-evidence-20261106-v1",
+  "input_kind": "QUESTION_ONLY_PARAPHRASES_NOT_ORIGINAL_VERBATIM",
+  "schema_version": "1.0.0"
+}

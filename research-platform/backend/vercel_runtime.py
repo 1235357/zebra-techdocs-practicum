@@ -12,6 +12,7 @@ MIRROR_BRANCH = "dev/forum-mirror-overlay-20261026"
 FORUM_MAINTAINER_BRANCH = "dev/forum-maintainer-case-20261026"
 SOURCE_REVIEW_BRANCH = "dev/tc75-source-review-20261023"
 MAIN_ROUTING_REVIEW_BRANCH = "dev/main-mobile-evidence-local-20261109"
+METHODS_REVIEW_BRANCH = "dev/methods-pilot-v2-20261109"
 MOBILE_EVIDENCE_BRANCH = "dev/mobile-evidence-view-20261106"
 READ_ONLY_REVIEW_BRANCHES = (
     "dev/http-smoke-guard-20261106",
@@ -37,7 +38,7 @@ def _unavailable_review_app():
 def create_vercel_app(values=None):
     values = os.environ if values is None else values
     # This review branch never serves evidence or reads persistence configuration.
-    if values.get("VERCEL_GIT_COMMIT_REF") == MAIN_ROUTING_REVIEW_BRANCH:
+    if values.get("VERCEL_GIT_COMMIT_REF") in (MAIN_ROUTING_REVIEW_BRANCH, METHODS_REVIEW_BRANCH):
         return _unavailable_review_app()
     environment = values.get("VERCEL_ENV")
     if (environment == "preview" and

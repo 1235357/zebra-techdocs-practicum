@@ -1,0 +1,494 @@
+[
+  {
+    "run_id": "ZF-13bfdb2fe504ac65-fixed_official_context-3",
+    "case_id": "ZF-13bfdb2fe504ac65",
+    "arm": "fixed_official_context",
+    "repeat": 3,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ],
+      "official_context": {
+        "source_url": "https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/",
+        "document_version": "EMDK for Xamarin 7.0",
+        "observed_date": "2026-11-09",
+        "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+        "text_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+        "sections": [
+          {
+            "locator": "InitScanner, lines 304–336",
+            "text": "The tutorial first obtains BarcodeManager, then the default scanner device. It attaches data and status callbacks, enables the scanner, reads its configuration and applies configuration changes."
+          },
+          {
+            "locator": "scanner_Status, lines 461–486",
+            "text": "In the Idle status branch, the example requests a read only if the scanner is enabled and no read is pending. Scanner exceptions are handled."
+          },
+          {
+            "locator": "DeinitScanner and lifecycle, lines 394–440 and 508–538",
+            "text": "Cleanup detaches callbacks, disables the scanner and releases BarcodeManager resources. OnPause deinitializes scanning, OnResume initializes it, and OnDestroy releases EMDKManager."
+          }
+        ]
+      }
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-1b034c8f202807a0-question_only-1",
+    "case_id": "ZF-1b034c8f202807a0",
+    "arm": "question_only",
+    "repeat": 1,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ]
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-1b034c8f202807a0-question_only-3",
+    "case_id": "ZF-1b034c8f202807a0",
+    "arm": "question_only",
+    "repeat": 3,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ]
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-1b034c8f202807a0-fixed_official_context-2",
+    "case_id": "ZF-1b034c8f202807a0",
+    "arm": "fixed_official_context",
+    "repeat": 2,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ],
+      "official_context": {
+        "source_url": "https://techdocs.zebra.com/datawedge/8-1/guide/about/",
+        "document_version": "DataWedge 8.1",
+        "observed_date": "2026-11-09",
+        "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+        "text_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+        "sections": [
+          {
+            "locator": "Overview, lines 31–37",
+            "text": "NextGen SimulScan includes MultiBarcode and document capture. Its supported hardware includes certain Bluetooth scanners and built-in imagers or cameras on Zebra devices using Android 8 or newer. Professional-series models, including TC21 and TC26, require a Mobility DNA Enterprise license for NextGen SimulScan."
+          },
+          {
+            "locator": "New in DataWedge 8.1, lines 147–155",
+            "text": "The 8.1.45 subsection introduces Scanning Modes within Barcode Input scanner configuration. It also records these renamings: SimulScan becomes Document Capture, Basic MultiBarcode becomes MultiBarcode, and Document Capture Template becomes Document Selection."
+          },
+          {
+            "locator": "Main Functionality, lines 57 and 87",
+            "text": "Feature availability depends on version; device and operating system affect the installed DataWedge version and available behavior."
+          }
+        ]
+      }
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-13bfdb2fe504ac65-question_only-2",
+    "case_id": "ZF-13bfdb2fe504ac65",
+    "arm": "question_only",
+    "repeat": 2,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ]
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-1b034c8f202807a0-fixed_official_context-1",
+    "case_id": "ZF-1b034c8f202807a0",
+    "arm": "fixed_official_context",
+    "repeat": 1,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ],
+      "official_context": {
+        "source_url": "https://techdocs.zebra.com/datawedge/8-1/guide/about/",
+        "document_version": "DataWedge 8.1",
+        "observed_date": "2026-11-09",
+        "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+        "text_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+        "sections": [
+          {
+            "locator": "Overview, lines 31–37",
+            "text": "NextGen SimulScan includes MultiBarcode and document capture. Its supported hardware includes certain Bluetooth scanners and built-in imagers or cameras on Zebra devices using Android 8 or newer. Professional-series models, including TC21 and TC26, require a Mobility DNA Enterprise license for NextGen SimulScan."
+          },
+          {
+            "locator": "New in DataWedge 8.1, lines 147–155",
+            "text": "The 8.1.45 subsection introduces Scanning Modes within Barcode Input scanner configuration. It also records these renamings: SimulScan becomes Document Capture, Basic MultiBarcode becomes MultiBarcode, and Document Capture Template becomes Document Selection."
+          },
+          {
+            "locator": "Main Functionality, lines 57 and 87",
+            "text": "Feature availability depends on version; device and operating system affect the installed DataWedge version and available behavior."
+          }
+        ]
+      }
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-13bfdb2fe504ac65-fixed_official_context-1",
+    "case_id": "ZF-13bfdb2fe504ac65",
+    "arm": "fixed_official_context",
+    "repeat": 1,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ],
+      "official_context": {
+        "source_url": "https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/",
+        "document_version": "EMDK for Xamarin 7.0",
+        "observed_date": "2026-11-09",
+        "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+        "text_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+        "sections": [
+          {
+            "locator": "InitScanner, lines 304–336",
+            "text": "The tutorial first obtains BarcodeManager, then the default scanner device. It attaches data and status callbacks, enables the scanner, reads its configuration and applies configuration changes."
+          },
+          {
+            "locator": "scanner_Status, lines 461–486",
+            "text": "In the Idle status branch, the example requests a read only if the scanner is enabled and no read is pending. Scanner exceptions are handled."
+          },
+          {
+            "locator": "DeinitScanner and lifecycle, lines 394–440 and 508–538",
+            "text": "Cleanup detaches callbacks, disables the scanner and releases BarcodeManager resources. OnPause deinitializes scanning, OnResume initializes it, and OnDestroy releases EMDKManager."
+          }
+        ]
+      }
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-1b034c8f202807a0-fixed_official_context-3",
+    "case_id": "ZF-1b034c8f202807a0",
+    "arm": "fixed_official_context",
+    "repeat": 3,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ],
+      "official_context": {
+        "source_url": "https://techdocs.zebra.com/datawedge/8-1/guide/about/",
+        "document_version": "DataWedge 8.1",
+        "observed_date": "2026-11-09",
+        "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+        "text_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+        "sections": [
+          {
+            "locator": "Overview, lines 31–37",
+            "text": "NextGen SimulScan includes MultiBarcode and document capture. Its supported hardware includes certain Bluetooth scanners and built-in imagers or cameras on Zebra devices using Android 8 or newer. Professional-series models, including TC21 and TC26, require a Mobility DNA Enterprise license for NextGen SimulScan."
+          },
+          {
+            "locator": "New in DataWedge 8.1, lines 147–155",
+            "text": "The 8.1.45 subsection introduces Scanning Modes within Barcode Input scanner configuration. It also records these renamings: SimulScan becomes Document Capture, Basic MultiBarcode becomes MultiBarcode, and Document Capture Template becomes Document Selection."
+          },
+          {
+            "locator": "Main Functionality, lines 57 and 87",
+            "text": "Feature availability depends on version; device and operating system affect the installed DataWedge version and available behavior."
+          }
+        ]
+      }
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-13bfdb2fe504ac65-fixed_official_context-2",
+    "case_id": "ZF-13bfdb2fe504ac65",
+    "arm": "fixed_official_context",
+    "repeat": 2,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ],
+      "official_context": {
+        "source_url": "https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/",
+        "document_version": "EMDK for Xamarin 7.0",
+        "observed_date": "2026-11-09",
+        "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+        "text_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+        "sections": [
+          {
+            "locator": "InitScanner, lines 304–336",
+            "text": "The tutorial first obtains BarcodeManager, then the default scanner device. It attaches data and status callbacks, enables the scanner, reads its configuration and applies configuration changes."
+          },
+          {
+            "locator": "scanner_Status, lines 461–486",
+            "text": "In the Idle status branch, the example requests a read only if the scanner is enabled and no read is pending. Scanner exceptions are handled."
+          },
+          {
+            "locator": "DeinitScanner and lifecycle, lines 394–440 and 508–538",
+            "text": "Cleanup detaches callbacks, disables the scanner and releases BarcodeManager resources. OnPause deinitializes scanning, OnResume initializes it, and OnDestroy releases EMDKManager."
+          }
+        ]
+      }
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-1b034c8f202807a0-question_only-2",
+    "case_id": "ZF-1b034c8f202807a0",
+    "arm": "question_only",
+    "repeat": 2,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.",
+      "version_facts": [
+        {
+          "product": "DataWedge",
+          "role": "QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED",
+          "value": "8.1.39"
+        }
+      ]
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-13bfdb2fe504ac65-question_only-1",
+    "case_id": "ZF-13bfdb2fe504ac65",
+    "arm": "question_only",
+    "repeat": 1,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ]
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  },
+  {
+    "run_id": "ZF-13bfdb2fe504ac65-question_only-3",
+    "case_id": "ZF-13bfdb2fe504ac65",
+    "arm": "question_only",
+    "repeat": 3,
+    "status": "NOT_RUN",
+    "input": {
+      "question": "A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.",
+      "version_facts": [
+        {
+          "product": "EMDK for Xamarin",
+          "role": "LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION",
+          "value": "7.0"
+        },
+        {
+          "product": "TC26 OS, installed EMDK, DataWedge",
+          "role": "UNKNOWN",
+          "value": null
+        }
+      ]
+    },
+    "model": null,
+    "provider": null,
+    "settings": null,
+    "started_at_utc": null,
+    "duration_seconds": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_amount": null,
+    "cost_currency": null,
+    "output": null,
+    "failure": null
+  }
+]

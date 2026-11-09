@@ -1,0 +1,50 @@
+{
+  "experiment_id": "zebra-methods-development-20261109-v2",
+  "source_checkout_head": "809d10eee23214af91f25b56ffc4703ca1e1f961",
+  "partition": "DEVELOPMENT_ONLY",
+  "case_count": 2,
+  "planned_runs": 12,
+  "instruction": "Use only the supplied context. Identify relevant prerequisites, version limits, supported next steps and missing information. Do not claim device execution or resolution. Cite supplied sources when present.",
+  "controls": {
+    "same_model_and_settings_across_arms": true,
+    "fresh_session_per_run": true,
+    "external_tools": "DISABLED",
+    "order": "randomize and preserve order before actual execution",
+    "model_comparison": "NOT_ENABLED_IN_THIS_FIRST_METHOD_COMPARISON"
+  },
+  "source_packet_policy": "Current versioned official-source paraphrases with context, not historical snapshots, retrieval, or expert answers",
+  "input_hashes": {
+    "official-context-packets.json": "f14560c6a7bab71dbe16e4cd32635c102bea4d744b27a007b5dc8681f1ef05e2",
+    "public-source-review-protocol.md": "e51e6875ae45a6688e2a741398570e0f92c3dfbc09d9d6049bd0e4faa93ec105",
+    "question-only.json": "5264d6bdf89f4bf61f6bae4b094061e42668e2d908abdfef16271cfb5980d4d7"
+  },
+  "claims_allowed": "Exploratory paired difference on two purposively selected public development questions only. No RAG or model-ranking claim.",
+  "planned_run_order": [
+    "ZF-13bfdb2fe504ac65-fixed_official_context-3",
+    "ZF-1b034c8f202807a0-question_only-1",
+    "ZF-1b034c8f202807a0-question_only-3",
+    "ZF-1b034c8f202807a0-fixed_official_context-2",
+    "ZF-13bfdb2fe504ac65-question_only-2",
+    "ZF-1b034c8f202807a0-fixed_official_context-1",
+    "ZF-13bfdb2fe504ac65-fixed_official_context-1",
+    "ZF-1b034c8f202807a0-fixed_official_context-3",
+    "ZF-13bfdb2fe504ac65-fixed_official_context-2",
+    "ZF-1b034c8f202807a0-question_only-2",
+    "ZF-13bfdb2fe504ac65-question_only-1",
+    "ZF-13bfdb2fe504ac65-question_only-3"
+  ],
+  "run_input_hashes": {
+    "ZF-13bfdb2fe504ac65-fixed_official_context-3": "70168f367ba1b8b82c02447f654e65370fb399b0bc23762ca36e385193c933c4",
+    "ZF-1b034c8f202807a0-question_only-1": "f344735b74253f7367137007c460fe134597d89b997507dc5be1e1ee216b66d8",
+    "ZF-1b034c8f202807a0-question_only-3": "ee5a4dcbfc1dcb4a98e52d8b3443a0e6893a95317e63fd9f4daa76af24d9e1d5",
+    "ZF-1b034c8f202807a0-fixed_official_context-2": "4cc97ca8bf56f182da41626da7c41202cdb14ee840fad5e0de72be745613172f",
+    "ZF-13bfdb2fe504ac65-question_only-2": "51513ad6ffe31bcf7dad1892c5a623ebe5da6f1d93e6144e59f5863c78ff89ce",
+    "ZF-1b034c8f202807a0-fixed_official_context-1": "6280160b9b9aaaee3d6c08de36ba6c42d7f9e88b1e4c555175495d6f0d7add79",
+    "ZF-13bfdb2fe504ac65-fixed_official_context-1": "b30d5071785b0bd33fea8383f8285e28cd8b11a0e406c0cdcd4a3b96f19b0ba9",
+    "ZF-1b034c8f202807a0-fixed_official_context-3": "21c23720e139a2a263480b2aaaa5530dd6ef86be68b9457ddddff6fced35c38d",
+    "ZF-13bfdb2fe504ac65-fixed_official_context-2": "2432ca7ed73da53e3a013e2bd0e0b5d7c800c7d99e1136abb644200d23cc2b01",
+    "ZF-1b034c8f202807a0-question_only-2": "b6b19fc5481cd15b7e07ebfc9cc2c02f0b34127040ee24ba0938d3da8e151627",
+    "ZF-13bfdb2fe504ac65-question_only-1": "c7debfd16069787da8d937764b98d36c295bc8d61dacd3c6db5a2e64aa85ffea",
+    "ZF-13bfdb2fe504ac65-question_only-3": "d0453c0bb0cd83c9cb207d15d0d0870105492f747dd14e704a8a1916a3f8c160"
+  }
+}
