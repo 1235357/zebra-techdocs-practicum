@@ -254,6 +254,7 @@ def render_case(case, sources, number):
         document_versions = '<h4 class="version-heading">Documentation version boundaries</h4><dl class="versions">' + document_versions + '</dl>'
     documents = "\n".join(document_card(document_id, case, sources) for document_id in case["documentation_ids"])
     missing = "\n".join('<li>' + escaped(item) + '</li>' for item in case["missing_evidence"])
+    comparison = ('<p><a href="/mobile-evidence/datawedge-comparison/">Compare annotated source evidence with proposed reference-page wording →</a></p>' if case["record_id"] == "ZF-1b034c8f202807a0" else "")
     capture = case["source_capture"]
     subsystem = {"EMDK_BARCODE": "EMDK · Barcode lifecycle", "DATAWEDGE": "DataWedge · Configuration"}[case["primary_subsystem"]]
     return f'''<article class="case" id="{record}" aria-labelledby="title-{record}">
@@ -277,6 +278,7 @@ def render_case(case, sources, number):
     <div class="section-title"><span class="step" aria-hidden="true">D</span><h3 id="assessment-{record}">Preliminary assessment</h3><span class="tag warning">NOT A PROVEN FIX</span></div>
     <p>{escaped(case["finding"])}</p>
     <div class="report-interpretation"><h4>Potential developer impact (not device-verified)</h4><p>{escaped(interpretation["impact"])}</p><h4>Suggested documentation / investigation improvement (proposal, not confirmed gap)</h4><p>{escaped(interpretation["proposal"])}</p><h4>Proposed edits: pending Zebra review; not implemented or API-validated</h4><p>These proposed edits have not been submitted to or approved by Zebra.</p><ol class="proposed-edits missing-list">{proposed_edits}</ol></div>
+{comparison}
     <div class="resolution"><h4>Later-version resolution status</h4><strong class="status-code">NOT_VERIFIED</strong><p>No later-version resolution or device outcome is established by this snapshot. Next check: inspect relevant later release notes and version applicability, then seek an authorized retest. A version threshold alone does not establish a fix.</p></div>
     <h4>Missing evidence before a resolution claim</h4><ul class="missing-list">{missing}</ul>
     <dl class="case-status"><div><dt>Answer correctness</dt><dd>UNKNOWN</dd></div><div><dt>Expert signoff</dt><dd>NONE</dd></div><div><dt>Model run</dt><dd>NOT_RUN</dd></div><div><dt>Device run</dt><dd>NOT_RUN</dd></div></dl>

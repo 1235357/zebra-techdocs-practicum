@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # No request path or external URL is ever used to select a file.
 REPORT_FILES = (
     ("/mobile-evidence/", "index.html", "text/html"),
+    ("/mobile-evidence/datawedge-comparison/", "datawedge-comparison.html", "text/html"),
+    ("/mobile-evidence/datawedge-comparison.css", "datawedge-comparison.css", "text/css"),
     ("/mobile-evidence/style.css", "style.css", "text/css"),
     ("/mobile-evidence/question-only.json", "question-only.json", "application/json"),
 )

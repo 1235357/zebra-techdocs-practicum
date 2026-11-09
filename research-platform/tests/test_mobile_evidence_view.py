@@ -134,7 +134,7 @@ class MobileEvidenceViewTests(unittest.TestCase):
                     TestClient(runtime.create_vercel_app(values())) as client:
                 self.assertEqual(client.get('/api/health').status_code, 503)
 
-    def test_only_three_bounded_regular_report_files_are_loaded(self):
+    def test_only_fixed_bounded_regular_report_files_are_loaded(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             assets = root / 'frontend/mobile-evidence'

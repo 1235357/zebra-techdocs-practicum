@@ -31,7 +31,7 @@ storage APIs, database access or external automatic requests on the report.
 The existing seven-case public projection is unchanged. All saved-analysis
 requests remain denied. The report adds no original-page archives or private
 files; the exact main composition retains its existing approved original-page routes.
-Only three fixed, bounded, no-symlink report assets have explicit GET routes.
+Only five fixed, bounded, no-symlink report assets have explicit GET routes.
 The shared security headers are retained. This change does not modify a Vercel
 setting, workflow, database, dependency, main branch or production deployment.
 
@@ -48,3 +48,16 @@ a fixed, asset-free 503 in every environment, before database configuration
 is read. This branch does not expose the proposed main report. Creating a
 review branch may trigger the existing Vercel integration; that is not
 evidence of a published report or a main deployment.
+
+## Annotated DataWedge comparison
+
+`/mobile-evidence/datawedge-comparison/` contrasts the already reviewed short
+DataWedge 8.1 excerpt with proposed reference-page wording. It is an independent
+layout, not a full-page mirror or official Zebra revision. The existing DataWedge
+case links to it; its navigation returns to that case or both cases. CSS is
+same-origin and scripts, forms and automatic external requests are absent.
+Versions 8.1.39 and 8.1.45, the Professional-series licensing condition, missing
+device information, source-capture date and NOT_RUN boundaries remain explicit.
+No new source fetch, question input, model result or customer approval is added.
+Publication rights and language review remain release gates. The protected review
+branch continues to return asset-free 503 for these paths too.
