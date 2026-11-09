@@ -8,4 +8,24 @@ A normal Python request to the forum robots endpoint returned HTTP 403 on Novemb
 
 The source review separates author-reported behavior, respondent advice, official-document statements and analyst interpretation. Actual installed EMDK and device details remain unknown. DataWedge 8.1.39 is author-reported; 8.1.45 is a documented change boundary, not an installed version. The Professional-series condition must accompany the licensing evidence. Verified QA, expert gold, hardware runs and model runs remain zero.
 
-This bounded snapshot is for development review in the existing private repository. No new audience, external service, public repository, main merge, production release or customer message is part of this delta. Full source records remain outside Git. The application and existing experiments are unchanged.
+## Current scope and remaining publication gate
+
+This snapshot originated as development review in the existing private repository.
+The user subsequently requested that the existing public-source evidence demo be
+integrated into the project's main website. PR33 exposes only the reviewed report
+HTML, CSS and question-only paraphrases in its specific read-only Preview. PR34
+proposes routing those same report assets into the exact main website composition;
+its development branch remains asset-free and returns 503. This code change does
+not itself constitute a main merge, deployment, customer delivery or approval of
+source-material reuse rights.
+
+The user's project and display authorization is recorded separately from source
+rights. Public accessibility, HTTP 200, hashes and a private GitHub repository do
+not establish a third-party redistribution license. No independently verified
+license or written source-owner permission is established by this snapshot. Any
+applicable contractual approval or publication review remains a release gate;
+unknown rights must not be described as approved. This change does not broaden
+the content: no raw archive, complete documentation page, customer correspondence,
+private transcript or new source material is added to the report assets. Full
+source records remain outside this snapshot. Existing experimental results and
+the question-only input bytes are unchanged.

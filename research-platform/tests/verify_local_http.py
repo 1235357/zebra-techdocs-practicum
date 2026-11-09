@@ -12,6 +12,10 @@ from backend.app import create_app
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'http://127.0.0.1:8765'
 
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
 def request(path, payload=None):
     headers = {'Accept':'application/json'}
     data = None
@@ -45,23 +49,23 @@ def main():
         database=str(Path(tmp)/'research.sqlite3')
         server,thread=start(database)
         try:
-            assert request('/api/health')['storage']=='sqlite-local'
-            assert len(request('/api/cases')['cases'])==5
+            require(request('/api/health')['storage']=='sqlite-local', 'Health storage is not sqlite-local')
+            require(len(request('/api/cases')['cases'])==5, 'Expected five public seed cases')
             result=request('/api/analyses',{'caseId':'DW-SO-67463829','idempotencyKey':'http-smoke-20261020'})
             saved=result['analysis']
-            assert request('/api/analyses/'+saved['id'])['analysis']==saved
-            assert not saved['liveModelRun']
-            assert request('/api/analyses',{'caseId':'DW-SO-67463829','idempotencyKey':'http-smoke-20261020'})['reused']
+            require(request('/api/analyses/'+saved['id'])['analysis']==saved, 'Independent analysis readback differs')
+            require(not saved['liveModelRun'], 'Smoke check unexpectedly claims a live model run')
+            require(request('/api/analyses',{'caseId':'DW-SO-67463829','idempotencyKey':'http-smoke-20261020'})['reused'], 'Idempotent analysis request was not reused')
             with urllib.request.urlopen(ORIGIN+'/',timeout=5) as page:
                 body = page.read()
-                assert '<title>Forum maintenance agent demo · Zebra research prototype</title>'.encode('utf-8') in body
-                assert b'id="question-detail"' in body
-                assert b'id="evidence"' in body
+                require('<title>Forum maintenance agent demo · Zebra research prototype</title>'.encode('utf-8') in body, 'Demo page title differs')
+                require(b'id="question-detail"' in body, 'Demo question detail is missing')
+                require(b'id="evidence"' in body, 'Demo evidence view is missing')
         finally:
             stop(server,thread)
         server,thread=start(database)
         try:
-            assert request('/api/analyses/'+saved['id'])['analysis']==saved
+            require(request('/api/analyses/'+saved['id'])['analysis']==saved, 'Analysis did not persist across restart')
         finally:
             stop(server,thread)
         print(json.dumps({'realLocalHTTP':'PASS','seedCases':5,'independentReadback':'PASS','restartPersistence':'PASS','idempotency':'PASS','browser':'NOT_RUN','cloudDatabase':'NOT_CONFIGURED','newModelExecution':False}))
