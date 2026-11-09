@@ -254,7 +254,8 @@ def render_case(case, sources, number):
         document_versions = '<h4 class="version-heading">Documentation version boundaries</h4><dl class="versions">' + document_versions + '</dl>'
     documents = "\n".join(document_card(document_id, case, sources) for document_id in case["documentation_ids"])
     missing = "\n".join('<li>' + escaped(item) + '</li>' for item in case["missing_evidence"])
-    comparison = ('<p><a href="/mobile-evidence/datawedge-comparison/">Compare annotated source evidence with proposed reference-page wording →</a></p>' if case["record_id"] == "ZF-1b034c8f202807a0" else "")
+    comparison_route = "datawedge-comparison" if case["record_id"] == "ZF-1b034c8f202807a0" else "tc26-comparison"
+    comparison = '<p><a href="/mobile-evidence/' + comparison_route + '/">Compare annotated source evidence with proposed reference-page wording →</a></p>'
     capture = case["source_capture"]
     subsystem = {"EMDK_BARCODE": "EMDK · Barcode lifecycle", "DATAWEDGE": "DataWedge · Configuration"}[case["primary_subsystem"]]
     return f'''<article class="case" id="{record}" aria-labelledby="title-{record}">

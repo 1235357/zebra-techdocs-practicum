@@ -14,6 +14,8 @@ REPORT_FILES = (
     ("/mobile-evidence/", "index.html", "text/html"),
     ("/mobile-evidence/datawedge-comparison/", "datawedge-comparison.html", "text/html"),
     ("/mobile-evidence/datawedge-comparison.css", "datawedge-comparison.css", "text/css"),
+    ("/mobile-evidence/tc26-comparison/", "tc26-comparison.html", "text/html"),
+    ("/mobile-evidence/tc26-comparison.css", "tc26-comparison.css", "text/css"),
     ("/mobile-evidence/style.css", "style.css", "text/css"),
     ("/mobile-evidence/question-only.json", "question-only.json", "application/json"),
 )

@@ -31,7 +31,7 @@ storage APIs, database access or external automatic requests on the report.
 The existing seven-case public projection is unchanged. All saved-analysis
 requests remain denied. The report adds no original-page archives or private
 files; the exact main composition retains its existing approved original-page routes.
-Only five fixed, bounded, no-symlink report assets have explicit GET routes.
+Only seven fixed, bounded, no-symlink report assets have explicit GET routes.
 The shared security headers are retained. This change does not modify a Vercel
 setting, workflow, database, dependency, main branch or production deployment.
 
@@ -61,3 +61,13 @@ device information, source-capture date and NOT_RUN boundaries remain explicit.
 No new source fetch, question input, model result or customer approval is added.
 Publication rights and language review remain release gates. The protected review
 branch continues to return asset-free 503 for these paths too.
+
+## TC26 lifecycle comparison
+
+`/mobile-evidence/tc26-comparison/` adds the second independent evidence-versus-
+proposal layout. The linked EMDK 7.0 tutorial already contains the lifecycle
+steps. The proposed checklist improves discoverability; it does not claim a
+missing API, prove the reported failure's cause, or supply a validated fix.
+Read guards, installed-version unknowns, source-capture boundaries and NOT_RUN
+status are retained. The TC26 case links to this view; it links back to the
+case index and the DataWedge comparison. It adds no question input or raw page.
