@@ -10,7 +10,7 @@
     "passed": 187,
     "skipped": 10
   },
-  "nested_pilot_tests": 13,
+  "nested_pilot_tests": 18,
   "skip_reason": "Disposable PostgreSQL fixture / actual driver not available locally",
   "source_base_head": "755f2780400a96a9b13789c6ea668b17fb48af10",
   "base_tree": "a2b808c27125e338a6ac16062c245ca65ba7f5fe",
@@ -24,5 +24,13 @@
     "cd research-platform && python -B -m unittest discover -s tests -p test_*.py",
     "cd research-platform && python -B -O -m unittest discover -s tests -p test_*.py"
   ],
-  "runtime_source_sha256": "4a64c5820c17d672ed6c67dd246cb0e8b49c999bc78d61ab9226aab226346e82"
+  "runtime_source_sha256": "4a64c5820c17d672ed6c67dd246cb0e8b49c999bc78d61ab9226aab226346e82",
+  "immutable_export_fix": {
+    "parent_head": "0ace6429e43a9dc402268dc1cfc2255c045e83f8",
+    "normal_seconds": 16.61,
+    "optimized_seconds": 32.778,
+    "new_regressions": 5,
+    "real_review_outputs_modified": false,
+    "guard_runtime_unchanged": true
+  }
 }

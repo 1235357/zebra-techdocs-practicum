@@ -18,7 +18,7 @@ Reuses the existing five-dimension 0–2 review protocol, with separate critical
 
 Commands:
 - python -m unittest -v
-- python pilot.py export --directory frozen-v2
+- python pilot.py export --directory frozen-v2 --review-directory reviews/first-review
 - For a genuinely new experiment, use a NEW directory and versioned experiment identity; do not modify this frozen v2.
 
 ## Leakage and review boundaries
@@ -31,10 +31,14 @@ Supply the same controlled reference packet to each reviewer, separately from mo
 
 ## Actual execution receipt
 
-13 bounded stdlib tests pass, including frozen-input tampering rejection, overwrite protection, metadata masking, explicit output-label leakage rejection, and completeness of contextual sections. Synthetic responses exist only in temporary test directories and do not enter frozen-v2 results. Actual model calls, scoring, device experiments, client validation, deployment and Grammarly: NOT_RUN. frozen-v2/review/coverage.json independently reads 12 planned, 0 completed, 0 failed, 12 NOT_RUN, 0 scored.
+18 bounded stdlib tests pass, including frozen-input tampering rejection, overwrite protection, metadata masking, explicit output-label leakage rejection, and completeness of contextual sections. Synthetic responses exist only in temporary test directories and do not enter frozen-v2 results. Actual model calls, scoring, device experiments, client validation, deployment and Grammarly: NOT_RUN. frozen-v2/review/coverage.json independently reads 12 planned, 0 completed, 0 failed, 12 NOT_RUN, 0 scored.
 
 ## Existing module integration
 
 This is an additive development-method plan, not a replacement for module 03 baseline/record_run.py, module 07 scoring or their shared contract. It does not write their run ledgers. Before real runs, adapt the frozen inputs into the existing recorder and have independent review validate that bridge. The local completed-output validator checks provenance shape, not proof that a provider call occurred; an operator statement alone cannot establish execution.
 
 This branch adds no HTTP routes, database access, credentials, dependencies, workflows or model calls. Its exact branch name is guarded by the existing asset-free 503 path before persistence configuration in every environment. It is not a demo release.
+
+## Immutable review export correction
+
+Each export must use a nonexistent output directory. An existing directory, including an empty or partially written export, is rejected before blind-ID shuffling; existing scores, reviewer names, mappings and coverage bytes remain untouched. Use --review-directory with a fresh path for a separate review batch. Existing frozen-v2/review files are the original zero-run receipt and remain unchanged. A failed new write may leave a partial directory; preserve it for diagnosis and choose a new path rather than retrying over it. Randomized IDs are batch-local and must not be compared across new batches without their separate coordinator keys. This protects cooperative local runs, not adversarial filesystem mutation after directory creation.

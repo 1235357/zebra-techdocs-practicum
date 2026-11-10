@@ -51,7 +51,13 @@ def validate(runs):
     return True
 
 def export(runs,out):
-    validate(runs);out.mkdir(parents=True,exist_ok=True)
+    validate(runs)
+    # Exclusive directory creation also rejects partial exports and symlinks.
+    # Never rerandomize IDs or touch prior review bytes on a repeated export.
+    try:
+        out.mkdir(parents=True,exist_ok=False)
+    except FileExistsError as exc:
+        raise ValueError('review directory exists: preserve it and choose a fresh --review-directory') from exc
     done=[r for r in runs if r['status']=='COMPLETED'];random.SystemRandom().shuffle(done)
     reviews=[];key=[]
     for i,r in enumerate(done,1):
@@ -63,7 +69,7 @@ def export(runs,out):
     write(out/'reviewer_outputs.json',reviews);write(out/'coordinator_only_key.json',key)
     write(out/'coverage.json',{'planned':len(runs),'completed':len(done),'failed':sum(r['status']=='FAILED' for r in runs),'not_run':sum(r['status']=='NOT_RUN' for r in runs),'scored':0})
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['prepare','export']);parser.add_argument('--directory',type=Path,default=ROOT/'prepared');a=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['prepare','export']);parser.add_argument('--directory',type=Path,default=ROOT/'prepared');parser.add_argument('--review-directory',type=Path,help='New, nonexistent review output directory; never overwrites existing reviews');a=parser.parse_args()
     if a.command=='prepare': prepare(a.directory)
     else:
-        export(verify_frozen(a.directory),a.directory/'review')
+        export(verify_frozen(a.directory),a.review_directory if a.review_directory is not None else a.directory/'review')

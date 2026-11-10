@@ -24,5 +24,5 @@ class MethodsPilotTests(unittest.TestCase):
     def test_offline_methods_suite(self):
         result=subprocess.run([sys.executable,'-B','-m','unittest','-v'],cwd=ROOT/'evaluation/methods-pilot-v2',capture_output=True,text=True,timeout=30)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
-        self.assertIn('Ran 13 tests',result.stderr)
+        self.assertIn('Ran 18 tests',result.stderr)
 if __name__=='__main__':unittest.main()

@@ -1,10 +1,37 @@
-import copy,json,tempfile,unittest
+import copy,json,tempfile,unittest,subprocess,sys
+from unittest.mock import patch
 from pathlib import Path
 import pilot
 class PilotTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.p=Path(self.tmp.name);self.r=pilot.prepare(self.p)
  def tearDown(self): self.tmp.cleanup()
+ def test_reexport_preserves_scores_and_blind_ids(self):
+  for r in self.r[:2]:r.update(status='COMPLETED',output='SYNTHETIC FIXTURE ONLY',model='fixture',provider='fixture',started_at_utc='2026-11-09T00:00:00Z')
+  out=self.p/'review';pilot.export(self.r,out)
+  rows=pilot.read(out/'reviewer_outputs.json');rows[0]['scores']['evidence']=2;rows[0]['reviewer']='fixture reviewer';pilot.write(out/'reviewer_outputs.json',rows)
+  before={p.name:p.read_bytes() for p in out.iterdir()}
+  with patch.object(pilot.random.SystemRandom,'shuffle',side_effect=AssertionError('must not rerandomize')):
+   with self.assertRaises(ValueError):pilot.export(self.r,out)
+  self.assertEqual(before,{p.name:p.read_bytes() for p in out.iterdir()})
+ def test_partial_exports_preserved(self):
+  for i,name in enumerate(['reviewer_outputs.json','coordinator_only_key.json','coverage.json']):
+   out=self.p/f'partial-{i}';out.mkdir();(out/name).write_bytes(b'preserve partial bytes')
+   with self.assertRaises(ValueError):pilot.export(self.r,out)
+   self.assertEqual(list(out.iterdir()),[out/name]);self.assertEqual((out/name).read_bytes(),b'preserve partial bytes')
+ def test_existing_empty_directory_rejected(self):
+  out=self.p/'empty';out.mkdir()
+  with self.assertRaises(ValueError):pilot.export(self.r,out)
+  self.assertEqual(list(out.iterdir()),[])
+ def test_symlink_destination_rejected(self):
+  target=self.p/'target';target.mkdir();out=self.p/'linked';out.symlink_to(target,target_is_directory=True)
+  with self.assertRaises(ValueError):pilot.export(self.r,out)
+  self.assertEqual(list(target.iterdir()),[])
+ def test_cli_new_review_directory(self):
+  old=self.p/'review';pilot.export(self.r,old);before={p.name:p.read_bytes() for p in old.iterdir()}
+  new=self.p/'review-next'
+  result=subprocess.run([sys.executable,str(pilot.ROOT/'pilot.py'),'export','--directory',str(self.p),'--review-directory',str(new)],capture_output=True,text=True,timeout=20)
+  self.assertEqual(result.returncode,0,result.stderr);self.assertTrue((new/'coverage.json').is_file());self.assertEqual(before,{p.name:p.read_bytes() for p in old.iterdir()})
  def test_no_overwrite(self):
   with self.assertRaises(ValueError):pilot.prepare(self.p)
  def test_output_label_leak_rejected(self):
