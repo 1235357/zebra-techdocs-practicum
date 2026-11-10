@@ -72,7 +72,7 @@ def create_vercel_app(values=None):
         try:
             if values.get("VERCEL_GIT_COMMIT_REF") == "main":
                 from .mobile_evidence import create_mobile_evidence_app
-                return create_mobile_evidence_app(enable_original_snapshot=True)
+                return create_mobile_evidence_app(enable_original_snapshot=True, enable_workflow_coverage=True)
             from .public_demo import create_public_demo_app
             return create_public_demo_app(enable_original_snapshot=False)
         except (StartupError, OSError):

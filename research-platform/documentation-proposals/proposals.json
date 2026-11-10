@@ -1,0 +1,396 @@
+{
+  "artifact_id": "zebra-software-documentation-proposals-20261110",
+  "cases": [
+    {
+      "body_sha256": "de30791fc8a5297cbc6552ec2ddc7712c477614a50abe9b2a2e852ae52fc7a68",
+      "customer_scope_confirmed": false,
+      "device_run": "NOT_RUN",
+      "evidence_ids": [
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "existing_documentation": "D3 provides an example APK path and notes that the path varies by device. Place a short preflight note beside this example in \"Adding The AppManager Profile Feature,\" step 2. Link to D4 for EMDK service visibility, D5 for Android File Security, and D6 for the documented StageNow/SSM workflow. These sources describe distinct concerns; the StageNow flow is not established as a direct replacement for the author's EMDK-based app-update flow.",
+      "member_sha256": "e91ff7089390af9bd1ba5a4c9dd148f3f2d743d50b6305c98d3d13f39af9e997",
+      "model_input": false,
+      "model_run": "NOT_RUN",
+      "official_documentation_edit": "NOT_APPLIED",
+      "proposed_insertion": "Check the installation source separately from EMDK service visibility.\n\nFor apps targeting Android 11 or later, follow the EMDK setup guidance for the manifest queries declaration. Also verify the APK location and the deployment method supported by the device's Android and MX versions. Adding queries does not establish that the APK is accessible to App Manager.\n\nThe path in this tutorial is an example, not a storage configuration guaranteed to work on every device. Review App Manager's Android File Security guidance before reusing it. The linked StageNow/SSM workflow requires Android 11 or later, MX 11.3 or later, StageNow 5.6 or later on a Windows PC, and a file-receiving target app that supports URI-based data consumption. In its installation example, Device Manager receives the APK. Verify these requirements before applying that workflow.\n\nFor a file-access failure, preserve the exact APK reference and the complete EMDK result XML. Report the device, Android and MX versions, targetSdk, EMDK version, and deployment method. These details are needed to distinguish a source-access problem from a profile or application error.",
+      "public_copy_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00434.html",
+      "qa_admitted": false,
+      "reader_evaluation": "NOT_RUN",
+      "record_id": "ZF-5fa823583b6e52d5",
+      "reported_problem": "The author reported that an EMDK/AppManager update flow worked on Android 10 but could not find the APK on newer Android versions, despite adding a manifest queries declaration. The exact failing Android version, device, MX version, targetSdk, EMDK version, APK reference, and complete result XML were not supplied. The archive alone does not establish a storage-related root cause.",
+      "root_cause_verified": false,
+      "scope_note_key": "scope_app",
+      "scope_status": "SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED",
+      "source_url": "https://developer.zebra.com/content/not-able-update-app-emdk-android-11-and-newer",
+      "target_document_id": "D3",
+      "title": "AppManager installation source",
+      "unknowns": "No device, installation, update, permission, or SSM flow was tested. Do not prescribe a new permission or APK location from this evidence alone. First obtain the missing environment and result details, then reproduce the applicable deployment path on a matching device. Validate update eligibility, signing, APK accessibility, and result XML separately. A successful profile-processing status must not be treated as proof that installation succeeded.",
+      "zebra_approval": "NONE"
+    },
+    {
+      "body_sha256": "2d4d5a25c9ac8da8f42d4731cdd8282b8996da78951ac861e017950f4eac0652",
+      "customer_scope_confirmed": false,
+      "device_run": "NOT_RUN",
+      "documentation_annotations": [
+        {
+          "editorial_note": "The archived question reports DataWedge 7.2.5 while asking about Instant Reporting. A reader can find the later behavior description without noticing when the option was introduced. Add a short “Introduced in DataWedge 7.3” note beside Instant Reporting on the Barcode Input page and link it to this release-note entry. Ask readers to record the installed DataWedge version before looking for the option. This connects existing documentation. It does not prove the cause of the reported behavior, compatibility of an update, or a successful fix.",
+          "location": "New in DataWedge 7.3",
+          "original_excerpt": "New Instant Reporting parameter for MultiBarcode scanning mode.",
+          "source_id": "D8"
+        },
+        {
+          "editorial_note": "The question asks for results from a variable number of barcodes. The key distinction is immediate delivery versus waiting for a configured count, rather than simply changing the count. Place a compact enabled/disabled comparison immediately beside the setting. Keep the unique-barcode condition and the nearby link to scanner-specific support. This is a clarity proposal for documented 7.3 behavior. It does not establish output timing or reader support on the reported device.",
+          "location": "MultiBarcode Decoding → Basic MultiBarcode params",
+          "original_excerpt": "returns each unique barcode immediately as it is decoded without waiting for the specified number of barcodes to be scanned.",
+          "source_id": "D9"
+        },
+        {
+          "editorial_note": "The author moves from a Xamarin EMDK property to a DataWedge profile setting. The similarly named controls belong to separately versioned software paths. Cross-link the SDK version note from the DataWedge troubleshooting note, labeled as a separate path. Request the EMDK package/runtime versions and the applied scanner configuration before diagnosing the SDK branch. The documented v4.0 API enhancement is scoped to Android 8.1 Oreo. The author’s EMDK version and runtime behavior remain unknown; no SDK defect or working configuration is established.",
+          "location": "New in v4.0 → API Enhancements",
+          "original_excerpt": "instantReporting can enable or disable instantaneous reporting of unique barcodes.",
+          "source_id": "D10"
+        }
+      ],
+      "evidence_ids": [
+        "D7",
+        "D8",
+        "D9",
+        "D10"
+      ],
+      "existing_documentation": "D8 already records the feature introduction in DataWedge 7.3, and D9 already describes immediate versus count-based delivery. D10 describes a separate EMDK for Xamarin parameter. Add a version note and cross-links beside Instant Reporting in D9, with a compact delivery comparison. This is a prominence and navigation proposal, not a claim that these explanations are absent. D7 is contextual evidence only: its current 7.2 text includes a TC20/TC25 internal-imager restriction, so it must not be presented as verified TC520K support.",
+      "member_sha256": "3fc1139bd7224178ddedbf3e4da169f609501e6ac59548a32b5a47cd17dbbe25",
+      "model_input": false,
+      "model_run": "NOT_RUN",
+      "official_documentation_edit": "NOT_APPLIED",
+      "proposed_insertion": "Check the installed DataWedge version before looking for Instant Reporting. The DataWedge 7.3 release notes list this option as a new MultiBarcode feature. The reported DataWedge 7.2.5 therefore predates the documented introduction. This comparison does not establish that an update is available for the device or will resolve the issue.\n\nIn the DataWedge 7.3 interface, select Basic MultiBarcode under Reader Params > Scanning Modes, then open Basic MultiBarcode params. When Instant Reporting is enabled, each unique barcode is delivered as it is decoded, and Number of barcodes per scan does not control delivery. When it is disabled, the documented behavior is to wait for the configured count. Check scanner-specific support before relying on these settings.\n\nFor an EMDK for Xamarin implementation, check the SDK and runtime versions separately. The v4.0 release notes describe the parameter as an API enhancement for Android 8.1 Oreo devices. Record the device model, Android build, active scanner, scanning mode, and applied configuration, then inspect data callbacks on a matching device. An SDK property does not establish availability of the same option in an older DataWedge interface.",
+      "public_copy_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00885.html",
+      "qa_admitted": false,
+      "reader_evaluation": "NOT_RUN",
+      "record_id": "ZF-16e8ae12dd7704f0",
+      "reported_problem": "The author reported a TC520K running Android 8.1 and DataWedge 7.2.5. A Xamarin app needed results from a variable set of 2–10 barcodes. Setting the EMDK MultiBarcodeParams.InstantReporting property reportedly did not change the scan behavior, and the author could not find the corresponding option in the DataWedge profile. These are author-reported observations, not independently reproduced results.",
+      "root_cause_verified": false,
+      "scope_note_key": "scope_dw",
+      "scope_status": "SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED",
+      "source_url": "https://developer.zebra.com/content/datawedge-app-hasnt-instantreporting-property",
+      "target_document_id": "D9",
+      "title": "DataWedge Instant Reporting",
+      "unknowns": "The EMDK package/runtime versions, Android build/BSP, actual selected imager, applied configuration, scanning mode, and callback trace are not established. The original report does not provide an independently reproduced scan or a verified resolution. The current 7.2 document’s TC20/TC25 restriction does not explain the reported TC520K interface by itself. The documentation at the time of the post, the exact patch-level support, and a suitable device update path remain unverified. Do not prescribe an update or describe either branch as repaired from these sources alone.",
+      "zebra_approval": "NONE"
+    },
+    {
+      "record_id": "ZF-2d4d077ffd880919",
+      "title": "DataWedge 6.2 broadcast delivery: documentation review",
+      "reported_problem": "The author reports DataWedge 6.2.23 on a TC700K running Android 6.0.1. A Xamarin app uses a context-registered receiver. DataWedge broadcasts reportedly do not arrive, including after trying action-only and action-plus-category configurations, while broadcasts sent through ADB reportedly reach the app. The archive does not include the receiver code, the exact ADB command, or the configured strings.",
+      "existing_documentation": "DataWedge 6.2 Setup already documents Profile association, Profile0, and Broadcast Intent delivery. The gap is the connection between those settings, runtime receiver registration and the limits of an ADB-only check. The API page documents GET_ACTIVE_PROFILE, but its short sample is incomplete and contains a misspelled method name. These are editorial findings, not a diagnosis of the reported device behavior.",
+      "documentation_annotations": [
+        {
+          "id": "B62-A1",
+          "source_id": "B62-D1",
+          "location": "Intent Output, manifest example introduction",
+          "fragment": "intentoutput",
+          "original_excerpt": "if the DataWedge manifest contains the lines",
+          "editorial_note": "Clarify which configuration belongs to the sender and which filter belongs to the receiving app. Add a context-registered receiver path; the present explanation frames filters as manifest elements, while this report explicitly uses runtime registration. Do not prescribe a manifest receiver as an established fix."
+        },
+        {
+          "id": "B62-A2",
+          "source_id": "B62-D1",
+          "location": "Intent Output, delivery-method list",
+          "fragment": "intentoutput",
+          "original_excerpt": "Broadcast Intent",
+          "editorial_note": "Add a short diagnostic branch after the delivery list. Link to Profile association and explain what an ADB broadcast can and cannot establish. The three delivery choices already exist; the proposed addition is a troubleshooting connection, not a missing feature description."
+        },
+        {
+          "id": "B62-A3",
+          "source_id": "B62-D2",
+          "location": "Sample Code > GET_ACTIVE_PROFILE",
+          "fragment": "get_active_profile",
+          "original_excerpt": "//send intent",
+          "editorial_note": "Mark this as an incomplete sketch or replace it with a reviewed, runnable example. The block omits the send call and receiver lifecycle, repeats the local variable i, reads getIntent(), and uses gettExtra. Keep API response handling separate from barcode data reception. No corrected runnable sample is supplied or claimed to have been tested here."
+        }
+      ],
+      "proposed_insertion": "If an ADB broadcast reaches the app but scan data does not, compare the two paths before changing the receiver. ADB reception alone does not establish which DataWedge Profile was active or what it sent.\n\nWhile the affected app activity is in the foreground, check the Profile association, Profile enabled state, Barcode Input, and Intent Output. Confirm that delivery is Broadcast Intent. Compare the configured action and category with the receiver filter and the exact ADB command. Review Profile0 if the app has no association.\n\nFor a context-registered receiver, record when registration and unregistration occur. Confirm that its context is valid during the scan. A manifest filter example does not document this runtime registration path.\n\nRecord the incoming action and the names and types of extras before parsing scan data. Distinguish absence of the receiver callback from a callback whose payload is not handled as expected.\n\nThe DataWedge 6.2 API documents GET_ACTIVE_PROFILE for checking the selected Profile. Its API response is separate from barcode Intent Output. Use a reviewed receiver-based implementation; the current short sample does not demonstrate the full send-and-receive sequence.\n\nFor an unresolved report, retain the device model, Android build, DataWedge version, relevant Profile settings, receiver code, registration timeline, exact ADB command and observed callback behavior. Use non-sensitive test barcodes. These checks narrow the investigation; they do not establish a cause or guarantee a fix.",
+      "secondary_insertion": {
+        "source_id": "B62-D2",
+        "fragment": "get_active_profile",
+        "placement": "Immediately before the GET_ACTIVE_PROFILE sample",
+        "text": "This sketch is not a complete send-and-receive example. Register the appropriate result receiver before sending the GET_ACTIVE_PROFILE request, handle the returned Profile name in that receiver, and release the receiver at the appropriate lifecycle boundary. Keep this API result separate from scan-data intents. A replacement sample must be compiled and tested against the intended Android and language bindings before it is labelled runnable."
+      },
+      "unknowns": "No receiver code, Profile export, exact ADB command, Android build, runtime trace or device reproduction is available. The source states 6.2.23; official pages are labelled 6.2, not patch-specific 6.2.23 documentation. The posting date and contemporaneous documentation state are unknown. Current Android guidance supports only the registration-lifetime distinction here. Its newer AndroidX or receiver-export flags are not transplanted into this Android 6.0.1 case.",
+      "scope_status": "SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED",
+      "target_document_id": "B62-D1",
+      "target_fragment": "intentoutput",
+      "target_placement": "After the three Intent delivery options, before the Receiver foreground flag paragraph",
+      "source_url": "https://developer.zebra.com/content/datawedge-broadcast-intents-are-not-being-delivered",
+      "member_sha256": "f77656bcfd53e25bddeab10e082a0f9d45b6ace0e98ad7eea95e5bddefbe375f",
+      "body_sha256": "e446fd4614a8862bafd15027c78117deb1c6abed0ae1c032129fa6bda6837394",
+      "evidence_ids": [
+        "B62-D1",
+        "B62-D2",
+        "B62-D3"
+      ],
+      "qa_admitted": false,
+      "root_cause_verified": false,
+      "customer_scope_confirmed": false,
+      "model_input": false,
+      "model_run": "NOT_RUN",
+      "device_run": "NOT_RUN",
+      "reader_evaluation": "NOT_RUN",
+      "sdk_compile": "NOT_RUN",
+      "grammarly_review": "PROPOSAL_REVIEWED",
+      "official_documentation_edit": "NOT_APPLIED",
+      "zebra_approval": "NONE",
+      "status_text": "Local editorial draft. The full proposal has been reviewed in Grammarly. SDK compilation, device validation, model evaluation, and reader evaluation have not been completed. See the separate technical review receipt for evidence review status. No official page was edited.",
+      "scope_note_key": "scope_dw",
+      "proposal_reviewed_sha256": "30c4a2ec6b8e1a31a08d6b1a33e6b31c53c5eb557e18c5986f104e3ad46c2183",
+      "public_forum_copy_used": false,
+      "public_copy_url": null
+    },
+    {
+      "record_id": "ZF-b0ecae85e7c986ea",
+      "title": "EHS Wi-Fi settings access",
+      "reported_problem": "The author reported that a configuration used on a TC25 with EHS 3.2.1 allowed access to Wi-Fi settings in User Mode, while other settings remained restricted. The author then reported different behavior on a TC26 with Android 10 and EHS 4.0, while EHS 4.0 on a TC25 with Android 8.1 reportedly still worked. These are unverified observations. The archived question preserves only the value 0 from the XML example, without the tag name or surrounding configuration.",
+      "existing_documentation": "The EHS 4.0 documentation lists TC26 among the supported Android 10 devices. Its Advanced Settings guide distinguishes system settings access, wireless information display, and app enablement. The proposed change brings those distinctions together beside System Settings Restricted. It does not establish that Android 10 caused the reported behavior, identify the missing XML tag, or provide a verified Wi-Fi-only configuration.",
+      "documentation_annotations": [
+        {
+          "source_id": "EHS40-D1",
+          "location": "Advanced Settings > System Settings Restricted > opening paragraph",
+          "fragment": "systemsettingsrestricted",
+          "original_excerpt": "A setting of 0 permits user access to all device settings.",
+          "editorial_note": "Place a scope warning beside this value: it describes broad settings access, whereas the reported requirement is Wi-Fi-only access. Do not infer that the author used this tag because the archived XML example contains only 0. Ask for the complete relevant XML before proposing a configuration change."
+        },
+        {
+          "source_id": "EHS40-D1",
+          "location": "Advanced Settings > System Settings Restricted > NOTES",
+          "fragment": "systemsettingsrestricted",
+          "original_excerpt": "The System settings app must be explicitly enabled in advance to make use of this setting.",
+          "editorial_note": "Keep this prerequisite next to the value description and link to Enable/Disable Apps. The settings visibility preference and the Settings app's enabled state are separate checks. The missing app lists prevent either state from being established for this report."
+        },
+        {
+          "source_id": "EHS40-D1",
+          "location": "Advanced Settings > Wireless Information > opening paragraph",
+          "fragment": "wirelessinformation",
+          "original_excerpt": "By default, IP address, MAC address, SSID, BSSID and Scan Result are hidden in User Mode.",
+          "editorial_note": "Cross-link this section with a short label explaining that it controls displayed connection information. Showing wireless information does not establish that a user can open or change Wi-Fi settings. Preserve the existing defaults and the distinction between information display and configuration access."
+        }
+      ],
+      "proposed_insertion": "Before changing Wi-Fi access in User Mode, identify the exact requirement: display connection information, open Wi-Fi settings, or allow access to all system settings. These are different tasks.\n\nFor system_settings_restricted, the documented value 0 permits access to all device settings. It should not be described as a Wi-Fi-only control. The System Settings app must also be explicitly enabled. Review the Enable/Disable Apps section because those settings override EHS defaults and other tags.\n\nThe wireless_info options control which connection details are displayed. They do not document a Wi-Fi configuration workflow. Keep this distinction visible when linking to Wireless Information.\n\nWhen behavior changes across devices or Android versions, record the device model, Android build, EHS version, active user mode, the complete relevant XML, and the current Settings app state. A bare value such as 0 does not identify the configured option. Validate both the intended Wi-Fi access and continued restriction of unrelated settings on an authorized matching test device before deployment.",
+      "unknowns": "The original XML tag, complete configuration, Android builds, exact EHS patch versions, Settings app state, and any device-management policy are unknown. No device test, configuration change, Android intent, APK installation, model evaluation, or reader evaluation was performed. The documentation state at the time of posting is unverified. Support for the product and device does not prove the reported workflow works. A successful Wi-Fi-only configuration and the root cause remain unverified.",
+      "scope_status": "SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED",
+      "target_document_id": "EHS40-D1",
+      "target_fragment": "systemsettingsrestricted",
+      "evidence_ids": [
+        "EHS40-D1",
+        "EHS40-D2"
+      ],
+      "source_url": "https://developer.zebra.com/forum/25682",
+      "member_sha256": "1f5c4c8b706c8c8279d9fff53547062168fd5c0aa3f66500e7253c364fa49199",
+      "body_sha256": "4f3fd7aafada248914d14fe566ae2bcd7090219dbef49fbf073eb4b211838b5f",
+      "qa_admitted": false,
+      "root_cause_verified": false,
+      "customer_scope_confirmed": false,
+      "model_input": false,
+      "model_run": "NOT_RUN",
+      "device_run": "NOT_RUN",
+      "reader_evaluation": "NOT_RUN",
+      "official_documentation_edit": "NOT_APPLIED",
+      "zebra_approval": "NONE",
+      "scope_note_key": "scope_dw",
+      "public_copy_url": null,
+      "public_forum_copy_used": false
+    }
+  ],
+  "copy": {
+    "annotation_heading": "Original excerpts and editorial annotations",
+    "annotation_label": "Editorial annotation:",
+    "archive_link": "Open the existing public archive copy",
+    "boundary_description": "These proposals connect archived questions to specific documentation locations. They do not establish a root cause, a working repair, customer acceptance, or Zebra approval.",
+    "boundary_scope": "The original two mobile-software case articles, the comparison pages, the seven-case workspace, and the question-only download are unchanged.",
+    "boundary_title": "Editorial proposals, not verified repairs",
+    "device_label": "Device run",
+    "excerpt_label": "Official excerpt:",
+    "existing_heading": "Existing documentation and proposed change",
+    "footer": "Independent research prototype. Not official Zebra support; not affiliated with or endorsed by Zebra.",
+    "forum_link": "Open the original forum source",
+    "hero_description": "Review the AppManager installation-source, DataWedge Instant Reporting, DataWedge 6.2 broadcast-delivery, and EHS Wi-Fi settings-access proposals against their versioned evidence. The DataWedge and EHS cases include short official excerpts, editorial annotations, and proposed reference wording.",
+    "hero_title": "Software documentation proposals",
+    "home_link": "Review the software documentation proposals",
+    "index_heading": "Documentation proposals",
+    "index_scope": "Separate editorial material. No additions to the mobile dataset or model inputs.",
+    "insertion_heading": "Proposed insertion",
+    "location_label": "Document location",
+    "model_label": "Model run",
+    "nav_app": "AppManager installation source",
+    "nav_home": "Return to the main website",
+    "nav_report": "Return to the two-case mobile-software report",
+    "nav_title": "Documentation proposals",
+    "official_limit": "For the AppManager and Instant Reporting cases, the official source text was checked on 10 November 2026. No immutable raw-page snapshot was saved for those reviews, and the documentation state at the time of the posts was not verified. Current versioned pages do not establish the original application environment or exact patch-level support.",
+    "page_safety": "This is a fixed read-only page. It has no model inputs, forms, storage, database calls, or automatic external requests. Source links open only when selected.",
+    "page_title": "Software documentation proposals",
+    "proposal_status": "NOT APPLIED",
+    "proposal_status_label": "Official documentation edit",
+    "provenance_heading": "Provenance and limits",
+    "provenance_text": "The AppManager and Instant Reporting cases come from the supplied 26 October 2026 forum archive. Their selected HTML files match their existing public archive copies. Only the original question bodies were used; replies and attachment contents were not used. This is a bounded editorial selection, not a representative sample or a new question collection.",
+    "publication_limit": "The proposed edits have not been applied to Zebra's official documentation. No successful build, installation, device test, reader evaluation, or model evaluation is established here.",
+    "reader_label": "Reader evaluation",
+    "report_heading": "Reported problem",
+    "scope_app": "Software documentation proposal. Not admitted to the existing dataset or model inputs.",
+    "scope_dw": "Software documentation proposal. Reported versions are not runtime verification. Not admitted to the existing dataset or model inputs.",
+    "scope_status_label": "Scope",
+    "software_scope_status": "SOFTWARE PROPOSAL",
+    "source_heading": "Source locations and version limits",
+    "source_label": "Official source",
+    "source_rights": "Public availability does not establish redistribution rights. This page contains summaries, links, short attributed official excerpts, and proposed wording, not copied forum bodies or full documentation pages.",
+    "unknown_heading": "Unknowns and validation needed",
+    "version_label": "Observed document version",
+    "zebra_label": "Zebra approval",
+    "broadcast_provenance": "The DataWedge 6.2 broadcast case was checked against the original question in the supplied archive and saved official-page evidence. No public archive copy was used for this case. The original post date and the documentation state at that time remain unknown. Raw source pages and local review receipts are not served here.",
+    "sdk_label": "SDK compilation",
+    "secondary_heading": "Proposed note before the API sample",
+    "status_heading": "Status",
+    "ehs_provenance": "The EHS Wi-Fi settings-access case was checked against the original question in the supplied archive and saved official-page evidence. No public archive copy was used for this case. The original forum link identifies the source; its current page was not verified. The archived XML example preserves only the value 0, without a tag name or surrounding configuration. Current EHS 4.0 documentation does not establish the documentation state at the time of posting or a working Wi-Fi-only configuration."
+  },
+  "counts": {
+    "device_runs": 0,
+    "model_runs": 0,
+    "software_documentation_proposals": 4,
+    "verified_fixes": 0
+  },
+  "schema_version": 1,
+  "source_provenance": {
+    "forum_snapshot_date": "2026-10-26",
+    "historical_document_state_verified": false,
+    "live_forum_requests": 0,
+    "new_question_admissions": 0,
+    "official_text_review_date": "2026-11-10",
+    "original_bodies_exported": false
+  },
+  "sources": [
+    {
+      "id": "D3",
+      "location": "Adding The AppManager Profile Feature, step 2; result XML explanation",
+      "note": "Current versioned tutorial. The example path varies by device; profile processing is distinct from successful application.",
+      "title": "App Management Using AppManger",
+      "url": "https://techdocs.zebra.com/emdk-for-android/13-0/tutorial/tutmxappmanager/",
+      "version": "EMDK For Android 13.0"
+    },
+    {
+      "id": "D4",
+      "location": "Targeting Android 11",
+      "note": "The requirement depends on target API level, not just the device operating system.",
+      "title": "Zebra EMDK Setup",
+      "url": "https://techdocs.zebra.com/emdk-for-android/13-0/guide/setup/",
+      "version": "EMDK For Android 13.0"
+    },
+    {
+      "id": "D5",
+      "location": "Android File Security; Action; .apk Name",
+      "note": "Current versioned reference. Source access, update eligibility, and signing still require a matching environment.",
+      "title": "App Manager",
+      "url": "https://techdocs.zebra.com/emdk-for-android/13-0/mx/appmgr/",
+      "version": "EMDK For Android 13.0"
+    },
+    {
+      "id": "D6",
+      "location": "Overview; Requirements; Install Apps Using SSM",
+      "note": "Current StageNow workflow. The installation example uses Device Manager as the receiving app; it is not a verified replacement for the reported EMDK flow.",
+      "title": "Using AppMgr and FileMgr with SSM",
+      "url": "https://techdocs.zebra.com/stagenow/latest/ssmusage/",
+      "version": "StageNow 5.22"
+    },
+    {
+      "id": "D7",
+      "location": "Multi-barcode Decoding",
+      "note": "The current 7.2 page describes count-based Multi-barcode decoding and states an internal-imager restriction to TC20/TC25 in its Multi-barcode notes. It contains no Instant Reporting text. This is current text in the 7.2 documentation family, not a historical snapshot or a verified description of the author’s TC520K.",
+      "title": "Barcode Input",
+      "url": "https://techdocs.zebra.com/datawedge/7-2/guide/input/barcode/#multibarcodedecoding",
+      "version": "DataWedge 7.2"
+    },
+    {
+      "id": "D8",
+      "location": "New in DataWedge 7.3",
+      "note": "Positive version-introduction evidence: the 7.3 release notes list Instant Reporting as a new MultiBarcode parameter. This does not establish a device-specific update path or a verified repair.",
+      "title": "About DataWedge",
+      "url": "https://techdocs.zebra.com/datawedge/7-3/guide/about/#newindatawedge73",
+      "version": "DataWedge 7.3"
+    },
+    {
+      "id": "D9",
+      "location": "MultiBarcode Decoding → Basic MultiBarcode params",
+      "note": "The 7.3 page describes Basic MultiBarcode selection under Reader Params → Scanning Modes, immediate output when enabled, and count-based output when disabled. Reader Params separately warns that parameters do not apply to every reader. No runtime or exact-patch test is established.",
+      "title": "Barcode Input",
+      "url": "https://techdocs.zebra.com/datawedge/7-3/guide/input/barcode/#multibarcodedecoding",
+      "version": "DataWedge 7.3"
+    },
+    {
+      "id": "D10",
+      "location": "New in v4.0 → API Enhancements",
+      "note": "The v4.0 release notes describe the parameter under Barcode Manager API enhancements for Android 8.1 Oreo devices. This is a separate SDK documentation boundary; the author did not report an EMDK version. Android-version agreement alone does not establish runtime support or correct application of the configuration.",
+      "title": "About EMDK For Xamarin",
+      "url": "https://techdocs.zebra.com/emdk-for-xamarin/4-0/guide/about/#apienhancements",
+      "version": "EMDK for Xamarin 4.0"
+    },
+    {
+      "id": "B62-D1",
+      "title": "DataWedge Setup",
+      "version": "DataWedge 6.2",
+      "url": "https://techdocs.zebra.com/datawedge/6-2/guide/setup/",
+      "location": "Intent Output; Profile0; Associate the Profile with App(s) and/or Activities",
+      "note": "Current versioned page retrieved on 10 November 2026. The 6.2 layout embeds Intent Output in Setup; the guessed later-style 6.2 output/intent path returned 404. No later product version replaces this source."
+    },
+    {
+      "id": "B62-D2",
+      "title": "Data Capture API",
+      "version": "DataWedge 6.2",
+      "url": "https://techdocs.zebra.com/datawedge/6-2/guide/api/",
+      "location": "API Syntax; DataWedge 6.2 APIs; Sample Code > GET_ACTIVE_PROFILE",
+      "note": "Positive 6.2 documentation for GET_ACTIVE_PROFILE. The code sketch was inspected as text, not compiled or run."
+    },
+    {
+      "id": "B62-D3",
+      "title": "Broadcasts overview",
+      "version": "Current Android Developers guidance; not a historical Android 6.0.1 snapshot",
+      "url": "https://developer.android.com/develop/background-work/background-tasks/broadcasts#context-registered-receivers",
+      "location": "Receive broadcasts > Context-registered receivers",
+      "note": "Used only for the relationship between context validity and runtime registration. Current AndroidX setup and newer OS restrictions are out of scope for this historical case."
+    },
+    {
+      "id": "EHS40-D1",
+      "title": "Zebra EHS Advanced Settings",
+      "version": "Zebra EHS 4.0",
+      "url": "https://techdocs.zebra.com/ehs/4-0/guide/settings/",
+      "location": "System Settings Restricted; Wireless Information; Enable/Disable Apps",
+      "note": "Current versioned page, observed in the cloud browser on 10 November 2026. Relevant anchor IDs and visible section text were recorded locally. This is not a historical snapshot or a runtime test."
+    },
+    {
+      "id": "EHS40-D2",
+      "title": "About Zebra EHS",
+      "version": "Zebra EHS 4.0",
+      "url": "https://techdocs.zebra.com/ehs/4-0/guide/about/#supporteddevices",
+      "location": "New in EHS 4.0 > Supported Devices; Android 10 Notes",
+      "note": "TC26 is listed among the Android 10 devices added in EHS 4.0. This general support statement does not establish a Wi-Fi-only configuration or a resolution of the forum report."
+    }
+  ],
+  "language_review": {
+    "broadcast_proposal": "GRAMMARLY_REVIEWED",
+    "broadcast_proposal_sha256": "30c4a2ec6b8e1a31a08d6b1a33e6b31c53c5eb557e18c5986f104e3ad46c2183",
+    "new_ui_copy": "GRAMMARLY_REVIEWED",
+    "new_ui_copy_sha256": "8ad3542d8f6c1e53233c7885ff3debc391ba12e400e29c9ffb0f4ea29bdb6c3e",
+    "new_ui_copy_scope": "PRIOR_THREE_CASE_UI_ONLY",
+    "ehs_proposal": "GRAMMARLY_REVIEWED_EXACT_INPUT",
+    "ehs_candidate_sha256": "af9038ac7779cc14a198cd9fa2eca816e33fe07396ea06313f37fab723860ce6",
+    "ehs_final_sha256": "691007c3c808f0ea12230ee42b52110c9f3ff0907451c1e9e7ece2a3b895e8dd",
+    "ehs_integration_ui": "GRAMMARLY_REVIEWED_EXACT_READBACK",
+    "ehs_integration_ui_sha256": "3392bd061fc05b9ca4a46379338c4a297fbdb915909fe158c55c03010b178c6d"
+  },
+  "ehs_source_provenance": {
+    "forum_snapshot_date": "2026-10-26",
+    "official_text_review_date": "2026-11-10",
+    "historical_document_state_verified": false,
+    "original_bodies_exported": false,
+    "new_forum_content_acquired": false
+  }
+}

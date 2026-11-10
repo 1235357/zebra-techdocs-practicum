@@ -11,6 +11,7 @@ from .public_demo import PublicEvidence
 ROOT = Path(__file__).resolve().parents[1]
 # No request path or external URL is ever used to select a file.
 REPORT_FILES = (
+    ("/documentation-proposals/", "documentation-proposals.html", "text/html"),
     ("/mobile-evidence/", "index.html", "text/html"),
     ("/mobile-evidence/datawedge-comparison/", "datawedge-comparison.html", "text/html"),
     ("/mobile-evidence/datawedge-comparison.css", "datawedge-comparison.css", "text/css"),
@@ -21,7 +22,10 @@ REPORT_FILES = (
 )
 REPORT_FILE_LIMIT = 256 * 1024
 HOME_MARKER = b'  <p id="deployment-mode"'
-HOME_LINK = b'''  <section class="tour-bar" aria-label="New mobile software evidence report"><div><p class="eyebrow">New / two public-source cases</p><h2>TC26 scanner lifecycle &amp; DataWedge MultiBarcode</h2><p>Read the question, historical replies, official documentation and unresolved version checks separately. Neither case is a verified fix. No model or device run.</p></div><a href="/mobile-evidence/">Open the two-case evidence report &rarr;</a></section>\n'''
+HOME_LINK = b'''  <section class="tour-bar" aria-label="New mobile software evidence report"><div><p class="eyebrow">New / two public-source cases</p><h2>TC26 scanner lifecycle &amp; DataWedge MultiBarcode</h2><p>Read the question, historical replies, official documentation and unresolved version checks separately. Neither case is a verified fix. No model or device run.</p><p><a href="/documentation-proposals/#case-index">Review the software documentation proposals</a></p></div><a href="/mobile-evidence/">Open the two-case evidence report &rarr;</a></section>\n'''
+
+# Fixed aggregate-only snapshot. No queue files or operator input are read.
+WORKFLOW_COVERAGE = b'<section class="tour-bar" id="workflow-coverage" aria-labelledby="workflow-coverage-title"><div><p class="eyebrow">Snapshot: 10 November 2026</p><h2 id="workflow-coverage-title">Local review queue: all records pending</h2><p>2,854 records have entered the local offline review workflow. This is not a count of all Zebra forum questions or completed analyses. All 2,854 records remain pending.</p><p>21 records have candidate documentation leads. Another 1,394 need documentation discovery. Both groups await human scope and source review; they do not cover all records in the queue.</p><p>The 143 batches are technical groups of up to 20 records, not completed review batches.</p><p>This workflow has produced 0 additional completed reviews. It does not change the status of the existing case reports. No new verified fix, official documentation edit, model evaluation, or device test is claimed.</p><p>Only aggregate counts are shown here. The underlying records and review history are not published through this section. This is a dated snapshot, not a live progress feed.</p></div></section>\n'
 
 
 def _report_assets():
@@ -38,14 +42,15 @@ def _report_assets():
             os.close(descriptor)
 
 
-def create_mobile_evidence_app(*, enable_original_snapshot=False):
+def create_mobile_evidence_app(*, enable_original_snapshot=False, enable_workflow_coverage=False):
     # Public-only fixed data. No Preview configuration, driver, model, or I/O service.
     assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=enable_original_snapshot)
     report_assets = _report_assets()
     home, media_type = assets["/"]
     if home.count(HOME_MARKER) != 1:
         raise StartupError("Fixed homepage report insertion point is unavailable")
-    assets["/"] = (home.replace(HOME_MARKER, HOME_LINK + HOME_MARKER, 1), media_type)
+    coverage = WORKFLOW_COVERAGE if enable_workflow_coverage else b""
+    assets["/"] = (home.replace(HOME_MARKER, HOME_LINK + coverage + HOME_MARKER, 1), media_type)
     app = _compose_app(PublicEvidence(load_seed(ROOT / "data" / "seed.json")),
                        assets, None, public_read_only=True)
 

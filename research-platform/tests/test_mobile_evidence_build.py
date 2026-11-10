@@ -300,7 +300,7 @@ class MobileEvidenceBuildTests(unittest.TestCase):
                     self.assertEqual(set(attrs["rel"].split()), {"noopener", "noreferrer", "external"})
                     self.assertEqual(attrs["target"], "_blank")
                 else:
-                    self.assertIn(href, ("/", "/mobile-evidence/question-only.json", "/mobile-evidence/datawedge-comparison/", "/mobile-evidence/tc26-comparison/"))
+                    self.assertIn(href, ("/", "/mobile-evidence/question-only.json", "/mobile-evidence/datawedge-comparison/", "/mobile-evidence/tc26-comparison/", "/documentation-proposals/#ZF-5fa823583b6e52d5", "/documentation-proposals/#ZF-16e8ae12dd7704f0", "/documentation-proposals/#ZF-2d4d077ffd880919", "/documentation-proposals/#ZF-b0ecae85e7c986ea"))
         css = output["style.css"].decode().lower()
         for token in ("@import", "url(", "expression(", "javascript:"):
             self.assertNotIn(token, css)
