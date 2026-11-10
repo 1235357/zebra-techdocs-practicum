@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>TC26 Xamarin | Lifecycle documentation comparison</title><link rel="stylesheet" href="/mobile-evidence/tc26-comparison.css"></head>
+<body><a class="skip" href="#main">Skip to comparison</a><main id="main">
+<nav aria-label="Case navigation"><a href="/mobile-evidence/#ZF-13bfdb2fe504ac65">TC26 evidence report</a> · <a href="/mobile-evidence/">Evidence case index</a> · <a href="/mobile-evidence/datawedge-comparison/">DataWedge comparison</a></nav>
+<p class="eyebrow">PUBLIC-SOURCE REVIEW PROTOTYPE · 10 NOV 2026</p>
+<h1>Make the scanner lifecycle visible before troubleshooting.</h1>
+<p class="intro">A proposed navigation aid for an existing Xamarin application. Follow each source annotation to the matching proposed addition. This is not a mirror of an official page.</p>
+<span class="badge">ZF-13bfdb2fe504ac65</span> <span class="badge warning">PROPOSED EDIT · NOT VENDOR-APPROVED</span>
+<section class="source-map" aria-labelledby="source-map-title">
+<p class="eyebrow">ORIGINAL PAGE CONTEXT</p><h2 id="source-map-title">Find the relevant parts of the original tutorial</h2>
+<p><a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/">Basic Scanning Tutorial · EMDK for Xamarin 7.0</a></p>
+<p>The outline below covers selected parts of the tutorial. Other sections are omitted. It is a navigation aid, not a reproduced page or a historical snapshot.</p>
+<ol>
+<li><strong>A · Initialization</strong><p><a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#initscanner">Open official InitScanner</a> · <a href="#annotation-a">Read annotation A</a></p></li>
+<li><strong>B · Read request</strong><p><a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#scanner_statuseventhandler">Open official status handler</a> · <a href="#annotation-b">Read annotation B</a></p></li>
+<li><strong>C · Cleanup and callbacks</strong><p><a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#deinitscanner">Open official DeinitScanner</a> · <a href="#annotation-c">Read annotation C</a></p></li>
+</ol>
+<p class="muted">Section headings, anchors, and relevant content checked on 10 November 2026. The lifecycle callbacks follow the status-handler example in step 9; they have no separate heading anchor. Use that section link, then continue to step 9.</p>
+</section>
+<div class="columns">
+<section aria-labelledby="source-title"><p class="eyebrow">01 / SOURCE EVIDENCE + ANNOTATIONS</p><h2 id="source-title">A manager object is only part of the context</h2>
+<h3>Reported issue · paraphrase</h3><p>A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.</p>
+<p><a href="https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin">Original TC26 forum question</a>. Reused reviewed snapshot dated 26 October 2026; no live forum refresh in this work. The full surrounding application code and a successful retest are unavailable.</p>
+<div class="note" id="annotation-a"><h3>Annotation A · Connect acquisition to initialization</h3>
+<p>The <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#initscanner">InitScanner example</a> obtains a scanner, attaches data and status handlers, and enables it before configuration.</p>
+<blockquote><code>scanner.Enable();</code></blockquote>
+<p>These steps already exist. A cross-reference could help a reader who enters at the acquisition call; the case does not prove that the reporter omitted initialization.</p><p><a href="#edit-a">Compare proposed change A</a></p></div>
+<div class="note" id="annotation-b"><h3>Annotation B · Keep the read conditions together</h3>
+<p>The <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#scanner_statuseventhandler">status-handler example</a> places the read in the Idle branch and checks IsEnabled and !IsReadPending.</p>
+<blockquote><code>scanner.Read();</code></blockquote>
+<p>The short quote alone is not an instruction to add a read anywhere. The proposed wording keeps the surrounding conditions visible.</p><p><a href="#edit-b">Compare proposed change B</a></p></div>
+<div class="note" id="annotation-c"><h3>Annotation C · Connect cleanup to application state</h3>
+<p><a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#deinitscanner">DeinitScanner</a> detaches handlers, disables the scanner, and releases BarcodeManager. Step 9, after the <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#scanner_statuseventhandler">status-handler example</a>, calls initialization on resume, cleanup on pause, and EMDKManager release on destroy.</p>
+<p>A link between these locations could make the lifecycle easier to inspect. It would not establish which component owns this reporter's scanner.</p><p><a href="#edit-c">Compare proposed change C</a></p></div>
+<details><summary>Version and capture boundaries</summary><p>7.0 identifies the linked documentation, not the reporter's installed EMDK version. Installed EMDK, Android, and DataWedge versions remain unknown. The current page does not establish what the question author saw.</p><p>The two short quotations come from the reviewed capture dated 6 November 2026. The 10 November check confirms the current section locations and surrounding context; it does not replace the earlier capture hashes or establish a historical page version.</p></details>
+</section>
+<section class="proposed" aria-labelledby="proposed-title"><p class="eyebrow">02 / PROPOSED REFERENCE-PAGE ADDITION</p><h2 id="proposed-title">Before diagnosing an inactive scanner</h2>
+<p class="placement"><strong>Suggested placement:</strong> immediately before <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#initscanner">InitScanner</a>. This addition links existing instructions; it does not replace the complete tutorial.</p>
+<p>Record the device model, Android version, installed EMDK version, DataWedge version, and active scanner owner. Check compatibility with that environment before using this checklist.</p>
+<table><caption>Proposed checks linked to source annotations</caption><thead><tr><th scope="col">Check and source</th><th scope="col">Proposed wording</th></tr></thead><tbody>
+<tr id="edit-a"><th scope="row">A · Initialization<br><a href="#annotation-a">Source annotation A</a></th><td>Compare your initialization sequence with the complete <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#initscanner">InitScanner example</a>. A manager object alone does not demonstrate readiness to scan.</td></tr>
+<tr id="edit-b"><th scope="row">B · Read conditions<br><a href="#annotation-b">Source annotation B</a></th><td>Review the <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#scanner_statuseventhandler">status-handler example</a> as a whole. Retain its Idle state, enabled-scanner check, and no-pending-read check when comparing the code.</td></tr>
+<tr id="edit-c"><th scope="row">C · Application lifecycle<br><a href="#annotation-c">Source annotation C</a></th><td>Compare <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#deinitscanner">cleanup</a> with the callbacks in step 9, following the <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#scanner_statuseventhandler">status-handler example</a>. Record what happens on a fresh launch and after pausing and resuming.</td></tr>
+</tbody></table>
+<p>Collect the full initialization, status callback, and lifecycle code, together with exception and status logs. Use the observations to narrow the investigation rather than assuming that changing one call resolves the issue.</p>
+<p class="note"><strong>Design decision:</strong> Zebra's <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#regarding-emdk-barcode-scanning-apis">barcode API guidance</a> recommends DataWedge. Migration remains a separate decision, not a demonstrated repair for this case.</p>
+<p class="muted">Proposed editorial guidance for technical review. Not executable replacement code, a confirmed documentation defect, or a device-validated fix.</p></section>
+</div>
+<div class="bottom"><section><h2>What this proposal tests</h2><p>Can readers move from the reported symptom to the relevant existing instructions without inventing a cause? The proposed benefit is easier navigation, not new API coverage.</p><h3>Reader evaluation plan</h3><p>Use the same case packet for both page versions. Score whether readers identify missing environment details, locate the three lifecycle checks, preserve the read conditions, and avoid an unsupported root-cause claim. Record task time and incorrect recommendations. Fix the scoring rubric before testing. No measured improvement is claimed.</p></section>
+<section><h2>What remains unverified</h2><ul><li>Installed software versions and compatibility with this TC26.</li><li>Full application code, scanner ownership, and exception traces.</li><li>Hardware reproduction and any confirmed fix.</li><li>Zebra's technical approval and measured reader benefit.</li></ul><p><strong>Model run: NOT_RUN · Device run: NOT_RUN<br>Reader evaluation: NOT_RUN · Grammarly: REVIEWED<br>Zebra approval: NONE · Main deployment: NOT_RUN</strong></p><p>The source report and question-only inputs are unchanged. Full-page reproduction rights have not been verified; no complete original-page mirror is included.</p></section></div>
+<footer>Independent student research prototype, not official Zebra support. Short attributed excerpts and original editorial proposals. Language review with Grammarly does not validate technical claims.</footer>
+</main></body></html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Two historical Zebra mobile-software questions, current official documentation, and explicit evidence limits. No verified fix or model or device run.">
+  <title>Mobile software evidence report · Zebra research prototype</title>
+  <link rel="stylesheet" href="/mobile-evidence/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#report">Skip to evidence report</a>
+  <header class="site-header"><a class="brand" href="/" aria-label="Back to research demo"><span class="brand-mark" aria-hidden="true">E /</span><span>Research prototype<span class="brand-subtitle">Zebra public-source evidence</span></span></a><a class="back-link" href="/">← Back to demo</a></header>
+  <main id="report">
+    <section class="hero" aria-labelledby="report-title">
+      <div><p class="eyebrow">READ-ONLY REPORT / 06 NOV 2026</p><h1 id="report-title">Two questions.<br>Evidence with limits.</h1><p class="hero-description">Follow two mobile-software questions from the reported problem to the available documentation. Keep historical replies, version facts and preliminary interpretation separate.</p><div class="hero-tags"><span class="tag neutral">EMDK FOR XAMARIN</span><span class="tag neutral">DATAWEDGE</span></div></div>
+      <aside class="boundary-card" aria-labelledby="boundary-title"><p class="eyebrow">READ THIS FIRST</p><h2 id="boundary-title">Source evidence<br>is not a verified fix.</h2><p>These are two selected historical questions, not a live feed, representative sample or completed evaluation.</p><ul><li>No model or device runs</li><li>No verified answers or expert gold</li><li>Not customer accepted</li></ul><a href="#evidence-boundaries">See the evidence boundaries ↓</a></aside>
+    </section>
+    <section class="metrics" aria-label="Evidence status counts"><div><strong>2</strong><span>Historical cases</span></div><div><strong>0</strong><span>Verified QA</span></div><div><strong>0</strong><span>Expert gold</span></div><div><strong>0</strong><span>Model / device runs</span></div></section>
+    <div class="report-layout">
+      <nav id="case-index" class="case-index" aria-labelledby="index-title"><p class="eyebrow">READ THE REPORT</p><h2 id="index-title">Case index</h2><ol><li><a href="#ZF-13bfdb2fe504ac65"><span class="nav-number">01</span><span>TC26 Xamarin scanner becomes inactive after BarcodeManager acquisition</span></a></li>
+<li><a href="#ZF-1b034c8f202807a0"><span class="nav-number">02</span><span>DataWedge 8.1 MultiBarcode licensing and missing configuration option</span></a></li></ol><div class="index-secondary"><a href="#evidence-boundaries">Evidence boundaries</a><a href="#question-download">Question-only download</a></div><p class="index-note">Read top to bottom: reported problem → historical reply → official evidence → what is still unknown.</p></nav>
+      <div class="case-list"><article class="case" id="ZF-13bfdb2fe504ac65" aria-labelledby="title-ZF-13bfdb2fe504ac65">
+  <header class="case-header"><div class="case-number" aria-hidden="true">01</div><div><p class="eyebrow">EMDK · Barcode lifecycle</p><h2 id="title-ZF-13bfdb2fe504ac65">TC26 Xamarin scanner becomes inactive after BarcodeManager acquisition</h2><p class="record-id">ZF-13bfdb2fe504ac65</p></div></header>
+  <section class="case-section" aria-labelledby="question-ZF-13bfdb2fe504ac65">
+    <div class="section-title"><span class="step" aria-hidden="true">A</span><h3 id="question-ZF-13bfdb2fe504ac65">Original question report</h3><span class="tag neutral">PARAPHRASE</span></div>
+    <p class="question-text">A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.</p>
+    <p class="small">Public-post paraphrase, not original verbatim text. <a href="https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin" target="_blank" rel="noopener noreferrer external">Open original forum source<span class="sr-only"> (external source, opens a new tab)</span></a></p>
+    <h4 class="version-heading">Reported / referenced versions</h4><dl class="versions"><div class="version-row"><dt>EMDK for Xamarin</dt><dd><strong>7.0</strong><span>Linked reference version; not the installed version</span></dd></div>
+<div class="version-row"><dt>TC26 OS, installed EMDK, DataWedge</dt><dd><strong>UNKNOWN</strong><span>Not established by the original question</span></dd></div></dl>
+    <p class="capture small">Forum snapshot: 2026-10-26 · Independent source review: 2026-11-06 · Absolute post date: UNKNOWN.</p>
+  </section>
+  <section class="case-section historical" aria-labelledby="replies-ZF-13bfdb2fe504ac65">
+    <div class="section-title"><span class="step" aria-hidden="true">B</span><h3 id="replies-ZF-13bfdb2fe504ac65">Historical replies</h3><span class="tag warning">UNVERIFIED</span></div>
+    <p>One respondent reports the same issue; another points to a Stack Overflow resolution. That external answer was not opened and no successful device retest is established here.</p><p class="small">A respondent’s statement is not an established answer, official documentation, or a successful device retest.</p>
+  </section>
+  <section class="case-section" aria-labelledby="docs-ZF-13bfdb2fe504ac65">
+    <div class="section-title"><span class="step" aria-hidden="true">C</span><h3 id="docs-ZF-13bfdb2fe504ac65">Official documentation evidence</h3><span class="tag official">CURRENT CAPTURE</span></div>
+    <div class="document-card">
+  <div class="document-top"><span class="tag official">OFFICIAL DOCUMENTATION</span><span class="small">EMDK for Xamarin 7.0</span></div>
+  <h4><a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/" target="_blank" rel="noopener noreferrer external">Basic Scanning Tutorial using Barcode API<span class="sr-only"> (external source, opens a new tab)</span></a></h4>
+  <p class="source-url">https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/</p>
+  <p class="capture small">Captured <time datetime="2026-11-06T08:00:34.827503+00:00">2026-11-06T08:00:34.827503+00:00</time>. Current capture, not the page as seen when the question was posted.</p>
+  <div class="quote"><p class="quote-label">Documented lifecycle step; not a proven fix</p><blockquote><p>scanner.Enable();</p></blockquote></div>
+<div class="quote"><p class="quote-label">Documented read step; not a proven fix</p><blockquote><p>scanner.Read();</p></blockquote></div>
+</div>
+  </section>
+  <section class="case-section assessment" aria-labelledby="assessment-ZF-13bfdb2fe504ac65">
+    <div class="section-title"><span class="step" aria-hidden="true">D</span><h3 id="assessment-ZF-13bfdb2fe504ac65">Preliminary assessment</h3><span class="tag warning">NOT A PROVEN FIX</span></div>
+    <p>The linked 7.0 tutorial describes a complete scanner lifecycle beyond GetInstance: obtain the scanner, attach data/status handlers, enable it, configure it, submit Read when idle, and release resources during pause. The question shows only the acquisition line; missing surrounding code prevents diagnosing which steps or scanner owner apply.</p>
+    <div class="report-interpretation"><h4>Potential developer impact (not device-verified)</h4><p>A reader who sees only GetInstance could mistake scanner acquisition for a complete initialization sequence. The supplied question excerpt cannot establish whether the app implements the lifecycle steps or which component owns the scanner. That uncertainty could direct debugging toward the wrong part of the app; this is a potential risk, not an observed developer or device outcome.</p><h4>Suggested documentation / investigation improvement (proposal, not confirmed gap)</h4><p>First request the full initialization, status-handler, read and pause/release code, installed EMDK, Android and DataWedge versions, and scanner ownership. Then assess whether a more prominent lifecycle checklist and ownership notes would help readers connect the tutorial’s existing steps. The tutorial already describes a complete lifecycle; no missing step or confirmed documentation defect is claimed. This proposal has not been implemented or tested.</p><h4>Proposed edits: pending Zebra review; not implemented or API-validated</h4><p>These proposed edits have not been submitted to or approved by Zebra.</p><ol class="proposed-edits missing-list"><li class="proposed-edit">In the linked EMDK for Xamarin 7.0 tutorial, propose a prominent lifecycle checklist with cross-links to its existing initialization, status, read and pause/release steps. The tutorial already contains these steps; this is a navigation proposal, not a missing-step claim.</li>
+<li class="proposed-edit">Propose a context-check note asking readers to confirm installed EMDK, Android and DataWedge versions, provide surrounding initialization code, and identify scanner ownership before interpreting the isolated GetInstance line.</li>
+<li class="proposed-edit">Ask Zebra to review the proposed wording and applicable versions. Seek an authorized device retest before describing a repair or resolution; neither the edits nor a successful retest are established here.</li></ol></div>
+<p><a href="/mobile-evidence/tc26-comparison/">Compare annotated source evidence with proposed reference-page wording →</a></p>
+    <div class="resolution"><h4>Later-version resolution status</h4><strong class="status-code">NOT_VERIFIED</strong><p>No later-version resolution or device outcome is established by this snapshot. Next check: inspect relevant later release notes and version applicability, then seek an authorized retest. A version threshold alone does not establish a fix.</p></div>
+    <h4>Missing evidence before a resolution claim</h4><ul class="missing-list"><li>Installed EMDK, Android and DataWedge versions</li>
+<li>Full initialization, read, status and lifecycle code</li>
+<li>Which component currently owns scanner hardware</li>
+<li>Actual exception/status traces and authorized device reproduction</li></ul>
+    <dl class="case-status"><div><dt>Answer correctness</dt><dd>UNKNOWN</dd></div><div><dt>Expert signoff</dt><dd>NONE</dd></div><div><dt>Model run</dt><dd>NOT_RUN</dd></div><div><dt>Device run</dt><dd>NOT_RUN</dd></div></dl>
+  </section>
+  <footer class="case-footer"><span>Not admitted as verified QA or expert gold.</span><a href="#case-index">Back to case index ↑</a></footer>
+</article>
+<article class="case" id="ZF-1b034c8f202807a0" aria-labelledby="title-ZF-1b034c8f202807a0">
+  <header class="case-header"><div class="case-number" aria-hidden="true">02</div><div><p class="eyebrow">DataWedge · Configuration</p><h2 id="title-ZF-1b034c8f202807a0">DataWedge 8.1 MultiBarcode licensing and missing configuration option</h2><p class="record-id">ZF-1b034c8f202807a0</p></div></header>
+  <section class="case-section" aria-labelledby="question-ZF-1b034c8f202807a0">
+    <div class="section-title"><span class="step" aria-hidden="true">A</span><h3 id="question-ZF-1b034c8f202807a0">Original question report</h3><span class="tag neutral">PARAPHRASE</span></div>
+    <p class="question-text">A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.</p>
+    <p class="small">Public-post paraphrase, not original verbatim text. <a href="https://developer.zebra.com/forum/25681" target="_blank" rel="noopener noreferrer external">Open original forum source<span class="sr-only"> (external source, opens a new tab)</span></a></p>
+    <h4 class="version-heading">Reported / referenced versions</h4><dl class="versions"><div class="version-row"><dt>DataWedge</dt><dd><strong>8.1.39</strong><span>Question-reported installed version; not runtime-verified</span></dd></div></dl>
+    <p class="capture small">Forum snapshot: 2026-10-26 · Independent source review: 2026-11-06 · Absolute post date: UNKNOWN.</p>
+  </section>
+  <section class="case-section historical" aria-labelledby="replies-ZF-1b034c8f202807a0">
+    <div class="section-title"><span class="step" aria-hidden="true">B</span><h3 id="replies-ZF-1b034c8f202807a0">Historical replies</h3><span class="tag warning">UNVERIFIED</span></div>
+    <p>A respondent says the documentation was clarified and points to NextGen SimulScan configuration for Enterprise devices or licensed Professional devices. No subsequent author retest is present.</p><p class="small">A respondent’s statement is not an established answer, official documentation, or a successful device retest.</p>
+  </section>
+  <section class="case-section" aria-labelledby="docs-ZF-1b034c8f202807a0">
+    <div class="section-title"><span class="step" aria-hidden="true">C</span><h3 id="docs-ZF-1b034c8f202807a0">Official documentation evidence</h3><span class="tag official">CURRENT CAPTURE</span></div>
+    <div class="document-card">
+  <div class="document-top"><span class="tag official">OFFICIAL DOCUMENTATION</span><span class="small">DataWedge 8.1</span></div>
+  <h4><a href="https://techdocs.zebra.com/datawedge/8-1/guide/about/" target="_blank" rel="noopener noreferrer external">About DataWedge<span class="sr-only"> (external source, opens a new tab)</span></a></h4>
+  <p class="source-url">https://techdocs.zebra.com/datawedge/8-1/guide/about/</p>
+  <p class="capture small">Captured <time datetime="2026-11-06T08:00:42.103947+00:00">2026-11-06T08:00:42.103947+00:00</time>. Current capture, not the page as seen when the question was posted.</p>
+  <div class="quote"><p class="quote-label">Conditional requirement for Professional-series devices</p><blockquote><p>For Zebra Professional-series devices, such as TC21 and TC26, NextGen SimulScan requires a Mobility DNA Enterprise license.</p></blockquote></div>
+<div class="quote"><p class="quote-label">Documented patch-version boundary; no resolution established</p><blockquote><p>For DataWedge 8.1.45:</p></blockquote></div>
+</div><h4 class="version-heading">Documentation version boundaries</h4><dl class="versions"><div class="version-row"><dt>DataWedge documentation</dt><dd><strong>8.1</strong><span>Current capture of versioned documentation; not a historical page snapshot</span></dd></div>
+<div class="version-row"><dt>DataWedge UI changes</dt><dd><strong>8.1.45</strong><span>Documented change threshold; not the reporter’s installed version or a proven fix</span></dd></div></dl>
+  </section>
+  <section class="case-section assessment" aria-labelledby="assessment-ZF-1b034c8f202807a0">
+    <div class="section-title"><span class="step" aria-hidden="true">D</span><h3 id="assessment-ZF-1b034c8f202807a0">Preliminary assessment</h3><span class="tag warning">NOT A PROVEN FIX</span></div>
+    <p>The current 8.1 documentation requires a Mobility DNA Enterprise license for NextGen SimulScan on Professional-series devices, including TC21/TC26. It separately lists scanning-mode and naming changes under 8.1.45. The question reports 8.1.39 and does not identify its device model or license status, so the missing UI option is not a proven licensing failure or a verified software defect. Current clarified text does not reconstruct the page as seen when the question was posted.</p>
+    <div class="report-interpretation"><h4>Potential developer impact (not device-verified)</h4><p>Conflating the question-reported DataWedge 8.1.39 with UI changes documented under 8.1.45, or applying a Professional-series license condition without identifying the device series, could direct investigation toward the wrong version or licensing assumption. This is a potential interpretation risk; the missing UI option is not a proven licensing failure or software defect.</p><h4>Suggested documentation / investigation improvement (proposal, not confirmed gap)</h4><p>Consider an explicit applicability table separating DataWedge version, device series, license requirement and scanner/mode support. Before recommending a documentation change or repair, inspect historical page bytes, confirm the actual model and entitlement, and seek an authorized 8.1.39 UI/profile retest. This is an unimplemented proposal, not a confirmed documentation gap or a later-version fix.</p><h4>Proposed edits: pending Zebra review; not implemented or API-validated</h4><p>These proposed edits have not been submitted to or approved by Zebra.</p><ol class="proposed-edits missing-list"><li class="proposed-edit">On the linked DataWedge 8.1 page, propose an applicability table separating device series, licensing conditions and scanner/mode support, with each entry tied to official evidence and submitted to Zebra for review.</li>
+<li class="proposed-edit">Propose a version note that distinguishes question-reported installed 8.1.39 from the documented 8.1.45 UI wording/change threshold. Check historical page evidence, where authorized and available, before describing what the reporter could have read.</li>
+<li class="proposed-edit">Ask Zebra to verify wording, version applicability and any later release-note evidence. Seek an authorized device retest before recording a fix or resolution; the absent UI option is not established as a licensing failure or a software defect.</li></ol></div>
+<p><a href="/mobile-evidence/datawedge-comparison/">Compare annotated source evidence with proposed reference-page wording →</a></p>
+    <div class="resolution"><h4>Later-version resolution status</h4><strong class="status-code">NOT_VERIFIED</strong><p>No later-version resolution or device outcome is established by this snapshot. Next check: inspect relevant later release notes and version applicability, then seek an authorized retest. A version threshold alone does not establish a fix.</p></div>
+    <h4>Missing evidence before a resolution claim</h4><ul class="missing-list"><li>Actual device model and product series</li>
+<li>License entitlement and active status</li>
+<li>Scanner type and supported mode</li>
+<li>Exact 8.1.39 UI/profile evidence and subsequent retest</li>
+<li>Historical documentation bytes corresponding to the question date</li></ul>
+    <dl class="case-status"><div><dt>Answer correctness</dt><dd>UNKNOWN</dd></div><div><dt>Expert signoff</dt><dd>NONE</dd></div><div><dt>Model run</dt><dd>NOT_RUN</dd></div><div><dt>Device run</dt><dd>NOT_RUN</dd></div></dl>
+  </section>
+  <footer class="case-footer"><span>Not admitted as verified QA or expert gold.</span><a href="#case-index">Back to case index ↑</a></footer>
+</article></div>
+    </div>
+    <section id="evidence-boundaries" class="boundaries" aria-labelledby="boundaries-title"><div><p class="eyebrow">PROVENANCE &amp; LIMITS</p><h2 id="boundaries-title">What this report establishes</h2><p>Traceable, version-bounded source review. It does not establish answer correctness, a working repair, customer acceptance or production readiness.</p></div><div class="boundary-grid"><section><h3>Historical forum material</h3><p>Question paraphrases and reply summaries come from the supplied 2026-10-26 forum snapshot, reviewed on 2026-11-06. Absolute post dates are unknown. No new live questions were collected. A robots endpoint returned HTTP 403; live forum refresh was not attempted after that denial.</p></section><section><h3>Current official captures</h3><p>The two official TechDocs pages were captured successfully on 2026-11-06. Versioned URLs and current wording do not reconstruct the pages as seen at the original question dates. Later release-note resolution remains NOT_VERIFIED.</p></section><section><h3>Scope and selection</h3><p><strong>Included:</strong> Zebra mobile-computing software: EMDK barcode lifecycle and DataWedge configuration.</p><p><strong>Excluded:</strong> Independent RFID SDK and reader business line; host device/Android keywords do not establish inclusion.</p><p><strong>Selection:</strong> Two purposively selected historical questions; not representative or unseen evaluation data.</p></section><section><h3>Read-only by construction</h3><p>This report has no scripts, model inputs, forms, storage, database calls or automatic external requests. It includes no raw archives, customer materials, author/contact data or private notes. External source links open only when selected.</p></section></div></section>
+    <section id="question-download" class="download" aria-labelledby="download-title"><div><p class="eyebrow">SEPARATE QUESTION-ONLY ARTIFACT</p><h2 id="download-title">Inspect the questions without the report.</h2><p>The JSON is an exact byte-copy of the reviewed question-only snapshot: paraphrases and question-reported or linked-reference version facts. It excludes historical replies, assessments, official evidence quotations and the documentation-derived 8.1.45 boundary.</p><p class="download-warning"><strong>Not a blind holdout.</strong> These two cases and their reports are already visible together. The download is not automatically submitted to any model and makes no training, evaluation or unseen-case claim.</p></div><div class="download-action"><a class="download-button" href="/mobile-evidence/question-only.json" download="question-only.json">Download question-only JSON ↓</a><span class="small">2 questions · static JSON · no answers</span></div></section>
+  </main>
+  <footer class="site-footer"><p>Independent student research prototype. Not official Zebra support; not affiliated with or endorsed by Zebra.</p><p>Dataset: <span class="dataset-id">zebra-mobile-software-evidence-20261106-v1</span> · Verified QA: 0 · Expert gold: 0 · Customer acceptance: NOT_VERIFIED</p><a href="/">Return to the research demo →</a></footer>
+</body>
+</html>

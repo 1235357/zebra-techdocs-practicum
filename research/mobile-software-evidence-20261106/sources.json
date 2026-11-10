@@ -1,0 +1,38 @@
+{
+  "datawedge81": {
+    "body_sha256": "0829c3a308306b7f37ca343da175ada291fad812a159e823163ca4fbfdff2fb8",
+    "bytes": 54127,
+    "content_type": "text/html; charset=UTF-8",
+    "document_version": "DataWedge 8.1",
+    "evidence_scope": "CURRENT_FETCHED_HTML_RELEVANT_TEXT_READ_NOT_HISTORIC_SNAPSHOT",
+    "final_url": "https://techdocs.zebra.com/datawedge/8-1/guide/about/",
+    "full_html_in_repository": false,
+    "historical_page_at_question_date_verified": false,
+    "http_status": 200,
+    "id": "datawedge81",
+    "method": "GET",
+    "retry_count": 0,
+    "text_sha256": "57ea2a23a56b43fa2896f82df40ae91e252648b0643d2b2c95fe426ae5125536",
+    "time_utc": "2026-11-06T08:00:42.103947+00:00",
+    "title": "About DataWedge",
+    "url": "https://techdocs.zebra.com/datawedge/8-1/guide/about/"
+  },
+  "xamarin70": {
+    "body_sha256": "eb34d6202c86747644408b992b68b17604ca0222b0d8548a77783753d8857281",
+    "bytes": 39976,
+    "content_type": "text/html; charset=UTF-8",
+    "document_version": "EMDK for Xamarin 7.0",
+    "evidence_scope": "CURRENT_FETCHED_HTML_RELEVANT_TEXT_READ_NOT_HISTORIC_SNAPSHOT",
+    "final_url": "https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/",
+    "full_html_in_repository": false,
+    "historical_page_at_question_date_verified": false,
+    "http_status": 200,
+    "id": "xamarin70",
+    "method": "GET",
+    "retry_count": 0,
+    "text_sha256": "e8ec2fc79034c0469c1b1144b1d7d1ce9a47ca3279c65cffeabb73bf8c55a077",
+    "time_utc": "2026-11-06T08:00:34.827503+00:00",
+    "title": "Basic Scanning Tutorial using Barcode API",
+    "url": "https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/"
+  }
+}

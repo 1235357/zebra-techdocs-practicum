@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "files": [
+    {
+      "path": "PUBLICATION_SCOPE.md",
+      "bytes": 3040,
+      "sha256": "905a1ed890e2a6d517408c385ef7dd40472bb9cfb39f64588aac19e5fdcb92f1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4028,
+      "sha256": "852fac550ee54915c6bcdada3ea8d5931ca02048eca523616468ee35c778ef23"
+    },
+    {
+      "path": "dataset.json",
+      "bytes": 8650,
+      "sha256": "a71b673727c7f053b122148110780cbc4ba4543cfc89cd1d31a8c09606e0f69d"
+    },
+    {
+      "path": "question-only.json",
+      "bytes": 1392,
+      "sha256": "5264d6bdf89f4bf61f6bae4b094061e42668e2d908abdfef16271cfb5980d4d7"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 1688,
+      "sha256": "28c4949f60dc968a9f040394996cf77e3cddfac806901a579c36d08ee9073680"
+    },
+    {
+      "path": "tests/test_mobile_evidence.py",
+      "bytes": 7403,
+      "sha256": "10e53f8cc4355df83a3e3f8cf7543a012a4ce98fb06943ffd14c0495a7d23405"
+    },
+    {
+      "path": "validate.py",
+      "bytes": 8429,
+      "sha256": "dbd1928b0b54243277f62fccdb807f087415f20c44eb0ea3e89a71a9a3dd98bf"
+    }
+  ]
+}
