@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 INPUT = Path('research-platform/documentation-proposals/proposals.json')
 OUTPUT = Path('research-platform/frontend/mobile-evidence/documentation-proposals.html')
-INPUT_SHA256 = '5e23354e34dadbb4f8b3da89247c95ea05e04533fadbc16a26c1fb3fb60ff661'
+INPUT_SHA256 = '5e3d16bb3305e5f8d41ba243a3b7ad3499ae51a59df44fa619d601a97ec78202'
 CASE_IDS = ('ZF-5fa823583b6e52d5', 'ZF-16e8ae12dd7704f0', 'ZF-2d4d077ffd880919', 'ZF-b0ecae85e7c986ea', 'ZF-bcf0e6c203210172')
 SCOPES = ('SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED',) * 5
 SOURCE_URLS = {'D3': 'https://techdocs.zebra.com/emdk-for-android/13-0/tutorial/tutmxappmanager/', 'D4': 'https://techdocs.zebra.com/emdk-for-android/13-0/guide/setup/', 'D5': 'https://techdocs.zebra.com/emdk-for-android/13-0/mx/appmgr/', 'D6': 'https://techdocs.zebra.com/stagenow/latest/ssmusage/', 'D7': 'https://techdocs.zebra.com/datawedge/7-2/guide/input/barcode/#multibarcodedecoding', 'D8': 'https://techdocs.zebra.com/datawedge/7-3/guide/about/#newindatawedge73', 'D9': 'https://techdocs.zebra.com/datawedge/7-3/guide/input/barcode/#multibarcodedecoding', 'D10': 'https://techdocs.zebra.com/emdk-for-xamarin/4-0/guide/about/#apienhancements'}
@@ -32,7 +32,7 @@ EHS_SOURCES_SHA256 = 'a59ecc8eaa18166e19c35f7b8f1c7dd7d02ec4e5cd9cc6e034c7fcf710
 EHS_UI_SHA256 = '3392bd061fc05b9ca4a46379338c4a297fbdb915909fe158c55c03010b178c6d'
 SOURCE_URLS.update({'EMDK14-D1': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/setup/#enableemdksdk', 'EMDK14-D2': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#-emdk-runtime-versions', 'EMDK14-D3': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#newinemdkforandroid140', 'EMDK14-D4': 'https://zebratech.jfrog.io/ui/native/EMDK-Android/com/symbol/emdk/'})
 CASE_URLS += (('https://developer.zebra.com/content/lastest-version-emdk-sdk-depedency', None),)
-EMDK_CASE_SHA256 = '14e329f7e3b7e6a80683f5fbfcb182e36966db6d425b5c12206fdf493fd675d7'
+EMDK_CASE_SHA256 = 'f4cbd77fd946bca4f48876ea693c48b7af53a0fa3f0287d46dca6d6cdbd1c830'
 EMDK_SOURCES_SHA256 = '4527159b86ba9ce952aad30a48f367c3d3fab300030d1d80989fc5f888c10da7'
 EMDK_BODY_SHA256 = 'be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442'
 ALLOWED_URLS = frozenset(SOURCE_URLS.values()) | frozenset(u for pair in CASE_URLS for u in pair if u) | ANNOTATION_URLS

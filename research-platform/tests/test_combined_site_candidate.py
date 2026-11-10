@@ -14,9 +14,9 @@ from test_mobile_evidence_view import no_database_or_network, values
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_FILES = {
-    'documentation-proposals/proposals.json': '5e23354e34dadbb4f8b3da89247c95ea05e04533fadbc16a26c1fb3fb60ff661',
+    'documentation-proposals/proposals.json': '5e3d16bb3305e5f8d41ba243a3b7ad3499ae51a59df44fa619d601a97ec78202',
     'frontend/mobile-evidence/question-only.json': '5264d6bdf89f4bf61f6bae4b094061e42668e2d908abdfef16271cfb5980d4d7',
-    'frontend/mobile-evidence/documentation-proposals.html': 'be824f9d48692ea882dab63ea527f4be87efe42751f11125669a7971d9bc79e7',
+    'frontend/mobile-evidence/documentation-proposals.html': '37508e8d28be2f8cb667d64ef14f1b2944ba0093254f16fc93ed0a6bab670725',
     'frontend/mobile-evidence/index.html': 'b3d4eef0a80bb063a7f64fa5a068b29f6a55e8163967efc11ccf6c56fb9c9b6b',
 }
 COVERAGE_HASH = 'e2dfdf74446b12f8bc7318726becca2ae914f1099fdf813f93213b64f565c89f'

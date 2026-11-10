@@ -57,6 +57,12 @@ class EmdkProposalIntegrationTests(unittest.TestCase):
         self.assertIn('step 1(c)',case['target_placement'])
         self.assertIn('On 2026-11-10 UTC',case['existing_documentation'])
 
+    def test_acceptance_checks_form_one_four_item_list(self):
+        data=self.data();text=builder.render_case(data['cases'][4],data,5)
+        lists=re.findall(r'<ol[^>]*>(.*?)</ol>',text,re.S)
+        self.assertEqual(len(lists),1)
+        self.assertEqual(lists[0].count('<li>'),4)
+
     def test_sources_are_exact_and_changed_claims_fail_closed(self):
         data=self.data()
         self.assertEqual(digest(data['sources'][13:]),builder.EMDK_SOURCES_SHA256)
