@@ -24,7 +24,7 @@ class BroadcastProposalIntegrationTests(unittest.TestCase):
         text=builder.render_html(self.data())
         articles={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
         self.assertEqual({cid:articles[cid] for cid in OLD_ARTICLE_HASHES},OLD_ARTICLE_HASHES)
-        self.assertEqual(len(articles),4)
+        self.assertEqual(len(articles),5)
 
     def test_reviewed_broadcast_fields_and_excerpts_are_pinned(self):
         case=self.data()['cases'][2]

@@ -74,10 +74,10 @@ class DocumentationProposalsBuildTests(unittest.TestCase):
 
     def test_scope_counts_and_run_promotions_fail_closed(self):
         for field,value in [('qa_admitted',True),('customer_scope_confirmed',True),('model_input',True),('root_cause_verified',True),('model_run','PASS'),('device_run','PASS'),('reader_evaluation','PASS'),('zebra_approval','APPROVED'),('official_documentation_edit','APPLIED')]:
-            for index in (0,1,2,3):
+            for index in (0,1,2,3,4):
                 d=builder.read_input();d['cases'][index][field]=value
                 with self.subTest(field=field,index=index),self.assertRaises(ValueError):builder.render_html(d)
-        for mutate in [lambda d:d['counts'].update(software_documentation_proposals=5),lambda d:d['cases'][0].update(scope_status='UNREVIEWED'),lambda d:d['cases'].append(copy.deepcopy(d['cases'][0])),lambda d:d['source_provenance'].update(new_question_admissions=2)]:
+        for mutate in [lambda d:d['counts'].update(software_documentation_proposals=6),lambda d:d['cases'][0].update(scope_status='UNREVIEWED'),lambda d:d['cases'].append(copy.deepcopy(d['cases'][0])),lambda d:d['source_provenance'].update(new_question_admissions=2)]:
             d=builder.read_input();mutate(d)
             with self.assertRaises(ValueError):builder.render_html(d)
 
@@ -97,16 +97,16 @@ class DocumentationProposalsBuildTests(unittest.TestCase):
         text=builder.render_html(d);self.assertIn('&lt;script&gt;',text);self.assertNotIn(attack,text)
         self.assertFalse(any(tag in ('script','img') for tag,_ in Parser(text).elements))
 
-    def test_four_software_proposals_have_versioned_annotations(self):
+    def test_five_software_proposals_have_versioned_annotations(self):
         d=builder.read_input();text=builder.render_html(d);p=Parser(text)
         self.assertEqual([a['id'] for t,a in p.elements if t=='article'],list(builder.CASE_IDS))
         self.assertEqual(sum(t=='details' for t,a in p.elements),0)
-        self.assertEqual(set(builder.SOURCE_URLS),{'D3','D4','D5','D6','D7','D8','D9','D10','B62-D1','B62-D2','B62-D3','EHS40-D1','EHS40-D2'})
+        self.assertEqual(set(builder.SOURCE_URLS),{'D3','D4','D5','D6','D7','D8','D9','D10','B62-D1','B62-D2','B62-D3','EHS40-D1','EHS40-D2','EMDK14-D1','EMDK14-D2','EMDK14-D3','EMDK14-D4'})
         for token in ('EMDK-based app-update flow','Windows PC','Device Manager','MX 11.3','StageNow 5.6','NOT_RUN','NONE','NOT APPLIED','DataWedge 7.2.5','TC520K','TC20/TC25','DataWedge 7.3','Android 8.1 Oreo'):
             self.assertIn(token,text)
-        for token in ('RFID','ZF-591fcb7c1d264bcd','2.0.5.214','Gradle'):
+        for token in ('RFID','ZF-591fcb7c1d264bcd','2.0.5.214'):
             self.assertNotIn(token,text)
-        self.assertEqual(len(d['cases']),4)
+        self.assertEqual(len(d['cases']),5)
         self.assertTrue(all(c['customer_scope_confirmed'] is False for c in d['cases']))
         notes=d['cases'][1]['documentation_annotations']
         self.assertEqual([n['source_id'] for n in notes],['D8','D9','D10'])

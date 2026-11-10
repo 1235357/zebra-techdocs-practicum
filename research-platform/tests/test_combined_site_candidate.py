@@ -14,10 +14,10 @@ from test_mobile_evidence_view import no_database_or_network, values
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_FILES = {
-    'documentation-proposals/proposals.json': '82e3039f1f2399ed7ea596edb884dadc24e1b65607f4327de806609cbbf9dd19',
+    'documentation-proposals/proposals.json': '5e23354e34dadbb4f8b3da89247c95ea05e04533fadbc16a26c1fb3fb60ff661',
     'frontend/mobile-evidence/question-only.json': '5264d6bdf89f4bf61f6bae4b094061e42668e2d908abdfef16271cfb5980d4d7',
-    'frontend/mobile-evidence/documentation-proposals.html': 'ca235ab0070eb795df2b13b8e22e45cfcb5f61702f0c7ca1aac6090204c30a21',
-    'frontend/mobile-evidence/index.html': 'c30964a8ad0cce7d3319070362aaa325cd5060ca4dfbeffb5ada9c0d5deb72df',
+    'frontend/mobile-evidence/documentation-proposals.html': 'be824f9d48692ea882dab63ea527f4be87efe42751f11125669a7971d9bc79e7',
+    'frontend/mobile-evidence/index.html': 'b3d4eef0a80bb063a7f64fa5a068b29f6a55e8163967efc11ccf6c56fb9c9b6b',
 }
 COVERAGE_HASH = 'e2dfdf74446b12f8bc7318726becca2ae914f1099fdf813f93213b64f565c89f'
 
@@ -75,8 +75,8 @@ class CombinedSiteCandidateTests(unittest.TestCase):
             self.assertEqual(len(json.loads(questions)['cases']), 2)
         proposals = json.loads((ROOT / 'documentation-proposals/proposals.json').read_text())
         self.assertEqual(proposals['counts'], {'device_runs': 0, 'model_runs': 0,
-                         'software_documentation_proposals': 4, 'verified_fixes': 0})
-        self.assertEqual(len(proposals['sources']), 13)
+                         'software_documentation_proposals': 5, 'verified_fixes': 0})
+        self.assertEqual(len(proposals['sources']), 17)
         for case in proposals['cases']:
             self.assertFalse(case['qa_admitted'])
             self.assertFalse(case['model_input'])

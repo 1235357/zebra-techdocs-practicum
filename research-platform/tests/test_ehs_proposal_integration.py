@@ -20,7 +20,7 @@ class EhsProposalIntegrationTests(unittest.TestCase):
     def test_original_three_articles_are_exact(self):
         text=builder.render_html(self.data())
         articles={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
-        self.assertEqual(len(articles),4)
+        self.assertEqual(len(articles),5)
         self.assertEqual({cid:articles[cid] for cid in PRIOR_ARTICLE_HASHES},PRIOR_ARTICLE_HASHES)
 
     def test_exact_reviewed_ehs_fields_and_sources_are_preserved(self):
@@ -28,7 +28,7 @@ class EhsProposalIntegrationTests(unittest.TestCase):
         original={k:v for k,v in case.items() if k not in ('scope_note_key','public_copy_url','public_forum_copy_used')}
         canonical=lambda v:json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
         self.assertEqual(hashlib.sha256(canonical(original)).hexdigest(),builder.EHS_CASE_SHA256)
-        self.assertEqual(hashlib.sha256(canonical(data['sources'][-2:])).hexdigest(),builder.EHS_SOURCES_SHA256)
+        self.assertEqual(hashlib.sha256(canonical([s for s in data['sources'] if s['id'] in ('EHS40-D1','EHS40-D2')])).hexdigest(),builder.EHS_SOURCES_SHA256)
         self.assertEqual(case['member_sha256'],'1f5c4c8b706c8c8279d9fff53547062168fd5c0aa3f66500e7253c364fa49199')
         self.assertEqual(case['body_sha256'],'4f3fd7aafada248914d14fe566ae2bcd7090219dbef49fbf073eb4b211838b5f')
         for field in ['title','reported_problem','existing_documentation','proposed_insertion','unknowns','target_fragment','member_sha256','body_sha256']:
@@ -110,10 +110,10 @@ class EhsProposalIntegrationTests(unittest.TestCase):
         self.assertNotIn(attack,text);self.assertIn('&lt;script&gt;',text)
         self.assertFalse(any(t in ('script','img') for t,a in Parser(text).elements))
 
-    def test_four_proposals_do_not_change_existing_question_inputs(self):
+    def test_five_proposals_do_not_change_existing_question_inputs(self):
         data=self.data()
-        self.assertEqual(data['counts'],{'device_runs':0,'model_runs':0,'software_documentation_proposals':4,'verified_fixes':0})
-        self.assertEqual(len(data['sources']),13)
+        self.assertEqual(data['counts'],{'device_runs':0,'model_runs':0,'software_documentation_proposals':5,'verified_fixes':0})
+        self.assertEqual(len(data['sources']),17)
         self.assertEqual(sum(len(c.get('documentation_annotations',[])) for c in data['cases']),9)
         for key,value in [('qa_admitted',True),('root_cause_verified',True),('customer_scope_confirmed',True),('model_input',True),('device_run','PASS'),('model_run','PASS'),('reader_evaluation','PASS'),('official_documentation_edit','APPLIED'),('zebra_approval','APPROVED')]:
             bad=self.data();bad['cases'][3][key]=value

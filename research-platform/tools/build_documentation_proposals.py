@@ -9,9 +9,9 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 INPUT = Path('research-platform/documentation-proposals/proposals.json')
 OUTPUT = Path('research-platform/frontend/mobile-evidence/documentation-proposals.html')
-INPUT_SHA256 = '82e3039f1f2399ed7ea596edb884dadc24e1b65607f4327de806609cbbf9dd19'
-CASE_IDS = ('ZF-5fa823583b6e52d5', 'ZF-16e8ae12dd7704f0', 'ZF-2d4d077ffd880919', 'ZF-b0ecae85e7c986ea')
-SCOPES = ('SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED',) * 4
+INPUT_SHA256 = '5e23354e34dadbb4f8b3da89247c95ea05e04533fadbc16a26c1fb3fb60ff661'
+CASE_IDS = ('ZF-5fa823583b6e52d5', 'ZF-16e8ae12dd7704f0', 'ZF-2d4d077ffd880919', 'ZF-b0ecae85e7c986ea', 'ZF-bcf0e6c203210172')
+SCOPES = ('SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED',) * 5
 SOURCE_URLS = {'D3': 'https://techdocs.zebra.com/emdk-for-android/13-0/tutorial/tutmxappmanager/', 'D4': 'https://techdocs.zebra.com/emdk-for-android/13-0/guide/setup/', 'D5': 'https://techdocs.zebra.com/emdk-for-android/13-0/mx/appmgr/', 'D6': 'https://techdocs.zebra.com/stagenow/latest/ssmusage/', 'D7': 'https://techdocs.zebra.com/datawedge/7-2/guide/input/barcode/#multibarcodedecoding', 'D8': 'https://techdocs.zebra.com/datawedge/7-3/guide/about/#newindatawedge73', 'D9': 'https://techdocs.zebra.com/datawedge/7-3/guide/input/barcode/#multibarcodedecoding', 'D10': 'https://techdocs.zebra.com/emdk-for-xamarin/4-0/guide/about/#apienhancements'}
 CASE_URLS = (('https://developer.zebra.com/content/not-able-update-app-emdk-android-11-and-newer', 'https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00434.html'), ('https://developer.zebra.com/content/datawedge-app-hasnt-instantreporting-property', 'https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00885.html'))
 SOURCE_URLS.update({
@@ -30,6 +30,11 @@ ANNOTATION_URLS |= frozenset(SOURCE_URLS['EHS40-D1'] + '#' + fragment for fragme
 EHS_CASE_SHA256 = '0020b613d5495aeae5909f14cf4c998ec5a01b2ed082da0678006a1a7891de31'
 EHS_SOURCES_SHA256 = 'a59ecc8eaa18166e19c35f7b8f1c7dd7d02ec4e5cd9cc6e034c7fcf7107de362'
 EHS_UI_SHA256 = '3392bd061fc05b9ca4a46379338c4a297fbdb915909fe158c55c03010b178c6d'
+SOURCE_URLS.update({'EMDK14-D1': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/setup/#enableemdksdk', 'EMDK14-D2': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#-emdk-runtime-versions', 'EMDK14-D3': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#newinemdkforandroid140', 'EMDK14-D4': 'https://zebratech.jfrog.io/ui/native/EMDK-Android/com/symbol/emdk/'})
+CASE_URLS += (('https://developer.zebra.com/content/lastest-version-emdk-sdk-depedency', None),)
+EMDK_CASE_SHA256 = '14e329f7e3b7e6a80683f5fbfcb182e36966db6d425b5c12206fdf493fd675d7'
+EMDK_SOURCES_SHA256 = '4527159b86ba9ce952aad30a48f367c3d3fab300030d1d80989fc5f888c10da7'
+EMDK_BODY_SHA256 = 'be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442'
 ALLOWED_URLS = frozenset(SOURCE_URLS.values()) | frozenset(u for pair in CASE_URLS for u in pair if u) | ANNOTATION_URLS
 PROPOSAL_SHA256 = '30c4a2ec6b8e1a31a08d6b1a33e6b31c53c5eb557e18c5986f104e3ad46c2183'
 
@@ -71,18 +76,18 @@ def source_link(url, title):
 
 def validate(data):
     require(data['schema_version'] == 1 and data['artifact_id'] == 'zebra-software-documentation-proposals-20261110', 'Unexpected artifact')
-    require(data['counts'] == {'device_runs': 0, 'model_runs': 0, 'software_documentation_proposals': 4, 'verified_fixes': 0}, 'Scope counts changed')
+    require(data['counts'] == {'device_runs': 0, 'model_runs': 0, 'software_documentation_proposals': 5, 'verified_fixes': 0}, 'Scope counts changed')
     require(tuple(c['record_id'] for c in data['cases']) == CASE_IDS, 'Unexpected case identity/order')
     sources = {s['id']: s for s in data['sources']}
-    require(len(data['sources']) == 13 and set(sources) == set(SOURCE_URLS), 'Unexpected source identity')
+    require(len(data['sources']) == 17 and set(sources) == set(SOURCE_URLS), 'Unexpected source identity')
     for sid, url in SOURCE_URLS.items():
         require(sources[sid]['url'] == url, 'Source URL changed')
-    expected_evidence = (['D3', 'D4', 'D5', 'D6'], ['D7', 'D8', 'D9', 'D10'], ['B62-D1', 'B62-D2', 'B62-D3'], ['EHS40-D1', 'EHS40-D2'])
+    expected_evidence = (['D3', 'D4', 'D5', 'D6'], ['D7', 'D8', 'D9', 'D10'], ['B62-D1', 'B62-D2', 'B62-D3'], ['EHS40-D1', 'EHS40-D2'], ['EMDK14-D1', 'EMDK14-D2', 'EMDK14-D3', 'EMDK14-D4'])
     for n, c in enumerate(data['cases']):
         require(c['scope_status'] == SCOPES[n], 'Case scope changed')
         require((c['source_url'], c['public_copy_url']) == CASE_URLS[n], 'Case source binding changed')
-        require(c['evidence_ids'] == expected_evidence[n] and c['target_document_id'] == ('D3', 'D9', 'B62-D1', 'EHS40-D1')[n], 'Case evidence join changed')
-        require(c['scope_note_key'] == ('scope_app', 'scope_dw', 'scope_dw', 'scope_dw')[n], 'Scope note changed')
+        require(c['evidence_ids'] == expected_evidence[n] and c['target_document_id'] == ('D3', 'D9', 'B62-D1', 'EHS40-D1', 'EMDK14-D1')[n], 'Case evidence join changed')
+        require(c['scope_note_key'] == ('scope_app', 'scope_dw', 'scope_dw', 'scope_dw', 'scope_dw')[n], 'Scope note changed')
         require(all(c[k] is False for k in ('qa_admitted', 'customer_scope_confirmed', 'model_input', 'root_cause_verified')), 'Unsupported case promotion')
         require(all(c[k] == 'NOT_RUN' for k in ('model_run', 'device_run', 'reader_evaluation')), 'Unsupported run status')
         require(c['zebra_approval'] == 'NONE' and c['official_documentation_edit'] == 'NOT_APPLIED', 'Unsupported approval or edit')
@@ -90,7 +95,7 @@ def validate(data):
         annotations = c.get('documentation_annotations', [])
         require(isinstance(annotations, list) and len(annotations) <= 3, 'Invalid annotation count')
         require(all(isinstance(a, dict) for a in annotations), 'Invalid annotation object')
-        require([a.get('source_id') for a in annotations] == ([], ['D8', 'D9', 'D10'], ['B62-D1', 'B62-D1', 'B62-D2'], ['EHS40-D1'] * 3)[n], 'Annotation identity/order changed')
+        require([a.get('source_id') for a in annotations] == ([], ['D8', 'D9', 'D10'], ['B62-D1', 'B62-D1', 'B62-D2'], ['EHS40-D1'] * 3, [])[n], 'Annotation identity/order changed')
         quote_words = {}
         for annotation in annotations:
             require(set(annotation) == ({'source_id', 'location', 'original_excerpt', 'editorial_note'} | ({'id', 'fragment'} if n == 2 else {'fragment'} if n == 3 else set())), 'Invalid annotation fields')
@@ -115,6 +120,12 @@ def validate(data):
             require(c['public_copy_url'] is None and c['public_forum_copy_used'] is False, 'Unverified EHS archive copy')
             original = {k: v for k, v in c.items() if k not in ('scope_note_key', 'public_copy_url', 'public_forum_copy_used')}
             require(hashlib.sha256(json.dumps(original, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EHS_CASE_SHA256, 'EHS original fields or evidence limits changed')
+        if n == 4:
+            require(hashlib.sha256(json.dumps(c, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EMDK_CASE_SHA256, 'EMDK recovered fields or evidence limits changed')
+    emdk_sources = [sources[sid] for sid in ('EMDK14-D1', 'EMDK14-D2', 'EMDK14-D3', 'EMDK14-D4')]
+    require(hashlib.sha256(json.dumps(emdk_sources, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EMDK_SOURCES_SHA256, 'EMDK source metadata changed')
+    require(data['emdk_source_provenance'] == {'forum_snapshot_date': '2026-10-26', 'official_text_review_date': '2026-11-10', 'historical_document_state_verified': False, 'original_bodies_exported': False, 'new_forum_content_acquired': False, 'maven_latest_release_fields_verified': False, 'previous_package_byte_identity_claimed': False}, 'EMDK provenance changed')
+    require(data['language_review']['emdk_proposal'] == 'EXACT_SAVED_TEXT_RECOVERED' and data['language_review']['emdk_proposal_sha256'] == EMDK_BODY_SHA256 and data['language_review']['emdk_scope'] == 'RECOVERED_PROPOSAL_PROSE_ONLY_NOT_SOURCE_METADATA_OR_TECHNICAL_APPROVAL', 'EMDK language scope changed')
     ehs_sources = [sources[sid] for sid in ('EHS40-D1', 'EHS40-D2')]
     require(hashlib.sha256(json.dumps(ehs_sources, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EHS_SOURCES_SHA256, 'EHS reviewed sources changed')
     require(data['ehs_source_provenance'] == {'forum_snapshot_date': '2026-10-26', 'official_text_review_date': '2026-11-10', 'historical_document_state_verified': False, 'original_bodies_exported': False, 'new_forum_content_acquired': False}, 'EHS provenance changed')
@@ -188,7 +199,7 @@ def render_html(data):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer"><title>{escaped(c['page_title'])}</title><link rel="stylesheet" href="/mobile-evidence/style.css"></head>
 <body><a class="skip-link" href="#report">{escaped(c['nav_title'])}</a>
 <header class="site-header"><a class="brand" href="/">Zebra research prototype</a><a class="small" href="/mobile-evidence/#case-index">{escaped(c['nav_report'])}</a></header>
-<main id="report"><section class="hero" aria-labelledby="page-title"><div><p class="eyebrow">10 NOV 2026 / READ-ONLY</p><h1 id="page-title">{escaped(c['hero_title'])}</h1><p class="hero-description">{escaped(c['hero_description'])}</p></div><aside class="boundary-card"><h2>{escaped(c['boundary_title'])}</h2><p>{escaped(c['boundary_description'])}</p><p>{escaped(c['boundary_scope'])}</p></aside></section>
+<main id="report"><section class="hero" aria-labelledby="page-title"><div><p class="eyebrow">10 NOV 2026 / READ-ONLY</p><h1 id="page-title">{escaped(c['hero_title'])}</h1><p class="hero-description">{escaped(c['hero_description'])}</p><p><a href="#ZF-bcf0e6c203210172">{escaped(data['cases'][4]['title'])}</a></p></div><aside class="boundary-card"><h2>{escaped(c['boundary_title'])}</h2><p>{escaped(c['boundary_description'])}</p><p>{escaped(c['boundary_scope'])}</p></aside></section>
 <div class="report-layout"><nav id="case-index" class="case-index" aria-labelledby="index-title"><h2 id="index-title">{escaped(c['nav_title'])}</h2><ol>{case_links}</ol><p class="index-note">{escaped(c['index_scope'])}</p><div class="index-secondary"><a href="/mobile-evidence/#case-index">{escaped(c['nav_report'])}</a><a href="/">{escaped(c['nav_home'])}</a></div></nav><div class="case-list">{cases}</div></div>
 <section class="boundaries" aria-labelledby="limits-title"><div><h2 id="limits-title">{escaped(c['provenance_heading'])}</h2></div><div class="boundary-grid">{''.join('<section><p>'+escaped(c[key])+'</p></section>' for key in ['provenance_text','broadcast_provenance','ehs_provenance','official_limit','publication_limit','source_rights','page_safety'])}</div></section></main>
 <footer class="site-footer"><p>{escaped(c['footer'])}</p><a href="/">{escaped(c['nav_home'])}</a></footer></body></html>

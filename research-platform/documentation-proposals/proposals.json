@@ -201,6 +201,44 @@
       "scope_note_key": "scope_dw",
       "public_copy_url": null,
       "public_forum_copy_used": false
+    },
+    {
+      "record_id": "ZF-bcf0e6c203210172",
+      "title": "Proposed addition: choosing EMDK versions",
+      "scope_status": "SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED",
+      "scope_note_key": "scope_dw",
+      "source_url": "https://developer.zebra.com/content/lastest-version-emdk-sdk-depedency",
+      "public_copy_url": null,
+      "public_forum_copy_used": false,
+      "member_sha256": "cdab0de16e55e9bb4e75c20c02d6f6448067be923ddb95c1ea5a52c494ea52d9",
+      "body_sha256": "459139ff404ec9d420aa72d5089f7ec233be0c9370fd32c64ac88b32398e9e25",
+      "reported_problem": "The archived question ZF-bcf0e6c203210172 asks why the documentation describes newer features while the Maven dependency appears to remain at 11.0.134. It lists ET60, RS2100, and MC3300x, but provides no specific requested features or installed software environment. This is a version-selection question, not an independently reproduced software failure.",
+      "existing_documentation": "Target: EMDK for Android 14.0 Setup, Enable EMDK SDK, immediately after the dependency example in step 1(c).\n\nThe current versioned Setup page already separates SDK and plug-in installation. About already explains runtime equivalence and the 14.0 plug-in requirement. The improvement is to connect these existing explanations at the point where the reader chooses the dependency. It is a proposal for prominence and navigation, not a claim that all version guidance is missing.\n\nOn 2026-11-10 UTC, the official repository directory visibly listed 9.1.1, 11.0.129, and 11.0.134. Thus, 11.0.134 was the highest version listed in the observed directory. This dated observation belongs in the case analysis, not in a permanent \"latest version\" sentence. The metadata link displayed an index without XML fields, so the Maven latest and release values were not verified.",
+      "proposed_insertion": "Choose and record the component versions\n\nTreat the Maven SDK dependency, optional EMDK Profile Manager plug-in, and on-device EMDK runtime as separate components. Do not derive a Maven coordinate from the documentation release number.\n\n- Maven SDK dependency: Select a published com.symbol:emdk version from the EMDK-Android repository. Record the exact version resolved by Gradle. The x.x.x value above is a placeholder.\n\n- Profile Manager plug-in: If you use Profile Manager, check the plug-in requirement for the features you need. The EMDK 14.0 release notes require plug-in 14.0.0 and list its supported Android Studio releases.\n\n- Device runtime and feature support: Record the device's EMDK runtime, Android build, and MX version. The runtime-version note explains that EMDK 11.0 and 13.0 are functionally identical and interchangeable. Apply that statement only within its documented scope. Check the relevant device and feature requirements before relying on an API or MX setting.\n\nWhen requesting help, include these versions, the device and accessory models, and the specific API or MX feature you intend to use. A newer IDE plug-in or documentation page alone does not establish that a different Maven dependency is required.",
+      "unknowns": "No dependencies were installed or resolved, no SDK binaries were downloaded or executed, and no devices were tested. The forum's mutable latest pages at the original posting date were not reconstructed. This proposal does not establish compatibility, a root cause, or a successful repair.\n\nAcceptance checks before adoption\n\n1. An independent reviewer confirms the three distinctions and every link against the target documentation release.\n\n2. A reader can identify which version belongs in the Maven coordinate, which belongs to the IDE plug-in, and which must be obtained from the target device. This reader check has not been run.\n\n3. A support answer about a particular device or feature obtains the missing versions and feature requirements before prescribing a dependency or upgrade.\n\n4. Keep the 11.0/13.0 equivalence scoped to the official note. Do not infer that every newer runtime, plug-in, Android version, or Maven artifact is interchangeable.",
+      "evidence_ids": [
+        "EMDK14-D1",
+        "EMDK14-D2",
+        "EMDK14-D3",
+        "EMDK14-D4"
+      ],
+      "target_document_id": "EMDK14-D1",
+      "target_fragment": "enableemdksdk",
+      "target_placement": "Enable EMDK SDK, immediately after the dependency example in step 1(c).",
+      "documentation_annotations": [],
+      "qa_admitted": false,
+      "customer_scope_confirmed": false,
+      "model_input": false,
+      "root_cause_verified": false,
+      "model_run": "NOT_RUN",
+      "device_run": "NOT_RUN",
+      "reader_evaluation": "NOT_RUN",
+      "sdk_compile": "NOT_RUN",
+      "dependency_resolution": "NOT_RUN",
+      "zebra_approval": "NONE",
+      "official_documentation_edit": "NOT_APPLIED",
+      "grammarly_review": "EXACT_SAVED_TEXT_RECOVERED",
+      "proposal_reviewed_sha256": "be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442"
     }
   ],
   "copy": {
@@ -256,7 +294,7 @@
   "counts": {
     "device_runs": 0,
     "model_runs": 0,
-    "software_documentation_proposals": 4,
+    "software_documentation_proposals": 5,
     "verified_fixes": 0
   },
   "schema_version": 1,
@@ -372,6 +410,38 @@
       "url": "https://techdocs.zebra.com/ehs/4-0/guide/about/#supporteddevices",
       "location": "New in EHS 4.0 > Supported Devices; Android 10 Notes",
       "note": "TC26 is listed among the Android 10 devices added in EHS 4.0. This general support statement does not establish a Wi-Fi-only configuration or a resolution of the forum report."
+    },
+    {
+      "id": "EMDK14-D1",
+      "title": "Zebra EMDK Setup",
+      "url": "https://techdocs.zebra.com/emdk-for-android/14-0/guide/setup/#enableemdksdk",
+      "version": "EMDK for Android 14.0",
+      "location": "Enable EMDK SDK, step 1(c)",
+      "note": "The current versioned Setup page already separates SDK and plug-in installation. About already explains runtime equivalence and the 14.0 plug-in requirement. The improvement is to connect these existing explanations at the point where the reader chooses the dependency. It is a proposal for prominence and navigation, not a claim that all version guidance is missing."
+    },
+    {
+      "id": "EMDK14-D2",
+      "title": "About EMDK For Android",
+      "url": "https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#-emdk-runtime-versions",
+      "version": "EMDK for Android 14.0",
+      "location": "EMDK Runtime Versions",
+      "note": "Device runtime and feature support: Record the device's EMDK runtime, Android build, and MX version. The runtime-version note explains that EMDK 11.0 and 13.0 are functionally identical and interchangeable. Apply that statement only within its documented scope. Check the relevant device and feature requirements before relying on an API or MX setting."
+    },
+    {
+      "id": "EMDK14-D3",
+      "title": "About EMDK For Android",
+      "url": "https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#newinemdkforandroid140",
+      "version": "EMDK for Android 14.0",
+      "location": "New in EMDK for Android 14.0",
+      "note": "Profile Manager plug-in: If you use Profile Manager, check the plug-in requirement for the features you need. The EMDK 14.0 release notes require plug-in 14.0.0 and list its supported Android Studio releases."
+    },
+    {
+      "id": "EMDK14-D4",
+      "title": "EMDK-Android repository",
+      "url": "https://zebratech.jfrog.io/ui/native/EMDK-Android/com/symbol/emdk/",
+      "version": "2026-11-10 UTC",
+      "location": "com/symbol/emdk/",
+      "note": "On 2026-11-10 UTC, the official repository directory visibly listed 9.1.1, 11.0.129, and 11.0.134. Thus, 11.0.134 was the highest version listed in the observed directory. This dated observation belongs in the case analysis, not in a permanent \"latest version\" sentence. The metadata link displayed an index without XML fields, so the Maven latest and release values were not verified."
     }
   ],
   "language_review": {
@@ -384,7 +454,10 @@
     "ehs_candidate_sha256": "af9038ac7779cc14a198cd9fa2eca816e33fe07396ea06313f37fab723860ce6",
     "ehs_final_sha256": "691007c3c808f0ea12230ee42b52110c9f3ff0907451c1e9e7ece2a3b895e8dd",
     "ehs_integration_ui": "GRAMMARLY_REVIEWED_EXACT_READBACK",
-    "ehs_integration_ui_sha256": "3392bd061fc05b9ca4a46379338c4a297fbdb915909fe158c55c03010b178c6d"
+    "ehs_integration_ui_sha256": "3392bd061fc05b9ca4a46379338c4a297fbdb915909fe158c55c03010b178c6d",
+    "emdk_proposal": "EXACT_SAVED_TEXT_RECOVERED",
+    "emdk_proposal_sha256": "be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442",
+    "emdk_scope": "RECOVERED_PROPOSAL_PROSE_ONLY_NOT_SOURCE_METADATA_OR_TECHNICAL_APPROVAL"
   },
   "ehs_source_provenance": {
     "forum_snapshot_date": "2026-10-26",
@@ -392,5 +465,14 @@
     "historical_document_state_verified": false,
     "original_bodies_exported": false,
     "new_forum_content_acquired": false
+  },
+  "emdk_source_provenance": {
+    "forum_snapshot_date": "2026-10-26",
+    "official_text_review_date": "2026-11-10",
+    "historical_document_state_verified": false,
+    "original_bodies_exported": false,
+    "new_forum_content_acquired": false,
+    "maven_latest_release_fields_verified": false,
+    "previous_package_byte_identity_claimed": false
   }
 }
