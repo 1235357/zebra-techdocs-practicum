@@ -14,13 +14,17 @@ class TC26ComparisonTests(unittest.TestCase):
             self.assertFalse(p.forbidden);self.assertEqual(p.assets,['/mobile-evidence/tc26-comparison.css'])
             self.assertEqual(c.get(p.assets[0]).status_code,200)
             for k,v in SECURITY_HEADERS.items():self.assertEqual(res.headers[k],v)
-            self.assertEqual(set(p.links),{'#main','/mobile-evidence/','/mobile-evidence/datawedge-comparison/','https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin','https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/'})
+            base='https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/'
+            expected={'#main','/mobile-evidence/','/mobile-evidence/#ZF-13bfdb2fe504ac65','/mobile-evidence/datawedge-comparison/','https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin',base}
+            expected.update('#'+part+'-'+key for part in ('annotation','edit') for key in 'abc')
+            expected.update(base+'#'+fragment for fragment in ('initscanner','deinitscanner','scanner_statuseventhandler','regarding-emdk-barcode-scanning-apis'))
+            self.assertEqual(set(p.links),expected)
             self.assertEqual(c.get('/mobile-evidence/').text.count('href="'+PATH+'"'),1)
     def test_sources_limits_and_accessibility_structure(self):
         html=(ROOT/'frontend/mobile-evidence/tc26-comparison.html').read_text()
         d=json.loads((ROOT.parent/'research/mobile-software-evidence-20261106/dataset.json').read_text())
         for e in d['cases'][0]['evidence']:self.assertIn(e['quote'],html)
-        for token in ('7.0 identifies the linked documentation','not a mirror','NOT VENDOR-APPROVED','Idle, enabled and no read is pending','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: NOT_RUN','Main deployment: NOT_RUN','<caption>','scope="col"','Skip to comparison'):
+        for token in ('7.0 identifies the linked documentation','not a mirror','NOT VENDOR-APPROVED','Idle state, enabled-scanner check, and no-pending-read check','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: REVIEWED','Main deployment: NOT_RUN','<caption>','scope="col"','Skip to comparison'):
             self.assertIn(token,html)
         self.assertNotIn('lines 304',html)
     def test_protected_branch_serves_neither_asset(self):
