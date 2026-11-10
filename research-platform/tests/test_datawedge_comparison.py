@@ -30,7 +30,7 @@ class ComparisonTests(unittest.TestCase):
         html=(ROOT/'frontend/mobile-evidence/datawedge-comparison.html').read_text()
         d=json.loads((ROOT.parent/'research/mobile-software-evidence-20261106/dataset.json').read_text())
         quote=d['cases'][1]['evidence'][0]['quote'];self.assertIn(quote,html)
-        for token in ('8.1.39','8.1.45','Professional-series','not a mirror','NOT VENDOR-APPROVED','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: REVIEWED','Main deployment: NOT_RUN','Zebra approval: NONE','No new source fetch'):
+        for token in ('8.1.39','8.1.45','Professional-series','not a mirror','NOT VENDOR-APPROVED','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: REVIEWED','Main website: Published 10 November 2026','Zebra approval: NONE','No new source fetch'):
             self.assertIn(token,html)
     def test_review_branch_never_serves_exhibit(self):
         for env in ('production','preview'):

@@ -24,7 +24,7 @@ class TC26ComparisonTests(unittest.TestCase):
         html=(ROOT/'frontend/mobile-evidence/tc26-comparison.html').read_text()
         d=json.loads((ROOT.parent/'research/mobile-software-evidence-20261106/dataset.json').read_text())
         for e in d['cases'][0]['evidence']:self.assertIn(e['quote'],html)
-        for token in ('7.0 identifies the linked documentation','not a mirror','NOT VENDOR-APPROVED','Idle state, enabled-scanner check, and no-pending-read check','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: REVIEWED','Main deployment: NOT_RUN','<caption>','scope="col"','Skip to comparison'):
+        for token in ('7.0 identifies the linked documentation','not a mirror','NOT VENDOR-APPROVED','Idle state, enabled-scanner check, and no-pending-read check','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: REVIEWED','Main website: Published 10 November 2026','<caption>','scope="col"','Skip to comparison'):
             self.assertIn(token,html)
         self.assertNotIn('lines 304',html)
     def test_protected_branch_serves_neither_asset(self):
