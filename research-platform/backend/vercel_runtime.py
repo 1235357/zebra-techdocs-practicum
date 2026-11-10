@@ -13,6 +13,7 @@ FORUM_MAINTAINER_BRANCH = "dev/forum-maintainer-case-20261026"
 SOURCE_REVIEW_BRANCH = "dev/tc75-source-review-20261023"
 MAIN_ROUTING_REVIEW_BRANCH = "dev/main-mobile-evidence-local-20261109"
 MOBILE_EVIDENCE_BRANCH = "dev/mobile-evidence-view-20261106"
+SOURCE_CONTEXT_BRANCH = "dev/datawedge-source-context-20261110"
 READ_ONLY_REVIEW_BRANCHES = (
     "dev/http-smoke-guard-20261106",
     "dev/mobile-software-evidence-20261106",
@@ -41,13 +42,13 @@ def create_vercel_app(values=None):
         return _unavailable_review_app()
     environment = values.get("VERCEL_ENV")
     if (environment == "preview" and
-            values.get("VERCEL_GIT_COMMIT_REF") in (*READ_ONLY_REVIEW_BRANCHES, MOBILE_EVIDENCE_BRANCH)):
+            values.get("VERCEL_GIT_COMMIT_REF") in (*READ_ONLY_REVIEW_BRANCHES, MOBILE_EVIDENCE_BRANCH, SOURCE_CONTEXT_BRANCH)):
         # These exact review branches must never read Preview database config,
         # even if project metadata is missing, incorrect, or asset loading fails.
         if values.get("VERCEL_PROJECT_PRODUCTION_URL") != PUBLIC_HOST:
             return _unavailable_review_app()
         try:
-            if values.get("VERCEL_GIT_COMMIT_REF") == MOBILE_EVIDENCE_BRANCH:
+            if values.get("VERCEL_GIT_COMMIT_REF") in (MOBILE_EVIDENCE_BRANCH, SOURCE_CONTEXT_BRANCH):
                 from .mobile_evidence import create_mobile_evidence_app
                 return create_mobile_evidence_app()
             from .public_demo import create_public_demo_app

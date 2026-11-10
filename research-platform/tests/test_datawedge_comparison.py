@@ -24,13 +24,13 @@ class ComparisonTests(unittest.TestCase):
             self.assertFalse(p.forbidden)
             self.assertEqual(p.assets,['/mobile-evidence/datawedge-comparison.css'])
             self.assertEqual(c.get(p.assets[0]).status_code,200)
-            self.assertEqual(set(p.links),{'/mobile-evidence/#ZF-1b034c8f202807a0','/mobile-evidence/#case-index','https://techdocs.zebra.com/datawedge/8-1/guide/about/','https://developer.zebra.com/forum/25681'})
+            self.assertEqual(set(p.links),{'/mobile-evidence/#ZF-1b034c8f202807a0','/mobile-evidence/#case-index','https://techdocs.zebra.com/datawedge/8-1/guide/about/','https://developer.zebra.com/forum/25681', '#main', '#annotation-a', '#annotation-b', '#annotation-c', '#edit-a', '#edit-b', '#edit-c', 'https://techdocs.zebra.com/datawedge/8-1/guide/about/#overview', 'https://techdocs.zebra.com/datawedge/8-1/guide/about/#newindatawedge81', 'https://techdocs.zebra.com/datawedge/8-1/guide/about/#whichversionisinstalled'})
             self.assertEqual(c.get('/mobile-evidence/').text.count('href="'+PATH+'"'),1)
     def test_exact_existing_quote_and_limits(self):
         html=(ROOT/'frontend/mobile-evidence/datawedge-comparison.html').read_text()
         d=json.loads((ROOT.parent/'research/mobile-software-evidence-20261106/dataset.json').read_text())
         quote=d['cases'][1]['evidence'][0]['quote'];self.assertIn(quote,html)
-        for token in ('8.1.39','8.1.45','Professional-series','not a mirror','NOT VENDOR-APPROVED','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: NOT_RUN','Main deployment: NOT_RUN','Zebra approval: NONE','No new source fetch'):
+        for token in ('8.1.39','8.1.45','Professional-series','not a mirror','NOT VENDOR-APPROVED','Model run: NOT_RUN','Device run: NOT_RUN','Reader evaluation: NOT_RUN','Grammarly: REVIEWED','Main deployment: NOT_RUN','Zebra approval: NONE','No new source fetch'):
             self.assertIn(token,html)
     def test_review_branch_never_serves_exhibit(self):
         for env in ('production','preview'):
