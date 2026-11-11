@@ -9,7 +9,7 @@ import re
 ROOT = Path(__file__).resolve().parents[2]
 INPUT = Path('research-platform/documentation-proposals/proposals.json')
 OUTPUT = Path('research-platform/frontend/mobile-evidence/documentation-proposals.html')
-INPUT_SHA256 = '5e3d16bb3305e5f8d41ba243a3b7ad3499ae51a59df44fa619d601a97ec78202'
+INPUT_SHA256 = '854151740a0c08691e2033d17794b985a33c4be4750b3b2d405da98d5b104334'
 CASE_IDS = ('ZF-5fa823583b6e52d5', 'ZF-16e8ae12dd7704f0', 'ZF-2d4d077ffd880919', 'ZF-b0ecae85e7c986ea', 'ZF-bcf0e6c203210172')
 SCOPES = ('SOFTWARE_PROPOSAL_NOT_DATASET_ADMITTED',) * 5
 SOURCE_URLS = {'D3': 'https://techdocs.zebra.com/emdk-for-android/13-0/tutorial/tutmxappmanager/', 'D4': 'https://techdocs.zebra.com/emdk-for-android/13-0/guide/setup/', 'D5': 'https://techdocs.zebra.com/emdk-for-android/13-0/mx/appmgr/', 'D6': 'https://techdocs.zebra.com/stagenow/latest/ssmusage/', 'D7': 'https://techdocs.zebra.com/datawedge/7-2/guide/input/barcode/#multibarcodedecoding', 'D8': 'https://techdocs.zebra.com/datawedge/7-3/guide/about/#newindatawedge73', 'D9': 'https://techdocs.zebra.com/datawedge/7-3/guide/input/barcode/#multibarcodedecoding', 'D10': 'https://techdocs.zebra.com/emdk-for-xamarin/4-0/guide/about/#apienhancements'}
@@ -32,6 +32,7 @@ EHS_SOURCES_SHA256 = 'a59ecc8eaa18166e19c35f7b8f1c7dd7d02ec4e5cd9cc6e034c7fcf710
 EHS_UI_SHA256 = '3392bd061fc05b9ca4a46379338c4a297fbdb915909fe158c55c03010b178c6d'
 SOURCE_URLS.update({'EMDK14-D1': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/setup/#enableemdksdk', 'EMDK14-D2': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#-emdk-runtime-versions', 'EMDK14-D3': 'https://techdocs.zebra.com/emdk-for-android/14-0/guide/about/#newinemdkforandroid140', 'EMDK14-D4': 'https://zebratech.jfrog.io/ui/native/EMDK-Android/com/symbol/emdk/'})
 CASE_URLS += (('https://developer.zebra.com/content/lastest-version-emdk-sdk-depedency', None),)
+EMDK_COMPARISON_SHA256 = '604c9fac670688e1fd6941ae1ddec2c96e38396455aacac84887598a3139a88a'
 EMDK_CASE_SHA256 = 'f4cbd77fd946bca4f48876ea693c48b7af53a0fa3f0287d46dca6d6cdbd1c830'
 EMDK_SOURCES_SHA256 = '4527159b86ba9ce952aad30a48f367c3d3fab300030d1d80989fc5f888c10da7'
 EMDK_BODY_SHA256 = 'be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442'
@@ -95,7 +96,7 @@ def validate(data):
         annotations = c.get('documentation_annotations', [])
         require(isinstance(annotations, list) and len(annotations) <= 3, 'Invalid annotation count')
         require(all(isinstance(a, dict) for a in annotations), 'Invalid annotation object')
-        require([a.get('source_id') for a in annotations] == ([], ['D8', 'D9', 'D10'], ['B62-D1', 'B62-D1', 'B62-D2'], ['EHS40-D1'] * 3, [])[n], 'Annotation identity/order changed')
+        require([a.get('source_id') for a in annotations] == ([], ['D8', 'D9', 'D10'], ['B62-D1', 'B62-D1', 'B62-D2'], ['EHS40-D1'] * 3, ['EMDK14-D1', 'EMDK14-D2', 'EMDK14-D3'])[n], 'Annotation identity/order changed')
         quote_words = {}
         for annotation in annotations:
             require(set(annotation) == ({'source_id', 'location', 'original_excerpt', 'editorial_note'} | ({'id', 'fragment'} if n == 2 else {'fragment'} if n == 3 else set())), 'Invalid annotation fields')
@@ -104,7 +105,7 @@ def validate(data):
             require(all(isinstance(annotation[k], str) and annotation[k].strip() for k in ('location', 'original_excerpt', 'editorial_note')), 'Invalid annotation text')
             quote_words[sid] = quote_words.get(sid, 0) + len(annotation['original_excerpt'].split())
             require(quote_words[sid] < 80, 'Source quotation exceeds local limit')
-        require(bool(annotations) == (n in (1, 2, 3)), 'Annotation scope changed')
+        require(bool(annotations) == (n in (1, 2, 3, 4)), 'Annotation scope changed')
         if n == 2:
             require(c['sdk_compile'] == 'NOT_RUN', 'Unsupported SDK status')
             require(c['grammarly_review'] == 'PROPOSAL_REVIEWED' and c['proposal_reviewed_sha256'] == PROPOSAL_SHA256, 'Proposal language binding changed')
@@ -121,7 +122,21 @@ def validate(data):
             original = {k: v for k, v in c.items() if k not in ('scope_note_key', 'public_copy_url', 'public_forum_copy_used')}
             require(hashlib.sha256(json.dumps(original, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EHS_CASE_SHA256, 'EHS original fields or evidence limits changed')
         if n == 4:
-            require(hashlib.sha256(json.dumps(c, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EMDK_CASE_SHA256, 'EMDK recovered fields or evidence limits changed')
+            # Keep recovered prose and limits pinned separately from the new annotations.
+            original = {k: v for k, v in c.items() if k != 'comparison_presentation'}
+            original['documentation_annotations'] = []
+            require(hashlib.sha256(json.dumps(original, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EMDK_CASE_SHA256, 'EMDK recovered fields or evidence limits changed')
+            comparison = {'annotations': annotations, 'presentation': c['comparison_presentation']}
+            require(hashlib.sha256(json.dumps(comparison, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EMDK_COMPARISON_SHA256, 'EMDK comparison annotations or scope changed')
+            presentation = c['comparison_presentation']
+            reviewed_copy = '\n\n'.join([presentation[key] for key in ('before_heading', 'after_heading', 'placement_label', 'source_scope')] + [note['editorial_note'] for note in annotations] + [note['location'] for note in annotations]) + '\n'
+            require(hashlib.sha256(reviewed_copy.encode()).hexdigest() == presentation['language_review_sha256'], 'EMDK language-review copy mismatch')
+            # About's two fragments are one canonical page, not two quote budgets.
+            page_words = {}
+            for note in annotations:
+                page = sources[note['source_id']]['url'].split('#', 1)[0]
+                page_words[page] = page_words.get(page, 0) + len(note['original_excerpt'].split())
+            require(all(words <= 25 for words in page_words.values()), 'EMDK canonical-page quotation limit exceeded')
     emdk_sources = [sources[sid] for sid in ('EMDK14-D1', 'EMDK14-D2', 'EMDK14-D3', 'EMDK14-D4')]
     require(hashlib.sha256(json.dumps(emdk_sources, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest() == EMDK_SOURCES_SHA256, 'EMDK source metadata changed')
     require(data['emdk_source_provenance'] == {'forum_snapshot_date': '2026-10-26', 'official_text_review_date': '2026-11-10', 'historical_document_state_verified': False, 'original_bodies_exported': False, 'new_forum_content_acquired': False, 'maven_latest_release_fields_verified': False, 'previous_package_byte_identity_claimed': False}, 'EMDK provenance changed')
@@ -155,16 +170,24 @@ def blocks(text):
 def render_case(case, data, number):
     copy = data['copy']; cid = case['record_id']
     sources = {s['id']: s for s in data['sources']}
+    comparison = case.get('comparison_presentation')
     sections = []
     for key, heading in [('reported_problem', 'report_heading'), ('existing_documentation', 'existing_heading'), ('proposed_insertion', 'insertion_heading'), ('unknowns', 'unknown_heading')]:
-        sections.append(f'<section class="case-section" aria-labelledby="{key}-{cid}"><div class="section-title"><h3 id="{key}-{cid}">{escaped(copy[heading])}</h3></div>{blocks(case[key])}</section>')
+        title = comparison['after_heading'] if comparison and key == 'proposed_insertion' else copy[heading]
+        placement = ''
+        if comparison and key == 'proposed_insertion':
+            target = sources[case['target_document_id']]
+            placement = f'<p><strong>{escaped(comparison["placement_label"])}</strong>: {source_link(target["url"], target["title"])} · {escaped(case["target_placement"])}</p>'
+        sections.append(f'<section class="case-section" aria-labelledby="{key}-{cid}"><div class="section-title"><h3 id="{key}-{cid}">{escaped(title)}</h3></div>{placement}{blocks(case[key])}</section>')
     annotations = []
     for note in case.get('documentation_annotations', []):
         source = sources[note['source_id']]
         note_url = source['url'] + ('#' + note['fragment'] if 'fragment' in note else '')
         annotations.append(f'<div class="document-card"><h4>{source_link(note_url, source["title"])}</h4><p class="small">{escaped(source["version"])} · {escaped(note["location"])}</p><p><strong>{escaped(copy["excerpt_label"])}</strong> {escaped(note["original_excerpt"])}</p><p><strong>{escaped(copy["annotation_label"])}</strong> {escaped(note["editorial_note"])}</p></div>')
     if annotations:
-        sections.insert(2, f'<section class="case-section" aria-labelledby="annotations-{cid}"><div class="section-title"><h3 id="annotations-{cid}">{escaped(copy["annotation_heading"])}</h3></div>{"".join(annotations)}</section>')
+        annotation_heading = comparison['before_heading'] if comparison else copy['annotation_heading']
+        scope = f'<p class="small">{escaped(comparison["source_scope"])}</p>' if comparison else ''
+        sections.insert(2, f'<section class="case-section" aria-labelledby="annotations-{cid}"><div class="section-title"><h3 id="annotations-{cid}">{escaped(annotation_heading)}</h3></div>{scope}{"".join(annotations)}</section>')
     if 'secondary_insertion' in case:
         secondary = case['secondary_insertion']; target = sources[secondary['source_id']]
         position = next(i for i, value in enumerate(sections) if f'id="unknowns-{cid}"' in value)

@@ -30,7 +30,9 @@ class EmdkProposalIntegrationTests(unittest.TestCase):
 
     def test_fifth_case_is_hash_bound_and_never_a_validated_fix(self):
         case=self.data()['cases'][4]
-        self.assertEqual(digest(case),builder.EMDK_CASE_SHA256)
+        original={k:v for k,v in case.items() if k!='comparison_presentation'}
+        original['documentation_annotations']=[]
+        self.assertEqual(digest(original),builder.EMDK_CASE_SHA256)
         for key in case:
             bad=self.data()
             bad['cases'][4][key]='tampered'
@@ -51,7 +53,7 @@ class EmdkProposalIntegrationTests(unittest.TestCase):
                        'latest and release values were not verified','No dependencies were installed or resolved',
                        'This reader check has not been run','does not establish compatibility, a root cause, or a successful repair']:
             self.assertIn(phrase,text)
-        self.assertEqual(case['documentation_annotations'],[])
+        self.assertEqual([a['source_id'] for a in case['documentation_annotations']],['EMDK14-D1','EMDK14-D2','EMDK14-D3'])
         self.assertEqual(case['target_fragment'],'enableemdksdk')
         self.assertEqual(case['target_document_id'],'EMDK14-D1')
         self.assertIn('step 1(c)',case['target_placement'])
@@ -97,7 +99,7 @@ class EmdkProposalIntegrationTests(unittest.TestCase):
 
     def test_no_private_sources_external_assets_or_extra_quotes(self):
         data=self.data();text=builder.render_html(data)
-        self.assertEqual(sum(len(c.get('documentation_annotations', [])) for c in data['cases']),9)
+        self.assertEqual(sum(len(c.get('documentation_annotations', [])) for c in data['cases']),12)
         for value in ['app.grammarly.com','/workspace/','PROPOSAL.recovered.txt','grammarly-body.json',
                       'case_provenance.json','archive_path','author_name','Zebra_Forum_Backup_2026-10-26.zip']:
             self.assertNotIn(value,text)

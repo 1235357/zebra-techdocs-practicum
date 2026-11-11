@@ -225,7 +225,26 @@
       "target_document_id": "EMDK14-D1",
       "target_fragment": "enableemdksdk",
       "target_placement": "Enable EMDK SDK, immediately after the dependency example in step 1(c).",
-      "documentation_annotations": [],
+      "documentation_annotations": [
+        {
+          "source_id": "EMDK14-D1",
+          "location": "Enable EMDK SDK, step 1(c): dependency example",
+          "original_excerpt": "compileOnly 'com.symbol:emdk:x.x.x'",
+          "editorial_note": "Keep this dependency example. Insert the proposed version-selection note immediately after it. Link readers to the separate explanations for the runtime and plug-in before they choose a version."
+        },
+        {
+          "source_id": "EMDK14-D2",
+          "location": "EMDK Runtime Versions, first paragraph",
+          "original_excerpt": "versions 11.0 and 13.0 are functionally identical and interchangeable",
+          "editorial_note": "Keep the official runtime note unchanged. Link to it from the Setup addition. Its statement concerns the named desktop and device versions; it does not identify a Maven artifact or establish every feature on the devices in the question."
+        },
+        {
+          "source_id": "EMDK14-D3",
+          "location": "New in EMDK for Android 14.0, opening requirement",
+          "original_excerpt": "Requires EMDK for Android plug-in 14.0.0",
+          "editorial_note": "Keep this release requirement unchanged. Link to it from the conditional Profile Manager bullet in the Setup addition. A plug-in requirement is not a Maven dependency version."
+        }
+      ],
       "qa_admitted": false,
       "customer_scope_confirmed": false,
       "model_input": false,
@@ -238,7 +257,16 @@
       "zebra_approval": "NONE",
       "official_documentation_edit": "NOT_APPLIED",
       "grammarly_review": "EXACT_SAVED_TEXT_RECOVERED",
-      "proposal_reviewed_sha256": "be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442"
+      "proposal_reviewed_sha256": "be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b4442",
+      "comparison_presentation": {
+        "before_heading": "Before: current documentation",
+        "after_heading": "After: proposed addition (not applied)",
+        "placement_label": "Proposed insertion location",
+        "source_scope": "Short excerpts checked against the official EMDK for Android 14.0 pages on 11 November 2026. The full pages remain at their source links. This proposal connects existing explanations; it does not report a reproduced software error or an applied documentation change.",
+        "language_review": "GRAMMARLY_REVIEWED_EXACT_READBACK",
+        "language_scope": "NEW_ANNOTATIONS_LOCATION_LABELS_AND_COMPARISON_COPY_ONLY; EXISTING_PROPOSAL_REVIEW_UNCHANGED",
+        "language_review_sha256": "00e47683c9950cbf5525a460cf9818c986b0ea689604cce93a5db6ef64732f82"
+      }
     }
   ],
   "copy": {

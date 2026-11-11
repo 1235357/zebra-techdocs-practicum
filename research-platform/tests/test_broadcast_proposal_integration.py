@@ -110,7 +110,7 @@ class BroadcastProposalIntegrationTests(unittest.TestCase):
         self.assertIn('No public archive copy was used for this case.',text)
         self.assertNotIn('Both cases come from',text)
         self.assertIn('For the AppManager and Instant Reporting cases',text)
-        self.assertEqual(sum(len(c.get('documentation_annotations',[])) for c in data['cases']),9)
+        self.assertEqual(sum(len(c.get('documentation_annotations',[])) for c in data['cases']),12)
 
     def test_private_support_and_new_json_paths_are_not_served(self):
         paths=['/language_review/new-ui-copy.json','/inputs/','/PROPOSAL.reviewed.md','/README.md','/documentation-proposals/proposals.json','/evidence/setup.html','/grammarly_review/manifest.json','/receipts/prose-mapping.json','/documentation-proposals/%2e%2e/proposals.json']

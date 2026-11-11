@@ -114,7 +114,7 @@ class EhsProposalIntegrationTests(unittest.TestCase):
         data=self.data()
         self.assertEqual(data['counts'],{'device_runs':0,'model_runs':0,'software_documentation_proposals':5,'verified_fixes':0})
         self.assertEqual(len(data['sources']),17)
-        self.assertEqual(sum(len(c.get('documentation_annotations',[])) for c in data['cases']),9)
+        self.assertEqual(sum(len(c.get('documentation_annotations',[])) for c in data['cases']),12)
         for key,value in [('qa_admitted',True),('root_cause_verified',True),('customer_scope_confirmed',True),('model_input',True),('device_run','PASS'),('model_run','PASS'),('reader_evaluation','PASS'),('official_documentation_edit','APPLIED'),('zebra_approval','APPROVED')]:
             bad=self.data();bad['cases'][3][key]=value
             with self.subTest(key=key),self.assertRaises(ValueError):builder.render_html(bad)
