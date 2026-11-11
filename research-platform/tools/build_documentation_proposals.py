@@ -39,6 +39,16 @@ EMDK_BODY_SHA256 = 'be3eb99d86ede347199bea8276b232bb53feb503c146ba3c560504ddac0b
 ALLOWED_URLS = frozenset(SOURCE_URLS.values()) | frozenset(u for pair in CASE_URLS for u in pair if u) | ANNOTATION_URLS
 PROPOSAL_SHA256 = '30c4a2ec6b8e1a31a08d6b1a33e6b31c53c5eb557e18c5986f104e3ad46c2183'
 
+ADDITIONAL_INPUT = Path('research-platform/documentation-proposals/additional-cases.json')
+ADDITIONAL_SHA256 = '340a6431233a23438641b43b517076d141dced63f320b0acfeed922e30d57636'
+ADDITIONAL_CONTENT_SHA256 = '698c5dc928e5baeabd3ef4b8cb2d9aedf977762e9a9afbfbd0b09ed192b928fc'
+ADDITIONAL_CASE_IDS = ('ZF-9654d98532d21b1d', 'ZF-d19627eb162c4aee')
+ADDITIONAL_SOURCE_URLS = {'I1': 'https://techdocs.zebra.com/datawedge/13-0/guide/api/importconfig/', 'I2': 'https://developer.android.com/about/versions/11/privacy/storage#other-apps-data', 'I3': 'https://techdocs.zebra.com/datawedge/13-0/guide/settings/', 'N1': 'https://techdocs.zebra.com/datawedge/13-0/guide/api/notify/', 'A1': 'https://developer.android.com/reference/android/media/ToneGenerator', 'R1': 'https://techdocs.zebra.com/datawedge/13-0/guide/api/resultinfo/'}
+ADDITIONAL_FORUM_URLS = ('https://developer.zebra.com/content/import-datawedge-profile-intent', 'https://developer.zebra.com/content/notify-api-and-tc21')
+ADDITIONAL_QUESTION_HASHES = ('c5d1001acd51d1d2c4a91381960058db2ad06159763782b89bba20079c646212', 'e6576681b45c29c0cdcffcb2ca3b54bd917310dbd33f6d2e67c2318bdc6bd9fe')
+ADDITIONAL_FRAGMENT_URLS = frozenset(('https://techdocs.zebra.com/datawedge/13-0/guide/api/importconfig/#examplecode', 'https://techdocs.zebra.com/datawedge/13-0/guide/api/importconfig/#mainbundle', 'https://techdocs.zebra.com/datawedge/13-0/guide/api/importconfig/#resultbundle', 'https://techdocs.zebra.com/datawedge/13-0/guide/api/notify/', 'https://techdocs.zebra.com/datawedge/13-0/guide/api/notify/#examplecode', 'https://techdocs.zebra.com/datawedge/13-0/guide/api/notify/#notify', 'https://techdocs.zebra.com/datawedge/13-0/guide/api/resultinfo/'))
+ALLOWED_URLS |= frozenset(ADDITIONAL_SOURCE_URLS.values()) | frozenset(ADDITIONAL_FORUM_URLS) | ADDITIONAL_FRAGMENT_URLS
+
 
 
 def require(ok, reason):
@@ -214,15 +224,121 @@ def render_case(case, data, number):
 <footer class="case-footer"><a href="#case-index">{escaped(copy['nav_title'])}</a><a href="/mobile-evidence/#case-index">{escaped(copy['nav_report'])}</a></footer></article>'''
 
 
-def render_html(data):
+
+def additional_language_copy(data):
+    values = list(data['copy'].values())
+    for case in data['cases']:
+        values += [case[key] for key in ('title', 'question', 'provenance', 'limits')]
+        if case['follow_up']:
+            values.append(case['follow_up']['text'])
+        for note in case['annotations']:
+            values += [note['location'], note['note']]
+        values += [case['proposal'][key] for key in ('location', 'heading', 'text')]
+    for source in data['sources']:
+        values += [source['title'], source['version']]
+    return '\n\n'.join(values) + '\n'
+
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'Duplicate JSON key')
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError('Non-finite JSON value: ' + value)
+
+
+def read_additional(root=ROOT):
+    path = fixed_path(root, ADDITIONAL_INPUT)
+    require(path.is_file() and path.stat().st_size <= 64 * 1024, 'Missing or oversized additional input')
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == ADDITIONAL_SHA256, 'Additional input digest mismatch')
+    return json.loads(raw, object_pairs_hook=strict_object, parse_constant=reject_constant)
+
+
+def validate_additional(data):
+    require(type(data) is dict and set(data) == {'schema_version', 'artifact_id', 'batch_manifest_sha256', 'counts', 'language_review', 'language_sha256', 'copy', 'sources', 'cases'}, 'Invalid additional fields')
+    require(type(data['schema_version']) is int and data['schema_version'] == 1 and data['artifact_id'] == 'zebra-two-case-comparison-20261111', 'Invalid additional artifact')
+    require(data['counts'] == {'additional_documentation_proposals': 2, 'device_runs': 0, 'model_runs': 0, 'verified_fixes': 0}, 'Additional scope counts changed')
+    require(tuple(c['record_id'] for c in data['cases']) == ADDITIONAL_CASE_IDS, 'Additional case identity changed')
+    require({s['id']: s['url'] for s in data['sources']} == ADDITIONAL_SOURCE_URLS and len(data['sources']) == 6, 'Additional sources changed')
+    require(data['language_review'] == 'GRAMMARLY_REVIEWED_EXACT_READBACK', 'Additional language review missing')
+    require(hashlib.sha256(additional_language_copy(data).encode()).hexdigest() == data['language_sha256'], 'Additional language copy mismatch')
+    quote_words = {}
+    for index, case in enumerate(data['cases']):
+        require(case['source_url'] == ADDITIONAL_FORUM_URLS[index], 'Additional forum binding changed')
+        require(case['question_origin'] == 'OFFLINE_ARCHIVE_ORIGINAL_QUESTION' and case['question_installed_version'] is None, 'Original question scope changed')
+        require(case['question_sha256'] == ADDITIONAL_QUESTION_HASHES[index] == hashlib.sha256(case['question'].encode()).hexdigest(), 'Original question changed')
+        require(all(case[key] is False for key in ('qa_admitted', 'model_input', 'root_cause_verified')), 'Additional case promotion')
+        require(all(case[key] == 'NOT_RUN' for key in ('device_run', 'reader_evaluation', 'model_run')), 'Additional execution claim')
+        require(case['zebra_approval'] == 'NONE' and case['official_documentation_edit'] == 'NOT_APPLIED', 'Additional adoption claim')
+        require(case['source_ids'] == (['I1', 'I2', 'I3', 'R1'], ['N1', 'A1', 'R1'])[index], 'Additional evidence cross-join')
+        if index == 0:
+            require(case['follow_up'] is None, 'Unsupported Import follow-up')
+        else:
+            follow = case['follow_up']
+            require(follow['origin'] == 'PUBLIC_THREAD_WEB_RETRIEVAL' and follow['reported_datawedge_version'] == '8.2.60' and follow['outcome'] == 'AUTHOR_REPORTED_NOT_INDEPENDENTLY_TESTED', 'Forum outcome scope changed')
+        require(len(case['annotations']) == 3, 'Missing source comparisons')
+        for note in case['annotations']:
+            require(note['source_id'] in case['source_ids'], 'Annotation not joined')
+            page = ADDITIONAL_SOURCE_URLS[note['source_id']].split('#', 1)[0]
+            quote_words[page] = quote_words.get(page, 0) + len(note['quote'].split())
+            require(page + ('#' + note['fragment'] if note['fragment'] else '') in ADDITIONAL_FRAGMENT_URLS, 'Unreviewed fragment')
+        proposal = case['proposal']
+        require(proposal['source_id'] == proposal['code_source_id'] == ('I1', 'N1')[index], 'Proposal target cross-join')
+        page = ADDITIONAL_SOURCE_URLS[proposal['code_source_id']].split('#', 1)[0]
+        quote_words[page] = quote_words.get(page, 0) + len(proposal['code_before'].split())
+    require(all(words <= 25 for words in quote_words.values()), 'Canonical page quote budget exceeded')
+    # Exact canonical pin rejects extra fields, type substitutions, and unreviewed prose.
+    canonical = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    require(hashlib.sha256(canonical).hexdigest() == ADDITIONAL_CONTENT_SHA256, 'Additional reviewed content mismatch')
+
+
+def render_additional_case(case, data, number, old_copy):
+    copy = data['copy']; cid = case['record_id']; sources = {s['id']: s for s in data['sources']}
+    def section(key, heading, body):
+        return f'<section class="case-section" aria-labelledby="{key}-{cid}"><div class="section-title"><h3 id="{key}-{cid}">{escaped(heading)}</h3></div>{body}</section>'
+    def link(sid, fragment=''):
+        source = sources[sid]
+        return source_link(source['url'].split('#', 1)[0] + ('#' + fragment if fragment else ''), source['title'])
+    content = section('question', copy['question_heading'], blocks(case['question']) + blocks(case['provenance']))
+    if case['follow_up']:
+        content += section('followup', copy['followup_heading'], blocks(case['follow_up']['text']))
+    annotations = ''.join(f'<div class="document-card"><h4>{link(note["source_id"], note["fragment"])}</h4><p class="small">{escaped(sources[note["source_id"]]["version"])} · {escaped(note["location"])}</p><p><strong>{escaped(copy["excerpt_label"])}</strong>: {escaped(note["quote"])}</p><p><strong>{escaped(copy["annotation_label"])}</strong>: {escaped(note["note"])}</p></div>' for note in case['annotations'])
+    content += section('before', copy['before_heading'], blocks(copy['version_scope']) + annotations)
+    proposal = case['proposal']
+    after = f'<p><strong>{escaped(copy["placement_label"])}</strong>: {link(proposal["source_id"], proposal["fragment"])} · {escaped(proposal["location"])}</p><h4>{escaped(proposal["heading"])}</h4>' + blocks(proposal['text'])
+    code = f'<p>{link(proposal["code_source_id"], proposal["code_fragment"])}</p>'
+    for label, key in [('before_code', 'code_before'), ('after_code', 'code_after')]:
+        lines = '<br>'.join('<code>' + escaped(line) + '</code>' for line in proposal[key].splitlines())
+        code += f'<div class="document-card"><h4>{escaped(copy[label])}</h4><p class="record-id">{lines}</p></div>'
+    after += code + blocks(copy['code_scope'])
+    content += section('after', copy['after_heading'], after)
+    content += section('limits', copy['limits_heading'], blocks(case['limits']) + blocks(copy['status_note']))
+    cards = ''.join(f'<div class="document-card"><h4>{source_link(sources[sid]["url"], sources[sid]["title"])}</h4><p class="small">{escaped(sources[sid]["version"])}</p></div>' for sid in case['source_ids'])
+    content += section('additional-sources', copy['source_heading'], cards)
+    return f'''<article class="case" id="{cid}" aria-labelledby="title-{cid}">
+<header class="case-header"><div class="case-number" aria-hidden="true">{number:02d}</div><div><p class="eyebrow">{escaped(copy['status'])}</p><h2 id="title-{cid}">{escaped(case['title'])}</h2><p class="record-id">{cid}</p></div></header>
+<section class="case-section"><p>{source_link(case['source_url'], copy['source_label'])}</p><p>{escaped(copy['status_note'])}</p></section>
+{content}<footer class="case-footer"><a href="#case-index">{escaped(old_copy['nav_title'])}</a><a href="/mobile-evidence/#case-index">{escaped(old_copy['nav_report'])}</a></footer></article>'''
+
+
+def render_html(data, additional=None):
     validate(data); c = data['copy']
+    additional = read_additional() if additional is None else additional
+    validate_additional(additional)
     cases = '\n'.join(render_case(case, data, n) for n, case in enumerate(data['cases'], 1))
-    case_links = ''.join(f'<li><a href="#{escaped(case["record_id"])}">{escaped(case["title"])}</a></li>' for case in data['cases'])
+    cases += '\n' + '\n'.join(render_additional_case(case, additional, n, c) for n, case in enumerate(additional['cases'], 6))
+    case_links = ''.join(f'<li><a href="#{escaped(case["record_id"])}">{escaped(case["title"])}</a></li>' for case in data['cases'] + additional['cases'])
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer"><title>{escaped(c['page_title'])}</title><link rel="stylesheet" href="/mobile-evidence/style.css"></head>
 <body><a class="skip-link" href="#report">{escaped(c['nav_title'])}</a>
 <header class="site-header"><a class="brand" href="/">Zebra research prototype</a><a class="small" href="/mobile-evidence/#case-index">{escaped(c['nav_report'])}</a></header>
 <main id="report"><section class="hero" aria-labelledby="page-title"><div><p class="eyebrow">10 NOV 2026 / READ-ONLY</p><h1 id="page-title">{escaped(c['hero_title'])}</h1><p class="hero-description">{escaped(c['hero_description'])}</p><p><a href="#ZF-bcf0e6c203210172">{escaped(data['cases'][4]['title'])}</a></p></div><aside class="boundary-card"><h2>{escaped(c['boundary_title'])}</h2><p>{escaped(c['boundary_description'])}</p><p>{escaped(c['boundary_scope'])}</p></aside></section>
+<section class="boundaries" aria-labelledby="additional-title"><div><h2 id="additional-title">{escaped(additional['copy']['nav_heading'])}</h2></div><div>{blocks(additional['copy']['intro'])}</div></section>
 <div class="report-layout"><nav id="case-index" class="case-index" aria-labelledby="index-title"><h2 id="index-title">{escaped(c['nav_title'])}</h2><ol>{case_links}</ol><p class="index-note">{escaped(c['index_scope'])}</p><div class="index-secondary"><a href="/mobile-evidence/#case-index">{escaped(c['nav_report'])}</a><a href="/">{escaped(c['nav_home'])}</a></div></nav><div class="case-list">{cases}</div></div>
 <section class="boundaries" aria-labelledby="limits-title"><div><h2 id="limits-title">{escaped(c['provenance_heading'])}</h2></div><div class="boundary-grid">{''.join('<section><p>'+escaped(c[key])+'</p></section>' for key in ['provenance_text','broadcast_provenance','ehs_provenance','official_limit','publication_limit','source_rights','page_safety'])}</div></section></main>
 <footer class="site-footer"><p>{escaped(c['footer'])}</p><a href="/">{escaped(c['nav_home'])}</a></footer></body></html>
@@ -230,7 +346,7 @@ def render_html(data):
 
 
 def build(root=ROOT, check=False):
-    content = render_html(read_input(root)).encode()
+    content = render_html(read_input(root), read_additional(root)).encode()
     require(len(content) <= 256 * 1024, 'Oversized output')
     target = fixed_path(root, OUTPUT)
     require(not target.exists() or target.is_file(), 'Output not a regular file')

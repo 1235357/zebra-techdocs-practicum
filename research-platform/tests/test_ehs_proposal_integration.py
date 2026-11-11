@@ -20,7 +20,7 @@ class EhsProposalIntegrationTests(unittest.TestCase):
     def test_original_three_articles_are_exact(self):
         text=builder.render_html(self.data())
         articles={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
-        self.assertEqual(len(articles),5)
+        self.assertEqual(len(articles),7)
         self.assertEqual({cid:articles[cid] for cid in PRIOR_ARTICLE_HASHES},PRIOR_ARTICLE_HASHES)
 
     def test_exact_reviewed_ehs_fields_and_sources_are_preserved(self):

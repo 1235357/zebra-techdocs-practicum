@@ -25,7 +25,7 @@ class EmdkProposalIntegrationTests(unittest.TestCase):
         self.assertEqual(digest(data['sources'][:13]),PRIOR_SOURCES)
         html=builder.render_html(data)
         articles={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',html,re.S)}
-        self.assertEqual(len(articles),5)
+        self.assertEqual(len(articles),7)
         self.assertEqual({k:articles[k] for k in PRIOR_ARTICLES},PRIOR_ARTICLES)
 
     def test_fifth_case_is_hash_bound_and_never_a_validated_fix(self):
