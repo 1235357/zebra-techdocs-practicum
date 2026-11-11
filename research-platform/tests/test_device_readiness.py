@@ -73,6 +73,136 @@ def at(value, path):
     return value
 
 
+
+# Exact dated evolution from reviewed main 41f2a6e4b016ac9bd98987be5d30291f14066aa9.
+# SHA-256 and Git blob SHA-1 are deliberately not interchangeable.
+# The historical map below/above is retained verbatim; no baseline refresh.
+TRANSITIONS_20261111 = (
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/tools/build_method_analysis.py',
+        'before': 'af42d25143fa170e9928b5727d9e228ee6cecd5d',
+        'after': '55fd9751d66ce3c690e1a6957eb355938447a140',
+        'reason': 'Validate and render the dated saved UI-mode observations.',
+    },
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/frontend/mobile-evidence/method-analysis.html',
+        'before': '152729b71f3f17d510357fee6370b386dc8e4f14',
+        'after': '549cf158f1674330d7e05066df919f48eaf26bed',
+        'reason': 'Present the complete dated saved inputs, responses and caveats.',
+    },
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/frontend/mobile-evidence/method-analysis.css',
+        'before': '6f8e156cec794b54c5359c4a89e63df0994bd062',
+        'after': '2de2326cbbb1fd201430dadb30adcf1bfd5a34e8',
+        'reason': 'Style complete observation text and responsive native expanders.',
+    },
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/tests/test_method_analysis.py',
+        'before': '8b95c4746050f84ccb39abb52f1854f4d2abb6a4',
+        'after': '0d6243eab6df8ae9bdfe33aefebc56180ce774ff',
+        'reason': 'Verify the dated observation contract and preserved historical layer.',
+    },
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/tests/test_enterprise_browser_listener.py',
+        'before': '71e84f14928112d73f7e263c0873ba94cddecfa2',
+        'after': 'd751f4a9fbe8cbf25c09f0cf690629f83c5a6b73',
+        'reason': 'Evolve the earlier method HTML preservation guard explicitly.',
+    },
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/tests/test_scanner_state_case.py',
+        'before': '4ac86fbfa02583602d3764f2b4abf33dfd297b84',
+        'after': 'f185b937a6074d11cbc8e2105047679f645dd754',
+        'reason': 'Consume the validated method HTML transition in the scanner-state preservation check.',
+    },
+    {
+        'algorithm': 'git-blob-sha1',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/tests/test_android_integration.py',
+        'before': '39503c836eb5475fe2eeb789517784d94a41f103',
+        'after': 'f8f057744f1d5bbf644c6fa6d88bfbd5e22e0b1b',
+        'reason': 'Evolve the Android preservation guard after its dependencies.',
+    },
+)
+
+
+def preservation_expectations_20261111(transitions, root=ROOT):
+    """Apply only this dated, exact release transition; never refresh a baseline."""
+    expected = dict(FROZEN_BASELINE_BLOBS)
+    allowed = (
+        ('research-platform/tools/build_method_analysis.py', 'Validate and render the dated saved UI-mode observations.'),
+        ('research-platform/frontend/mobile-evidence/method-analysis.html', 'Present the complete dated saved inputs, responses and caveats.'),
+        ('research-platform/frontend/mobile-evidence/method-analysis.css', 'Style complete observation text and responsive native expanders.'),
+        ('research-platform/tests/test_method_analysis.py', 'Verify the dated observation contract and preserved historical layer.'),
+        ('research-platform/tests/test_enterprise_browser_listener.py', 'Evolve the earlier method HTML preservation guard explicitly.'),
+        ('research-platform/tests/test_scanner_state_case.py', 'Consume the validated method HTML transition in the scanner-state preservation check.'),
+        ('research-platform/tests/test_android_integration.py', 'Evolve the Android preservation guard after its dependencies.'),
+    )
+    fields = {'algorithm', 'release', 'baseline', 'path', 'before', 'after', 'reason'}
+    if type(transitions) not in (tuple, list):
+        raise ValueError('Transition ledger must be a tuple or list')
+    seen = set()
+    for entry in transitions:
+        if type(entry) is not dict or set(entry) != fields:
+            raise ValueError('Unknown or missing transition fields')
+        if any(type(value) is not str for value in entry.values()):
+            raise ValueError('Transition fields must be strings')
+        path = entry['path']
+        if path in seen:
+            raise ValueError('Duplicate transition path')
+        seen.add(path)
+        if path not in expected:
+            raise ValueError('Orphan transition path')
+        if path not in dict(allowed):
+            raise ValueError('Unapproved transition path')
+        if entry['algorithm'] != 'git-blob-sha1':
+            raise ValueError('Wrong transition algorithm')
+        if entry['release'] != 'saved-ui-mode-observations-20261111':
+            raise ValueError('Wrong transition release')
+        if entry['baseline'] != '41f2a6e4b016ac9bd98987be5d30291f14066aa9':
+            raise ValueError('Wrong transition baseline')
+        if entry['reason'] != dict(allowed)[path]:
+            raise ValueError('Wrong transition reason')
+        for key in ('before', 'after'):
+            value = entry[key]
+            if len(value) != 40 or any(c not in '0123456789abcdef' for c in value):
+                raise ValueError('Invalid transition digest')
+        if entry['before'] != expected[path]:
+            raise ValueError('Broken transition before chain')
+        if entry['after'] == entry['before']:
+            raise ValueError('No-op transition')
+        expected[path] = entry['after']
+    if tuple(entry['path'] for entry in transitions) != tuple(path for path, _ in allowed):
+        raise ValueError('Exact transition targets and order required')
+    # Actual-byte validation covers every original entry, including paths that
+    # have no transition. No preserved file is skipped or repinned from disk.
+    for path, wanted in expected.items():
+        raw = (root / path).read_bytes()
+        actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        if actual != wanted:
+            label = 'Transition after mismatch: ' if path in seen else 'Preserved baseline mismatch: '
+            raise ValueError(label + path)
+    return expected
+
+
 class Elements(HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
@@ -776,7 +906,7 @@ class DeviceReadinessTests(unittest.TestCase):
 
     def test_all_frozen_baseline_blobs_except_two_permitted_files_unchanged(self):
         self.assertEqual(len(FROZEN_BASELINE_BLOBS), 339)
-        for relative, expected in FROZEN_BASELINE_BLOBS.items():
+        for relative, expected in preservation_expectations_20261111(TRANSITIONS_20261111).items():
             with self.subTest(path=relative):
                 raw = (ROOT / relative).read_bytes()
                 actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
@@ -1233,6 +1363,79 @@ FROZEN_BASELINE_BLOBS = {'.github/workflows/demo-tests.yml': '24d855ba157e0d7ef7
  'tests/project-review.test.mjs': 'f8979c40b94732bfaaefd2c6de60bead879f62b3',
  'tests/walkthrough.test.mjs': '57abe1183b22a9d8b030a9fd66372679a0557761'}
 
+
+
+class PreservationTransitionTests20261111(unittest.TestCase):
+    def test_dated_transition_rejects_malformed_or_unapproved_entries(self):
+        changes = (
+            ('wrong algorithm', {'algorithm': 'sha256'}, 'Wrong transition algorithm'),
+            ('wrong release', {'release': 'unreviewed-release'}, 'Wrong transition release'),
+            ('wrong baseline', {'baseline': '0' * 40}, 'Wrong transition baseline'),
+            ('wrong reason', {'reason': 'unreviewed change'}, 'Wrong transition reason'),
+            ('orphan', {'path': 'research-platform/unlisted-20261111.txt'}, 'Orphan transition path'),
+            ('unapproved existing', {'path': next(path for path in FROZEN_BASELINE_BLOBS if path not in
+                {entry['path'] for entry in TRANSITIONS_20261111})}, 'Unapproved transition path'),
+            ('broken before', {'before': '0' * 40}, 'Broken transition before chain'),
+            ('no-op', {'after': TRANSITIONS_20261111[0]['before']}, 'No-op transition'),
+            ('malformed digest', {'after': 'not-a-digest'}, 'Invalid transition digest'),
+            ('boolean digest', {'after': True}, 'Transition fields must be strings'),
+            ('unknown field', {'unreviewed': 'extra'}, 'Unknown or missing transition fields'),
+        )
+        for label, change, message in changes:
+            with self.subTest(case=label):
+                ledger = copy.deepcopy(list(TRANSITIONS_20261111))
+                ledger[0].update(change)
+                with self.assertRaisesRegex(ValueError, message):
+                    preservation_expectations_20261111(ledger)
+        for label, mutate, message in (
+            ('duplicate', lambda rows: rows.append(copy.deepcopy(rows[0])), 'Duplicate transition path'),
+            ('missing entry', lambda rows: rows.pop(), 'Exact transition targets and order required'),
+            ('missing field', lambda rows: rows[0].pop('reason'), 'Unknown or missing transition fields'),
+        ):
+            with self.subTest(case=label):
+                ledger = copy.deepcopy(list(TRANSITIONS_20261111))
+                mutate(ledger)
+                with self.assertRaisesRegex(ValueError, message):
+                    preservation_expectations_20261111(ledger)
+        if len(TRANSITIONS_20261111) > 1:
+            with self.assertRaisesRegex(ValueError, 'Exact transition targets and order required'):
+                preservation_expectations_20261111(list(reversed(TRANSITIONS_20261111)))
+        with self.assertRaisesRegex(ValueError, 'ledger must be a tuple or list'):
+            preservation_expectations_20261111({})
+
+    def test_dated_transition_requires_the_actual_after_bytes(self):
+        ledger = copy.deepcopy(list(TRANSITIONS_20261111))
+        # A well-formed but wrong digest cannot authorize the current file bytes.
+        first = ledger[0]['after']
+        wrong = ('1' if first[0] != '1' else '2') + first[1:]
+        if wrong == ledger[0]['before']:
+            wrong = ('3' if first[0] != '3' else '4') + first[1:]
+        ledger[0]['after'] = wrong
+        with self.assertRaisesRegex(ValueError, 'Transition after mismatch'):
+            preservation_expectations_20261111(ledger)
+
+    def test_dated_transition_rejects_unlisted_baseline_changes(self):
+        protected = next(path for path in FROZEN_BASELINE_BLOBS if path not in
+                         {entry['path'] for entry in TRANSITIONS_20261111})
+        target = ROOT / protected
+        original_read = Path.read_bytes
+
+        def changed_read(path):
+            raw = original_read(path)
+            return raw + b'\nUNREVIEWED' if path == target else raw
+
+        with patch.object(Path, 'read_bytes', new=changed_read):
+            with self.assertRaisesRegex(ValueError, 'Preserved baseline mismatch'):
+                preservation_expectations_20261111(TRANSITIONS_20261111)
+
+    def test_dated_transition_preserves_the_original_map_and_exact_scope(self):
+        original = dict(FROZEN_BASELINE_BLOBS)
+        evolved = preservation_expectations_20261111(TRANSITIONS_20261111)
+        self.assertEqual(FROZEN_BASELINE_BLOBS, original)
+        self.assertEqual(len(original), 339)
+        self.assertEqual(set(evolved), set(original))
+        self.assertEqual({path for path in original if original[path] != evolved[path]},
+                         {entry['path'] for entry in TRANSITIONS_20261111})
 
 if __name__ == '__main__':
     unittest.main()

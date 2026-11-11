@@ -31,6 +31,7 @@ REPORT_FILES = (
     ("/documentation-proposals/enterprise-browser-listener/evidence.json", "enterprise-browser-listener.json", "application/json"),
     ("/method-analysis/", "method-analysis.html", "text/html"),
     ("/method-analysis/evidence.json", "method-analysis.json", "application/json"),
+    ("/method-analysis/observations.json", "method-observations.json", "application/json"),
     ("/method-analysis/style.css", "method-analysis.css", "text/css"),
     ("/documentation-proposals/", "documentation-proposals.html", "text/html"),
     ("/mobile-evidence/", "index.html", "text/html"),

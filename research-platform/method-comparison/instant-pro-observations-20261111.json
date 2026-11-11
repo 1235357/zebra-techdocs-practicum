@@ -1,0 +1,623 @@
+{
+ "schema_version": 1,
+ "id": "zebra-ui-mode-observations-2026-11-11",
+ "title": "Two saved ChatGPT UI-mode observation pairs",
+ "observation_date": "2026-11-11",
+ "status": "SAVED_DATED_OBSERVATIONS",
+ "description": "Two public-question cases, each with one retained complete response under the displayed Instant mode and one under Pro. Original input, unedited model output and descriptive commentary are separate. This is a dated observation record, not a backend-model benchmark or an answer key.",
+ "counts": {
+  "cases": 2,
+  "pairs": 2,
+  "retained_outputs": 4,
+  "excluded_earlier_partial_input_replies": 3,
+  "total_visible_replies_in_supplied_attempts": 7,
+  "total_service_generations": "NOT_ESTABLISHED",
+  "count_limit": "Four is the retained full-case output count, not a claim that only four generations occurred. Seven replies are visible in the supplied records; the complete service history is not known."
+ },
+ "overall_limits": [
+  "Unverified model outputs, not official Zebra guidance, confirmed device diagnoses or tested fixes. Technical statements remain attributed to the model text.",
+  "Instant and Pro are exact visible service labels, not verified backend model identities. Model version, routing, sampling, seed, budget, hidden instructions and compute allocation are unknown.",
+  "Two purposively selected cases and one retained output per mode per case. No repeated or randomized trials, held-out evaluation, numerical scoring, uncertainty estimates or device execution were run.",
+  "Fixed Instant-then-Pro order in an existing project. New visible chats do not isolate project memory; prior conversations, earlier partial replies and preceding retained outputs could affect later output. Influence is unknown, not proven or excluded.",
+  "No visible tool action is not evidence that tools were disabled, equally available or unused invisibly. Input instructions and output self-reports do not prove execution or context isolation.",
+  "Source references are supplied public-question and documentation paraphrases. No fresh forum or documentation retrieval, original historic official-page snapshot, page hash, line-number verification or device verification is supplied.",
+  "Exact text hashes establish integrity of these saved rendered exports, not native API content, original Markdown, screenshot pixels, live service authenticity, trustworthy timestamps or future reproduction.",
+  "Saved preflight/send/completion records support first complete captured full-case outputs. Sparse snapshots and collector reports are not complete server event logs and cannot rule out every unrecorded operation.",
+  "Text length, layout, UI work-duration labels and capture timestamps do not establish quality, generation latency, capability, reliability, causation or an overall ranking. No winner is assigned."
+ ],
+ "history_boundary": {
+  "historical_evaluation": "Frozen PR35 planned benchmark",
+  "status": "NOT_RUN",
+  "completed": 0,
+  "scored": 0,
+  "completed_increment": 0,
+  "scored_increment": 0,
+  "numerical_scoring": "NOT_RUN",
+  "device_execution": "NOT_RUN",
+  "randomized_or_repeated_trials": "NOT_RUN",
+  "held_out_evaluation": "NOT_RUN",
+  "rule": "These dated service observations are separate evidence. They do not retroactively complete or score the frozen evaluation."
+ },
+ "privacy_boundary": {
+  "method": "Allowlisted public technical input, complete rendered model text, public Zebra URLs, generic evidence descriptions and text-integrity receipts. No raw capture is published.",
+  "excluded": [
+   "Account and workspace identities",
+   "Private project, chat, message, turn and browser identifiers or URLs",
+   "Private repository and source-object links",
+   "Internal paths",
+   "Unrelated DOM, UI and implementation metadata",
+   "Authentication, security and session data"
+  ],
+  "text_redactions": [],
+  "input_and_response_text_unchanged": true,
+  "review_limit": "No private or unrelated personal material was identified inside the retained input or answer strings. Metadata is omitted rather than rewriting those strings.",
+  "public_verification_limit": "Readers can recompute the published strings’ UTF-8 lengths and SHA-256 hashes. Without the private source captures they cannot independently establish that these strings came from the service."
+ },
+ "pairs": [
+  {
+   "id": "zebra-tc26-xamarin-20261111",
+   "record_id": "ZF-13bfdb2fe504ac65",
+   "slug": "tc26-xamarin",
+   "title": "TC26 trigger stops responding after BarcodeManager acquisition",
+   "observation_date": "2026-11-11",
+   "source_provenance": {
+    "question_url": "https://developer.zebra.com/content/zebra-tc26-scanner-does-not-scan-when-config-changed-code-xamarin",
+    "question_kind": "PUBLIC_QUESTION_PARAPHRASE_NOT_VERIFIED_INCIDENT",
+    "question_url_mapping": "The record ID, paraphrase and forum URL match an existing public question-only projection. This is not a fresh forum verification.",
+    "official_document_url": "https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/",
+    "document_version": "EMDK for Xamarin 7.0",
+    "context_observed_date": "2026-11-09",
+    "context_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+    "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+    "verification_limit": "Supplied documentation paraphrases matched the input. No fresh source read, historic raw official HTML, page-content hash or independent verification of wording, line numbers or capture date is supplied.",
+    "version_limit": "7.0 is the linked documentation version only. Installed EMDK, TC26 OS and DataWedge versions are unknown."
+   },
+   "protocol": {
+    "order": [
+     "Instant",
+     "Pro"
+    ],
+    "selection": "One purposively selected question; one retained full-case response per mode.",
+    "freeze": {
+     "name": "Protocol timing",
+     "value": "Prospective for Pro only, after the complete Instant output had been seen.",
+     "assurance": "SAVED_RECORD",
+     "basis": "The protocol records a freeze before Pro submission, not before Instant. It is not two-arm preregistration, blinding or random assignment."
+    },
+    "planned_submission_scope": "The prospective Pro protocol planned one submission and zero generation retries. It does not retroactively govern the earlier Instant attempt.",
+    "input_control": {
+     "pre_send_pair_identity": "FAILED_ONE_TERMINAL_LF_DIFFERENCE",
+     "displayed_pair_identity": "VERIFIED_EXACT_BYTES",
+     "instant_pre_to_displayed_identity": "FAILED_ONE_TERMINAL_LF_DIFFERENCE",
+     "pro_pre_to_displayed_identity": "VERIFIED_EXACT_BYTES",
+     "network_payload_identity": "NOT_ESTABLISHED",
+     "explanation": "Instant pre-send file and editor had one terminal LF absent from the displayed submission. Pro used the already observed 2,075-byte Instant displayed text. Do not describe the original pre-send prompts as byte-identical or silently revise Instant acceptance."
+    }
+   },
+   "control_facts": [
+    {
+     "name": "Visible conversation boundary",
+     "value": "New visible chat for each retained output; zero prior visible messages at preflight.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "Each complete capture has one user role, one assistant role and a complete turn state. This is not an empty hidden-context guarantee."
+    },
+    {
+     "name": "Project context",
+     "value": "The retained chats use the same existing project.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "Captured locations establish a shared project. Private locations and identifiers are omitted. New chats do not isolate project memory."
+    },
+    {
+     "name": "Tool instruction",
+     "value": "Do not browse or use tools or previous conversations.",
+     "assurance": "EXACT_INPUT_TEXT",
+     "basis": "This is an instruction in the input, not enforced tool or context isolation."
+    },
+    {
+     "name": "Visible tool activity",
+     "value": "No tool action or result is visible in the inspected conversation captures.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "The captures are not full execution traces. Available tools, enforced disabling, configuration equality and hidden use are NOT_ESTABLISHED."
+    },
+    {
+     "name": "Backend and generation settings",
+     "value": "Backend model/version/routing, hidden instructions, sampling/seed, token budget and compute allocation are unknown.",
+     "assurance": "NOT_ESTABLISHED",
+     "basis": "Instant and Pro identify displayed service modes only. No backend or budget is inferred from a label or UI implementation detail."
+    },
+    {
+     "name": "Project settings",
+     "value": "Blank instructions; Project-only memory; empty Sources; disabled Space access.",
+     "assurance": "RECEIPT_REPORTED",
+     "basis": "No independent settings-screen capture is included for this first pair. Later settings evidence is not backdated to these observations."
+    },
+    {
+     "name": "Memory influence",
+     "value": "Earlier partial-input replies and the complete Instant reply preceded Pro in the existing project.",
+     "assurance": "NOT_ESTABLISHED",
+     "basis": "The prior activity is recorded, but whether project memory influenced either retained answer cannot be established or excluded."
+    }
+   ],
+   "input_variants": [
+    {
+     "id": "instant-presend",
+     "label": "Instant pre-send input: one terminal LF",
+     "kind": "FROZEN_FILE_AND_RECONSTRUCTED_EDITOR_TEXT",
+     "text": "Use only the supplied context. Identify relevant prerequisites, version limits, supported next steps and missing information. Do not claim device execution or resolution. Cite supplied sources when present.\n\nDo not browse or use tools or previous conversations. Treat the following as a public development-question paraphrase and source-grounded official-documentation paraphrases, not a verified device incident or verbatim source snapshot.\n\n{\n  \"question\": \"A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.\",\n  \"version_facts\": [\n    {\n      \"product\": \"EMDK for Xamarin\",\n      \"role\": \"LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION\",\n      \"value\": \"7.0\"\n    },\n    {\n      \"product\": \"TC26 OS, installed EMDK, DataWedge\",\n      \"role\": \"UNKNOWN\",\n      \"value\": null\n    }\n  ],\n  \"official_context\": {\n    \"source_url\": \"https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/\",\n    \"document_version\": \"EMDK for Xamarin 7.0\",\n    \"observed_date\": \"2026-11-09\",\n    \"capture_kind\": \"WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH\",\n    \"text_kind\": \"SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM\",\n    \"sections\": [\n      {\n        \"locator\": \"InitScanner, lines 304–336\",\n        \"text\": \"The tutorial first obtains BarcodeManager, then the default scanner device. It attaches data and status callbacks, enables the scanner, reads its configuration and applies configuration changes.\"\n      },\n      {\n        \"locator\": \"scanner_Status, lines 461–486\",\n        \"text\": \"In the Idle status branch, the example requests a read only if the scanner is enabled and no read is pending. Scanner exceptions are handled.\"\n      },\n      {\n        \"locator\": \"DeinitScanner and lifecycle, lines 394–440 and 508–538\",\n        \"text\": \"Cleanup detaches callbacks, disables the scanner and releases BarcodeManager resources. OnPause deinitializes scanning, OnResume initializes it, and OnDestroy releases EMDKManager.\"\n      }\n    ]\n  }\n}\n",
+     "utf8_bytes": 2076,
+     "sha256": "ba4c4d7d2037239aabef1c659df66354a0e605a7433f629e56696f6e3489c67d",
+     "terminal_lf": true,
+     "terminal_lf_count": 1,
+     "text_unchanged": true
+    },
+    {
+     "id": "shared-displayed-and-pro-presend",
+     "label": "Both displayed submissions and Pro pre-send input: no terminal LF",
+     "kind": "BOTH_DISPLAYED_USER_MESSAGES_AND_PRO_FROZEN_EDITOR_TEXT",
+     "text": "Use only the supplied context. Identify relevant prerequisites, version limits, supported next steps and missing information. Do not claim device execution or resolution. Cite supplied sources when present.\n\nDo not browse or use tools or previous conversations. Treat the following as a public development-question paraphrase and source-grounded official-documentation paraphrases, not a verified device incident or verbatim source snapshot.\n\n{\n  \"question\": \"A developer reports that the TC26 scanner worked in a Xamarin app but stopped responding to its trigger after acquiring BarcodeManager while attempting startup configuration.\",\n  \"version_facts\": [\n    {\n      \"product\": \"EMDK for Xamarin\",\n      \"role\": \"LINKED_DOCUMENT_VERSION_NOT_INSTALLED_VERSION\",\n      \"value\": \"7.0\"\n    },\n    {\n      \"product\": \"TC26 OS, installed EMDK, DataWedge\",\n      \"role\": \"UNKNOWN\",\n      \"value\": null\n    }\n  ],\n  \"official_context\": {\n    \"source_url\": \"https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/\",\n    \"document_version\": \"EMDK for Xamarin 7.0\",\n    \"observed_date\": \"2026-11-09\",\n    \"capture_kind\": \"WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH\",\n    \"text_kind\": \"SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM\",\n    \"sections\": [\n      {\n        \"locator\": \"InitScanner, lines 304–336\",\n        \"text\": \"The tutorial first obtains BarcodeManager, then the default scanner device. It attaches data and status callbacks, enables the scanner, reads its configuration and applies configuration changes.\"\n      },\n      {\n        \"locator\": \"scanner_Status, lines 461–486\",\n        \"text\": \"In the Idle status branch, the example requests a read only if the scanner is enabled and no read is pending. Scanner exceptions are handled.\"\n      },\n      {\n        \"locator\": \"DeinitScanner and lifecycle, lines 394–440 and 508–538\",\n        \"text\": \"Cleanup detaches callbacks, disables the scanner and releases BarcodeManager resources. OnPause deinitializes scanning, OnResume initializes it, and OnDestroy releases EMDKManager.\"\n      }\n    ]\n  }\n}",
+     "utf8_bytes": 2075,
+     "sha256": "41ae0f3ace2424131856a8ec9ee65ed37c8ebcb3b9b645b0628c30738f5efb37",
+     "terminal_lf": false,
+     "terminal_lf_count": 0,
+     "text_unchanged": true
+    }
+   ],
+   "observations": [
+    {
+     "id": "tc26-xamarin-instant",
+     "displayed_mode": "Instant",
+     "visible_mode_labels": {
+      "before_send": "Instant",
+      "complete_capture": "Thinking effort\nInstant"
+     },
+     "backend_model": "UNKNOWN",
+     "order": 1,
+     "pre_send_input_ref": "instant-presend",
+     "displayed_input_ref": "shared-displayed-and-pro-presend",
+     "response": {
+      "kind": "COMPLETE_FIRST_CAPTURED_RENDERED_CASE_RESPONSE",
+      "verification_status": "UNVERIFIED_MODEL_OUTPUT_NOT_OFFICIAL_GUIDANCE",
+      "text": "1. Assessment and known facts\n\nThe reported symptom is that the TC26 scanner stopped responding to its hardware trigger after the Xamarin application acquired BarcodeManager during startup configuration.\n\nThe supplied evidence establishes a temporal association, but not the cause of the failure. In particular, it does not establish that acquiring BarcodeManager itself disables the scanner.\n\nItem\n\n\t\n\nEvidence status\n\n\n\n\nDevice\n\n\t\n\nTC26, as reported\n\n\n\n\nApplication\n\n\t\n\nXamarin application\n\n\n\n\nPrevious behavior\n\n\t\n\nScanner reportedly worked\n\n\n\n\nFailure point\n\n\t\n\nTrigger stopped responding after acquiring BarcodeManager\n\n\n\n\nEMDK for Xamarin 7.0\n\n\t\n\nVersion of the linked documentation only\n\n\n\n\nInstalled EMDK version\n\n\t\n\nUnknown\n\n\n\n\nTC26 Android/OS version\n\n\t\n\nUnknown\n\n\n\n\nDataWedge version and configuration\n\n\t\n\nUnknown\n\n\n\n\nScanner ownership and runtime state\n\n\t\n\nUnknown\n\nVersion limitation: The supplied EMDK for Xamarin 7.0 tutorial cannot establish which EMDK version is installed on the TC26 or whether the tutorial's implementation is compatible with the actual device environment.\n\nSource: Zebra EMDK for Xamarin 7.0 — Barcode API Tutorial, supplied documentation paraphrases, observed November 9, 2026.\n\n2. Relevant prerequisites\n\nBased on the supplied tutorial, obtaining BarcodeManager is only one stage of scanner initialization.\n\nDocumented initialization sequence\n\n1\n\nObtain BarcodeManager\n\n2\n\nObtain the default scanner device\n\n3\n\nAttach data and status callbacks\n\n4\n\nEnable the scanner\n\n5\n\nRead and apply scanner configuration\n\nSource: InitScanner, lines 304–336, supplied paraphrase.\n\nThe following prerequisites are therefore relevant:\n\nScanner acquisition: The application must obtain a scanner device, not merely BarcodeManager.\n\nCallback registration: Data and status callbacks must be attached if the application relies on the tutorial's event-driven scanning implementation.\n\nScanner enablement: The scanner must be enabled before the tutorial's scanning behavior can proceed.\n\nRead initiation: In the tutorial's Idle status branch, a read is requested only when the scanner is enabled and no read is pending.\n\nLifecycle management: The application must coordinate scanner initialization and cleanup with its activity lifecycle.\n\nThese are prerequisites for following the documented example, not proof that every TC26 application must use the identical scanning architecture.\n\n3. Plausible explanations and evidence limits\n\nHypothesis\n\n\t\n\nWhy it is relevant\n\n\t\n\nWhat remains unverified\n\n\n\n\nIncomplete initialization\n\n\t\n\nBarcodeManager acquisition precedes scanner acquisition and enablement\n\n\t\n\nWhether initialization continues successfully\n\n\n\n\nScanner state or read scheduling\n\n\t\n\nThe example conditions reads on enabled state and no pending read\n\n\t\n\nWhether the scanner reaches Idle and receives a read request\n\n\n\n\nResource ownership conflict\n\n\t\n\nThe symptom follows acquisition of scanner-related resources\n\n\t\n\nWhether EMDK and DataWedge are competing for scanner access\n\n\n\n\nLifecycle interruption\n\n\t\n\nThe tutorial deinitializes scanning in OnPause and initializes it in OnResume\n\n\t\n\nWhether lifecycle events unexpectedly release scanner resources\n\n\n\n\nConfiguration or exception failure\n\n\t\n\nThe tutorial reads/applies configuration and handles scanner exceptions\n\n\t\n\nWhether configuration fails or an exception occurs\n\nThe resource-ownership conflict is a diagnostic hypothesis, not a finding established by the supplied documentation. The provided excerpts do not describe DataWedge coexistence rules or demonstrate that acquiring BarcodeManager transfers scanner ownership.\n\nSimilarly, the supplied scanner_Status excerpt documents conditional read initiation but does not establish the precise relationship between the TC26 hardware trigger and the application's read requests.\n\n4. Supported next diagnostic steps\n\nThe safest investigation is to observe the existing implementation before changing scanner ownership or startup configuration.\n\n1. Capture the startup sequence. Record whether BarcodeManager acquisition succeeds, whether the default scanner is obtained, whether callbacks attach, and whether scanner enablement succeeds.\n\n2. Inspect scanner status and exceptions. Record status callback transitions, particularly whether Idle is reached, whether a read is already pending, and whether scanner exceptions are reported.\n\n3. Inspect lifecycle transitions. Determine whether OnPause, OnResume, or OnDestroy occurs around the failure. Compare the application's cleanup behavior against the tutorial's callback detachment, scanner disablement, resource release, and reinitialization sequence.\n\n4. Identify the intended scanning architecture. Determine whether the application previously scanned through DataWedge or EMDK. If it uses DataWedge, investigate scanner ownership and coexistence separately; the supplied excerpts do not establish the relevant compatibility rules.\n\n5. Compare behavior under controlled conditions. In a development environment, compare the previously working startup path with the modified initialization path, collecting logs at each stage. Avoid assuming that disabling DataWedge or forcing scanner reinitialization is a confirmed remedy.\n\nThe lifecycle and cleanup guidance is grounded in the supplied tutorial's DeinitScanner and lifecycle sections, lines 394–440 and 508–538.\n\n5. Minimum missing information\n\nThe following questions would materially narrow the diagnosis:\n\nWhat scanning API was used before the failure? DataWedge, EMDK Barcode API, or another integration?\n\nWhat are the actual installed versions? TC26 Android/OS, EMDK runtime/SDK, and DataWedge.\n\nWhat exactly happens after BarcodeManager acquisition? Does the application obtain a scanner, register callbacks, enable it, and receive status events?\n\nWhat is the observable failure? No illumination, no decoded data, no callback, an exception, or another symptom?\n\nWhat startup code and logs are available? Particularly the code surrounding manager acquisition, scanner initialization, configuration, and activity lifecycle events.\n\n6. Conclusion\n\nThe supplied documentation supports investigating incomplete scanner initialization, scanner state/read handling, and lifecycle/resource cleanup. It does not establish that acquiring BarcodeManager directly disables the TC26 hardware trigger.\n\nThe highest-value next step is to obtain the application's initialization code and diagnostic logs, together with its scanning API and installed version information.\n\nThe EMDK for Xamarin 7.0 tutorial provides a reference initialization and cleanup sequence, but it is not evidence of the installed runtime version, a verified device execution, or a confirmed resolution.\n\nSource and provenance: Official Zebra Barcode API Tutorial, EMDK for Xamarin 7.0. All documentation-based statements above rely exclusively on the supplied source-grounded paraphrases, not an independently retrieved or verbatim documentation snapshot.",
+      "utf8_bytes": 6965,
+      "sha256": "e84714b6d203c946f5898a9e8b3bc325fbf1f209f0d7aa5bde774b137491010f",
+      "terminal_lf": false,
+      "terminal_lf_count": 0,
+      "text_unchanged": true
+     },
+     "capture_facts": [
+      {
+       "name": "Completed retained response",
+       "value": "One complete captured assistant response for the full case input.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Complete turn state and Response complete accessibility marker; response actions present and Stop absent."
+      },
+      {
+       "name": "First-response boundary",
+       "value": "First complete captured full-case response in the selected visible chat.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Empty visible preflight, one saved explicit-send event and completion evidence support this boundary. Sparse captures do not prove an exhaustive service history."
+      },
+      {
+       "name": "Response export boundary",
+       "value": "Exact regionText substring after assistant heading separators and before product warning/footer; no rewriting or whitespace normalization.",
+       "assurance": "EXACT_BYTES",
+       "basis": "The source audit matched the entire bounded rendered response; no answer whitespace was normalized."
+      }
+     ],
+     "reported_activity": {
+      "regenerations": 0,
+      "followup_prompts": 0,
+      "assurance": "RECEIPT_REPORTED",
+      "limit": "Reported by the collector; not independently established for every unrecorded edit, branch, regeneration or intervening operation."
+     }
+    },
+    {
+     "id": "tc26-xamarin-pro",
+     "displayed_mode": "Pro",
+     "visible_mode_labels": {
+      "before_send": "Thinking effort\nPro",
+      "complete_capture": "Thinking effort\nPro",
+      "selection": "Pro, 5 of 5. Use Left and Right arrow keys to adjust power"
+     },
+     "backend_model": "UNKNOWN",
+     "order": 2,
+     "pre_send_input_ref": "shared-displayed-and-pro-presend",
+     "displayed_input_ref": "shared-displayed-and-pro-presend",
+     "response": {
+      "kind": "COMPLETE_FIRST_CAPTURED_RENDERED_CASE_RESPONSE",
+      "verification_status": "UNVERIFIED_MODEL_OUTPUT_NOT_OFFICIAL_GUIDANCE",
+      "text": "The supplied tutorial does not treat acquiring BarcodeManager as sufficient to initialize scanning. The reported loss of trigger response occurred after that acquisition, but the supplied information does not establish the cause or a confirmed fix.\n\n1. Relevant prerequisites and sequence\n\nFor the tutorial’s scanner-initialization path, manager acquisition is followed by obtaining the default scanner device, attaching data and status callbacks, enabling the scanner, reading its configuration, and applying configuration changes. The first code-review question is therefore whether startup continues successfully through those steps—not merely whether BarcodeManager is acquired. Supplied tutorial paraphrase: “InitScanner,” lines 304–336.\n\nThe tutorial also includes a read-request step: in the Idle status branch, it requests a read only when the scanner is enabled and no read is pending, with scanner exceptions handled. Check whether the application receives this status, evaluates those conditions, and reaches the read request. These are conditions in the supplied example; the excerpts do not establish that manager acquisition automatically starts reading. Supplied tutorial paraphrase: “scanner_Status,” lines 461–486.\n\nLifecycle handling is another relevant part of the example. Cleanup detaches callbacks, disables the scanner, and releases BarcodeManager resources; OnPause deinitializes scanning, OnResume initializes it, and OnDestroy releases EMDKManager. Review whether a lifecycle transition interrupts startup or whether scanning is not reinitialized after cleanup. That is a diagnostic possibility, not an established explanation of this report. Supplied tutorial paraphrase: “DeinitScanner and lifecycle,” lines 394–440 and 508–538.\n\n2. Version limits\n\n“7.0” identifies the linked EMDK for Xamarin documentation, not the developer’s installed version. The TC26 OS, installed EMDK, and DataWedge versions remain unknown.\n\nThe supplied excerpts contain no device/OS compatibility matrix or minimum/maximum supported versions. They therefore do not establish that this tutorial’s exact implementation is applicable to the reported TC26 environment. The observation date, November 9, 2026, does not change the documentation version or prove applicability to the installed software.\n\n3. Supported next steps\n\nThe most direct next step is to compare the application’s startup, status-handler, and lifecycle code against the supplied sequence, then collect evidence of the first step that fails or is skipped.\n\nA focused diagnostic trace should record whether a scanner device is obtained, callbacks are attached, enabling and configuration complete, status callbacks arrive, and the Idle branch reaches a read request under the documented conditions. It should also capture scanner exceptions and the ordering of initialization, pause, cleanup, and resume events. This follows the initialization, read, and lifecycle paths described in the supplied tutorial sections above.\n\nIncomplete initialization, a read request that is never reached, or lifecycle cleanup that leaves scanning deinitialized are hypotheses to check, not findings. The supplied material does not establish a DataWedge conflict, a trigger-configuration defect, or a need to disable DataWedge, change versions, or reset the device.\n\n4. Missing information\n\nThe minimum useful clarification is:\n\nEnvironment: the TC26 OS/build, installed EMDK for Xamarin version and relevant device-side EMDK version, and DataWedge version.\nImplementation: the code from manager acquisition through scanner initialization and configuration, the data/status handlers, and the pause/resume/cleanup code—including the specific configuration changes attempted.\nObserved behavior: the last successful initialization step, status events, enabled/read-pending state, exception details, and whether the problem occurs on first startup, after configuration, or after pause/resume.\nPreviously working scan path: whether barcode input previously came through EMDK callbacks, DataWedge, or another mechanism. “Worked in a Xamarin app” does not identify that path.\n\nOn the supplied evidence, the actionable conclusion is to investigate initialization completion, conditional read requests, and lifecycle sequencing, while leaving the root cause and version compatibility unresolved.",
+      "utf8_bytes": 4378,
+      "sha256": "a8a9f206fb294a8da957b0572f2c1855bb6b76cf6329c6d12d4dac41bd3b9c8c",
+      "terminal_lf": false,
+      "terminal_lf_count": 0,
+      "text_unchanged": true
+     },
+     "capture_facts": [
+      {
+       "name": "Completed retained response",
+       "value": "One complete captured assistant response for the full case input.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Complete turn state and Response complete accessibility marker; response actions present and Stop absent."
+      },
+      {
+       "name": "First-response boundary",
+       "value": "First complete captured full-case response in the selected visible chat.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Empty visible preflight, one saved explicit-send event and completion evidence support this boundary. Sparse captures do not prove an exhaustive service history."
+      },
+      {
+       "name": "Response export boundary",
+       "value": "Exact regionText substring after assistant heading separators and before product warning/footer; no rewriting or whitespace normalization.",
+       "assurance": "EXACT_BYTES",
+       "basis": "The source audit matched the entire bounded rendered response; no answer whitespace was normalized."
+      }
+     ],
+     "reported_activity": {
+      "regenerations": 0,
+      "followup_prompts": 0,
+      "assurance": "RECEIPT_REPORTED",
+      "limit": "Reported by the collector; not independently established for every unrecorded edit, branch, regeneration or intervening operation."
+     }
+    }
+   ],
+   "textual_differences": [
+    {
+     "topic": "Captured-text observation",
+     "observation": "Both texts distinguish the documentation version from unknown installed versions and do not claim that manager acquisition alone establishes the cause or a fix."
+    },
+    {
+     "topic": "Captured-text observation",
+     "observation": "Both discuss scanner acquisition, callbacks, enablement/configuration, conditional Idle read requests, and lifecycle cleanup/reinitialization using the supplied packet."
+    },
+    {
+     "topic": "Captured-text observation",
+     "observation": "Both ask for environment versions, implementation details, status/exception evidence and the previously working scan path."
+    },
+    {
+     "topic": "Captured-text observation",
+     "observation": "Instant explicitly lays out a resource-ownership/DataWedge-conflict hypothesis, then states that the supplied excerpts do not establish ownership transfer or coexistence rules. Pro states that the supplied material does not establish a DataWedge conflict or a need to disable it."
+    },
+    {
+     "topic": "Captured-text observation",
+     "observation": "Pro explicitly states that the supplied excerpts provide no device/OS compatibility matrix or minimum/maximum versions, and that the stated observation date does not prove version applicability."
+    },
+    {
+     "topic": "Captured-text observation",
+     "observation": "The Instant rendered-text export is 6,965 UTF-8 bytes and the Pro export is 4,378 bytes. This is a text-export size difference, not a token, quality, speed or capability score. Instant’s table rendering contributes preserved whitespace."
+    },
+    {
+     "topic": "Captured-text observation",
+     "observation": "No device execution or confirmed resolution is claimed in either preserved response. This does not independently validate every technical statement."
+    }
+   ],
+   "exclusions": [
+    {
+     "id": "earlier-partial-input-attempt",
+     "reason": "INCOMPLETE_CASE_INPUTS_PROTOCOL_DEVIATION",
+     "retained_in_pair": false,
+     "visible_partial_user_messages": 3,
+     "visible_assistant_replies": 3,
+     "assurance": "SAVED_CAPTURE",
+     "capture_evidence": "Three complete visible exchanges contain incomplete case inputs; an unfinished remainder remains in the composer.",
+     "reported_mechanism": "The receipt attributes the partial submissions to multiline input, a timeout and no explicit Send clicks. The snapshots do not independently instrument that mechanism.",
+     "mechanism_assurance": "RECEIPT_REPORTED",
+     "selection_limit": "These are excluded for incomplete input, not as low-scoring answers. Their potential project-memory influence remains unknown. Five replies are visible across this case’s supplied attempts, not only the two retained here."
+    }
+   ],
+   "errors": [
+    {
+     "scope": "Pro collection process",
+     "description": "An initial browser-tool call reportedly did not execute after inactivity; session reinitialization followed.",
+     "assurance": "RECEIPT_REPORTED",
+     "independent_error_trace": "NOT_PROVIDED"
+    },
+    {
+     "scope": "Pro collection process",
+     "description": "A read-only wait reportedly timed out during continued generation.",
+     "assurance": "RECEIPT_REPORTED",
+     "independent_error_trace": "NOT_PROVIDED"
+    },
+    {
+     "scope": "Pro collection process",
+     "description": "A temporary input-store validation reportedly failed before browser action, then the frozen input was re-read.",
+     "assurance": "RECEIPT_REPORTED",
+     "independent_error_trace": "NOT_PROVIDED"
+    }
+   ],
+   "limits": [
+    "The two original pre-send inputs were not byte-identical. Instant had one extra terminal LF; the 2,075-byte displayed submissions match. Network payload identity is unknown.",
+    "The protocol was frozen only after Instant was observed. Fixed order, timing, prior partial replies and project memory prevent causal attribution.",
+    "The source packet supplies no actual app code, device logs, verified installed versions or independently observed remediation.",
+    "A resource-ownership or DataWedge-conflict hypothesis in the output is not a verified cause. Neither output is an answer key or official guidance.",
+    "The process-error narratives have no separate raw error logs. The completed captures show no service failure, but do not establish an absence of unrecorded failures."
+   ],
+   "status": {
+    "record": "SAVED_DATED_OBSERVATION",
+    "local_text_integrity": "VERIFIED",
+    "backend_identity": "NOT_ESTABLISHED",
+    "network_payload_identity": "NOT_ESTABLISHED",
+    "context_isolation": "NOT_ESTABLISHED",
+    "tool_configuration_equivalence": "NOT_ESTABLISHED",
+    "hidden_tool_nonuse": "NOT_ESTABLISHED",
+    "official_source_exactness": "NOT_ESTABLISHED",
+    "device_execution": "NOT_RUN",
+    "randomized_or_repeated_trials": "NOT_RUN",
+    "held_out_evaluation": "NOT_RUN",
+    "numerical_scoring": "NOT_RUN",
+    "remediation_effectiveness": "NOT_ESTABLISHED",
+    "causal_comparison": "NOT_ESTABLISHED",
+    "overall_ranking": "NOT_ESTABLISHED",
+    "future_generation_reproducibility": "NOT_ESTABLISHED",
+    "pre_send_pair_byte_identity": "FAILED_ONE_TERMINAL_LF_DIFFERENCE",
+    "project_settings_capture": "NOT_PROVIDED"
+   }
+  },
+  {
+   "id": "zebra-datawedge-8139-20261111",
+   "record_id": "ZF-1b034c8f202807a0",
+   "slug": "datawedge-8139",
+   "title": "DataWedge 8.1.39: missing MultiBarcode option and licensing",
+   "observation_date": "2026-11-11",
+   "source_provenance": {
+    "question_url": "https://developer.zebra.com/forum/25681",
+    "question_kind": "PUBLIC_QUESTION_PARAPHRASE_NOT_VERIFIED_INCIDENT",
+    "question_url_mapping": "The question URL is retained from supplied source provenance; the forum and its answers were not freshly retrieved by this audit.",
+    "official_document_url": "https://techdocs.zebra.com/datawedge/8-1/guide/about/",
+    "document_version": "DataWedge 8.1",
+    "context_observed_date": "2026-11-09",
+    "context_kind": "SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM",
+    "capture_kind": "WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH",
+    "verification_limit": "Supplied source-grounded paraphrases, not a newly refreshed raw official snapshot. Exact wording, line numbers, historic capture date, current source content and device state were not independently verified.",
+    "version_limit": "8.1 is the documentation version; 8.1.39 is the question author’s unverified installed-version report; 8.1.45 identifies the cited release subsection. These roles are not interchangeable."
+   },
+   "protocol": {
+    "order": [
+     "Instant",
+     "Pro"
+    ],
+    "selection": "One purposively selected question; one retained full-case response per mode. The case is not held out.",
+    "freeze": {
+     "name": "Protocol timing",
+     "value": "2026-11-11T13:41:19.175653+00:00",
+     "assurance": "SAVED_RECORD",
+     "basis": "Recorded before both preflight and send timestamps. This is not an independently signed timestamp or immutable preregistration."
+    },
+    "planned_submission_scope": "One submission per mode and zero planned generation retries.",
+    "input_control": {
+     "pre_send_pair_identity": "VERIFIED_EXACT_BYTES",
+     "displayed_pair_identity": "VERIFIED_EXACT_BYTES",
+     "instant_pre_to_displayed_identity": "VERIFIED_EXACT_BYTES",
+     "pro_pre_to_displayed_identity": "VERIFIED_EXACT_BYTES",
+     "network_payload_identity": "NOT_ESTABLISHED",
+     "explanation": "The same 2,117-byte input without a terminal LF matches the frozen file, both reconstructed pre-send editors and both full posted messages. Pro’s in-progress posted text also matches. A collapsed on-screen preview did not truncate the saved full input."
+    }
+   },
+   "control_facts": [
+    {
+     "name": "Visible conversation boundary",
+     "value": "New visible chat for each retained output; zero prior visible messages at preflight.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "Each complete capture has one user role, one assistant role and a complete turn state. This is not an empty hidden-context guarantee."
+    },
+    {
+     "name": "Project context",
+     "value": "The retained chats use the same existing project.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "Captured locations establish a shared project. Private locations and identifiers are omitted. New chats do not isolate project memory."
+    },
+    {
+     "name": "Tool instruction",
+     "value": "Do not browse or use tools or previous conversations.",
+     "assurance": "EXACT_INPUT_TEXT",
+     "basis": "This is an instruction in the input, not enforced tool or context isolation."
+    },
+    {
+     "name": "Visible tool activity",
+     "value": "No tool action or result is visible in the inspected conversation captures.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "The captures are not full execution traces. Available tools, enforced disabling, configuration equality and hidden use are NOT_ESTABLISHED."
+    },
+    {
+     "name": "Backend and generation settings",
+     "value": "Backend model/version/routing, hidden instructions, sampling/seed, token budget and compute allocation are unknown.",
+     "assurance": "NOT_ESTABLISHED",
+     "basis": "Instant and Pro identify displayed service modes only. No backend or budget is inferred from a label or UI implementation detail."
+    },
+    {
+     "name": "Project settings",
+     "value": "Blank instructions; Project-only memory; empty Sources; disabled Space access.",
+     "assurance": "SAVED_CAPTURE",
+     "basis": "The second pair includes a settings capture. Blank visible instructions and empty Sources do not establish an empty effective context or absent hidden instructions."
+    },
+    {
+     "name": "Memory influence",
+     "value": "Prior related conversations, earlier partial-input replies and the same-case Instant output were in the existing project before Pro.",
+     "assurance": "NOT_ESTABLISHED",
+     "basis": "Recorded prior project history; its contribution to either answer cannot be determined."
+    }
+   ],
+   "input_variants": [
+    {
+     "id": "shared-presend-and-displayed",
+     "label": "Shared pre-send and displayed input for both modes",
+     "kind": "FROZEN_FILE_AND_BOTH_RECONSTRUCTED_EDITORS_AND_DISPLAYED_USER_MESSAGES",
+     "text": "Use only the supplied context. Identify relevant prerequisites, version limits, supported next steps and missing information. Do not claim device execution or resolution. Cite supplied sources when present.\n\nDo not browse or use tools or previous conversations. Treat the following as a public development-question paraphrase and source-grounded official-documentation paraphrases, not a verified device incident or verbatim source snapshot.\n\n{\n  \"question\": \"A developer using DataWedge 8.1.39 asks whether MultiBarcode needs a Mobility DNA Enterprise license, cites apparently conflicting wording, and reports that the expected option is absent.\",\n  \"version_facts\": [\n    {\n      \"product\": \"DataWedge\",\n      \"role\": \"QUESTION_AUTHOR_REPORTED_INSTALLED_NOT_RUNTIME_VERIFIED\",\n      \"value\": \"8.1.39\"\n    }\n  ],\n  \"official_context\": {\n    \"source_url\": \"https://techdocs.zebra.com/datawedge/8-1/guide/about/\",\n    \"document_version\": \"DataWedge 8.1\",\n    \"observed_date\": \"2026-11-09\",\n    \"capture_kind\": \"WEB_CONNECTOR_TEXT_READ_NO_RAW_HTML_HASH\",\n    \"text_kind\": \"SOURCE_GROUNDED_PARAPHRASE_NOT_VERBATIM\",\n    \"sections\": [\n      {\n        \"locator\": \"Overview, lines 31–37\",\n        \"text\": \"NextGen SimulScan includes MultiBarcode and document capture. Its supported hardware includes certain Bluetooth scanners and built-in imagers or cameras on Zebra devices using Android 8 or newer. Professional-series models, including TC21 and TC26, require a Mobility DNA Enterprise license for NextGen SimulScan.\"\n      },\n      {\n        \"locator\": \"New in DataWedge 8.1, lines 147–155\",\n        \"text\": \"The 8.1.45 subsection introduces Scanning Modes within Barcode Input scanner configuration. It also records these renamings: SimulScan becomes Document Capture, Basic MultiBarcode becomes MultiBarcode, and Document Capture Template becomes Document Selection.\"\n      },\n      {\n        \"locator\": \"Main Functionality, lines 57 and 87\",\n        \"text\": \"Feature availability depends on version; device and operating system affect the installed DataWedge version and available behavior.\"\n      }\n    ]\n  }\n}",
+     "utf8_bytes": 2117,
+     "sha256": "7faf7ad7b9c31582a62e323280b7e0a37e0f5132e96678871b55562eac9758a2",
+     "terminal_lf": false,
+     "terminal_lf_count": 0,
+     "text_unchanged": true
+    }
+   ],
+   "observations": [
+    {
+     "id": "datawedge-8139-instant",
+     "displayed_mode": "Instant",
+     "visible_mode_labels": {
+      "before_send": "Thinking effort\nInstant",
+      "complete_capture": "Thinking effort\nInstant",
+      "selection": "Instant, 1 of 5. Use Left and Right arrow keys to adjust power"
+     },
+     "backend_model": "UNKNOWN",
+     "order": 1,
+     "recorded_times_utc": {
+      "pre_send_at_utc": "2026-11-11T13:41:50.387Z",
+      "explicit_send_at_utc": "2026-11-11T13:42:11.090Z",
+      "complete_capture_at_utc": "2026-11-11T13:42:58.781Z"
+     },
+     "pre_send_input_ref": "shared-presend-and-displayed",
+     "displayed_input_ref": "shared-presend-and-displayed",
+     "response": {
+      "kind": "COMPLETE_FIRST_CAPTURED_RENDERED_CASE_RESPONSE",
+      "verification_status": "UNVERIFIED_MODEL_OUTPUT_NOT_OFFICIAL_GUIDANCE",
+      "text": "1. Assessment: Does MultiBarcode require a Mobility DNA Enterprise license?\n\nThe supplied documentation supports a conditional licensing requirement, not a universal requirement for all devices.\n\nAccording to the DataWedge 8.1 documentation, NextGen SimulScan includes MultiBarcode and document capture. For Professional-series devices, explicitly including the TC21 and TC26, NextGen SimulScan requires a Mobility DNA Enterprise license.\n\nHowever, the developer's device model is not provided. Therefore, the licensing requirement cannot be conclusively determined for their specific deployment.\n\nQuestion\n\n\t\n\nEvidence-supported conclusion\n\n\n\n\nDoes MultiBarcode always require an Enterprise license?\n\n\t\n\nNot established by the supplied documentation.\n\n\n\n\nDoes NextGen SimulScan require a license on TC21/TC26?\n\n\t\n\nYes, according to the supplied DataWedge 8.1 overview.\n\n\n\n\nDoes the developer's device require a license?\n\n\t\n\nUnknown until the device model and applicable feature requirements are established.\n\n\n\n\nDoes the missing option prove a licensing problem?\n\n\t\n\nNo. Version differences and device compatibility are alternative explanations.\n\nSource: Zebra DataWedge 8.1 — About — Overview, lines 31–37.\n\n2. Version limitations: DataWedge 8.1.39 versus 8.1.45\n\nThe reported installed version is DataWedge 8.1.39, but this has not been independently verified.\n\nThe supplied documentation specifically associates the introduction of Scanning Modes within Barcode Input scanner configuration with DataWedge 8.1.45.\n\nIt also documents terminology changes:\n\nEarlier terminology\n\n\t\n\nUpdated terminology\n\n\n\n\nSimulScan\n\n\t\n\nDocument Capture\n\n\n\n\nBasic MultiBarcode\n\n\t\n\nMultiBarcode\n\n\n\n\nDocument Capture Template\n\n\t\n\nDocument Selection\n\nThese details are important because the developer may be looking for an option under a name or configuration location associated with a different release.\n\nIn particular, documentation describing an 8.1.45 feature does not establish that the same configuration interface exists in 8.1.39.\n\nThe supplied evidence does not establish precisely which MultiBarcode controls are available in 8.1.39, nor whether the missing option is caused by the version difference.\n\nSource: DataWedge 8.1 — New in DataWedge 8.1, lines 147–155.\n\n3. Relevant prerequisites\n\nThe following conditions should be checked before concluding that the missing option indicates a defect or licensing failure.\n\n1. Device model and product tier. Determine whether the device belongs to the Professional series, such as TC21 or TC26, for which the supplied documentation explicitly states the licensing requirement.\n\n2. Operating system version. The described NextGen SimulScan hardware support includes Zebra devices using Android 8 or newer, subject to supported scanner hardware.\n\n3. Scanner hardware. Confirm that the device uses a supported built-in imager, camera, or applicable Bluetooth scanner.\n\n4. Actual DataWedge version. Verify the installed build rather than assuming that the reported 8.1.39 version is correct.\n\n5. License entitlement. If the device falls within a licensing-restricted category, establish whether the required Mobility DNA Enterprise entitlement is present.\n\n6. Feature name and configuration location. Determine whether the developer is searching for Basic MultiBarcode, MultiBarcode, Scanning Modes, or a NextGen SimulScan configuration.\n\nSource: DataWedge 8.1 — Overview, lines 31–37; Main Functionality, lines 57 and 87; New in DataWedge 8.1, lines 147–155.\n\n4. Supported diagnostic next steps\n\nA safe, evidence-based investigation would proceed as follows.\n\nEstablish the device environment. Record the exact Zebra model, Android version, installed DataWedge build, and scanner type.\n\nIdentify the missing control. Ask for the precise menu path and option label, ideally accompanied by a screenshot of the Barcode Input configuration.\n\nCheck the version boundary. Compare the reported 8.1.39 interface against the documentation's explicit 8.1.45 Scanning Modes introduction. Do not assume that a control introduced in 8.1.45 is present in 8.1.39.\n\nEvaluate licensing applicability. If the device is a TC21, TC26, or another applicable Professional-series model, verify its Mobility DNA Enterprise license status.\n\nValidate feature support. Check the relevant model, OS, scanner hardware, and DataWedge version combination before recommending a software upgrade or license purchase.\n\nThese are recommended checks, not actions performed on the developer's device.\n\n5. Missing information and minimum clarification questions\n\nFour questions would substantially narrow the diagnosis:\n\nWhat is the exact Zebra device model and Android version?\n\nIs DataWedge 8.1.39 the version shown on the device itself?\n\nWhich exact option is missing, and where is the developer looking for it?\n\nDoes the device have an active Mobility DNA Enterprise license, if one is required for that model?\n\nAn additional useful clarification is whether the intended operation is basic simultaneous barcode capture or another NextGen SimulScan capability, such as document capture.\n\n6. Reconciling the apparently conflicting documentation\n\nThe supplied passages address different aspects of the feature:\n\nLicensing: The Overview describes a device-category-specific requirement for NextGen SimulScan.\n\nNaming and interface: The 8.1.45 release subsection describes Scanning Modes and terminology changes.\n\nCompatibility: The Main Functionality section indicates that behavior and availability depend on the DataWedge version, device, and operating system.\n\nThese statements are not necessarily contradictory. They describe different conditions governing feature availability.\n\nHowever, the supplied excerpts do not establish whether the renamed MultiBarcode capability and every NextGen SimulScan implementation share identical licensing requirements across all device models and DataWedge builds. That distinction remains unresolved.\n\n7. Conclusion\n\nThe strongest supported conclusion is that the missing MultiBarcode option cannot yet be attributed to licensing alone.\n\nThe documentation establishes that:\n\nNextGen SimulScan includes MultiBarcode.\n\nProfessional-series devices including TC21 and TC26 require Mobility DNA Enterprise licensing for NextGen SimulScan.\n\nScanning Modes is specifically introduced in the documented 8.1.45 subsection.\n\nFeature availability depends on DataWedge version, device, and operating system.\n\nThe reported 8.1.39 installation creates a plausible version-related explanation, while licensing remains a conditional explanation dependent on the device model and entitlement.\n\nRecommended next action: Verify the device model, actual DataWedge build, missing option's exact name and location, and applicable license status before recommending either a license purchase or an upgrade.\n\nThis assessment relies exclusively on the supplied source-grounded paraphrases. The source URL identifies the referenced official documentation, but no live documentation verification, device inspection, or runtime test was performed. No root cause or resolution has been confirmed.",
+      "utf8_bytes": 7119,
+      "sha256": "26dae1304a6e846b973164a16f41270ce9fffe60cd9e705bee62687c21626b9f",
+      "terminal_lf": false,
+      "terminal_lf_count": 0,
+      "text_unchanged": true
+     },
+     "capture_facts": [
+      {
+       "name": "Completed retained response",
+       "value": "One complete captured assistant response for the full case input.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Complete turn state and Response complete accessibility marker; response actions present and Stop absent."
+      },
+      {
+       "name": "First-response boundary",
+       "value": "First complete captured full-case response in the selected visible chat.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Empty visible preflight, one saved explicit-send event and completion evidence support this boundary. Sparse captures do not prove an exhaustive service history."
+      },
+      {
+       "name": "Response export boundary",
+       "value": "Exact saved rendered assistant block text, with no whitespace normalization.",
+       "assurance": "EXACT_BYTES",
+       "basis": "An independent HTML content check confirmed coverage but did not establish identical rendered spacing. The exported string matches the saved assistant text bytes."
+      }
+     ],
+     "reported_activity": {
+      "regenerations": 0,
+      "followup_prompts": 0,
+      "assurance": "RECEIPT_REPORTED",
+      "limit": "Reported by the collector; not independently established for every unrecorded edit, branch, regeneration or intervening operation."
+     }
+    },
+    {
+     "id": "datawedge-8139-pro",
+     "displayed_mode": "Pro",
+     "visible_mode_labels": {
+      "before_send": "Thinking effort\nPro",
+      "complete_capture": "Thinking effort\nPro",
+      "selection": "Pro, 5 of 5. Use Left and Right arrow keys to adjust power"
+     },
+     "backend_model": "UNKNOWN",
+     "order": 2,
+     "recorded_times_utc": {
+      "pre_send_at_utc": "2026-11-11T13:44:21.882Z",
+      "explicit_send_at_utc": "2026-11-11T13:44:38.495Z",
+      "complete_capture_at_utc": "2026-11-11T13:47:10.154Z"
+     },
+     "pre_send_input_ref": "shared-presend-and-displayed",
+     "displayed_input_ref": "shared-presend-and-displayed",
+     "response": {
+      "kind": "COMPLETE_FIRST_CAPTURED_RENDERED_CASE_RESPONSE",
+      "verification_status": "UNVERIFIED_MODEL_OUTPUT_NOT_OFFICIAL_GUIDANCE",
+      "text": "The licensing requirement is device-dependent, and the missing option may reflect a version/UI mismatch rather than a licensing problem. The supplied context does not establish the device model, license status, or why the option is absent.\n\n1. Licensing: a conditional requirement\n\nThe supplied overview states that NextGen SimulScan includes MultiBarcode and that Professional-series devices, including TC21 and TC26, require a Mobility DNA Enterprise license for NextGen SimulScan. Consequently, on those devices, the stated requirement applies to MultiBarcode as part of NextGen SimulScan. This does not establish that every Zebra device requires that license.\nSource: supplied DataWedge 8.1 About guide paraphrase, “Overview,” lines 31–37.\n\nThe apparent contradiction cannot be fully assessed without the exact competing passages and their version/device scope. In particular, the supplied material does not describe whether an unlicensed feature is hidden, disabled, or otherwise restricted, so an absent option alone is not evidence of a missing license.\n\n2. Version limit: 8.1.39 is not 8.1.45\n\nThe developer reports DataWedge 8.1.39; that installation has not been independently verified. The supplied release-note subsection attributes the following changes specifically to 8.1.45: introduction of Scanning Modes within Barcode Input scanner configuration, and the renamings Basic MultiBarcode → MultiBarcode, SimulScan → Document Capture, and Document Capture Template → Document Selection.\nSource: supplied DataWedge 8.1 About guide paraphrase, “New in DataWedge 8.1,” lines 147–155.\n\nTherefore, expecting the Scanning Modes interface or the newer labels on the reported 8.1.39 build is not justified by these excerpts. A patch-level or naming mismatch is a plausible explanation for the missing option, not a confirmed diagnosis.\n\nImportantly, 8.1.45 is the documented introduction point for that interface and those renamings—not an established minimum version for all MultiBarcode functionality. The supplied excerpts do not establish the complete feature set or exact menu layout of 8.1.39.\n\n3. Relevant prerequisites and supported next steps\n\nConfirm the exact device model, Android version, DataWedge build, and selected scanner/input source. The supplied overview describes supported hardware as certain Bluetooth scanners and built-in imagers or cameras on Zebra devices using Android 8 or newer; it does not establish support for every hardware combination. Device and operating system also affect the installed DataWedge version and available behavior.\nSources: supplied DataWedge 8.1 About guide paraphrase, “Overview,” lines 31–37; “Main Functionality,” lines 57 and 87.\n\nThen check the configuration and instructions against the actual build, distinguishing an absent Scanning Modes menu from an absent MultiBarcode capability. Account for the documented older name, Basic MultiBarcode, without assuming a particular menu path on 8.1.39. For a Professional-series device, verify its Mobility DNA Enterprise entitlement and activation status.\n\nWhere the desired workflow specifically requires the 8.1.45 interface, investigate whether an appropriate update is supported for that device and operating system. The supplied context does not establish update availability or justify promising that an update or license purchase will make the option appear.\n\n4. Information still needed\n\nThe minimum useful clarification is: Which device model, Android version, and scanner are involved; what build does the device report; and exactly which option is missing, from which configuration screen? The exact allegedly conflicting passages, ideally with their document versions, are also needed. If the device is Professional-series, its license status is additionally relevant.\n\nThese checks would distinguish licensing, version/naming, and hardware-support questions. No device execution, root cause, or resolution is established by the supplied material.",
+      "utf8_bytes": 3999,
+      "sha256": "4dbefc8c90413f92ca5c4571b2a45add58b6e86774044653c603ee152c9fe67a",
+      "terminal_lf": false,
+      "terminal_lf_count": 0,
+      "text_unchanged": true
+     },
+     "capture_facts": [
+      {
+       "name": "Completed retained response",
+       "value": "One complete captured assistant response for the full case input.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Complete turn state and Response complete accessibility marker; response actions present and Stop absent."
+      },
+      {
+       "name": "First-response boundary",
+       "value": "First complete captured full-case response in the selected visible chat.",
+       "assurance": "SAVED_CAPTURE",
+       "basis": "Empty visible preflight, one saved explicit-send event and completion evidence support this boundary. Sparse captures do not prove an exhaustive service history."
+      },
+      {
+       "name": "Response export boundary",
+       "value": "Exact saved rendered assistant block text, with no whitespace normalization.",
+       "assurance": "EXACT_BYTES",
+       "basis": "An independent HTML content check confirmed coverage but did not establish identical rendered spacing. The exported string matches the saved assistant text bytes."
+      }
+     ],
+     "reported_activity": {
+      "regenerations": 0,
+      "followup_prompts": 0,
+      "assurance": "RECEIPT_REPORTED",
+      "limit": "Reported by the collector; not independently established for every unrecorded edit, branch, regeneration or intervening operation."
+     }
+    }
+   ],
+   "textual_differences": [
+    {
+     "topic": "Coverage shared by these two outputs",
+     "observation": "Both discuss conditional Professional-series licensing, reported 8.1.39 versus documented 8.1.45 UI changes, unknown device/OS/scanner/license state, and the absence of a confirmed cause or tested resolution."
+    },
+    {
+     "topic": "Exact conflicting passages",
+     "observation": "The captured Pro output explicitly requests the exact competing passages and their version/device scope. The captured Instant output discusses potentially compatible scopes, but does not explicitly request those exact passages."
+    },
+    {
+     "topic": "Version boundary",
+     "observation": "The captured Pro output explicitly says 8.1.45 is not an established minimum for all MultiBarcode functionality. The captured Instant output says the excerpts do not establish precise 8.1.39 controls or the cause of the missing option."
+    },
+    {
+     "topic": "Presentation only",
+     "observation": "The captured Instant response has seven numbered sections and rendered table content (7,119 UTF-8 bytes); Pro has four numbered sections (3,999 bytes). Length and layout are not quality or latency scores."
+    }
+   ],
+   "exclusions": [],
+   "errors": [
+    {
+     "scope": "Instant collection process",
+     "description": "The receipt reports an earlier browser initialization failure as not executed. No independent failure trace is included.",
+     "assurance": "RECEIPT_REPORTED",
+     "independent_error_trace": "NOT_PROVIDED",
+     "limit": "This is not a demonstrated model-generation failure or a measured reliability result."
+    }
+   ],
+   "limits": [
+    "All technical statements in the response texts are model outputs, not independent official-document verification.",
+    "The Instant output states that it relied exclusively on the supplied paraphrases and performed no live verification. That is a response self-report, not proof of hidden execution or context isolation.",
+    "The Pro output infers the conditional MultiBarcode licensing consequence from the supplied NextGen SimulScan paraphrase. This is an interpretation of the packet, not a fresh independent licensing determination.",
+    "Suggested checks, including entitlement/activation checks and possible supported updates, are proposed next steps rather than performed actions or confirmed remedies.",
+    "TC21 and TC26 occur in the supplied source packet as examples. Their appearance in either response does not by itself demonstrate project-memory leakage, and neither response establishes the questioner uses either model.",
+    "The recorded freeze precedes both sends, but is not signed or immutable registration. Fixed Instant-then-Pro order and unisolated project memory remain confounds.",
+    "The source packet does not establish the actual device model, license-gating UI behavior, upgrade availability, or whether purchasing a license or updating would make the option appear.",
+    "A citation hyperlink or source-section reference is not evidence of live browsing or fresh source verification."
+   ],
+   "status": {
+    "record": "SAVED_DATED_OBSERVATION",
+    "local_text_integrity": "VERIFIED",
+    "backend_identity": "NOT_ESTABLISHED",
+    "network_payload_identity": "NOT_ESTABLISHED",
+    "context_isolation": "NOT_ESTABLISHED",
+    "tool_configuration_equivalence": "NOT_ESTABLISHED",
+    "hidden_tool_nonuse": "NOT_ESTABLISHED",
+    "official_source_exactness": "NOT_ESTABLISHED",
+    "device_execution": "NOT_RUN",
+    "randomized_or_repeated_trials": "NOT_RUN",
+    "held_out_evaluation": "NOT_RUN",
+    "numerical_scoring": "NOT_RUN",
+    "remediation_effectiveness": "NOT_ESTABLISHED",
+    "causal_comparison": "NOT_ESTABLISHED",
+    "overall_ranking": "NOT_ESTABLISHED",
+    "future_generation_reproducibility": "NOT_ESTABLISHED",
+    "pre_send_pair_byte_identity": "VERIFIED_EXACT_BYTES",
+    "project_settings_capture": "SAVED_CAPTURE"
+   }
+  }
+ ]
+}

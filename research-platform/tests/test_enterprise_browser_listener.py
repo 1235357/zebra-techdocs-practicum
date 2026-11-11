@@ -23,6 +23,76 @@ spec.loader.exec_module(builder)
 OLD_ARTICLES = {'ZF-5fa823583b6e52d5': '87f73dfd0fbb59afcf2042cce8730c6eeea739b7bd28176982f87747bad519f6', 'ZF-16e8ae12dd7704f0': 'e4ff8bb83e10cb5c1b3032634bf6f8df2c0226f1c2bc6dc3820292a513c1e356', 'ZF-2d4d077ffd880919': '1562b9d7968085b194951f82f92ffe4ca006df06b5c5867522c0607afb04744f', 'ZF-b0ecae85e7c986ea': 'd974af6890a0055e47b91ba3a09f015ef3c8b56c7a1b6a351a639662db86c5ae', 'ZF-bcf0e6c203210172': 'e0a1338c898f65c15f504d8c0bb654de8ce00dc6fb8359d1c03625ecfe47e1dd', 'ZF-9654d98532d21b1d': 'cc18df5bf72eae6978d4af2eff3bf3959f68b9a516ae4d542a6126751da9ebc2', 'ZF-d19627eb162c4aee': '0c1be9cfb1c3ef1cb31b135d34c16c9a4328e9a1aa0d9c5d1590373a3a2c2654'}
 FROZEN_FILES = {'research-platform/data/seed.json': '32948fbae07a16ab2c9088202894a98c64cedec1719a8afa22508444d9ae1408', 'research/mobile-software-evidence-20261106/dataset.json': 'a71b673727c7f053b122148110780cbc4ba4543cfc89cd1d31a8c09606e0f69d', 'research/mobile-software-evidence-20261106/question-only.json': '5264d6bdf89f4bf61f6bae4b094061e42668e2d908abdfef16271cfb5980d4d7', 'research/mobile-software-evidence-20261106/sources.json': '28c4949f60dc968a9f040394996cf77e3cddfac806901a579c36d08ee9073680', 'research-platform/frontend/mobile-evidence/method-analysis.html': '0b410651dd2b6f128619adaf381031ca81063b09fdb8a565c1ff34b71ce34e1f', 'research-platform/frontend/mobile-evidence/method-analysis.json': '71733c39d07d76135a0134814f6974f31bb29ca768a1d476f967894795fbbf55', 'research-platform/documentation-proposals/proposals.json': '854151740a0c08691e2033d17794b985a33c4be4750b3b2d405da98d5b104334', 'research-platform/documentation-proposals/additional-cases.json': '340a6431233a23438641b43b517076d141dced63f320b0acfeed922e30d57636'}
 
+
+# Exact dated evolution from reviewed main 41f2a6e4b016ac9bd98987be5d30291f14066aa9.
+# SHA-256 and Git blob SHA-1 are deliberately not interchangeable.
+# The historical map below/above is retained verbatim; no baseline refresh.
+TRANSITIONS_20261111 = (
+    {
+        'algorithm': 'sha256',
+        'release': 'saved-ui-mode-observations-20261111',
+        'baseline': '41f2a6e4b016ac9bd98987be5d30291f14066aa9',
+        'path': 'research-platform/frontend/mobile-evidence/method-analysis.html',
+        'before': '0b410651dd2b6f128619adaf381031ca81063b09fdb8a565c1ff34b71ce34e1f',
+        'after': '7a36a7fca16070e3693bc3abc01761bf8c6278acd154391861ae5e378c6204ce',
+        'reason': 'Present the complete dated saved inputs, responses and caveats.',
+    },
+)
+
+
+def preservation_expectations_20261111(transitions, root=ROOT):
+    """Apply only this dated, exact release transition; never refresh a baseline."""
+    expected = dict(FROZEN_FILES)
+    allowed = (
+        ('research-platform/frontend/mobile-evidence/method-analysis.html', 'Present the complete dated saved inputs, responses and caveats.'),
+    )
+    fields = {'algorithm', 'release', 'baseline', 'path', 'before', 'after', 'reason'}
+    if type(transitions) not in (tuple, list):
+        raise ValueError('Transition ledger must be a tuple or list')
+    seen = set()
+    for entry in transitions:
+        if type(entry) is not dict or set(entry) != fields:
+            raise ValueError('Unknown or missing transition fields')
+        if any(type(value) is not str for value in entry.values()):
+            raise ValueError('Transition fields must be strings')
+        path = entry['path']
+        if path in seen:
+            raise ValueError('Duplicate transition path')
+        seen.add(path)
+        if path not in expected:
+            raise ValueError('Orphan transition path')
+        if path not in dict(allowed):
+            raise ValueError('Unapproved transition path')
+        if entry['algorithm'] != 'sha256':
+            raise ValueError('Wrong transition algorithm')
+        if entry['release'] != 'saved-ui-mode-observations-20261111':
+            raise ValueError('Wrong transition release')
+        if entry['baseline'] != '41f2a6e4b016ac9bd98987be5d30291f14066aa9':
+            raise ValueError('Wrong transition baseline')
+        if entry['reason'] != dict(allowed)[path]:
+            raise ValueError('Wrong transition reason')
+        for key in ('before', 'after'):
+            value = entry[key]
+            if len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+                raise ValueError('Invalid transition digest')
+        if entry['before'] != expected[path]:
+            raise ValueError('Broken transition before chain')
+        if entry['after'] == entry['before']:
+            raise ValueError('No-op transition')
+        expected[path] = entry['after']
+    if tuple(entry['path'] for entry in transitions) != tuple(path for path, _ in allowed):
+        raise ValueError('Exact transition targets and order required')
+    # Actual-byte validation covers every original entry, including paths that
+    # have no transition. No preserved file is skipped or repinned from disk.
+    for path, wanted in expected.items():
+        raw = (root / path).read_bytes()
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != wanted:
+            label = 'Transition after mismatch: ' if path in seen else 'Preserved baseline mismatch: '
+            raise ValueError(label + path)
+    return expected
+
+
 class Elements(HTMLParser):
     def __init__(self, text):
         super().__init__(); self.tags=[];self.ids=[];self.links=[];self.feed(text)
@@ -136,7 +206,7 @@ class EnterpriseBrowserProposalTests(unittest.TestCase):
         articles={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
         self.assertEqual(articles,OLD_ARTICLES)
         self.assertEqual(text.count('href="'+builder.ROUTE+'"'),1)
-        for path,digest in FROZEN_FILES.items():self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
+        for path,digest in preservation_expectations_20261111(TRANSITIONS_20261111).items():self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
 
     def test_readonly_routes_bytes_headers_and_catalog_preserved(self):
         with no_database_or_network(),TestClient(vercel_runtime.create_vercel_app(values(branch='main',environment='production'))) as client:
@@ -161,5 +231,78 @@ class EnterpriseBrowserProposalTests(unittest.TestCase):
                 return original(directory,parts,limit)
             with no_database_or_network(),patch.object(mobile_evidence,'_read_original_file',side_effect=read),TestClient(vercel_runtime.create_vercel_app(values(branch='main',environment='production'))) as client:
                 self.assertEqual(client.get('/api/health').status_code,503);self.assertEqual(client.get(builder.ROUTE).status_code,404)
+
+
+class PreservationTransitionTests20261111(unittest.TestCase):
+    def test_dated_transition_rejects_malformed_or_unapproved_entries(self):
+        changes = (
+            ('wrong algorithm', {'algorithm': 'git-blob-sha1'}, 'Wrong transition algorithm'),
+            ('wrong release', {'release': 'unreviewed-release'}, 'Wrong transition release'),
+            ('wrong baseline', {'baseline': '0' * 40}, 'Wrong transition baseline'),
+            ('wrong reason', {'reason': 'unreviewed change'}, 'Wrong transition reason'),
+            ('orphan', {'path': 'research-platform/unlisted-20261111.txt'}, 'Orphan transition path'),
+            ('unapproved existing', {'path': next(path for path in FROZEN_FILES if path not in
+                {entry['path'] for entry in TRANSITIONS_20261111})}, 'Unapproved transition path'),
+            ('broken before', {'before': '0' * 64}, 'Broken transition before chain'),
+            ('no-op', {'after': TRANSITIONS_20261111[0]['before']}, 'No-op transition'),
+            ('malformed digest', {'after': 'not-a-digest'}, 'Invalid transition digest'),
+            ('boolean digest', {'after': True}, 'Transition fields must be strings'),
+            ('unknown field', {'unreviewed': 'extra'}, 'Unknown or missing transition fields'),
+        )
+        for label, change, message in changes:
+            with self.subTest(case=label):
+                ledger = copy.deepcopy(list(TRANSITIONS_20261111))
+                ledger[0].update(change)
+                with self.assertRaisesRegex(ValueError, message):
+                    preservation_expectations_20261111(ledger)
+        for label, mutate, message in (
+            ('duplicate', lambda rows: rows.append(copy.deepcopy(rows[0])), 'Duplicate transition path'),
+            ('missing entry', lambda rows: rows.pop(), 'Exact transition targets and order required'),
+            ('missing field', lambda rows: rows[0].pop('reason'), 'Unknown or missing transition fields'),
+        ):
+            with self.subTest(case=label):
+                ledger = copy.deepcopy(list(TRANSITIONS_20261111))
+                mutate(ledger)
+                with self.assertRaisesRegex(ValueError, message):
+                    preservation_expectations_20261111(ledger)
+        if len(TRANSITIONS_20261111) > 1:
+            with self.assertRaisesRegex(ValueError, 'Exact transition targets and order required'):
+                preservation_expectations_20261111(list(reversed(TRANSITIONS_20261111)))
+        with self.assertRaisesRegex(ValueError, 'ledger must be a tuple or list'):
+            preservation_expectations_20261111({})
+
+    def test_dated_transition_requires_the_actual_after_bytes(self):
+        ledger = copy.deepcopy(list(TRANSITIONS_20261111))
+        # A well-formed but wrong digest cannot authorize the current file bytes.
+        first = ledger[0]['after']
+        wrong = ('1' if first[0] != '1' else '2') + first[1:]
+        if wrong == ledger[0]['before']:
+            wrong = ('3' if first[0] != '3' else '4') + first[1:]
+        ledger[0]['after'] = wrong
+        with self.assertRaisesRegex(ValueError, 'Transition after mismatch'):
+            preservation_expectations_20261111(ledger)
+
+    def test_dated_transition_rejects_unlisted_baseline_changes(self):
+        protected = next(path for path in FROZEN_FILES if path not in
+                         {entry['path'] for entry in TRANSITIONS_20261111})
+        target = ROOT / protected
+        original_read = Path.read_bytes
+
+        def changed_read(path):
+            raw = original_read(path)
+            return raw + b'\nUNREVIEWED' if path == target else raw
+
+        with patch.object(Path, 'read_bytes', new=changed_read):
+            with self.assertRaisesRegex(ValueError, 'Preserved baseline mismatch'):
+                preservation_expectations_20261111(TRANSITIONS_20261111)
+
+    def test_dated_transition_preserves_the_original_map_and_exact_scope(self):
+        original = dict(FROZEN_FILES)
+        evolved = preservation_expectations_20261111(TRANSITIONS_20261111)
+        self.assertEqual(FROZEN_FILES, original)
+        self.assertEqual(len(original), 8)
+        self.assertEqual(set(evolved), set(original))
+        self.assertEqual({path for path in original if original[path] != evolved[path]},
+                         {entry['path'] for entry in TRANSITIONS_20261111})
 
 if __name__=='__main__':unittest.main()

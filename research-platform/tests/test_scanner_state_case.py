@@ -12,7 +12,9 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from backend import mobile_evidence, vercel_runtime
 from backend.app import SECURITY_HEADERS
-from test_enterprise_browser_listener import Elements, FROZEN_FILES, OLD_ARTICLES
+from test_enterprise_browser_listener import (
+    Elements, OLD_ARTICLES, TRANSITIONS_20261111, preservation_expectations_20261111,
+)
 from test_mobile_evidence_view import no_database_or_network, values
 import re
 
@@ -153,7 +155,8 @@ class ScannerStateTests(unittest.TestCase):
             self.assertIn(token,text)
 
     def test_existing_articles_datasets_and_reports_unchanged(self):
-        for path,digest in {**FROZEN_FILES,**PRESERVED}.items():self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
+        effective = preservation_expectations_20261111(TRANSITIONS_20261111)
+        for path,digest in {**effective,**PRESERVED}.items():self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
         text=(ROOT/'research-platform/frontend/mobile-evidence/documentation-proposals.html').read_text()
         actual={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
         self.assertEqual(actual,OLD_ARTICLES);self.assertEqual(text.count('href="'+builder.ROUTE+'"'),1)
