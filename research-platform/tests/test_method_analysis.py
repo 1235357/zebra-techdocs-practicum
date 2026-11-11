@@ -3,6 +3,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -35,6 +36,12 @@ class MethodAnalysisTests(unittest.TestCase):
         self.assertEqual(output['evidence_kind'], 'HISTORICAL_RETRIEVAL_RESULTS_NOT_NEW_EXECUTION')
         for path, digest in output['input_sha256'].items():
             self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest)
+
+    def test_responsive_heading_keeps_word_boundary_without_break(self):
+        text = builder.outputs(ROOT)['method-analysis.html'].decode()
+        heading = re.search(r'<h1>(.*?)</h1>', text).group(1)
+        without_break = re.sub(r'<br\s*/?>', '', heading)
+        self.assertEqual(' '.join(without_break.split()), 'What the evidence can tell us.')
 
     def test_invalid_input_leaves_both_outputs_unchanged(self):
         with tempfile.TemporaryDirectory() as temp:
