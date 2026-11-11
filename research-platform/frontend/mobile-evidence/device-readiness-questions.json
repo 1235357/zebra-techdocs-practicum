@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "collection_id": "device-readiness-20261111",
+  "data_role": "QUESTION_ONLY_EXAMINED_NOT_HELD_OUT",
+  "cases": [
+    {
+      "record_id": "ZF-2197faef96fad785",
+      "source_url": "https://developer.zebra.com/content/tc21-android-10-oeminfo-can-return-serialbuild-cant-wifimac",
+      "question": "A poster reports a TC21 running Android 10/API 29 on which serial retrieval works but Wi-Fi MAC retrieval does not return a value. The posted code submits separate AccessMgr profiles for the build_serial and wifi_mac service URIs and then calls a retrieval helper. Why is Wi-Fi MAC not returned?",
+      "reported_context": [
+        {
+          "label": "Device",
+          "value": "TC21",
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Android and API level",
+          "value": "Android 10; API 29",
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Reported read outcomes",
+          "value": "Serial retrieval succeeds; Wi-Fi MAC is not returned. The original question does not identify the Wi-Fi query result as null, empty, or exceptional.",
+          "basis": "POSTER_REPORTED_NOT_REPRODUCED"
+        },
+        {
+          "label": "Profile XML version fields",
+          "value": "TargetSystemVersion 10.4 and AccessMgr version 10.4",
+          "basis": "OBSERVED_IN_ORIGINAL_QUESTION_SAMPLE_NOT_INSTALLED_VERSION_INVENTORY"
+        },
+        {
+          "label": "Service configuration in the posted sample",
+          "value": "Two profile submissions configure separate build_serial and wifi_mac service URIs for the same shown caller fields.",
+          "basis": "OBSERVED_IN_ORIGINAL_QUESTION_SAMPLE_NOT_PROVISIONING_VERIFICATION"
+        },
+        {
+          "label": "Read implementation",
+          "value": "The sample invokes a retrieval helper with separate serial and Wi-Fi options; the helper implementation and actual query URIs are absent.",
+          "basis": "OBSERVED_SOURCE_BOUNDARY"
+        },
+        {
+          "label": "Installed software inventory",
+          "value": "MX, OEMinfo and EMDK package versions, target SDK, and exact Android build are not established by the question.",
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION"
+        }
+      ],
+      "context_basis": "Original question container in a pinned public archive. Reported outcomes are not independent device observations. The two endpoints belong to one forum case and one editorial revision."
+    },
+    {
+      "record_id": "ZF-30bbafae7c7d2b60",
+      "source_url": "https://developer.zebra.com/content/duration-initializing-mx-subsystem-after-powering-mc2200",
+      "question": "A poster using an MC2200 reports that MX remains unavailable for roughly 40 seconds after power-on with Android 11, or roughly 70 seconds when recovering from a low-battery shutdown after connecting power. The reported comparison on Android 10 is roughly 20 seconds. The kiosk application frequently needs MX functions, leaving its users waiting. How can this startup delay be investigated and reduced?",
+      "reported_context": [
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Device",
+          "value": "MC2200"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android comparison",
+          "value": "Android 11 BSP versus Android 10 image"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android 11 power-on wait",
+          "value": "About 40 seconds before MX could be used"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android 11 low-battery recovery wait",
+          "value": "About 70 seconds after automatic shutdown and reconnection to power"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android 10 comparison wait",
+          "value": "About 20 seconds"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Application context",
+          "value": "Kiosk application frequently using MX functions"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Actual MX version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Actual OSx version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Exact OS build and patch",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Installed StageNow client version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "How MX readiness was measured",
+          "value": "UNKNOWN"
+        }
+      ],
+      "context_basis": "Original question container in a pinned public archive only. Durations and device context are self-reported; later replies are kept separate and no device timing was reproduced."
+    }
+  ]
+}

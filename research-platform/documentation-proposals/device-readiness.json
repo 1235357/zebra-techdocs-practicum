@@ -1,0 +1,484 @@
+{
+  "schema_version": 1,
+  "collection_id": "device-readiness-20261111",
+  "title": "OEMinfo per-URI verification and MX startup observations",
+  "as_of_date_utc": "2026-11-11",
+  "dataset_kind": "SOURCE_REVIEWED_EDITORIAL_PROPOSALS_NOT_GOLD_QA",
+  "scope": "Two additional editorial proposals for reported mobile-computer questions. The original questions do not establish the installed MX, OEMinfo or StageNow versions. Current OEMinfo/Android references and archived StageNow 5.0 guidance are labeled separately; neither is proof of an installed configuration. No existing proposal or dated planning snapshot is replaced.",
+  "counts": {
+    "new_editorial_cases": 2,
+    "official_references": 6,
+    "new_verified_answers": 0,
+    "device_runs": 0,
+    "new_model_evaluations": 0
+  },
+  "question_input_sha256": "0b023c992755677c6345a7946fb1f58075dc1c6778f6b7fe1c1023feba59202e",
+  "publication_boundary": "Original paraphrases, original proposed wording, public links and capture receipts only. No raw forum bodies, author identities, device identifiers, signing material, private client attachments or local paths. Public availability does not establish a general republication or training license.",
+  "records": [
+    {
+      "record_id": "ZF-2197faef96fad785",
+      "slug": "oeminfo-uri-authorization",
+      "title": "OEMinfo: trace authorization and reading for each URI",
+      "question": "A poster reports a TC21 running Android 10/API 29 on which serial retrieval works but Wi-Fi MAC retrieval does not return a value. The posted code submits separate AccessMgr profiles for the build_serial and wifi_mac service URIs and then calls a retrieval helper. Why is Wi-Fi MAC not returned?",
+      "context_basis": "Original question container in a pinned public archive. Reported outcomes are not independent device observations. The two endpoints belong to one forum case and one editorial revision.",
+      "reported_context": [
+        {
+          "label": "Device",
+          "value": "TC21",
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Android and API level",
+          "value": "Android 10; API 29",
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Reported read outcomes",
+          "value": "Serial retrieval succeeds; Wi-Fi MAC is not returned. The original question does not identify the Wi-Fi query result as null, empty, or exceptional.",
+          "basis": "POSTER_REPORTED_NOT_REPRODUCED"
+        },
+        {
+          "label": "Profile XML version fields",
+          "value": "TargetSystemVersion 10.4 and AccessMgr version 10.4",
+          "basis": "OBSERVED_IN_ORIGINAL_QUESTION_SAMPLE_NOT_INSTALLED_VERSION_INVENTORY"
+        },
+        {
+          "label": "Service configuration in the posted sample",
+          "value": "Two profile submissions configure separate build_serial and wifi_mac service URIs for the same shown caller fields.",
+          "basis": "OBSERVED_IN_ORIGINAL_QUESTION_SAMPLE_NOT_PROVISIONING_VERIFICATION"
+        },
+        {
+          "label": "Read implementation",
+          "value": "The sample invokes a retrieval helper with separate serial and Wi-Fi options; the helper implementation and actual query URIs are absent.",
+          "basis": "OBSERVED_SOURCE_BOUNDARY"
+        },
+        {
+          "label": "Installed software inventory",
+          "value": "MX, OEMinfo and EMDK package versions, target SDK, and exact Android build are not established by the question.",
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION"
+        }
+      ],
+      "provenance": {
+        "source_url": "https://developer.zebra.com/content/tc21-android-10-oeminfo-can-return-serialbuild-cant-wifimac",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00295.html",
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_sha256": "d9f79e426d87508cff5c5aaf673783e451817cea56b40dcf8b9684a91f419519",
+        "archive_bytes": 115613,
+        "retrieved_at_utc": "2026-11-11T12:43:10.659Z",
+        "archive_retrieval": "GITHUB_CONNECTOR_SUCCESS_BASE64_DECODED_AND_GIT_BLOB_VERIFIED",
+        "container": "div.forum-topic__body",
+        "live_forum_status": "HTTP_403_CURRENT_CONTENT_UNVERIFIED",
+        "reply_boundary": "Two archived reply containers repeat a request for a solution. Neither supplies a verified resolution; neither is merged into the original question."
+      },
+      "before": [
+        {
+          "source_id": "OEMINFO-CONSUME",
+          "section_url": "https://techdocs.zebra.com/oeminfo/consume/#tograntaccessusingaccessmanagerandstagenow",
+          "annotation": "The guide identifies the service URI and caller fields used for authorization. Its later reading example demonstrates one serial URI. Add a per-request diagnostic bridge at this transition so readers compare provisioned service scope with the URI their code actually queries."
+        },
+        {
+          "source_id": "OEMINFO-CONSUME",
+          "section_url": "https://techdocs.zebra.com/oeminfo/consume/#acquiresecureinfo",
+          "annotation": "The current provider catalogue includes separate build_serial and wifi_mac API names. This supports using distinct request records; it does not establish their behavior on an unspecified installed OEMinfo build."
+        },
+        {
+          "source_id": "ACCESSMGR",
+          "section_url": "https://techdocs.zebra.com/mx/accessmgr/#service-access-action",
+          "annotation": "The caller-allow action applies to specified applications and a specified service. Preserve these caller and service boundaries instead of proposing wider access as a troubleshooting shortcut."
+        },
+        {
+          "source_id": "ANDROID-RESOLVER",
+          "section_url": "https://developer.android.com/reference/android/content/ContentResolver#query(android.net.Uri,%20java.lang.String[],%20java.lang.String,%20java.lang.String[],%20java.lang.String)",
+          "annotation": "The query call returns a cursor initially positioned before its data and can return null. Provisioning a service and observing a query result are different operations."
+        },
+        {
+          "source_id": "ANDROID-CURSOR",
+          "section_url": "https://developer.android.com/reference/android/database/Cursor#moveToFirst()",
+          "annotation": "Advancing to the first row reports whether a row exists. Checking this result distinguishes an empty cursor from an available row without diagnosing why data is absent."
+        }
+      ],
+      "proposal": {
+        "title": "Check each service URI through configuration and reading",
+        "target_source_id": "OEMINFO-CONSUME",
+        "target_section_url": "https://techdocs.zebra.com/oeminfo/consume/#tograntaccessusingaccessmanagerandstagenow",
+        "placement": "Insert one diagnostic note immediately after the four authorization-configuration bullets and before the next related-links subsection. Link forward to the data-reading example and secure-provider API catalogue. Retain the existing authorization, manifest and visibility requirements.",
+        "change_boundary": "One localized documentation addition. No provider policy, permission grant, XML profile, SDK contract or existing sample implementation is changed by this candidate.",
+        "basis": "The original sample already requests authorization for each of the two URIs. Its missing retrieval-helper implementation leaves the actual query and read outcome unobserved. The addition makes that evidence boundary actionable without alleging an omitted grant or offering an untested fix.",
+        "paragraphs": [
+          "When reading more than one OEMinfo item, trace each request separately from service configuration through the executed query. For the documented secure-provider examples, build_serial and wifi_mac use distinct complete URIs. A successful serial read is evidence about that request in that attempt; it does not show what URI the Wi-Fi helper queried or how that request completed.",
+          "For each intended item, compare the service URI configured in ServiceIdentifier with the URI actually passed to ContentResolver.query. Keep the requested data item unchanged through any enum, helper or wrapper. Verify the provisioned caller against the installed application using the supported authorization procedure, and record the result of each profile submission separately. A source-code profile is not evidence that the device accepted it. Do not broaden service access, substitute caller credentials or alter the provider security model to make a diagnostic pass.",
+          "Record the read outcome separately from the profile result. Distinguish a null cursor, a cursor whose moveToFirst() returns false, an exception, and a row whose expected value can be read. Do not call a column getter before a row is available. If a value is null or empty, preserve that observation rather than labeling it a permission error. Close any cursor after reading, including early exits and exceptional paths, and keep provider queries off the main thread as required by the existing example.",
+          "If the two requests differ, collect the device model, Android build and API level, installed MX/OEMinfo/EMDK versions, each requested and executed URI, profile-result summaries, and sanitized read outcomes. Check the supported API set for the installed versions. XML target and characteristic version fields describe the submitted profile; they are not an inventory of installed software. Keep serial numbers, MAC values, caller signatures and customer identifiers out of shared diagnostics. This comparison narrows the next check; it does not identify a root cause or establish a repair.",
+          "Use a separate diagnostic row for build_serial and wifi_mac. For each, record the intended item, configured ServiceIdentifier, executed query URI, caller-match check, profile result and query outcome. Leave unobserved fields marked unknown. Record outcome categories, not the actual serial, MAC or signing material."
+        ],
+        "cross_links": [
+          {
+            "label": "OEMinfo data-reading example",
+            "url": "https://techdocs.zebra.com/oeminfo/consume/#acquiredevicedata"
+          },
+          {
+            "label": "Secure-provider API catalogue",
+            "url": "https://techdocs.zebra.com/oeminfo/consume/#acquiresecureinfo"
+          },
+          {
+            "label": "Service selection contract",
+            "url": "https://techdocs.zebra.com/mx/accessmgr/#service-identifier"
+          },
+          {
+            "label": "Android query result contract",
+            "url": "https://developer.android.com/reference/android/content/ContentResolver#query(android.net.Uri,%20java.lang.String[],%20java.lang.String,%20java.lang.String[],%20java.lang.String)"
+          },
+          {
+            "label": "Android cursor movement and cleanup",
+            "url": "https://developer.android.com/reference/android/database/Cursor#moveToFirst()"
+          }
+        ]
+      },
+      "checkpoints": [
+        {
+          "condition": "Establish installed inventory and documented API scope",
+          "execution": "NOT_RUN",
+          "evidence_needed": "Actual TC21 Android build/API level and installed MX, OEMinfo and EMDK versions.",
+          "next_check": "Select applicable documentation for those installed versions; do not substitute the profile XML version or current website header."
+        },
+        {
+          "condition": "Verify each service configuration independently",
+          "execution": "NOT_RUN",
+          "evidence_needed": "Sanitized result for each profile attempt and a private comparison of intended URI/caller with the installed caller.",
+          "next_check": "Inspect each submitted ServiceIdentifier and each provisioning outcome. The original sample contains both URIs; do not diagnose a missing Wi-Fi grant from serial success alone."
+        },
+        {
+          "condition": "Inspect the hidden retrieval path",
+          "execution": "NOT_RUN",
+          "evidence_needed": "The helper’s actual ContentResolver query, mapping from selected item to complete URI, and read/cleanup logic.",
+          "next_check": "Compare the two executed query URIs with their configured service URIs. Do not infer implementation details from helper names."
+        },
+        {
+          "condition": "Classify the actual query result",
+          "execution": "NOT_RUN",
+          "evidence_needed": "Separate null-cursor, empty-cursor, exception, present-row and null/empty-value observations.",
+          "next_check": "Check movement before reading a column, capture only sanitized diagnostic state, and close the cursor. Do not convert absence into proof of an authorization failure."
+        },
+        {
+          "condition": "Reproduce and assess any proposed repair",
+          "execution": "NOT_RUN",
+          "evidence_needed": "A bounded run on the identified installed configuration, with distinct configuration and query observations before and after a justified change.",
+          "next_check": "Ask the maintainer which version-specific checks apply. No runtime experiment or repair is represented by this documentation candidate."
+        }
+      ],
+      "sources": [
+        {
+          "id": "OEMINFO-CONSUME",
+          "title": "Zebra OEMinfo consumption guide",
+          "url": "https://techdocs.zebra.com/oeminfo/consume/",
+          "section_urls": [
+            "https://techdocs.zebra.com/oeminfo/consume/#tograntaccessusingaccessmanagerandstagenow",
+            "https://techdocs.zebra.com/oeminfo/consume/#authorizationrequired",
+            "https://techdocs.zebra.com/oeminfo/consume/#acquiredevicedata",
+            "https://techdocs.zebra.com/oeminfo/consume/#acquiresecureinfo"
+          ],
+          "retrieved_at_utc": "2026-11-11T12:41:14.413033+00:00",
+          "http_status": 200,
+          "capture_bytes": 58248,
+          "capture_sha256": "3ca3ecee594a2510bb9b67fe3524cec72467944cbc68151806ba11e027cf51d7",
+          "version_scope": "Current unversioned guide displays OEMinfo 9.0.1.894. It is not evidence that this version was installed on the reported Android 10 TC21."
+        },
+        {
+          "id": "ACCESSMGR",
+          "title": "Zebra AccessMgr reference",
+          "url": "https://techdocs.zebra.com/mx/accessmgr/",
+          "section_urls": [
+            "https://techdocs.zebra.com/mx/accessmgr/#service-access-action",
+            "https://techdocs.zebra.com/mx/accessmgr/#service-identifier",
+            "https://techdocs.zebra.com/mx/accessmgr/#caller-package-name"
+          ],
+          "retrieved_at_utc": "2026-11-11T12:43:56.557121+00:00",
+          "http_status": 200,
+          "capture_bytes": 591519,
+          "capture_sha256": "2e5be2f40f2536ed465d8d58c8a4bcb5b64e071c9f0e11bbb3f54bf949892895",
+          "version_scope": "Current unversioned parameter reference. Used only for the specified caller/service boundary, not as exact installed MX documentation."
+        },
+        {
+          "id": "ANDROID-RESOLVER",
+          "title": "Android content-provider query API",
+          "url": "https://developer.android.com/reference/android/content/ContentResolver",
+          "section_urls": [
+            "https://developer.android.com/reference/android/content/ContentResolver#query(android.net.Uri,%20java.lang.String[],%20java.lang.String,%20java.lang.String[],%20java.lang.String)"
+          ],
+          "retrieved_at_utc": "2026-11-11T12:42:00.633687+00:00",
+          "http_status": 200,
+          "capture_bytes": 2553740,
+          "capture_sha256": "9af86d6f8d44caa66bea348ea1de1e0cc098757f7e6aad08dd3cc16fe7b8c9a0",
+          "version_scope": "Current Android reference for the five-argument query overload, documented since API 1; no execution on the reported API 29 build."
+        },
+        {
+          "id": "ANDROID-CURSOR",
+          "title": "Android cursor API",
+          "url": "https://developer.android.com/reference/android/database/Cursor",
+          "section_urls": [
+            "https://developer.android.com/reference/android/database/Cursor#moveToFirst()",
+            "https://developer.android.com/reference/android/database/Cursor#getString(int)",
+            "https://developer.android.com/reference/android/database/Cursor#close()"
+          ],
+          "retrieved_at_utc": "2026-11-11T12:41:22.613644+00:00",
+          "http_status": 200,
+          "capture_bytes": 2313458,
+          "capture_sha256": "9694a33a155ccbdc60f1461efe00bd677abfda90ef93112cb7b1a126b6a7b37a",
+          "version_scope": "Current Android reference for long-standing cursor operations; no device, provider or Android runtime validation."
+        }
+      ],
+      "limits": [
+        "The live forum returned HTTP 403. The pinned archive supplies the saved question, not current forum content or later resolutions.",
+        "The original question reports TC21 and Android 10/API 29. Actual installed MX/OEMinfo/EMDK versions, target SDK and exact build are unknown; XML 10.4 is not installed inventory.",
+        "The posted code already uses distinct serial and Wi-Fi service URIs. A missing Wi-Fi authorization is not established.",
+        "The retrieval helper and detailed profile-check helper are not included. Actual query URI, result shape, exception handling, read logic and provisioning acceptance are unknown.",
+        "The question does not say that its Wi-Fi read returned an empty cursor or threw a CursorIndexOutOfBoundsException. Those outcomes are diagnostic alternatives, not reported facts for this case.",
+        "Current official guidance supports the editorial procedure, but does not prove endpoint behavior on the reported Android 10 configuration or establish the cause of its missing Wi-Fi value.",
+        "No signature encoding, caller-identity change, permission expansion, identifier-stability guarantee or Wi-Fi setting change is proposed.",
+        "No device, SDK, model, synthetic branch, reader or runtime test was run. No official documentation was edited, and no repair or answer has been validated."
+      ],
+      "maintainer_questions": [
+        "Which OEMinfo and MX versions on TC21/Android 10 support the wifi_mac query, and are there documented version-specific preconditions or known issues?",
+        "Which supported profile result fields should integrators preserve to show that each service authorization was accepted before querying?",
+        "What response schema and sanitized diagnostic procedure should be documented for missing data on this endpoint without treating null or empty data as an authorization diagnosis?",
+        "Can the guide add a per-request configuration/query trace while keeping actual device identifiers and signing material out of shared logs?"
+      ],
+      "status": {
+        "qa_answer_verified": false,
+        "root_cause_verified": false,
+        "gold": false,
+        "frozen_evaluation_admitted": false,
+        "model_input_used": false,
+        "device_run": "NOT_RUN",
+        "sdk_execution": "NOT_RUN",
+        "model_evaluation": "NOT_RUN",
+        "reader_evaluation": "NOT_RUN",
+        "admission": "NOT_ADMITTED",
+        "official_documentation_edit": "NOT_APPLIED",
+        "zebra_approval": "NONE"
+      }
+    },
+    {
+      "before": [
+        {
+          "annotation": "The initialization paragraph describes a wait of up to two minutes for Zebra components to prepare for staging after reboot and illustrates the StageNow wait message. It does not specify how a kiosk application should establish that its intended MX operation has succeeded. Add the distinction at this point rather than treating this duration as an application timer.",
+          "section_url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/#initializing",
+          "source_id": "STAGENOW50-CLIENT"
+        },
+        {
+          "annotation": "The error-log instructions apply when a staging operation fails. They identify characteristic-error and parm-error entries and state that the error screen has no content after successful staging. Link this section conditionally; neither an initialization wait nor a kiosk-app failure alone establishes a staging failure.",
+          "section_url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/#laststagingerror",
+          "source_id": "STAGENOW50-CLIENT"
+        },
+        {
+          "annotation": "The client menu already offers device software information. A nearby link would let a reader preserve installed versions when reporting a wait instead of substituting the documentation family number.",
+          "section_url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/#viewclientinfo",
+          "source_id": "STAGENOW50-CLIENT"
+        },
+        {
+          "annotation": "The guide provides a manual Settings route to component information and a separate StageNow route to MX and OSx versions. Use these routes for collection where available. The guide also contains historical examples; it does not establish the exact software on the reported MC2200.",
+          "section_url": "https://techdocs.zebra.com/mx/mx-version-on-device/#usingthesettingspanel",
+          "source_id": "MX-VERSION"
+        }
+      ],
+      "checkpoints": [
+        {
+          "condition": "Which wait or failure was observed?",
+          "evidence_needed": "A report identifies the actor and stage without treating an app error as a StageNow error.",
+          "execution": "NOT_RUN",
+          "next_check": "Record whether the observation is a StageNow initialization screen, a failed staging attempt, or a custom application request/result. Name the intended operation and keep these observations separate; mark StageNow not observed if it is outside the workflow."
+        },
+        {
+          "condition": "What software is actually installed?",
+          "evidence_needed": "Device observations establish installed values independently of the documentation label and archived claims.",
+          "execution": "NOT_RUN",
+          "next_check": "On an authorized test device, record the full model/build/patch and visible MX, OSx and StageNow client versions. Use View Client Info or Settings where available; preserve the displayed values and mark absent values unknown rather than substituting StageNow 5.0 or Android 11."
+        },
+        {
+          "condition": "Are the start events and timing endpoints comparable?",
+          "evidence_needed": "A timeline preserves the measured endpoints and event category; an isolated fast restart is not a persistent improvement.",
+          "execution": "NOT_RUN",
+          "next_check": "For each permitted observation, label normal start, first start after OS/MX update, or low-battery recovery. Record the same boot reference, first intended request, its result/error, and first observed success. Keep repeated normal starts separate from the first post-update start; do not deliberately drain a battery for this review."
+        },
+        {
+          "condition": "Did staging itself fail?",
+          "evidence_needed": "Any log finding is tied to the same staging attempt, with application operation results recorded independently.",
+          "execution": "NOT_RUN",
+          "next_check": "Only after an actual failed staging attempt, inspect its Last Staging Error log and preserve a minimal redacted error summary with the attempt time. Do not reuse an unrelated prior log or interpret an empty screen as proof of application readiness."
+        },
+        {
+          "condition": "Is there evidence for a supported application readiness mechanism?",
+          "evidence_needed": "No fixed delay, callback, command or retry rule is promoted without a matching contract and execution evidence.",
+          "execution": "NOT_RUN",
+          "next_check": "Ask the maintainer for the supported readiness contract for the actual integration and software versions. Verify any recommended mechanism against its official versioned API source and a separately authorized test before adding an API, polling interval or retry instruction."
+        }
+      ],
+      "context_basis": "Original question container in a pinned public archive only. Durations and device context are self-reported; later replies are kept separate and no device timing was reproduced.",
+      "limits": [
+        "A fresh request to the original forum URL returned HTTP 403 at 2026-11-11T12:45:35.957158+00:00. Current forum content and any later resolution were not verified; the pinned archive supplies the question and reply evidence.",
+        "The original 40/70/20-second comparison is a poster report, not a controlled timing measurement. Its timing endpoints, exact OS build, installed MX/OSx versions and StageNow client version are not established by the original question.",
+        "The original author’s separate update follow-up reports U01-to-U07 installation success, not a resolved startup delay. The later 33–41-second starts and 55-second low-battery recovery prevent treating the initial 5-second result as a durable fix.",
+        "A separate historical reply reports roughly two to three minutes after enterprise/factory reset or MX upgrade and up to one minute after normal reset. Those claims are not current official documentation, a universal SLA, or independently reproduced results. They are not substituted for the StageNow page’s staging-specific guidance.",
+        "StageNow 5.0 identifies the documentation family and the page is marked as archived. It does not identify the installed client or MX, and no claim is made that it is the latest documentation.",
+        "The current MX-version guide supports manual collection routes but does not prove their exact historical presentation on this MC2200. Its older command examples were not copied or executed as validated commands.",
+        "No supported application-readiness API was established from these sources. The proposed observation record does not assert one, prescribe a fixed sleep, or supply an unverified retry or upgrade fix.",
+        "No Android/SDK execution, physical-device test, model evaluation or reader study was run. No official Zebra documentation, installed software or client system was changed."
+      ],
+      "maintainer_questions": [
+        "Can the Initializing section explicitly limit its timing statement to staging preparation and link the existing version and staging-error sections?",
+        "For an application using MX on the relevant MC2200 Android 11 build, which supported interface establishes readiness or reports an individual operation outcome? Supply the applicable versioned contract before prescribing a mechanism.",
+        "Are there current, build-specific expectations for normal starts, first starts after update, and low-battery recovery? If published, identify the timing endpoints and scope rather than carrying forward historical forum numbers as a guarantee."
+      ],
+      "proposal": {
+        "basis": "A kiosk-startup question can lead readers to reuse a staging wait duration as a timer for application behavior. The proposed note connects the existing staging scope, failure log and version information to a concrete observation record without inventing an MX readiness API, retry rule or repair.",
+        "change_boundary": "Localized proposed documentation addition only. No change to the stated staging interval, existing UI instructions or device behavior; no blanket OS/MX upgrade recommendation and no asserted fix.",
+        "cross_links": [
+          {
+            "label": "StageNow software information",
+            "url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/#viewclientinfo"
+          },
+          {
+            "label": "Identify MX and OSx in Settings",
+            "url": "https://techdocs.zebra.com/mx/mx-version-on-device/#usingthesettingspanel"
+          },
+          {
+            "label": "Identify MX and OSx in StageNow",
+            "url": "https://techdocs.zebra.com/mx/mx-version-on-device/#inthestagenowclient"
+          },
+          {
+            "label": "Inspect an actual staging failure",
+            "url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/#laststagingerror"
+          }
+        ],
+        "paragraphs": [
+          "The initialization interval above describes preparation for StageNow staging. Keep the StageNow wait message separate from the result of an MX operation requested by your own application. This section does not define an application-ready signal or a universal completion deadline. Do not convert the two-minute staging guidance into a fixed startup sleep or report application success merely because that time has elapsed.",
+          "For a startup-delay report, record the boot or power-on reference, when the application first requests the intended MX operation, the result or error from that request, and when that same operation is first observed to succeed. Record the StageNow message separately if StageNow was actually used; otherwise mark that observation as unavailable. These observations distinguish waiting to stage from an application operation that was attempted but failed.",
+          "Include the device model, full Android build and patch, installed MX and OSx values, and StageNow client version where available. Use View Client Info or the linked Settings procedure for component versions, and mark missing values as unknown. Keep normal starts, the first start after an OS or MX update, and recovery from a low-battery shutdown in separate records. A short first start after updating does not by itself establish improved timing on later starts.",
+          "If an actual staging attempt fails, follow Last Staging Error to inspect the log for that attempt, including any characteristic-error or parm-error entries. Use that log to investigate the staging failure. An empty staging-error screen is not evidence that a separate application request completed successfully."
+        ],
+        "placement": "Insert this short note immediately after the existing Initializing paragraph, before its pop-up illustration. Preserve the current initialization wording, image and following Acquiring IP section.",
+        "target_section_url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/#initializing",
+        "target_source_id": "STAGENOW50-CLIENT",
+        "title": "Record the startup event and the operation result"
+      },
+      "provenance": {
+        "source_url": "https://developer.zebra.com/content/duration-initializing-mx-subsystem-after-powering-mc2200",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00778.html",
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_sha256": "f486aadfb9941e53b8be3cd499401d7ea85f3099983757262aecc44d72ce40b0",
+        "archive_bytes": 131790,
+        "retrieved_at_utc": "2026-11-11T12:39:37.539167+00:00",
+        "archive_retrieval": "PINNED_GITHUB_CAPTURE_REUSED_AND_BYTE_VERIFIED",
+        "container": "div.forum-topic__body",
+        "live_forum_status": "HTTP_403_CURRENT_CONTENT_UNVERIFIED",
+        "reply_boundary": "Separate from the question, the original author reports a successful U01-to-U07 OS update, then about 5 seconds on the first restart, 33–41 seconds on later restarts, and 55 seconds after low-battery recovery. This is not a lasting resolution. Another archived reply describes reset- and upgrade-dependent timings; it is historical forum evidence, not a current official guarantee or a verified answer."
+      },
+      "question": "A poster using an MC2200 reports that MX remains unavailable for roughly 40 seconds after power-on with Android 11, or roughly 70 seconds when recovering from a low-battery shutdown after connecting power. The reported comparison on Android 10 is roughly 20 seconds. The kiosk application frequently needs MX functions, leaving its users waiting. How can this startup delay be investigated and reduced?",
+      "record_id": "ZF-30bbafae7c7d2b60",
+      "reported_context": [
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Device",
+          "value": "MC2200"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android comparison",
+          "value": "Android 11 BSP versus Android 10 image"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android 11 power-on wait",
+          "value": "About 40 seconds before MX could be used"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android 11 low-battery recovery wait",
+          "value": "About 70 seconds after automatic shutdown and reconnection to power"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android 10 comparison wait",
+          "value": "About 20 seconds"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Application context",
+          "value": "Kiosk application frequently using MX functions"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Actual MX version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Actual OSx version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Exact OS build and patch",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Installed StageNow client version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "How MX readiness was measured",
+          "value": "UNKNOWN"
+        }
+      ],
+      "slug": "mx-startup-readiness",
+      "sources": [
+        {
+          "capture_bytes": 41061,
+          "capture_sha256": "f0fe69d6aa25ca2a8330e71a84982fb97c7aecc991681cb1e85144356394308f",
+          "http_status": 200,
+          "id": "STAGENOW50-CLIENT",
+          "retrieved_at_utc": "2026-11-11T12:39:37.544397+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/stagenow/5-0/stageclient/#initializing",
+            "https://techdocs.zebra.com/stagenow/5-0/stageclient/#laststagingerror",
+            "https://techdocs.zebra.com/stagenow/5-0/stageclient/#viewclientinfo"
+          ],
+          "title": "Zebra StageNow 5.0 device staging",
+          "url": "https://techdocs.zebra.com/stagenow/5-0/stageclient/",
+          "version_scope": "StageNow 5.0 documentation family, currently marked as archived; not the reported installed StageNow or MX version. The original question establishes neither installed version."
+        },
+        {
+          "capture_bytes": 27639,
+          "capture_sha256": "befba121d10ac647f0a0db20023a2d31a41e6bfbf82e329ea3dd8bc2cbf5f397",
+          "http_status": 200,
+          "id": "MX-VERSION",
+          "retrieved_at_utc": "2026-11-11T12:39:37.544892+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/mx/mx-version-on-device/#usingthesettingspanel",
+            "https://techdocs.zebra.com/mx/mx-version-on-device/#inthestagenowclient"
+          ],
+          "title": "Zebra guide to identifying installed MX and OSx versions",
+          "url": "https://techdocs.zebra.com/mx/mx-version-on-device/",
+          "version_scope": "Current unversioned guide checked on the retrieval date; supports manual version collection, not a reconstruction of the historical MC2200 installation or a tested command set."
+        }
+      ],
+      "status": {
+        "qa_answer_verified": false,
+        "root_cause_verified": false,
+        "gold": false,
+        "frozen_evaluation_admitted": false,
+        "model_input_used": false,
+        "device_run": "NOT_RUN",
+        "sdk_execution": "NOT_RUN",
+        "model_evaluation": "NOT_RUN",
+        "reader_evaluation": "NOT_RUN",
+        "admission": "NOT_ADMITTED",
+        "official_documentation_edit": "NOT_APPLIED",
+        "zebra_approval": "NONE"
+      },
+      "title": "MC2200 startup: distinguish staging waits from application results"
+    }
+  ]
+}
