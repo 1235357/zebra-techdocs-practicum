@@ -35,6 +35,7 @@ class DocumentationProposalsBuildTests(unittest.TestCase):
         temp=tempfile.TemporaryDirectory(prefix='zebra-doc-proposals-');self.addCleanup(temp.cleanup)
         root=Path(temp.name); p=root/builder.INPUT;p.parent.mkdir(parents=True);shutil.copyfile(ROOT/builder.INPUT,p)
         shutil.copyfile(ROOT/builder.ADDITIONAL_INPUT, root/builder.ADDITIONAL_INPUT)
+        shutil.copyfile(ROOT/builder.TC21_INPUT, root/builder.TC21_INPUT)
         return root
 
     def test_checked_in_output_is_current(self):
@@ -111,7 +112,7 @@ class DocumentationProposalsBuildTests(unittest.TestCase):
 
     def test_five_software_proposals_have_versioned_annotations(self):
         d=builder.read_input();text=builder.render_html(d);p=Parser(text)
-        self.assertEqual([a['id'] for t,a in p.elements if t=='article'],list(builder.CASE_IDS + builder.ADDITIONAL_CASE_IDS))
+        self.assertEqual([a['id'] for t,a in p.elements if t=='article'],list(builder.CASE_IDS + builder.ADDITIONAL_CASE_IDS + (builder.TC21_CASE_ID,)))
         self.assertEqual(sum(t=='details' for t,a in p.elements),0)
         self.assertEqual(set(builder.SOURCE_URLS),{'D3','D4','D5','D6','D7','D8','D9','D10','B62-D1','B62-D2','B62-D3','EHS40-D1','EHS40-D2','EMDK14-D1','EMDK14-D2','EMDK14-D3','EMDK14-D4'})
         for token in ('EMDK-based app-update flow','Windows PC','Device Manager','MX 11.3','StageNow 5.6','NOT_RUN','NONE','NOT APPLIED','DataWedge 7.2.5','TC520K','TC20/TC25','DataWedge 7.3','Android 8.1 Oreo'):

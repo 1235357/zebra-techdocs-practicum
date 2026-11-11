@@ -92,7 +92,14 @@ class TC75PairTests(unittest.TestCase):
                 for key,value in SECURITY_HEADERS.items():
                     if key!='Content-Security-Policy':self.assertEqual(r.headers[key],value)
                 for method in ('HEAD','OPTIONS','TRACE','CONNECT','POST','PUT','PATCH','DELETE'):self.assertEqual(client.request(method,route).status_code,404)
-            self.assertEqual(len(client.get('/api/cases').json()['cases']),7);self.assertEqual(client.get('/documentation-proposals/').text.count('<article'),7)
+            self.assertEqual(len(client.get('/api/cases').json()['cases']),7)
+            import re
+            from test_tc21_receiver_profile import assert_collection
+            collection = client.get('/documentation-proposals/').text
+            articles = {m.group(1): hashlib.sha256(m.group(0).encode()).hexdigest()
+                        for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>', collection, re.S)}
+            assert_collection(self, articles)
+            self.assertEqual(collection.count('<article'), 8)
             self.assertEqual(client.post('/api/analyses',json={}).status_code,403)
             self.assertIn('href="/method-comparison/tc75/"',client.get('/method-analysis/').text)
             for path in ('dw62-api.html','source-evidence/','REFERENCE_CHECKS.md','run-a.receipt.json','tc75-pair.json'):

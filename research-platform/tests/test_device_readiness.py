@@ -144,7 +144,7 @@ TRANSITIONS_20261111 = (
 )
 
 
-def preservation_expectations_20261111(transitions, root=ROOT):
+def apply_historical_transitions_20261111(transitions):
     """Apply only this dated, exact release transition; never refresh a baseline."""
     expected = dict(FROZEN_BASELINE_BLOBS)
     allowed = (
@@ -192,6 +192,148 @@ def preservation_expectations_20261111(transitions, root=ROOT):
         expected[path] = entry['after']
     if tuple(entry['path'] for entry in transitions) != tuple(path for path, _ in allowed):
         raise ValueError('Exact transition targets and order required')
+    return expected
+
+
+TRANSITIONS_TC21_20261111 = ({'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tools/build_documentation_proposals.py',
+  'before': '6ed087da078441eca854d29c467475c9cf6575ab',
+  'after': 'a3e12e1586b3aaead199b4c0c569519964abd569',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/frontend/mobile-evidence/documentation-proposals.html',
+  'before': '11e87f0449e19dfdf68591fd85f466951c54b450',
+  'after': '46e10f5121f5cda4c61967897b3f3500fe7b6e62',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_documentation_proposals.py',
+  'before': 'f60168f85c7f193b87a3f855d8c3ddbcabb45976',
+  'after': '4ba1a0e0ab3d99617e00763dc474619b20441b9a',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_additional_case_comparison.py',
+  'before': 'f6cf456e28a0b56703120ec046eaa622fe5cffe4',
+  'after': '41d6d160aafd3ed70137be2511895c312c21ae35',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_broadcast_proposal_integration.py',
+  'before': '8c582c21f9fc8687ba8761451677338ea5396987',
+  'after': '1156abe801178ad320f58f922c851283a2c633ce',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_ehs_proposal_integration.py',
+  'before': 'eb40153376769147828530509c140680aecd718d',
+  'after': '1b1b157af392ca56eb67bd0d9165f0f80ad1ffb9',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_emdk_proposal_integration.py',
+  'before': '92dacc0d394683a534027f11930dba61e83db322',
+  'after': '7d93a307204cbbd041962ca2516f3128b666fb1e',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_enterprise_browser_listener.py',
+  'before': 'd751f4a9fbe8cbf25c09f0cf690629f83c5a6b73',
+  'after': '447589598a7206d9b1d3530c1f1f6f0f09412bd2',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_scanner_state_case.py',
+  'before': 'f185b937a6074d11cbc8e2105047679f645dd754',
+  'after': '6a4b3603e472f720c97ffe18a6c248c70aa534d3',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_combined_site_candidate.py',
+  'before': 'f65f67f706e9ddff97e261895b0614bf8dcafd9e',
+  'after': '72a6cfa17dba7297478d7d1e32ba163ea200e31d',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_method_analysis.py',
+  'before': '0d6243eab6df8ae9bdfe33aefebc56180ce774ff',
+  'after': '1b6ceca4e0c207db60839260e470d6aa3d722786',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_tc75_pair.py',
+  'before': '61a0d39ef4eabd06588ea6428ddd0dda52d9001e',
+  'after': '45cbac6631ea910b9274180767de213986dd6b21',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'tc21-receiver-profile-20261111',
+  'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+  'path': 'research-platform/tests/test_android_integration.py',
+  'before': 'f8f057744f1d5bbf644c6fa6d88bfbd5e22e0b1b',
+  'after': 'e5e8348c970439a3dd71f1a8f95ac8ef7038364f',
+  'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'})
+
+
+def apply_tc21_transitions_20261111(expected, transitions):
+    """Validate the fixed second layer without reading any actual file bytes."""
+    expected = dict(expected)
+    allowed = ('research-platform/tools/build_documentation_proposals.py', 'research-platform/frontend/mobile-evidence/documentation-proposals.html', 'research-platform/tests/test_documentation_proposals.py', 'research-platform/tests/test_additional_case_comparison.py', 'research-platform/tests/test_broadcast_proposal_integration.py', 'research-platform/tests/test_ehs_proposal_integration.py', 'research-platform/tests/test_emdk_proposal_integration.py', 'research-platform/tests/test_enterprise_browser_listener.py', 'research-platform/tests/test_scanner_state_case.py', 'research-platform/tests/test_combined_site_candidate.py', 'research-platform/tests/test_method_analysis.py', 'research-platform/tests/test_tc75_pair.py', 'research-platform/tests/test_android_integration.py')
+    fields = {'algorithm', 'release', 'baseline', 'path', 'before', 'after', 'reason'}
+    if type(transitions) not in (tuple, list):
+        raise ValueError('Transition ledger must be a tuple or list')
+    seen = set()
+    for entry in transitions:
+        if type(entry) is not dict or set(entry) != fields:
+            raise ValueError('Unknown or missing transition fields')
+        if any(type(value) is not str for value in entry.values()):
+            raise ValueError('Transition fields must be strings')
+        path = entry['path']
+        if path in seen:
+            raise ValueError('Duplicate transition path')
+        seen.add(path)
+        if path not in expected:
+            raise ValueError('Orphan transition path')
+        if path not in allowed:
+            raise ValueError('Unapproved transition path')
+        for key, value in (('algorithm', 'git-blob-sha1'),
+                           ('release', 'tc21-receiver-profile-20261111'),
+                           ('baseline', '28aabe44d8e7ccb8919e10a90521f90513ab0fbd'),
+                           ('reason', 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.')):
+            if entry[key] != value:
+                raise ValueError('Wrong transition ' + key)
+        for key in ('before', 'after'):
+            value = entry[key]
+            if len(value) != 40 or any(c not in '0123456789abcdef' for c in value):
+                raise ValueError('Invalid transition digest')
+        if entry['before'] != expected[path]:
+            raise ValueError('Broken transition before chain')
+        if entry['after'] == entry['before']:
+            raise ValueError('No-op transition')
+        expected[path] = entry['after']
+    if tuple(entry['path'] for entry in transitions) != allowed:
+        raise ValueError('Exact transition targets and order required')
+    return expected
+
+
+def preservation_expectations_tc21_20261111(historical, tc21, root=ROOT):
+    """Apply both exact layers before checking every original-map file once."""
+    expected = apply_tc21_transitions_20261111(
+        apply_historical_transitions_20261111(historical), tc21)
+    seen = {entry['path'] for entry in historical} | {entry['path'] for entry in tc21}
     # Actual-byte validation covers every original entry, including paths that
     # have no transition. No preserved file is skipped or repinned from disk.
     for path, wanted in expected.items():
@@ -201,6 +343,11 @@ def preservation_expectations_20261111(transitions, root=ROOT):
             label = 'Transition after mismatch: ' if path in seen else 'Preserved baseline mismatch: '
             raise ValueError(label + path)
     return expected
+
+
+def preservation_expectations_20261111(transitions, root=ROOT):
+    """Compatibility entry point verifies the current two-layer tree."""
+    return preservation_expectations_tc21_20261111(transitions, TRANSITIONS_TC21_20261111, root)
 
 
 class Elements(HTMLParser):
@@ -1430,12 +1577,85 @@ class PreservationTransitionTests20261111(unittest.TestCase):
 
     def test_dated_transition_preserves_the_original_map_and_exact_scope(self):
         original = dict(FROZEN_BASELINE_BLOBS)
-        evolved = preservation_expectations_20261111(TRANSITIONS_20261111)
+        evolved = apply_historical_transitions_20261111(TRANSITIONS_20261111)
         self.assertEqual(FROZEN_BASELINE_BLOBS, original)
         self.assertEqual(len(original), 339)
         self.assertEqual(set(evolved), set(original))
         self.assertEqual({path for path in original if original[path] != evolved[path]},
                          {entry['path'] for entry in TRANSITIONS_20261111})
+
+
+
+class TC21PreservationTests20261111(unittest.TestCase):
+    def test_pure_layers_do_not_read_and_current_wrapper_reads_each_file_once(self):
+        with patch.object(Path, 'read_bytes', side_effect=AssertionError('Pure helper read disk')):
+            historical = apply_historical_transitions_20261111(TRANSITIONS_20261111)
+            current = apply_tc21_transitions_20261111(historical, TRANSITIONS_TC21_20261111)
+        reads = []
+        original_read = Path.read_bytes
+        def observe(path):
+            reads.append(path)
+            return original_read(path)
+        with patch.object(Path, 'read_bytes', new=observe):
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), current)
+        self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
+        self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
+        rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
+        authorized = {r['path'] for r in rows}
+        rows[0]['path'] = next(p for p in FROZEN_BASELINE_BLOBS if p not in authorized)
+        with self.assertRaisesRegex(ValueError, 'Unapproved transition path'):
+            preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+
+    def test_current_exact_union_and_actual_bytes(self):
+        original = dict(FROZEN_BASELINE_BLOBS)
+        current = preservation_expectations_20261111(TRANSITIONS_20261111)
+        self.assertEqual(FROZEN_BASELINE_BLOBS, original)
+        self.assertEqual(set(current), set(original))
+        self.assertEqual({p for p in original if current[p] != original[p]},
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111})
+
+    def test_second_layer_metadata_and_chain_mutations(self):
+        changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},
+                   {'reason': 'wrong'}, {'path': 'unlisted'}, {'before': '0' * 40},
+                   {'after': 'bad'}, {'after': True}, {'extra': 'field'},
+                   {'after': TRANSITIONS_TC21_20261111[0]['before']})
+        for change in changes:
+            with self.subTest(change=change):
+                rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
+                rows[0].update(change)
+                with self.assertRaises(ValueError):
+                    preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+        for rows in ({}, [], list(reversed(TRANSITIONS_TC21_20261111)),
+                     list(TRANSITIONS_TC21_20261111[:-1]),
+                     list(TRANSITIONS_TC21_20261111) + [TRANSITIONS_TC21_20261111[0]]):
+            with self.assertRaises(ValueError):
+                preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+        rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
+        rows[0].pop('reason')
+        with self.assertRaises(ValueError):
+            preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+
+    def test_second_layer_wrong_after_and_changed_disk(self):
+        rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
+        rows[0]['after'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'Transition after mismatch'):
+            preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+        target = ROOT / TRANSITIONS_TC21_20261111[0]['path']
+        original_read = Path.read_bytes
+        def changed_read(path):
+            raw = original_read(path)
+            return raw + b'UNREVIEWED' if path == target else raw
+        with patch.object(Path, 'read_bytes', new=changed_read):
+            with self.assertRaisesRegex(ValueError, 'Transition after mismatch'):
+                preservation_expectations_20261111(TRANSITIONS_20261111)
+
+    def test_historical_after_cannot_break_second_layer_before(self):
+        rows = copy.deepcopy(list(TRANSITIONS_20261111))
+        overlap = {r['path'] for r in TRANSITIONS_TC21_20261111}
+        entry = next(r for r in rows if r['path'] in overlap)
+        entry['after'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'Broken transition before chain'):
+            preservation_expectations_20261111(rows)
 
 if __name__ == '__main__':
     unittest.main()

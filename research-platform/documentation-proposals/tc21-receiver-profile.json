@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "artifact_id": "tc21-receiver-profile-editorial-20261111",
+  "record_id": "ZF-152088f63120d0f2",
+  "title": "TC21: distinguish profile updates from scan delivery",
+  "scope_status": "ARCHIVED_QUESTION_EDITORIAL_PROPOSAL",
+  "source": {
+    "url": "https://developer.zebra.com/content/problem-receiving-broadcast-intent-tc21-and-datawedge-13",
+    "archive_date": "2026-10-26",
+    "member_sha256": "821d4c63c70ab0bc18b1ab61f6bcb8da3fb13616d258a73630c6e8b25b0a309a",
+    "question_sha256": "9e8e76937616d79ffc3ffc4e3a9617f76b70cbf24bd974f2645cf407027f004f",
+    "origin": "USER_SUPPLIED_ARCHIVED_ORIGINAL_QUESTION",
+    "live_original_check": "HTTP_403_NOT_VERIFIED",
+    "checked_utc_date": "2026-11-11"
+  },
+  "reported_problem": "A TC21 React Native application reportedly receives scans on an older unit using DataWedge 8.2.60, but not on newly acquired units described as using DataWedge 13+. The author reports trying both imported and programmatically generated profiles. This is an archived compatibility question, not a reproduced regression.",
+  "question_observation": "The archived configuration example sets CONFIG_MODE=UPDATE in the main bundle and RESET_CONFIG=true in its INTENT plug-in bundle. It specifies output enablement, a custom action and broadcast delivery, but no intent_category. This does not establish the resulting category or the cause of the missing callback. A later author reply reports that the suggested checks had not resolved the issue.",
+  "version_scope": "The official pages were retrieved on 11 November 2026. DataWedge 13.0 and 8.2 are documentation branches, not verified installed versions. The report's 13+ does not identify an exact patch; the 8.2 guide is not patch-specific 8.2.60 evidence. Android version, target SDK, exact library build and effective profile are unknown. Another participant's Android 13/API 33 report is a separate case.",
+  "sources": [
+    {
+      "id": "TC21-SC13",
+      "url": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/",
+      "title": "SET_CONFIG",
+      "version": "DataWedge 13.0",
+      "retrieval": "WEB_TEXT_RETRIEVAL_20261111"
+    },
+    {
+      "id": "TC21-IO13",
+      "url": "https://techdocs.zebra.com/datawedge/13-0/guide/output/intent/",
+      "title": "Intent Output",
+      "version": "DataWedge 13.0",
+      "retrieval": "WEB_TEXT_RETRIEVAL_20261111"
+    },
+    {
+      "id": "TC21-SC82",
+      "url": "https://techdocs.zebra.com/datawedge/8-2/guide/api/setconfig/",
+      "title": "SET_CONFIG version history",
+      "version": "DataWedge 8.2",
+      "retrieval": "WEB_TEXT_RETRIEVAL_20261111"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "TC21-A1",
+      "source_id": "TC21-SC13",
+      "fragment": "mainbundle",
+      "location": "MAIN BUNDLE, CONFIG_MODE; PLUGIN_CONFIG BUNDLE, RESET_CONFIG",
+      "original_excerpt": "Applies to the Profile",
+      "editorial_note": "The guide already distinguishes the profile operation from the plug-in reset. The proposed note makes that distinction explicit during migration checks."
+    },
+    {
+      "id": "TC21-A2",
+      "source_id": "TC21-IO13",
+      "fragment": "intentoutputsetup",
+      "location": "Intent Output Setup, sentence linking UI configuration to SET_CONFIG",
+      "original_excerpt": "The parameters of these features can be configured through the UI",
+      "editorial_note": "Action/category matching and package/signature constraints are already documented. The addition connects that setup to observed configuration and receiver evidence."
+    },
+    {
+      "id": "TC21-A3",
+      "source_id": "TC21-SC82",
+      "fragment": "versionhistory",
+      "location": "Version History",
+      "original_excerpt": "DataWedge 6.4 - API introduced",
+      "editorial_note": "SET_CONFIG guidance must not be inserted into the separate DataWedge 6.2 case."
+    }
+  ],
+  "revision": {
+    "source_id": "TC21-SC13",
+    "fragment": "plugin_configbundle",
+    "placement": "After the RESET_CONFIG True/False definitions, before PLUGIN_NAME.",
+    "heading": "Checking a migrated application's configuration",
+    "text": "CONFIG_MODE and RESET_CONFIG control different layers. With CONFIG_MODE=UPDATE, the profile named by PROFILE_NAME must already exist, and only specified settings are updated. For the configured plug-in, RESET_CONFIG=true resets its settings before applying the supplied values; RESET_CONFIG=false merges the supplied values with its existing configuration. Do not assume omitted plug-in values survive a reset.\n\nFor INTENT output, check the effective enablement, action, category, delivery and component restrictions. Request and correlate configuration results using SEND_RESULT and COMMAND_IDENTIFIER.\n\nKeep configuration results separate from scan callbacks. If scan delivery remains absent, record the installed versions, effective settings and native receiver-registration evidence before attributing the behavior to a library or a DataWedge release."
+  },
+  "secondary_revision": {
+    "source_id": "TC21-IO13",
+    "fragment": "intentoutputsetup",
+    "placement": "After the sentence linking UI configuration to SET_CONFIG, before the content-provider reference.",
+    "text": "When changing a profile programmatically, follow the SET_CONFIG migration check. Compare the resulting output settings with the receiver, and distinguish configuration results from actual scan callbacks."
+  },
+  "related_case": {
+    "record_id": "ZF-2d4d077ffd880919",
+    "href": "#ZF-2d4d077ffd880919",
+    "note": "Related earlier topic: DataWedge 6.2 broadcast delivery. Its version-specific proposal remains unchanged. This new SET_CONFIG note belongs to the separately identified documentation versions above."
+  },
+  "limits": [
+    "The current original forum request returned HTTP 403. Only the user's pre-existing 26 October archive was inspected for the question and replies. No retry or alternate network mirror was used. Current replies and any later resolution remain unknown.",
+    "Four archived replies were separated from the original question. Reply images were not inspected, and no image-dependent conclusion is made. Another participant's versions and symptoms are not assigned to the original author.",
+    "The missing intent_category entry is a diagnostic observation, not a demonstrated mismatch. Adding it, changing exported flags, resetting DataWedge or replacing the library is not presented as a verified repair.",
+    "This wording is an editorial proposal for maintainer review. No official page was edited, and no customer acceptance or Zebra approval is claimed.",
+    "No device, SDK, model or reader evaluation was run. The case is not admitted to the benchmark or the existing seven-case API. Existing model observations and historical NOT_RUN counts are unchanged.",
+    "Grammarly review was not run. No callable Grammarly connector was found; a plugin search returned no match. No Grammarly browser sign-in or text submission was attempted."
+  ],
+  "status": {
+    "qa_admitted": false,
+    "root_cause_verified": false,
+    "customer_scope_confirmed": false,
+    "model_input": false,
+    "device_run": "NOT_RUN",
+    "sdk_compile": "NOT_RUN",
+    "model_run": "NOT_RUN",
+    "reader_evaluation": "NOT_RUN",
+    "official_documentation_edit": "NOT_APPLIED",
+    "zebra_approval": "NONE",
+    "grammarly_review": "NOT_RUN"
+  }
+}

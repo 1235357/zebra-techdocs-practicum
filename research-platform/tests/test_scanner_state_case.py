@@ -159,7 +159,9 @@ class ScannerStateTests(unittest.TestCase):
         for path,digest in {**effective,**PRESERVED}.items():self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
         text=(ROOT/'research-platform/frontend/mobile-evidence/documentation-proposals.html').read_text()
         actual={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
-        self.assertEqual(actual,OLD_ARTICLES);self.assertEqual(text.count('href="'+builder.ROUTE+'"'),1)
+        from test_tc21_receiver_profile import assert_collection
+        assert_collection(self, actual)
+        self.assertEqual({k: v for k, v in actual.items() if k != 'ZF-152088f63120d0f2'},OLD_ARTICLES);self.assertEqual(text.count('href="'+builder.ROUTE+'"'),1)
         self.assertEqual(text.count('href="/research-cases/"'),1)
 
     def test_fixed_get_bytes_headers_and_old_catalog(self):

@@ -22,6 +22,25 @@ EXPECTED_FILES = {
 COVERAGE_HASH = 'e2dfdf74446b12f8bc7318726becca2ae914f1099fdf813f93213b64f565c89f'
 
 
+
+TC21_TRANSITION_20261111 = {'algorithm': 'sha256',
+ 'release': 'tc21-receiver-profile-20261111',
+ 'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+ 'path': 'frontend/mobile-evidence/documentation-proposals.html',
+ 'before': '2d3d951c87c08f48dcf50f640a1f6d316b60be9dfd7486d98e94f9954e6a758f',
+ 'after': 'c2b0303cb904fc6159206d322d03c74a6e483642682e42bef357d2aaf6154a53',
+ 'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'}
+
+
+def validate_tc21_transition_20261111(record):
+    """Validate one immutable SHA256 transition, never a blanket exemption."""
+    expected = {'algorithm': 'sha256', 'release': 'tc21-receiver-profile-20261111', 'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd', 'path': 'frontend/mobile-evidence/documentation-proposals.html', 'before': '2d3d951c87c08f48dcf50f640a1f6d316b60be9dfd7486d98e94f9954e6a758f', 'after': 'c2b0303cb904fc6159206d322d03c74a6e483642682e42bef357d2aaf6154a53', 'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'}
+    if type(record) is not dict or set(record) != set(expected):
+        raise ValueError("Exact TC21 transition fields required")
+    if any(type(v) is not str for v in record.values()) or record != expected:
+        raise ValueError("Exact TC21 transition required")
+    return record["after"]
+
 class Structure(HTMLParser):
     def __init__(self, html):
         super().__init__()
@@ -38,7 +57,9 @@ def production():
 
 class CombinedSiteCandidateTests(unittest.TestCase):
     def test_pinned_integrated_content_and_unchanged_coverage(self):
-        for path, expected in EXPECTED_FILES.items():
+        effective = dict(EXPECTED_FILES)
+        effective[TC21_TRANSITION_20261111["path"]] = validate_tc21_transition_20261111(TC21_TRANSITION_20261111)
+        for path, expected in effective.items():
             with self.subTest(path=path):
                 self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), expected)
         self.assertEqual(hashlib.sha256(report.WORKFLOW_COVERAGE).hexdigest(), COVERAGE_HASH)

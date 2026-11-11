@@ -36,7 +36,9 @@ class AdditionalComparisonTests(unittest.TestCase):
         html = (ROOT / builder.OUTPUT).read_text()
         articles = {m.group(1): hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>', html, re.S)}
         self.assertEqual({key: articles[key] for key in OLD_ARTICLES}, OLD_ARTICLES)
-        self.assertEqual(len(articles), 7)
+        from test_tc21_receiver_profile import assert_collection
+        assert_collection(self, articles)
+        self.assertEqual(len(articles), 8)
 
     def test_original_questions_remain_separate_from_followup(self):
         for index, case in enumerate(self.data['cases']):
@@ -146,7 +148,7 @@ class AdditionalComparisonTests(unittest.TestCase):
         parser=Parser(builder.render_html(builder.read_input(),self.data))
         ids=[a['id'] for _,a in parser.elements if 'id' in a]
         self.assertEqual(len(ids),len(set(ids)))
-        self.assertEqual([a['id'] for tag,a in parser.elements if tag=='article'], list(builder.CASE_IDS+builder.ADDITIONAL_CASE_IDS))
+        self.assertEqual([a['id'] for tag,a in parser.elements if tag=='article'], list(builder.CASE_IDS+builder.ADDITIONAL_CASE_IDS+(builder.TC21_CASE_ID,)))
         for tag,a in parser.elements:
             if tag=='a' and a['href'].startswith('#'):self.assertIn(a['href'][1:],ids)
         self.assertFalse(any(tag in ('script','form','iframe','img') for tag,_ in parser.elements))

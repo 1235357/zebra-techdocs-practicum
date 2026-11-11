@@ -26,6 +26,25 @@ spec = importlib.util.spec_from_file_location('build_method_analysis', ROOT / 'r
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 
+
+TC21_TRANSITION_20261111 = {'algorithm': 'sha256',
+ 'release': 'tc21-receiver-profile-20261111',
+ 'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd',
+ 'path': 'research-platform/frontend/mobile-evidence/documentation-proposals.html',
+ 'before': '2d3d951c87c08f48dcf50f640a1f6d316b60be9dfd7486d98e94f9954e6a758f',
+ 'after': 'c2b0303cb904fc6159206d322d03c74a6e483642682e42bef357d2aaf6154a53',
+ 'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'}
+
+
+def validate_tc21_transition_20261111(record):
+    """Validate one immutable SHA256 transition, never a blanket exemption."""
+    expected = {'algorithm': 'sha256', 'release': 'tc21-receiver-profile-20261111', 'baseline': '28aabe44d8e7ccb8919e10a90521f90513ab0fbd', 'path': 'research-platform/frontend/mobile-evidence/documentation-proposals.html', 'before': '2d3d951c87c08f48dcf50f640a1f6d316b60be9dfd7486d98e94f9954e6a758f', 'after': 'c2b0303cb904fc6159206d322d03c74a6e483642682e42bef357d2aaf6154a53', 'reason': 'Add the bounded TC21 receiver/profile supplement and preserve prior evidence.'}
+    if type(record) is not dict or set(record) != set(expected):
+        raise ValueError("Exact TC21 transition fields required")
+    if any(type(v) is not str for v in record.values()) or record != expected:
+        raise ValueError("Exact TC21 transition required")
+    return record["after"]
+
 class MethodAnalysisTests(unittest.TestCase):
     def setUp(self):
         self.documents = builder.read_inputs(ROOT)
@@ -133,7 +152,12 @@ class MethodAnalysisTests(unittest.TestCase):
                     self.assertEqual(client.request(method, route, content=b'{}').status_code, 404)
             self.assertEqual(client.get('/').text.count('href="/method-analysis/"'), 1)
             self.assertEqual(len(client.get('/api/cases').json()['cases']), 7)
-            self.assertEqual(client.get('/documentation-proposals/').text.count('<article'), 7)
+            from test_tc21_receiver_profile import assert_collection
+            collection = client.get('/documentation-proposals/').text
+            articles = {m.group(1): hashlib.sha256(m.group(0).encode()).hexdigest()
+                        for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>', collection, re.S)}
+            assert_collection(self, articles)
+            self.assertEqual(collection.count('<article'), 8)
             self.assertEqual(client.post('/api/analyses', json={}).status_code, 403)
             for route in ('/method-analysis/faq-cache.json', '/method-analysis/comparison_v0.json', '/method-analysis/DESIGN.md', '/method-analysis/method-analysis.json', '/evaluation/pilot-case-contract.json', '/.env'):
                 self.assertEqual(client.get(route).status_code, 404)
@@ -746,7 +770,12 @@ class ObservationRouteTests(unittest.TestCase):
                         for key, value in SECURITY_HEADERS.items():
                             self.assertEqual(response.headers[key], value)
             self.assertEqual(len(client.get('/api/cases').json()['cases']), 7)
-            self.assertEqual(client.get('/documentation-proposals/').text.count('<article'), 7)
+            from test_tc21_receiver_profile import assert_collection
+            collection = client.get('/documentation-proposals/').text
+            articles = {m.group(1): hashlib.sha256(m.group(0).encode()).hexdigest()
+                        for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>', collection, re.S)}
+            assert_collection(self, articles)
+            self.assertEqual(collection.count('<article'), 8)
             for route, filename in (('/method-comparison/tc75/', 'tc75-pair.html'),
                                     ('/method-comparison/tc75/evidence.json', 'tc75-pair.json'),
                                     ('/method-comparison/tc75/style.css', 'tc75-pair.css')):
@@ -844,7 +873,9 @@ class HistoricalLayerPreservationTests(unittest.TestCase):
             'research-platform/frontend/mobile-evidence/research-cases.html': '10bc472787f9b9423de9648690f3ff676925703dc317b55b76e730aa059e72e2',
             'research-platform/frontend/mobile-evidence/research-cases.json': 'd9f095850d45839a6e9640a757a4c21251e92c8f127d9c71ee23aeb8707e8441',
         }
-        for relative, digest in expected.items():
+        effective = dict(expected)
+        effective[TC21_TRANSITION_20261111["path"]] = validate_tc21_transition_20261111(TC21_TRANSITION_20261111)
+        for relative, digest in effective.items():
             with self.subTest(path=relative):
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(), digest)
 

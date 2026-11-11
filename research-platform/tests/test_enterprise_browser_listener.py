@@ -204,7 +204,9 @@ class EnterpriseBrowserProposalTests(unittest.TestCase):
     def test_previous_seven_articles_and_frozen_inputs_unchanged(self):
         text=(ROOT/'research-platform/frontend/mobile-evidence/documentation-proposals.html').read_text()
         articles={m.group(1):hashlib.sha256(m.group(0).encode()).hexdigest() for m in re.finditer(r'<article class="case" id="([^"]+)".*?</article>',text,re.S)}
-        self.assertEqual(articles,OLD_ARTICLES)
+        from test_tc21_receiver_profile import assert_collection
+        assert_collection(self, articles)
+        self.assertEqual({k: v for k, v in articles.items() if k != 'ZF-152088f63120d0f2'},OLD_ARTICLES)
         self.assertEqual(text.count('href="'+builder.ROUTE+'"'),1)
         for path,digest in preservation_expectations_20261111(TRANSITIONS_20261111).items():self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
 
