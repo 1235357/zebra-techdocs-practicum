@@ -1,0 +1,2655 @@
+{
+  "archive_snapshot_date": "2026-10-26",
+  "as_of_date_utc": "2026-11-11",
+  "batch_count": 143,
+  "batch_size_limit": 20,
+  "batches": [
+    {
+      "batch_id": "SP-001",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 3,
+        "no_rule_hit": 11,
+        "platform_term": 0,
+        "preliminary_artifacts": 3,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-002",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 4,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 4,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-003",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 2,
+        "no_rule_hit": 8,
+        "platform_term": 1,
+        "preliminary_artifacts": 2,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-004",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 2,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 2,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-005",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 2,
+        "no_rule_hit": 9,
+        "platform_term": 2,
+        "preliminary_artifacts": 2,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-006",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 4,
+        "no_rule_hit": 5,
+        "platform_term": 2,
+        "preliminary_artifacts": 4,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 4
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-007",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-008",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 15,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-009",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-010",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-011",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 9,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 10,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-012",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 9,
+        "public_proposals": 1,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": [
+        {
+          "title": "DataWedge Instant Reporting",
+          "url": "/documentation-proposals/#ZF-16e8ae12dd7704f0"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-013",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-014",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-015",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 2,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-016",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-017",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-018",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 1,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": [
+        {
+          "title": "Enterprise Browser listener diagnostics",
+          "url": "/documentation-proposals/enterprise-browser-listener/"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-019",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-020",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 7,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-021",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 6,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 4
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-022",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 9,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-023",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 2,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-024",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-025",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 2,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-026",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 7,
+        "platform_term": 0,
+        "preliminary_artifacts": 2,
+        "product_term": 8,
+        "public_proposals": 1,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 2,
+        "version_mentions": 3
+      },
+      "public_proposal_links": [
+        {
+          "title": "DataWedge 6.2 broadcast delivery: documentation review",
+          "url": "/documentation-proposals/#ZF-2d4d077ffd880919"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-027",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 14,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 2,
+        "public_proposals": 1,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": [
+        {
+          "title": "Keep field policy separate from scanner state",
+          "url": "/documentation-proposals/scanner-state/"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-028",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 4,
+        "platform_term": 3,
+        "preliminary_artifacts": 2,
+        "product_term": 10,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-029",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 15,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-030",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-031",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-032",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-033",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-034",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-035",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 9,
+        "platform_term": 3,
+        "preliminary_artifacts": 1,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-036",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-037",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-038",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 1,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-039",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 4,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 12,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-040",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 1,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-041",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-042",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-043",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-044",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 2,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-045",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-046",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 1,
+        "preliminary_artifacts": 1,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-047",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-048",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-049",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 2,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-050",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 2,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-051",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 2,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-052",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 5,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 4,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 4
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-053",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-054",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 14,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 1,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": [
+        {
+          "title": "AppManager installation source",
+          "url": "/documentation-proposals/#ZF-5fa823583b6e52d5"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-055",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-056",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-057",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-058",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 6,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 9,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 6
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-059",
+      "counts": {
+        "development_term": 8,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-060",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 4,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-061",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-062",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 7,
+        "platform_term": 1,
+        "preliminary_artifacts": 1,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 4
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-063",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-064",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-065",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 13,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 1,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-066",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-067",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 12,
+        "platform_term": 3,
+        "preliminary_artifacts": 1,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-068",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-069",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-070",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-071",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-072",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 2,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-073",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 5,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-074",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-075",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 13,
+        "platform_term": 2,
+        "preliminary_artifacts": 2,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-076",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 5
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-077",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 15,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 2,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-078",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-079",
+      "counts": {
+        "development_term": 0,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 14,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-080",
+      "counts": {
+        "development_term": 0,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-081",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-082",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-083",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-084",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 3,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 14,
+        "public_proposals": 1,
+        "quality_flags": 6,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 2,
+        "version_mentions": 3
+      },
+      "public_proposal_links": [
+        {
+          "title": "Import Config: storage access and result reporting",
+          "url": "/documentation-proposals/#ZF-9654d98532d21b1d"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-085",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-086",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-087",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-088",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-089",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 3,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 3,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-090",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-091",
+      "counts": {
+        "development_term": 0,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-092",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 2,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-093",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 8,
+        "platform_term": 2,
+        "preliminary_artifacts": 1,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 5
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-094",
+      "counts": {
+        "development_term": 8,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 6,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-095",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-096",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-097",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-098",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-099",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-100",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 1,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": [
+        {
+          "title": "EHS Wi-Fi settings access",
+          "url": "/documentation-proposals/#ZF-b0ecae85e7c986ea"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-101",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-102",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-103",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-104",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 15,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 2,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-105",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-106",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-107",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 4,
+        "public_proposals": 1,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": [
+        {
+          "title": "Proposed addition: choosing EMDK versions",
+          "url": "/documentation-proposals/#ZF-bcf0e6c203210172"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-108",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 1,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-109",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-110",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-111",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-112",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-113",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-114",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-115",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-116",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 5,
+        "platform_term": 5,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-117",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-118",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 1,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 1
+      },
+      "public_proposal_links": [
+        {
+          "title": "Notify and TC21: scanner target versus host audio",
+          "url": "/documentation-proposals/#ZF-d19627eb162c4aee"
+        }
+      ]
+    },
+    {
+      "batch_id": "SP-119",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-120",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 9,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-121",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 12,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-122",
+      "counts": {
+        "development_term": 8,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 1,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-123",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-124",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 3,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-125",
+      "counts": {
+        "development_term": 6,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 5,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 4,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 1,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-126",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-127",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-128",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 2,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-129",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 4,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-130",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 0,
+        "preliminary_artifacts": 0,
+        "product_term": 10,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-131",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 6,
+        "platform_term": 3,
+        "preliminary_artifacts": 1,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-132",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 6,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-133",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 11,
+        "platform_term": 1,
+        "preliminary_artifacts": 1,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 3
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-134",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 4
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-135",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 1,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-136",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 1
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-137",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 13,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 3,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-138",
+      "counts": {
+        "development_term": 2,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 10,
+        "platform_term": 2,
+        "preliminary_artifacts": 0,
+        "product_term": 6,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-139",
+      "counts": {
+        "development_term": 5,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 6,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 4,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 5
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-140",
+      "counts": {
+        "development_term": 4,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 7,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 8,
+        "public_proposals": 0,
+        "quality_flags": 4,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-141",
+      "counts": {
+        "development_term": 7,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 0,
+        "preliminary_artifacts": 1,
+        "product_term": 5,
+        "public_proposals": 0,
+        "quality_flags": 4,
+        "records": 20,
+        "standalone_preliminary": 1,
+        "unreviewed_document_links": 0,
+        "version_mentions": 4
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-142",
+      "counts": {
+        "development_term": 3,
+        "integrated_preliminary": 1,
+        "no_rule_hit": 9,
+        "platform_term": 1,
+        "preliminary_artifacts": 1,
+        "product_term": 7,
+        "public_proposals": 0,
+        "quality_flags": 3,
+        "records": 20,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 2,
+        "version_mentions": 2
+      },
+      "public_proposal_links": []
+    },
+    {
+      "batch_id": "SP-143",
+      "counts": {
+        "development_term": 1,
+        "integrated_preliminary": 0,
+        "no_rule_hit": 8,
+        "platform_term": 1,
+        "preliminary_artifacts": 0,
+        "product_term": 4,
+        "public_proposals": 0,
+        "quality_flags": 0,
+        "records": 14,
+        "standalone_preliminary": 0,
+        "unreviewed_document_links": 0,
+        "version_mentions": 0
+      },
+      "public_proposal_links": []
+    }
+  ],
+  "partition_id": "screening-plan-20261111-v1",
+  "schema_version": 1,
+  "scope": {
+    "coverage": "2,854 parsed records from one fixed offline archive, not all Zebra forum questions or admitted Q&A.",
+    "filter_counts": "Filtering groups counts all records in matching groups, not records that individually meet the filter.",
+    "partition": "New deterministic planning partition, not a reconstruction of the historical 143 workflow batches. Technical groups are not topic clusters or a representative sample.",
+    "preliminary_artifacts": "Counts indicate existing local preliminary-review artifacts and their integration state, not validated answers, completed full reviews, expert signoff or new research.",
+    "public_proposals": "Links lead only to existing public editorial proposals. They do not establish a verified fix or an official documentation change.",
+    "quality_flags": "Records with existing quality flags, not flag occurrences. No flag does not establish completeness.",
+    "source_clearance": "Underlying screening and review records remain local-only. Aggregate counts do not authorize their publication, training or model ingestion.",
+    "unreviewed_document_links": "Records with unreviewed official-link candidates, not verified documentation matches.",
+    "version_mentions": "Records with an inherited version-pattern match, not verified installed or affected versions."
+  },
+  "title": "Archive screening planning groups",
+  "totals": {
+    "development_term": 541,
+    "integrated_preliminary": 34,
+    "no_rule_hit": 1413,
+    "platform_term": 186,
+    "preliminary_artifacts": 50,
+    "product_term": 714,
+    "public_proposals": 9,
+    "quality_flags": 187,
+    "records": 2854,
+    "standalone_preliminary": 16,
+    "unreviewed_document_links": 44,
+    "version_mentions": 229
+  }
+}

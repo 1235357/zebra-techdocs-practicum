@@ -32,6 +32,12 @@ REPORT_FILES = (
     ("/mobile-evidence/style.css", "style.css", "text/css"),
     ("/mobile-evidence/question-only.json", "question-only.json", "application/json"),
 )
+BATCH_REVIEW_FILES = (
+    ("/batch-review/", "index.html", "text/html"),
+    ("/batch-review/data.json", "data.json", "application/json"),
+    ("/batch-review/app.js", "app.js", "text/javascript"),
+    ("/batch-review/style.css", "style.css", "text/css"),
+)
 REPORT_FILE_LIMIT = 256 * 1024
 HOME_MARKER = b'  <p id="deployment-mode"'
 HOME_LINK = b'''  <section class="tour-bar" aria-label="New mobile software evidence report"><div><p class="eyebrow">New / two public-source cases</p><h2>TC26 scanner lifecycle &amp; DataWedge MultiBarcode</h2><p>Read the question, historical replies, official documentation and unresolved version checks separately. Neither case is a verified fix. No model or device run.</p><p><a href="/documentation-proposals/#case-index">Review the software documentation proposals</a> &middot; <a href="/method-analysis/">Read the overall method analysis</a></p></div><a href="/mobile-evidence/">Open the two-case evidence report &rarr;</a></section>\n'''
@@ -54,10 +60,25 @@ def _report_assets():
             os.close(descriptor)
 
 
+def _batch_review_assets():
+    # Separately fixed public directory. No private planner/source input is imported.
+    descriptor = None
+    try:
+        descriptor = os.open(ROOT / "frontend" / "batch-review",
+                             os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        return {route: (_read_original_file(descriptor, [filename], REPORT_FILE_LIMIT), media_type)
+                for route, filename, media_type in BATCH_REVIEW_FILES}
+    except OSError as exc:
+        raise StartupError("Fixed batch-review assets are unavailable") from exc
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+
+
 def create_mobile_evidence_app(*, enable_original_snapshot=False, enable_workflow_coverage=False):
     # Public-only fixed data. No Preview configuration, driver, model, or I/O service.
     assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=enable_original_snapshot)
-    report_assets = _report_assets()
+    report_assets = {**_report_assets(), **_batch_review_assets()}
     home, media_type = assets["/"]
     if home.count(HOME_MARKER) != 1:
         raise StartupError("Fixed homepage report insertion point is unavailable")
