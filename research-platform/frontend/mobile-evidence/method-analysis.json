@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "HISTORICAL_RETRIEVAL_RESULTS_NOT_NEW_EXECUTION",
+  "report_revision_date_utc": "2026-11-11",
+  "partition": "development_only_used_for_tuning_NOT_held_out",
+  "model_run_status": "NOT_RUN",
+  "device_test_status": "NOT_RUN",
+  "source_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/",
+  "input_sha256": {
+    "evaluation/pilot-case-contract.json": "483b921f0a11a836291896bccdf66c06ca45f66751d91ffb5abfdf24024e7f5e",
+    "prototype/retrieval/comparison_v0.json": "556a643d1bb8ae5a2d69c5408deddf17502d373a4d527a7aeb60c1d536529e18",
+    "prototype/retrieval/comparison_v1.json": "523cb3554c12c257204fb27b32549ff889def10b7c7e2a8b61e442bdb8001a02",
+    "prototype/retrieval/comparison_v2.json": "ed9dfc44431e43314ae9a91aaef0dd1a1f5e1cdb1bbd79880798568b64ccbd54"
+  },
+  "limitations": [
+    "Three already used development questions; v1 and v2 were tuned after inspecting failures.",
+    "Expected FAQ rank is not answer accuracy, documentation-gap detection or device correctness.",
+    "The recorded HTML digest is a historical declaration, not a fresh source verification.",
+    "No controlled model comparison, independent expert scoring or client acceptance is established."
+  ],
+  "cases": [
+    {
+      "id": "DW-FAQ-001",
+      "question": "DWDemo receives scans but my app does not.",
+      "expected_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy"
+    },
+    {
+      "id": "DW-FAQ-002",
+      "question": "Can I use DataWedge to capture NFC data?",
+      "expected_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc"
+    },
+    {
+      "id": "DW-FAQ-003",
+      "question": "My DataWedge Intent API call fails just after a reboot. What should I check?",
+      "expected_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot"
+    }
+  ],
+  "methods": [
+    {
+      "id": "v0",
+      "label": "v0 · lexical baseline",
+      "historical_executed_at_utc": "2026-10-18T06:13:55.540984+00:00",
+      "top1_matches": 2,
+      "case_count": 3,
+      "results": [
+        {
+          "case_id": "DW-FAQ-001",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy"
+        },
+        {
+          "case_id": "DW-FAQ-002",
+          "expected_rank_in_retained_top3": null,
+          "top1_matches_expected": false,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiconfiguredatawedgetocapturedatainanappwithoutanycoding"
+        },
+        {
+          "case_id": "DW-FAQ-003",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot"
+        }
+      ]
+    },
+    {
+      "id": "v1",
+      "label": "v1 · common words removed",
+      "historical_executed_at_utc": "2026-10-18T06:13:55.542367+00:00",
+      "top1_matches": 2,
+      "case_count": 3,
+      "results": [
+        {
+          "case_id": "DW-FAQ-001",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy"
+        },
+        {
+          "case_id": "DW-FAQ-002",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc"
+        },
+        {
+          "case_id": "DW-FAQ-003",
+          "expected_rank_in_retained_top3": 2,
+          "top1_matches_expected": false,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowcanieffectivelyusedatawedgeintentapisinmultithreadedapplications"
+        }
+      ]
+    },
+    {
+      "id": "v2",
+      "label": "v2 · title-aware ranking",
+      "historical_executed_at_utc": "2026-10-18T07:15:50.770220+00:00",
+      "top1_matches": 3,
+      "case_count": 3,
+      "results": [
+        {
+          "case_id": "DW-FAQ-001",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qscanningworksindwdemobutnotinmyownappwhy"
+        },
+        {
+          "case_id": "DW-FAQ-002",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qdoesdatawedgesupportnfc"
+        },
+        {
+          "case_id": "DW-FAQ-003",
+          "expected_rank_in_retained_top3": 1,
+          "top1_matches_expected": true,
+          "top1_url": "https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot"
+        }
+      ]
+    }
+  ],
+  "declared_historical_source_html_sha256": "c82c41c4085e4ea6418800e6fca3dcfb0329cb749ab0a63dea387292d07ff371"
+}
