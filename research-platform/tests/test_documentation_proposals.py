@@ -153,7 +153,7 @@ class DocumentationProposalsBuildTests(unittest.TestCase):
                 if href.startswith('#'):self.assertIn(href[1:],ids)
                 elif href.startswith('https://'):
                     self.assertIn(href,builder.ALLOWED_URLS);self.assertEqual(a['target'],'_blank');self.assertEqual(set(a['rel'].split()),{'noopener','noreferrer','external'})
-                else:self.assertIn(href,{'/','/mobile-evidence/#case-index','/documentation-proposals/enterprise-browser-listener/'})
+                else:self.assertIn(href,{'/','/mobile-evidence/#case-index','/documentation-proposals/enterprise-browser-listener/','/documentation-proposals/scanner-state/','/research-cases/'})
 
 class DocumentationProposalsRouteTests(unittest.TestCase):
     def test_main_navigation_route_assets_and_security_headers(self):

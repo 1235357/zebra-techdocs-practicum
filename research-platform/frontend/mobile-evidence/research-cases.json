@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "dataset_id": "zebra-editorial-research-20261111",
+  "dataset_kind": "SOURCE_REVIEWED_EDITORIAL_RESEARCH_NOT_QA_BENCHMARK",
+  "reviewed_input_sha256": "7531d5f6c1bdf6e32df7def934456fffa007e8094278e0616cbd5a0ac1491a21",
+  "question_input_sha256": "8549f6f8a9238d51126949d7fa0bcdae04bb5316c9ae6b76cc20175f1f986619",
+  "counts": {
+    "editorial_records": 1,
+    "verified_answers": 0,
+    "device_runs": 0,
+    "new_model_evaluations": 0
+  },
+  "records": [
+    {
+      "schema_version": 1,
+      "dataset_id": "zebra-editorial-research-20261111",
+      "updated_date_utc": "2026-11-11",
+      "dataset_kind": "SOURCE_REVIEWED_EDITORIAL_RESEARCH_NOT_QA_BENCHMARK",
+      "record_id": "ZF-309748b7f64d03ca",
+      "title": "Keep field policy separate from scanner state",
+      "subtitle": "A DataWedge 11.0 documentation proposal for rapid pause/resume transitions.",
+      "question_sha256": "8549f6f8a9238d51126949d7fa0bcdae04bb5316c9ae6b76cc20175f1f986619",
+      "provenance": {
+        "original_url": "https://developer.zebra.com/content/datawedge-control-when-fast-pauseresume-power-button",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00637.html",
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_member_git_blob": "318633426a170c01b13bd81ddb0c24c98e11ab2f",
+        "archive_member_sha256": "7941eebd1dc2ec4a0df57c5b9257de62a50648d8707408d5a3dab81b0ab1ca31",
+        "question_normalized_sha256": "67ae395167182eae809f779e500bad42ce0f9e1acb8c01e259f6cbfae70d64dc",
+        "question_origin": "ORIGINAL_QUESTION_CONTAINER_IN_EXISTING_PUBLIC_ARCHIVE",
+        "live_forum_status": "DIRECT_FETCH_403_CURRENT_CONTENT_UNVERIFIED",
+        "checked_date_utc": "2026-11-11",
+        "forum_excerpt": "I am using DataWedge 11.0",
+        "note": "The original-question container was checked in a pinned public archive. A direct current forum fetch returned 403; separately indexed text does not establish current live content. Replies, relative dates and reported solutions are not used."
+      },
+      "status": {
+        "admission": "SOURCE_REVIEWED_EDITORIAL_RECORD",
+        "qa_answer_verified": false,
+        "gold": false,
+        "frozen_evaluation_admitted": false,
+        "model_input_used": false,
+        "root_cause_verified": false,
+        "device_run": "NOT_RUN",
+        "sdk_execution": "NOT_RUN",
+        "model_evaluation": "NOT_RUN",
+        "reader_evaluation": "NOT_RUN",
+        "official_documentation_edit": "NOT_APPLIED",
+        "zebra_approval": "NONE"
+      },
+      "sources": [
+        {
+          "id": "scanner-input",
+          "url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/scannerinputplugin/",
+          "final_url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/scannerinputplugin/",
+          "http_status": 200,
+          "retrieved_at_utc": "2026-11-11T09:33:48.879062+00:00",
+          "capture_sha256": "c7c4344a302a3f1d3953599eeada194c69e9157dc2f25f4b09330d1efdf4c802",
+          "capture_bytes": 31824,
+          "title": "Scanner Input Plug-in",
+          "version": "DataWedge 11.0",
+          "historical_revision_verified": false,
+          "exact_installed_patch_verified": false
+        },
+        {
+          "id": "scanner-params",
+          "url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/switchscannerparams/",
+          "final_url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/switchscannerparams/",
+          "http_status": 200,
+          "retrieved_at_utc": "2026-11-11T09:33:48.843282+00:00",
+          "capture_sha256": "887ed4f264e49158f547ac6a4119e3a2493c997873426f3d0cecfd3040ceece2",
+          "capture_bytes": 24256,
+          "title": "Switch Scanner Params",
+          "version": "DataWedge 11.0",
+          "historical_revision_verified": false,
+          "exact_installed_patch_verified": false
+        },
+        {
+          "id": "notifications",
+          "url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/registerfornotification/",
+          "final_url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/registerfornotification/",
+          "http_status": 200,
+          "retrieved_at_utc": "2026-11-11T09:33:48.875108+00:00",
+          "capture_sha256": "f0b2d83a437dcd6b63f22220b8106fd505128adbe20b955899a73c7456e4073f",
+          "capture_bytes": 27397,
+          "title": "Register/Unregister for Notification",
+          "version": "DataWedge 11.0",
+          "historical_revision_verified": false,
+          "exact_installed_patch_verified": false
+        },
+        {
+          "id": "programming",
+          "url": "https://techdocs.zebra.com/datawedge/11-0/guide/programmers-guides/dw-programming/",
+          "final_url": "https://techdocs.zebra.com/datawedge/11-0/guide/programmers-guides/dw-programming/",
+          "http_status": 200,
+          "retrieved_at_utc": "2026-11-11T09:33:48.827462+00:00",
+          "capture_sha256": "82075affed7b70dd87852496d1854b1d780ba4abfe9362831207fde1e02a4a52",
+          "capture_bytes": 32134,
+          "title": "DataWedge Programmer’s Guide",
+          "version": "DataWedge 11.0",
+          "historical_revision_verified": false,
+          "exact_installed_patch_verified": false
+        }
+      ],
+      "annotations": [
+        {
+          "source_id": "scanner-input",
+          "fragment": "scanner_input_plugin",
+          "location": "Overview runtime-only statement (state conditions under Parameters)",
+          "quote": "does not make persistent changes",
+          "note": "The page already describes transient scanner control. Bring its state conditions next to the sample."
+        },
+        {
+          "source_id": "scanner-params",
+          "fragment": "switch_scanner_params",
+          "location": "Overview note",
+          "quote": "discarded with the next Profile switch",
+          "note": "Temporary parameter lifetime is documented. Cross-link it without asserting a profile switch caused this report."
+        },
+        {
+          "source_id": "notifications",
+          "fragment": "returnvalues",
+          "location": "Return Values: SCANNER_STATUS / IDLE",
+          "quote": "enabled but not yet in the waiting state",
+          "note": "IDLE has multiple documented meanings, including suspension and hardware-trigger state. It is not an exclusive suspension acknowledgement."
+        },
+        {
+          "source_id": "programming",
+          "fragment": "datacapture",
+          "location": "Best Practices: Data Capture",
+          "quote": "rapid changes between suspend/resume status",
+          "note": "The guide already covers fast changes and input-field use. Improve discoverability through a focused cross-link, not a claim of absent guidance."
+        }
+      ],
+      "proposal": {
+        "source_id": "scanner-input",
+        "fragment": "examplecode",
+        "placement": "Insert a short decision note immediately before Example Code, after Result Codes. Link to the parameter-lifetime note and scanner-status definitions below. Add a reciprocal link from the existing Data Capture rapid-transition advice.",
+        "heading": "Reapply the current field policy after a transition",
+        "paragraphs": [
+          "Keep the field’s desired scanning policy separate from the observed scanner state. Returning to onResume does not automatically mean that the field should accept scans. For the intended active profile, request SUSPEND_PLUGIN when scanning should remain unavailable and SCANNER_STATUS reports WAITING or SCANNING. Correlate the command result.",
+          "Do not use IDLE alone to confirm suspension: this state has other documented meanings. Before RESUME_PLUGIN, establish both prior suspension and a field policy that permits scanning. If either is uncertain, inspect status and command results rather than guessing.",
+          "SCANNER_INPUT_PLUGIN changes runtime state; SWITCH_SCANNER_PARAMS settings expire at a profile switch. Recheck the intended profile and field policy after transitions. For diagnosis, record lifecycle events, profile names, scanner states, command identifiers and results together. A fixed delay does not establish readiness."
+        ],
+        "cross_links": [
+          {
+            "source_id": "scanner-params",
+            "fragment": "switch_scanner_params",
+            "label": "Temporary parameter lifetime"
+          },
+          {
+            "source_id": "notifications",
+            "fragment": "returnvalues",
+            "label": "Scanner status meanings and profile filtering"
+          },
+          {
+            "source_id": "programming",
+            "fragment": "datacapture",
+            "label": "Existing rapid-transition guidance"
+          }
+        ],
+        "editorial_basis": "This is a consolidation and cross-link proposal based on already documented behavior. Separating desired policy from observed state and using a correlated trace are editorial synthesis, not a vendor-validated controller or repair."
+      },
+      "checkpoints": [
+        {
+          "id": "active",
+          "observation": "The intended active profile reports WAITING or SCANNING while the current field should reject scans.",
+          "next_check": "Apply the documented SUSPEND_PLUGIN condition and inspect the correlated command result.",
+          "boundary": "Barcode Input must be enabled in the active profile; do not infer device success from this proposal."
+        },
+        {
+          "id": "idle",
+          "observation": "An IDLE notification arrives.",
+          "next_check": "Use the surrounding command and profile evidence to distinguish suspension from other documented IDLE conditions.",
+          "boundary": "IDLE alone does not authorize RESUME_PLUGIN or confirm the intended field policy."
+        },
+        {
+          "id": "profile",
+          "observation": "The active profile changes, or the trace does not establish which profile is active.",
+          "next_check": "Recheck profile identity and the current field policy; temporary scanner parameters are not persistent profile settings.",
+          "boundary": "A possible profile transition is not a diagnosed cause of the reported power-button behavior."
+        },
+        {
+          "id": "missing",
+          "observation": "The expected status or command result is missing.",
+          "next_check": "Check receiver registration, notification prerequisites and the recorded command/result identifiers.",
+          "boundary": "Do not wait indefinitely for scanner notifications from a disabled scanner/profile or treat missing feedback as a verified device fault."
+        }
+      ],
+      "method_note": "This case applies the existing version-aware source-review method: isolate the reported question, match the documentation family, distinguish documented behavior from diagnosis, then propose a localized edit. It contributes one editorial research record and no new model-comparison result. The overall method report remains separate.",
+      "limits": [
+        "TC20* and DataWedge 11.0 are author-reported. Android, exact build, profile associations, event ordering and independent affected-version confirmation remain unknown. No numeric timing threshold is established.",
+        "The four current pages match the reported 11.0 documentation family. They do not reconstruct the historical text or verify a particular installed patch, scanner or device.",
+        "The documentation already describes rapid suspend/resume and field-dependent scanning. This proposal improves consolidation and state interpretation; it does not establish a missing feature or defective API.",
+        "No SDK, model, device or reader-comprehension experiment was run. No official Zebra page was changed. Runtime verification needs an authorized device, exact versions, observed event traces and prospectively defined timing.",
+        "This additive collection currently contains one source-reviewed editorial record, not all collected forum cases. The existing frozen dataset, seven-case workspace and prior reports remain separate and unchanged. The question has been examined and is not held-out evaluation material.",
+        "Only original paraphrases, proposed wording, limited excerpts and provenance are published. Full question/reply bodies, author identities, raw captures and private project materials are not included. Public availability does not establish a general training or republication license."
+      ]
+    }
+  ]
+}

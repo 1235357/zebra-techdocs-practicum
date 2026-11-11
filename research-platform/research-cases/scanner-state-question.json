@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "dataset_id": "zebra-editorial-research-20261111",
+  "input_kind": "QUESTION_ONLY_ORIGINAL_PARAPHRASE_NOT_VERBATIM",
+  "partition": "EXAMINED_RESEARCH_NOT_HELD_OUT",
+  "cases": [
+    {
+      "record_id": "ZF-309748b7f64d03ca",
+      "source_url": "https://developer.zebra.com/content/datawedge-control-when-fast-pauseresume-power-button",
+      "question": "A developer reports DataWedge 11.0 on TC20* terminals. The app changes barcode_trigger_mode for different input fields and sends SUSPEND_PLUGIN in both onPause and onResume. Ordinary transitions reportedly work, but rapid power-button pause/resume can enable the trigger despite an intended disabled state. How should this reported behavior be investigated?",
+      "reported_context": {
+        "DataWedge": "11.0",
+        "Device": "TC20* (Japan-only qualifier in original question)",
+        "Android": null,
+        "Exact DataWedge build": null
+      },
+      "context_basis": "AUTHOR_REPORTED_NOT_DEVICE_VERIFIED"
+    }
+  ]
+}
