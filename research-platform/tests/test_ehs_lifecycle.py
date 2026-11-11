@@ -1,0 +1,985 @@
+"""Repository-self-contained contracts for two questions and one shared EHS note.
+
+Offline software tests only: no Android, SDK, model, device or reader runs.
+Frozen baseline main: 7dbdfe597f9e06bf06fa9a51b008b8e0c5bd5160.
+"""
+import copy
+import hashlib
+import html
+from html.parser import HTMLParser
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from backend import mobile_evidence, vercel_runtime
+from backend.app import SECURITY_HEADERS
+from test_mobile_evidence_view import no_database_or_network, values
+from test_device_readiness import forbid_file_access
+
+ROOT = Path(__file__).resolve().parents[2]
+PLATFORM = ROOT / 'research-platform'
+INPUT = Path('research-platform/documentation-proposals/ehs-lifecycle.json')
+QUESTIONS = INPUT.with_name('ehs-lifecycle-questions.json')
+OUTPUT = Path('research-platform/frontend/mobile-evidence')
+SCRIPT = ROOT / 'research-platform/tools/build_ehs_lifecycle.py'
+ROUTE = '/documentation-proposals/ehs-lifecycle/'
+ROUTES = ((ROUTE, 'ehs-lifecycle.html', 'text/html'),
+          (ROUTE + 'evidence.json', 'ehs-lifecycle.json', 'application/json'),
+          (ROUTE + 'question-only.json', 'ehs-lifecycle-questions.json', 'application/json'))
+NAMES = tuple(name for _, name, _ in ROUTES)
+EVIDENCE_SHA = 'd33b4b88420a002c9751c7c92cdd21779eb5f772268c0720abe33e2d39b60cfb'
+QUESTIONS_SHA = '3e3f214c14af76ab2e35ea3476a5c71591daa983fda3adb66197119f2f729329'
+CONTENT_SHA = '365b869b3e82c7d9a68a336c6454b8fe304e392274372966ae2a049b3a41fab1'
+QUESTION_CONTENT_SHA = '735cbe9c14f843b047cc975ca07e6d8ee6add363e3029301853d1f5e31d08a90'
+IDS = ('ZF-00924fd080651624', 'ZF-fbf5a630bfcb9f4f')
+LIMIT = 256 * 1024
+spec = importlib.util.spec_from_file_location('ehs_lifecycle_builder', SCRIPT)
+builder = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(builder)
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def nodes(value, path=()):
+    yield path, value
+    if type(value) is dict:
+        for key, child in value.items():
+            yield from nodes(child, path + (key,))
+    elif type(value) is list:
+        for index, child in enumerate(value):
+            yield from nodes(child, path + (index,))
+
+
+def at(value, path):
+    for key in path:
+        value = value[key]
+    return value
+
+
+def mutated(value):
+    if type(value) is dict:
+        return {**value, '_unreviewed': True}
+    if type(value) is list:
+        return value + ['unreviewed']
+    if type(value) is bool:
+        return not value
+    if type(value) is int:
+        return value + 1
+    if type(value) is str:
+        return value + ' unreviewed'
+    return 'unreviewed'
+
+
+class Elements(HTMLParser):
+    def __init__(self, text):
+        super().__init__(convert_charrefs=True)
+        self.tags, self.ids, self.links, self.text = [], [], [], []
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        self.tags.append((tag, attrs))
+        if 'id' in attrs:
+            self.ids.append(attrs['id'])
+        if tag == 'a':
+            self.links.append(attrs.get('href', ''))
+
+    def handle_data(self, data):
+        self.text.append(data)
+
+
+class EHSLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.raw = (ROOT / INPUT).read_bytes()
+        self.question_raw = (ROOT / QUESTIONS).read_bytes()
+        self.data = json.loads(self.raw)
+        self.questions = json.loads(self.question_raw)
+
+    def copy_inputs(self, root, questions_only=False):
+        for relative in ((QUESTIONS,) if questions_only else (INPUT, QUESTIONS)):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+    def output_state(self, root):
+        return {name: ((root / OUTPUT / name).read_bytes(), (root / OUTPUT / name).stat().st_mtime_ns)
+                for name in NAMES if (root / OUTPUT / name).is_file()}
+
+    def cli(self, root, *flags):
+        return subprocess.run([sys.executable, *(['-O'] if sys.flags.optimize else []), '-B', str(SCRIPT), '--root', str(root), *flags], capture_output=True, timeout=10)
+
+    def test_exact_frozen_raw_canonical_pins_and_question_projection(self):
+        self.assertEqual(digest(self.raw), EVIDENCE_SHA)
+        self.assertEqual(digest(self.question_raw), QUESTIONS_SHA)
+        self.assertEqual(builder.INPUT_SHA256, EVIDENCE_SHA)
+        self.assertEqual(builder.QUESTION_SHA256, QUESTIONS_SHA)
+        self.assertEqual(builder.CONTENT_SHA256, CONTENT_SHA)
+        self.assertEqual(builder.QUESTION_CONTENT_SHA256, QUESTION_CONTENT_SHA)
+        self.assertEqual(digest(builder.canonical(self.data)), CONTENT_SHA)
+        self.assertEqual(digest(builder.canonical(self.questions)), QUESTION_CONTENT_SHA)
+        builder.validate_evidence(self.data)
+        builder.validate_questions(self.questions)
+        expected = [{'record_id': q['record_id'], 'source_url': q['provenance']['source_url'], 'question': q['question'], 'basis': q['question_basis']} for q in self.data['questions']]
+        self.assertEqual(self.questions['cases'], expected)
+        self.assertEqual(self.data['question_input_sha256'], QUESTIONS_SHA)
+        self.assertEqual(tuple(q['record_id'] for q in self.data['questions']), IDS)
+        self.assertEqual(self.questions['data_role'], 'QUESTION_ONLY_EXAMINED_NOT_HELD_OUT')
+        for case in self.questions['cases']:
+            self.assertEqual(set(case), {'record_id', 'source_url', 'question', 'basis'})
+        first = json.dumps(self.questions['cases'][0])
+        self.assertNotIn('TC55', first)
+        self.assertNotIn('KitKat', first)
+        for excluded in ['proposed_note', 'reply_receipts', 'official_sources', 'checklist', 'comment-']:
+            self.assertNotIn(excluded, self.question_raw.decode())
+
+    def test_every_nested_semantic_node_is_closed(self):
+        count = 0
+        for source, validator in ((self.data, builder.validate_evidence), (self.questions, builder.validate_questions)):
+            for path, value in nodes(source):
+                changed = copy.deepcopy(source)
+                replacement = mutated(value)
+                if path:
+                    at(changed, path[:-1])[path[-1]] = replacement
+                else:
+                    changed = replacement
+                with self.subTest(path=path, kind=type(value).__name__):
+                    with self.assertRaises(ValueError):
+                        validator(changed)
+                count += 1
+        self.assertGreater(count, 700)
+
+    def test_every_nested_container_rejects_removal_and_wrong_types(self):
+        for source, validator in ((self.data, builder.validate_evidence), (self.questions, builder.validate_questions)):
+            for path, value in nodes(source):
+                if type(value) not in (dict, list):
+                    continue
+                replacements = [None, False, 'wrong-type']
+                if value:
+                    removed = copy.deepcopy(value)
+                    if type(value) is dict:
+                        del removed[next(iter(removed))]
+                    else:
+                        removed.pop()
+                    replacements.append(removed)
+                for replacement in replacements:
+                    changed = copy.deepcopy(source)
+                    if path:
+                        at(changed, path[:-1])[path[-1]] = replacement
+                    else:
+                        changed = replacement
+                    with self.subTest(path=path, replacement=type(replacement).__name__):
+                        with self.assertRaises(ValueError):
+                            validator(changed)
+
+    def test_booleans_never_satisfy_integer_contracts(self):
+        # Bypass only the immutable semantic pin to test defensive field logic.
+        paths = [('schema_version',)] + [('counts', key) for key in self.data['counts']]
+        paths += [('questions', 0, 'provenance', 'archive_member_bytes'),
+                  ('questions', 0, 'provenance', 'media', 'question_inline_images'),
+                  ('official_sources', 0, 'http_status'), ('official_sources', 0, 'capture_bytes'),
+                  ('questions', 0, 'provenance', 'question_span', 'normalized_text_chars')]
+        with patch.object(builder, 'reviewed_content'):
+            for path in paths:
+                changed = copy.deepcopy(self.data)
+                at(changed, path[:-1])[path[-1]] = True
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    builder.validate_evidence(changed)
+        with self.assertRaises(ValueError):
+            builder.bounded_int(False)
+
+    def test_explicit_identity_joins_and_statuses_reject_drift(self):
+        changes = [
+            (('questions', 1, 'record_id'), IDS[0]),
+            (('official_sources', 1, 'source_id'), 'ehs28-settings'),
+            (('official_sources', 0, 'sections', 1, 'receipt_id'), 'ehs28-settings#configfilelocation'),
+            (('official_sources', 0, 'sections', 0, 'url'), builder.EB + '#prerequisites'),
+            (('shared_revision_groups', 0, 'question_ids'), [IDS[0]]),
+            (('shared_revision_groups', 0, 'before', 0, 'receipt_ids'), ['missing']),
+            (('shared_revision_groups', 0, 'proposed_note', 'checklist', 0, 'receipt_ids'), ['missing']),
+            (('shared_revision_groups', 0, 'proposed_note', 'checklist', 1, 'id'), 'EHS-INTENT-1'),
+            (('shared_revision_groups', 0, 'insertions', 0, 'source_receipt_id'), 'missing'),
+            (('shared_revision_groups', 0, 'insertions', 1, 'canonical_content_ref'), 'copy'),
+            (('shared_revision_groups', 0, 'insertions', 0, 'new_heading_anchor'), 'already-published'),
+            (('question_to_revision_mapping', 0, 'shared_revision_group_id'), 'missing'),
+            (('question_to_revision_mapping', 0, 'primary_checklist_items'), ['missing']),
+            (('future_diagnostic_checkpoints', 0, 'question_ids'), ['missing']),
+            (('future_diagnostic_checkpoints', 0, 'execution'), 'PASS'),
+            (('maintainer_questions', 0, 'status'), 'SENT'),
+            (('verification_state', 'evaluation_admission'), 'ADMITTED'),
+            (('questions', 0, 'author_followup_context', 0, 'source_fragment'), 'missing'),
+            (('questions', 0, 'other_reply_boundary', 'used_as_official_authority'), True),
+        ]
+        with patch.object(builder, 'reviewed_content'):
+            for path, replacement in changes:
+                changed = copy.deepcopy(self.data)
+                at(changed, path[:-1])[path[-1]] = replacement
+                with self.subTest(path=path), self.assertRaises(ValueError):
+                    builder.validate_evidence(changed)
+
+    def test_raw_drift_and_repin_cannot_bypass_canonical_pin(self):
+        for questions in (False, True):
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.copy_inputs(root)
+                target = root / (QUESTIONS if questions else INPUT)
+                raw = target.read_bytes() + b' '
+                target.write_bytes(raw)
+                with self.assertRaises(ValueError):
+                    builder.build(root)
+                changed = copy.deepcopy(self.questions if questions else self.data)
+                changed['collection_id'] += '-changed'
+                raw = (json.dumps(changed) + '\n').encode()
+                target.write_bytes(raw)
+                with patch.object(builder, 'QUESTION_SHA256' if questions else 'INPUT_SHA256', digest(raw)):
+                    with self.assertRaises(ValueError):
+                        builder.build(root, questions_only=questions)
+                self.assertFalse((root / OUTPUT).exists())
+
+    def test_duplicate_nonfinite_and_utf8_only_json(self):
+        candidates = [b'{"schema_version":1,"schema_version":1}', b'{"x":NaN}', b'{"x":Infinity}', b'{"x":-Infinity}', b'{"x":1e999}', b'{broken', b'\xff\xfe', self.question_raw.decode().encode('utf-16'), self.question_raw.decode().encode('utf-32')]
+        for raw in candidates:
+            with self.subTest(prefix=raw[:20]), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.copy_inputs(root, questions_only=True)
+                (root / QUESTIONS).write_bytes(raw)
+                with patch.object(builder, 'QUESTION_SHA256', digest(raw)), self.assertRaises(ValueError):
+                    builder.build(root, questions_only=True)
+                self.assertFalse((root / OUTPUT).exists())
+        for raw in [b'{"a":{"x":1,"x":2}}', b'{"a":[{"x":1,"x":2}]}']:
+            with self.assertRaises(ValueError):
+                builder.decode(raw)
+
+    def test_question_only_absent_evidence_and_forbidden_reads_stats(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root, questions_only=True)
+            forbidden = lambda p: p.name == INPUT.name or p.name in ('captures', 'design-packet-v2', 'author', 'select')
+            with forbid_file_access(forbidden), no_database_or_network():
+                self.assertEqual(builder.build(root, questions_only=True), ('ehs-lifecycle-questions.json',))
+                self.assertEqual(builder.build(root, questions_only=True, check=True), ('ehs-lifecycle-questions.json',))
+            self.assertEqual(list((root / OUTPUT).iterdir()), [root / OUTPUT / NAMES[2]])
+            self.assertEqual((root / OUTPUT / NAMES[2]).read_bytes(), self.question_raw)
+            result = self.cli(root, '--questions-only', '--check')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((root / INPUT).exists())
+
+    def test_full_build_question_first_projection_and_digest_join(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root)
+            seen = []
+            original = builder.read_pinned
+            def read(*args):
+                seen.append(args[1])
+                return original(*args)
+            with patch.object(builder, 'read_pinned', side_effect=read):
+                builder.build(root)
+            self.assertEqual(seen, [QUESTIONS, INPUT])
+            before = self.output_state(root)
+            q = copy.deepcopy(self.questions)
+            q['cases'][0]['question'] += ' unmatched'
+            with patch.object(builder, 'read_pinned', side_effect=[(self.question_raw, q), (self.raw, self.data)]):
+                with self.assertRaisesRegex(ValueError, 'Question/evidence mismatch'):
+                    builder.build(root)
+            self.assertEqual(before, self.output_state(root))
+
+    def test_determinism_check_mode_and_cli(self):
+        self.assertEqual(set(builder.build(ROOT, check=True)), set(NAMES))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root)
+            with no_database_or_network():
+                builder.build(root)
+                first = {n: (root / OUTPUT / n).read_bytes() for n in NAMES}
+                builder.build(root)
+                self.assertEqual(first, {n: (root / OUTPUT / n).read_bytes() for n in NAMES})
+                state = self.output_state(root)
+                builder.build(root, check=True)
+                self.assertEqual(state, self.output_state(root))
+            for flags in [('--check',), ('--questions-only', '--check')]:
+                result = self.cli(root, *flags)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(list(root.rglob('*.tmp-*')))
+
+    def test_check_missing_and_stale_outputs_never_writes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root)
+            with self.assertRaises(ValueError):
+                builder.build(root, check=True)
+            self.assertFalse((root / OUTPUT).exists())
+            builder.build(root)
+            for name in NAMES:
+                target = root / OUTPUT / name
+                original = target.read_bytes()
+                target.write_bytes(b'stale\n')
+                state = self.output_state(root)
+                with self.assertRaises(ValueError):
+                    builder.build(root, check=True)
+                self.assertEqual(state, self.output_state(root))
+                target.unlink()
+                state = self.output_state(root)
+                with self.assertRaises(ValueError):
+                    builder.build(root, check=True)
+                self.assertEqual(state, self.output_state(root))
+                target.write_bytes(original)
+
+    def test_root_missing_traversal_and_symlink_ancestors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            root = base / 'root'
+            root.mkdir()
+            self.copy_inputs(root)
+            alias = base / 'alias'
+            alias.symlink_to(root, target_is_directory=True)
+            bad_roots = [base / 'missing', alias, alias / 'child', root / '..' / 'root']
+            ordinary = base / 'ordinary'
+            ordinary.write_bytes(b'file')
+            bad_roots.append(ordinary)
+            for bad in bad_roots:
+                with self.subTest(root=bad), self.assertRaises(ValueError):
+                    builder.build(bad)
+            self.assertFalse((root / OUTPUT).exists())
+
+    def test_input_symlink_hardlink_fifo_directory_and_oversize(self):
+        for relative in (INPUT, QUESTIONS):
+            for kind in ('symlink', 'hardlink', 'fifo', 'directory', 'oversize', 'missing'):
+                with self.subTest(path=relative, kind=kind), tempfile.TemporaryDirectory() as temp:
+                    root = Path(temp)
+                    self.copy_inputs(root)
+                    target = root / relative
+                    saved = root / 'saved'
+                    saved.write_bytes(target.read_bytes())
+                    target.unlink()
+                    if kind == 'symlink':
+                        target.symlink_to(saved)
+                    elif kind == 'hardlink':
+                        os.link(saved, target)
+                    elif kind == 'fifo':
+                        os.mkfifo(target)
+                    elif kind == 'directory':
+                        target.mkdir()
+                    elif kind == 'oversize':
+                        target.write_bytes(b'x' * (LIMIT + 1))
+                    with self.assertRaises(ValueError):
+                        builder.build(root)
+                    self.assertFalse((root / OUTPUT).exists())
+                    self.assertIn(saved.read_bytes(), (self.raw, self.question_raw))
+
+    def test_input_and_output_parent_symlinks(self):
+        for relative in (INPUT.parent, OUTPUT):
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.copy_inputs(root)
+                parent = root / relative
+                saved = root / 'saved'
+                if parent.exists():
+                    parent.rename(saved)
+                else:
+                    parent.parent.mkdir(parents=True, exist_ok=True)
+                    saved.mkdir()
+                parent.symlink_to(saved, target_is_directory=True)
+                before = {p.name: p.read_bytes() for p in saved.iterdir() if p.is_file()}
+                with self.assertRaises(ValueError):
+                    builder.build(root)
+                self.assertEqual(before, {p.name: p.read_bytes() for p in saved.iterdir() if p.is_file()})
+
+    def test_late_unsafe_output_does_not_replace_earlier_outputs(self):
+        for kind in ('symlink', 'hardlink', 'fifo', 'directory', 'oversize'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.copy_inputs(root)
+                builder.build(root)
+                earlier = [root / OUTPUT / NAMES[2], root / OUTPUT / NAMES[1]]
+                for p in earlier:
+                    p.write_bytes(b'existing bytes must survive\n')
+                before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in earlier]
+                target = root / OUTPUT / NAMES[0]
+                saved = root / 'unrelated'
+                saved.write_bytes(b'untouched unrelated\n')
+                target.unlink()
+                if kind == 'symlink':
+                    target.symlink_to(saved)
+                elif kind == 'hardlink':
+                    os.link(saved, target)
+                elif kind == 'fifo':
+                    os.mkfifo(target)
+                elif kind == 'directory':
+                    target.mkdir()
+                else:
+                    target.write_bytes(b'x' * (LIMIT + 1))
+                for check in (False, True):
+                    with self.assertRaises(ValueError):
+                        builder.build(root, check=check)
+                    self.assertEqual(before, [(p.read_bytes(), p.stat().st_mtime_ns) for p in earlier])
+                self.assertEqual(saved.read_bytes(), b'untouched unrelated\n')
+                self.assertFalse(list(root.rglob('*.tmp-*')))
+
+    def test_generated_size_and_encoding_fail_before_replacement(self):
+        for text in ('x' * (LIMIT + 1) + '\n', 'missing newline', '\ud800\n'):
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.copy_inputs(root)
+                builder.build(root)
+                before = self.output_state(root)
+                with patch.object(builder, 'render', return_value=text), self.assertRaises((ValueError, UnicodeError)):
+                    builder.build(root)
+                self.assertEqual(before, self.output_state(root))
+
+    def test_readback_failure_and_temporary_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root)
+            original = builder.read_at
+            generated_reads = 0
+            def read(fd, name):
+                nonlocal generated_reads
+                result = original(fd, name)
+                if name == 'ehs-lifecycle-questions.json' and result == self.question_raw:
+                    generated_reads += 1
+                    if generated_reads == 2:  # input read, then first output readback
+                        return b'corrupted readback\n'
+                return result
+            with patch.object(builder, 'read_at', side_effect=read), self.assertRaisesRegex(ValueError, 'readback'):
+                builder.build(root)
+            self.assertFalse(list(root.rglob('*.tmp-*')))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root)
+            with patch.object(builder.os, 'replace', side_effect=OSError('simulated replacement failure')), self.assertRaises(ValueError):
+                builder.build(root)
+            self.assertFalse(list(root.rglob('*.tmp-*')))
+
+    def test_fixed_helpers_are_not_mutated_or_old_builders_used(self):
+        helpers = builder._helpers
+        snapshot = {key: value for key, value in vars(helpers).items() if key.isupper()}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.copy_inputs(root)
+            with patch.object(helpers, 'render', side_effect=AssertionError('old renderer')), patch.object(helpers, 'validate_evidence', side_effect=AssertionError('old validator')), no_database_or_network():
+                builder.build(root)
+            self.assertEqual(snapshot, {key: value for key, value in vars(helpers).items() if key.isupper()})
+
+    def test_grouped_structure_stable_anchors_and_exact_hrefs(self):
+        text = builder.render(self.data)
+        doc = Elements(text)
+        self.assertEqual(len(doc.ids), len(set(doc.ids)))
+        self.assertEqual(sum(t == 'article' and 'question-card' in a.get('class', '').split() for t, a in doc.tags), 2)
+        self.assertEqual(sum(t == 'article' and 'shared-revision-group' in a.get('class', '').split() for t, a in doc.tags), 1)
+        self.assertEqual(sum(t == 'article' for t, _ in doc.tags), 3)
+        self.assertEqual(sum(t == 'h1' for t, _ in doc.tags), 1)
+        expected = ['question-user-mode-link', 'question-managed-reboot', 'ehs-configuration-lifecycle']
+        expected += ['ehs-lifecycle-' + s for s in ('before', 'after', 'insertions', 'checks', 'limits', 'sources')]
+        for anchor in expected:
+            self.assertEqual(doc.ids.count(anchor), 1)
+        for href in doc.links:
+            if href.startswith('#'):
+                self.assertIn(href[1:], doc.ids)
+            elif href.startswith('https://'):
+                self.assertIn(href, builder.ALLOWED_URLS)
+            else:
+                self.assertIn(href, ('/', '/batch-review/', '/documentation-proposals/device-readiness/', ROUTE + 'evidence.json', ROUTE + 'question-only.json'))
+        external = {u for u in doc.links if u.startswith('https://')}
+        self.assertEqual(external, builder.ALLOWED_URLS)
+        for tag, attrs in doc.tags:
+            self.assertFalse(any(key.startswith('on') for key in attrs))
+            self.assertNotIn(tag, ('script', 'iframe', 'form', 'object', 'embed', 'img'))
+            if tag == 'link':
+                self.assertEqual(attrs.get('href'), '/mobile-evidence/style.css')
+        pointer = text.split('id="INSERT-EB-POINTER"', 1)[1].split('</div>', 1)[0]
+        self.assertIn('href="#ehs-lifecycle-after"', pointer)
+        self.assertIn('href="' + builder.EHS + '#linkremoval"', pointer)
+        self.assertIn('proposal not applied', pointer)
+        self.assertIn('NOT_ASSIGNED_AWAITING_MAINTAINER', text)
+
+    def test_all_editorial_text_mapping_limits_and_source_cautions_visible(self):
+        text = builder.render(self.data)
+        visible = ''.join(Elements(text).text)
+        group = self.data['shared_revision_groups'][0]
+        for item in group['proposed_note']['checklist']:
+            self.assertEqual(visible.count(item['text']), 1)
+            self.assertEqual(text.count('id="' + item['id'] + '"'), 1)
+        required = [self.data['scope'], self.data['publication_boundary'], self.data['receipt_normalization'], group['need'], group['editorial_diagnosis'], group['rationale'], group['proposed_note']['lead']]
+        required += [a['annotation'] for a in group['before']] + self.data['applicability_limits']
+        for q in self.data['questions']:
+            required += [q['question'], q['question_basis'], q['other_reply_boundary']['summary']] + q['unknowns']
+            required += [f['summary'] for f in q['author_followup_context']]
+            required += [v[k] for v in q['reported_context'] for k in ('label', 'value', 'basis')]
+        for mapping in self.data['question_to_revision_mapping']:
+            required += [mapping['how_it_helps'], mapping['still_unknown']]
+        for check in self.data['future_diagnostic_checkpoints']:
+            required += [check[k] for k in ('condition', 'next_check', 'evidence_needed')]
+            self.assertEqual(check['execution'], 'NOT_RUN')
+            self.assertIn('id="' + check['id'] + '"', text)
+        for q in self.data['maintainer_questions']:
+            required.append(q['question'])
+            self.assertEqual(q['status'], 'NOT_SENT')
+        for insertion in group['insertions']:
+            required.append(insertion['position'])
+        required += [group['insertions'][1]['proposed_text'], group['insertions'][1]['proposed_link']['target_state']]
+        for source in self.data['official_sources']:
+            required.append(source['capture_sha256'])
+            for receipt in source['sections']:
+                required += [receipt['section_sha256'], receipt['range_semantics']]
+                if 'excluded_content' in receipt:
+                    required.append(receipt['excluded_content'])
+        for phrase in required:
+            with self.subTest(phrase=phrase[:60]):
+                self.assertIn(phrase, visible)
+        self.assertIn('bounded EGM-derived review adaptation', visible)
+        self.assertIn('not held out', visible)
+        self.assertIn('NOT_ADMITTED', visible)
+        self.assertIn('UNKNOWN', visible)
+        self.assertIn('NOT_ESTABLISHED', visible)
+        self.assertIn('143-group / 2,854-record', visible)
+        self.assertIn('13 cases', visible)
+
+    def test_html_escapes_text_and_url_allowlist_fails_closed(self):
+        changed = copy.deepcopy(self.data)
+        payload = '<script>alert("x")</script>&"'
+        changed['questions'][0]['question'] = payload
+        changed['shared_revision_groups'][0]['proposed_note']['checklist'][0]['text'] = payload
+        text = builder.render(changed)
+        self.assertIn(html.escape(payload, quote=True), text)
+        self.assertNotIn('<script>', text)
+        self.assertIn('&lt;link&gt;', builder.render(self.data))
+        for url in ('javascript:alert(1)', 'https://evil.invalid/', builder.EHS + '#unreviewed'):
+            with self.assertRaises(ValueError):
+                builder.link(url, 'label')
+        changed = copy.deepcopy(self.data)
+        changed['official_sources'][0]['url'] = 'https://evil.invalid/'
+        with self.assertRaises(ValueError):
+            builder.render(changed)
+
+    def test_fixed_read_only_runtime_bytes_headers_and_home_link(self):
+        forbidden = lambda p: ('documentation-proposals' in p.parts or 'captures' in p.parts or p.name in ('REVIEW_MANIFEST.json', 'build_ehs_lifecycle.py', 'EHS_LIFECYCLE.md'))
+        with no_database_or_network(), forbid_file_access(forbidden):
+            app = vercel_runtime.create_vercel_app(values(branch='main', environment='production'))
+            with TestClient(app) as client:
+                home = client.get('/')
+                self.assertEqual(home.content.count(('href="' + ROUTE + '"').encode()), 1)
+                for route, name, content_type in ROUTES:
+                    response = client.get(route)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.content, (ROOT / OUTPUT / name).read_bytes())
+                    self.assertTrue(response.headers['content-type'].startswith(content_type))
+                    self.assertLessEqual(len(response.content), LIMIT)
+                    for key, value in SECURITY_HEADERS.items():
+                        self.assertEqual(response.headers[key], value)
+                    for method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+                        self.assertEqual(client.request(method, route, content=b'not allowed').status_code, 404)
+                self.assertEqual(client.post('/api/analyses', json={}).status_code, 403)
+                self.assertEqual(len(client.get('/api/cases').json()['cases']), 7)
+
+    def test_private_capture_input_builder_and_traversal_paths_return_404(self):
+        paths = ['/captures/ehs28-settings.html', '/captures/eb18-ehs.html', '/captures/resume-00122.github-capture.json',
+                 '/documentation-proposals/ehs-lifecycle.json', '/documentation-proposals/ehs-lifecycle-questions.json',
+                 '/documentation-proposals/EHS_LIFECYCLE.md', '/tools/build_ehs_lifecycle.py', '/REVIEW_MANIFEST.json',
+                 '/research-platform/documentation-proposals/ehs-lifecycle.json', '/api/ehs-lifecycle',
+                 ROUTE + 'captures/ehs28-settings.html', ROUTE + '../ehs-lifecycle.json',
+                 '/documentation-proposals/%2e%2e/REVIEW_MANIFEST.json', '/frontend/mobile-evidence/ehs-lifecycle.json',
+                 '/design-packet-v2/MANIFEST.json', '/author/report.md', '/select/report.json']
+        with no_database_or_network(), TestClient(vercel_runtime.create_vercel_app(values(branch='main', environment='production'))) as client:
+            for path in paths:
+                with self.subTest(path=path):
+                    self.assertEqual(client.get(path).status_code, 404)
+            normal = client.get(ROUTE).content
+            self.assertEqual(client.get(ROUTE + '?path=/etc/passwd&url=https://evil.invalid/').content, normal)
+
+    def test_review_manifest_exact_inventory_sorted_format(self):
+        path = PLATFORM / 'REVIEW_MANIFEST.json'
+        raw = path.read_bytes()
+        manifest = json.loads(raw)
+        actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
+        self.assertEqual(manifest, actual)
+        self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
+        self.assertNotIn('REVIEW_MANIFEST.json', manifest)
+
+    def test_347_baseline_blobs_preserved_and_only_ten_files_changed(self):
+        self.assertEqual(len(BASELINE_BLOBS), 347)
+        for relative, expected in BASELINE_BLOBS.items():
+            raw = (ROOT / relative).read_bytes()
+            actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+            with self.subTest(path=relative):
+                self.assertEqual(actual, expected)
+        files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
+        self.assertEqual(files, set(BASELINE_BLOBS) | CHANGE_SCOPE)
+        self.assertEqual(len(files), 357)
+
+
+CHANGE_SCOPE = {
+    'research-platform/documentation-proposals/ehs-lifecycle.json',
+    'research-platform/documentation-proposals/ehs-lifecycle-questions.json',
+    'research-platform/documentation-proposals/EHS_LIFECYCLE.md',
+    'research-platform/tools/build_ehs_lifecycle.py',
+    'research-platform/tests/test_ehs_lifecycle.py',
+    'research-platform/frontend/mobile-evidence/ehs-lifecycle.html',
+    'research-platform/frontend/mobile-evidence/ehs-lifecycle.json',
+    'research-platform/frontend/mobile-evidence/ehs-lifecycle-questions.json',
+    'research-platform/backend/mobile_evidence.py',
+    'research-platform/REVIEW_MANIFEST.json',
+}
+# Fixed pre-increment Git blob identities, not read from workspace context or the
+# mutable review manifest. Excludes exactly the two authorized changed files.
+BASELINE_BLOBS = {
+    ".github/workflows/demo-tests.yml": "24d855ba157e0d7ef75b18155064d736c3fafc08",
+    ".github/workflows/mobile-evidence-tests.yml": "66043d7b292c6d983d3d350d7e24c4a8bf950ca1",
+    ".github/workflows/research-platform-tests.yml": "40cf1e7870b7fdfa91d7bfae6d2eac4e8d25ae1b",
+    ".gitignore": "05a96be3f995b0d94b02bd7a55b38a1f75c1d632",
+    "README.md": "a56c692aabc442e3d87ae4549ee8ac726a5871af",
+    "STATUS.md": "390bafdcbb28e4f3382f58b947b7f4f602c41397",
+    "demo-release-manifest.json": "fdc9ea1f7e6439e2c08f531b257f7b9891e0a939",
+    "demo/app.mjs": "250243e05aa8662ee40179c920ec13cf9aaa11d1",
+    "demo/catalog.mjs": "edc22ffa9d112bcf63c1f824f822a2c3d169a0f3",
+    "demo/core.mjs": "acd034516cf353f69e6a68bba247a56ab1943f2d",
+    "demo/index.html": "fd6602f22632eefbcfafe4a0f42be66a529da7e7",
+    "demo/project-review.mjs": "f546be1a01fa911486b5c2e208819e2adc897fe9",
+    "demo/project-ui.mjs": "4cfb316e35b13184717a5684ad058ae8281bc43c",
+    "demo/release.json": "efa3cdb17e2951e56ea97b94f192f6d88444ea5e",
+    "demo/styles.css": "37f1e099a3bb5f3262f892df4200507b1c88782f",
+    "demo/vercel.json": "ebb86d92b3707ceb86e8e26671b660960f4aadbd",
+    "demo/walkthrough.mjs": "33227e791e8c2f57e45b9c09c244ccece2e2f5f9",
+    "docs/demo-preview.md": "8b0826ce55a23c3ee278ec4bf6fb896437c02f3c",
+    "evaluation/development_probe_catalog.json": "44a038a642077c9669279af9433281fb8e9d5161",
+    "evaluation/pilot-case-contract.json": "3360b456f95a431b5a6ee70a610b906087136799",
+    "evaluation/public-source-review-protocol.md": "ba2fef7daf6b60f2626dd831e34b0fc7a273989c",
+    "evaluation/validate_pilot_contract.py": "614bec17229e83db85bd40de1c3b354cc3b32c71",
+    "experiments/source-chain/check_source_chain.py": "6ac31264743789a3cdfe82033a7492a0383d9470",
+    "experiments/source-chain/live_source_chain_results.json": "cf984eafa5213214ffb6947583e6dad936f81747",
+    "prototype/compatibility/context_check.py": "c935024e324a495cfa071dfcf654359b7f4a9ed5",
+    "prototype/diagnostic/flow_test_results.json": "d44f9512d22617a9778f7b919987029e8c918610",
+    "prototype/diagnostic/index.html": "2b4a7eb0f017d0e9f7752e563cb979af060cba5e",
+    "prototype/diagnostic/test_flow.cjs": "c1474116c43d2e304320705e954020ad8cae674a",
+    "prototype/retrieval/README.md": "c2a98429ed568c2f33a3ddf4b92f77300c2e54db",
+    "prototype/retrieval/V2-NOTES.md": "7b57e011f0b95b6d9f4acdc4e596b5c8ccd1ca2a",
+    "prototype/retrieval/audit_v2.py": "e6c222a2d5a311d337964538deb7a5503d138bf7",
+    "prototype/retrieval/comparison_v0.json": "988ebb7bc29dd1d7895a8efc22e2cc3ac343ea16",
+    "prototype/retrieval/comparison_v1.json": "cb767257ce43b2498a02ff319273bdea7dac0ee2",
+    "prototype/retrieval/comparison_v2.json": "98dec8c2e3c11817aee904ab3b8ea7baaa92ac78",
+    "prototype/retrieval/retrieve.py": "8067875468f2460b50f129317b607b940a7eefa3",
+    "prototype/retrieval/retrieve_v0.py": "3e84d157e7c51c9254ea71ee97673ddeccce6f90",
+    "prototype/retrieval/retrieve_v2.py": "88394cedac7355586db167156d7da3730cfeb5eb",
+    "prototype/retrieval/run_comparison.py": "3a8e58de752ff370165964e800d97eb9d4d93213",
+    "prototype/retrieval/run_v2.py": "b773263841cd8320d0ad5788648e286431419f77",
+    "prototype/retrieval/test_retrieve.py": "082b72ee8cf9f6d1ed809f1d9536b9de7a4a05ea",
+    "prototype/retrieval/test_retrieve_v2.py": "33595d057e6691aa5194702d3b605606ffd65d69",
+    "research-platform/.gitignore": "23579b81ec19789601630b6e2def6953efd30ffe",
+    "research-platform/DEMO_ACCEPTANCE.md": "348857c746a127e32bc3eb5946917f0ae2688341",
+    "research-platform/DEMO_CAPABILITIES.json": "93cac11175d9a03bd223eceb6842af4cc1c8103e",
+    "research-platform/DEMO_CONTRACT.md": "e38e4268499e19e0274873c5db796c551d677e7e",
+    "research-platform/DEMO_TOUR.md": "be8fd7f61bf1722da528461b51c08ec04a498d97",
+    "research-platform/DESIGN.md": "a09cd5d7fa015e1f538ba8e6a3b52799483278ad",
+    "research-platform/FORUM_CASE_CHANGE.txt": "47420e57493b46b2cf7cff7a74c0db1b16988aaa",
+    "research-platform/FORUM_MIRROR_IMPORT.json": "caa9f4d7deb4e4a3212aabeb94d19764eb81343b",
+    "research-platform/INTERACTIVE_DEMO_V2.md": "6b2f5072731145b09d02de8ae9a6c6e6beb63b46",
+    "research-platform/MOBILE_EVIDENCE_VIEW.md": "b329da789293f9302e7d37a6b5559cd3c880719b",
+    "research-platform/ORIGINAL_PAGE_DEMO.md": "fdc1e896de70ed63a0248a071dafc04f53e2eb0e",
+    "research-platform/README.md": "4551f81aba5859f9de675136e401b51cfe64504b",
+    "research-platform/SOURCE_REVIEW_CHANGE.md": "6ebb4a392ab54f802f31a1df699bd3e012f2be51",
+    "research-platform/V2_ACCEPTANCE.md": "8d7489390dd61c42109215228809859f33da74c3",
+    "research-platform/app.py": "c398d36fc84f60c08f0d16021c7bde49c3c1ec35",
+    "research-platform/backend/__init__.py": "ec51db0cbc2631fd8f9633cc225a37e858650646",
+    "research-platform/backend/app.py": "e209c152f46fefcebf7bdfba85cd8a76e112419c",
+    "research-platform/backend/contracts.py": "ff831aa46c7dff863186a2c82b273615ad83e3a9",
+    "research-platform/backend/evidence.py": "70ea4be6e8edcb47a59cd0d98523072253365556",
+    "research-platform/backend/forum_case.py": "1288df065e8770d7ea459a1673066488cccb6275",
+    "research-platform/backend/postgres_schema.py": "f9c22b6a86746c77ba358c54bd7e49c7740111e7",
+    "research-platform/backend/postgres_store.py": "f86c0e2024c0ed3d0cf0865ddfc140756ae22b56",
+    "research-platform/backend/preview_config.py": "1fbcf19e98bc1c6e1f4cc8bf47be55b3d7410bc9",
+    "research-platform/backend/public_demo.py": "cb3047f3c0ed355646b8f24d8c27c5780a90abd8",
+    "research-platform/backend/runtime_diagnostics.py": "179415fb953cbc1f64702d0dc0e800bc098578cd",
+    "research-platform/backend/source_review.py": "8022e2db7cb39cd5dddecca7bf2d281a549a72ff",
+    "research-platform/backend/source_review_data.json": "8b3e6e43f18d89a3e1b019e502b002b6809c4c82",
+    "research-platform/backend/storage.py": "f6a7c48b7f7c53dd9b351bb2fc7ae4377378db59",
+    "research-platform/backend/store.py": "2fc4119e016fb0e8c1919c20d03fb045930612be",
+    "research-platform/backend/vercel_preview.py": "1e4e513d6aabcbb7ecbcb91c04fd8ae122db6d19",
+    "research-platform/backend/vercel_runtime.py": "e0c15c0aa493fe23679510a96546b6534c35ca0c",
+    "research-platform/batch-review/README.md": "e0f72a04ac0887478f923900a55e06070cc3b9ef",
+    "research-platform/batch-review/aggregate.json": "f8151a362152432f77e6b6f65d735060645d5b66",
+    "research-platform/data/PROVENANCE.md": "d1826a0b9d23ce66539c3e655cd59eb76faa256c",
+    "research-platform/data/seed.json": "4f3268d62b4a6b1b22ddb984d1d39948fcba1982",
+    "research-platform/documentation-proposals/ANDROID_INTEGRATION.md": "6df6a016f45f9bc14f36f067e5af1e5db655e88a",
+    "research-platform/documentation-proposals/DEVICE_READINESS.md": "a1b3cebc866b407c5282c6d2c3ceba868f63eb67",
+    "research-platform/documentation-proposals/additional-cases.json": "97012b97000bfefc7b3351f88a195b5ae42f887b",
+    "research-platform/documentation-proposals/android-integration-questions.json": "f3d92b85f7255ec204f35da9d77a9dedecedc0b9",
+    "research-platform/documentation-proposals/android-integration.json": "6256b8d183361b185970ae4346a2468cda357f47",
+    "research-platform/documentation-proposals/device-readiness-questions.json": "cc8d8a865507077d1c5a14660865ee37e773ee5a",
+    "research-platform/documentation-proposals/device-readiness.json": "d5de0e94a7f9df7d4dccece23e477a5e6facb9d0",
+    "research-platform/documentation-proposals/enterprise-browser-listener.json": "3b98223f420fe12482b56d478937a74e8bdb4225",
+    "research-platform/documentation-proposals/proposals.json": "4bc79205713b2d722c52d2b1f58261d1399bc696",
+    "research-platform/frontend/app.js": "f4c6672425161efd4c499ce6ecca07830bf51364",
+    "research-platform/frontend/app.test.js": "71098786be037b15e1ad6f20f59d6b340581168e",
+    "research-platform/frontend/batch-review.test.js": "66543127f659559ba70df3067ff5d27e151f091a",
+    "research-platform/frontend/batch-review/app.js": "2d5238ad9c8ca4d70fbd844bd8323d66948964f0",
+    "research-platform/frontend/batch-review/data.json": "f8151a362152432f77e6b6f65d735060645d5b66",
+    "research-platform/frontend/batch-review/index.html": "34bd92b8796ea8a4999e9f15a5a3e27397adb8a1",
+    "research-platform/frontend/batch-review/style.css": "95856de7e2b6638c18202df601767083521f685b",
+    "research-platform/frontend/concept-demo.css": "6be76efdd79264e475fe3dfc2791a81a941656b8",
+    "research-platform/frontend/concept-demo.js": "13cfec4fe98bac7af5c7e5234843d8c93ccd4e3e",
+    "research-platform/frontend/concept-demo.test.js": "39bb350f273e13b08a8b593c4d7116e3980cb1f7",
+    "research-platform/frontend/index.html": "34b1664e098659d5d5ee5ec805b95e491d89565b",
+    "research-platform/frontend/interactive-integration.test.js": "b55d3236f72bdaa45fb8c826ec224adaa161bac8",
+    "research-platform/frontend/meeting-demo.test.js": "aae6039e703d1df3ff0ca330446752a861fc2261",
+    "research-platform/frontend/mobile-evidence/android-integration-questions.json": "f3d92b85f7255ec204f35da9d77a9dedecedc0b9",
+    "research-platform/frontend/mobile-evidence/android-integration.html": "b2fd2c0f55b6251de1fc8f7db28d92727eeecf21",
+    "research-platform/frontend/mobile-evidence/android-integration.json": "6256b8d183361b185970ae4346a2468cda357f47",
+    "research-platform/frontend/mobile-evidence/datawedge-comparison.css": "7e707b2bae0eedd16f901a97cff0728d3b04d10f",
+    "research-platform/frontend/mobile-evidence/datawedge-comparison.html": "15102d2918f2ac62ad47bbf26d2e6f0c5ed18285",
+    "research-platform/frontend/mobile-evidence/device-readiness-questions.json": "cc8d8a865507077d1c5a14660865ee37e773ee5a",
+    "research-platform/frontend/mobile-evidence/device-readiness.html": "8e5724522b81bf42d1e89d42530ab9bd84fde2f0",
+    "research-platform/frontend/mobile-evidence/device-readiness.json": "d5de0e94a7f9df7d4dccece23e477a5e6facb9d0",
+    "research-platform/frontend/mobile-evidence/documentation-proposals.html": "11e87f0449e19dfdf68591fd85f466951c54b450",
+    "research-platform/frontend/mobile-evidence/enterprise-browser-listener.html": "509287ed0dd232074f0794c9b8cf995e7cbc44b5",
+    "research-platform/frontend/mobile-evidence/enterprise-browser-listener.json": "e0ca5d8f628ec40700119470b04d5ec38f8c27ae",
+    "research-platform/frontend/mobile-evidence/index.html": "90f592e2d9f52c327ffbcf1451006fe952509b3a",
+    "research-platform/frontend/mobile-evidence/method-analysis.css": "6f8e156cec794b54c5359c4a89e63df0994bd062",
+    "research-platform/frontend/mobile-evidence/method-analysis.html": "152729b71f3f17d510357fee6370b386dc8e4f14",
+    "research-platform/frontend/mobile-evidence/method-analysis.json": "5683a3c9822d7c6d803a16accfc5f3d7324eabcf",
+    "research-platform/frontend/mobile-evidence/question-only.json": "aef8dab5a2a1ed166c64179e0654ac3d1069a07e",
+    "research-platform/frontend/mobile-evidence/research-cases.html": "5b5c01710e1433d2578d810bcb2cce6f39f32340",
+    "research-platform/frontend/mobile-evidence/research-cases.json": "c9dbd97b9e70969059846babc7811948afd5e99e",
+    "research-platform/frontend/mobile-evidence/research-questions.json": "cb3a9262b4fb0c781085ed56927bce041a2d3da0",
+    "research-platform/frontend/mobile-evidence/scanner-state.html": "48385ec45dab4043cbe48c781bdde484d4e5032e",
+    "research-platform/frontend/mobile-evidence/style.css": "ce56852f70b442f4036d82ca43573583b7d590d4",
+    "research-platform/frontend/mobile-evidence/tc26-comparison.css": "f346b506941b9f5750bdabea5aab774fdc5383b0",
+    "research-platform/frontend/mobile-evidence/tc26-comparison.html": "67c42fa6542dfc1ce73354d999ef09c622a2c21e",
+    "research-platform/frontend/mobile-evidence/tc75-pair.css": "0324ba97e3d36741011b2cfea65a9f564c98a4ea",
+    "research-platform/frontend/mobile-evidence/tc75-pair.html": "c3e8d5b04c24bc3cf7a0e43ae524ce24dee729ff",
+    "research-platform/frontend/mobile-evidence/tc75-pair.json": "957017d3c8557e5ca26d5427f8eee113877a5383",
+    "research-platform/frontend/original-overlay-dom.test.js": "abf551c327ec2b7504d998815cc0a0e5d71e74e9",
+    "research-platform/frontend/original-overlay.test.js": "862b4d8c212516fb92b7d4dc910e774b0e394ee2",
+    "research-platform/frontend/original/asset-manifest.json": "2f9d3f0e15d92b88854bcec8f2e641dbda17a606",
+    "research-platform/frontend/original/assets/embedded/221005bbd8b21ab877cf0cf52e33eef0455d76d14ebba8f0cf2e6249f896baa3.svg": "414903ae91787f349fcaacc53874b0d8dd682c73",
+    "research-platform/frontend/original/assets/embedded/41cfd45a7062d2cc4c0031a6eadc3ff691acb47a1e1648b27374fc687ddad0c6.svg": "97e9a0b7874779114116f4dbfc1c31baae6a62c2",
+    "research-platform/frontend/original/assets/embedded/455eb3b5f502961018a7194384509b60840d1b7f90f47600738ddb4962088644.svg": "921819c88affdcf3e43fefed644f515a6238f6d3",
+    "research-platform/frontend/original/assets/embedded/5325df9508f0c0864210ed96954c41eae5c15b75090e7f28bab0309ca3c290a9.svg": "efc6563e678d7fdad279354bee06d4f906f299e5",
+    "research-platform/frontend/original/assets/embedded/5c42300d9666c915c749605eaa20507c87590b0ec5bff753078a1c8a7ea87062.svg": "e21ab2f9badb4433bb99791de2a9d36c0e88a7c1",
+    "research-platform/frontend/original/assets/embedded/7fd21054cc632f4b68fa9f2ef7c61f12846d0e85164525388e03416e5ecc6809.svg": "09ad7a33da988b94a93b866b74b504980f30e19a",
+    "research-platform/frontend/original/assets/embedded/85799e7e345142a6765601c74265c3b65f910fe9fd2687ae3dd9c9099adffa2f.svg": "b1a56251d70ab6a9498966762a6aca69e593a04d",
+    "research-platform/frontend/original/assets/embedded/8c66db7153e51bf96d8c5db8e5cae83333235462e3bcae23056459634f68a149.svg": "f9bac9083431b94102eaccffbe73c14f1a6635dc",
+    "research-platform/frontend/original/assets/embedded/8d3e6aa602c021fdc00abd86b1d1e26fb6abfdab961700815aab136b629acd18.svg": "2da19587ea2a19d0df1a5bf6d6bbc0df513ce348",
+    "research-platform/frontend/original/assets/embedded/9a86e6a5a485e2e7992be17ee909c7ef37bbcb43c56b038209ce5b7231e26df3.svg": "8b305384cd9c99a061c801197f2149bf3f074226",
+    "research-platform/frontend/original/assets/embedded/9f2ecd651790a2e969feae8f2a4b231ed9e25f36fab430f4481bd81e7777a9e9.svg": "6d280d5b64a961e9462fb2cdee99a036835dce70",
+    "research-platform/frontend/original/assets/embedded/a8da0eca82a747f98da93aea04e8d343b1892741cd374386858ba20c218e3689.svg": "cac2011524d80c732624c6c640b919b471517a7c",
+    "research-platform/frontend/original/assets/embedded/b12144f24861f41beb388778ce89675e92ef0a7597ad773b451741ffda7e0250.svg": "9f15924d8dc7055a1ff7c96c5a67cdcbcabfb07a",
+    "research-platform/frontend/original/assets/embedded/c19154d540ef20483ce288ffe85070c27ade50cefbfd129805802cd2393947f4.svg": "3d9b8dafd823d4e1a42b7200b2fdec15cf76ce4c",
+    "research-platform/frontend/original/assets/embedded/c2e6a4e2b41d04280bc4bd31f599e830d1671abd6dd75c24bec656c557e7ab46.svg": "48aa6680b289a8b1e9986fc4ac7d1add16598a5c",
+    "research-platform/frontend/original/assets/embedded/c3b7bf17392809d5cb14fee530164e932e38f658966f9e4fe2c7ea492599756e.svg": "29490d239b3404cb702c7e1639dfbb45bf3c84da",
+    "research-platform/frontend/original/assets/embedded/d804ae7dab0518dda43ed5dad7f64027c7ac4cc2ac1f74d5a8d063bb36f166ca.svg": "ac7b7886b9f76eebe84699e0bebe0d526f3de03a",
+    "research-platform/frontend/original/assets/embedded/dac0c9564e2cbaa56f95431b8342dbf2d65e2f752781c0be087ed8d75024fdbe.svg": "2326c3e535b84191f89be1101687da44c5c2da54",
+    "research-platform/frontend/original/assets/embedded/e43bc54f5c2d09311c4e5ff94be074bd45d512984472079bb1f3bca8136ae8fe.svg": "be321edb8384e5b173f461e425217149ab6fa42f",
+    "research-platform/frontend/original/assets/embedded/eddc3b8a27167d772e3a057d05dd7c05ed94c7ab569f6832569c5a3add55ce18.svg": "af38b11d287c93a8bdf5f696137057bedb2404b8",
+    "research-platform/frontend/original/assets/embedded/edf2dc4112dd69e7d48fedd1623ebcdf4c1790ba630d9d7189e0a163f27c1fca.svg": "bedf8d2090cd6d65a8d4cc8b31881899f0b54d3d",
+    "research-platform/frontend/original/assets/embedded/f0fd19a491415ca5cca84e9c91e29c85bf038bf0100862f330b00f7e82187807.svg": "40446f10a167c9122a6fb05587e3fe19c4dbe2af",
+    "research-platform/frontend/original/assets/embedded/f54ba065e03174f3e4ab77706fda9812a50e6b00034cecb79c5d7ad45c1d91cc.svg": "71111f21d3c86d86fcd3b046abb4bfcf3bb5f4ea",
+    "research-platform/frontend/original/assets/embedded/f5790913fb6267876ffa93908d7bf0146b0c49dc73b27cfcce65fe3c7a43f7e7.svg": "6a6fcc09facba0638bdbfa6702afe2de1d3c0073",
+    "research-platform/frontend/original/assets/embedded/f5e3160ddfae0d5c4f9bcabe80193f0f18886c58138a855163f3afbfbb8a87ab.svg": "cf63e617eecf95dddbf79350e72dcff4153550d9",
+    "research-platform/frontend/original/assets/embedded/ff31b118a9f37fd346422ceb63b716ae26baf3bd187d583e1258ec15a33ef006.svg": "5d4ab9dd6fe61f49d60a62b812f9584711dee023",
+    "research-platform/frontend/original/assets/favicon.ico": "38b8fc024ac390c175f4babc09257c1175d16327",
+    "research-platform/frontend/original/assets/home/css/bootstrap.min.css": "aa0387d4ce233058dea3b0509bc28b04065008df",
+    "research-platform/frontend/original/assets/home/css/style.css": "8fda52792ec057deef5b355e68253bf09f42a610",
+    "research-platform/frontend/original/assets/home/css/uikit.min.css": "47b68b0965ffe1e8941517f9e842e6e828f7cb33",
+    "research-platform/frontend/original/assets/home/fonts/ProximaNova-Bold.woff2": "6464c660c2b3cbb95576b64fcb178bc36de8858c",
+    "research-platform/frontend/original/assets/home/fonts/ProximaNova-Regular.woff2": "1689db4bf7b6df642888a67a82dcf96642202f79",
+    "research-platform/frontend/original/assets/home/fonts/ProximaNova-Semibold.woff2": "008d54d453b649df43bcee6ebc74115fc75d90d6",
+    "research-platform/frontend/original/assets/home/images/admin-icon.svg": "447a8fc256fe8c4fb446bb05fba7c0d6b31683ec",
+    "research-platform/frontend/original/assets/home/images/barcode-scanners.jpg": "79ba789fc959c3ecfd34b28b86ec1911224aa7e2",
+    "research-platform/frontend/original/assets/home/images/dev-icon.svg": "5f5066f3c52b80222a490832865b3795c1c501a7",
+    "research-platform/frontend/original/assets/home/images/logo.png": "d7943363051161c56a28a95a37e242f19266e0eb",
+    "research-platform/frontend/original/assets/home/images/mobile-computers.jpg": "aac698534497b54d4feeeff2985dec054cdf3621",
+    "research-platform/frontend/original/assets/home/images/nws2.jpg": "948053f85fe0cbc33defd0110b29f1e815478a31",
+    "research-platform/frontend/original/assets/home/images/nws4.jpg": "dd1a48570d06300ec425eefcca3e888baf4dbaf1",
+    "research-platform/frontend/original/assets/home/images/partner-laptop.jpg": "718fbaf3e1658013f4995a8fbbf09f5dcc54baee",
+    "research-platform/frontend/original/assets/home/images/partner-whiteboard.jpg": "8050fc702db65206773dcf1a105a2d7483379826",
+    "research-platform/frontend/original/assets/home/images/partner.jpg": "ea5998a1f8388f5080b87aa7f588052dc4e85d05",
+    "research-platform/frontend/original/assets/home/images/printers.jpg": "48b4813b895671ed3090eb5fe5a8b42fe9d9e4b4",
+    "research-platform/frontend/original/assets/home/images/productivity-icon.svg": "abcaef00abc65c8afa7bcb6714bec129d1c4f698",
+    "research-platform/frontend/original/assets/home/images/rfid.jpg": "37e8bec277a01d1ef02824a1a68fdc0a9186ed73",
+    "research-platform/frontend/original/assets/home/images/solutions.png": "e91365d7cbe11832f40315408f114b7a03c3cba2",
+    "research-platform/frontend/original/assets/home/images/tc5x-tools.jpg": "6ea5cdfda6233a9e3e0eb920b9a13f3c4ac6122a",
+    "research-platform/frontend/original/enhancement/bootstrap.js": "e3d2109af769789e9c8b25b0bc8e399dcdf549e0",
+    "research-platform/frontend/original/enhancement/overlay.css": "2f0e0da8e536acef4208a51dafd1857c26a48597",
+    "research-platform/frontend/original/enhancement/overlay.js": "886e53fa0ab582f56244cbea3c7485dfeac0c0c9",
+    "research-platform/frontend/original/forum/assets/027d75092127c3b9.css": "287dd7eded03edc80f810b3d5b7e259871faea3b",
+    "research-platform/frontend/original/forum/assets/0380029e580a2bed.css": "18b8f1435ff2a29cc2d3ce501fff9e60a76b880d",
+    "research-platform/frontend/original/forum/assets/06b7a693d638d9eb.css": "17bf2e3f35c0d0474dddf01319ebfcf9a15a113a",
+    "research-platform/frontend/original/forum/assets/126874fd926336c6.css": "d3ae86654840010fd4762b733ef94443c113160d",
+    "research-platform/frontend/original/forum/assets/150b027d44009ec6.css": "1d6c21cc27bca2063f72989ebbc67623948a52b7",
+    "research-platform/frontend/original/forum/assets/1674c6a613c3d132.svg": "581051604e0ddfa0e2ad3f938b6d66f5722a9158",
+    "research-platform/frontend/original/forum/assets/17f2f5a952320b90.svg": "2507b2c530fc843b578da4e893773830885eff0e",
+    "research-platform/frontend/original/forum/assets/1d82ec205472fc2c.css": "c0bb232d454da2c9e8456e5395cd41822af279c0",
+    "research-platform/frontend/original/forum/assets/22ee3458aaf5fe35.css": "3509f08785b7035259cc3517c48ea18831710e60",
+    "research-platform/frontend/original/forum/assets/25725f7b464f2095.css": "4e23d3df36dc101a6f1a94ec5c256241be832f33",
+    "research-platform/frontend/original/forum/assets/316f617dbbcbd21a.css": "0cca558402ff415e65f08aa8be872feba1a3176a",
+    "research-platform/frontend/original/forum/assets/35627a67ae321386.css": "0b4a5a8712af2d4df7bcd090a1d65fe8550f04f1",
+    "research-platform/frontend/original/forum/assets/3fc25d7ffe7225b0.woff": "2b70b84ec3c4cae56e333594fef8d30147f3270a",
+    "research-platform/frontend/original/forum/assets/409479bfe847af1f.css": "0307a6de8a8dda90a196b880ed35f82d2e955072",
+    "research-platform/frontend/original/forum/assets/4731b91015c29946.woff": "f4166410f72cd0cf22849f4daa8e33e2ca19a56b",
+    "research-platform/frontend/original/forum/assets/48597ba57daee857.css": "5c0a88c1faec8c7a403333a96ba5b68c2211453b",
+    "research-platform/frontend/original/forum/assets/49f89ca98d143e9e.svg": "de031d06459c0e1ef8e22d538c3100d09a2c57ce",
+    "research-platform/frontend/original/forum/assets/4ba36da1db445fe6.css": "057815fd9bacd84eadfa02405b947e10b54f0792",
+    "research-platform/frontend/original/forum/assets/524f7feb70a1cd77.svg": "29536867623d3ba2b99ff2627e795b7bfad2f365",
+    "research-platform/frontend/original/forum/assets/591cb99639b6db3c.css": "3c6d5c80e0cf1351e09f2b8b348dfd2171443a2d",
+    "research-platform/frontend/original/forum/assets/596009323ea6e41f.css": "e2b53c1ed25b1152149a5e577b1c942dbd6ebb91",
+    "research-platform/frontend/original/forum/assets/5bf62c8b556013d5.css": "16776e86d41aeb3f6a3a3df66ab4f98d22738ddc",
+    "research-platform/frontend/original/forum/assets/5d3623cc8781a0a1.css": "ac954a1e61b2223d3690db6941cb9c454d024acd",
+    "research-platform/frontend/original/forum/assets/5e30078cafc7e5a2.css": "784422c879dc50c24e32c5af4ef83318d4673fb4",
+    "research-platform/frontend/original/forum/assets/5f538d7136201338.css": "b01c6af797cbecf9810ef5efcce29713562223e0",
+    "research-platform/frontend/original/forum/assets/632db4ade4cc5d3e.woff": "6bae86511d67805ba87845629611264c3b16a121",
+    "research-platform/frontend/original/forum/assets/639231c3ee718188.css": "b9f8c90898e9baaf116ec7417fad0724737ab983",
+    "research-platform/frontend/original/forum/assets/641182f07c456edd.svg": "2507b2c530fc843b578da4e893773830885eff0e",
+    "research-platform/frontend/original/forum/assets/64e435057d735a7d.css": "5e97da7e0fb476facc3876677278298e30b2d658",
+    "research-platform/frontend/original/forum/assets/651a3a51eddd223c.css": "4bd24b14067cc278ed604c891cbbbfe0b5ce1278",
+    "research-platform/frontend/original/forum/assets/65a0479675151b84.css": "3229b105331461c1866432b03bbb482ccd35955d",
+    "research-platform/frontend/original/forum/assets/6af688be2940ff87.svg": "6ac8ccc2369c187ede68eb4c67fedb6dcbc8a97e",
+    "research-platform/frontend/original/forum/assets/6b05804558013c71.svg": "ed3b22933770680e1a477f138cc4e4d32fec2058",
+    "research-platform/frontend/original/forum/assets/6ced87bc72b0bfb0.css": "4e4582ce31f42650cf3db04fc9a33bcb18d18936",
+    "research-platform/frontend/original/forum/assets/6dd1a7395c702d80.css": "4811a491bcc8516e864436e78cc818d147795f58",
+    "research-platform/frontend/original/forum/assets/6ebf6911117ff7df.css": "5c6d35659e0bec01766df04f10f5c9738a6b2338",
+    "research-platform/frontend/original/forum/assets/709a2849052cf7c8.svg": "2507b2c530fc843b578da4e893773830885eff0e",
+    "research-platform/frontend/original/forum/assets/7101f31dbb28fa40.css": "37e058cc4887b4deace915c45491884d07251c11",
+    "research-platform/frontend/original/forum/assets/787e1ef347843bc0.css": "741e5c4462387d40ea9c84a260df10331e0e8d57",
+    "research-platform/frontend/original/forum/assets/7c97a44b1d16e5ce.css": "c46bec38f597215e2800a53d209def7ea55536f0",
+    "research-platform/frontend/original/forum/assets/7eae41874d192cb8.css": "6923f66f0192d0716dd5ae5de66ae3e23e5a1aa2",
+    "research-platform/frontend/original/forum/assets/80c96946a6b7be89.css": "8e096aada0dbd10030af9fed3168ac1eef4f2f58",
+    "research-platform/frontend/original/forum/assets/83041aa44f6e75bb.css": "6fd96e19dd4cd30071aa316d9cc10608dce8371e",
+    "research-platform/frontend/original/forum/assets/854c13938ca4e7ad.css": "801a9ee7aaf278e8c9767224dac439460999f4da",
+    "research-platform/frontend/original/forum/assets/8553b9aedec188c0.ico": "38b8fc024ac390c175f4babc09257c1175d16327",
+    "research-platform/frontend/original/forum/assets/86b42b4ed89447a9.css": "ce50efccc378182f204904315b43961625573912",
+    "research-platform/frontend/original/forum/assets/870369032d549823.css": "da85efe0049bb5a691e964bc9fa4b3586c096b70",
+    "research-platform/frontend/original/forum/assets/887b40c42c895725.css": "1b2630cd82f258b4c32867122c166e8ee2ef57d8",
+    "research-platform/frontend/original/forum/assets/8c1817d97c62968d.svg": "150fc98b9e650c80ff69dbaeef9378be9a3ca46f",
+    "research-platform/frontend/original/forum/assets/8faaf16c82561e27.svg": "2507b2c530fc843b578da4e893773830885eff0e",
+    "research-platform/frontend/original/forum/assets/968f86cb67d0202d.css": "a9b34bbf3b7b40279e9645c068cf398deeef1e45",
+    "research-platform/frontend/original/forum/assets/9944878ba401c3fb.css": "5f9513c2d4d0f5245a9cdf6a0c9da7a2be451734",
+    "research-platform/frontend/original/forum/assets/9a6e983fcfed393f.css": "fa883da4df191c22ffaf26ac9da51decb0372f94",
+    "research-platform/frontend/original/forum/assets/a18384139691a375.css": "1de57304a081429bf1afc8b2a43c6c81de536d69",
+    "research-platform/frontend/original/forum/assets/a8688c6f31ca6c4b.css": "d5443c44b549077b931fcdb02759740b700a166e",
+    "research-platform/frontend/original/forum/assets/ad7042b799f61e0b.css": "51479aeb2f668bba83385997846f93e8fb62aa45",
+    "research-platform/frontend/original/forum/assets/b1af7929319cbd5f.css": "518ef5de206888d5bbb9c739a5b9908a402e55d3",
+    "research-platform/frontend/original/forum/assets/b4b7bf945f295410.css": "2d644b1bbaa14b05603c89c2388b437586338803",
+    "research-platform/frontend/original/forum/assets/b578bb3f7b11c915.svg": "a38abb66306eb0c305e584532797db3428705f83",
+    "research-platform/frontend/original/forum/assets/b994293816ed3d2c.css": "965707f46181a764b849295e00b2ae4c0dd158e3",
+    "research-platform/frontend/original/forum/assets/b998db916018b419.svg": "6cd34248654bd6257cbb567c71a3f663540b20e1",
+    "research-platform/frontend/original/forum/assets/bcf64935278a405b.css": "9e868778a5345d760824bf12046769b4cf8e33fd",
+    "research-platform/frontend/original/forum/assets/bf468a180f84c363.css": "b7aa0e313f241e22e80a239726b4b6cbcfdcf939",
+    "research-platform/frontend/original/forum/assets/c0db7355a238b521.css": "bf2da6baf5667411904c5d720ea6d7df1fbe63d9",
+    "research-platform/frontend/original/forum/assets/c5c8838235bc3713.css": "17c1071587dfade8eb021d45b96d884be9ecd09b",
+    "research-platform/frontend/original/forum/assets/cb0c21a18634a32a.css": "1c0c3a15a74ec7cbc3010cb859b33f15ee3de9a0",
+    "research-platform/frontend/original/forum/assets/d299884b0014def0.css": "69368e2c800f83d825ba77104f8d8cec919cbab5",
+    "research-platform/frontend/original/forum/assets/d3fe99bcdf9ff995.svg": "3586f3886d5624c856a5cbed5b2088871b9ec144",
+    "research-platform/frontend/original/forum/assets/db6039b33475a4ef.css": "3d84464e0dfa875008d9e25726bacf7a6e3ba94e",
+    "research-platform/frontend/original/forum/assets/dfa618a3ffc66fd9.svg": "be27274f7f96e7d5de43c6f67b6d187d641759a3",
+    "research-platform/frontend/original/forum/assets/dfcb16eb9cc9a8a3.css": "4b905eb5450defff3c82cc0ece176d01288f0aaf",
+    "research-platform/frontend/original/forum/assets/e08fb3a11d3afc94.css": "ca5a6f64bb3ddbb19446c105de631b2d2a3894e8",
+    "research-platform/frontend/original/forum/assets/e0c18dcb03da7878.css": "02f9770831c3598ea190d02c5316d85856611a75",
+    "research-platform/frontend/original/forum/assets/e0de9af4d3991645.svg": "c65b24b515f70db2e22f45f3b59dcd47970eb0ae",
+    "research-platform/frontend/original/forum/assets/e132b28b4c192631.css": "e96a95d7ac4b63ccc4445bfb781d0a36391e03be",
+    "research-platform/frontend/original/forum/assets/e53abc86d782e955.woff": "8973cb88d182f9a69e34c2d34578c9c183691c68",
+    "research-platform/frontend/original/forum/assets/e558beabf7ab2fa7.css": "01a4969ce1e1a87d57a84eeafc25e3abe79d32d7",
+    "research-platform/frontend/original/forum/assets/ebee825af1c61fd5.css": "ce92e00cf0a7dbe92eb237e20ea19ae6cc705fe4",
+    "research-platform/frontend/original/forum/assets/eff483423892fbd8.css": "cd191aeb9ee9fa9c6bfece0fbe0313b9eed45ab1",
+    "research-platform/frontend/original/forum/assets/f1dddd1cbd2d91cb.css": "21259cff53498fcb5c043901a8ebc10f4327e088",
+    "research-platform/frontend/original/forum/assets/f1ee0251a91a89cb.woff": "723dc5c1e185fa9424d2757ab1995992e9863f5d",
+    "research-platform/frontend/original/forum/assets/f85c59a29bf489e0.woff": "68e4895d356ce2fc8e98616d193f71d8bd76abd3",
+    "research-platform/frontend/original/forum/assets/fa4f8c7272b6ab93.css": "1f7f8b0e86e42586c8545a7ed0f55bb7f465ecf5",
+    "research-platform/frontend/original/forum/index.html": "6756c2b4a0f82c5e582b34912aa9ba94eed4e825",
+    "research-platform/frontend/original/forum/snapshot.css": "3513018bc4c6d08490f88cdd11f884db2f9be458",
+    "research-platform/frontend/original/index.html": "704e91e5d2540c7139d75c1b47ab2f24fe22a95e",
+    "research-platform/frontend/original/snapshot.css": "1d04abed4abe4aa083761ce5fe7ea5a2e6b61e72",
+    "research-platform/frontend/review-workspace.css": "7804f621fd725923a83a7ad9fff6c9bc4b29b1c2",
+    "research-platform/frontend/review-workspace.js": "4e6bb1798c9ad9172e679fefa65b83606ff6ba55",
+    "research-platform/frontend/review-workspace.test.js": "2df97ec2405dbded3aa4ce8edde557c2be8791a8",
+    "research-platform/frontend/style.css": "aa8863d3366f9a0848f71d0be4d0610e351e360c",
+    "research-platform/method-comparison/tc75-pair.json": "de2f9ddfe00c571a9905517a9af1df31b88475d9",
+    "research-platform/migrations/001_initial.sql": "2f4ee1e1b3832f6c5c5f5984c7d229492d8fcb96",
+    "research-platform/original-demo-evidence/ENHANCEMENT.md": "ab4f0a4034dbeb1d0e5b52aacebd6b7baa1133fb",
+    "research-platform/original-demo-evidence/LOCAL_VERIFICATION.json": "6c59419fc42cb5afbe8b66902c926e1ecc315b82",
+    "research-platform/original-demo-evidence/acquisition.json": "6a4904ca8406e46006b013e59c1f739ede164ba6",
+    "research-platform/original-demo-evidence/transformations.json": "0f30bf685a66779eaeadf67870eae4816cf6a3bd",
+    "research-platform/requirements.lock": "8ae75997a7ef8993a4a242d8b36d72562e397ffd",
+    "research-platform/requirements.txt": "f04d0b61e0d148da432f6ad2e0cfed5fd3f32359",
+    "research-platform/research-cases/README.md": "a8bc16e2fdfd35a9cf845fd9ea7227f372d81bba",
+    "research-platform/research-cases/scanner-state-question.json": "cb3a9262b4fb0c781085ed56927bce041a2d3da0",
+    "research-platform/research-cases/scanner-state.json": "2cf28b8f36e98e7596e5952a827baf7b59c7e379",
+    "research-platform/run_local.py": "d28fb39332a136ed4053683102b74327553edf5c",
+    "research-platform/scripts/migrate_postgres.py": "f63b4582f5ae1e828f22ee71a38e4e6cebf8f5ad",
+    "research-platform/tests/forum_case_fixture.json": "34ffb6159f5eb337e571f311a9f34356058e390e",
+    "research-platform/tests/test_additional_case_comparison.py": "f6cf456e28a0b56703120ec046eaa622fe5cffe4",
+    "research-platform/tests/test_android_integration.py": "39503c836eb5475fe2eeb789517784d94a41f103",
+    "research-platform/tests/test_backend.py": "17e9c350d99cde1e46b9e2db8b1d663677e5de5a",
+    "research-platform/tests/test_batch_review.py": "ef7970b7960dc42225ec7f627f10322c67e4cd34",
+    "research-platform/tests/test_broadcast_proposal_integration.py": "8c582c21f9fc8687ba8761451677338ea5396987",
+    "research-platform/tests/test_combined_site_candidate.py": "f65f67f706e9ddff97e261895b0614bf8dcafd9e",
+    "research-platform/tests/test_datawedge_comparison.py": "5654a4af75f9fb53f3e984d1500d7658869c7f3b",
+    "research-platform/tests/test_datawedge_context.py": "1d24262669a33efc5726a3347f8f162eddfe13c1",
+    "research-platform/tests/test_device_readiness.py": "3f32253a2f50a1541d7965737a1dd66a9b1f465e",
+    "research-platform/tests/test_documentation_proposals.py": "f60168f85c7f193b87a3f855d8c3ddbcabb45976",
+    "research-platform/tests/test_ehs_proposal_integration.py": "eb40153376769147828530509c140680aecd718d",
+    "research-platform/tests/test_emdk_before_after.py": "16b01fe0ef9c7ec22ed1f5d8cdf21190b9d6a337",
+    "research-platform/tests/test_emdk_proposal_integration.py": "92dacc0d394683a534027f11930dba61e83db322",
+    "research-platform/tests/test_enterprise_browser_listener.py": "71e84f14928112d73f7e263c0873ba94cddecfa2",
+    "research-platform/tests/test_forum_case.py": "8e242326db8170d64ec0c62071632b897a3fe419",
+    "research-platform/tests/test_interactive_demo.py": "8176ee70c8bc4a82ebb3c033a4d76f6432384f1b",
+    "research-platform/tests/test_local_http_verifier.py": "8bc56720872e48a58baf10b7f36bb4ce8733d6c3",
+    "research-platform/tests/test_main_forum_runtime.py": "fa420e3a7cf880b4a78577d36d39c28e19bd75a3",
+    "research-platform/tests/test_meeting_demo.py": "1ae655fb059ad94d5f0ad99e10091c51b22e5407",
+    "research-platform/tests/test_method_analysis.py": "8b95c4746050f84ccb39abb52f1854f4d2abb6a4",
+    "research-platform/tests/test_mobile_evidence_build.py": "e6dd09983bb08b8a3d15769f1889d00ceccff984",
+    "research-platform/tests/test_mobile_evidence_view.py": "fc64bf00fe250770b39ab57596a30bd80fd32151",
+    "research-platform/tests/test_original_snapshot.py": "82701f30a023fb20d349efb08430a044fbe47f65",
+    "research-platform/tests/test_postgres_contract.py": "5ed419c11796b56d7577f8d3b9cddd2dfd02d89a",
+    "research-platform/tests/test_postgres_integration.py": "2fe68b3525993bf31cca04b6581fa93942589f13",
+    "research-platform/tests/test_preview_preparation.py": "e8ff51bcde90e5f9d181a960332117e818b8159b",
+    "research-platform/tests/test_public_demo.py": "29aa3986353fbea87875ae6064040360a873476f",
+    "research-platform/tests/test_real_seed.py": "dd48335ddf646d2e7fcf4f09c35b86877b7dfadb",
+    "research-platform/tests/test_runtime_diagnostics.py": "42c88f205977e1047eed5ff972fa259fde1d0b73",
+    "research-platform/tests/test_scanner_state_case.py": "4ac86fbfa02583602d3764f2b4abf33dfd297b84",
+    "research-platform/tests/test_scoped_review_preview.py": "01dcdf2a080b4b18252affd2bd8b9e80abd7697e",
+    "research-platform/tests/test_source_context_preview.py": "ca5587367c3ead3da6fc468b92e23d02eb033a7a",
+    "research-platform/tests/test_source_review.py": "9e8303dca9876516c77f8629e3980c8002a703a3",
+    "research-platform/tests/test_tc26_comparison.py": "ba3717036681a6c886e470c03eb6e32338a91770",
+    "research-platform/tests/test_tc26_context.py": "374b720b65644d17b147e9297b5cf174d050d2ba",
+    "research-platform/tests/test_tc75_pair.py": "61a0d39ef4eabd06588ea6428ddd0dda52d9001e",
+    "research-platform/tests/test_vercel_entrypoint.py": "9c2b8921155186cf7bd03eba2576ad1336cf9f42",
+    "research-platform/tests/test_workflow_coverage.py": "e5b364333e1fac3aa1013f60570d76106f85dbf9",
+    "research-platform/tests/verify_local_http.py": "fb40670aab58eedebb08887a8f7545b1e59d83a1",
+    "research-platform/tests/web_forum_case_fixture.json": "c7450e063acfc5a0553681758b462d9e433dec42",
+    "research-platform/tools/build_android_integration.py": "543ddc011b4fdf2834557b463c5249341060f203",
+    "research-platform/tools/build_batch_review.py": "0a7860bcc4ba2c9f9ee5a0e2ee586b14ea8ff170",
+    "research-platform/tools/build_device_readiness.py": "8cda1d6f48da0f7faaee7d0ce28d433d6f9a4136",
+    "research-platform/tools/build_documentation_proposals.py": "6ed087da078441eca854d29c467475c9cf6575ab",
+    "research-platform/tools/build_enterprise_browser_listener.py": "e8afca51067b5b03291bff32bf5f06eb2acfc632",
+    "research-platform/tools/build_method_analysis.py": "af42d25143fa170e9928b5727d9e228ee6cecd5d",
+    "research-platform/tools/build_mobile_evidence.py": "f73b85eabeb8615229ee3c2305466e81731824fb",
+    "research-platform/tools/build_scanner_state_case.py": "93ac837a9550eb82c12c6c0d1e7fe00a6268a817",
+    "research-platform/tools/build_tc75_pair.py": "3c2ae7a93eb39b198bae419e2656018ed7ae8499",
+    "research/2026-10-18-compatibility-evidence-boundary.md": "7b39213d986c34c9ee7dea866f8659657408b4a0",
+    "research/2026-10-18-public-source-check.md": "9dcf9d0147a9fff48887f6841b1c7a15f9d3c657",
+    "research/DOC-001-profile0-instruction-ambiguity.md": "0feb4b9ffc5322ae720310e27e48f0bf77d3ec6f",
+    "research/amazon-official-pr-references.md": "9e989f52fab80b3af5ae58d3f6fa309fc89b49e4",
+    "research/mobile-software-evidence-20261106/MANIFEST.json": "7d76d966fa772cfb1fa672063f5f47ff6fcce33d",
+    "research/mobile-software-evidence-20261106/PUBLICATION_SCOPE.md": "69f1a25bc1c49b6d8ae506ad84d02fd23d6f6042",
+    "research/mobile-software-evidence-20261106/README.md": "f2dcf563a729f1043137c41ac22e80860f05a1b0",
+    "research/mobile-software-evidence-20261106/dataset.json": "68abe739f4d91118e54ab2592abfa1d4352fca82",
+    "research/mobile-software-evidence-20261106/question-only.json": "aef8dab5a2a1ed166c64179e0654ac3d1069a07e",
+    "research/mobile-software-evidence-20261106/sources.json": "70c11ddd6b90ab9c868ab7b2a9dced1aa4c7c518",
+    "research/mobile-software-evidence-20261106/tests/test_mobile_evidence.py": "d64b3775771b96181e69309057b58a5256d8dde0",
+    "research/mobile-software-evidence-20261106/validate.py": "c3f365b5d9bdb47750324b329b78ccb1273ea599",
+    "tests/demo.test.mjs": "5bc143d77ab79cb75d77abcb67b21fc346bab588",
+    "tests/project-review.test.mjs": "f8979c40b94732bfaaefd2c6de60bead879f62b3",
+    "tests/walkthrough.test.mjs": "57abe1183b22a9d8b030a9fd66372679a0557761"
+}
+
+if __name__ == '__main__':
+    unittest.main()

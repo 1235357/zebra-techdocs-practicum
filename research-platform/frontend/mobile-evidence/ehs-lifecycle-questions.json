@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "collection_id": "ehs-shared-configuration-lifecycle-20261111",
+  "data_role": "QUESTION_ONLY_EXAMINED_NOT_HELD_OUT",
+  "cases": [
+    {
+      "record_id": "ZF-00924fd080651624",
+      "source_url": "https://developer.zebra.com/thread/32937",
+      "question": "How can the default web link be removed from Enterprise Home Screen when holding its icon opens a browser-install prompt?",
+      "basis": "Original title and original question body only. Device and OS details from a later author reply are deliberately excluded."
+    },
+    {
+      "record_id": "ZF-fbf5a630bfcb9f4f",
+      "source_url": "https://developer.zebra.com/thread/34664",
+      "question": "On an MC92N0 running Android managed through SOTI MobiControl, why does Enterprise Browser open the intended home page after enrollment but fail to launch after a reboot when Enterprise Home Screen is selected as the persistent launcher? Could the unregistered demo state or an omitted configuration explain the difference?",
+      "basis": "Original question only. Suggestions in the two later replies are excluded."
+    }
+  ]
+}

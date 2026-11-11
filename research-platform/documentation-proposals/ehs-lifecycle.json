@@ -1,0 +1,915 @@
+{
+  "schema_version": 1,
+  "collection_id": "ehs-shared-configuration-lifecycle-20261111",
+  "title": "EHS configuration intent and lifecycle: one shared revision for two questions",
+  "as_of_date_utc": "2026-11-11",
+  "dataset_kind": "SOURCE_REVIEWED_EDITORIAL_REVISION_CANDIDATE",
+  "state": "EDITORIAL_PROPOSAL_NOT_OFFICIAL_EDIT",
+  "scope": "Two distinct mobile-computer questions feed one reusable EHS documentation revision. TC55/KitKat is a later author-reported context; MC92N0/Android is in the other original question. Neither establishes a tested device or an installed EHS/EB documentation version.",
+  "counts": {
+    "original_questions": 2,
+    "shared_revision_groups": 1,
+    "insertion_points": 2,
+    "canonical_note_blocks": 1,
+    "cross_reference_blocks": 1,
+    "official_document_families": 2,
+    "official_section_receipts": 12,
+    "device_runs": 0,
+    "model_runs": 0,
+    "reader_evaluations": 0,
+    "official_document_edits": 0,
+    "confirmed_runtime_repairs": 0
+  },
+  "publication_boundary": "Original paraphrases and proposed editorial wording plus public source links and hash/section receipts only. No raw forum bodies, author identities, client email/XLSX, transfer attachments, secrets or device identifiers are included. Public availability does not establish a general republication or training license.",
+  "question_input_sha256": "3e3f214c14af76ab2e35ea3476a5c71591daa983fda3adb66197119f2f729329",
+  "questions": [
+    {
+      "record_id": "ZF-00924fd080651624",
+      "title": "Remove a User Mode web link",
+      "question": "How can the default web link be removed from Enterprise Home Screen when holding its icon opens a browser-install prompt?",
+      "question_basis": "Original title and original question body only. Device and OS details from a later author reply are deliberately excluded.",
+      "reported_context": [
+        {
+          "label": "Observed symptom",
+          "value": "Holding the link icon produces a browser-install prompt.",
+          "basis": "ORIGINAL_QUESTION_REPORT_NOT_REPRODUCED"
+        },
+        {
+          "label": "Original device and OS",
+          "value": "Not stated in the original question.",
+          "basis": "ORIGINAL_QUESTION_ABSENCE"
+        },
+        {
+          "label": "Installed EHS version",
+          "value": "No numeric EHS version is given.",
+          "basis": "ORIGINAL_QUESTION_ABSENCE"
+        }
+      ],
+      "author_followup_context": [
+        {
+          "source_fragment": "comment-39872",
+          "summary": "The author later identifies a TC55 with KitKat and reports being unable to access the configuration directory. This does not establish an exact Android build or EHS release.",
+          "role": "ORIGINAL_AUTHOR_FOLLOWUP_NOT_ORIGINAL_QUESTION"
+        },
+        {
+          "source_fragment": "comment-39887",
+          "summary": "The author says two suggested approaches address the issue and asks for the default package to omit the link. No configuration diff, retest or change to the distributed package is supplied.",
+          "role": "ORIGINAL_AUTHOR_SELF_REPORT_NOT_REPRODUCED"
+        },
+        {
+          "source_fragment": "comment-39889",
+          "summary": "The author postpones looking into StageNow.",
+          "role": "ORIGINAL_AUTHOR_FOLLOWUP_NOT_ORIGINAL_QUESTION"
+        }
+      ],
+      "other_reply_boundary": {
+        "source_fragments": [
+          "comment-39894",
+          "comment-39895",
+          "comment-39871"
+        ],
+        "summary": "Other participants discuss configuration editing, transfer tools, restart or immediate application, and a sample deployment. Their device guesses, sample-version strings and operational suggestions are not installed-device evidence or authorization to perform those actions.",
+        "used_as_official_authority": false
+      },
+      "provenance": {
+        "source_url": "https://developer.zebra.com/thread/32937",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/resume-00122.html",
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_member": "threads/resume-00122.html",
+        "archive_member_bytes": 119350,
+        "archive_member_sha256": "2ae5b63ed7b13e193e8b2b6afc48df75f3642c7389706fd758125f43742f1217",
+        "archive_member_git_blob": "627e42917322bc5a873bab243e6aeb8444118488",
+        "record_mapping": "Record ID, source URL and archive member cross-checked against selection metadata; capture URL and decoded member bytes independently checked locally.",
+        "question_span": {
+          "utf8_byte_range_zero_based_half_open": [
+            67055,
+            67223
+          ],
+          "line_range_one_based_inclusive": [
+            1010,
+            1015
+          ],
+          "raw_sha256": "7c16bfe897b4b8e5c29d3a48b9db22df8a2d3293d06ffc08d7226c228cf223c1",
+          "normalized_text_sha256": "fa911d3f9750b45b508cbaf927a331e160e5be06f62d47b12978eb609381ed46",
+          "normalized_text_chars": 81,
+          "closed": true
+        },
+        "question_span_scope": "Original question body only; question title was separately read from the same captured page. Reply evidence is excluded from the question paraphrase.",
+        "absolute_post_date": "UNKNOWN",
+        "live_forum_refresh": "NOT_ATTEMPTED_IN_THIS_BATCH",
+        "media": {
+          "question_inline_images": 0,
+          "reply_inline_images": 0,
+          "external_links_followed": false,
+          "external_link_boundary": "Two external reply links are captured, including a StageNow PDF demonstration link. Neither was followed; this does not assert that no external attachment exists.",
+          "configuration_completeness": "The lack of inline images does not establish complete configuration evidence. No archive-wide attachment inventory or archive-container digest is certified by this collection."
+        },
+        "missing_configuration_boundary": "No recoverable configuration-tag tree in the captured original-question container. No external attachment was followed."
+      },
+      "unknowns": [
+        "The actual link element and active EHS configuration.",
+        "Exact installed EHS release and Android build; TC55 and KitKat occur only in the separate author follow-up.",
+        "An authorized configuration-access and deployment route for that device.",
+        "A before/after screen observation or a confirmed change to the packaged defaults."
+      ],
+      "reply_receipts": [
+        {
+          "source_fragment": "comment-39894",
+          "role": "OTHER_PARTICIPANT",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              68996,
+              69968
+            ],
+            "line_range_one_based_inclusive": [
+              1073,
+              1078
+            ],
+            "raw_sha256": "6360d138c9a998111c77e47b2460ad9c0236b601518bbacb9f697d0d475f656b",
+            "normalized_text_sha256": "931efab3e2c14007448be759e8cbf877c44664de36e7311aca5d1cef8976e673",
+            "normalized_text_chars": 649,
+            "closed": true
+          }
+        },
+        {
+          "source_fragment": "comment-39887",
+          "role": "ORIGINAL_AUTHOR_FOLLOWUP",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              71781,
+              72227
+            ],
+            "line_range_one_based_inclusive": [
+              1134,
+              1138
+            ],
+            "raw_sha256": "aa349f0c26ab3e9df38091733ca81496900d7b1c2208a7a842f8db3bad8eac8a",
+            "normalized_text_sha256": "410cca72e983d151757b7f5ada7eb0ea999afcd2f9270a3a53df16e8f7a3ce0d",
+            "normalized_text_chars": 298,
+            "closed": true
+          }
+        },
+        {
+          "source_fragment": "comment-39895",
+          "role": "OTHER_PARTICIPANT",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              74036,
+              74865
+            ],
+            "line_range_one_based_inclusive": [
+              1193,
+              1195
+            ],
+            "raw_sha256": "f868d9d22aa7d684cb6395258cf2ca4472366b4b098fad38797ea8f8af8bc3ef",
+            "normalized_text_sha256": "832e7c33a54797c8a0cc46c7ede797c4273ddcf9506e2672d0efc3ba85f61f10",
+            "normalized_text_chars": 558,
+            "closed": true
+          }
+        },
+        {
+          "source_fragment": "comment-39889",
+          "role": "ORIGINAL_AUTHOR_FOLLOWUP",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              76678,
+              76857
+            ],
+            "line_range_one_based_inclusive": [
+              1251,
+              1252
+            ],
+            "raw_sha256": "0c4e7ca0e10af00fd910edb8e76ee10137d4827a7c0f9f3f131205f9eaa1964a",
+            "normalized_text_sha256": "9295cb0f64f8fdc7dc0f1ea43fed4ba0023e9b7e904969b6de771eff1a909b01",
+            "normalized_text_chars": 43,
+            "closed": true
+          }
+        },
+        {
+          "source_fragment": "comment-39871",
+          "role": "OTHER_PARTICIPANT",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              78666,
+              79245
+            ],
+            "line_range_one_based_inclusive": [
+              1307,
+              1311
+            ],
+            "raw_sha256": "4f75e9f0f6eb9feda6451edb1af64a8338cedaebb8601065908be6dc05c0ef21",
+            "normalized_text_sha256": "163b12da2225904db7ce83f1255403b55d88f4d76cbe53ad35891045f0c5b656",
+            "normalized_text_chars": 418,
+            "closed": true
+          }
+        },
+        {
+          "source_fragment": "comment-39872",
+          "role": "ORIGINAL_AUTHOR_FOLLOWUP",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              81058,
+              81513
+            ],
+            "line_range_one_based_inclusive": [
+              1367,
+              1371
+            ],
+            "raw_sha256": "f663620dcf3fa9e971bb8f6ba35b36a4b40633ab87fb659a61a3facdca7242c8",
+            "normalized_text_sha256": "2ea1b227b70052d13a9a550de936b5cfe34bce5888263ff14a7d46bbfd4d6675",
+            "normalized_text_chars": 301,
+            "closed": true
+          }
+        }
+      ]
+    },
+    {
+      "record_id": "ZF-fbf5a630bfcb9f4f",
+      "title": "Start managed Enterprise Browser after reboot",
+      "question": "On an MC92N0 running Android managed through SOTI MobiControl, why does Enterprise Browser open the intended home page after enrollment but fail to launch after a reboot when Enterprise Home Screen is selected as the persistent launcher? Could the unregistered demo state or an omitted configuration explain the difference?",
+      "question_basis": "Original question only. Suggestions in the two later replies are excluded.",
+      "reported_context": [
+        {
+          "label": "Device and OS",
+          "value": "MC92N0 running Android; no numeric Android version or build is supplied.",
+          "basis": "ORIGINAL_QUESTION_REPORT_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Management system",
+          "value": "SOTI MobiControl; its version is not supplied.",
+          "basis": "ORIGINAL_QUESTION_REPORT_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Deployment description",
+          "value": "The enrollment flow installs EB and EHS packages and copies modified configuration files. The author reports that EB then opens the intended home page.",
+          "basis": "ORIGINAL_QUESTION_REPORT_NOT_REPRODUCED"
+        },
+        {
+          "label": "Reboot description",
+          "value": "After a restart and persistent selection of EHS in the launcher chooser, EHS is visible but EB is not launched.",
+          "basis": "ORIGINAL_QUESTION_REPORT_NOT_REPRODUCED"
+        },
+        {
+          "label": "EB registration state",
+          "value": "The author describes an unregistered demo. No numeric EB or EHS release is given.",
+          "basis": "ORIGINAL_QUESTION_REPORT_NOT_DEVICE_VERIFIED"
+        },
+        {
+          "label": "Configuration evidence",
+          "value": "The saved body retains configuration labels and scalar values but no recoverable EHS or EB XML tag structure. The author reports the on-device files as correct; that assertion was not independently checked.",
+          "basis": "CAPTURE_OBSERVATION_AND_SEPARATELY_IDENTIFIED_AUTHOR_ASSERTION"
+        }
+      ],
+      "author_followup_context": [],
+      "other_reply_boundary": {
+        "source_fragments": [
+          "comment-41683",
+          "comment-41659"
+        ],
+        "summary": "Both captured replies come from other participants. One asks about a configuration example that is itself missing from the capture. The other disputes a demo-related explanation, points to integration guidance and describes a conditional KitKat startup workaround. Neither records an author retest or proves a repair.",
+        "used_as_official_authority": false,
+        "conditional_workaround_boundary": "The original question does not establish Android 4.4 KitKat or the specific waiting prompt described in the official platform note."
+      },
+      "provenance": {
+        "source_url": "https://developer.zebra.com/thread/34664",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/resume-00202.html",
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_member": "threads/resume-00202.html",
+        "archive_member_bytes": 113245,
+        "archive_member_sha256": "81dd7df2516815116eac76cfe5b1ff646d18a7ce7270fbe5d10f69a718889d41",
+        "archive_member_git_blob": "0126851c0e4883a44f1b0c24f23f9149ab7fc9d0",
+        "record_mapping": "Record ID, source URL and archive member cross-checked against selection metadata; capture URL and decoded member bytes independently checked locally.",
+        "question_span": {
+          "utf8_byte_range_zero_based_half_open": [
+            67528,
+            70788
+          ],
+          "line_range_one_based_inclusive": [
+            1011,
+            1080
+          ],
+          "raw_sha256": "0f5afaf6be1aa176d8ec112410a337c067f2231d049dfd7e2cb0029e0028020a",
+          "normalized_text_sha256": "c1bee4adb408ea5ad24bf9b89a07f5d0256825a99a159fe760de7c5b70ac9ee7",
+          "normalized_text_chars": 1263,
+          "closed": true
+        },
+        "question_span_scope": "Original question body only; question title was separately read from the same captured page. Reply evidence is excluded from the question paraphrase.",
+        "absolute_post_date": "UNKNOWN",
+        "live_forum_refresh": "NOT_ATTEMPTED_IN_THIS_BATCH",
+        "media": {
+          "question_inline_images": 0,
+          "reply_inline_images": 0,
+          "external_links_followed": false,
+          "external_link_boundary": "A reply names a TechDocs guide in plain text without a recoverable hyperlink. The official versioned reference was independently located; no link or attachment was followed from these replies.",
+          "configuration_completeness": "The lack of inline images does not establish complete configuration evidence. No archive-wide attachment inventory or archive-container digest is certified by this collection."
+        },
+        "missing_configuration_boundary": "No recoverable configuration-tag tree in the captured original-question container. No external attachment was followed."
+      },
+      "unknowns": [
+        "Complete original EHS and EB configurations, including the exact deployed files and their XML trees.",
+        "Installed EHS, EB and MDM versions and the exact Android build.",
+        "Effective default-launcher and startup policy after management deployment.",
+        "Whether the kiosk app target and enable state were correct, present, applied or subsequently overwritten.",
+        "Whether a platform-specific prompt or another error occurred, and whether any later author retest succeeded."
+      ],
+      "reply_receipts": [
+        {
+          "source_fragment": "comment-41683",
+          "role": "OTHER_PARTICIPANT",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              72530,
+              72824
+            ],
+            "line_range_one_based_inclusive": [
+              1138,
+              1144
+            ],
+            "raw_sha256": "8e05a4884860e2aa6bce4a46ce8438ae1cbcb8f0d913cec7bd03bcec9f5f1dfc",
+            "normalized_text_sha256": "d286d5ab7e85c0450acb3b23ebff0a9880db0257e26ec6692141d52e0e3644da",
+            "normalized_text_chars": 114,
+            "closed": true
+          }
+        },
+        {
+          "source_fragment": "comment-41659",
+          "role": "OTHER_PARTICIPANT",
+          "body_span": {
+            "utf8_byte_range_zero_based_half_open": [
+              74601,
+              75296
+            ],
+            "line_range_one_based_inclusive": [
+              1199,
+              1208
+            ],
+            "raw_sha256": "d9e0d4b965cf14c4e6a2bc2e920048f048dfce0a1028744eeadb3d6c2cdf0ebb",
+            "normalized_text_sha256": "a318f8a3e940900ebff67df4047b89737e82bc3ae176ec73a18ba7ef685348fa",
+            "normalized_text_chars": 509,
+            "closed": true
+          }
+        }
+      ]
+    }
+  ],
+  "official_sources": [
+    {
+      "source_id": "ehs28-settings",
+      "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/",
+      "final_url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/",
+      "captured_on_date_utc": "2026-11-11",
+      "http_status": 200,
+      "document_family": "Enterprise Home Screen 2.8",
+      "capture_bytes": 108414,
+      "capture_sha256": "b7967b38b31d01ab2004b7c40a3a3ccaa545ffc36e46a50bf35c0c059f875496",
+      "archived_document_warning_present": true,
+      "installed_version_match": "UNKNOWN",
+      "historical_wording_at_question_date": "NOT_ESTABLISHED",
+      "sections": [
+        {
+          "receipt_id": "ehs28-settings#configfilelocation",
+          "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#configfilelocation",
+          "heading_identifier": "Config File Location",
+          "section_utf8_byte_range_zero_based_half_open": [
+            15267,
+            16132
+          ],
+          "section_sha256": "e24dc5da7767aad9c790ebdb79e21d95ec6de40ddb6dcb5b14eb95aa22bea9ac",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            15267,
+            15405
+          ],
+          "heading_sha256": "ce783632904d63c9fb9a465827f1ed340b5043996c690af94ca05781147aa50e",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "ehs28-settings#whathappensnow",
+          "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#whathappensnow",
+          "heading_identifier": "What happens now?",
+          "section_utf8_byte_range_zero_based_half_open": [
+            18392,
+            18791
+          ],
+          "section_sha256": "1218c167608c376bd67c6b24f8ca1ff646cb9948244ec4d48a014587f2751fab",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            18392,
+            18519
+          ],
+          "heading_sha256": "7989d7d011719f205a8b94639a2c1fa8b3ef0837998486956c7aaf3acf70e49d",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "ehs28-settings#applications",
+          "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#applications",
+          "heading_identifier": "Applications",
+          "section_utf8_byte_range_zero_based_half_open": [
+            26371,
+            35111
+          ],
+          "section_sha256": "f466ff3f7dce5140fef208c9ac0707af06016a00091645b5ee3b92f6b5023dc6",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            26371,
+            26489
+          ],
+          "heading_sha256": "8e1f6570a72b3f6898392bbf7c5129d20646b158f1ef07f2421a79f13ad71602",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "ehs28-settings#linkremoval",
+          "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval",
+          "heading_identifier": "Link Removal",
+          "section_utf8_byte_range_zero_based_half_open": [
+            34617,
+            35111
+          ],
+          "section_sha256": "2579d3a42462de11bf9421805bb69bebb67eb2562ba6d41e7f9468a3aed5fee7",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            34617,
+            34733
+          ],
+          "heading_sha256": "7a130c31e6b6b738da081e5981e1bd3898734864581027a0da93ce410b500838",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "ehs28-settings#kiosk",
+          "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#kiosk",
+          "heading_identifier": "Kiosk",
+          "section_utf8_byte_range_zero_based_half_open": [
+            25435,
+            26371
+          ],
+          "section_sha256": "7e7c7a4c623e840429866728b0510ddd2083e85535ccddfb3ed31fa2879b1c3f",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            25435,
+            25532
+          ],
+          "heading_sha256": "7c6d4f6d14b556983a6282a1808ea45a7c632708be1389c23ab70b578639a4f0",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "ehs28-settings#kioskmodeenabled",
+          "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#kioskmodeenabled",
+          "heading_identifier": "Kiosk Mode Enabled",
+          "section_utf8_byte_range_zero_based_half_open": [
+            58185,
+            61457
+          ],
+          "section_sha256": "32c074e96d021ebcf693b6e8f6721acf5d3a02ea136a78304e22459abcdda7fc",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            58185,
+            58317
+          ],
+          "heading_sha256": "c8b4f883a7c5627ec8f2cc31c9a0e64069e238722a68db878a2e2fcab3318ef0",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim.",
+          "claim_support_subspan": {
+            "purpose": "Visible opening paragraph only: selected kiosk app, launch after EHS startup, disabled default, and Android L Screen Pinning warning.",
+            "utf8_byte_range_zero_based_half_open": [
+              58319,
+              58709
+            ],
+            "sha256": "d57cb09ab9346558e16ea21f0e60379f3fb91a639ee338f325c6837b8f84fe9f"
+          },
+          "excluded_content": "Later commented-out status-bar material is not a visible kiosk-setting instruction. No reboot assertion is taken from that comment. The visible exit/USB-debugging warning is not converted into a troubleshooting action."
+        }
+      ]
+    },
+    {
+      "source_id": "eb18-ehs",
+      "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/",
+      "final_url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/",
+      "captured_on_date_utc": "2026-11-11",
+      "http_status": 200,
+      "document_family": "Enterprise Browser 1.8",
+      "capture_bytes": 27470,
+      "capture_sha256": "d4410b061ade2e0151165e607e9ad64c55a6ce42a90c677d2cfe0571424c51ba",
+      "archived_document_warning_present": true,
+      "installed_version_match": "UNKNOWN",
+      "historical_wording_at_question_date": "NOT_ESTABLISHED",
+      "sections": [
+        {
+          "receipt_id": "eb18-ehs#prerequisites",
+          "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#prerequisites",
+          "heading_identifier": "Prerequisites",
+          "section_utf8_byte_range_zero_based_half_open": [
+            14758,
+            15319
+          ],
+          "section_sha256": "8682307fe73a640a42999203258ef2265f3a7b8b1f529ad46c40c4a931bd27bd",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            14758,
+            14879
+          ],
+          "heading_sha256": "27c9025d91f7f43d496714f5747d0337dc5d76b15811e0d3c12e31b19b2e7230",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "eb18-ehs#androidplatformnotes",
+          "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#androidplatformnotes",
+          "heading_identifier": "Android Platform Notes:",
+          "section_utf8_byte_range_zero_based_half_open": [
+            15850,
+            16404
+          ],
+          "section_sha256": "480b6cef3b0d0be47c9dfd9f69a14c97c32baa92e552143464df2ecb8f9008a2",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            15850,
+            15995
+          ],
+          "heading_sha256": "8586aa71694a7c0bf43536145a49d7e6a3b134c538a058f8aeff07539b33d617",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "eb18-ehs#kioskmodetags",
+          "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#kioskmodetags",
+          "heading_identifier": "Kiosk Mode tags:",
+          "section_utf8_byte_range_zero_based_half_open": [
+            16404,
+            16700
+          ],
+          "section_sha256": "3f96993332b2a1cefa3b724b36a3e24e8b91254fcf4ea5da93d2239c03b024b4",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            16404,
+            16528
+          ],
+          "heading_sha256": "8382fbee23b47ce6577a2e399064309b0b5fcadf4ed07107a8a722915e98e5cc",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "eb18-ehs#enablekioskmode",
+          "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#enablekioskmode",
+          "heading_identifier": "Enable Kiosk Mode",
+          "section_utf8_byte_range_zero_based_half_open": [
+            16700,
+            18479
+          ],
+          "section_sha256": "49d058c66edad306369b4cc2a033f27a45bf5f4f4aae04eae80459b99153ab57",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            16700,
+            16829
+          ],
+          "heading_sha256": "31ca966ddb40cf144cb463c1bb84767b63361ccd724df4b9fd79d930b3bd7c8e",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "eb18-ehs#usermode",
+          "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#usermode",
+          "heading_identifier": "User Mode",
+          "section_utf8_byte_range_zero_based_half_open": [
+            19344,
+            20985
+          ],
+          "section_sha256": "a0d0e5ba95c257c1285d3b4a39d31122fe7e877527039cfac7d05d61b27d8562",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            19344,
+            19451
+          ],
+          "heading_sha256": "99ada6cf22c759e3a6f98b840e70b87249365219e8c77e3b0500522386e68229",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim."
+        },
+        {
+          "receipt_id": "eb18-ehs#massdeployment",
+          "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#massdeployment",
+          "heading_identifier": "Mass Deployment",
+          "section_utf8_byte_range_zero_based_half_open": [
+            20985,
+            27470
+          ],
+          "section_sha256": "6f518fb096b757cadb1cf9de5df909b75c99f3df1f634f9065851a37eba75bed",
+          "heading_utf8_byte_range_zero_based_half_open": [
+            20985,
+            21110
+          ],
+          "heading_sha256": "61f58c2fbe4b23cc708973be560d9872c58aac8e3f28fd5afa18fb795e287eb7",
+          "range_semantics": "Captured HTML from heading to the next heading of equal or higher rank. A section receipt is not a claim that every captured byte is displayed or supports a claim.",
+          "claim_support_subspan": {
+            "purpose": "Visible deployment section before related links and page footer.",
+            "utf8_byte_range_zero_based_half_open": [
+              20985,
+              22839
+            ],
+            "sha256": "6a9f499c1486ca50f8b5a65b31893cbfc1f540b47ca3301e2923774c366c2c16"
+          }
+        }
+      ]
+    }
+  ],
+  "shared_revision_groups": [
+    {
+      "group_id": "EHS-CONFIG-INTENT-LIFECYCLE",
+      "question_ids": [
+        "ZF-00924fd080651624",
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "need": "Help readers distinguish a User Mode presentation change from kiosk selection, configuration application and managed device startup.",
+      "editorial_diagnosis": "The needed distinctions exist across separate versioned sections. The proposed shared note connects them at two entry points without asserting a shared runtime cause.",
+      "before": [
+        {
+          "id": "BEFORE-LINK",
+          "receipt_ids": [
+            "ehs28-settings#applications",
+            "ehs28-settings#linkremoval"
+          ],
+          "annotation": "The existing link-removal subsection already identifies the configuration entry and redeployment step. The proposed addition supplies a nearby decision boundary between changing a User Mode link, choosing a kiosk app and checking startup; it does not present the existing removal instructions as absent or incorrect."
+        },
+        {
+          "id": "BEFORE-TIMING",
+          "receipt_ids": [
+            "ehs28-settings#whathappensnow",
+            "eb18-ehs#enablekioskmode"
+          ],
+          "annotation": "The EHS 2.8 file-handling section states foreground/background timing separately from Link Removal. EB 1.8 uses a shorter immediate-application statement in its kiosk procedure. A cross-reference can prompt an installed-release check without silently reconciling these two documentation families into a universal timing guarantee."
+        },
+        {
+          "id": "BEFORE-KIOSK",
+          "receipt_ids": [
+            "ehs28-settings#kiosk",
+            "ehs28-settings#kioskmodeenabled",
+            "eb18-ehs#kioskmodetags"
+          ],
+          "annotation": "The references distinguish the kiosk target from its enable control. The source question with failed reboot launch cannot be checked against either because its XML tree is missing. The addition turns the distinction into a checkpoint, not a claim that the author omitted a tag."
+        },
+        {
+          "id": "BEFORE-DEPLOY",
+          "receipt_ids": [
+            "eb18-ehs#massdeployment"
+          ],
+          "annotation": "The deployment sequence already names the files, launcher assignment, startup and restart. A shared checklist immediately before the procedure can separate those stages and the observations needed for each, instead of treating a first successful EB page load as evidence of reboot behavior."
+        },
+        {
+          "id": "BEFORE-PLATFORM",
+          "receipt_ids": [
+            "eb18-ehs#androidplatformnotes"
+          ],
+          "annotation": "The platform note describes specific Android conditions. The second original question identifies only Android, so importing the reply's KitKat scenario into its facts would be unwarranted. The proposed checklist preserves this applicability test."
+        }
+      ],
+      "proposed_note": {
+        "title": "Choose the EHS outcome and verify each stage",
+        "lead": "Use the settings and deployment procedure for the versions actually installed. Keep four observations separate: what User Mode shows, which kiosk app is selected, when a changed configuration is applied, and what starts after a device reboot.",
+        "checklist": [
+          {
+            "id": "EHS-INTENT-1",
+            "label": "Choose the intended result",
+            "text": "For a User Mode web link, locate its complete <link> element within <applications>. Review the entry you intend to remove, preserve the other entries, and use the matching release's configuration-deployment procedure. This changes the displayed link; browser installation and device startup need separate checks.",
+            "receipt_ids": [
+              "ehs28-settings#applications",
+              "ehs28-settings#linkremoval"
+            ],
+            "kind": "DOCUMENTED_SETTING_DISTINCTION_WITH_PROPOSED_EDITORIAL_CHECK"
+          },
+          {
+            "id": "EHS-INTENT-2",
+            "label": "Check both parts of kiosk configuration",
+            "text": "For a locked-down single app, check the target under <kiosk> and the separate <kiosk_mode_enabled> setting. Match the package and any required activity to the installed app. In the EHS 2.8 reference, the enabled kiosk setting launches that selected app after EHS starts. An app listed for User Mode visibility does not by itself establish this startup configuration.",
+            "receipt_ids": [
+              "ehs28-settings#kiosk",
+              "ehs28-settings#kioskmodeenabled",
+              "ehs28-settings#applications",
+              "eb18-ehs#kioskmodetags",
+              "eb18-ehs#usermode"
+            ],
+            "kind": "VERSIONED_DOCUMENTATION_SYNTHESIS"
+          },
+          {
+            "id": "EHS-INTENT-3",
+            "label": "Identify the configuration that reaches the device",
+            "text": "Record the installed EHS, EB and Android versions and identify the active configuration files before editing. For an EB integration, verify both enterprisehomescreen.xml and config.xml, using locations documented for the installed releases. A path shown in a different release is a comparison point, not evidence that an existing deployment is wrong. Use only an approved administration and deployment route.",
+            "receipt_ids": [
+              "ehs28-settings#configfilelocation",
+              "eb18-ehs#massdeployment"
+            ],
+            "kind": "PROPOSED_DIAGNOSTIC_CHECK_WITH_VERSIONED_REFERENCES"
+          },
+          {
+            "id": "EHS-INTENT-4",
+            "label": "Separate delivery from configuration application",
+            "text": "Record when the edited file is delivered and when EHS applies it. The EHS 2.8 settings page distinguishes a running EHS instance from one in the background: the former applies a pushed configuration immediately, while the latter applies it on its next return to the foreground. Check the timing contract for the installed release rather than assuming that delivery or a reboot proves application.",
+            "receipt_ids": [
+              "ehs28-settings#whathappensnow"
+            ],
+            "kind": "VERSIONED_DOCUMENTED_BEHAVIOR_WITH_PROPOSED_OBSERVATION_BOUNDARY"
+          },
+          {
+            "id": "EHS-INTENT-5",
+            "label": "Verify startup as a separate deployment stage",
+            "text": "Before testing managed startup, establish that EB can run with the intended configuration. The EB 1.8 deployment procedure separately includes both configuration files, launching EB and EHS, assigning EHS as the Android default launcher, arranging EHS startup, and restarting the device. Inspect the effective management policy and observe EHS startup and the selected kiosk app launch separately. A successful enrollment launch or a launcher-chooser selection alone leaves the rest of that sequence unverified.",
+            "receipt_ids": [
+              "eb18-ehs#prerequisites",
+              "eb18-ehs#enablekioskmode",
+              "eb18-ehs#massdeployment"
+            ],
+            "kind": "VERSIONED_DEPLOYMENT_SEQUENCE_WITH_PROPOSED_OBSERVATION_BOUNDARY"
+          },
+          {
+            "id": "EHS-INTENT-6",
+            "label": "Keep platform conditions and missing evidence explicit",
+            "text": "Apply a platform-specific note only after matching its Android version and symptom. The EB 1.8 KitKat startup note concerns Android 4.4 and a particular waiting prompt; it is not a general remedy for every failed launch. If XML structure, versions or policy evidence is missing, request a sanitized copy through an approved route and leave the diagnosis open. Preserve the existing security and recovery policy while investigating.",
+            "receipt_ids": [
+              "eb18-ehs#androidplatformnotes"
+            ],
+            "kind": "CONDITIONAL_DOCUMENTED_NOTE_WITH_PROPOSED_EVIDENCE_BOUNDARY"
+          }
+        ],
+        "status": "PROPOSED_WORDING_NOT_OFFICIAL_DOCUMENTATION"
+      },
+      "insertions": [
+        {
+          "insertion_id": "INSERT-EHS-CANONICAL",
+          "kind": "ONE_CANONICAL_SHARED_NOTE",
+          "document_url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/",
+          "section_url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval",
+          "position": "Immediately after the second Link Removal list item and its closing list, before the next section.",
+          "source_receipt_id": "ehs28-settings#linkremoval",
+          "content_ref": "shared_revision_groups[0].proposed_note",
+          "application_state": "PROPOSED_NOT_APPLIED",
+          "new_heading_anchor": "NOT_ASSIGNED_AWAITING_MAINTAINER"
+        },
+        {
+          "insertion_id": "INSERT-EB-POINTER",
+          "kind": "CROSS_REFERENCE_TO_THE_SAME_NOTE",
+          "document_url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/",
+          "section_url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#massdeployment",
+          "position": "After the required-files list and before the paragraph introducing the mass-deployment procedure.",
+          "source_receipt_id": "eb18-ehs#massdeployment",
+          "proposed_text": "Before this procedure, use the shared EHS configuration-intent checklist to distinguish User Mode visibility, kiosk target and enablement, configuration application, and Android launcher/startup behavior. Confirm the documentation matches the installed releases, then record each deployment-stage result separately.",
+          "proposed_link": {
+            "label": "shared EHS configuration-intent checklist",
+            "target_existing_section": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval",
+            "target_state": "The target section exists; the proposed checklist is not currently part of that official section. A maintainer may assign a dedicated anchor when adopting the note."
+          },
+          "canonical_content_ref": "shared_revision_groups[0].proposed_note",
+          "application_state": "PROPOSED_NOT_APPLIED"
+        }
+      ],
+      "rationale": "One canonical checklist holds the shared decision and observation model. The EB insertion points to that same wording. The source questions remain separate so a link-removal request is not turned into a startup failure and a startup failure is not diagnosed from missing XML."
+    }
+  ],
+  "question_to_revision_mapping": [
+    {
+      "record_id": "ZF-00924fd080651624",
+      "shared_revision_group_id": "EHS-CONFIG-INTENT-LIFECYCLE",
+      "primary_checklist_items": [
+        "EHS-INTENT-1",
+        "EHS-INTENT-3",
+        "EHS-INTENT-4"
+      ],
+      "secondary_checklist_items": [
+        "EHS-INTENT-2"
+      ],
+      "how_it_helps": "Routes a displayed-link request to the complete link entry and a version-appropriate deployment/application check. The kiosk item marks a different intent, preventing removal of a link from being confused with configuring a startup app.",
+      "still_unknown": "The actual link entry, access route and installed release are missing; no device result or packaged-default change follows from this revision.",
+      "answer_status": "DOCUMENTATION_REVISION_CANDIDATE_ONLY"
+    },
+    {
+      "record_id": "ZF-fbf5a630bfcb9f4f",
+      "shared_revision_group_id": "EHS-CONFIG-INTENT-LIFECYCLE",
+      "primary_checklist_items": [
+        "EHS-INTENT-2",
+        "EHS-INTENT-3",
+        "EHS-INTENT-4",
+        "EHS-INTENT-5",
+        "EHS-INTENT-6"
+      ],
+      "secondary_checklist_items": [
+        "EHS-INTENT-1"
+      ],
+      "how_it_helps": "Separates kiosk selection/enabling from file deployment and Android launcher/startup behavior. It turns the difference between enrollment success and reboot failure into observable stages, while retaining the platform-note conditions.",
+      "still_unknown": "No missing tag, malformed configuration, invalid path, licensing cause or effective MDM policy can be established. The original XML and installed versions are absent and no author retest is captured.",
+      "answer_status": "DOCUMENTATION_REVISION_CANDIDATE_ONLY"
+    }
+  ],
+  "future_diagnostic_checkpoints": [
+    {
+      "id": "CHECK-VERSIONS",
+      "question_ids": [
+        "ZF-00924fd080651624",
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "Which software and Android build are actually installed?",
+      "evidence_needed": "Device inventory for EHS, EB where relevant, Android and management software, with matching documentation references.",
+      "next_check": "Obtain an authorized, sanitized inventory and mark each reference as matched, unmatched or unknown.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-LINK",
+      "question_ids": [
+        "ZF-00924fd080651624"
+      ],
+      "condition": "Which complete link entry produces the unwanted User Mode item?",
+      "evidence_needed": "Sanitized active configuration and a before/after User Mode observation tied to the same device and approved change.",
+      "next_check": "Inspect the actual applications tree and identify the specific link. Plan only the authorized entry edit, preserve unrelated configuration, and observe the result after the documented application event.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-CONFIG",
+      "question_ids": [
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "Are both deployed configuration files available and interpretable?",
+      "evidence_needed": "Complete sanitized XML, exact case-sensitive filenames and release-appropriate destinations, delivery receipt and active-file read-back.",
+      "next_check": "Review the supplied originals without reconstructing absent forum tags. Check against the installed-release contract; do not declare the historical path invalid solely from the EB 1.8 page.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-KIOSK",
+      "question_ids": [
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "Do the actual kiosk target and enable state match the intended app?",
+      "evidence_needed": "Deployed kiosk target, enable setting, installed app identity and any required activity, with evidence of configuration application.",
+      "next_check": "Inspect both settings separately after obtaining the actual XML. Treat any proposed change as a new authorized device operation, not as a repair proved by this source audit.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-APPLICATION",
+      "question_ids": [
+        "ZF-00924fd080651624",
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "When is a delivered EHS configuration applied?",
+      "evidence_needed": "Delivery and application observations under the installed release, including whether EHS is running or backgrounded.",
+      "next_check": "Use a controlled authorized device observation and record each event independently. Check the installed documentation before applying EHS 2.8 timing wording.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-STARTUP",
+      "question_ids": [
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "Which stage differs between enrollment and subsequent boot?",
+      "evidence_needed": "Working EB start-page observation, effective launcher/startup policy, EHS startup, kiosk launch, and bounded diagnostic logs with sensitive fields removed.",
+      "next_check": "Trace those stages on an authorized test device and record observed, failed or unknown for each. A launcher chooser selection is one reported event, not a complete management-policy receipt.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-PLATFORM",
+      "question_ids": [
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "Does the exact platform note apply?",
+      "evidence_needed": "Confirmed Android build and the specific startup symptom, with matching release guidance.",
+      "next_check": "Check the conditions before considering a platform-specific action. Do not weaken security controls, enable debugging or reset the device as part of this proposal.",
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "CHECK-READER",
+      "question_ids": [
+        "ZF-00924fd080651624",
+        "ZF-fbf5a630bfcb9f4f"
+      ],
+      "condition": "Can a reader use the proposed shared note to choose the right investigation stage?",
+      "evidence_needed": "An independently designed reader evaluation with held-out scenarios and an explicit scoring method.",
+      "next_check": "Evaluate only under a separately defined protocol. Correctly distinguishing these two source questions would not establish broader learning or reader improvement.",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "maintainer_questions": [
+    {
+      "id": "MAINTAINER-PLACEMENT",
+      "recipient_role": "EHS and EB documentation maintainers",
+      "question": "Would one canonical checklist after EHS Link Removal, with a pointer before EB Mass Deployment, fit the documentation structure, or should the same shared note have a dedicated configuration-lifecycle section?",
+      "status": "NOT_SENT"
+    },
+    {
+      "id": "MAINTAINER-VERSIONS",
+      "recipient_role": "EHS and EB documentation maintainers",
+      "question": "Which supported EHS/EB combinations and Android versions should this note cover? Can the archived EHS 2.8 state-dependent timing and EB 1.8 shorter application wording be scoped explicitly rather than generalized?",
+      "status": "NOT_SENT"
+    },
+    {
+      "id": "MAINTAINER-STARTUP",
+      "recipient_role": "EHS and EB documentation maintainers",
+      "question": "What evidence should a managed-deployment example show for default-launcher assignment, EHS startup, configuration application and kiosk launch, and which file destinations belong to each supported EB release?",
+      "status": "NOT_SENT"
+    },
+    {
+      "id": "MAINTAINER-SAFEACCESS",
+      "recipient_role": "EHS and EB documentation maintainers",
+      "question": "Can the note link to a supported configuration-access path while preserving existing security and recovery policy, without making debugging changes or reset procedures part of generic diagnosis?",
+      "status": "NOT_SENT"
+    }
+  ],
+  "applicability_limits": [
+    "EHS 2.8 and EB 1.8 name captured documentation families. They are not proven installed versions, a proven compatible pair for these devices, or evidence that this exact wording existed at either historical question date.",
+    "The question dates are not inferred from relative age displays. The live forum was not refreshed in this batch.",
+    "The second question and its first reply have missing XML structures in the archived bytes. No source tags, paths, runtime root cause or licensing explanation is reconstructed or certified.",
+    "The first author follow-ups are preserved separately from the original question; other participants' advice is not promoted to device evidence or official authority.",
+    "The KitKat waiting-prompt note is conditional. The second original question states neither the required Android version nor that symptom.",
+    "Broad HTML section ranges can include comments or footer bytes. Only identified visible source text supports the editorial claims; the commented EHS status-bar text is excluded.",
+    "No auto-launch delay example or timing algorithm is used or revised. This group does not resolve the separately observed auto-launch documentation inconsistency.",
+    "The proposal does not prescribe debugging enablement, relaxed lockdown, an SDK/tool installation, a device reset or a security-policy change.",
+    "No printer, standalone scanner, RFID-reader or unresolved CC6000 question is added. Mobile-computer context does not imply device testing.",
+    "Local source/hash checks establish byte correspondence, not correctness on hardware, reader benefit, an official edit or a successful repair."
+  ],
+  "verification_state": {
+    "source_byte_receipts": "LOCALLY_RECHECKED",
+    "question_reply_boundaries": "REVIEWED_FROM_CAPTURED_SPANS",
+    "device_execution": "NOT_RUN",
+    "model_execution": "NOT_RUN",
+    "reader_evaluation": "NOT_RUN",
+    "official_edit": "NOT_APPLIED",
+    "evaluation_admission": "NOT_ADMITTED",
+    "confirmed_answer": "NOT_ESTABLISHED"
+  },
+  "receipt_normalization": "For question_span and reply_receipts body_span normalized_text_sha256 and normalized_text_chars: parse the captured UTF-8 HTML span with Python HTMLParser(convert_charrefs=True), concatenate handle_data strings without inserting separators, then collapse Unicode whitespace using space.join(text.split()). Hash the resulting UTF-8 bytes and count its Unicode characters. Comments and tags do not emit data. Raw byte-span hashes are the primary identity; this transform is not a claim of full browser-visible text or a general forum parser."
+}
