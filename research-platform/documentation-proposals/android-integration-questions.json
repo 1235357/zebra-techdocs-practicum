@@ -1,0 +1,98 @@
+{
+  "cases": [
+    {
+      "context_basis": "Original question container in a pinned public archive; reported values are not device measurements.",
+      "question": "A custom device-owner DPC submitted nested display restrictions to OEMConfig. The poster could read the restrictions back but observed no device change and no receipt or processing timestamps. The sample encoded both display leaf values as integers. How should this behavior be investigated before concluding that third-party DPC registration is required?",
+      "record_id": "ZF-a5bafc4259ba6a5e",
+      "reported_context": [
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Device",
+          "value": "TC520K; narrative also says TC52"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android",
+          "value": "13"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "OEMConfig",
+          "value": "13.5.0.3"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "MX",
+          "value": "13.4.0.21"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Target package in sample",
+          "value": "com.zebra.oemconfig.release"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Display leaf values in sample",
+          "value": "Mode and brightness both encoded as integers"
+        }
+      ],
+      "source_url": "https://developer.zebra.com/content/customdpc-zebra-oemconfig-powered-mx"
+    },
+    {
+      "context_basis": "Original question container in a pinned public archive; posted build settings do not establish the device runtime.",
+      "question": "An archived question reports an installation rejection for a missing EMDK shared library. Its app declares com.symbol:emdk:11.0.134 as compileOnly, compileSdk and targetSdk 33, and minSdk 29. The posted manifest declares the EMDK permission, service visibility query and shared library, but omits the library required attribute. How should the missing shared-library installation failure be investigated?",
+      "record_id": "ZF-2e1f17bc39d2b461",
+      "reported_context": [
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "Declared dependency",
+          "value": "com.symbol:emdk:11.0.134"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "Dependency configuration",
+          "value": "compileOnly"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "compileSdk / targetSdk",
+          "value": "33 / 33"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "minSdk",
+          "value": "29"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "Shared library required attribute",
+          "value": "Omitted in posted manifest"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Device model",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Device Android version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Installed EMDK runtime",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Resolved dependency",
+          "value": "UNKNOWN"
+        }
+      ],
+      "source_url": "https://developer.zebra.com/content/emdk-android-installfailedmissingsharedlibrary"
+    }
+  ],
+  "collection_id": "android-integration-20261111",
+  "data_role": "QUESTION_ONLY_EXAMINED_NOT_HELD_OUT",
+  "schema_version": 1
+}

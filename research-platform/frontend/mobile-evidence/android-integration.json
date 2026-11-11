@@ -1,0 +1,459 @@
+{
+  "as_of_date_utc": "2026-11-11",
+  "collection_id": "android-integration-20261111",
+  "counts": {
+    "device_runs": 0,
+    "new_editorial_cases": 2,
+    "new_model_evaluations": 0,
+    "new_verified_answers": 0,
+    "official_references": 8
+  },
+  "dataset_kind": "SOURCE_REVIEWED_EDITORIAL_PROPOSALS_NOT_GOLD_QA",
+  "publication_boundary": "Original paraphrases and proposed wording only; no forum bodies, author identities, local review records or raw source captures. Public availability does not establish a general republication or training license.",
+  "question_input_sha256": "d9db864d6513850e0b5eae83c4d9b7c6c09ac7d647e81bc4c6b8ff23fc29a1a2",
+  "records": [
+    {
+      "before": [
+        {
+          "annotation": "The page gives a string type for the mode field beside numeric-looking choices and an integer type for the adjacent brightness field. The local section does not illustrate this mixed-type mapping for a direct DPC bundle or distinguish restrictions read-back from downstream application.",
+          "section_url": "https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig.displayPowerConfig.displayPowerBrightnessMode",
+          "source_id": "OEM-SCHEMA"
+        },
+        {
+          "annotation": "The getter exposes stored application restrictions. It does not return a downstream OEMConfig execution receipt. Keep storage, application processing and visible device behavior separate.",
+          "section_url": "https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getApplicationRestrictions(android.content.ComponentName,%20java.lang.String)",
+          "source_id": "ANDROID-DPM"
+        }
+      ],
+      "checkpoints": [
+        {
+          "condition": "Which exact application and schema are being targeted?",
+          "evidence_needed": "The submitted package, installed application and schema belong to one identified configuration.",
+          "execution": "NOT_RUN",
+          "next_check": "Record installed package and application version, Android build, MX version and schema provenance. Resolve conflicting package wording with the maintainer or installed application evidence."
+        },
+        {
+          "condition": "Do bundle nesting and runtime value types match the schema?",
+          "evidence_needed": "Typed payload conforms to the selected schema, independently of whether the device changes.",
+          "execution": "NOT_RUN",
+          "next_check": "Inspect the three parent bundles and both leaf types. Mode must be represented as a string for this documented setting; brightness is an integer. Do not convert every numeric-looking leaf to the same type."
+        },
+        {
+          "condition": "Is the caller authorized in the intended Android user or profile?",
+          "evidence_needed": "The caller and target user meet the applicable Android API contract.",
+          "execution": "NOT_RUN",
+          "next_check": "Verify the actual owner/admin component and target user. Do not infer owner identity from the first active-admin entry."
+        },
+        {
+          "condition": "Which processing stage was actually observed?",
+          "evidence_needed": "Each stage is marked observed, failed or unknown. Read-back alone is not labeled applied.",
+          "execution": "NOT_RUN",
+          "next_check": "Record API completion, restrictions read-back, any OEMConfig receipt/processing status, relevant log evidence and physical display behavior separately."
+        }
+      ],
+      "context_basis": "Original question container in a pinned public archive; reported values are not device measurements.",
+      "limits": [
+        "The live developer forum fetch returned HTTP 403. The public archive is evidence of the saved question, not of the current live forum or later replies.",
+        "The original poster’s software and device details are reported observations, not independently measured device inventory.",
+        "The observed type mismatch does not establish the cause of absent receipt/processing timestamps and does not prove that changing one value fixes the issue.",
+        "The archived reply is a questioner hypothesis about a whitelist. No official answer, successful repair or whitelist registration procedure was verified.",
+        "The 13.5 mc2 introduction and FAQ identify com.zebra.oemconfig.release, while the mc2 New Schema glossary names com.zebra.mdna.oemconfig. This is a wording inconsistency requiring maintainer confirmation, not an instruction to change package or a demonstrated runtime cause.",
+        "The versioned documentation family is 13.5. No claim is made that it is the latest OEMConfig release in 2026, or that OEMConfig 13.5.0.3 requires MX 13.5.",
+        "No SDK, device, model or reader experiment was run. This page is an editorial proposal; no official Zebra documentation or installed application was changed."
+      ],
+      "maintainer_questions": [
+        "Which package identifier should the 13.5 glossary present, and is an explanatory historical alias note needed?",
+        "Which receipt, schema validation and MX execution diagnostics are supported for custom DPC integrators in the relevant application build?",
+        "Is there any additional custom-DPC enablement requirement? If so, publish the exact scope and supported procedure rather than leaving readers to infer one from missing timestamps."
+      ],
+      "proposal": {
+        "basis": "The archived example supplies an integer where the documented mode field expects a string. Connecting the declared types to a direct DPC payload gives the reader a concrete check without converting an untested hypothesis into a solution.",
+        "change_boundary": "A localized explanatory addition only. Any package-name correction is a separate maintainer decision and is not part of this candidate.",
+        "cross_links": [
+          {
+            "label": "Adjacent integer brightness field",
+            "url": "https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig.displayPowerConfig.displayPowerBrightness"
+          },
+          {
+            "label": "Restrictions read-back contract",
+            "url": "https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getApplicationRestrictions(android.content.ComponentName,%20java.lang.String)"
+          },
+          {
+            "label": "OEMConfig setup and schema context",
+            "url": "https://techdocs.zebra.com/oemconfig/13-5/setup/#abouttheschema"
+          }
+        ],
+        "paragraphs": [
+          "When building managed configurations directly in a DPC, preserve each value’s schema type. A choice displayed as a number is not necessarily an integer. Within uiConfig → displayConfig → displayPowerConfig, supply displayPowerBrightnessMode as string \"2\" for manual control and displayPowerBrightness as integer 50 for a midrange diagnostic setting. Retain the nested bundles.",
+          "First verify the installed application’s package, version and schema, the Android user or profile, and the DPC’s management authority. Reading restrictions back confirms stored values, not that OEMConfig received, parsed or applied them. Record those stages separately through available application status, relevant logs and observed display behavior.",
+          "If values read back but the device does not change, collect the typed payload, application/MX/Android versions and stage observations before assuming a DPC whitelist. Matching these types is a schema-conformance check, not a verified resolution of a particular device failure."
+        ],
+        "placement": "Add one troubleshooting paragraph group immediately after the Mode choice table and before its support information, with a cross-reference to the adjacent brightness setting. Do not replace existing semantics or compatibility tables.",
+        "target_section_url": "https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig.displayPowerConfig.displayPowerBrightnessMode",
+        "target_source_id": "OEM-SCHEMA",
+        "title": "Check typed values when using a custom DPC"
+      },
+      "provenance": {
+        "archive_bytes": 108795,
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_retrieval": "GITHUB_CONNECTOR_SUCCESS",
+        "archive_sha256": "335ff061076507b6424b0832d2bbf764d1eb0b6cbb2b9aac26aca772a401cabb",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00068.html",
+        "container": "div.forum-topic__body",
+        "live_forum_status": "HTTP_403_CURRENT_CONTENT_UNVERIFIED",
+        "reply_boundary": "One archived questioner follow-up repeats a whitelist hypothesis after other applications accepted managed configurations. It is not an official support answer or a demonstrated fix.",
+        "retrieved_at_utc": "2026-11-11T11:39:34.357Z",
+        "source_url": "https://developer.zebra.com/content/customdpc-zebra-oemconfig-powered-mx"
+      },
+      "question": "A custom device-owner DPC submitted nested display restrictions to OEMConfig. The poster could read the restrictions back but observed no device change and no receipt or processing timestamps. The sample encoded both display leaf values as integers. How should this behavior be investigated before concluding that third-party DPC registration is required?",
+      "record_id": "ZF-a5bafc4259ba6a5e",
+      "reported_context": [
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Device",
+          "value": "TC520K; narrative also says TC52"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Android",
+          "value": "13"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "OEMConfig",
+          "value": "13.5.0.3"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "MX",
+          "value": "13.4.0.21"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Target package in sample",
+          "value": "com.zebra.oemconfig.release"
+        },
+        {
+          "basis": "POSTER_REPORTED_NOT_DEVICE_VERIFIED",
+          "label": "Display leaf values in sample",
+          "value": "Mode and brightness both encoded as integers"
+        }
+      ],
+      "slug": "oemconfig-value-types",
+      "sources": [
+        {
+          "capture_bytes": 1195095,
+          "capture_sha256": "16d69e3754f271e8bf772188a2a3c9011e3ca4dbf5b035c02beaf4e26da73d24",
+          "http_status": 200,
+          "id": "OEM-SCHEMA",
+          "retrieved_at_utc": "2026-11-11T11:37:21.946255+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig.displayPowerConfig.displayPowerBrightnessMode",
+            "https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig.displayPowerConfig.displayPowerBrightness",
+            "https://techdocs.zebra.com/oemconfig/13-5/mc2/#oemconfigterms"
+          ],
+          "title": "Zebra OEMConfig 13.5 managed configurations",
+          "url": "https://techdocs.zebra.com/oemconfig/13-5/mc2/",
+          "version_scope": "OEMConfig 13.5 documentation family; exact installed patch not independently verified"
+        },
+        {
+          "capture_bytes": 23263,
+          "capture_sha256": "d2b0d63bb98c032bd0364e5381686ec725ff7d6a2047ab2d82d665cc99694d35",
+          "http_status": 200,
+          "id": "OEM-SETUP",
+          "retrieved_at_utc": "2026-11-11T11:37:36.503227+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/oemconfig/13-5/setup/#systemrequirements",
+            "https://techdocs.zebra.com/oemconfig/13-5/setup/#emmgeneralsetup",
+            "https://techdocs.zebra.com/oemconfig/13-5/setup/#usingclouddpc",
+            "https://techdocs.zebra.com/oemconfig/13-5/setup/#abouttheschema"
+          ],
+          "title": "Zebra OEMConfig 13.5 setup",
+          "url": "https://techdocs.zebra.com/oemconfig/13-5/setup/",
+          "version_scope": "OEMConfig 13.5 documentation family; exact installed patch not independently verified"
+        },
+        {
+          "capture_bytes": 36682,
+          "capture_sha256": "60e54f9c176d01e8c24a8a063b721073edc92845c49a5a481333458ace3b81fc",
+          "http_status": 200,
+          "id": "OEM-FAQ",
+          "retrieved_at_utc": "2026-11-11T11:37:39.914936+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/oemconfig/13-5/faq/#qwhatisoemconfig",
+            "https://techdocs.zebra.com/oemconfig/13-5/faq/#qwhatiszebraoemconfigpoweredbymx",
+            "https://techdocs.zebra.com/oemconfig/13-5/faq/#qwheredoesanoemconfigschemacomefrom",
+            "https://techdocs.zebra.com/oemconfig/13-5/faq/#qdooemconfigschemashaveversions"
+          ],
+          "title": "Zebra OEMConfig 13.5 FAQ",
+          "url": "https://techdocs.zebra.com/oemconfig/13-5/faq/",
+          "version_scope": "OEMConfig 13.5 documentation family; exact installed patch not independently verified"
+        },
+        {
+          "capture_bytes": 3983960,
+          "capture_sha256": "02aa18a328de3c8652070e0140828eb1aa9283bf64522273dd92021db6c4a46c",
+          "http_status": 200,
+          "id": "ANDROID-DPM",
+          "retrieved_at_utc": "2026-11-11T11:39:15.930214+00:00",
+          "section_urls": [
+            "https://developer.android.com/reference/android/app/admin/DevicePolicyManager#setApplicationRestrictions(android.content.ComponentName,%20java.lang.String,%20android.os.Bundle)",
+            "https://developer.android.com/reference/android/app/admin/DevicePolicyManager#getApplicationRestrictions(android.content.ComponentName,%20java.lang.String)"
+          ],
+          "title": "Android DevicePolicyManager API",
+          "url": "https://developer.android.com/reference/android/app/admin/DevicePolicyManager",
+          "version_scope": "Current Android API contract; not a reconstruction of the reported Android 13 build"
+        }
+      ],
+      "status": {
+        "admission": "NOT_ADMITTED",
+        "device_run": "NOT_RUN",
+        "frozen_evaluation_admitted": false,
+        "gold": false,
+        "model_evaluation": "NOT_RUN",
+        "model_input_used": false,
+        "official_documentation_edit": "NOT_APPLIED",
+        "qa_answer_verified": false,
+        "reader_evaluation": "NOT_RUN",
+        "root_cause_verified": false,
+        "sdk_execution": "NOT_RUN",
+        "zebra_approval": "NONE"
+      },
+      "title": "OEMConfig 13.5: preserve each managed value type"
+    },
+    {
+      "before": [
+        {
+          "annotation": "A manifest library declaration is followed by a readiness statement without the mixed-device caveat at that location. Insert the conditional note here and cross-link the existing programming guidance. Do not silently make the library optional for every app.",
+          "section_url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/setup/#enableemdksdk",
+          "source_id": "EMDK11-SETUP"
+        },
+        {
+          "annotation": "The guide already distinguishes install eligibility from EMDK class loading and provides a wrapper approach plus callback-based initialization. Keep these explanations as the detailed destination. This proposal improves the setup path rather than duplicating the sample or claiming a new universal repair.",
+          "section_url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/programming_practices/#creatingacommonapplicationtorunonzebraandnonzebradevices",
+          "source_id": "EMDK11-PRACTICES"
+        },
+        {
+          "annotation": "Mandatory is the default. Optional permits installation in the library’s absence and leaves runtime detection to the application. Use this platform rule to explain the installation boundary; do not interpret successful installation as feature support.",
+          "section_url": "https://developer.android.com/guide/topics/manifest/uses-library-element#rq",
+          "source_id": "ANDROID-SHARED-LIBRARY"
+        },
+        {
+          "annotation": "A compile-only dependency contributes to the build classpath without being included in the packaged output. Explain this next to the manifest guidance so dependency resolution is not mistaken for a device runtime installation.",
+          "section_url": "https://developer.android.com/build/dependencies#dependency_configurations",
+          "source_id": "ANDROID-DEPENDENCIES"
+        }
+      ],
+      "checkpoints": [
+        {
+          "condition": "Identify the failing stage",
+          "evidence_needed": "Record actual observations separately; this checklist is not an executed validation.",
+          "execution": "NOT_RUN",
+          "next_check": "Separate dependency-resolution or compilation errors, package-install errors, app-start class loading, and EMDK initialization. Preserve the failing stage and a minimal error summary."
+        },
+        {
+          "condition": "Verify the actual build and manifest",
+          "evidence_needed": "Record actual observations separately; this checklist is not an executed validation.",
+          "execution": "NOT_RUN",
+          "next_check": "Record the resolved SDK coordinate and inspect the final merged manifest. Check the library name and required value rather than relying only on a pasted source fragment."
+        },
+        {
+          "condition": "Establish target runtime facts",
+          "evidence_needed": "Record actual observations separately; this checklist is not an executed validation.",
+          "execution": "NOT_RUN",
+          "next_check": "Record the device model, Android build, and installed EMDK runtime. The reported build SDK values do not establish these device facts. Verify library availability; a manufacturer name alone is not a runtime check."
+        },
+        {
+          "condition": "Exercise the optional path if supported by the app",
+          "evidence_needed": "Record actual observations separately; this checklist is not an executed validation.",
+          "execution": "NOT_RUN",
+          "next_check": "Use an intended test target without EMDK and confirm the non-EMDK path can start and operate without loading EMDK classes. Optional installation alone is insufficient."
+        },
+        {
+          "condition": "Exercise the EMDK path",
+          "evidence_needed": "Record actual observations separately; this checklist is not an executed validation.",
+          "execution": "NOT_RUN",
+          "next_check": "On a supported target, check manager-request status and the opening callback before feature calls. Then test the requested feature and cleanup behavior."
+        }
+      ],
+      "context_basis": "Original question container in a pinned public archive; posted build settings do not establish the device runtime.",
+      "limits": [
+        "The original device model, Android build, installed EMDK runtime, resolved dependency and startup behavior remain unknown. Posted SDK values are build declarations, not observed device versions.",
+        "A separate reply concerns installation only. It is not an independently reproduced repair of the original case or proof of working EMDK features.",
+        "Current versioned 11.0 documentation was checked. Its exact historical wording and availability of a particular historical patch are not established.",
+        "The live original forum request returned HTTP 403. The saved question and reply distinction were checked in a pinned public archive instead.",
+        "The detailed wrapper and callback guidance already exists. This is a localized setup-path clarification, not a claim that Zebra omitted it entirely.",
+        "No dependency resolution, Android/SDK build, physical-device test, model evaluation or reader study was run. No official Zebra page or installed application was changed."
+      ],
+      "maintainer_questions": [
+        "Can the setup page cross-link the existing mixed-device wrapper and manager lifecycle sections directly after step 6?"
+      ],
+      "proposal": {
+        "basis": "The current 11.0 guidance already covers mixed-device loading and manager callbacks. Add a setup cross-reference that distinguishes compile-time API availability, installation policy and runtime readiness; do not claim a new universal fix.",
+        "change_boundary": "Keep the existing setup example. Add a conditional note, without changing the earlier version-selection proposal or making EMDK optional for every app.",
+        "cross_links": [
+          {
+            "label": "Mixed-device application guidance",
+            "url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/programming_practices/#creatingacommonapplicationtorunonzebraandnonzebradevices"
+          },
+          {
+            "label": "Manager lifecycle guidance",
+            "url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/programming_practices/#emdkmanageropeningandclosing"
+          },
+          {
+            "label": "Android installation requirement",
+            "url": "https://developer.android.com/guide/topics/manifest/uses-library-element#rq"
+          },
+          {
+            "label": "Build dependency behavior",
+            "url": "https://developer.android.com/build/dependencies#dependency_configurations"
+          }
+        ],
+        "paragraphs": [
+          "The compileOnly dependency makes EMDK API references available to the build; it does not bundle the device-side EMDK library into the APK. Confirm runtime availability separately.",
+          "If the app needs EMDK to operate, keep the shared library mandatory. Omitting android:required has the same installation requirement as setting it to true: the device must provide the library.",
+          "For an APK designed to work without EMDK, setting android:required to false permits installation when the library is absent. It does not supply EMDK functionality. Check availability before entering EMDK-dependent code, and keep EMDK interfaces and calls out of an always-loaded activity. Follow the linked mixed-device guidance for the wrapper approach.",
+          "On the EMDK-enabled path, inspect the result of getEMDKManager and wait for onOpened before using the manager. Follow the linked lifecycle guidance for cleanup. Successful compilation, installation, and initialization are separate checkpoints."
+        ],
+        "placement": "Immediately after the application-level shared-library example in step 6, before the API-readiness heading with fragment emdkapisapiarenowreadytouse. Keep the existing example; add a conditional note and links.",
+        "target_section_url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/setup/#enableemdksdk",
+        "target_source_id": "EMDK11-SETUP",
+        "title": "Check installation and runtime readiness"
+      },
+      "provenance": {
+        "archive_bytes": 112051,
+        "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+        "archive_retrieval": "GITHUB_CONNECTOR_SUCCESS",
+        "archive_sha256": "2298dc84caefc43735a9471a78169ac197cf17166dfaa160c4c4cf2a9e69db10",
+        "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00576.html",
+        "container": "div.forum-topic__body",
+        "live_forum_status": "HTTP_403_CURRENT_CONTENT_UNVERIFIED",
+        "reply_boundary": "A distinct reply reports that an optional library declaration allowed installation. It does not establish that the original questioner tested the change, or that EMDK features then worked.",
+        "retrieved_at_utc": "2026-11-11T11:40:05.501Z",
+        "source_url": "https://developer.zebra.com/content/emdk-android-installfailedmissingsharedlibrary"
+      },
+      "question": "An archived question reports an installation rejection for a missing EMDK shared library. Its app declares com.symbol:emdk:11.0.134 as compileOnly, compileSdk and targetSdk 33, and minSdk 29. The posted manifest declares the EMDK permission, service visibility query and shared library, but omits the library required attribute. How should the missing shared-library installation failure be investigated?",
+      "record_id": "ZF-2e1f17bc39d2b461",
+      "reported_context": [
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "Declared dependency",
+          "value": "com.symbol:emdk:11.0.134"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "Dependency configuration",
+          "value": "compileOnly"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "compileSdk / targetSdk",
+          "value": "33 / 33"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "minSdk",
+          "value": "29"
+        },
+        {
+          "basis": "POSTED_BUILD_DECLARATION_NOT_RUNTIME_MEASUREMENT",
+          "label": "Shared library required attribute",
+          "value": "Omitted in posted manifest"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Device model",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Device Android version",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Installed EMDK runtime",
+          "value": "UNKNOWN"
+        },
+        {
+          "basis": "NOT_ESTABLISHED_BY_ORIGINAL_QUESTION",
+          "label": "Resolved dependency",
+          "value": "UNKNOWN"
+        }
+      ],
+      "slug": "emdk-optional-library",
+      "sources": [
+        {
+          "capture_bytes": 36999,
+          "capture_sha256": "e2d0770fcb7e75fcc0bfdd696ff0493b5eeec6465ff1606e700d33e92ea0e93d",
+          "http_status": 200,
+          "id": "EMDK11-SETUP",
+          "retrieved_at_utc": "2026-11-11T11:39:35.562191+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/emdk-for-android/11-0/guide/setup/#enableemdksdk",
+            "https://techdocs.zebra.com/emdk-for-android/11-0/guide/setup/#emdkapisapiarenowreadytouse"
+          ],
+          "title": "Zebra EMDK 11.0 setup",
+          "url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/setup/",
+          "version_scope": "EMDK 11.0 documentation family; not proof of a resolved 11.0.134 dependency or installed runtime"
+        },
+        {
+          "capture_bytes": 30086,
+          "capture_sha256": "b140d175173db4e4c217825baf97922edf219f42a0c803483af0c45ec2d03919",
+          "http_status": 200,
+          "id": "EMDK11-PRACTICES",
+          "retrieved_at_utc": "2026-11-11T11:39:35.583142+00:00",
+          "section_urls": [
+            "https://techdocs.zebra.com/emdk-for-android/11-0/guide/programming_practices/#creatingacommonapplicationtorunonzebraandnonzebradevices",
+            "https://techdocs.zebra.com/emdk-for-android/11-0/guide/programming_practices/#emdkmanageropeningandclosing"
+          ],
+          "title": "Zebra EMDK 11.0 programming guidance",
+          "url": "https://techdocs.zebra.com/emdk-for-android/11-0/guide/programming_practices/",
+          "version_scope": "EMDK 11.0 documentation family; not proof of a resolved 11.0.134 dependency or installed runtime"
+        },
+        {
+          "capture_bytes": 308117,
+          "capture_sha256": "92e83a2e2e4f5d01443ae8c1fbf69504cf73456942ec611ffe125026f715e29d",
+          "http_status": 200,
+          "id": "ANDROID-SHARED-LIBRARY",
+          "retrieved_at_utc": "2026-11-11T11:39:36.383744+00:00",
+          "section_urls": [
+            "https://developer.android.com/guide/topics/manifest/uses-library-element#rq"
+          ],
+          "title": "Android shared-library manifest reference",
+          "url": "https://developer.android.com/guide/topics/manifest/uses-library-element",
+          "version_scope": "Current Android platform/build reference; not an installed device version"
+        },
+        {
+          "capture_bytes": 321985,
+          "capture_sha256": "3308cbed35c9f736b7f1cba44b34c921ae8caf28d48a96f8dfd0e20c9db7bdc8",
+          "http_status": 200,
+          "id": "ANDROID-DEPENDENCIES",
+          "retrieved_at_utc": "2026-11-11T11:39:36.099788+00:00",
+          "section_urls": [
+            "https://developer.android.com/build/dependencies#dependency_configurations"
+          ],
+          "title": "Android build dependency reference",
+          "url": "https://developer.android.com/build/dependencies",
+          "version_scope": "Current Android platform/build reference; not an installed device version"
+        }
+      ],
+      "status": {
+        "admission": "NOT_ADMITTED",
+        "device_run": "NOT_RUN",
+        "frozen_evaluation_admitted": false,
+        "gold": false,
+        "model_evaluation": "NOT_RUN",
+        "model_input_used": false,
+        "official_documentation_edit": "NOT_APPLIED",
+        "qa_answer_verified": false,
+        "reader_evaluation": "NOT_RUN",
+        "root_cause_verified": false,
+        "sdk_execution": "NOT_RUN",
+        "zebra_approval": "NONE"
+      },
+      "title": "EMDK 11.0: separate installation and runtime readiness"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "Two newly examined editorial cases from the archive planning workflow. Prior public articles and the dated aggregate planning snapshot are preserved. This is not completion of all collected questions.",
+  "title": "OEMConfig values and EMDK runtime checks"
+}
