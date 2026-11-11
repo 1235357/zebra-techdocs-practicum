@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "reviewed_input_sha256": "bcc49ac4588303c05f3ccb9b0da90f1a7ad77c13b055d69a0fec8aba6148a4f2",
+  "proposal": {
+    "schema_version": 1,
+    "case_id": "ZF-1e2c193d04ab75cb",
+    "updated_date_utc": "2026-11-11",
+    "title": "Enterprise Browser listener diagnostics",
+    "subtitle": "Separate a call that did not reach its next log from a scan event that did not reach the application.",
+    "question_summary": "An archived report describes a web application on an MC930B. Its log appears before EB.Intent.startListening(callback), but not after it. Scanning produces a beep without the first callback log. The author also suspects a Chrome-version influence. These are reported observations, not a reproduced failure or an established cause.",
+    "reported_context": {
+      "Device": "MC930B",
+      "Enterprise Browser": "3.0.6.0",
+      "DataWedge": "8.2.48",
+      "Android": "8.1.0",
+      "Chrome": "118.0.5993.80"
+    },
+    "context_basis": "AUTHOR_REPORTED_NOT_DEVICE_VERIFIED",
+    "provenance": {
+      "question_origin": "EXISTING_PUBLIC_ARCHIVE_CHECKED",
+      "original_url": "https://developer.zebra.com/content/datawedge-listener-not-reacting",
+      "archive_url": "https://github.com/1235357/zebra-public-site-archive/blob/0e3372ca06aa23b511c6e10e32cd0ec73b885b00/Zebra_Forum_Backup_2026-10-26/threads/00458.html",
+      "archive_commit": "0e3372ca06aa23b511c6e10e32cd0ec73b885b00",
+      "archive_member_git_blob": "280eaa63ba5869fba06d233157633947dc02e897",
+      "question_selection_sha256": "143a0ac8dfda756d8f82fab61aebfe779b3bfe4f9bbfa40bcaca3435f6bbc9c9",
+      "checked_date_utc": "2026-11-11",
+      "live_forum_status": "FETCH_403_NOT_VERIFIED",
+      "note": "The original-question container in the existing public archive was checked on 11 November 2026. The live forum fetch returned 403, so the current post, replies and outcome were not verified. No original posting date is asserted. This page publishes a short paraphrase, not the archived thread."
+    },
+    "status": {
+      "dataset_admitted": false,
+      "model_input": false,
+      "root_cause_verified": false,
+      "model_run": "NOT_RUN",
+      "device_run": "NOT_RUN",
+      "reader_evaluation": "NOT_RUN",
+      "sdk_execution": "NOT_RUN",
+      "official_documentation_edit": "NOT_APPLIED",
+      "zebra_approval": "NONE"
+    },
+    "sources": [
+      {
+        "id": "EB-API",
+        "title": "Intent",
+        "url": "https://techdocs.zebra.com/enterprise-browser/3-0/api/intent/",
+        "version": "Enterprise Browser 3.0",
+        "sections": "Enabling the API; startListening; Registering Intent Receiver",
+        "retrieved_at_utc": "2026-11-11T07:59:40.126503+00:00",
+        "http_status": 200,
+        "capture_sha256": "57306bb4de87505f79e62c0ffa1300eb937f30a794721474a3c72c1c30f0c589",
+        "capture_bytes": 39309,
+        "capture_scope": "FULL_HTTP_RESPONSE_BYTES_NOT_REPUBLISHED",
+        "historical_revision_verified": false,
+        "exact_installed_patch_verified": false
+      },
+      {
+        "id": "EB-CONFIG",
+        "title": "Config.xml Reference",
+        "url": "https://techdocs.zebra.com/enterprise-browser/3-0/guide/configreference/",
+        "version": "Enterprise Browser 3.0",
+        "sections": "IntentReceiver; EnableReceiver; IntentAction; IntentCategory",
+        "retrieved_at_utc": "2026-11-11T07:59:40.263422+00:00",
+        "http_status": 200,
+        "capture_sha256": "773fc37a660a340b6425c4a6d65f1190849779f2321572ded5a937f8100620ad",
+        "capture_bytes": 227064,
+        "capture_scope": "FULL_HTTP_RESPONSE_BYTES_NOT_REPUBLISHED",
+        "historical_revision_verified": false,
+        "exact_installed_patch_verified": false
+      },
+      {
+        "id": "DW-OUTPUT",
+        "title": "Intent Output",
+        "url": "https://techdocs.zebra.com/datawedge/8-2/guide/output/intent/",
+        "version": "DataWedge 8.2",
+        "sections": "Intent Output Setup; Single Decode Mode",
+        "retrieved_at_utc": "2026-11-11T07:59:40.126161+00:00",
+        "http_status": 200,
+        "capture_sha256": "533e3b652c19ce666a4b5d390a04896bf87c2ef720a080e5d2f63f5fb8ee842f",
+        "capture_bytes": 40561,
+        "capture_scope": "FULL_HTTP_RESPONSE_BYTES_NOT_REPUBLISHED",
+        "historical_revision_verified": false,
+        "exact_installed_patch_verified": false
+      }
+    ],
+    "annotations": [
+      {
+        "source_id": "EB-API",
+        "fragment": "startlistening",
+        "location": "Methods > startListening() > Method Access",
+        "quote": "EB.Intent.startListening()",
+        "note": "The access sketch omits the callback that the parameter list describes. Show that argument in the signature, and keep the immediate return separate from later callback events."
+      },
+      {
+        "source_id": "EB-CONFIG",
+        "fragment": "enablereceiver",
+        "location": "IntentReceiver > EnableReceiver",
+        "quote": "0 - Disabled (default)",
+        "note": "Receiver configuration is already documented. Add a nearby cross-link from startListening to this section, including the required action and the optional category list."
+      },
+      {
+        "source_id": "DW-OUTPUT",
+        "fragment": "intentoutputsetup",
+        "location": "Intent Output Setup > Intent delivery",
+        "quote": "Broadcast Intent",
+        "note": "Connect DataWedge delivery, action and category checks to the EB receiver configuration. A scanner beep alone does not identify the failing application stage."
+      }
+    ],
+    "proposal": {
+      "source_id": "EB-API",
+      "fragment": "startlistening",
+      "placement": "Replace the displayed method signature; add the following diagnostic note immediately after Returns and link to the existing Registering Intent Receiver remark.",
+      "signature": "EB.Intent.startListening(callback)",
+      "heading": "Diagnose call startup and event delivery separately",
+      "paragraphs": [
+        "Supply a callback handler. The documented synchronous return is Void; intent information arrives through the asynchronous callback. Reaching the next statement does not confirm that a scan was delivered.",
+        "First establish whether the call returned, threw an exception, or was followed by a logging error. Check that the EB API libraries loaded before the call. When using separate modules, load ebapi.js before eb.intent.js. Preserve the first relevant exception and execution markers, using non-sensitive test data.",
+        "If the call returned but no event is observed, check the effective Config.xml receiver settings and the active DataWedge Profile. Confirm that Intent Output is enabled. Compare the configured action, categories and broadcast delivery with the receiver configuration. The EB receiver requires an action; category entries are optional. Inspect any configured recipient package/signature restrictions without weakening them.",
+        "When an event arrives, validate the callback argument before reading its properties. Establish its actual structure before extracting scan data. DataWedge Intent extra names do not, by themselves, specify the EB JavaScript callback shape. Keep application-field updates separate from reception diagnostics."
+      ]
+    },
+    "diagnostic_stages": [
+      {
+        "id": "call",
+        "title": "1. Establish the call boundary",
+        "observation": "Only the pre-call marker is reported.",
+        "next_check": "Capture the first exception and verify both the library load and the logging function.",
+        "limit": "The missing second log does not prove a blocking API call."
+      },
+      {
+        "id": "delivery",
+        "title": "2. Establish event delivery",
+        "observation": "A beep is reported without the first callback log.",
+        "next_check": "Check the effective EB receiver configuration against DataWedge routing after establishing call startup.",
+        "limit": "Neither a beep nor an omitted log proves that the callback was never entered."
+      },
+      {
+        "id": "payload",
+        "title": "3. Establish payload handling",
+        "observation": "The shown callback reads an argument property before its null check and later uses a different variable.",
+        "next_check": "Guard before property access and trace the actual argument and variable ownership using non-sensitive test values.",
+        "limit": "The rest of the application and global variables are unknown; these observations do not establish the reported root cause."
+      }
+    ],
+    "limits": [
+      "The official pages are labelled Enterprise Browser 3.0 and DataWedge 8.2. They are current retrievals of those versioned pages, not proof of the exact 3.0.6.0 / 8.2.48 behavior or the documentation at the original posting date.",
+      "The proposed signature and diagnostic text are editorial changes, not a runnable replacement application. No SDK, device, browser-engine compatibility, model comparison or reader study was executed.",
+      "The existing seven proposal articles, seven-case workspace and frozen two-case mobile dataset remain unchanged. This case is already examined research material, not an unseen evaluation question. No official Zebra page was edited."
+    ]
+  }
+}

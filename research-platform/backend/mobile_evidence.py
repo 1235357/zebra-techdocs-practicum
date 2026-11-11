@@ -11,6 +11,8 @@ from .public_demo import PublicEvidence
 ROOT = Path(__file__).resolve().parents[1]
 # No request path or external URL is ever used to select a file.
 REPORT_FILES = (
+    ("/documentation-proposals/enterprise-browser-listener/", "enterprise-browser-listener.html", "text/html"),
+    ("/documentation-proposals/enterprise-browser-listener/evidence.json", "enterprise-browser-listener.json", "application/json"),
     ("/method-analysis/", "method-analysis.html", "text/html"),
     ("/method-analysis/evidence.json", "method-analysis.json", "application/json"),
     ("/method-analysis/style.css", "method-analysis.css", "text/css"),
