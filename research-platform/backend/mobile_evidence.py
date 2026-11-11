@@ -11,6 +11,9 @@ from .public_demo import PublicEvidence
 ROOT = Path(__file__).resolve().parents[1]
 # No request path or external URL is ever used to select a file.
 REPORT_FILES = (
+    ("/method-comparison/tc75/", "tc75-pair.html", "text/html"),
+    ("/method-comparison/tc75/evidence.json", "tc75-pair.json", "application/json"),
+    ("/method-comparison/tc75/style.css", "tc75-pair.css", "text/css"),
     ("/documentation-proposals/enterprise-browser-listener/", "enterprise-browser-listener.html", "text/html"),
     ("/documentation-proposals/enterprise-browser-listener/evidence.json", "enterprise-browser-listener.json", "application/json"),
     ("/method-analysis/", "method-analysis.html", "text/html"),

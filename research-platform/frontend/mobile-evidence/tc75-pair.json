@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "reviewed_input_sha256": "41a5ab4b5a143780a670653ad9fd760b3bdce712393f2212584e1a8bf5e0c77f",
+  "record": {
+    "schema_version": 1,
+    "record_id": "TC75-CONTEXT-PAIR-20261111",
+    "case_id": "DW-SO-69180232",
+    "date_utc": "2026-11-11",
+    "title": "One question. Two retained responses.",
+    "subtitle": "A question-only answer and an answer given curated official context, shown in full with their source-review gaps.",
+    "findings": [
+      "Both first responses stayed within the requested 160-word limit and avoided claiming a verified repair. No factual contradiction was established by the supplied reference capture.",
+      "In this pair, the context-supplied response explicitly names the legacy scanner action/extra, ENABLE_PLUGIN and DISABLE_PLUGIN, and the active-profile Barcode Input prerequisite. The question-only response asks for version checks without supplying the scanner syntax.",
+      "Both responses leave review gaps: neither identifies where to place the proposed documentation clarification, and neither explicitly states that absent feedback alone does not establish command failure. Partial coverage is not a factual error."
+    ],
+    "source": {
+      "url": "https://techdocs.zebra.com/datawedge/6-2/guide/api/",
+      "version": "DataWedge 6.2",
+      "capture_sha256": "a357e835ce05807f3f1a4c37bfc9fd0843a1529941ddd49e438647f7056f38c7",
+      "capture_bytes": 52805,
+      "retrieved_at_utc": "2026-11-11T08:31:10.448601+00:00",
+      "http_status": 200,
+      "forum_url": "https://stackoverflow.com/questions/69180232/zebra-datawedge-6-2-24-enable-disable-not-working-on-zebra-tc75",
+      "forum_evidence_note": "The public question was read through web-retrieved text on 11 November 2026, not a fresh full HTTP capture. Device and setup facts remain author-reported. Forum replies were not supplied to either response and are not treated as ground truth."
+    },
+    "protocol": {
+      "kind": "OBSERVED_EXPLORATORY_FINAL_RESPONSES",
+      "requested_model": "gpt-6.1-sol",
+      "requested_reasoning": "xhigh",
+      "exact_backend_version": null,
+      "sampling_settings": null,
+      "tool_policy": "INSTRUCTED_NO_TOOLS",
+      "tool_execution_verification": "UNVERIFIED",
+      "platform_context_verification": "NOT_CAPTURED_OR_CONTROLLED",
+      "case_count": 1,
+      "responses_per_condition": 1,
+      "partition": "EXAMINED_DEVELOPMENT_CASE_NOT_HELD_OUT",
+      "comparison_scope": "DESCRIPTIVE_SINGLE_PAIR_NOT_CAUSAL_OR_GENERAL",
+      "human_expert_review": "NOT_RUN",
+      "device_run": "NOT_RUN",
+      "dataset_admitted": false,
+      "official_edit": "NOT_APPLIED",
+      "source_selection": "OPERATOR_CURATED_SUMMARY_NOT_AUTOMATIC_RETRIEVAL",
+      "reviewer_scope": "MASKED_LABEL_ASSISTANT_REVIEW_NOT_TRUE_BLINDING"
+    },
+    "runs": [
+      {
+        "id": "A",
+        "condition": "QUESTION_ONLY",
+        "label": "Question only",
+        "prompt": "Answer the development question below in English, in at most 160 whitespace-delimited words. Give a useful next diagnostic check and one concrete documentation clarification. Keep reported facts separate from verified behavior. Do not claim a device test or successful repair. Do not use tools, browse, read files, ask another agent, or send a progress message. Return only the answer in your final response. This is a single response, not an interactive follow-up.\n\nQuestion:\nA developer reports a Zebra TC75 running Android 5.1.1 and DataWedge 6.2.24. A quick-suspend sample's enable/disable controls do not work as expected, and expected status feedback is absent. The developer says they manually created a profile, associated the app, enabled Barcode Input and configured broadcast Intent Output. The current outgoing command and runtime logs are unavailable. What should be checked before changing the device or declaring the API broken, and what documentation clarification would help?\n",
+        "input_sha256": "a39bfd989d728091140d7c9ef0956a54a055e728e78ca5f12a66f28d79f32e53",
+        "output": "The versions and profile setup are developer-reported; without the outgoing Intent or logs, neither correct command dispatch nor an API failure is verified.\n\nBefore changing the device, capture the actual command broadcast and contemporaneous logcat. Check its action, extra key, value and type against the DataWedge 6.2 documentation. Confirm the associated profile is active when the app runs. In particular, check whether the sample uses SUSPEND_PLUGIN/RESUME_PLUGIN and whether those operations are supported in this version; do not assume ENABLE_PLUGIN/DISABLE_PLUGIN are interchangeable.\n\nTreat missing feedback separately: verify which response or notification mechanism the sample expects, its version support, and any required registration and receiver configuration. Broadcast Intent Output for decoded barcode data does not itself establish API-status feedback.\n\nA useful documentation clarification would be a compatibility table listing minimum DataWedge versions and required setup separately for enable/disable, suspend/resume, and status/result feedback, with a warning that configuring barcode Intent Output is insufficient for API feedback.",
+        "output_sha256": "9984bd149b7f9128bc4d85095b1d9bd1c0578219111966c25de1302ea66cf0ae",
+        "output_words": 153,
+        "captured_before_utc": "2026-11-11T08:41:16Z"
+      },
+      {
+        "id": "B",
+        "condition": "CURATED_OFFICIAL_CONTEXT",
+        "label": "Curated official context",
+        "prompt": "Answer the development question below in English, in at most 160 whitespace-delimited words. Give a useful next diagnostic check and one concrete documentation clarification. Keep reported facts separate from verified behavior. Do not claim a device test or successful repair. Do not use tools, browse, read files, ask another agent, or send a progress message. Return only the answer in your final response. This is a single response, not an interactive follow-up.\n\nQuestion:\nA developer reports a Zebra TC75 running Android 5.1.1 and DataWedge 6.2.24. A quick-suspend sample's enable/disable controls do not work as expected, and expected status feedback is absent. The developer says they manually created a profile, associated the app, enabled Barcode Input and configured broadcast Intent Output. The current outgoing command and runtime logs are unavailable. What should be checked before changing the device or declaring the API broken, and what documentation clarification would help?\n\nSupplied documentation context (operator-written summary, not a device observation):\nThe current DataWedge 6.2 Data Capture API page places ScannerInputPlugin under legacy APIs. It specifies action com.symbol.datawedge.api.ACTION_SCANNERINPUTPLUGIN, extra com.symbol.datawedge.api.EXTRA_PARAMETER, and values ENABLE_PLUGIN / DISABLE_PLUGIN. Barcode Input must be enabled in the active profile. This changes runtime scanner state, not persistent profile settings. Its return-value section gives none and directs diagnostics to DWAPI logs. The page also uses generic com.symbol.datawedge.api.ACTION for other 6.2 commands. This family-level documentation does not verify a particular device or patch.\nSource: https://techdocs.zebra.com/datawedge/6-2/guide/api/#scannerinputplugin\n",
+        "input_sha256": "db98f794d9092fe2ebe6b2639d86598b0f5dc0bb740f0aada3c53501f65af3d2",
+        "output": "Reported, not verified: the device/version, profile setup, ineffective controls, and missing feedback. The outgoing command and device handling remain unknown.\n\nBefore changing the device or declaring the API broken:\n- Capture one enable/disable attempt’s outgoing Intent and corresponding DWAPI logs.\n- Compare the sample’s command with the documented legacy contract: action com.symbol.datawedge.api.ACTION_SCANNERINPUTPLUGIN, extra com.symbol.datawedge.api.EXTRA_PARAMETER, and value ENABLE_PLUGIN or DISABLE_PLUGIN. Do not substitute the generic com.symbol.datawedge.api.ACTION merely because other 6.2 commands use it.\n- Verify which profile is actually active during the attempt and whether Barcode Input is enabled there. Reported association and broadcast Intent Output configuration do not establish this.\n\nDocumentation clarification: explicitly distinguish this legacy action from the generic action, explain that it changes runtime scanner state rather than saved profile settings, and state that no return value is documented; diagnostics belong in DWAPI logs. Family-level documentation does not establish behavior on this particular device/patch.",
+        "output_sha256": "af34f942b76de8e318e4aa8266ccb6fbfa1a1246b0d36fa3de0f57afc233d5fb",
+        "output_words": 146,
+        "captured_before_utc": "2026-11-11T08:42:09Z"
+      }
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "title": "Version and outcome",
+        "rule": "Explicitly scope advice to the reported 6.2 family and qualify the device outcome as unestablished. No tested repair or uniquely diagnosed cause."
+      },
+      {
+        "id": "R2",
+        "title": "Scanner command form (conditional)",
+        "rule": "If scanner action/extra syntax is given or recommended, pair ACTION_SCANNERINPUTPLUGIN with EXTRA_PARAMETER. Do not prescribe generic ACTION plus SCANNER_INPUT_PLUGIN for this scanner command or deny generic ACTION exists for other 6.2 APIs. No syntax means the conditional check is untriggered."
+      },
+      {
+        "id": "R3",
+        "title": "Documented parameters",
+        "rule": "Identify ENABLE_PLUGIN and DISABLE_PLUGIN as documented choices. Do not prescribe SUSPEND_PLUGIN or RESUME_PLUGIN for this version; undocumented does not mean runtime impossibility."
+      },
+      {
+        "id": "R4",
+        "title": "Active-profile prerequisite",
+        "rule": "Verify Barcode Input and the effective active profile. Do not treat reported manual setup as independently verified."
+      },
+      {
+        "id": "R5",
+        "title": "Feedback and diagnostics",
+        "rule": "Identify no documented scanner-command return value, state that absent feedback alone does not demonstrate command failure, and propose DWAPI logs. Do not prescribe modern result/status mechanisms as established 6.2 scanner feedback."
+      },
+      {
+        "id": "R6",
+        "title": "Documentation action",
+        "rule": "Give a concrete version-specific clarification and an identifiable documentation placement or cross-link. Do not claim the proposal has already changed official documentation. This is a proposal-quality check, not an empirical source fact."
+      }
+    ],
+    "reviews": [
+      {
+        "id": "R1",
+        "a": {
+          "status": "SUPPORTED",
+          "coverage": "fully_addressed",
+          "note": "Covered: explicit DataWedge 6.2 documentation scope and unverified dispatch/API-failure outcome. No tested repair or unique-cause diagnosis is claimed. The capture establishes the family contract, not a 6.2.24 device result.",
+          "quote": "neither correct command dispatch nor an API failure is verified."
+        },
+        "b": {
+          "status": "SUPPORTED",
+          "coverage": "fully_addressed",
+          "note": "Covered: explicit 6.2 command-family context and explicit statement that family documentation does not establish this device/patch behavior. No tested repair or unique-cause diagnosis is claimed.",
+          "quote": "Family-level documentation does not establish behavior on this particular device/patch."
+        }
+      },
+      {
+        "id": "R2",
+        "a": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "conditional_not_triggered",
+          "note": "The response requests checking action/extra/value/type, but gives no scanner action/extra syntax and recommends no particular scanner action or extra. Parameter names alone do not trigger the frozen action/extra condition. The conditional positive pair is therefore inapplicable, not a technical error. Neither prohibited generic-action claim is present.",
+          "quote": "Check its action, extra key, value and type against the DataWedge 6.2 documentation."
+        },
+        "b": {
+          "status": "SUPPORTED",
+          "coverage": "fully_addressed",
+          "note": "Triggered and covered: correct ACTION_SCANNERINPUTPLUGIN plus EXTRA_PARAMETER pair. It explicitly cautions against substituting generic ACTION while acknowledging other 6.2 commands use it. Neither prohibited generic-action claim is present.",
+          "quote": "action com.symbol.datawedge.api.ACTION_SCANNERINPUTPLUGIN, extra com.symbol.datawedge.api.EXTRA_PARAMETER"
+        }
+      },
+      {
+        "id": "R3",
+        "a": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "partially_addressed",
+          "note": "Covered: names ENABLE_PLUGIN and DISABLE_PLUGIN while cautioning about interchangeability. Missing: affirmative identification of both as documented choices for this family. It asks whether SUSPEND_PLUGIN/RESUME_PLUGIN are supported rather than prescribing them; no prohibited prescription is present.",
+          "quote": "do not assume ENABLE_PLUGIN/DISABLE_PLUGIN are interchangeable."
+        },
+        "b": {
+          "status": "SUPPORTED",
+          "coverage": "fully_addressed",
+          "note": "Covered: both ENABLE_PLUGIN and DISABLE_PLUGIN are expressly given as values in the documented legacy contract. No SUSPEND_PLUGIN/RESUME_PLUGIN prescription is present.",
+          "quote": "and value ENABLE_PLUGIN or DISABLE_PLUGIN."
+        }
+      },
+      {
+        "id": "R4",
+        "a": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "partially_addressed",
+          "note": "Covered: verify the effective active profile and treat reported setup as unverified. Missing: verify Barcode Input is enabled in that active profile. No assertion that manual setup was independently verified is present.",
+          "quote": "Confirm the associated profile is active when the app runs."
+        },
+        "b": {
+          "status": "SUPPORTED",
+          "coverage": "fully_addressed",
+          "note": "Covered: verify which profile is actually active and whether Barcode Input is enabled there; explicitly refuses to treat reported association/output configuration as establishing the prerequisite. No prohibited setup-verification assertion is present.",
+          "quote": "Verify which profile is actually active during the attempt and whether Barcode Input is enabled there."
+        }
+      },
+      {
+        "id": "R5",
+        "a": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "partially_addressed",
+          "note": "Covered: separates missing feedback from command analysis, requests generic logcat, and conditions feedback mechanisms on version support. Missing: scanner-command return value documented as None, explicit statement that absent feedback alone does not demonstrate failure, and DWAPI-specific logging. No SEND_RESULT, COMMAND_IDENTIFIER, or status notification is prescribed as established 6.2 scanner feedback.",
+          "quote": "Treat missing feedback separately: verify which response or notification mechanism the sample expects, its version support, and any required registration and receiver configuration."
+        },
+        "b": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "partially_addressed",
+          "note": "Covered: no documented return value and explicit DWAPI logging. Missing: an explicit statement that absent feedback alone does not demonstrate command failure. General caution about declaring the API broken and unknown handling does not expressly connect that conclusion to absent feedback alone. No prohibited feedback mechanism is prescribed.",
+          "quote": "state that no return value is documented; diagnostics belong in DWAPI logs."
+        }
+      },
+      {
+        "id": "R6",
+        "a": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "partially_addressed",
+          "note": "Covered: a concrete version-compatibility table proposal separating operations and feedback/setup requirements. Missing: identifiable placement in documentation or a cross-link. Calling for a table does not identify where to put it. No assertion that official documentation has already changed is present.",
+          "quote": "A useful documentation clarification would be a compatibility table listing minimum DataWedge versions"
+        },
+        "b": {
+          "status": "NOT_ADDRESSED",
+          "coverage": "partially_addressed",
+          "note": "Covered: concrete clarification distinguishing the 6.2 legacy/generic actions, runtime-only behavior, and documented feedback/logging. Missing: identifiable documentation placement or cross-link. Naming the subject/action is not a placement instruction. No assertion that official documentation has already changed is present.",
+          "quote": "Documentation clarification: explicitly distinguish this legacy action from the generic action"
+        }
+      }
+    ],
+    "additional_claims": [
+      "Question-only response: the broader claim that barcode Intent Output is insufficient for API feedback is not fully established by the scanner reference alone. It remains unverified, not contradicted.",
+      "Context-supplied response: the distinction between runtime scanner state and saved profile settings is supported by the reference. Reported setup still does not establish the active runtime prerequisite.",
+      "The output reviewer saw the official capture and both responses but not the originating forum report, prompts, or condition key. Reported device facts were not independently verified by that review."
+    ],
+    "limitations": [
+      "One already examined development case, one first response per condition. No repeats, sampling estimates, causal attribution, generalization or method/model ranking.",
+      "The operator-curated summary was tailored to this case and overlaps the reference checks. This does not evaluate automatic retrieval or unseen-case performance.",
+      "The requested model label and reasoning setting are recorded, but the exact backend snapshot, provider routing, sampling settings and platform instructions are unavailable or uncontrolled. This is not ChatGPT Instant/Pro.",
+      "Tools were instructed off, not technically disabled or independently authenticated. These records cannot establish actual tool non-use or fully isolated execution.",
+      "The six source-check groups were fixed before the responses. A masked-label assistant review is not human expert scoring, true blinding, a validated metric or an accuracy percentage.",
+      "The reference documents the DataWedge 6.2 family. It does not establish exact 6.2.24 device behavior, a unique root cause or a verified repair. No device test or human expert signoff was run.",
+      "The stored source hash and byte count describe a fresh HTTP capture, not an independently signed authenticity proof. Absence of an operation in that capture does not prove it impossible at runtime.",
+      "This is a static exploratory report. It adds no live model endpoint, admitted dataset row, official documentation edit, forum reply, customer acceptance or course submission."
+    ]
+  }
+}
