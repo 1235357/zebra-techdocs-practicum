@@ -40,6 +40,17 @@ class DocumentationProposalsBuildTests(unittest.TestCase):
     def test_checked_in_output_is_current(self):
         self.assertEqual(builder.build(ROOT,check=True),(str(builder.OUTPUT),))
 
+    def test_page_update_date_is_explicit_and_distinct_from_source_dates(self):
+        data = builder.read_input()
+        text = builder.render_html(data)
+        self.assertIn('<p class="eyebrow">PAGE UPDATED <time datetime="2026-11-11">11 NOV 2026 (UTC)</time> / READ-ONLY</p>', text)
+        self.assertNotIn('<p class="eyebrow">10 NOV 2026 / READ-ONLY</p>', text)
+        self.assertEqual([attrs['datetime'] for tag, attrs in Parser(text).elements if tag == 'time'], ['2026-11-11'])
+        for key in ('source_provenance', 'ehs_source_provenance', 'emdk_source_provenance'):
+            self.assertEqual(data[key]['forum_snapshot_date'], '2026-10-26')
+            self.assertEqual(data[key]['official_text_review_date'], '2026-11-10')
+        self.assertIn('On 2026-11-10 UTC, the official repository directory', text)
+
     def test_generation_is_deterministic_and_check_does_not_write(self):
         root=self.fixture();builder.build(root);p=root/builder.OUTPUT;before=p.read_bytes()
         builder.build(root);self.assertEqual(before,p.read_bytes());builder.build(root,check=True)

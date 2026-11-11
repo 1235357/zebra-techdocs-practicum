@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_FILES = {
     'documentation-proposals/proposals.json': '854151740a0c08691e2033d17794b985a33c4be4750b3b2d405da98d5b104334',
     'frontend/mobile-evidence/question-only.json': '5264d6bdf89f4bf61f6bae4b094061e42668e2d908abdfef16271cfb5980d4d7',
-    'frontend/mobile-evidence/documentation-proposals.html': 'c4d4c847a01f0ebebe3f8f8594fa24a898fcb45e5a82a189038fc6b206201ba0',
+    'frontend/mobile-evidence/documentation-proposals.html': '330d95fb2f3d29e0383679fc2210a9287dea0ac681b3c42771e9012daf06d770',
     'frontend/mobile-evidence/index.html': 'b3d4eef0a80bb063a7f64fa5a068b29f6a55e8163967efc11ccf6c56fb9c9b6b',
 }
 COVERAGE_HASH = 'e2dfdf74446b12f8bc7318726becca2ae914f1099fdf813f93213b64f565c89f'
