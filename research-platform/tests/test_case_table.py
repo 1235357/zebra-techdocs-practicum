@@ -7,9 +7,10 @@ D=Path(__file__).resolve().parents[1]/'frontend/document-reader'
 NS={'s':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 class CaseTableTests(unittest.TestCase):
  def test_table_and_exports_share_complete_rows(self):
-  data=json.loads((D/'table-data.json').read_text());rows=data['rows'];self.assertEqual(len(rows),5);self.assertEqual(len({r[0] for r in rows}),5)
+  data=json.loads((D/'table-data.json').read_text());rows=data['rows'];self.assertEqual(len(rows),6);self.assertEqual(len({r[0] for r in rows}),6)
   self.assertEqual(list(csv.reader(io.StringIO((D/'zebra-cases.csv').read_text(encoding='utf-8-sig')))),[data['fields']]+rows)
   h=(D/'index.html').read_text();self.assertNotIn('id="directory"',h);self.assertNotIn('directory-toggle',h)
+  self.assertIn('download="zebra-public-cases-20261113-r4.csv"',h);self.assertIn('download="zebra-public-cases-20261113-r4.xlsx"',h);self.assertNotIn('Methods and evidence',h);self.assertIn('Earlier two-case evidence (not an overall methods report)',h)
   self.assertIn('<main id="case-table"',h);self.assertIn('id="reader-workspace" class="workspace" hidden',h)
   for r in rows:
    self.assertIn(r[0],h);self.assertIn(r[9].removeprefix('https://zebra-techdocs-practicum.vercel.app'),h);self.assertIn(r[8],h);self.assertEqual(r[6],'Public forum')
@@ -20,7 +21,7 @@ class CaseTableTests(unittest.TestCase):
    self.assertNotIn('xl/vbaProject.bin',z.namelist());self.assertFalse(any('externalLinks' in n or 'connections' in n for n in z.namelist()))
    sheet=ET.fromstring(z.read('xl/worksheets/sheet1.xml'));self.assertEqual(sheet.findall('.//s:f',NS),[])
    rows=[[ ''.join(c.itertext()) for c in row.findall('s:c/s:is',NS)] for row in sheet.findall('s:sheetData/s:row',NS)]
-   self.assertEqual(rows,[data['fields']]+data['rows']);self.assertEqual(len(sheet.findall('s:hyperlinks/s:hyperlink',NS)),20)
+   self.assertEqual(rows,[data['fields']]+data['rows']);self.assertEqual(len(sheet.findall('s:hyperlinks/s:hyperlink',NS)),24)
    rel=ET.fromstring(z.read('xl/worksheets/_rels/sheet1.xml.rels'))
    for r in rel:self.assertTrue(r.attrib['Target'].startswith('https://'))
  def test_live_app_download_bytes_and_scope(self):
@@ -53,3 +54,36 @@ class ExportGeneratorTests(unittest.TestCase):
   data=json.loads((D/'table-data.json').read_text())
   self.assertEqual(csv_bytes(data['fields'],data['rows']),(D/'zebra-cases.csv').read_bytes())
   self.assertEqual(xlsx_bytes(data['fields'],data['rows']),(D/'zebra-cases.xlsx').read_bytes())
+
+class ImportClosureTests(unittest.TestCase):
+ def test_single_code_replacement_is_reversible_and_receiver_unchanged(self):
+  h=(D/'index.html').read_text()
+  original=re.search('<template id="import-latest-original">(.*?)</template>',h,re.S).group(1)
+  revised=re.search('<template id="import-latest-revised">(.*?)</template>',h,re.S).group(1)
+  before='<span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="str">"true"</span>'
+  after='<span class="str">"SEND_RESULT"</span><span class="pun">,</span><del class="deleted-copy" data-edit="I3"><span class="str">"true"</span></del><ins class="inserted-copy" data-edit="I3"><span class="str">"LAST_RESULT"</span></ins><sup class="edit-marker"><a href="#comment-i3" aria-label="Open annotation I3">[I3]</a></sup>'
+  self.assertEqual(revised.count(after),1)
+  reverted=revised.replace(after,before,1)
+  self.assertEqual(re.findall(r'<pre[^>]*>.*?</pre>',reverted,re.S),re.findall(r'<pre[^>]*>.*?</pre>',original,re.S))
+  self.assertEqual(len(re.findall(r'<pre[^>]*>',original)),4)
+  self.assertIn('id="comment-i3"',revised)
+  self.assertIn('not evidence that the older true spelling fails at runtime',revised)
+  self.assertIn('ArrayList of result bundles remain unchanged',revised)
+  self.assertNotIn('All four original code blocks, including SEND_RESULT true, are preserved',revised)
+  self.assertEqual(revised.count('data-edit="I3"'),2)
+
+ def test_notify_added_result_code_and_original_preservation(self):
+  h=(D/'index.html').read_text();n=re.search(r'<template id="notify-latest-revised">(.*?)</template>',h,re.S)[1];o=re.search(r'<template id="notify-latest-original">(.*?)</template>',h,re.S)[1]
+  blocks=re.findall(r'<pre\b[^>]*>.*?</pre>',n,re.S);original=re.findall(r'<pre\b[^>]*>.*?</pre>',o,re.S)
+  restored=[re.sub(r'<ins class="inserted-copy" data-edit="N4">.*?</ins>','',b,flags=re.S) for b in blocks]
+  self.assertEqual(restored,original);self.assertEqual(len(blocks),2)
+  self.assertIn('i.putExtra("SEND_RESULT", "LAST_RESULT");',blocks[1]);self.assertIn('id="comment-n4"',n)
+  self.assertIn('not a device-tested fix',n);self.assertIn('The receiver lifecycle and application-specific handling are not provided',n)
+  data=json.loads((D/'table-data.json').read_text());r=next(x for x in data['rows'] if x[0]=='ZF-d19627eb162c4aee');self.assertIn('N4',r[5]);self.assertIn('15.0',r[11]);self.assertIn('unverified',r[4]);self.assertEqual(r[17],'public-table-20261113-r4')
+
+ def test_methods_report_route_is_bounded_and_honest(self):
+  with TestClient(create_vercel_app({'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'})) as c:
+   r=c.get('/document-reader/methods.html');self.assertEqual(r.status_code,200);self.assertEqual(r.content,(D/'methods.html').read_bytes());self.assertIn('connect-src \'none\'',r.headers['content-security-policy'])
+   self.assertEqual(c.post('/document-reader/methods.html',json={}).status_code,404)
+  h=(D/'methods.html').read_text();self.assertIn('NOT_RUN',h);self.assertIn('不自动沿用',h);self.assertIn('/#doc=import-latest&amp;section=comment-i3',h);self.assertNotIn('<script',h);self.assertNotIn('<form',h);self.assertNotIn('/workspace/',h)
+  self.assertIn('href="/document-reader/methods.html"',(D/'index.html').read_text())

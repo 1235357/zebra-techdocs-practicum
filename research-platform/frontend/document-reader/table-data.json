@@ -23,45 +23,45 @@
   "rows": [
     [
       "ZF-d19627eb162c4aee",
-      "Notify · Complete archived page",
+      "Notify \u00b7 Complete archived page",
       "Target scope and result visibility (project assessment)",
       "https://techdocs.zebra.com/datawedge/latest/guide/api/notify/",
-      "The reported attempt does not establish host-device support. Clarify scanner targeting and correlate result codes; device cause remains unverified.",
-      "Clarify the scanner target and result-request prerequisites; replace the ambiguous result cross-reference.",
+      "The 15.0 Notify sample omits the documented result-request extras. The cause of the reported device failure remains unverified.",
+      "Add two result-request extras before sending, with N4 explaining receiver registration and version scope; preserve Bluetooth scanner prerequisites.",
       "Public forum",
       "A developer asks whether the Notify API works on TC21, reports an unsuccessful attempt with the sample linked from the DataWedge latest Notify page, and asks how to generate beeps programmatically on the device if that API is not supported.",
       "https://developer.zebra.com/content/notify-api-and-tc21",
       "https://zebra-techdocs-practicum.vercel.app/#doc=notify-latest",
       "https://zebra-techdocs-practicum.vercel.app/documentation-proposals/#ZF-d19627eb162c4aee",
-      "Revision: archived latest (15.0 navigation); linked prior analysis: 13.0",
+      "Archived latest (15.0 navigation); N4 verified against explicit 15.0 references; prior analysis 13.0",
       "Not established by this projection",
       "complete_archived_article",
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r1",
-      "2026-11-13T18:40:00Z"
+      "public-table-20261113-r4",
+      "2026-11-13T19:28:57Z"
     ],
     [
       "ZF-9654d98532d21b1d",
-      "Import Config · Complete archived page",
+      "Import Config \u00b7 Complete archived page",
       "Receiver file access and result diagnostics (project assessment)",
       "https://techdocs.zebra.com/datawedge/latest/guide/api/importconfig/",
-      "A caller-readable path does not establish DataWedge access. Missing versions and result bundles prevent a verified diagnosis.",
-      "Add receiver-access prerequisites and version-specific result-bundle interpretation. Preserve original code.",
+      "Receiver access remains unverified. The 15.0 Import example and general result-mode reference need an explicit consistency check; no runtime cause is established.",
+      "Keep receiver-access guidance; propose one result-mode replacement with I3 version evidence. Preserve the import-specific receiver.",
       "Public forum",
       "A developer copies a DataWedge profile from an Android application resource to the directory returned by getExternalFilesDir(null), passes that path and the profile filename to IMPORT_CONFIG, and reports that no profile appears in DataWedge and no error is shown in its logging. The developer reports that requesting storage and media permissions did not change the outcome and asks what is missing from the import attempt.",
       "https://developer.zebra.com/content/import-datawedge-profile-intent",
       "https://zebra-techdocs-practicum.vercel.app/#doc=import-latest",
       "https://zebra-techdocs-practicum.vercel.app/documentation-proposals/#ZF-9654d98532d21b1d",
-      "Revision: archived latest (15.0 navigation); linked prior analysis: 13.0",
+      "Archived latest (15.0 navigation); I3 checked against current 15.0 references; prior analysis 13.0",
       "Not established by this projection",
       "complete_archived_article",
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r1",
-      "2026-11-13T18:40:00Z"
+      "public-table-20261113-r4",
+      "2026-11-13T19:21:37Z"
     ],
     [
       "ZF-152088f63120d0f2",
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r1",
+      "public-table-20261113-r4",
       "2026-11-13T18:40:00Z"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r1",
+      "public-table-20261113-r4",
       "2026-11-13T18:40:00Z"
     ],
     [
@@ -123,8 +123,29 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r1",
+      "public-table-20261113-r4",
       "2026-11-13T18:40:00Z"
+    ],
+    [
+      "ZF-2197faef96fad785",
+      "OEMinfo Consuming Data \u00b7 Complete page",
+      "Configuration and query evidence (project assessment)",
+      "https://techdocs.zebra.com/oeminfo/consume/",
+      "The posted sample grants both service URIs. The retrieval helper, individual query outcomes, and installed versions remain unknown.",
+      "Trace each service URI through configuration and reading; separate profile results from query outcomes.",
+      "Public forum",
+      "A poster reports a TC21 running Android 10/API 29 on which serial retrieval works but Wi-Fi MAC retrieval does not return a value. The posted code submits separate AccessMgr profiles for the build_serial and wifi_mac service URIs and then calls a retrieval helper. Why is Wi-Fi MAC not returned?",
+      "https://developer.zebra.com/content/tc21-android-10-oeminfo-can-return-serialbuild-cant-wifimac",
+      "https://zebra-techdocs-practicum.vercel.app/#doc=oeminfo-complete",
+      "https://zebra-techdocs-practicum.vercel.app/documentation-proposals/device-readiness/",
+      "9.0.1.894 documentation",
+      "Reported TC21 Android 10/API 29; installed OEMinfo version unknown",
+      "complete_archived_article",
+      "Needs version-specific verification",
+      "Proposed; not expert approved",
+      "No new device or model execution",
+      "public-table-20261113-r4",
+      "2026-11-13T19:02:52Z"
     ]
   ]
 }

@@ -22,7 +22,19 @@ class ReaderTests(unittest.TestCase):
  def test_old_console_absolute_resources_and_no_new_internal_payload(self):
   old=(ROOT/'frontend/index.html').read_text();self.assertNotRegex(old,r'(?:src|href)="(?![/#]|https?:)[^"]+')
   for p in (ROOT/'frontend/document-reader').iterdir():
-   self.assertIn(p.name,['index.html','engine.js','page.js','fixture.js','style.css','table-data.json','zebra-cases.csv','zebra-cases.xlsx']);self.assertNotIn(b'dw150-notify-peripheral-versus-host',p.read_bytes())
+   self.assertIn(p.name,['methods.html','index.html','engine.js','page.js','fixture.js','style.css','table-data.json','zebra-cases.csv','zebra-cases.xlsx','oeminfo-stagenow_access_mgr.png','oeminfo-oeminfo_coding.jpg']);self.assertNotIn(b'dw150-notify-peripheral-versus-host',p.read_bytes())
  def test_missing_base_is_rejected(self):
   with self.assertRaises(Exception):attach_public_reader({})
+class OEMinfoImagesTests(unittest.TestCase):
+ def test_exact_images_and_reader_only_policy(self):
+  import hashlib
+  with TestClient(create_vercel_app({'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'})) as c:
+   for name,mime,sha in [('oeminfo-stagenow_access_mgr.png','image/png','47d116ea923548b0e3cbe9353524a5380062a3376f2b52d9bb979dee059566dc'),('oeminfo-oeminfo_coding.jpg','image/jpeg','1a749f0e573e6a7367518437d71ce2236d51f35bb5682a8e695b387330ac9412')]:
+    r=c.get('/document-reader/'+name);self.assertEqual(r.status_code,200);self.assertEqual(r.headers['content-type'],mime);self.assertEqual(hashlib.sha256(r.content).hexdigest(),sha)
+   self.assertIn("img-src 'self'",c.get('/').headers['content-security-policy']);self.assertIn("connect-src 'none'",c.get('/').headers['content-security-policy']);self.assertEqual(c.get('/case-review/').headers['content-security-policy'],SECURITY_HEADERS['Content-Security-Policy'])
+   for path in ['/document-reader/unknown.png','/document-reader/../oeminfo-stagenow_access_mgr.png','/document-reader/oeminfo-stagenow_access_mgr.png/']:
+    self.assertEqual(c.get(path).status_code,404)
+ def test_images_absent_from_other_modes(self):
+  with TestClient(create_vercel_app({})) as c:self.assertEqual(c.get('/document-reader/oeminfo-stagenow_access_mgr.png').status_code,404)
+
 if __name__=='__main__':unittest.main()

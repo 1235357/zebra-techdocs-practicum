@@ -506,12 +506,22 @@ def apply_table_transition(expected, entries=TABLE_TRANSITIONS):
         result[entry['path']] = entry['after']
     return result
 
+
+OEM_TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'after': 'a893f1b71d7360a0af359a0eac5a378474baae47'}, {'path': 'research-platform/tests/test_android_integration.py', 'before': 'a9e16fa7fe06947216f8cd249080e53718d86303', 'after': '117d9fa2feaa3b3576f27b7da8cf167ccd7d8059'}, {'path': 'research-platform/tests/test_device_readiness.py', 'before': '9bafa39606de6edb0793ee5002df9978d649219f', 'after': '38ca748c35ad68c686f04cae4ec64f848236027c'})
+def apply_oem_table_transition(expected):
+    result = dict(expected)
+    for entry in OEM_TABLE_TRANSITIONS:
+        if result.get(entry['path']) != entry['before']:
+            raise ValueError('OEM table transition mismatch: ' + entry['path'])
+        result[entry['path']] = entry['after']
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_table_transition(expected)
+    expected = apply_oem_table_transition(apply_table_transition(expected))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1050,7 +1060,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 317)
+        self.assertEqual(len(manifest), 320)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1062,8 +1072,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_table_inventory(files)
-        self.assertEqual(len(files), 374)
+        validate_oem_table_inventory(files)
+        self.assertEqual(len(files), 377)
 
 
 CHANGE_SCOPE = {
@@ -1563,7 +1573,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_table_transition(current))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_oem_table_transition(apply_table_transition(current)))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -1835,3 +1845,8 @@ class TablePreservationTests(unittest.TestCase):
   current=historical|set(TABLE_FILES);validate_table_inventory(current)
   for invalid in [current-{TABLE_FILES[0]},current|{'unlisted'},list(current)+[TABLE_FILES[0]]]:
    with self.assertRaises(ValueError):validate_table_inventory(invalid)
+
+OEM_TABLE_FILES = {'research-platform/frontend/document-reader/methods.html', 'research-platform/frontend/document-reader/oeminfo-stagenow_access_mgr.png', 'research-platform/frontend/document-reader/oeminfo-oeminfo_coding.jpg'}
+def validate_oem_table_inventory(files):
+ if len(files)!=377 or len(set(files))!=377 or not OEM_TABLE_FILES <= set(files): raise ValueError('Exact OEM table inventory required')
+ validate_table_inventory(set(files)-OEM_TABLE_FILES)

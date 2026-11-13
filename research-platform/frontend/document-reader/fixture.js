@@ -183,7 +183,7 @@ const pages=[
       "A developer asks whether the Notify API works on TC21, reports an unsuccessful attempt with the sample linked from the DataWedge latest Notify page, and asks how to generate beeps programmatically on the device if that API is not supported.",
       "The original question was checked against the supplied archive dated 26 October 2026. Public-thread text retrieved through the web source also contains the later discussion summarized separately below. That retrieval does not establish a fresh HTTP capture or the historical state of the linked latest documentation."
     ],
-    "limits": "This full article is from the public archive snapshot, whose navigation identifies 15.0; latest is a moving URL, not proof of a frozen official release. Original vibration requirements and all code are unchanged. Two proposed explanatory insertions and one explicitly marked cross-reference replacement. No official approval or device testing is claimed. No 13.0 code patch is applied.",
+    "limits": "Archived latest article with 15.0 navigation; explicit 15.0 Notify and result-code references checked 13 November 2026. Revised sample adds two result-request extras, not a complete receiver implementation or verified device repair. Original comparison preserved. No runtime, device, reader, or Zebra approval is claimed.",
     "official": "https://techdocs.zebra.com/datawedge/latest/guide/api/notify/",
     "forum": "https://developer.zebra.com/content/notify-api-and-tc21",
     "breadcrumb": "DataWedge / archived latest (15.0 navigation) / API",
@@ -198,9 +198,11 @@ const pages=[
       "comment-n3",
       "comment-n2",
       "examplecode",
-      "revision-evidence"
+      "revision-evidence",
+      "comment-n4"
     ],
-    "fullScope": "Complete archived article with two marked insertions and one marked cross-reference replacement. Numbered annotations explain each edit and link its forum basis. All original code is unchanged."
+    "fullScope": "Complete archived article with explanatory insertions, a marked cross-reference replacement, and two added sample lines [N4]. Original comparison preserves all original code.",
+    "evidenceLabel": "Read the earlier 13.0 analysis; N4 uses explicit 15.0 references"
   },
   {
     "id": "import-latest",
@@ -216,7 +218,7 @@ const pages=[
       "A developer copies a DataWedge profile from an Android application resource to the directory returned by getExternalFilesDir(null), passes that path and the profile filename to IMPORT_CONFIG, and reports that no profile appears in DataWedge and no error is shown in its logging. The developer reports that requesting storage and media permissions did not change the outcome and asks what is missing from the import attempt.",
       "The original question was checked against the supplied archive dated 26 October 2026. A current request to its forum URL returned 403; this review did not retrieve a live forum page. The archived code needs formatting review. The actual path returned by the application is not established."
     ],
-    "limits": "This full article is from the public latest archive snapshot; navigation identifies15.0, not a frozen official release. All four code blocks including SEND_RESULT true and the complete receiver are unchanged. Relative official links are resolved against the archived source URL. Two proposed explanatory additions only; no13.0 LAST_RESULT patch, official approval or device testing is claimed.",
+    "limits": "Archived latest article with 15.0 navigation, not a frozen official release. Two explanatory insertions and one proposed SEND_RESULT value replacement. The original comparison, other code, and import-specific receiver are preserved. Current 15.0 reference text checked on 13 November 2026. No runtime, device, reader, or Zebra approval is claimed.",
     "official": "https://techdocs.zebra.com/datawedge/latest/guide/api/importconfig/",
     "forum": "https://developer.zebra.com/content/import-datawedge-profile-intent",
     "breadcrumb": "DataWedge / archived latest (15.0 navigation) / API",
@@ -234,9 +236,86 @@ const pages=[
       "examplecode",
       "importfilesusingthepathsdcardconfigfolder",
       "receiveresultsoftheimport",
-      "revision-evidence"
+      "revision-evidence",
+      "comment-i3"
     ],
-    "fullScope": "Complete archived article with two marked insertions; no original text deleted. Numbered annotations explain each edit and link its forum basis. All original code is unchanged."
+    "fullScope": "Complete archived article with two insertions and one marked result-mode replacement [I3]. Each change has an explanation and source links. The original comparison retains the original code.",
+    "evidenceLabel": "Read the earlier 13.0 analysis; I3 explains its 15.0 disposition"
+  },
+  {
+    "id": "oeminfo-complete",
+    "title": "OEMinfo Consuming Data \u00b7 Complete page",
+    "caseId": "ZF-2197faef96fad785",
+    "version": "9.0.1.894 documentation",
+    "breadcrumb": "OEMinfo / 9.0.1.894 documentation / Consuming Data",
+    "heading": "Check each service URI through configuration and reading",
+    "paragraphs": [],
+    "code": [],
+    "originals": [],
+    "questions": [
+      "A poster reports a TC21 running Android 10/API 29 on which serial retrieval works but Wi-Fi MAC retrieval does not return a value. The posted code submits separate AccessMgr profiles for the build_serial and wifi_mac service URIs and then calls a retrieval helper. Why is Wi-Fi MAC not returned?",
+      "Original question container in a pinned public archive. Reported outcomes are not independent device observations. The two endpoints belong to one forum case and one editorial revision.",
+      "The posted sample already submits separate grants for both URIs. Its retrieval helper and installed OEMinfo version are not established; do not infer a missing grant or verified repair."
+    ],
+    "forum": "https://developer.zebra.com/content/tc21-android-10-oeminfo-can-return-serialbuild-cant-wifimac",
+    "official": "https://techdocs.zebra.com/oeminfo/consume/",
+    "evidence": "/documentation-proposals/device-readiness/",
+    "evidenceLabel": "Read the published OEMinfo question and diagnostic proposal",
+    "fullTemplate": "oeminfo-complete",
+    "archive": "https://github.com/1235357/zebra-public-site-archive/blob/3c7a0507231252772cfe707fe8fb4941ca968565/Zebra_TechDocs_Backup_2026-10-26/raw/b621fd1ea9be169a3e25189a.html",
+    "sourceLabel": "Source: public archive 3c7a050; header OEMinfo 9.0.1.894. Two illustrations retrieved from current official URLs, not archived image bytes. ",
+    "fullScope": "Complete archived article with one marked insertion [O1] and its forum annotation; no original text deleted. All original code examples and documentation conditions preserved; two official illustrations restored. Not an official edit or a 1:1 site mirror.",
+    "location": "After the four authorization-configuration bullets and before Also See. No permissions or original sample code changed.",
+    "limits": "OEMinfo 9.0.1.894 is the documentation version, not the poster\u2019s installed version. The reported TC21 Android 10 context, missing retrieval helper, and unknown installed inventory remain separate. No automatic grant, broader access, real serial/MAC disclosure, or verified device fix. Official images are current retrievals; layout is reconstructed.",
+    "sections": [
+      "overview",
+      "consumingoeminfodata",
+      "toacquirereadpermission",
+      "contenturis",
+      "authorizationmechanism",
+      "authorizationrequired",
+      "tograntaccessusingaccessmanagerandstagenow",
+      "comment-o1",
+      "alsosee",
+      "targetingandroid11",
+      "grantvisibility",
+      "samplecode",
+      "acquiredevicedata",
+      "aboutthesample",
+      "callbacks",
+      "dataacquisitionapis",
+      "acquireosupdateinfo",
+      "uri",
+      "apis",
+      "acquireperipheralbatteryinfo",
+      "uri-1",
+      "api",
+      "properties",
+      "supportedbluetoothscanners",
+      "supportedbluetoothheadsets",
+      "acquireperipheraldeviceinfo",
+      "uri-2",
+      "api-1",
+      "properties-1",
+      "supportedbluetoothscanners-1",
+      "supportedcordedscanners",
+      "acquiresecureinfo",
+      "uri-3",
+      "apis-1",
+      "acquiresoftwareinfo",
+      "uri-4",
+      "apis-2",
+      "acquirewaninfo",
+      "uri-5",
+      "apis-3",
+      "uri-6",
+      "apis-4",
+      "notes",
+      "alsosee-1",
+      "androiddeveloperdocs",
+      "articlesbyzebraengineers",
+      "revision-evidence"
+    ]
   }
 ];
 if(typeof module === "object" && module.exports) module.exports=pages; else root.PUBLIC_REVISED_DOCUMENTS=pages;
