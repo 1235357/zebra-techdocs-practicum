@@ -1,0 +1,14 @@
+[
+  {
+    "name": "ehs_kiosk.png",
+    "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/ehs_kiosk.png",
+    "bytes": 219837,
+    "sha256": "47550a6b5a4f6d9a57d8b5a9d6eceea23aed6eaf17621251cf69931516e5890c"
+  },
+  {
+    "name": "ehs_applications.png",
+    "url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/ehs_applications.png",
+    "bytes": 207785,
+    "sha256": "9a6e6b27d67b1d386237c4c4d33e9a127bfd41613abacb36304d5199fdeca656"
+  }
+]

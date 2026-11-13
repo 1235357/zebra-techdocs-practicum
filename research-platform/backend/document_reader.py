@@ -21,6 +21,8 @@ FILES += (("/document-reader/ehs28-style.css", "ehs28-style.css", "text/css"),)
 
 FILES += (('/document-reader/sc13-nested_bundles_labelled.png', 'sc13-nested_bundles_labelled.png', 'image/png'), ('/document-reader/sc13-setconfig_nested.jpg', 'sc13-setconfig_nested.jpg', 'image/jpeg'), ('/document-reader/sc13-original.html', 'sc13-original.html', 'text/html'), ('/document-reader/sc13-revised.html', 'sc13-revised.html', 'text/html'))
 
+FILES += (('/document-reader/eb18-ehs_kiosk.png', 'eb18-ehs_kiosk.png', 'image/png'), ('/document-reader/eb18-ehs_applications.png', 'eb18-ehs_applications.png', 'image/png'), ('/document-reader/eb18-original.html', 'eb18-original.html', 'text/html'), ('/document-reader/eb18-revised.html', 'eb18-revised.html', 'text/html'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

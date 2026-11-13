@@ -289,7 +289,7 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
                   redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.state.store = store
     original_enabled = any(route.startswith("/original/") for route in assets)
-    reader_paths = frozenset(("/document-reader/sc13-revised.html", "/document-reader/sc13-original.html", "/document-reader/ehs28-revised.html", "/document-reader/ehs28-original.html", "/document-reader/ehs28-style.css", "/document-reader/methods.html", "/", "/document-reader/engine.js", "/document-reader/page.js", "/document-reader/fixture.js", "/document-reader/style.css")) if public_read_only and "/document-reader/engine.js" in assets else frozenset()
+    reader_paths = frozenset(("/document-reader/eb18-revised.html", "/document-reader/eb18-original.html", "/document-reader/sc13-revised.html", "/document-reader/sc13-original.html", "/document-reader/ehs28-revised.html", "/document-reader/ehs28-original.html", "/document-reader/ehs28-style.css", "/document-reader/methods.html", "/", "/document-reader/engine.js", "/document-reader/page.js", "/document-reader/fixture.js", "/document-reader/style.css")) if public_read_only and "/document-reader/engine.js" in assets else frozenset()
 
     @app.middleware("http")
     async def secure_errors_and_headers(request, call_next):
@@ -412,6 +412,10 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get('/document-reader/sc13-setconfig_nested.jpg')
     @app.get('/document-reader/sc13-original.html')
     @app.get('/document-reader/sc13-revised.html')
+    @app.get('/document-reader/eb18-ehs_kiosk.png')
+    @app.get('/document-reader/eb18-ehs_applications.png')
+    @app.get('/document-reader/eb18-original.html')
+    @app.get('/document-reader/eb18-revised.html')
     @app.get("/document-reader/methods.html")
     @app.get("/document-reader/engine.js")
     @app.get("/document-reader/page.js")

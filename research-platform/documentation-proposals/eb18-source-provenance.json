@@ -1,0 +1,16 @@
+{
+  "source_url": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/",
+  "source_sha256": "d4410b061ade2e0151165e607e9ad64c55a6ce42a90c677d2cfe0571424c51ba",
+  "source_bytes": 27470,
+  "original_bytes": 9682,
+  "case_id": "ZF-fbf5a630bfcb9f4f",
+  "source_kind": "current official versioned EB 1.8 page; not October snapshot",
+  "classification": "clarity improvement; existing deployment instructions already present",
+  "proposed_revision": "B1",
+  "source_code_blocks": 0,
+  "images": [
+    "ehs_kiosk.png",
+    "ehs_applications.png"
+  ],
+  "status": "INTEGRATED_CANDIDATE_NOT_PUBLISHED"
+}
