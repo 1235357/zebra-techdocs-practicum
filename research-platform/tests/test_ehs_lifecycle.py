@@ -507,7 +507,7 @@ def apply_table_transition(expected, entries=TABLE_TRANSITIONS):
     return result
 
 
-OEM_TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'after': 'a893f1b71d7360a0af359a0eac5a378474baae47'}, {'path': 'research-platform/tests/test_android_integration.py', 'before': 'a9e16fa7fe06947216f8cd249080e53718d86303', 'after': '117d9fa2feaa3b3576f27b7da8cf167ccd7d8059'}, {'path': 'research-platform/tests/test_device_readiness.py', 'before': '9bafa39606de6edb0793ee5002df9978d649219f', 'after': '38ca748c35ad68c686f04cae4ec64f848236027c'})
+OEM_TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'after': 'e69c38bb79666df9e2f90311470ad6b55da35df8'}, {'path': 'research-platform/tests/test_android_integration.py', 'before': 'a9e16fa7fe06947216f8cd249080e53718d86303', 'after': 'beef76987fa10fc0cbd9c13fdc64376c2f411151'}, {'path': 'research-platform/tests/test_device_readiness.py', 'before': '9bafa39606de6edb0793ee5002df9978d649219f', 'after': '2635c43661afe737b04e44d119fb9e55a3c15ae6'})
 def apply_oem_table_transition(expected):
     result = dict(expected)
     for entry in OEM_TABLE_TRANSITIONS:
@@ -1060,7 +1060,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 320)
+        self.assertEqual(len(manifest), 370)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1073,7 +1073,7 @@ class EHSLifecycleTests(unittest.TestCase):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
         validate_oem_table_inventory(files)
-        self.assertEqual(len(files), 377)
+        self.assertEqual(len(files), 427)
 
 
 CHANGE_SCOPE = {
@@ -1850,3 +1850,9 @@ OEM_TABLE_FILES = {'research-platform/frontend/document-reader/methods.html', 'r
 def validate_oem_table_inventory(files):
  if len(files)!=377 or len(set(files))!=377 or not OEM_TABLE_FILES <= set(files): raise ValueError('Exact OEM table inventory required')
  validate_table_inventory(set(files)-OEM_TABLE_FILES)
+
+EHS_FULL_FILES = {'research-platform/frontend/document-reader/ehs28-2f492bb5a783a060.png', 'research-platform/frontend/document-reader/ehs28-3214b1d850fbee22.png', 'research-platform/frontend/document-reader/ehs28-060c66f2b9f26c4a.png', 'research-platform/frontend/document-reader/ehs28-aa4f7cba7ed98e7f.png', 'research-platform/frontend/document-reader/ehs28-1f9352ff639a615d.png', 'research-platform/frontend/document-reader/ehs28-83169ea8afd40ad9.png', 'research-platform/frontend/document-reader/ehs28-31e36940058fab90.png', 'research-platform/frontend/document-reader/ehs28-6bc2469b8fd95113.png', 'research-platform/frontend/document-reader/ehs28-1a8b6ffaff66bcc6.png', 'research-platform/frontend/document-reader/ehs28-456caba3a2676e5a.png', 'research-platform/frontend/document-reader/ehs28-d047fd3cfc2e9cb2.png', 'research-platform/frontend/document-reader/ehs28-811824b28332a761.png', 'research-platform/frontend/document-reader/ehs28-ea6597af1183bb0f.png', 'research-platform/frontend/document-reader/ehs28-4aff5646c8485a17.png', 'research-platform/frontend/document-reader/ehs28-53da274acffe9cef.png', 'research-platform/frontend/document-reader/ehs28-4e0aec49f99e94cb.png', 'research-platform/frontend/document-reader/ehs28-71d8d2ccb1be57da.png', 'research-platform/frontend/document-reader/ehs28-d47d4aa455d3f647.png', 'research-platform/frontend/document-reader/ehs28-6924306acb371722.png', 'research-platform/frontend/document-reader/ehs28-a5b62dc4a19698a7.png', 'research-platform/frontend/document-reader/ehs28-af044e2f13724c9c.png', 'research-platform/frontend/document-reader/ehs28-20522257f0a14acd.png', 'research-platform/frontend/document-reader/ehs28-92418c84d9f8ad84.png', 'research-platform/frontend/document-reader/ehs28-37f5a348b71925ba.png', 'research-platform/frontend/document-reader/ehs28-original.html', 'research-platform/documentation-proposals/ehs28-assets.json', 'research-platform/frontend/document-reader/ehs28-d21d6a9e761f47bf.png', 'research-platform/frontend/document-reader/ehs28-3048946e9b15dbf8.png', 'research-platform/frontend/document-reader/ehs28-dc5de4d73dc3e51f.png', 'research-platform/frontend/document-reader/ehs28-style.css', 'research-platform/frontend/document-reader/ehs28-bc12f723da85ba84.png', 'research-platform/frontend/document-reader/ehs28-4a31843e12ac790a.png', 'research-platform/frontend/document-reader/ehs28-76f9ea82d1e81725.png', 'research-platform/frontend/document-reader/ehs28-08edc687b7afb70f.png', 'research-platform/frontend/document-reader/ehs28-c6a3e6f926b59ca6.png', 'research-platform/frontend/document-reader/ehs28-6121303ede8c85ff.png', 'research-platform/frontend/document-reader/ehs28-87e8416f4cc54790.png', 'research-platform/frontend/document-reader/ehs28-e5a8e21e77d86511.png', 'research-platform/frontend/document-reader/ehs28-bd671a77721c3f2d.png', 'research-platform/frontend/document-reader/ehs28-afbb00a95100dc1a.png', 'research-platform/frontend/document-reader/ehs28-ed548c8663e4292a.png', 'research-platform/frontend/document-reader/ehs28-5a3ea28d08bc7606.png', 'research-platform/documentation-proposals/ehs28-source-provenance.json', 'research-platform/frontend/document-reader/ehs28-203e0dce336ba5c7.png', 'research-platform/frontend/document-reader/ehs28-5abf3ad0bc58b0ae.png', 'research-platform/frontend/document-reader/ehs28-36d01782afe696c5.png', 'research-platform/frontend/document-reader/ehs28-revised.html', 'research-platform/frontend/document-reader/ehs28-11751a368384e8d8.png', 'research-platform/frontend/document-reader/ehs28-5777cc69756e9f9a.png', 'research-platform/frontend/document-reader/ehs28-5a4bb2b5c270aa04.png'}
+_prior_oem_inventory = validate_oem_table_inventory
+def validate_oem_table_inventory(files):
+ if len(files)!=427 or len(set(files))!=427 or not EHS_FULL_FILES <= set(files): raise ValueError('Exact EHS inventory required')
+ _prior_oem_inventory(set(files)-EHS_FULL_FILES)

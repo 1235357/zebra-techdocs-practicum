@@ -1,0 +1,362 @@
+[
+  {
+    "source": "../about/default_no_stretching.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/about/default_no_stretching.png",
+    "path": "assets/6121303ede8c85ff.png",
+    "sha256": "e0b29fd135e0da02bfda28b6e08b6b4b00b547412a2dd88ba58c2dee8a54c352",
+    "bytes": 54959,
+    "status": "FETCHED"
+  },
+  {
+    "source": "../about/default_wallpaper.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/about/default_wallpaper.png",
+    "path": "assets/ea6597af1183bb0f.png",
+    "sha256": "89e65035ad1c993cad2b473d248a447882b5f01b9d0695195fb92ed67465538a",
+    "bytes": 23257,
+    "status": "FETCHED"
+  },
+  {
+    "source": "../about/with_stretching.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/about/with_stretching.png",
+    "path": "assets/a5b62dc4a19698a7.png",
+    "sha256": "3b3250b450953c5a07e4f8a030125cfe28a1920aa2280e94e41e2705b5697219",
+    "bytes": 122012,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-4_icon_menu.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-4_icon_menu.png",
+    "path": "assets/d21d6a9e761f47bf.png",
+    "sha256": "aa9c9760578749a33c4249e033fb4a8f2fb89f270d9bf1dc7fc40f8aad2fe054",
+    "bytes": 271739,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-4_icon_size.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-4_icon_size.png",
+    "path": "assets/dc5de4d73dc3e51f.png",
+    "sha256": "4085ea7ccc4cbccee6ba631eb8e5e937aadc17b2974e8605e23147cedf4e75d6",
+    "bytes": 114416,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-4_service_auto-launch.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-4_service_auto-launch.png",
+    "path": "assets/203e0dce336ba5c7.png",
+    "sha256": "b1c21da74b15ed643b258e569c625e565c963814de9ce59b87a0bafb120300f0",
+    "bytes": 125740,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-7_logging_disabled.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-7_logging_disabled.png",
+    "path": "assets/1f9352ff639a615d.png",
+    "sha256": "a203e5879077a634cb96a8775f404d8800f2e92b8c9775c16d7d71b8cb0f8a82",
+    "bytes": 240057,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-7_logging_file_size.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-7_logging_file_size.png",
+    "path": "assets/c6a3e6f926b59ca6.png",
+    "sha256": "975ab01df404f6eb0dab6839752489ceb5568104b117d910259a51500757b6c6",
+    "bytes": 240447,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-7_recent_apps_button.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-7_recent_apps_button.png",
+    "path": "assets/6bc2469b8fd95113.png",
+    "sha256": "d96fe8a70ddc86ccf0e75159a59e791997d4d83f221a1428a6b98e69c3439cab",
+    "bytes": 240001,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-7_wallpaper.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-7_wallpaper.png",
+    "path": "assets/afbb00a95100dc1a.png",
+    "sha256": "24b6ffc22db18471970330601b1b1f70bb84469acf5936106e61c3b21892ca7a",
+    "bytes": 210834,
+    "status": "FETCHED"
+  },
+  {
+    "source": "2-7_wallpaper_stretch.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/2-7_wallpaper_stretch.png",
+    "path": "assets/e5a8e21e77d86511.png",
+    "sha256": "cc278419ad8f6a3287e7b371407c82faabc6293ca12c59a22005f2bd343e49cf",
+    "bytes": 210750,
+    "status": "FETCHED"
+  },
+  {
+    "source": "28_device_ID_title.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/28_device_ID_title.png",
+    "path": "assets/83169ea8afd40ad9.png",
+    "sha256": "8db66b6625749361988ee17c0529b526f5ffc09078dc5829b5610a191de72163",
+    "bytes": 183891,
+    "status": "FETCHED"
+  },
+  {
+    "source": "28_reuse_icon.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/28_reuse_icon.png",
+    "path": "assets/71d8d2ccb1be57da.png",
+    "sha256": "ecdb23f48a44373ef6656f1b6ed390a030488ba1d743443868a364e902d71fa9",
+    "bytes": 127505,
+    "status": "FETCHED"
+  },
+  {
+    "source": "admin_menu.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/admin_menu.png",
+    "path": "assets/aa4f7cba7ed98e7f.png",
+    "sha256": "b95861e7e1e8a811e26299b32dd42258ef195672d239a04ea584d095fdb92aa6",
+    "bytes": 43213,
+    "status": "FETCHED"
+  },
+  {
+    "source": "admin_password.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/admin_password.png",
+    "path": "assets/456caba3a2676e5a.png",
+    "sha256": "96994ca0ae801da4599915ea6f581cc07ad53478b1aa59d60e0fd2f20e59ffaf",
+    "bytes": 46235,
+    "status": "FETCHED"
+  },
+  {
+    "source": "admin_timeout.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/admin_timeout.png",
+    "path": "assets/5a4bb2b5c270aa04.png",
+    "sha256": "873971f2357964881ed9aef9be3cfdfa58ec4fdde6cb67d99c14f90035b3ae78",
+    "bytes": 146568,
+    "status": "FETCHED"
+  },
+  {
+    "source": "airplane_disable.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/airplane_disable.png",
+    "path": "assets/d047fd3cfc2e9cb2.png",
+    "sha256": "2a6389e5472f738e56492673caee4cc30d6fb3ca136e6b592de19db5cc55fac5",
+    "bytes": 146821,
+    "status": "FETCHED"
+  },
+  {
+    "source": "app_icon_sizes.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/app_icon_sizes.png",
+    "path": "assets/4e0aec49f99e94cb.png",
+    "sha256": "5b262e51cae5392249942fe6fda7622e617dbf291af4b2ebee4c07f32ec1d36b",
+    "bytes": 601563,
+    "status": "FETCHED"
+  },
+  {
+    "source": "autolaunch.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/autolaunch.png",
+    "path": "assets/37f5a348b71925ba.png",
+    "sha256": "2e3abbe91d7a2a6bb7c7fae0e1fc37e383401232c342ce71a4a355ead62e8c8c",
+    "bytes": 107034,
+    "status": "FETCHED"
+  },
+  {
+    "source": "bypass_keyguard.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/bypass_keyguard.png",
+    "path": "assets/36d01782afe696c5.png",
+    "sha256": "490b14a1e7da3f0d64d4655382438b17a1111d9e5eb39f2b8e5d1a22556e8064",
+    "bytes": 107211,
+    "status": "FETCHED"
+  },
+  {
+    "source": "camera_disable.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/camera_disable.png",
+    "path": "assets/76f9ea82d1e81725.png",
+    "sha256": "7aaf43686da1b0d2ddd205bea71aa84d343f3a5c96b4ee5181baa8a6b96695c4",
+    "bytes": 146399,
+    "status": "FETCHED"
+  },
+  {
+    "source": "disable_apps.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/disable_apps.png",
+    "path": "assets/53da274acffe9cef.png",
+    "sha256": "cbb3733ad8c179c3cc05fb09a7f969337ce30994c46e8f438044a685939e1a0b",
+    "bytes": 127193,
+    "status": "FETCHED"
+  },
+  {
+    "source": "disable_settings_icon.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/disable_settings_icon.png",
+    "path": "assets/20522257f0a14acd.png",
+    "sha256": "31b0eec5a9f707f42a242d6e196822576cff1b8474949c1ddfae384a74259226",
+    "bytes": 127360,
+    "status": "FETCHED"
+  },
+  {
+    "source": "disable_status_bar.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/disable_status_bar.png",
+    "path": "assets/ed548c8663e4292a.png",
+    "sha256": "67b2bae4e22f33a340612b0453ce84564f6b3f09c4d0f6dcc4e5af8014b6facc",
+    "bytes": 127089,
+    "status": "FETCHED"
+  },
+  {
+    "source": "ehs28_title_icon_panels.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/ehs28_title_icon_panels.png",
+    "path": "assets/31e36940058fab90.png",
+    "sha256": "58ce3332ceb01d95e03c087a90b57f9b922e56b999c25d8cd3ff9303355b41e3",
+    "bytes": 474957,
+    "status": "FETCHED"
+  },
+  {
+    "source": "ehs_28_titlebar_icon.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/ehs_28_titlebar_icon.png",
+    "path": "assets/92418c84d9f8ad84.png",
+    "sha256": "7e4e803712d58c408756a2b331438a89c2d4e187c45af813429ef142a6c47fe4",
+    "bytes": 362388,
+    "status": "FETCHED"
+  },
+  {
+    "source": "ehs_folder.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/ehs_folder.png",
+    "path": "assets/6924306acb371722.png",
+    "sha256": "fe7931c1dfebf897347d011a61e006c5905637f8388a47332b6155802f2109b4",
+    "bytes": 69590,
+    "status": "FETCHED"
+  },
+  {
+    "source": "export_completed.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/export_completed.png",
+    "path": "assets/811824b28332a761.png",
+    "sha256": "5386c8079bf99ae829e36587e7604dfb44e5016d32ad5ee7536ef5c152676ac0",
+    "bytes": 73523,
+    "status": "FETCHED"
+  },
+  {
+    "source": "export_confirm.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/export_confirm.png",
+    "path": "assets/1a8b6ffaff66bcc6.png",
+    "sha256": "c72a9535fcad476ffb3b1a14ec410eab8a4ee0ad84f43e91f4f9e14720b18755",
+    "bytes": 55231,
+    "status": "FETCHED"
+  },
+  {
+    "source": "fileBrowser_usr.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/fileBrowser_usr.png",
+    "path": "assets/4a31843e12ac790a.png",
+    "sha256": "ce748a84a4c7708c128eeec58c587169a4cfe0354d61927c30eaba4063f74f24",
+    "bytes": 94616,
+    "status": "FETCHED"
+  },
+  {
+    "source": "fullscreen.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/fullscreen.png",
+    "path": "assets/af044e2f13724c9c.png",
+    "sha256": "86706f5bfecea783d32ebb375b9c83353011774888e8b84be7d05e2e409d00e4",
+    "bytes": 127465,
+    "status": "FETCHED"
+  },
+  {
+    "source": "html_viewer.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/html_viewer.png",
+    "path": "assets/11751a368384e8d8.png",
+    "sha256": "0e9785f1104b2edca376006cd30be91d4c1be199b5ee5f35323a3d8a0848fd0a",
+    "bytes": 152383,
+    "status": "FETCHED"
+  },
+  {
+    "source": "icon_label_bg.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/icon_label_bg.png",
+    "path": "assets/bc12f723da85ba84.png",
+    "sha256": "08c823b22c6f94acc8300ad3ac6cd7e3896466f8e67ff074fc3c45106ee76a34",
+    "bytes": 107120,
+    "status": "FETCHED"
+  },
+  {
+    "source": "icon_label_text.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/icon_label_text.png",
+    "path": "assets/060c66f2b9f26c4a.png",
+    "sha256": "bb689215ec1da3f7c906191533120493c916a69f53bbce6b5ccb323822a00d8d",
+    "bytes": 107021,
+    "status": "FETCHED"
+  },
+  {
+    "source": "install_shortcuts.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/install_shortcuts.png",
+    "path": "assets/5abf3ad0bc58b0ae.png",
+    "sha256": "ae5fddea5e24115f7bbfa8189aa272f6cfa9235335f692d3214d0b307e0d3864",
+    "bytes": 107133,
+    "status": "FETCHED"
+  },
+  {
+    "source": "keyguard.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/keyguard.png",
+    "path": "assets/5777cc69756e9f9a.png",
+    "sha256": "e025b3b82346894f1665f2373d3ccafa113b206d857b770c6293b5ed76a5cf74",
+    "bytes": 124870,
+    "status": "FETCHED"
+  },
+  {
+    "source": "kiosk.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/kiosk.png",
+    "path": "assets/bd671a77721c3f2d.png",
+    "sha256": "b1e1671a104f2e0ecc691df1d5ae0038cdb2361bbffe26b914c90668f5b17579",
+    "bytes": 107123,
+    "status": "FETCHED"
+  },
+  {
+    "source": "long-press_menu.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/long-press_menu.png",
+    "path": "assets/5a3ea28d08bc7606.png",
+    "sha256": "76c60dbb8c4a33c7350056b6379c3a8771f329ff891250b42ffa1859f71cda8f",
+    "bytes": 59751,
+    "status": "FETCHED"
+  },
+  {
+    "source": "max_logins.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/max_logins.png",
+    "path": "assets/3214b1d850fbee22.png",
+    "sha256": "8998484ac4df8d888f4bc2c201168c30202543b7bd867616a83cc13dcced830f",
+    "bytes": 146436,
+    "status": "FETCHED"
+  },
+  {
+    "source": "open_as.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/open_as.png",
+    "path": "assets/d47d4aa455d3f647.png",
+    "sha256": "3b32f014b462cbd6679ab570d36f14bfab4b77fceeff4aa4045c912007785fee",
+    "bytes": 72435,
+    "status": "FETCHED"
+  },
+  {
+    "source": "orientation.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/orientation.png",
+    "path": "assets/3048946e9b15dbf8.png",
+    "sha256": "c2bca0b95dd9df1d4086f707eacdf98d773bc8cda735c8093609c62c9f63a78d",
+    "bytes": 126644,
+    "status": "FETCHED"
+  },
+  {
+    "source": "search_disable.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/search_disable.png",
+    "path": "assets/2f492bb5a783a060.png",
+    "sha256": "70856bc232472688751686e9a49f5b63a7d043de6d703275a081d2dce3486a51",
+    "bytes": 146526,
+    "status": "FETCHED"
+  },
+  {
+    "source": "settings_restricted_panels.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/settings_restricted_panels.png",
+    "path": "assets/08edc687b7afb70f.png",
+    "sha256": "18cb5544ce138f9c5ce26584c3092d802f72051a9e179da479780144542309e2",
+    "bytes": 523600,
+    "status": "FETCHED"
+  },
+  {
+    "source": "title_bar_1.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/title_bar_1.png",
+    "path": "assets/4aff5646c8485a17.png",
+    "sha256": "2e0fad5be5de2586798886cc5c5ebb560d4dc79b322995780bfbcdd6ca660a71",
+    "bytes": 123620,
+    "status": "FETCHED"
+  },
+  {
+    "source": "usb_debug_disable.png",
+    "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/usb_debug_disable.png",
+    "path": "assets/87e8416f4cc54790.png",
+    "sha256": "f5ee62c6ae12993819a409fde6dc370dcd4d084798cf5ee91af1613aac0f7069",
+    "bytes": 146638,
+    "status": "FETCHED"
+  }
+]

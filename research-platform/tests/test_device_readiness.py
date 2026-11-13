@@ -474,7 +474,7 @@ def apply_table_transition(expected, entries=TABLE_TRANSITIONS):
     return result
 
 
-OEM_TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'after': 'a893f1b71d7360a0af359a0eac5a378474baae47'}, {'path': 'research-platform/tests/test_android_integration.py', 'before': 'a9e16fa7fe06947216f8cd249080e53718d86303', 'after': '117d9fa2feaa3b3576f27b7da8cf167ccd7d8059'})
+OEM_TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'after': 'e69c38bb79666df9e2f90311470ad6b55da35df8'}, {'path': 'research-platform/tests/test_android_integration.py', 'before': 'a9e16fa7fe06947216f8cd249080e53718d86303', 'after': 'beef76987fa10fc0cbd9c13fdc64376c2f411151'})
 def apply_oem_table_transition(expected):
     result = dict(expected)
     for entry in OEM_TABLE_TRANSITIONS:

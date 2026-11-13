@@ -23,7 +23,7 @@
   "rows": [
     [
       "ZF-d19627eb162c4aee",
-      "Notify \u00b7 Complete archived page",
+      "Notify · Complete archived page",
       "Target scope and result visibility (project assessment)",
       "https://techdocs.zebra.com/datawedge/latest/guide/api/notify/",
       "The 15.0 Notify sample omits the documented result-request extras. The cause of the reported device failure remains unverified.",
@@ -39,12 +39,12 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r4",
-      "2026-11-13T19:28:57Z"
+      "public-table-20261113-r5",
+      "2026-11-13T20:13:42.304202+00:00"
     ],
     [
       "ZF-9654d98532d21b1d",
-      "Import Config \u00b7 Complete archived page",
+      "Import Config · Complete archived page",
       "Receiver file access and result diagnostics (project assessment)",
       "https://techdocs.zebra.com/datawedge/latest/guide/api/importconfig/",
       "Receiver access remains unverified. The 15.0 Import example and general result-mode reference need an explicit consistency check; no runtime cause is established.",
@@ -60,8 +60,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r4",
-      "2026-11-13T19:21:37Z"
+      "public-table-20261113-r5",
+      "2026-11-13T20:13:42.304202+00:00"
     ],
     [
       "ZF-152088f63120d0f2",
@@ -81,8 +81,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r4",
-      "2026-11-13T18:40:00Z"
+      "public-table-20261113-r5",
+      "2026-11-13T20:13:42.304202+00:00"
     ],
     [
       "ZF-00924fd080651624",
@@ -94,16 +94,16 @@
       "Public forum",
       "How can the default web link be removed from Enterprise Home Screen when holding its icon opens a browser-install prompt?",
       "https://developer.zebra.com/thread/32937",
-      "https://zebra-techdocs-practicum.vercel.app/#doc=ehs-lifecycle",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/ehs28-revised.html#linkremoval",
       "https://zebra-techdocs-practicum.vercel.app/documentation-proposals/ehs-lifecycle/",
       "2.8",
       "Not established by this projection",
-      "excerpt",
+      "complete_official_article",
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r4",
-      "2026-11-13T18:40:00Z"
+      "public-table-20261113-r5",
+      "2026-11-13T20:13:42.304202+00:00"
     ],
     [
       "ZF-fbf5a630bfcb9f4f",
@@ -123,12 +123,12 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r4",
-      "2026-11-13T18:40:00Z"
+      "public-table-20261113-r5",
+      "2026-11-13T20:13:42.304202+00:00"
     ],
     [
       "ZF-2197faef96fad785",
-      "OEMinfo Consuming Data \u00b7 Complete page",
+      "OEMinfo Consuming Data · Complete page",
       "Configuration and query evidence (project assessment)",
       "https://techdocs.zebra.com/oeminfo/consume/",
       "The posted sample grants both service URIs. The retrieval helper, individual query outcomes, and installed versions remain unknown.",
@@ -144,8 +144,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r4",
-      "2026-11-13T19:02:52Z"
+      "public-table-20261113-r5",
+      "2026-11-13T20:13:42.304202+00:00"
     ]
   ]
 }
