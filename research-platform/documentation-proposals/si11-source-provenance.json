@@ -1,0 +1,14 @@
+{
+  "case_id": "ZF-309748b7f64d03ca",
+  "source_url": "https://techdocs.zebra.com/datawedge/11-0/guide/api/scannerinputplugin/",
+  "source_sha256": "c7c4344a302a3f1d3953599eeada194c69e9157dc2f25f4b09330d1efdf4c802",
+  "source_bytes": 31824,
+  "source_matches_reviewed_20261111_capture": true,
+  "source_code_blocks": 5,
+  "images": [],
+  "original_article_sha256": "3a4f32cc92c5af3894e603101f69a70d7e2a8a392e2e54ab0303dafba773ec92",
+  "placement": "Immediately before Example Code, after Result Codes",
+  "classification": "Consolidation and discoverability; existing rapid-transition guidance is present",
+  "status": "LOCAL_REVIEW_CANDIDATE_NOT_PUBLISHED",
+  "device_model_reader_runs": 0
+}
