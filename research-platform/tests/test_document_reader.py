@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class ReaderTests(unittest.TestCase):
  def test_main_only_reader_exact_routes_and_security(self):
   with TestClient(create_vercel_app({'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'})) as c:
-   r=c.get('/');self.assertEqual(r.status_code,200);self.assertIn('public-reader-20261113-r1',r.text);self.assertIn("connect-src 'none'",r.headers['content-security-policy']);self.assertNotIn('data.js',r.text)
+   r=c.get('/');self.assertEqual(r.status_code,200);self.assertIn('direct-reader-20261113-r2',r.text);self.assertIn("connect-src 'none'",r.headers['content-security-policy']);self.assertNotIn('data.js',r.text)
    old=c.get('/case-review/');self.assertEqual(old.status_code,200);self.assertIn('Forum maintenance agent demo',old.text);self.assertEqual(old.headers['content-security-policy'],SECURITY_HEADERS['Content-Security-Policy'])
    for name in ['engine.js','page.js','fixture.js','style.css']:
     r=c.get('/document-reader/'+name);self.assertEqual(r.status_code,200);self.assertIn("connect-src 'none'",r.headers['content-security-policy']);self.assertNotIn('dw150-notify-peripheral-versus-host',r.text)
@@ -18,7 +18,7 @@ class ReaderTests(unittest.TestCase):
  def test_other_modes_do_not_expose_reader(self):
   for values in [{},{'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'other'}]:
    with TestClient(create_vercel_app(values)) as c:
-    self.assertNotIn('public-reader-20261113-r1',c.get('/').text);self.assertEqual(c.get('/document-reader/page.js').status_code,404)
+    self.assertNotIn('direct-reader-20261113-r2',c.get('/').text);self.assertEqual(c.get('/document-reader/page.js').status_code,404)
  def test_old_console_absolute_resources_and_no_new_internal_payload(self):
   old=(ROOT/'frontend/index.html').read_text();self.assertNotRegex(old,r'(?:src|href)="(?![/#]|https?:)[^"]+')
   for p in (ROOT/'frontend/document-reader').iterdir():
