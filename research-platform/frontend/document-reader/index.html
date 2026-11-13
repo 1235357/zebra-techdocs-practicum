@@ -3,7 +3,7 @@
 <body><a id="skip-document" class="skip" href="#document">Skip to document</a><header class="topbar"><button id="directory-toggle" type="button" aria-expanded="true" aria-controls="directory">Hide contents</button><a class="brand" href="/">Zebra documentation study</a><span class="independent">Independent project · Not official Zebra documentation</span></header>
 <div class="workspace"><aside id="directory"><p class="eyebrow">DOCUMENTATION</p><h2>Revised pages</h2><p class="directory-caption">Documentation sections</p><nav id="page-list" aria-label="Documentation pages"></nav><div class="sidebar-foot"><a href="/documentation-proposals/">Revision evidence</a><a href="/mobile-evidence/">Research report</a><a href="/case-review/">Earlier case review</a></div></aside>
 <main id="document" tabindex="-1"><div id="breadcrumb" class="breadcrumb">DataWedge / 13.0 / API</div><div class="title-row"><h1 id="document-title">Notify</h1><span class="badge">Proposed revision</span></div><p id="document-scope" class="scope">Revised wording shown directly. Selected section, not the full original page. Unapproved editorial proposal.</p><article id="excerpt-article" aria-labelledby="section-title"><h2 id="section-title"></h2><div id="revised-body"></div><div id="revised-code" hidden><h3>Revised example lines</h3><pre><code id="code-lines"></code></pre><p class="small">Only the changed lines are shown. This is not a complete application or receiver implementation.</p></div></article>
-<article id="complete-article" hidden></article><section id="revision-evidence" class="context" aria-label="Revision context"><p id="document-location"></p><a id="official-link" rel="noopener noreferrer" referrerpolicy="no-referrer">Open the official source section ↗</a><details id="question-panel"><summary>Why this section changed · Original forum question</summary><div id="question-body"></div><p><a id="forum-link" rel="noopener noreferrer" referrerpolicy="no-referrer">Open the original forum thread ↗</a></p><div id="additional-forum-links"></div><p><a id="evidence-link">Read the published source comparison</a></p></details><details id="original-panel"><summary>Compare original source</summary><p id="original-scope" class="small">Selected original excerpts only, not a complete original page or a reconstructed full-document diff.</p><div id="original-body"></div></details><details id="limits-panel"><summary>Version and evidence limits</summary><p>The displayed version identifies a documentation branch, not a verified installed version. No official page edit, Zebra approval or verified device fix is claimed.</p><p id="document-limits"></p></details></section><footer>Reader revision: direct-reader-20261113-r2 · complete-notify-r1</footer><noscript>This reader requires JavaScript. <a href="/documentation-proposals/">Read the published revised sections without JavaScript.</a></noscript></main></div><template id="notify-latest-revised"><p></p><h2 id="notify" class="anchor"><a class="heading-anchor" href="#notify"><span></span></a>NOTIFY</h2>
+<article id="complete-article" hidden></article><section id="revision-evidence" class="context" aria-label="Revision context"><p id="document-location"></p><a id="official-link" rel="noopener noreferrer" referrerpolicy="no-referrer">Open the official source section ↗</a><details id="question-panel"><summary>Why this section changed · Original forum question</summary><div id="question-body"></div><p><a id="forum-link" rel="noopener noreferrer" referrerpolicy="no-referrer">Open the original forum thread ↗</a></p><div id="additional-forum-links"></div><p><a id="evidence-link">Read the published source comparison</a></p></details><details id="original-panel"><summary>Compare original source</summary><p id="original-scope" class="small">Selected original excerpts only, not a complete original page or a reconstructed full-document diff.</p><div id="original-body"></div></details><details id="limits-panel"><summary>Version and evidence limits</summary><p>The displayed version identifies a documentation branch, not a verified installed version. No official page edit, Zebra approval or verified device fix is claimed.</p><p id="document-limits"></p></details></section><footer>Reader revision: direct-reader-20261113-r2 · complete-notify-r1 · complete-import-r1</footer><noscript>This reader requires JavaScript. <a href="/documentation-proposals/">Read the published revised sections without JavaScript.</a></noscript></main></div><template id="notify-latest-revised"><p></p><h2 id="notify" class="anchor"><a class="heading-anchor" href="#notify"><span></span></a>NOTIFY</h2>
 
 <p>Used to play notification sound(s) and/or display a colored LED after a scan from a connected Bluetooth scanner with RSM (Remote Scanner Management). Multiple notifications can be played in succession.</p>
 
@@ -401,4 +401,344 @@ i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="
 
 <p><a href="http://www.vogella.com/tutorials/AndroidIntent/article.html">Android Intents</a> | Tutorial</p>
 
-<hr><p></p></template><script src="/document-reader/fixture.js"></script><script src="/document-reader/page.js"></script></body></html>
+<hr><p></p></template><template id="import-latest-revised"><p></p><h2 id="import_config" class="anchor"><a class="heading-anchor" href="#import_config"><span></span></a>IMPORT_CONFIG</h2>
+
+<p>Introduced in DataWedge 6.7.</p>
+
+<p>Used to import a DataWedge Profile and/or Config settings files. <strong>A Profile is a single group of settings</strong> that control how DataWedge will behave with one or more specific applications and devices. <strong>A Config file can contain numerous Profiles</strong>, and stores all other DataWedge settings, including its status (enabled/disabled), logging and other configurable parameters.</p>
+
+<blockquote>
+  <p><strong>Importing a Config file</strong> (<code>database.db</code>) <strong><u>overwrites all DataWedge settings</u> and Profiles previously stored on the device</strong>.</p>
+</blockquote>
+
+<h3 id="intentbehavior" class="anchor"><a class="heading-anchor" href="#intentbehavior"><span></span></a>Intent Behavior</h3>
+
+<ul>
+<li>This API is designed for use <strong><em>after</em></strong> a new settings file (Config or Profile) has been pushed to the device.</li>
+
+<li>When the <code>IMPORT_CONFIG</code> intent is called, it checks the folder specified with the <code>FOLDER_PATH</code> attribute for the presence of DataWedge settings files.</li>
+
+<li>If a Config file (always called "<code>datawedge.db</code>") is found, DataWedge restarts and immediately applies the settings in that file, permanentely erasing all previous DataWedge settings.</li>
+
+<li>All imported Profile configuration files (always called "<code>dwprofile_&lt;profilename&gt;.db</code>") are added to the list of available Profiles on the device.</li>
+
+<li>If a Profile exists on the device with the same name as one being imported, <strong>the existing Profile will be modified by the imported one</strong>.</li>
+
+<li>If the specified folder contains a Profile with the same name as the currently active Profile, the new Profile is imported and its settings are applied immediately.</li>
+
+<li>While the <code>IMPORT_CONFIG</code> intent is running, the <a href="https://techdocs.zebra.com/datawedge/latest/guide/settings/#autoimport">Auto Import</a> function is disabled.</li>
+
+<li>If a duplicate <a href="https://techdocs.zebra.com/datawedge/latest/guide/gettingstarted">Associated App</a> exists between a current profile and a profile being imported, the profile being imported will not take into effect. For example, if current profile A is configured with an associated app and that same app is associated with profile B, when importing profile B the import does not take into effect due to the duplication. This similarly applies if an app is listed in the <a href="https://techdocs.zebra.com/datawedge/latest/guide/settings">Disabled App List</a> and that same app is an Associated App in a profile being imported - the import does not take into effect and the app remains on the Disabled App List.</li>
+</ul>
+
+<p><strong>See also</strong>:</p>
+
+<ul>
+<li><a href="https://techdocs.zebra.com/datawedge/latest/guide/settings/#importaconfig">Importing DataWedge Config files</a></li>
+
+<li><a href="https://techdocs.zebra.com/datawedge/latest/guide/settings/#importaprofile">Importing DataWedge profiles</a></li>
+</ul>
+
+<h3 id="functionprototype" class="anchor"><a class="heading-anchor" href="#functionprototype"><span></span></a>Function Prototype</h3>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.IMPORT_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">&lt;mainbundle&gt;</span><span class="pun">);</span></code></pre>
+
+<h3 id="parameters" class="anchor"><a class="heading-anchor" href="#parameters"><span></span></a>Parameters</h3>
+
+<p><strong>ACTION</strong> [String]: "com.symbol.datawedge.api.ACTION"</p>
+
+<p><strong>EXTRA_DATA</strong> [String]: "com.symbol.datawedge.api.IMPORT_CONFIG"</p>
+
+<p><strong>BUNDLE</strong>: &lt;mainbundle&gt; (see parameters below)</p>
+
+<h4 id="mainbundle" class="anchor"><a class="heading-anchor" href="#mainbundle"><span></span></a>Main Bundle</h4>
+
+<p>The main <code>IMPORT_CONFIG</code> bundle includes the following properties:</p>
+
+<p><strong>FOLDER_PATH</strong> [String]: <strong>Required</strong> folder path and name for configuration files to import.</p>
+
+<p><strong>FILE_LIST</strong> [ArrayList&lt;String&gt;]: <strong>Optional</strong> list of one or more required database (<code>.db</code>) files in the folder specified in <code>FOLDER_PATH</code> parameter. If not specified, DataWedge imports all files with a <code>.db</code> extension in the folder specified in <code>FOLDER_PATH</code> parameter.</p>
+
+<p><strong>Zebra recommends using the <code>getExternalFilesDirs</code> API call</strong> to identify accessible external storage locations in the device before sending the <code>IMPORT_CONFIG</code> intent. For example:</p>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="typ">File</span><span class="pun">[]</span><span class="pln"> fileDirs </span><span class="pun">=</span><span class="pln"> getExternalFilesDirs</span><span class="pun">(</span><span class="kwd">null</span><span class="pun">);</span><span class="pln">
+
+</span><span class="typ">Example</span><span class="pln"> </span><span class="kwd">return</span><span class="pun">:</span><span class="pln">
+</span><span class="str">/storage/</span><span class="lit">34E4</span><span class="pun">-</span><span class="lit">1117</span><span class="pun">/</span><span class="typ">Android</span><span class="pun">/</span><span class="pln">data</span><span class="pun">/&lt;</span><span class="typ">PackageName</span><span class="pun">&gt;/</span><span class="pln">files
+</span><span class="pun">/</span><span class="pln">storage</span><span class="pun">/</span><span class="pln">sdcard2</span><span class="pun">/</span><span class="lit">0</span><span class="pun">/</span><span class="typ">Android</span><span class="pun">/</span><span class="pln">data</span><span class="pun">/&lt;</span><span class="typ">PackageName</span><span class="pun">&gt;/</span><span class="pln">files
+</span><span class="pun">/</span><span class="pln">storage</span><span class="pun">/</span><span class="pln">emulated</span><span class="pun">/</span><span class="lit">0</span><span class="pun">/</span><span class="typ">Android</span><span class="pun">/</span><span class="pln">data</span><span class="pun">/&lt;</span><span class="typ">PackageName</span><span class="pun">&gt;/</span><span class="pln">files</span></code></pre>
+
+<p><strong>Note</strong>: The "34E4-1117" shown above is a symbolic link to an external SDcard.</p>
+
+<aside class="revision-note" data-revision="receiver"><strong>Proposed addition · Check access from the receiving application</strong><p>Confirm that DataWedge can read the selected FOLDER_PATH and files in the actual deployment. A path returned to the calling app is not by itself a successful import result. Record the Android and installed DataWedge versions, FOLDER_PATH and FILE_LIST, then distinguish CANNOT_READ_FILE from invalid-path, invalid-name and invalid-config results using the Result Bundle below.</p><a href="#revision-evidence">Forum question and evidence ↓</a></aside>
+<h3 id="resultbundle" class="anchor"><a class="heading-anchor" href="#resultbundle"><span></span></a>Result Bundle</h3>
+
+<p>After an <code>IMPORT_CONFIG</code> intent is sent, DataWedge broadcasts a result intent with the status (success or failure) of the import. Result info is returned as an ArrayList of bundles containing <code>RESULT_CODE</code> and <code>RESULT_CODE_INFO</code> sections to describe the additional information.</p>
+
+<p><strong>RESULT</strong> [String]: "SUCCESS" or "FAILURE"</p>
+
+<p><strong>RESULT_INFO</strong> [ArrayList&lt;bundles&gt;]:</p>
+
+<p><strong>RESULT_CODE</strong>: The following result codes are returned with the specified folder/file name or the <code>RESULT_CODE_INFO</code> as indicated:</p>
+
+<ul>
+<li><strong>EMPTY_FOLDER_PATH –</strong> <code>FOLDER_PATH</code> is empty or not specified</li>
+
+<li><strong>INVALID_FOLDER_PATH –</strong> Specified <code>FOLDER_PATH</code> is invalid</li>
+
+<li><strong>RESULT_CODE_INFO -</strong> “&lt;folder path&gt;”</li>
+
+<li><strong>INVALID_CONFIG_FILE –</strong> Corrupted database files present in specified folder</li>
+
+<li><strong>CONFIG_FILE_NOT_EXIST -</strong> No valid DataWedge database files in specified folder</li>
+
+<li><strong>RESULT_CODE_INFO -</strong> “dwprofile<em>&lt;profilename&gt;.txt" , “dwA</em>&lt;profilename&gt;.db”</li>
+
+<li><strong>INVALID_FILE_NAME –</strong> Folder contains valid and invalid DataWedge .db file names</li>
+
+<li><strong>RESULT_CODE_INFO -</strong> "&lt;invalid file name&gt;"</li>
+
+<li><strong>CANNOT_READ_FILE –</strong> DataWedge was unable to read the specified database file</li>
+</ul>
+
+<p><a href="https://techdocs.zebra.com/datawedge/latest/guide/api/resultinfo">More about Result Codes</a></p>
+
+<aside class="revision-note" data-revision="import-results"><strong>Proposed addition · Select files deliberately and inspect every result</strong><p>Before sending the import, select the intended files: importing datawedge.db replaces existing settings and profiles, while a same-name profile modifies that profile. Correlate the result using COMMAND_IDENTIFIER and inspect every RESULT_INFO bundle, including RESULT_CODE and RESULT_CODE_INFO. The archived sender and ArrayList receiver below remain unchanged; verify the result-request convention against the installed release before use.</p><a href="#revision-evidence">Forum question and evidence ↓</a></aside>
+<h2 id="examplecode" class="anchor"><a class="heading-anchor" href="#examplecode"><span></span></a>Example Code</h2>
+
+<h3 id="importfilesusingthepathsdcardconfigfolder" class="anchor"><a class="heading-anchor" href="#importfilesusingthepathsdcardconfigfolder"><span></span></a>Import files using the path: "/sdcard/configFolder"</h3>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="pln">    </span><span class="kwd">private</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> importConfig</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+        </span><span class="com">//MAIN BUNDLE PROPERTIES</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bMain </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bMain</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"FOLDER_PATH"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"/sdcard/configFolder"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> fileNames </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">ArrayList</span><span class="pun">&lt;&gt;();</span><span class="pln">
+    fileNames</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="str">"datawedge.db"</span><span class="pun">);</span><span class="pln">
+    fileNames</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="str">"dwprofile_profileA.db"</span><span class="pun">);</span><span class="pln">
+    fileNames</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="str">"dwprofile_profileB.db"</span><span class="pun">);</span><span class="pln">
+
+    bMain</span><span class="pun">.</span><span class="pln">putStringArrayList</span><span class="pun">(</span><span class="str">"FILE_LIST"</span><span class="pun">,</span><span class="pln"> fileNames</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="com">// send the intent</span><span class="pln">
+    </span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="pln">ACTION</span><span class="pun">);</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.IMPORT_CONFIG"</span><span class="pun">,</span><span class="pln"> bMain</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="com">// request and identify the result code</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">,</span><span class="str">"123456789"</span><span class="pun">);</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span><span class="pln">
+    </span><span class="pun">}</span></code></pre>
+
+<h3 id="receiveresultsoftheimport" class="anchor"><a class="heading-anchor" href="#receiveresultsoftheimport"><span></span></a>Receive results of the import</h3>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="pln"> </span><span class="com">// register to receive the result</span><span class="pln">
+</span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onReceive</span><span class="pun">(</span><span class="typ">Context</span><span class="pln"> context</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Intent</span><span class="pln"> intent</span><span class="pun">){</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> command </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND"</span><span class="pun">);</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> commandidentifier </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">);</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> result </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"RESULT"</span><span class="pun">);</span><span class="pln">
+  </span><span class="typ">Bundle</span><span class="pln"> bundle </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> resultInfo </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+  </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+  </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">Bundle</span><span class="pun">&gt;</span><span class="pln"> bundleList </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getParcelableArrayListExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">);</span><span class="pln">
+      </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">bundleList</span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">null</span><span class="pln"> </span><span class="pun">&amp;&amp;</span><span class="pln"> </span><span class="pun">!</span><span class="pln">bundleList</span><span class="pun">.</span><span class="pln">isEmpty</span><span class="pun">()){</span><span class="pln">
+        </span><span class="kwd">for</span><span class="pun">(</span><span class="typ">Bundle</span><span class="pln"> resultBundle </span><span class="pun">:</span><span class="pln"> bundleList</span><span class="pun">){</span><span class="pln">
+            </span><span class="typ">Set</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> keys </span><span class="pun">=</span><span class="pln"> resultBundle</span><span class="pun">.</span><span class="pln">keySet</span><span class="pun">();</span><span class="pln">
+            </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> key </span><span class="pun">:</span><span class="pln"> keys</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">key</span><span class="pun">.</span><span class="pln">equalsIgnoreCase</span><span class="pun">(</span><span class="str">"RESULT_CODE"</span><span class="pun">)){</span><span class="pln">
+                    resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> resultBundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">);</span><span class="pln">
+                </span><span class="pun">}</span><span class="kwd">else</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                    resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> resultBundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">)</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                </span><span class="pun">}</span><span class="pln">
+            </span><span class="pun">}</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+      </span><span class="pun">}</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></code></pre>
+
+<hr>
+
+<p><strong>SEE ALSO</strong>:</p>
+
+<p><a href="https://www.zebra.com/us/en/support-downloads.html">Zebra Support Central</a> | Integrator Guides, Product Manuals, Software Downloads and Support</p>
+
+<p><a href="https://developer.zebra.com/welcome">LaunchPad</a> | Zebra Developer Community</p>
+
+<p><a href="https://developer.android.com/reference/android/content/Intent.html">Intent</a> | Android Developers</p>
+
+<p><a href="http://developer.android.com/guide/components/intents-filters.html">Intents and Intent Filters</a> | Android Developers</p>
+
+<p><a href="http://www.vogella.com/tutorials/AndroidIntent/article.html">Android Intents</a> | Tutorial</p><p></p></template><template id="import-latest-original"><p></p><h2 id="import_config" class="anchor"><a class="heading-anchor" href="#import_config"><span></span></a>IMPORT_CONFIG</h2>
+
+<p>Introduced in DataWedge 6.7.</p>
+
+<p>Used to import a DataWedge Profile and/or Config settings files. <strong>A Profile is a single group of settings</strong> that control how DataWedge will behave with one or more specific applications and devices. <strong>A Config file can contain numerous Profiles</strong>, and stores all other DataWedge settings, including its status (enabled/disabled), logging and other configurable parameters.</p>
+
+<blockquote>
+  <p><strong>Importing a Config file</strong> (<code>database.db</code>) <strong><u>overwrites all DataWedge settings</u> and Profiles previously stored on the device</strong>.</p>
+</blockquote>
+
+<h3 id="intentbehavior" class="anchor"><a class="heading-anchor" href="#intentbehavior"><span></span></a>Intent Behavior</h3>
+
+<ul>
+<li>This API is designed for use <strong><em>after</em></strong> a new settings file (Config or Profile) has been pushed to the device.</li>
+
+<li>When the <code>IMPORT_CONFIG</code> intent is called, it checks the folder specified with the <code>FOLDER_PATH</code> attribute for the presence of DataWedge settings files.</li>
+
+<li>If a Config file (always called "<code>datawedge.db</code>") is found, DataWedge restarts and immediately applies the settings in that file, permanentely erasing all previous DataWedge settings.</li>
+
+<li>All imported Profile configuration files (always called "<code>dwprofile_&lt;profilename&gt;.db</code>") are added to the list of available Profiles on the device.</li>
+
+<li>If a Profile exists on the device with the same name as one being imported, <strong>the existing Profile will be modified by the imported one</strong>.</li>
+
+<li>If the specified folder contains a Profile with the same name as the currently active Profile, the new Profile is imported and its settings are applied immediately.</li>
+
+<li>While the <code>IMPORT_CONFIG</code> intent is running, the <a href="https://techdocs.zebra.com/datawedge/latest/guide/settings/#autoimport">Auto Import</a> function is disabled.</li>
+
+<li>If a duplicate <a href="https://techdocs.zebra.com/datawedge/latest/guide/gettingstarted">Associated App</a> exists between a current profile and a profile being imported, the profile being imported will not take into effect. For example, if current profile A is configured with an associated app and that same app is associated with profile B, when importing profile B the import does not take into effect due to the duplication. This similarly applies if an app is listed in the <a href="https://techdocs.zebra.com/datawedge/latest/guide/settings">Disabled App List</a> and that same app is an Associated App in a profile being imported - the import does not take into effect and the app remains on the Disabled App List.</li>
+</ul>
+
+<p><strong>See also</strong>:</p>
+
+<ul>
+<li><a href="https://techdocs.zebra.com/datawedge/latest/guide/settings/#importaconfig">Importing DataWedge Config files</a></li>
+
+<li><a href="https://techdocs.zebra.com/datawedge/latest/guide/settings/#importaprofile">Importing DataWedge profiles</a></li>
+</ul>
+
+<h3 id="functionprototype" class="anchor"><a class="heading-anchor" href="#functionprototype"><span></span></a>Function Prototype</h3>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.IMPORT_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">&lt;mainbundle&gt;</span><span class="pun">);</span></code></pre>
+
+<h3 id="parameters" class="anchor"><a class="heading-anchor" href="#parameters"><span></span></a>Parameters</h3>
+
+<p><strong>ACTION</strong> [String]: "com.symbol.datawedge.api.ACTION"</p>
+
+<p><strong>EXTRA_DATA</strong> [String]: "com.symbol.datawedge.api.IMPORT_CONFIG"</p>
+
+<p><strong>BUNDLE</strong>: &lt;mainbundle&gt; (see parameters below)</p>
+
+<h4 id="mainbundle" class="anchor"><a class="heading-anchor" href="#mainbundle"><span></span></a>Main Bundle</h4>
+
+<p>The main <code>IMPORT_CONFIG</code> bundle includes the following properties:</p>
+
+<p><strong>FOLDER_PATH</strong> [String]: <strong>Required</strong> folder path and name for configuration files to import.</p>
+
+<p><strong>FILE_LIST</strong> [ArrayList&lt;String&gt;]: <strong>Optional</strong> list of one or more required database (<code>.db</code>) files in the folder specified in <code>FOLDER_PATH</code> parameter. If not specified, DataWedge imports all files with a <code>.db</code> extension in the folder specified in <code>FOLDER_PATH</code> parameter.</p>
+
+<p><strong>Zebra recommends using the <code>getExternalFilesDirs</code> API call</strong> to identify accessible external storage locations in the device before sending the <code>IMPORT_CONFIG</code> intent. For example:</p>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="typ">File</span><span class="pun">[]</span><span class="pln"> fileDirs </span><span class="pun">=</span><span class="pln"> getExternalFilesDirs</span><span class="pun">(</span><span class="kwd">null</span><span class="pun">);</span><span class="pln">
+
+</span><span class="typ">Example</span><span class="pln"> </span><span class="kwd">return</span><span class="pun">:</span><span class="pln">
+</span><span class="str">/storage/</span><span class="lit">34E4</span><span class="pun">-</span><span class="lit">1117</span><span class="pun">/</span><span class="typ">Android</span><span class="pun">/</span><span class="pln">data</span><span class="pun">/&lt;</span><span class="typ">PackageName</span><span class="pun">&gt;/</span><span class="pln">files
+</span><span class="pun">/</span><span class="pln">storage</span><span class="pun">/</span><span class="pln">sdcard2</span><span class="pun">/</span><span class="lit">0</span><span class="pun">/</span><span class="typ">Android</span><span class="pun">/</span><span class="pln">data</span><span class="pun">/&lt;</span><span class="typ">PackageName</span><span class="pun">&gt;/</span><span class="pln">files
+</span><span class="pun">/</span><span class="pln">storage</span><span class="pun">/</span><span class="pln">emulated</span><span class="pun">/</span><span class="lit">0</span><span class="pun">/</span><span class="typ">Android</span><span class="pun">/</span><span class="pln">data</span><span class="pun">/&lt;</span><span class="typ">PackageName</span><span class="pun">&gt;/</span><span class="pln">files</span></code></pre>
+
+<p><strong>Note</strong>: The "34E4-1117" shown above is a symbolic link to an external SDcard.</p>
+
+<h3 id="resultbundle" class="anchor"><a class="heading-anchor" href="#resultbundle"><span></span></a>Result Bundle</h3>
+
+<p>After an <code>IMPORT_CONFIG</code> intent is sent, DataWedge broadcasts a result intent with the status (success or failure) of the import. Result info is returned as an ArrayList of bundles containing <code>RESULT_CODE</code> and <code>RESULT_CODE_INFO</code> sections to describe the additional information.</p>
+
+<p><strong>RESULT</strong> [String]: "SUCCESS" or "FAILURE"</p>
+
+<p><strong>RESULT_INFO</strong> [ArrayList&lt;bundles&gt;]:</p>
+
+<p><strong>RESULT_CODE</strong>: The following result codes are returned with the specified folder/file name or the <code>RESULT_CODE_INFO</code> as indicated:</p>
+
+<ul>
+<li><strong>EMPTY_FOLDER_PATH –</strong> <code>FOLDER_PATH</code> is empty or not specified</li>
+
+<li><strong>INVALID_FOLDER_PATH –</strong> Specified <code>FOLDER_PATH</code> is invalid</li>
+
+<li><strong>RESULT_CODE_INFO -</strong> “&lt;folder path&gt;”</li>
+
+<li><strong>INVALID_CONFIG_FILE –</strong> Corrupted database files present in specified folder</li>
+
+<li><strong>CONFIG_FILE_NOT_EXIST -</strong> No valid DataWedge database files in specified folder</li>
+
+<li><strong>RESULT_CODE_INFO -</strong> “dwprofile<em>&lt;profilename&gt;.txt" , “dwA</em>&lt;profilename&gt;.db”</li>
+
+<li><strong>INVALID_FILE_NAME –</strong> Folder contains valid and invalid DataWedge .db file names</li>
+
+<li><strong>RESULT_CODE_INFO -</strong> "&lt;invalid file name&gt;"</li>
+
+<li><strong>CANNOT_READ_FILE –</strong> DataWedge was unable to read the specified database file</li>
+</ul>
+
+<p><a href="https://techdocs.zebra.com/datawedge/latest/guide/api/resultinfo">More about Result Codes</a></p>
+
+<h2 id="examplecode" class="anchor"><a class="heading-anchor" href="#examplecode"><span></span></a>Example Code</h2>
+
+<h3 id="importfilesusingthepathsdcardconfigfolder" class="anchor"><a class="heading-anchor" href="#importfilesusingthepathsdcardconfigfolder"><span></span></a>Import files using the path: "/sdcard/configFolder"</h3>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="pln">    </span><span class="kwd">private</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> importConfig</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+        </span><span class="com">//MAIN BUNDLE PROPERTIES</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bMain </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bMain</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"FOLDER_PATH"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"/sdcard/configFolder"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> fileNames </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">ArrayList</span><span class="pun">&lt;&gt;();</span><span class="pln">
+    fileNames</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="str">"datawedge.db"</span><span class="pun">);</span><span class="pln">
+    fileNames</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="str">"dwprofile_profileA.db"</span><span class="pun">);</span><span class="pln">
+    fileNames</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="str">"dwprofile_profileB.db"</span><span class="pun">);</span><span class="pln">
+
+    bMain</span><span class="pun">.</span><span class="pln">putStringArrayList</span><span class="pun">(</span><span class="str">"FILE_LIST"</span><span class="pun">,</span><span class="pln"> fileNames</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="com">// send the intent</span><span class="pln">
+    </span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="pln">ACTION</span><span class="pun">);</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.IMPORT_CONFIG"</span><span class="pun">,</span><span class="pln"> bMain</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="com">// request and identify the result code</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">,</span><span class="str">"123456789"</span><span class="pun">);</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span><span class="pln">
+    </span><span class="pun">}</span></code></pre>
+
+<h3 id="receiveresultsoftheimport" class="anchor"><a class="heading-anchor" href="#receiveresultsoftheimport"><span></span></a>Receive results of the import</h3>
+
+<pre class="prettyprint prettyprinted" style=""><code><span class="pln"> </span><span class="com">// register to receive the result</span><span class="pln">
+</span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onReceive</span><span class="pun">(</span><span class="typ">Context</span><span class="pln"> context</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Intent</span><span class="pln"> intent</span><span class="pun">){</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> command </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND"</span><span class="pun">);</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> commandidentifier </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">);</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> result </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"RESULT"</span><span class="pun">);</span><span class="pln">
+  </span><span class="typ">Bundle</span><span class="pln"> bundle </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+  </span><span class="typ">String</span><span class="pln"> resultInfo </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+  </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+  </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">Bundle</span><span class="pun">&gt;</span><span class="pln"> bundleList </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getParcelableArrayListExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">);</span><span class="pln">
+      </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">bundleList</span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">null</span><span class="pln"> </span><span class="pun">&amp;&amp;</span><span class="pln"> </span><span class="pun">!</span><span class="pln">bundleList</span><span class="pun">.</span><span class="pln">isEmpty</span><span class="pun">()){</span><span class="pln">
+        </span><span class="kwd">for</span><span class="pun">(</span><span class="typ">Bundle</span><span class="pln"> resultBundle </span><span class="pun">:</span><span class="pln"> bundleList</span><span class="pun">){</span><span class="pln">
+            </span><span class="typ">Set</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> keys </span><span class="pun">=</span><span class="pln"> resultBundle</span><span class="pun">.</span><span class="pln">keySet</span><span class="pun">();</span><span class="pln">
+            </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> key </span><span class="pun">:</span><span class="pln"> keys</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">key</span><span class="pun">.</span><span class="pln">equalsIgnoreCase</span><span class="pun">(</span><span class="str">"RESULT_CODE"</span><span class="pun">)){</span><span class="pln">
+                    resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> resultBundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">);</span><span class="pln">
+                </span><span class="pun">}</span><span class="kwd">else</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                    resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> resultBundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">)</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                </span><span class="pun">}</span><span class="pln">
+            </span><span class="pun">}</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+      </span><span class="pun">}</span><span class="pln">
+  </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">}</span></code></pre>
+
+<hr>
+
+<p><strong>SEE ALSO</strong>:</p>
+
+<p><a href="https://www.zebra.com/us/en/support-downloads.html">Zebra Support Central</a> | Integrator Guides, Product Manuals, Software Downloads and Support</p>
+
+<p><a href="https://developer.zebra.com/welcome">LaunchPad</a> | Zebra Developer Community</p>
+
+<p><a href="https://developer.android.com/reference/android/content/Intent.html">Intent</a> | Android Developers</p>
+
+<p><a href="http://developer.android.com/guide/components/intents-filters.html">Intents and Intent Filters</a> | Android Developers</p>
+
+<p><a href="http://www.vogella.com/tutorials/AndroidIntent/article.html">Android Intents</a> | Tutorial</p><p></p></template><script src="/document-reader/fixture.js"></script><script src="/document-reader/page.js"></script></body></html>

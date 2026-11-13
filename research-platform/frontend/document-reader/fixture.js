@@ -187,7 +187,49 @@ const pages=[
     "official": "https://techdocs.zebra.com/datawedge/latest/guide/api/notify/",
     "forum": "https://developer.zebra.com/content/notify-api-and-tc21",
     "breadcrumb": "DataWedge / archived latest (15.0 navigation) / API",
-    "fullTemplate": "notify-latest"
+    "fullTemplate": "notify-latest",
+    "archive": "https://github.com/1235357/zebra-public-site-archive/blob/3c7a0507231252772cfe707fe8fb4941ca968565/Zebra_TechDocs_Backup_2026-10-26/raw/96df3f0221c62bfd39c9e1e3.html",
+    "sections": [
+      "notify",
+      "functionprototype",
+      "parameters",
+      "resultcodes",
+      "examplecode",
+      "revision-evidence"
+    ]
+  },
+  {
+    "id": "import-latest",
+    "title": "Import Config \u00b7 Complete archived page",
+    "caseId": "ZF-9654d98532d21b1d",
+    "version": "latest snapshot",
+    "heading": "Complete archived Import Config article with proposed additions",
+    "paragraphs": [],
+    "code": [],
+    "location": "Complete archived article; additions before Result Bundle and Example Code.",
+    "originals": [],
+    "questions": [
+      "A developer copies a DataWedge profile from an Android application resource to the directory returned by getExternalFilesDir(null), passes that path and the profile filename to IMPORT_CONFIG, and reports that no profile appears in DataWedge and no error is shown in its logging. The developer reports that requesting storage and media permissions did not change the outcome and asks what is missing from the import attempt.",
+      "The original question was checked against the supplied archive dated 26 October 2026. A current request to its forum URL returned 403; this review did not retrieve a live forum page. The archived code needs formatting review. The actual path returned by the application is not established."
+    ],
+    "limits": "This full article is from the public latest archive snapshot; navigation identifies15.0, not a frozen official release. All four code blocks including SEND_RESULT true and the complete receiver are unchanged. Relative official links are resolved against the archived source URL. Two proposed explanatory additions only; no13.0 LAST_RESULT patch, official approval or device testing is claimed.",
+    "official": "https://techdocs.zebra.com/datawedge/latest/guide/api/importconfig/",
+    "forum": "https://developer.zebra.com/content/import-datawedge-profile-intent",
+    "breadcrumb": "DataWedge / archived latest (15.0 navigation) / API",
+    "fullTemplate": "import-latest",
+    "archive": "https://github.com/1235357/zebra-public-site-archive/blob/3c7a0507231252772cfe707fe8fb4941ca968565/Zebra_TechDocs_Backup_2026-10-26/raw/a3a46da6958da4858c08205d.html",
+    "sections": [
+      "import_config",
+      "intentbehavior",
+      "functionprototype",
+      "parameters",
+      "mainbundle",
+      "resultbundle",
+      "examplecode",
+      "importfilesusingthepathsdcardconfigfolder",
+      "receiveresultsoftheimport",
+      "revision-evidence"
+    ]
   }
 ];
 if(typeof module === "object" && module.exports) module.exports=pages; else root.PUBLIC_REVISED_DOCUMENTS=pages;
