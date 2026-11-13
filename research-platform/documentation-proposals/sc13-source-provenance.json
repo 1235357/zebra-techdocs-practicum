@@ -1,0 +1,17 @@
+{
+  "source_url": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/",
+  "source_sha256": "8441be59483724e2910a07e005b95723f785ee55ed57faa0543d12a40077ce64",
+  "source_kind": "current official versioned source, not truncated October latest archive",
+  "case_id": "ZF-152088f63120d0f2",
+  "forum_state": "Current forum access previously denied. Use existing October26 archive only; later replies unknown.",
+  "source_bytes": 243468,
+  "body_bytes": 225617,
+  "code_blocks": 36,
+  "image_sources": [
+    "nested_bundles_labelled.png",
+    "setconfig_nested.jpg"
+  ],
+  "status": "INTEGRATED_CANDIDATE_NOT_PUBLISHED",
+  "classification": "clarity improvement; no absent definition or device fix claimed",
+  "packaged_images": 2
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "url": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/nested_bundles_labelled.png",
+    "filename": "nested_bundles_labelled.png",
+    "bytes": 42748,
+    "sha256": "9cbf4c9f6767389dbd52ede83c2503a544ec55a10a2a8f3b7a5893ea04ee3f1a"
+  },
+  {
+    "url": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/setconfig_nested.jpg",
+    "filename": "setconfig_nested.jpg",
+    "bytes": 109948,
+    "sha256": "67538ac12a71fc9eba53c59979123fb3867ed71cea6d601c1400d3334968eb08"
+  }
+]

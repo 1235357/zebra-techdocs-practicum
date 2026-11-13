@@ -39,8 +39,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r5",
-      "2026-11-13T20:13:42.304202+00:00"
+      "public-table-20261113-r6",
+      "2026-11-13T20:46:05.040486+00:00"
     ],
     [
       "ZF-9654d98532d21b1d",
@@ -60,8 +60,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r5",
-      "2026-11-13T20:13:42.304202+00:00"
+      "public-table-20261113-r6",
+      "2026-11-13T20:46:05.040497+00:00"
     ],
     [
       "ZF-152088f63120d0f2",
@@ -73,16 +73,16 @@
       "Public forum",
       "A TC21 React Native application reportedly receives scans on an older unit using DataWedge 8.2.60, but not on newly acquired units described as using DataWedge 13+. The author reports trying both imported and programmatically generated profiles. This is an archived compatibility question, not a reproduced regression.",
       "https://developer.zebra.com/content/problem-receiving-broadcast-intent-tc21-and-datawedge-13",
-      "https://zebra-techdocs-practicum.vercel.app/#doc=set-config",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/sc13-revised.html#plugin_configbundle",
       "https://zebra-techdocs-practicum.vercel.app/documentation-proposals/#ZF-152088f63120d0f2",
       "13.0",
       "Not established by this projection",
-      "excerpt",
+      "complete_official_article",
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r5",
-      "2026-11-13T20:13:42.304202+00:00"
+      "public-table-20261113-r6",
+      "2026-11-13T20:46:05.040499+00:00"
     ],
     [
       "ZF-00924fd080651624",
@@ -102,8 +102,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r5",
-      "2026-11-13T20:13:42.304202+00:00"
+      "public-table-20261113-r6",
+      "2026-11-13T20:46:05.040501+00:00"
     ],
     [
       "ZF-fbf5a630bfcb9f4f",
@@ -123,8 +123,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r5",
-      "2026-11-13T20:13:42.304202+00:00"
+      "public-table-20261113-r6",
+      "2026-11-13T20:46:05.040502+00:00"
     ],
     [
       "ZF-2197faef96fad785",
@@ -144,8 +144,8 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r5",
-      "2026-11-13T20:13:42.304202+00:00"
+      "public-table-20261113-r6",
+      "2026-11-13T20:46:05.040503+00:00"
     ]
   ]
 }
