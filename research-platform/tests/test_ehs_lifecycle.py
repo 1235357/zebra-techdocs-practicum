@@ -494,11 +494,24 @@ def apply_public_reader_transitions_20261113(expected, transitions):
     return expected
 
 
+
+TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': '420b53ef83479a768da875059a25b39a67af1c39', 'after': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'baseline': '5e9a702c7b9a041d2eb91eff5b22bab02e618b27', 'reason': 'Table homepage bounded static export routes and downstream preservation layer.'}, {'path': 'research-platform/tests/test_android_integration.py', 'before': '868ef3ea6e1f34a78f2b7fcb61709404262e237a', 'after': 'a9e16fa7fe06947216f8cd249080e53718d86303', 'baseline': '5e9a702c7b9a041d2eb91eff5b22bab02e618b27', 'reason': 'Table homepage bounded static export routes and downstream preservation layer.'}, {'path': 'research-platform/tests/test_device_readiness.py', 'before': 'ab37a945c52b9fc900bd5cc094997aac5fa79cb4', 'after': '9bafa39606de6edb0793ee5002df9978d649219f', 'baseline': '5e9a702c7b9a041d2eb91eff5b22bab02e618b27', 'reason': 'Table homepage bounded static export routes and downstream preservation layer.'})
+def apply_table_transition(expected, entries=TABLE_TRANSITIONS):
+    if entries != TABLE_TRANSITIONS:
+        raise ValueError('Exact table transitions required')
+    result = dict(expected)
+    for entry in entries:
+        if result.get(entry['path']) != entry['before']:
+            raise ValueError('Transition after mismatch: ' + entry['path'])
+        result[entry['path']] = entry['after']
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
+    expected = apply_table_transition(expected)
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1037,7 +1050,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 312)
+        self.assertEqual(len(manifest), 317)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1049,8 +1062,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_inventory_public_reader_20261113(files)
-        self.assertEqual(len(files), 369)
+        validate_table_inventory(files)
+        self.assertEqual(len(files), 374)
 
 
 CHANGE_SCOPE = {
@@ -1550,7 +1563,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), current)
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_table_transition(current))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -1802,3 +1815,23 @@ class PublicReaderInventoryTests20261113(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+TABLE_FILES = ('research-platform/frontend/document-reader/table-data.json', 'research-platform/frontend/document-reader/zebra-cases.csv', 'research-platform/frontend/document-reader/zebra-cases.xlsx', 'research-platform/tests/test_case_table.py', 'research-platform/scripts/build_case_exports.py')
+def validate_table_inventory(files):
+    if len(files) != 374 or len(set(files)) != 374 or not set(TABLE_FILES) <= set(files):
+        raise ValueError('Exact table inventory required')
+    validate_inventory_public_reader_20261113(set(files) - set(TABLE_FILES))
+
+class TablePreservationTests(unittest.TestCase):
+ def test_table_layer_exact_before_after_and_inventory(self):
+  previous=apply_public_reader_transitions_20261113(apply_tc21_transitions_20261111(apply_historical_transitions_20261111(TRANSITIONS_20261111),TRANSITIONS_TC21_20261111),TRANSITIONS_PUBLIC_READER_20261113)
+  before=dict(previous);current=apply_table_transition(previous);self.assertEqual(previous,before)
+  self.assertEqual({k for k in current if current[k]!=previous[k]},{e['path'] for e in TABLE_TRANSITIONS})
+  with self.assertRaises(ValueError):apply_table_transition(previous,())
+  for entry in TABLE_TRANSITIONS:
+   altered=dict(previous);altered[entry['path']]='0'*40
+   with self.assertRaises(ValueError):apply_table_transition(altered)
+  historical=set(BASELINE_BLOBS)|CHANGE_SCOPE|set(ADDITIONS_20261111)|set(ADDITIONS_TC21_20261111)|set(ADDITIONS_PUBLIC_READER_20261113)
+  current=historical|set(TABLE_FILES);validate_table_inventory(current)
+  for invalid in [current-{TABLE_FILES[0]},current|{'unlisted'},list(current)+[TABLE_FILES[0]]]:
+   with self.assertRaises(ValueError):validate_table_inventory(invalid)

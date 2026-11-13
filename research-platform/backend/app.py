@@ -364,6 +364,8 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get("/document-reader/page.js")
     @app.get("/document-reader/fixture.js")
     @app.get("/document-reader/style.css")
+    @app.get("/document-reader/zebra-cases.csv")
+    @app.get("/document-reader/zebra-cases.xlsx")
     @app.get("/app.js")
     @app.get("/style.css")
     @app.get("/concept-demo.js")

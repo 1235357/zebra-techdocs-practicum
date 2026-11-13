@@ -22,7 +22,7 @@ class ReaderTests(unittest.TestCase):
  def test_old_console_absolute_resources_and_no_new_internal_payload(self):
   old=(ROOT/'frontend/index.html').read_text();self.assertNotRegex(old,r'(?:src|href)="(?![/#]|https?:)[^"]+')
   for p in (ROOT/'frontend/document-reader').iterdir():
-   self.assertIn(p.name,['index.html','engine.js','page.js','fixture.js','style.css']);self.assertNotIn('dw150-notify-peripheral-versus-host',p.read_text())
+   self.assertIn(p.name,['index.html','engine.js','page.js','fixture.js','style.css','table-data.json','zebra-cases.csv','zebra-cases.xlsx']);self.assertNotIn(b'dw150-notify-peripheral-versus-host',p.read_bytes())
  def test_missing_base_is_rejected(self):
   with self.assertRaises(Exception):attach_public_reader({})
 if __name__=='__main__':unittest.main()

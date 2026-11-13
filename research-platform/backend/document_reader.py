@@ -8,7 +8,9 @@ FILES = (("/", "index.html", "text/html"),
          ("/document-reader/engine.js", "engine.js", "application/javascript"),
          ("/document-reader/page.js", "page.js", "application/javascript"),
          ("/document-reader/fixture.js", "fixture.js", "application/javascript"),
-         ("/document-reader/style.css", "style.css", "text/css"))
+         ("/document-reader/style.css", "style.css", "text/css"),
+         ("/document-reader/zebra-cases.csv", "zebra-cases.csv", "text/csv"),
+         ("/document-reader/zebra-cases.xlsx", "zebra-cases.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
 
 def attach_public_reader(assets):
     """Add only these five bounded regular files; retain the prior homepage."""

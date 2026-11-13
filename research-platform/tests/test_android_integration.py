@@ -435,11 +435,24 @@ def apply_public_reader_transitions_20261113(expected, transitions):
     return expected
 
 
+
+TABLE_TRANSITIONS = ({'path': 'research-platform/backend/app.py', 'before': '420b53ef83479a768da875059a25b39a67af1c39', 'after': 'f311c2767f5861fd8a24f6eae325b3a356441938', 'baseline': '5e9a702c7b9a041d2eb91eff5b22bab02e618b27', 'reason': 'Table homepage bounded static export routes and downstream preservation layer.'},)
+def apply_table_transition(expected, entries=TABLE_TRANSITIONS):
+    if entries != TABLE_TRANSITIONS:
+        raise ValueError('Exact table transitions required')
+    result = dict(expected)
+    for entry in entries:
+        if result.get(entry['path']) != entry['before']:
+            raise ValueError('Transition after mismatch: ' + entry['path'])
+        result[entry['path']] = entry['after']
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
+    expected = apply_table_transition(expected)
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1532,7 +1545,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), current)
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_table_transition(current))
         self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
