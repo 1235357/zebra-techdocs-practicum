@@ -130,7 +130,45 @@ const pages=[
     "limits": "The current original forum request returned HTTP 403. Only the user's pre-existing 26 October archive was inspected for the question and replies. No retry or alternate network mirror was used. Current replies and any later resolution remain unknown.",
     "official": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/#plugin_configbundle",
     "forum": "https://developer.zebra.com/content/problem-receiving-broadcast-intent-tc21-and-datawedge-13"
-  }
+  },
+{
+  "id": "ehs-lifecycle",
+  "breadcrumb": "Enterprise Home Screen / 2.8 / Settings",
+  "title": "Enterprise Home Screen configuration",
+  "caseId": "EHS-CONFIG-INTENT-LIFECYCLE",
+  "version": "2.8",
+  "heading": "Choose the EHS outcome and verify each stage",
+  "paragraphs": [
+    "Use the settings and deployment procedure for the versions actually installed. Keep four observations separate: what User Mode shows, which kiosk app is selected, when a changed configuration is applied, and what starts after a device reboot.",
+    "Choose the intended result: For a User Mode web link, locate its complete <link> element within <applications>. Review the entry you intend to remove, preserve the other entries, and use the matching release's configuration-deployment procedure. This changes the displayed link; browser installation and device startup need separate checks.",
+    "Check both parts of kiosk configuration: For a locked-down single app, check the target under <kiosk> and the separate <kiosk_mode_enabled> setting. Match the package and any required activity to the installed app. In the EHS 2.8 reference, the enabled kiosk setting launches that selected app after EHS starts. An app listed for User Mode visibility does not by itself establish this startup configuration.",
+    "Identify the configuration that reaches the device: Record the installed EHS, EB and Android versions and identify the active configuration files before editing. For an EB integration, verify both enterprisehomescreen.xml and config.xml, using locations documented for the installed releases. A path shown in a different release is a comparison point, not evidence that an existing deployment is wrong. Use only an approved administration and deployment route.",
+    "Separate delivery from configuration application: Record when the edited file is delivered and when EHS applies it. The EHS 2.8 settings page distinguishes a running EHS instance from one in the background: the former applies a pushed configuration immediately, while the latter applies it on its next return to the foreground. Check the timing contract for the installed release rather than assuming that delivery or a reboot proves application.",
+    "Verify startup as a separate deployment stage: Before testing managed startup, establish that EB can run with the intended configuration. The EB 1.8 deployment procedure separately includes both configuration files, launching EB and EHS, assigning EHS as the Android default launcher, arranging EHS startup, and restarting the device. Inspect the effective management policy and observe EHS startup and the selected kiosk app launch separately. A successful enrollment launch or a launcher-chooser selection alone leaves the rest of that sequence unverified.",
+    "Keep platform conditions and missing evidence explicit: Apply a platform-specific note only after matching its Android version and symptom. The EB 1.8 KitKat startup note concerns Android 4.4 and a particular waiting prompt; it is not a general remedy for every failed launch. If XML structure, versions or policy evidence is missing, request a sanitized copy through an approved route and leave the diagnosis open. Preserve the existing security and recovery policy while investigating."
+  ],
+  "code": [],
+  "location": "Immediately after the second Link Removal list item and its closing list, before the next section.",
+  "originals": [],
+  "questions": [
+    "How can the default web link be removed from Enterprise Home Screen when holding its icon opens a browser-install prompt?",
+    "On an MC92N0 running Android managed through SOTI MobiControl, why does Enterprise Browser open the intended home page after enrollment but fail to launch after a reboot when Enterprise Home Screen is selected as the persistent launcher? Could the unregistered demo state or an omitted configuration explain the difference?"
+  ],
+  "questionLinks": [
+    {
+      "id": "ZF-00924fd080651624",
+      "url": "https://developer.zebra.com/thread/32937"
+    },
+    {
+      "id": "ZF-fbf5a630bfcb9f4f",
+      "url": "https://developer.zebra.com/thread/34664"
+    }
+  ],
+  "forum": "https://developer.zebra.com/thread/32937",
+  "official": "https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval",
+  "evidence": "/documentation-proposals/ehs-lifecycle/",
+  "limits": "Proposed editorial wording, not an official edit. EHS 2.8 and Enterprise Browser 1.8 are reference versions, not verified installed versions. Device, model, and reader tests: NOT_RUN. Original excerpts are not reproduced in this entry; consult the official source and evidence link."
+}
 ];
 if(typeof module === "object" && module.exports) module.exports=pages; else root.PUBLIC_REVISED_DOCUMENTS=pages;
 })(typeof window !== "undefined" ? window : globalThis);
