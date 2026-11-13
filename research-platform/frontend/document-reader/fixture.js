@@ -177,13 +177,13 @@ const pages=[
     "heading": "Complete archived Notify article with proposed additions",
     "paragraphs": [],
     "code": [],
-    "location": "Complete archived article; additions before the supported-scanner table and Example Code.",
+    "location": "Complete archived article; insertions before the scanner table and Example Code; replacement of the final cross-reference sentence in Result Codes.",
     "originals": [],
     "questions": [
       "A developer asks whether the Notify API works on TC21, reports an unsuccessful attempt with the sample linked from the DataWedge latest Notify page, and asks how to generate beeps programmatically on the device if that API is not supported.",
       "The original question was checked against the supplied archive dated 26 October 2026. Public-thread text retrieved through the web source also contains the later discussion summarized separately below. That retrieval does not establish a fresh HTTP capture or the historical state of the linked latest documentation."
     ],
-    "limits": "This full article is from the public archive snapshot, whose navigation identifies 15.0; latest is a moving URL, not proof of a frozen official release. Original vibration requirements and all code are unchanged. Two proposed explanatory additions only. No official approval or device testing is claimed. No 13.0 code patch is applied.",
+    "limits": "This full article is from the public archive snapshot, whose navigation identifies 15.0; latest is a moving URL, not proof of a frozen official release. Original vibration requirements and all code are unchanged. Two proposed explanatory insertions and one explicitly marked cross-reference replacement. No official approval or device testing is claimed. No 13.0 code patch is applied.",
     "official": "https://techdocs.zebra.com/datawedge/latest/guide/api/notify/",
     "forum": "https://developer.zebra.com/content/notify-api-and-tc21",
     "breadcrumb": "DataWedge / archived latest (15.0 navigation) / API",
@@ -191,12 +191,16 @@ const pages=[
     "archive": "https://github.com/1235357/zebra-public-site-archive/blob/3c7a0507231252772cfe707fe8fb4941ca968565/Zebra_TechDocs_Backup_2026-10-26/raw/96df3f0221c62bfd39c9e1e3.html",
     "sections": [
       "notify",
+      "comment-n1",
       "functionprototype",
       "parameters",
       "resultcodes",
+      "comment-n3",
+      "comment-n2",
       "examplecode",
       "revision-evidence"
-    ]
+    ],
+    "fullScope": "Complete archived article with two marked insertions and one marked cross-reference replacement. Numbered annotations explain each edit and link its forum basis. All original code is unchanged."
   },
   {
     "id": "import-latest",
@@ -224,12 +228,15 @@ const pages=[
       "functionprototype",
       "parameters",
       "mainbundle",
+      "comment-i1",
       "resultbundle",
+      "comment-i2",
       "examplecode",
       "importfilesusingthepathsdcardconfigfolder",
       "receiveresultsoftheimport",
       "revision-evidence"
-    ]
+    ],
+    "fullScope": "Complete archived article with two marked insertions; no original text deleted. Numbered annotations explain each edit and link its forum basis. All original code is unchanged."
   }
 ];
 if(typeof module === "object" && module.exports) module.exports=pages; else root.PUBLIC_REVISED_DOCUMENTS=pages;
