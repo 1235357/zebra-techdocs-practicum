@@ -289,6 +289,7 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
                   redoc_url=None, openapi_url=None, redirect_slashes=False)
     app.state.store = store
     original_enabled = any(route.startswith("/original/") for route in assets)
+    reader_paths = frozenset(("/", "/document-reader/engine.js", "/document-reader/page.js", "/document-reader/fixture.js", "/document-reader/style.css")) if public_read_only and "/document-reader/engine.js" in assets else frozenset()
 
     @app.middleware("http")
     async def secure_errors_and_headers(request, call_next):
@@ -298,6 +299,8 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
             response = _error(500, "INTERNAL_ERROR", "The local service could not complete the request.")
         headers = (ORIGINAL_SECURITY_HEADERS if original_enabled and request.url.path.startswith("/original/")
                    else SECURITY_HEADERS)
+        if request.url.path in reader_paths:
+            headers = {**headers, "Content-Security-Policy": headers["Content-Security-Policy"].replace("connect-src 'self'", "connect-src 'none'")}
         response.headers.update(headers)
         return response
 
@@ -356,6 +359,11 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
         return {"analysis": store.get_analysis(analysis_id)}
 
     @app.get("/")
+    @app.get("/case-review/")
+    @app.get("/document-reader/engine.js")
+    @app.get("/document-reader/page.js")
+    @app.get("/document-reader/fixture.js")
+    @app.get("/document-reader/style.css")
     @app.get("/app.js")
     @app.get("/style.css")
     @app.get("/concept-demo.js")
@@ -363,7 +371,10 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get("/review-workspace.js")
     @app.get("/review-workspace.css")
     def frontend(request: Request):
-        content, media_type = assets[request.url.path]
+        asset = assets.get(request.url.path)
+        if asset is None:
+            raise APIError(404, "NOT_FOUND", "Requested route was not found.")
+        content, media_type = asset
         return Response(content=content, media_type=media_type)
 
     @app.get("/original/")

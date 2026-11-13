@@ -65,7 +65,7 @@ class WorkflowCoverageTests(unittest.TestCase):
 
     def test_production_main_section_once_and_readonly(self):
         with no_database_or_network(), TestClient(production()) as client:
-            response = client.get('/')
+            response = client.get('/case-review/')
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.content.count(MARKER), 1)
             self.assertEqual(response.content.count(report.WORKFLOW_COVERAGE), 1)
@@ -80,13 +80,13 @@ class WorkflowCoverageTests(unittest.TestCase):
         with TestClient(report.create_mobile_evidence_app(enable_original_snapshot=True)) as old:
             baseline = old.get('/').content
         with no_database_or_network(), TestClient(production()) as client:
-            self.assertEqual(client.get('/').content.replace(report.WORKFLOW_COVERAGE, b'', 1), baseline)
+            self.assertEqual(client.get('/case-review/').content.replace(report.WORKFLOW_COVERAGE, b'', 1), baseline)
 
     def test_alternating_factories_do_not_leak_or_accumulate_state(self):
         with no_database_or_network(), TestClient(production()) as enabled, TestClient(
                 report.create_mobile_evidence_app(enable_original_snapshot=True)) as disabled:
             for _ in range(6):
-                self.assertEqual(enabled.get('/').content.count(MARKER), 1)
+                self.assertEqual(enabled.get('/case-review/').content.count(MARKER), 1)
                 self.assertNotIn(MARKER, disabled.get('/').content)
         with TestClient(report.create_mobile_evidence_app()) as later:
             self.assertNotIn(MARKER, later.get('/').content)

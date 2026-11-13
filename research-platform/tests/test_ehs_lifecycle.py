@@ -369,9 +369,150 @@ def preservation_expectations_tc21_20261111(historical, tc21, root=ROOT):
     return expected
 
 
+# Third dated transition. Historical maps and both 20261111 ledgers stay fixed.
+# Dependencies are pinned Android -> Device Readiness -> EHS; never this file.
+TRANSITIONS_PUBLIC_READER_20261113 = ({'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/backend/app.py',
+  'before': 'e209c152f46fefcebf7bdfba85cd8a76e112419c',
+  'after': '420b53ef83479a768da875059a25b39a67af1c39',
+  'reason': 'Register the exact public reader and retained case-review routes.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/backend/vercel_runtime.py',
+  'before': 'e0c15c0aa493fe23679510a96546b6534c35ca0c',
+  'after': 'c3b27c3d405ec3fe5e459c0f381fa90ae51ea328',
+  'reason': 'Select the public reader homepage without changing protected modes.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_combined_site_candidate.py',
+  'before': '72a6cfa17dba7297478d7d1e32ba163ea200e31d',
+  'after': '71014555ed46b8717caaaa9fbcc99c6fa291819b',
+  'reason': 'Check the retained evidence homepage at its explicit case-review route.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_documentation_proposals.py',
+  'before': '4ba1a0e0ab3d99617e00763dc474619b20441b9a',
+  'after': 'd015265c20a4c85212dae1c7807843fa77274778',
+  'reason': 'Check preserved proposal links at the retained case-review route.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_method_analysis.py',
+  'before': '1b6ceca4e0c207db60839260e470d6aa3d722786',
+  'after': '6b07805e3d57331f500726d6f7c099883fdb83f7',
+  'reason': 'Check preserved method-analysis links at the retained case-review route.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_source_context_preview.py',
+  'before': 'ca5587367c3ead3da6fc468b92e23d02eb033a7a',
+  'after': '177587955e307981cacb8932637cc59ec3f2441b',
+  'reason': 'Check preserved source-context rendering at the retained case-review route.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_workflow_coverage.py',
+  'before': 'e5b364333e1fac3aa1013f60570d76106f85dbf9',
+  'after': '3fcd55ab81a692650c80fe5755d3d6c291763da7',
+  'reason': 'Check preserved workflow rendering at the retained case-review route.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_android_integration.py',
+  'before': 'e5e8348c970439a3dd71f1a8f95ac8ef7038364f',
+  'after': '868ef3ea6e1f34a78f2b7fcb61709404262e237a',
+  'reason': 'Extend the Android preservation guard with the explicit public-reader transition.'},
+ {'algorithm': 'git-blob-sha1',
+  'release': 'public-inline-reader-20261113',
+  'baseline': '7184821dfeff8491cfcb7a9649313a48492735a5',
+  'path': 'research-platform/tests/test_device_readiness.py',
+  'before': 'd5459841ca3eb113dcc243eb77e367ef2131da02',
+  'after': 'ab37a945c52b9fc900bd5cc094997aac5fa79cb4',
+  'reason': 'Extend the Device Readiness preservation guard after the Android guard.'})
+
+
+def apply_public_reader_transitions_20261113(expected, transitions):
+    """Validate the third dated layer without reading or repinning actual bytes."""
+    expected = dict(expected)
+    allowed = (('research-platform/backend/app.py',
+  'Register the exact public reader and retained case-review routes.'),
+ ('research-platform/backend/vercel_runtime.py',
+  'Select the public reader homepage without changing protected modes.'),
+ ('research-platform/tests/test_combined_site_candidate.py',
+  'Check the retained evidence homepage at its explicit case-review route.'),
+ ('research-platform/tests/test_documentation_proposals.py',
+  'Check preserved proposal links at the retained case-review route.'),
+ ('research-platform/tests/test_method_analysis.py',
+  'Check preserved method-analysis links at the retained case-review route.'),
+ ('research-platform/tests/test_source_context_preview.py',
+  'Check preserved source-context rendering at the retained case-review route.'),
+ ('research-platform/tests/test_workflow_coverage.py',
+  'Check preserved workflow rendering at the retained case-review route.'),
+ ('research-platform/tests/test_android_integration.py',
+  'Extend the Android preservation guard with the explicit public-reader transition.'),
+ ('research-platform/tests/test_device_readiness.py',
+  'Extend the Device Readiness preservation guard after the Android guard.'))
+    fields = {'algorithm', 'release', 'baseline', 'path', 'before', 'after', 'reason'}
+    if type(transitions) not in (tuple, list):
+        raise ValueError('Transition ledger must be a tuple or list')
+    seen = set()
+    for entry in transitions:
+        if type(entry) is not dict or set(entry) != fields:
+            raise ValueError('Unknown or missing transition fields')
+        if any(type(value) is not str for value in entry.values()):
+            raise ValueError('Transition fields must be strings')
+        path = entry['path']
+        if path in seen:
+            raise ValueError('Duplicate transition path')
+        seen.add(path)
+        if path not in expected:
+            raise ValueError('Orphan transition path')
+        if path not in dict(allowed):
+            raise ValueError('Unapproved transition path')
+        for key, value in (('algorithm', 'git-blob-sha1'),
+                           ('release', 'public-inline-reader-20261113'),
+                           ('baseline', '7184821dfeff8491cfcb7a9649313a48492735a5'),
+                           ('reason', dict(allowed)[path])):
+            if entry[key] != value:
+                raise ValueError('Wrong transition ' + key)
+        for key in ('before', 'after'):
+            value = entry[key]
+            if len(value) != 40 or any(c not in '0123456789abcdef' for c in value):
+                raise ValueError('Invalid transition digest')
+        if entry['before'] != expected[path]:
+            raise ValueError('Broken transition before chain')
+        if entry['after'] == entry['before']:
+            raise ValueError('No-op transition')
+        expected[path] = entry['after']
+    if tuple(entry['path'] for entry in transitions) != tuple(path for path, _ in allowed):
+        raise ValueError('Exact transition targets and order required')
+    return expected
+
+
+def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
+    """Apply all three exact layers, then check every original-map file once."""
+    expected = apply_public_reader_transitions_20261113(
+        apply_tc21_transitions_20261111(
+            apply_historical_transitions_20261111(historical), tc21), public_reader)
+    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
+    for path, wanted in expected.items():
+        raw = (root / path).read_bytes()
+        actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+        if actual != wanted:
+            label = 'Transition after mismatch: ' if path in seen else 'Preserved baseline mismatch: '
+            raise ValueError(label + path)
+    return expected
+
+
 def preservation_expectations_20261111(transitions, root=ROOT):
-    """Compatibility entry point verifies the current two-layer tree."""
-    return preservation_expectations_tc21_20261111(transitions, TRANSITIONS_TC21_20261111, root)
+    """Compatibility entry point verifies the explicitly dated current tree."""
+    return preservation_expectations_public_reader_20261113(
+        transitions, TRANSITIONS_TC21_20261111, TRANSITIONS_PUBLIC_READER_20261113, root)
 
 
 class Elements(HTMLParser):
@@ -860,7 +1001,7 @@ class EHSLifecycleTests(unittest.TestCase):
         with no_database_or_network(), forbid_file_access(forbidden):
             app = vercel_runtime.create_vercel_app(values(branch='main', environment='production'))
             with TestClient(app) as client:
-                home = client.get('/')
+                home = client.get('/case-review/')
                 self.assertEqual(home.content.count(('href="' + ROUTE + '"').encode()), 1)
                 for route, name, content_type in ROUTES:
                     response = client.get(route)
@@ -896,11 +1037,11 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 304)
+        self.assertEqual(len(manifest), 312)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
-    def test_347_original_blobs_and_dated_359_file_inventory(self):
+    def test_347_original_blobs_and_dated_369_file_inventory(self):
         self.assertEqual(len(BASELINE_BLOBS), 347)
         for relative, expected in preservation_expectations_20261111(TRANSITIONS_20261111).items():
             raw = (ROOT / relative).read_bytes()
@@ -908,8 +1049,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_inventory_tc21_20261111(files)
-        self.assertEqual(len(files), 361)
+        validate_inventory_public_reader_20261113(files)
+        self.assertEqual(len(files), 369)
 
 
 CHANGE_SCOPE = {
@@ -1400,7 +1541,9 @@ class TC21PreservationTests20261111(unittest.TestCase):
     def test_pure_layers_do_not_read_and_current_wrapper_reads_each_file_once(self):
         with patch.object(Path, 'read_bytes', side_effect=AssertionError('Pure helper read disk')):
             historical = apply_historical_transitions_20261111(TRANSITIONS_20261111)
-            current = apply_tc21_transitions_20261111(historical, TRANSITIONS_TC21_20261111)
+            current = apply_public_reader_transitions_20261113(
+                apply_tc21_transitions_20261111(historical, TRANSITIONS_TC21_20261111),
+                TRANSITIONS_PUBLIC_READER_20261113)
         reads = []
         original_read = Path.read_bytes
         def observe(path):
@@ -1414,7 +1557,8 @@ class TC21PreservationTests20261111(unittest.TestCase):
         authorized = {r['path'] for r in rows}
         rows[0]['path'] = next(p for p in BASELINE_BLOBS if p not in authorized)
         with self.assertRaisesRegex(ValueError, 'Unapproved transition path'):
-            preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+            preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, rows, TRANSITIONS_PUBLIC_READER_20261113)
 
     def test_current_exact_union_and_actual_bytes(self):
         original = dict(BASELINE_BLOBS)
@@ -1422,7 +1566,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
         self.assertEqual(BASELINE_BLOBS, original)
         self.assertEqual(set(current), set(original))
         self.assertEqual({p for p in original if current[p] != original[p]},
-                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111})
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113})
 
     def test_second_layer_metadata_and_chain_mutations(self):
         changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},
@@ -1434,22 +1578,26 @@ class TC21PreservationTests20261111(unittest.TestCase):
                 rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
                 rows[0].update(change)
                 with self.assertRaises(ValueError):
-                    preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+                    preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, rows, TRANSITIONS_PUBLIC_READER_20261113)
         for rows in ({}, [], list(reversed(TRANSITIONS_TC21_20261111)),
                      list(TRANSITIONS_TC21_20261111[:-1]),
                      list(TRANSITIONS_TC21_20261111) + [TRANSITIONS_TC21_20261111[0]]):
             with self.assertRaises(ValueError):
-                preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+                preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, rows, TRANSITIONS_PUBLIC_READER_20261113)
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
         rows[0].pop('reason')
         with self.assertRaises(ValueError):
-            preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+            preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, rows, TRANSITIONS_PUBLIC_READER_20261113)
 
     def test_second_layer_wrong_after_and_changed_disk(self):
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
         rows[0]['after'] = '0' * 40
         with self.assertRaisesRegex(ValueError, 'Transition after mismatch'):
-            preservation_expectations_tc21_20261111(TRANSITIONS_20261111, rows)
+            preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, rows, TRANSITIONS_PUBLIC_READER_20261113)
         target = ROOT / TRANSITIONS_TC21_20261111[0]['path']
         original_read = Path.read_bytes
         def changed_read(path):
@@ -1505,6 +1653,152 @@ class TC21InventoryTests20261111(unittest.TestCase):
                           ADDITIONS_TC21_20261111 + ('unlisted',)):
             with self.assertRaises(ValueError):
                 validate_inventory_tc21_20261111(files, additions)
+
+
+
+class PublicReaderPreservationTests20261113(unittest.TestCase):
+    def test_third_layer_is_pure_and_preserves_exact_map_scope(self):
+        original = dict(BASELINE_BLOBS)
+        with patch.object(Path, 'read_bytes', side_effect=AssertionError('Pure helper read disk')):
+            second = apply_tc21_transitions_20261111(
+                apply_historical_transitions_20261111(TRANSITIONS_20261111), TRANSITIONS_TC21_20261111)
+            saved_second = dict(second)
+            current = apply_public_reader_transitions_20261113(second, TRANSITIONS_PUBLIC_READER_20261113)
+        self.assertEqual(BASELINE_BLOBS, original)
+        self.assertEqual(second, saved_second)
+        self.assertEqual(set(current), set(original))
+        self.assertEqual({path for path in second if second[path] != current[path]},
+                         {row['path'] for row in TRANSITIONS_PUBLIC_READER_20261113})
+        self.assertNotIn(str(Path(__file__).relative_to(ROOT)), current)
+
+    def test_third_layer_rejects_malformed_or_unapproved_entries(self):
+        allowed = {row['path'] for row in TRANSITIONS_PUBLIC_READER_20261113}
+        changes = (
+            ({'algorithm': 'sha256'}, 'Wrong transition algorithm'),
+            ({'release': 'wrong'}, 'Wrong transition release'),
+            ({'baseline': '0' * 40}, 'Wrong transition baseline'),
+            ({'reason': 'wrong'}, 'Wrong transition reason'),
+            ({'path': 'unlisted'}, 'Orphan transition path'),
+            ({'path': next(path for path in BASELINE_BLOBS if path not in allowed)}, 'Unapproved transition path'),
+            ({'before': '0' * 40}, 'Broken transition before chain'),
+            ({'after': 'bad'}, 'Invalid transition digest'),
+            ({'after': True}, 'Transition fields must be strings'),
+            ({'extra': 'field'}, 'Unknown or missing transition fields'),
+            ({'after': TRANSITIONS_PUBLIC_READER_20261113[0]['before']}, 'No-op transition'),
+        )
+        for change, message in changes:
+            with self.subTest(change=change):
+                rows = copy.deepcopy(list(TRANSITIONS_PUBLIC_READER_20261113))
+                rows[0].update(change)
+                with self.assertRaisesRegex(ValueError, message):
+                    preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, TRANSITIONS_TC21_20261111, rows)
+        for rows in ({}, [], list(reversed(TRANSITIONS_PUBLIC_READER_20261113)),
+                     list(TRANSITIONS_PUBLIC_READER_20261113[:-1]),
+                     list(TRANSITIONS_PUBLIC_READER_20261113) + [TRANSITIONS_PUBLIC_READER_20261113[0]]):
+            with self.assertRaises(ValueError):
+                preservation_expectations_public_reader_20261113(
+                    TRANSITIONS_20261111, TRANSITIONS_TC21_20261111, rows)
+        rows = copy.deepcopy(list(TRANSITIONS_PUBLIC_READER_20261113))
+        rows[0].pop('reason')
+        with self.assertRaisesRegex(ValueError, 'Unknown or missing transition fields'):
+            preservation_expectations_public_reader_20261113(
+                TRANSITIONS_20261111, TRANSITIONS_TC21_20261111, rows)
+
+    def test_wrong_after_and_each_changed_file_fail_at_the_exact_target(self):
+        for entry in TRANSITIONS_PUBLIC_READER_20261113:
+            with self.subTest(path=entry['path'], mutation='after digest'):
+                rows = copy.deepcopy(list(TRANSITIONS_PUBLIC_READER_20261113))
+                next(row for row in rows if row['path'] == entry['path'])['after'] = '0' * 40
+                with self.assertRaises(ValueError) as raised:
+                    preservation_expectations_public_reader_20261113(
+                        TRANSITIONS_20261111, TRANSITIONS_TC21_20261111, rows)
+                self.assertEqual(str(raised.exception), 'Transition after mismatch: ' + entry['path'])
+            target = ROOT / entry['path']
+            original_read = Path.read_bytes
+            def changed_read(path):
+                raw = original_read(path)
+                return raw + b'UNREVIEWED' if path == target else raw
+            with self.subTest(path=entry['path'], mutation='actual bytes'), patch.object(Path, 'read_bytes', new=changed_read):
+                with self.assertRaises(ValueError) as raised:
+                    preservation_expectations_20261111(TRANSITIONS_20261111)
+                self.assertEqual(str(raised.exception), 'Transition after mismatch: ' + entry['path'])
+
+    def test_prior_after_cannot_break_third_layer_before(self):
+        rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
+        overlap = {row['path'] for row in TRANSITIONS_PUBLIC_READER_20261113}
+        next(row for row in rows if row['path'] in overlap)['after'] = '0' * 40
+        with self.assertRaisesRegex(ValueError, 'Broken transition before chain'):
+            preservation_expectations_public_reader_20261113(
+                TRANSITIONS_20261111, rows, TRANSITIONS_PUBLIC_READER_20261113)
+
+    def test_untouched_file_mutation_is_not_a_transition(self):
+        allowed = {row['path'] for row in
+                   TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113}
+        protected = next(path for path in BASELINE_BLOBS if path not in allowed)
+        target = ROOT / protected
+        original_read = Path.read_bytes
+        def changed_read(path):
+            raw = original_read(path)
+            return raw + b'UNREVIEWED' if path == target else raw
+        with patch.object(Path, 'read_bytes', new=changed_read):
+            with self.assertRaises(ValueError) as raised:
+                preservation_expectations_20261111(TRANSITIONS_20261111)
+        self.assertEqual(str(raised.exception), 'Preserved baseline mismatch: ' + protected)
+
+
+# These eight additions belong only to the 20261113 reader increment.
+# Both 20261111 inventory layers and the original CHANGE_SCOPE remain unchanged.
+ADDITIONS_PUBLIC_READER_20261113 = ('research-platform/backend/document_reader.py',
+ 'research-platform/frontend/document-reader.test.js',
+ 'research-platform/frontend/document-reader/engine.js',
+ 'research-platform/frontend/document-reader/fixture.js',
+ 'research-platform/frontend/document-reader/index.html',
+ 'research-platform/frontend/document-reader/page.js',
+ 'research-platform/frontend/document-reader/style.css',
+ 'research-platform/tests/test_document_reader.py')
+
+
+def validate_inventory_public_reader_20261113(files, additions=ADDITIONS_PUBLIC_READER_20261113):
+    allowed = ('research-platform/backend/document_reader.py',
+ 'research-platform/frontend/document-reader.test.js',
+ 'research-platform/frontend/document-reader/engine.js',
+ 'research-platform/frontend/document-reader/fixture.js',
+ 'research-platform/frontend/document-reader/index.html',
+ 'research-platform/frontend/document-reader/page.js',
+ 'research-platform/frontend/document-reader/style.css',
+ 'research-platform/tests/test_document_reader.py')
+    if type(additions) is not tuple or additions != allowed:
+        raise ValueError('Exact public-reader additions required')
+    historical = set(BASELINE_BLOBS) | CHANGE_SCOPE | set(ADDITIONS_20261111) | set(ADDITIONS_TC21_20261111)
+    if set(additions) & historical:
+        raise ValueError('Public-reader additions overlap historical inventory')
+    if len(files) != 369 or len(set(files)) != 369 or not set(additions) <= set(files):
+        raise ValueError('Exact distinct public-reader inventory required')
+    validate_inventory_tc21_20261111(set(files) - set(additions))
+
+
+class PublicReaderInventoryTests20261113(unittest.TestCase):
+    def test_inventory_adds_exactly_eight_files_to_the_unchanged_361_file_layer(self):
+        historical = set(BASELINE_BLOBS) | CHANGE_SCOPE | set(ADDITIONS_20261111) | set(ADDITIONS_TC21_20261111)
+        validate_inventory_tc21_20261111(historical)
+        self.assertEqual(len(historical), 361)
+        files = historical | set(ADDITIONS_PUBLIC_READER_20261113)
+        validate_inventory_public_reader_20261113(files)
+        self.assertEqual(len(files), 369)
+        for rows in (files - {ADDITIONS_PUBLIC_READER_20261113[0]}, files | {'unlisted'},
+                     list(files) + [ADDITIONS_PUBLIC_READER_20261113[0]],
+                     (files - {ADDITIONS_PUBLIC_READER_20261113[0]}) | {'promoted'},
+                     (files - {next(iter(BASELINE_BLOBS))}) | {'unlisted'},
+                     files | {'baseline/research-platform/backend/app.py'}):
+            with self.assertRaises(ValueError):
+                validate_inventory_public_reader_20261113(rows)
+        for additions in ((), list(ADDITIONS_PUBLIC_READER_20261113),
+                          tuple(reversed(ADDITIONS_PUBLIC_READER_20261113)), ADDITIONS_TC21_20261111,
+                          ADDITIONS_PUBLIC_READER_20261113 + ('unlisted',)):
+            with self.assertRaises(ValueError):
+                validate_inventory_public_reader_20261113(files, additions)
+
 
 if __name__ == '__main__':
     unittest.main()

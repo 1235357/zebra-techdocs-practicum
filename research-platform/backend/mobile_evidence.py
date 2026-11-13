@@ -85,7 +85,7 @@ def _batch_review_assets():
             os.close(descriptor)
 
 
-def create_mobile_evidence_app(*, enable_original_snapshot=False, enable_workflow_coverage=False):
+def create_mobile_evidence_app(*, enable_original_snapshot=False, enable_workflow_coverage=False, enable_public_reader=False):
     # Public-only fixed data. No Preview configuration, driver, model, or I/O service.
     assets = _frontend_assets(ROOT / "frontend", allow_original_snapshot=enable_original_snapshot)
     report_assets = {**_report_assets(), **_batch_review_assets()}
@@ -94,6 +94,9 @@ def create_mobile_evidence_app(*, enable_original_snapshot=False, enable_workflo
         raise StartupError("Fixed homepage report insertion point is unavailable")
     coverage = WORKFLOW_COVERAGE if enable_workflow_coverage else b""
     assets["/"] = (home.replace(HOME_MARKER, HOME_LINK + coverage + HOME_MARKER, 1), media_type)
+    if enable_public_reader:
+        from .document_reader import attach_public_reader
+        assets = attach_public_reader(assets)
     app = _compose_app(PublicEvidence(load_seed(ROOT / "data" / "seed.json")),
                        assets, None, public_read_only=True)
 

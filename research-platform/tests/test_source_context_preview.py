@@ -107,7 +107,7 @@ class SourceContextPreviewTests(unittest.TestCase):
         sentinel = object()
         with no_database_or_network(), patch.object(report, 'create_mobile_evidence_app', return_value=sentinel) as factory:
             self.assertIs(runtime.create_vercel_app(values(branch='main', environment='production')), sentinel)
-            factory.assert_called_once_with(enable_original_snapshot=True, enable_workflow_coverage=True)
+            factory.assert_called_once_with(enable_original_snapshot=True, enable_workflow_coverage=True, enable_public_reader=True)
         with no_database_or_network(), patch('backend.public_demo.create_public_demo_app', return_value=sentinel) as factory:
             self.assertIs(runtime.create_vercel_app(values(environment='production')), sentinel)
             factory.assert_called_once_with(enable_original_snapshot=False)

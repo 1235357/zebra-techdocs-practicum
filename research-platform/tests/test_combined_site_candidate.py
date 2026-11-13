@@ -66,7 +66,7 @@ class CombinedSiteCandidateTests(unittest.TestCase):
 
     def test_home_composes_both_features_once_and_in_order(self):
         with no_database_or_network(), TestClient(production()) as client:
-            home = client.get('/').content
+            home = client.get('/case-review/').content
             self.assertEqual(home.count(report.HOME_LINK), 1)
             self.assertEqual(home.count(report.WORKFLOW_COVERAGE), 1)
             self.assertEqual(home.count(b'href="/documentation-proposals/#case-index"'), 1)

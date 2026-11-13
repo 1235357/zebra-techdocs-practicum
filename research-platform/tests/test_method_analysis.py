@@ -150,7 +150,7 @@ class MethodAnalysisTests(unittest.TestCase):
                 self.assertIn("script-src 'self'", r.headers['content-security-policy'])
                 for method in ('POST', 'PUT', 'PATCH', 'DELETE'):
                     self.assertEqual(client.request(method, route, content=b'{}').status_code, 404)
-            self.assertEqual(client.get('/').text.count('href="/method-analysis/"'), 1)
+            self.assertEqual(client.get('/case-review/').text.count('href="/method-analysis/"'), 1)
             self.assertEqual(len(client.get('/api/cases').json()['cases']), 7)
             from test_tc21_receiver_profile import assert_collection
             collection = client.get('/documentation-proposals/').text
@@ -780,7 +780,7 @@ class ObservationRouteTests(unittest.TestCase):
                                     ('/method-comparison/tc75/evidence.json', 'tc75-pair.json'),
                                     ('/method-comparison/tc75/style.css', 'tc75-pair.css')):
                 self.assertEqual(client.get(route).content, (ROOT / builder.OUTPUT / filename).read_bytes())
-            home = client.get('/').text
+            home = client.get('/case-review/').text
             self.assertEqual(home.count('href="/method-analysis/"'), 1)
             for count in ('2,854', '1,394', '143 batches'):
                 self.assertIn(count, home)

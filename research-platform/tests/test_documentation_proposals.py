@@ -162,7 +162,7 @@ class DocumentationProposalsRouteTests(unittest.TestCase):
             response=client.get(ROUTE);self.assertEqual(response.status_code,200);self.assertEqual(response.content,(ROOT/builder.OUTPUT).read_bytes())
             for key,value in SECURITY_HEADERS.items():self.assertEqual(response.headers[key],value)
             self.assertEqual(client.get('/mobile-evidence/style.css').status_code,200)
-            home=client.get('/').text;index=client.get('/mobile-evidence/').text
+            home=client.get('/case-review/').text;index=client.get('/mobile-evidence/').text
             self.assertIn('href="'+ROUTE+'#case-index"',home)
             for cid in builder.CASE_IDS:self.assertIn('href="'+ROUTE+'#'+cid+'"',index)
             self.assertNotIn('/documentation-proposals/#ZF-591fcb7c1d264bcd',index)
