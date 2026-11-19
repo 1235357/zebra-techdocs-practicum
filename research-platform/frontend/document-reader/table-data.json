@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,7 +165,7 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -186,7 +186,7 @@
       "Version-label clarification; runtime relevance not established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -207,7 +207,7 @@
       "Source-only navigation defect; not a device root cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -228,7 +228,7 @@
       "Documentation clarification; actual value source unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -249,7 +249,7 @@
       "Documentation discoverability; device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -270,7 +270,7 @@
       "Documentation contradiction; no device outcome established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -291,7 +291,7 @@
       "Documentation distinction; API coverage and device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -312,7 +312,7 @@
       "Documentation discoverability; runtime cause unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -333,7 +333,7 @@
       "Documentation discoverability; no verified device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -354,7 +354,7 @@
       "Documentation discoverability; no verified device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -375,7 +375,7 @@
       "Documentation discoverability; no known device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -396,7 +396,7 @@
       "Documentation discoverability; no known device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -417,7 +417,7 @@
       "Ambiguous presentation; no device cause established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -438,7 +438,7 @@
       "Example interpretation and discoverability; no device cause established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -459,7 +459,7 @@
       "Setting scope clarification; no device cause established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -480,7 +480,7 @@
       "Workflow discoverability; no compatibility or runtime diagnosis",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -501,7 +501,7 @@
       "Feature introduced in 11.4; no workflow constant or compatibility conclusion",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -522,7 +522,7 @@
       "Current docs already explain licensing; additional UI routing, not a device diagnosis",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -543,7 +543,7 @@
       "Command, power and removal are distinct; physical removal event needs Zebra confirmation",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -564,7 +564,7 @@
       "No upgrade cause or device compatibility conclusion",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -585,7 +585,7 @@
       "Documented type mismatch; processing cause and custom controller support unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -606,7 +606,7 @@
       "Documentation should explain read preparation; specific setup and device cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -627,7 +627,7 @@
       "Documentation scope clarification; does not establish how to configure an MC2200 indicator",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -648,7 +648,7 @@
       "Doc text correction; distinct keyboard-picker control not verified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -669,7 +669,7 @@
       "Result/status clarification; not a device fix or diagnosis",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -690,7 +690,7 @@
       "Navigation and preflight correction; not a scanner compatibility or device fix",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -711,7 +711,7 @@
       "Clarifies two levels of control; not a MAUI implementation or a verified device fix",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -732,7 +732,7 @@
       "Clarifies documented app-side selection. Does not verify unattended pairing or device compatibility",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -753,7 +753,7 @@
       "Clarifies documented collection and observation; not a device diagnosis or forced refresh API",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
       "2026-11-19"
     ],
     [
@@ -774,7 +774,28 @@
       "Clarifies fields already documented; no new endpoint, device compatibility or queried values",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r37",
+      "public-table-20261119-r39",
+      "2026-11-19"
+    ],
+    [
+      "ZF-87cd0654309e19d4",
+      "Enterprise Browser · RhoFile",
+      "Scoped-storage path and applicability (project assessment)",
+      "https://techdocs.zebra.com/enterprise-browser/5-6/api/file/#iclassfafaexclamationcircleariahiddentruestylecolorff0000isdcardaccess",
+      "The Remarks use an incomplete path and do not separate Enterprise Browser JavaScript file migration from deploying configuration files.",
+      "Scope the shared-path restriction to legacy EB file I/O, give the same-edition guide’s full app-specific path, and distinguish cross-app access.",
+      "Public forum (archived)",
+      "A public web-app planning thread asks, among seven topics, how Android 13+ file storage differs between Chrome and Enterprise Browser.",
+      "https://developer.zebra.com/content/zebra-android-web-application-development-datawedge-and-enterprise-browser-integration-1",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/eb56-rhofile/index.html#android-scoped-storage-paths",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/eb56-rhofile/provenance.html#evidence",
+      "Enterprise Browser 5.6 RhoFile and Scoped Storage Guide",
+      "Installed EB build, Android build, destination, and intended reader not confirmed",
+      "Static full RhoFile body: 161 headings and five code blocks; dynamic version filters not reproduced",
+      "Covers workstream 4 of seven only, EB JavaScript file I/O scope; no Chrome, permission, or Android 13 runtime guarantee",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r39",
       "2026-11-19"
     ]
   ]

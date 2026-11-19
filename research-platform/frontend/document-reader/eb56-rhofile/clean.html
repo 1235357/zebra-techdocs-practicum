@@ -1,0 +1,1167 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>RhoFile | Enterprise Browser 5.6 review</title><link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/api/file/#iclassfafaexclamationcircleariahiddentruestylecolorff0000isdcardaccess">Official source</a><p>Enterprise Browser 5.6 · ZF-87cd0654309e19d4 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#android-scoped-storage-paths">Revision marks</a> · <a href="clean.html#android-scoped-storage-paths">Clean revision</a> · <a href="original.html#iclassfafaexclamationcircleariahiddentruestylecolorff0000isdcardaccess">Original</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">TechDocs static article preview. Dynamic version filtering is not reproduced.</p><h1>RhoFile</h1><div class="layout"><nav aria-label="Article contents"><ul><li><a href="#overview">Overview</a></li><li><a href="#enablingtheapi">Enabling the API</a></li><li><a href="#methods">Methods</a></li><li><a href="#remarks">Remarks</a></li><li><a href="#examples">Examples</a></li></ul></nav><article><p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview"><span></span></a>Overview</h2>
+
+<p>This API provides several methods for access to files and folders found on the device's local file system.</p>
+
+<h2 id="enablingtheapi" class="anchor"><a class="heading-anchor" href="#enablingtheapi"><span></span></a>Enabling the API</h2>
+
+<p>There are two methods of enabling the RhoFile API:</p>
+
+<ul>
+<li>Include all ebapi modules</li>
+
+<li>Include only the required API modules</li>
+</ul>
+
+<p>For either of these methods, you'll need to include files from the <code>/Enterprise Browser/JavaScript Files/Enterprise Browser</code> directory on the computer that you installed the Enterprise Browser.</p>
+
+<h3 id="includealljsapimodules" class="anchor"><a class="heading-anchor" href="#includealljsapimodules"><span></span></a>Include all JS API modules</h3>
+
+<p>To include all JS APIs, copy the ebapi-modules.js file to a location accessible by the app's files and include a reference to the JavaScript file in the app's HTML. For instance, to include the modules file in the app's <code>index.html</code>, copy the file to the same directory as that <code>index.html</code> and add the following line to the HTML's HEAD section:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="tag">&lt;script</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text/javascript"</span><span class="pln"> </span><span class="atn">charset</span><span class="pun">=</span><span class="atv">"utf-8"</span><span class="pln"> </span><span class="atn">src</span><span class="pun">=</span><span class="atv">"ebapi-modules.js"</span><span class="tag">&gt;&lt;/script&gt;</span></code></pre>
+
+<blockquote>
+  <p>Note: that the pathing for this file is relative to the current page.</p>
+</blockquote>
+
+<p>This will define the EB class within the page. Any page you need to use the modules will need to have the .js file included in this fashion.</p>
+
+<h3 id="includeonlytherequiredmodules" class="anchor"><a class="heading-anchor" href="#includeonlytherequiredmodules"><span></span></a>Include only the required modules</h3>
+
+<p>To include single APIs, you must first include the <code>ebapi.js</code> in your HTML as well as the API file you want to use. For instance, to use the RhoFile API, I would add the following code to my HTML file(s), assuming the API files have been copied to the same directory as the HTML.</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="tag">&lt;script</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text/javascript"</span><span class="pln"> </span><span class="atn">charset</span><span class="pun">=</span><span class="atv">"utf-8"</span><span class="pln"> </span><span class="atn">src</span><span class="pun">=</span><span class="atv">"ebapi.js"</span><span class="tag">&gt;&lt;/script&gt;</span><span class="pln">
+</span><span class="tag">&lt;script</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text/javascript"</span><span class="pln"> </span><span class="atn">charset</span><span class="pun">=</span><span class="atv">"utf-8"</span><span class="pln"> </span><span class="atn">src</span><span class="pun">=</span><span class="atv">"eb.file.js"</span><span class="tag">&gt;&lt;/script&gt;</span></code></pre>
+
+<p>The ebapi.js file is necessary for all single API inclusions.</p>
+
+<h2 id="methods" class="anchor"><a class="heading-anchor" href="#methods"><span></span></a>Methods</h2>
+
+<h3 id="basenamespanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#basenamespanclasstextinfostringspanpath"><span></span></a>basename(<span class="text-info">STRING</span> path)</h3>
+
+<p>Return basename part for the specified path. Will remove any prefix up to the last path separator ('/' or '\' depending on platform). Example: for path '/full/path/to/file.ext' basename will return 'file.ext'. </p>
+
+<h4 id="parameters" class="anchor"><a class="heading-anchor" href="#parameters"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path for which basename is given. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback" class="anchor"><a class="heading-anchor" href="#callback"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">STRING</span></p><ul></ul><p></p>
+
+<h4 id="returns" class="anchor"><a class="heading-anchor" href="#returns"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : Basename part for the given path.</li>
+</ul>
+
+<h4 id="platforms" class="anchor"><a class="heading-anchor" href="#platforms"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess" class="anchor"><a class="heading-anchor" href="#methodaccess"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.basename(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="spanclasslabellabelinversedestructorspanclose" class="anchor"><a class="heading-anchor" href="#spanclasslabellabelinversedestructorspanclose"><span></span></a><span class="label label-inverse"> Destructor</span> close()</h3>
+
+<p>Closes file. Once Close method is invoked, no file object will be alive.</p>
+
+<h4 id="parameters-1" class="anchor"><a class="heading-anchor" href="#parameters-1"><span></span></a>Parameters</h4>
+
+<ul><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="returns-1" class="anchor"><a class="heading-anchor" href="#returns-1"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>Void</li>
+</ul>
+
+<h4 id="platforms-1" class="anchor"><a class="heading-anchor" href="#platforms-1"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-1" class="anchor"><a class="heading-anchor" href="#methodaccess-1"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method is a destructor and can only be accessed via the object that was created by the <code>new</code> constructor. 
+
+
+<ul>
+<li><code>myObj.close()</code></li></ul>
+</li>
+</ul>
+
+<h3 id="copyspanclasstextinfostringspanfromspanclasstextinfostringspanto" class="anchor"><a class="heading-anchor" href="#copyspanclasstextinfostringspanfromspanclasstextinfostringspanto"><span></span></a>copy(<span class="text-info">STRING</span> from, <span class="text-info">STRING</span> to)</h3>
+
+<p>Copies file from "from" (source) to "to" (destination).</p>
+
+<h4 id="parameters-2" class="anchor"><a class="heading-anchor" href="#parameters-2"><span></span></a>Parameters</h4>
+
+<ul><li>from : <span class="text-info">STRING</span><p>File name to be copied. </p></li><li>to : <span class="text-info">STRING</span><p>Destination path. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-1" class="anchor"><a class="heading-anchor" href="#callback-1"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-2" class="anchor"><a class="heading-anchor" href="#returns-2"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : Error code raised during copy operation. 0 if no error.</li>
+</ul>
+
+<h4 id="platforms-2" class="anchor"><a class="heading-anchor" href="#platforms-2"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-2" class="anchor"><a class="heading-anchor" href="#methodaccess-2"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.copy(<span class="text-info">STRING</span> from, <span class="text-info">STRING</span> to)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="deletedirspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#deletedirspanclasstextinfostringspanpath"><span></span></a>deleteDir(<span class="text-info">STRING</span> path)</h3>
+
+<p>Deletes specified directory and all directory contents (if any). Supports the <code>%INSTALLDIR%</code> substitution variable. See <a href="#deletedir">code example</a>.</p>
+
+<h4 id="parameters-3" class="anchor"><a class="heading-anchor" href="#parameters-3"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to the directory to be deleted. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-2" class="anchor"><a class="heading-anchor" href="#callback-2"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-3" class="anchor"><a class="heading-anchor" href="#returns-3"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : Error code raised on directory deletion. 0 on success, -1 otherwise.</li>
+</ul>
+
+<h4 id="platforms-3" class="anchor"><a class="heading-anchor" href="#platforms-3"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-3" class="anchor"><a class="heading-anchor" href="#methodaccess-3"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.deleteDir(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="deletefilespanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#deletefilespanclasstextinfostringspanpath"><span></span></a>deleteFile(<span class="text-info">STRING</span> path)</h3>
+
+<p>Deletes file.</p>
+
+<h4 id="parameters-4" class="anchor"><a class="heading-anchor" href="#parameters-4"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to the file to be deleted. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-3" class="anchor"><a class="heading-anchor" href="#callback-3"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-4" class="anchor"><a class="heading-anchor" href="#returns-4"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : Error code raised on file deletion. 0 on success, -1 otherwise.</li>
+</ul>
+
+<h4 id="platforms-4" class="anchor"><a class="heading-anchor" href="#platforms-4"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-4" class="anchor"><a class="heading-anchor" href="#methodaccess-4"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.deleteFile(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="deleterecursivespanclasstextinfostringspanpathspanclasstextinfobooleanspanleaveroot" class="anchor"><a class="heading-anchor" href="#deleterecursivespanclasstextinfostringspanpathspanclasstextinfobooleanspanleaveroot"><span></span></a>deleteRecursive(<span class="text-info">STRING</span> path, <span class="text-info">BOOLEAN</span> leaveRoot)</h3>
+
+<p>Deletes all directory contents.</p>
+
+<h4 id="parameters-5" class="anchor"><a class="heading-anchor" href="#parameters-5"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to the directory. </p></li><li>leaveRoot : <span class="text-info">BOOLEAN</span> <span class="label label-info">Optional</span><span class="label "> Default: false</span><p>Set to true if you only want to delete directory contents, but no the directory itself. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="returns-5" class="anchor"><a class="heading-anchor" href="#returns-5"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>Void</li>
+</ul>
+
+<h4 id="platforms-5" class="anchor"><a class="heading-anchor" href="#platforms-5"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-5" class="anchor"><a class="heading-anchor" href="#methodaccess-5"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.deleteRecursive(<span class="text-info">STRING</span> path, <span class="text-info">BOOLEAN</span> leaveRoot)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="dirnamespanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#dirnamespanclasstextinfostringspanpath"><span></span></a>dirname(<span class="text-info">STRING</span> path)</h3>
+
+<p>Returns directory name part of the specified path.</p>
+
+<h4 id="parameters-6" class="anchor"><a class="heading-anchor" href="#parameters-6"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to directory. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-4" class="anchor"><a class="heading-anchor" href="#callback-4"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">STRING</span></p><ul></ul><p></p>
+
+<h4 id="returns-6" class="anchor"><a class="heading-anchor" href="#returns-6"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : Directory name.</li>
+</ul>
+
+<h4 id="platforms-6" class="anchor"><a class="heading-anchor" href="#platforms-6"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-6" class="anchor"><a class="heading-anchor" href="#methodaccess-6"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.dirname(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="existsspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#existsspanclasstextinfostringspanpath"><span></span></a>exists(<span class="text-info">STRING</span> path)</h3>
+
+<p>Checks if specified path exists.</p>
+
+<h4 id="parameters-7" class="anchor"><a class="heading-anchor" href="#parameters-7"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to file or directory. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-5" class="anchor"><a class="heading-anchor" href="#callback-5"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">BOOLEAN</span></p><ul></ul><p></p>
+
+<h4 id="returns-7" class="anchor"><a class="heading-anchor" href="#returns-7"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>BOOLEAN : True if path exists, otherwise false.</li>
+</ul>
+
+<h4 id="platforms-7" class="anchor"><a class="heading-anchor" href="#platforms-7"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-7" class="anchor"><a class="heading-anchor" href="#methodaccess-7"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.exists(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="flush" class="anchor"><a class="heading-anchor" href="#flush"><span></span></a>flush()</h3>
+
+<p>Flushes all buffered data to the storage media.</p>
+
+<h4 id="parameters-8" class="anchor"><a class="heading-anchor" href="#parameters-8"><span></span></a>Parameters</h4>
+
+<ul><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="returns-8" class="anchor"><a class="heading-anchor" href="#returns-8"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>Void</li>
+</ul>
+
+<h4 id="platforms-8" class="anchor"><a class="heading-anchor" href="#platforms-8"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-8" class="anchor"><a class="heading-anchor" href="#methodaccess-8"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.flush()</code></li></ul>
+</li>
+</ul>
+
+<h3 id="getfilesizespanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#getfilesizespanclasstextinfostringspanpath"><span></span></a>getFileSize(<span class="text-info">STRING</span> path)</h3>
+
+<p>Returns size of the file.</p>
+
+<h4 id="parameters-9" class="anchor"><a class="heading-anchor" href="#parameters-9"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to the file. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-6" class="anchor"><a class="heading-anchor" href="#callback-6"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-9" class="anchor"><a class="heading-anchor" href="#returns-9"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : File size in bytes.</li>
+</ul>
+
+<h4 id="platforms-9" class="anchor"><a class="heading-anchor" href="#platforms-9"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-9" class="anchor"><a class="heading-anchor" href="#methodaccess-9"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.getFileSize(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="isdirspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#isdirspanclasstextinfostringspanpath"><span></span></a>isDir(<span class="text-info">STRING</span> path)</h3>
+
+<p>Checks if specified path is a directory.</p>
+
+<h4 id="parameters-10" class="anchor"><a class="heading-anchor" href="#parameters-10"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path of the directory. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-7" class="anchor"><a class="heading-anchor" href="#callback-7"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">BOOLEAN</span></p><ul></ul><p></p>
+
+<h4 id="returns-10" class="anchor"><a class="heading-anchor" href="#returns-10"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>BOOLEAN : True if path is a directory. False otherwise.</li>
+</ul>
+
+<h4 id="platforms-10" class="anchor"><a class="heading-anchor" href="#platforms-10"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-10" class="anchor"><a class="heading-anchor" href="#methodaccess-10"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.isDir(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="isfilespanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#isfilespanclasstextinfostringspanpath"><span></span></a>isFile(<span class="text-info">STRING</span> path)</h3>
+
+<p>Checks if specified path is a file.</p>
+
+<h4 id="parameters-11" class="anchor"><a class="heading-anchor" href="#parameters-11"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path of the file. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-8" class="anchor"><a class="heading-anchor" href="#callback-8"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">BOOLEAN</span></p><ul></ul><p></p>
+
+<h4 id="returns-11" class="anchor"><a class="heading-anchor" href="#returns-11"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>BOOLEAN : True if path is a file, false otherwise.</li>
+</ul>
+
+<h4 id="platforms-11" class="anchor"><a class="heading-anchor" href="#platforms-11"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-11" class="anchor"><a class="heading-anchor" href="#methodaccess-11"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.isFile(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="isopened" class="anchor"><a class="heading-anchor" href="#isopened"><span></span></a>isOpened()</h3>
+
+<p>Checks if file is opened.</p>
+
+<h4 id="parameters-12" class="anchor"><a class="heading-anchor" href="#parameters-12"><span></span></a>Parameters</h4>
+
+<ul><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-9" class="anchor"><a class="heading-anchor" href="#callback-9"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">BOOLEAN</span></p><ul></ul><p></p>
+
+<h4 id="returns-12" class="anchor"><a class="heading-anchor" href="#returns-12"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>BOOLEAN : True if file is opened, false otherwise.</li>
+</ul>
+
+<h4 id="platforms-12" class="anchor"><a class="heading-anchor" href="#platforms-12"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-12" class="anchor"><a class="heading-anchor" href="#methodaccess-12"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.isOpened()</code></li></ul>
+</li>
+</ul>
+
+<h3 id="joinspanclasstextinfostringspanp1spanclasstextinfostringspanp2" class="anchor"><a class="heading-anchor" href="#joinspanclasstextinfostringspanp1spanclasstextinfostringspanp2"><span></span></a>join(<span class="text-info">STRING</span> p1, <span class="text-info">STRING</span> p2)</h3>
+
+<p>Joins two parts of the path considering all necessary path delimiters. I.e.: join('/path/to','file') will return '/path/to/file' </p>
+
+<h4 id="parameters-13" class="anchor"><a class="heading-anchor" href="#parameters-13"><span></span></a>Parameters</h4>
+
+<ul><li>p1 : <span class="text-info">STRING</span><p>First part of the path. </p></li><li>p2 : <span class="text-info">STRING</span><p>Second part of the path. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-10" class="anchor"><a class="heading-anchor" href="#callback-10"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">STRING</span></p><ul></ul><p></p>
+
+<h4 id="returns-13" class="anchor"><a class="heading-anchor" href="#returns-13"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : Joined path.</li>
+</ul>
+
+<h4 id="platforms-13" class="anchor"><a class="heading-anchor" href="#platforms-13"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-13" class="anchor"><a class="heading-anchor" href="#methodaccess-13"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.join(<span class="text-info">STRING</span> p1, <span class="text-info">STRING</span> p2)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="listdirspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#listdirspanclasstextinfostringspanpath"><span></span></a>listDir(<span class="text-info">STRING</span> path)</h3>
+
+<p>Lists all entries of specified directory.</p>
+
+<h4 id="parameters-14" class="anchor"><a class="heading-anchor" href="#parameters-14"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to directory. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-11" class="anchor"><a class="heading-anchor" href="#callback-11"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">ARRAY</span></p><ul></ul><p></p>
+
+<h4 id="returns-14" class="anchor"><a class="heading-anchor" href="#returns-14"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>ARRAY : Array of directory entry names. If directory is empty array of size 0 will be returned.</li>
+</ul>
+
+<h4 id="platforms-14" class="anchor"><a class="heading-anchor" href="#platforms-14"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-14" class="anchor"><a class="heading-anchor" href="#methodaccess-14"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.listDir(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="makedirspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#makedirspanclasstextinfostringspanpath"><span></span></a>makeDir(<span class="text-info">STRING</span> path)</h3>
+
+<p>Creates directory with the provided path. If all top-level nodes of the path doesn't exists, directory will not be created.</p>
+
+<h4 id="parameters-15" class="anchor"><a class="heading-anchor" href="#parameters-15"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Path to the new directory. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-12" class="anchor"><a class="heading-anchor" href="#callback-12"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-15" class="anchor"><a class="heading-anchor" href="#returns-15"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : Error code raised on directory creation. 0 on success, -1 otherwise.</li>
+</ul>
+
+<h4 id="platforms-15" class="anchor"><a class="heading-anchor" href="#platforms-15"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-15" class="anchor"><a class="heading-anchor" href="#methodaccess-15"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.makeDir(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="makedirsspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#makedirsspanclasstextinfostringspanpath"><span></span></a>makeDirs(<span class="text-info">STRING</span> path)</h3>
+
+<p>Creates directory and all top-level directories if necessary. Subsequent isDir call is necessary to check if path was successfully created.</p>
+
+<h4 id="parameters-16" class="anchor"><a class="heading-anchor" href="#parameters-16"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to the directory to be created. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="returns-16" class="anchor"><a class="heading-anchor" href="#returns-16"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>Void</li>
+</ul>
+
+<h4 id="platforms-16" class="anchor"><a class="heading-anchor" href="#platforms-16"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-16" class="anchor"><a class="heading-anchor" href="#methodaccess-16"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.makeDirs(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="spanclasslabellabelinverseconstructorspannewebrhofilespanclasstextinfostringspanpathspanclasstextinfointegerspanmode" class="anchor"><a class="heading-anchor" href="#spanclasslabellabelinverseconstructorspannewebrhofilespanclasstextinfostringspanpathspanclasstextinfointegerspanmode"><span></span></a><span class="label label-inverse"> Constructor</span>  new EB.RhoFile(<span class="text-info">STRING</span> path, <span class="text-info">INTEGER</span> mode)</h3>
+
+<p>Opens file in a mode specified by the "mode" parameter.</p>
+
+<h4 id="parameters-17" class="anchor"><a class="heading-anchor" href="#parameters-17"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to the file. </p></li><li>mode : <span class="text-info">INTEGER</span><p>Mode in which to open the file. </p><p><strong>Possible Values</strong> :</p> <dl><dt>Constant: EB.RhoFile.OPEN_FOR_APPEND <br> String:1</dt><dd>Open file for output at the end of a file. The file is created if it does not exist.</dd><dt>Constant: EB.RhoFile.OPEN_FOR_READ <br> String:2</dt><dd>Open file for read-only operations. The file must exist.</dd><dt>Constant: EB.RhoFile.OPEN_FOR_WRITE <br> String:3</dt><dd>Create an empty file for output operations. If a file with the same name already exists, its contents are discarded and the file is treated as a new empty file.</dd><dt>Constant: EB.RhoFile.OPEN_FOR_READ_WRITE <br> String:4</dt><dd>Open a file for update (both for read and write). The file must exist.</dd></dl></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="returns-17" class="anchor"><a class="heading-anchor" href="#returns-17"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>Void</li>
+</ul>
+
+<h4 id="platforms-17" class="anchor"><a class="heading-anchor" href="#platforms-17"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-17" class="anchor"><a class="heading-anchor" href="#methodaccess-17"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method is a constructor and can only be accessed via the <code>new</code> construct. 
+
+
+<ul>
+<li><code>var myObj = new EB.RhoFile(<span class="text-info">STRING</span> path, <span class="text-info">INTEGER</span> mode)</code></li></ul>
+</li>
+</ul>
+
+<h3 id="readspanclasstextinfostringspanpath" class="anchor"><a class="heading-anchor" href="#readspanclasstextinfostringspanpath"><span></span></a>read(<span class="text-info">STRING</span> path)</h3>
+
+<p>Reads specified file to a string object.</p>
+
+<h4 id="parameters-18" class="anchor"><a class="heading-anchor" href="#parameters-18"><span></span></a>Parameters</h4>
+
+<ul><li>path : <span class="text-info">STRING</span><p>Absolute path to file. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-13" class="anchor"><a class="heading-anchor" href="#callback-13"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">STRING</span></p><ul></ul><p></p>
+
+<h4 id="returns-18" class="anchor"><a class="heading-anchor" href="#returns-18"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : File contents.</li>
+</ul>
+
+<h4 id="platforms-18" class="anchor"><a class="heading-anchor" href="#platforms-18"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-18" class="anchor"><a class="heading-anchor" href="#methodaccess-18"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.read(<span class="text-info">STRING</span> path)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="readspanclasstextinfointegerspansize" class="anchor"><a class="heading-anchor" href="#readspanclasstextinfointegerspansize"><span></span></a>read(<span class="text-info">INTEGER</span> size)</h3>
+
+<p>Reads specified number of characters from current position of the file.</p>
+
+<h4 id="parameters-19" class="anchor"><a class="heading-anchor" href="#parameters-19"><span></span></a>Parameters</h4>
+
+<ul><li>size : <span class="text-info">INTEGER</span><p>Number of characters to be read. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-14" class="anchor"><a class="heading-anchor" href="#callback-14"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">STRING</span></p><ul></ul><p></p>
+
+<h4 id="returns-19" class="anchor"><a class="heading-anchor" href="#returns-19"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : String from current position of file containing specified number of characters.</li>
+</ul>
+
+<h4 id="platforms-19" class="anchor"><a class="heading-anchor" href="#platforms-19"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-19" class="anchor"><a class="heading-anchor" href="#methodaccess-19"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.read(<span class="text-info">INTEGER</span> size)</code></li></ul>
+</li>
+</ul>
+
+<h3 id="readall" class="anchor"><a class="heading-anchor" href="#readall"><span></span></a>readAll()</h3>
+
+<p>Reads all file contents to the string object.</p>
+
+<h4 id="parameters-20" class="anchor"><a class="heading-anchor" href="#parameters-20"><span></span></a>Parameters</h4>
+
+<ul><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-15" class="anchor"><a class="heading-anchor" href="#callback-15"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">STRING</span></p><ul></ul><p></p>
+
+<h4 id="returns-20" class="anchor"><a class="heading-anchor" href="#returns-20"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : Contents of the file.</li>
+</ul>
+
+<h4 id="platforms-20" class="anchor"><a class="heading-anchor" href="#platforms-20"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-20" class="anchor"><a class="heading-anchor" href="#methodaccess-20"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.readAll()</code></li></ul>
+</li>
+</ul>
+
+<h3 id="readimagefromcontentprovidertobase64hashimagedatamap" class="anchor"><a class="heading-anchor" href="#readimagefromcontentprovidertobase64hashimagedatamap"><span></span></a>readImageFromContentProviderToBase64(HASH imageDataMap)</h3>
+
+<p>Transfers an image from the specified DataWedge contentURI to a user-specified path accessible by EB apps. Supports the <code>%INSTALLDIR%</code> substitution variable. See <a href="#readimagefromcontentprovidertobase64">code example</a>.</p>
+
+<h4 id="parameters-21" class="anchor"><a class="heading-anchor" href="#parameters-21"><span></span></a>Parameters</h4>
+
+<ul><li>imageDetailsJson : <span class="text-info">STRING</span></li>
+Source contentURI information
+
+<li>destinationPath : <span class="text-info">STRING</span></li>
+EB-accessible path to location of transferred image. Path argument supports substitution variable <code>%INSTALLDIR%</code></ul>
+
+<p><strong>callback</strong> : <span class="text-info">CallBackHandler</span></p>
+
+<h4 id="callback-16" class="anchor"><a class="heading-anchor" href="#callback-16"><span></span></a>Callback</h4>
+
+<ul><li>Async Callback Returning Parameters: <span class="text-info">STRING</span><p></p></li></ul>
+
+<h4 id="returns-21" class="anchor"><a class="heading-anchor" href="#returns-21"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>STRING : Returns the absolute imagePath, which can be used to access the image from the EB app.</li>
+</ul>
+
+<h4 id="platforms-21" class="anchor"><a class="heading-anchor" href="#platforms-21"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+</ul>
+
+<h4 id="methodaccess-21" class="anchor"><a class="heading-anchor" href="#methodaccess-21"><span></span></a>Method Access:</h4>
+
+<p><code>EB.Camera.readImageFromContentProviderToBase64(HASH imageDataMap)</code>;</p>
+
+<h3 id="renamespanclasstextinfostringspanfromspanclasstextinfostringspanto" class="anchor"><a class="heading-anchor" href="#renamespanclasstextinfostringspanfromspanclasstextinfostringspanto"><span></span></a>rename(<span class="text-info">STRING</span> from, <span class="text-info">STRING</span> to)</h3>
+
+<p>Renames / moves file.</p>
+
+<h4 id="parameters-22" class="anchor"><a class="heading-anchor" href="#parameters-22"><span></span></a>Parameters</h4>
+
+<ul><li>from : <span class="text-info">STRING</span><p>Original path / name. </p></li><li>to : <span class="text-info">STRING</span><p>New path / name. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-17" class="anchor"><a class="heading-anchor" href="#callback-17"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-22" class="anchor"><a class="heading-anchor" href="#returns-22"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : Error code raised on move / rename. 0 on success, -1 otherwise.</li>
+</ul>
+
+<h4 id="platforms-22" class="anchor"><a class="heading-anchor" href="#platforms-22"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-22" class="anchor"><a class="heading-anchor" href="#methodaccess-22"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Class Method: This method can only be accessed via the API class object. 
+
+
+<ul>
+<li><code>EB.RhoFile.rename(<span class="text-info">STRING</span> from, <span class="text-info">STRING</span> to)</code> </li></ul>
+</li>
+</ul>
+
+<h3 id="seekspanclasstextinfointegerspanpos" class="anchor"><a class="heading-anchor" href="#seekspanclasstextinfointegerspanpos"><span></span></a>seek(<span class="text-info">INTEGER</span> pos)</h3>
+
+<p>Sets file position to specified value from the beginning of the file.</p>
+
+<h4 id="parameters-23" class="anchor"><a class="heading-anchor" href="#parameters-23"><span></span></a>Parameters</h4>
+
+<ul><li>pos : <span class="text-info">INTEGER</span><p>Position within the file. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="returns-23" class="anchor"><a class="heading-anchor" href="#returns-23"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>Void</li>
+</ul>
+
+<h4 id="platforms-23" class="anchor"><a class="heading-anchor" href="#platforms-23"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-23" class="anchor"><a class="heading-anchor" href="#methodaccess-23"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.seek(<span class="text-info">INTEGER</span> pos)</code></li></ul>
+</li>
+</ul>
+
+<h3 id="size" class="anchor"><a class="heading-anchor" href="#size"><span></span></a>size()</h3>
+
+<p>Returns file size.</p>
+
+<h4 id="parameters-24" class="anchor"><a class="heading-anchor" href="#parameters-24"><span></span></a>Parameters</h4>
+
+<ul><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-18" class="anchor"><a class="heading-anchor" href="#callback-18"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-24" class="anchor"><a class="heading-anchor" href="#returns-24"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : File size in bytes.</li>
+</ul>
+
+<h4 id="platforms-24" class="anchor"><a class="heading-anchor" href="#platforms-24"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-24" class="anchor"><a class="heading-anchor" href="#methodaccess-24"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.size()</code></li></ul>
+</li>
+</ul>
+
+<h3 id="writespanclasstextinfostringspanval" class="anchor"><a class="heading-anchor" href="#writespanclasstextinfostringspanval"><span></span></a>write(<span class="text-info">STRING</span> val)</h3>
+
+<p>Writes the provided string at current position in the file.</p>
+
+<h4 id="parameters-25" class="anchor"><a class="heading-anchor" href="#parameters-25"><span></span></a>Parameters</h4>
+
+<ul><li>val : <span class="text-info">STRING</span><p>String to be written to the file. </p></li><li>callback : <span class="text-info">CallBackHandler</span></li></ul>
+
+<h4 id="callback-19" class="anchor"><a class="heading-anchor" href="#callback-19"><span></span></a>Callback</h4>
+
+<p>Async Callback Returning Parameters: <span class="text-info">INTEGER</span></p><ul></ul><p></p>
+
+<h4 id="returns-25" class="anchor"><a class="heading-anchor" href="#returns-25"><span></span></a>Returns</h4>
+
+<p>Synchronous Return:</p>
+
+<ul>
+<li>INTEGER : Number of bytes written.</li>
+</ul>
+
+<h4 id="platforms-25" class="anchor"><a class="heading-anchor" href="#platforms-25"><span></span></a>Platforms</h4>
+
+<ul>
+<li>Android</li>
+
+<li>Windows Mobile</li>
+
+<li>Windows CE</li>
+</ul>
+
+<h4 id="methodaccess-25" class="anchor"><a class="heading-anchor" href="#methodaccess-25"><span></span></a>Method Access:</h4>
+
+<ul>
+<li>Instance Method: This method can be accessed via an instance object of this class: 
+
+
+<ul>
+<li><code>myObject.write(<span class="text-info">STRING</span> val)</code></li></ul>
+</li>
+</ul>
+
+<h2 id="remarks" class="anchor"><a class="heading-anchor" href="#remarks"><span></span></a>Remarks</h2>
+
+<h3 id="iclassfafaexclamationcircleariahiddentruestylecolorff0000isdcardaccess" class="anchor"><a class="heading-anchor" href="#iclassfafaexclamationcircleariahiddentruestylecolorff0000isdcardaccess"><span></span></a><i class="fa fa-exclamation-circle" aria-hidden="true"></i> SD Card Access</h3>
+
+<section id="android-scoped-storage-paths" class="proposal"><p><strong>Android 11 and later:</strong> Do not use the legacy shared <code>/sdcard/EnterpriseBrowser</code> path for Enterprise Browser JavaScript file operations. See the <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/setup/#storagerestrictions">storage restrictions</a>.</p><p>The same-version <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/scopedstorage/#restrictionresolutions">Scoped Storage Guide</a> lists two replacement locations for that migration:</p><ul><li><code>/enterprise/device/enterprisebrowser/</code></li><li><code>/sdcard/Android/data/com.zebra.mdna.enterprisebrowser</code> (the Enterprise Browser app-specific directory)</li></ul><p>These are Enterprise Browser paths, not general access to shared storage or other app directories. If another app or an EMM client must access files created by Enterprise Browser, see the same guide for the <code>/enterprise/</code> location and its file-transfer recommendation.</p></section><hr>
+
+<h2 id="examples" class="anchor"><a class="heading-anchor" href="#examples"><span></span></a>Examples</h2>
+
+<h3 id="createfilereadfile" class="anchor"><a class="heading-anchor" href="#createfilereadfile"><span></span></a>createFile(), readFile()</h3>
+
+<p>The sample code below shows how to create and read a file using the EB File API.</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="com">//Set the file path</span><span class="pln">
+</span><span class="kwd">var</span><span class="pln"> path </span><span class="pun">=</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">join</span><span class="pun">(</span><span class="pln">EB</span><span class="pun">.</span><span class="typ">Application</span><span class="pun">.</span><span class="pln">userFolder</span><span class="pun">,</span><span class="pln"> </span><span class="str">"testFile.txt"</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">//Create the file</span><span class="pln">
+</span><span class="kwd">function</span><span class="pln"> createFile</span><span class="pun">()</span><span class="pln">
+</span><span class="pun">{</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">exists</span><span class="pun">(</span><span class="pln">path</span><span class="pun">))</span><span class="pln">
+    </span><span class="pun">{</span><span class="pln">
+        EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">deleteFile</span><span class="pun">(</span><span class="pln">path</span><span class="pun">);</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+    </span><span class="kwd">var</span><span class="pln"> fWrite </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">(</span><span class="pln">path</span><span class="pun">,</span><span class="pln">EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">OPEN_FOR_READ_WRITE</span><span class="pun">);</span><span class="pln">
+    fWrite</span><span class="pun">.</span><span class="pln">write</span><span class="pun">(</span><span class="str">"This is Enterprise Browser File API."</span><span class="pun">);</span><span class="pln">
+    fWrite</span><span class="pun">.</span><span class="pln">close</span><span class="pun">();</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+</span><span class="com">//Read the file</span><span class="pln">
+</span><span class="kwd">function</span><span class="pln"> readFile</span><span class="pun">()</span><span class="pln">
+</span><span class="pun">{</span><span class="pln">
+   </span><span class="kwd">var</span><span class="pln"> fOpen </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">(</span><span class="pln">path</span><span class="pun">,</span><span class="pln">EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">OPEN_FOR_READ</span><span class="pun">);</span><span class="pln">
+   </span><span class="kwd">var</span><span class="pln"> data </span><span class="pun">=</span><span class="pln"> fOpen</span><span class="pun">.</span><span class="pln">readAll</span><span class="pun">();</span><span class="pln">
+   document</span><span class="pun">.</span><span class="pln">getElementById</span><span class="pun">(</span><span class="str">"myText"</span><span class="pun">).</span><span class="pln">innerHTML </span><span class="pun">=</span><span class="pln"> data</span><span class="pun">;</span><span class="pln">
+   fOpen</span><span class="pun">.</span><span class="pln">close</span><span class="pun">();</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+</span></code></pre>
+
+<h3 id="deletedir" class="anchor"><a class="heading-anchor" href="#deletedir"><span></span></a>deleteDir()</h3>
+
+<p>The sample code below shows how to delete a directory on the device along with all directory contents (if any). </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="kwd">function</span><span class="pln"> deleteFolder</span><span class="pun">(){</span><span class="pln">
+  </span><span class="kwd">let</span><span class="pln"> path </span><span class="pun">=</span><span class="pln"> </span><span class="str">'/sdcard/Android/data/com.zebra.mdna.enterprisebrowser/files/scanningImages'</span><span class="pln">
+  </span><span class="kwd">var</span><span class="pln"> result </span><span class="pun">=</span><span class="pln">  EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">deleteDir</span><span class="pun">(</span><span class="pln">path</span><span class="pun">);</span><span class="pln">
+ </span><span class="pun">}</span><span class="pln"> 
+
+</span><span class="kwd">function</span><span class="pln"> deleteFolder</span><span class="pun">(){</span><span class="pln">
+  </span><span class="kwd">let</span><span class="pln"> path </span><span class="pun">=</span><span class="pln"> </span><span class="str">'file://%INSTALLDIR%/files/scanningImages'</span><span class="pln"> 
+  </span><span class="kwd">var</span><span class="pln"> result </span><span class="pun">=</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">RhoFile</span><span class="pun">.</span><span class="pln">deleteDir</span><span class="pun">(</span><span class="pln">path</span><span class="pun">);</span><span class="pln"> 
+</span><span class="pun">}</span><span class="pln"> 
+</span></code></pre>
+
+<h3 id="readimagefromcontentprovidertobase64" class="anchor"><a class="heading-anchor" href="#readimagefromcontentprovidertobase64"><span></span></a>readImageFromContentProviderToBase64()</h3>
+
+<p>The sample code below shows how to pass an image from a DataWedge contentURI to an EB-accessible location on the device. </p>
+
+<ul>
+<li><strong>Supported destination paths</strong>:
+
+
+<ul>
+<li>'<code>/enterprise/device/enterprisebrowser/</code>'</li>
+
+<li>'<code>file://%INSTALLDIR%/files/scanningImages/</code>'</li></ul>
+</li>
+</ul>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+    </span><span class="kwd">function</span><span class="pln"> readImageFromContentProviderToBase64</span><span class="pun">(</span><span class="pln">contenturi</span><span class="pun">)</span><span class="pln">
+</span><span class="pun">{</span><span class="pln">    
+    </span><span class="kwd">let</span><span class="pln"> destinationPathData </span><span class="pun">=</span><span class="pln"> </span><span class="str">'/sdcard/Android/data/com.zebra.mdna.enterprisebrowser/files/scanningImages/'</span><span class="pln"> 
+     </span><span class="kwd">var</span><span class="pln"> imageDataMap </span><span class="pun">=</span><span class="pln"> </span><span class="pun">{</span><span class="pln">      
+     imageDetailsJson</span><span class="pun">:</span><span class="pln"> contenturi</span><span class="pun">,</span><span class="pln"> destinationPath</span><span class="pun">:</span><span class="pln"> destinationPathData   
+    </span><span class="pun">};</span><span class="pln">
+
+    EB</span><span class="pun">.</span><span class="typ">Camera</span><span class="pun">.</span><span class="pln">readImageFromContentProviderToBase64</span><span class="pun">(</span><span class="pln">imageDataMap</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> </span><span class="pun">(</span><span class="pln">results</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> 
+     </span><span class="kwd">let</span><span class="pln"> finalImagePath</span><span class="pun">=</span><span class="pln">results</span><span class="pun">[</span><span class="str">'imagePath'</span><span class="pun">];</span><span class="pln">
+     document</span><span class="pun">.</span><span class="pln">getElementById</span><span class="pun">(</span><span class="str">"imgTag0"</span><span class="pun">).</span><span class="pln">src </span><span class="pun">=</span><span class="pln"> finalImagePath</span><span class="pun">;</span><span class="pln">
+    </span><span class="pun">});</span><span class="pln"> 
+</span><span class="pun">}</span><span class="pln">
+</span></code></pre>
+
+<p><i class="fa fa-check-circle"></i> <strong>Also see <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/samples/#datawedgeocrworkflowapp">DataWedge OCR Workflow App</a></strong> on the Sample Apps page, which shows full use of this API.  </p><p></p>
+                                        
+
+
+                                    </article></div></main></body></html>

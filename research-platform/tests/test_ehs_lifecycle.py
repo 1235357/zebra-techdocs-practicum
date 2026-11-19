@@ -586,6 +586,16 @@ EB16_PRINTER_TRANSITIONS = (('research-platform/backend/app.py', '0c53b6c89b27f9
 
 OEMINFO_BATCH_TRANSITIONS = (('research-platform/backend/app.py', '86261a36d0cc2587af661d217d4ed9da3d69ecae', '3d27f09bc992381c17f9ccaba81147cdf7e4e4ab'), ('research-platform/tests/test_android_integration.py', 'd843acd48564ee001e2e9c4fa5fa839798f0d4c0', '6a21e6ac26dd4ef0fd7e2ece16bc44c59d2b06c9'), ('research-platform/tests/test_device_readiness.py', '18542c2974f4cafba4501cb2a48f56df9b533708', '8e9fb1c3cbf7ffd35018f60ab7c0256e1c49e2cc'))
 
+EB56_RHOFILE_TRANSITIONS = (('research-platform/backend/app.py', '3d27f09bc992381c17f9ccaba81147cdf7e4e4ab', 'e8f487f5388b3931d728896fd7fd7231c0d1451e'), ('research-platform/tests/test_android_integration.py', '6a21e6ac26dd4ef0fd7e2ece16bc44c59d2b06c9', '956844e4896301ca848289ea16b1d71c5ebbdd21'), ('research-platform/tests/test_device_readiness.py', '8e9fb1c3cbf7ffd35018f60ab7c0256e1c49e2cc', '95cda5acaa81162aee2cc11910bbff9d247fab9f'))
+
+def apply_eb56_rhofile_transition(expected):
+    updated = dict(expected)
+    for name, before, after in EB56_RHOFILE_TRANSITIONS:
+        if updated.get(name) != before:
+            raise ValueError("EB56 RhoFile transition mismatch: " + name)
+        updated[name] = after
+    return updated
+
 def apply_oeminfo_batch_transition(expected):
     updated = dict(expected)
     for name, before, after in OEMINFO_BATCH_TRANSITIONS:
@@ -806,7 +816,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))))))))))))))
+    expected = apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1345,7 +1355,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 617)
+        self.assertEqual(len(manifest), 623)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1357,8 +1367,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_oeminfo_batch_inventory(files)
-        self.assertEqual(len(files), 674)
+        validate_eb56_rhofile_inventory(files)
+        self.assertEqual(len(files), 680)
 
 
 CHANGE_SCOPE = {
@@ -1858,7 +1868,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2368,3 +2378,11 @@ def validate_oeminfo_batch_inventory(files):
     if len(files) != 674 or len(set(files)) != 674 or not OEMINFO_BATCH_FILES <= set(files):
         raise ValueError("Exact OEMinfo batch inventory required")
     validate_eb16_printer_inventory(set(files) - OEMINFO_BATCH_FILES)
+
+
+EB56_RHOFILE_FILES = frozenset(('research-platform/frontend/document-reader/eb56-rhofile/clean.html', 'research-platform/frontend/document-reader/eb56-rhofile/index.html', 'research-platform/frontend/document-reader/eb56-rhofile/original.html', 'research-platform/frontend/document-reader/eb56-rhofile/provenance.html', 'research-platform/frontend/document-reader/eb56-rhofile/review.css', 'research-platform/tests/test_eb56_rhofile_release.py'))
+
+def validate_eb56_rhofile_inventory(files):
+    if len(files) != 680 or len(set(files)) != 680 or not EB56_RHOFILE_FILES <= set(files):
+        raise ValueError("Exact EB56 RhoFile inventory required")
+    validate_oeminfo_batch_inventory(set(files) - EB56_RHOFILE_FILES)
