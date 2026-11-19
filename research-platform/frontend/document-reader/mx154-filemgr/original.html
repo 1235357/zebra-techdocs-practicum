@@ -1,0 +1,313 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Source excerpt | MX FileMgr</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/mx/filemgr/">Official FileMgr guide</a> · <a href="https://techdocs.zebra.com/mx/overview/">MX release history</a></p><h1>File Manager (FileMgr)</h1><p>MX 15.4 feature introduction referenced · ZF-658907fdc73f4d4b · Checked 2026-11-19 UTC</p><nav aria-label="Review views"><a href="index.html#sftp-workflow-edition">Revision marks</a> · <a href="clean.html#sftp-workflow-edition">Clean revision</a> · <a href="original.html#file-action">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This static excerpt covers two scoped ranges of the official FileMgr guide: File Action, and Source URI through New Source URI. It is not the full guide. The original video is linked on the official guide rather than embedded. Treat original example procedures as workflow-specific; their inclusion is not a recommendation for the reported issue.</p><article><section>
+                                    
+                                    <h2 class="anchor" id="file-action"><a class="heading-anchor" href="#file-action" rel="noopener noreferrer"><span></span></a>File Action</h2>
+                                    <p class=""></p><p>Used to select an Action to be performed on a file or folder (if empty) on the device. </p>
+
+<h4 id="iclassfafaexclamationcirclestylecolorff0000iimportantnote" class="anchor"><a class="heading-anchor" href="#iclassfafaexclamationcirclestylecolorff0000iimportantnote" rel="noopener noreferrer"><span></span></a><i class="fa fa-exclamation-circle"></i> <strong>IMPORTANT NOTE</strong></h4>
+
+<p><strong>StageNow limits file size to 2GB for FTP transfers</strong> from the workstation to devices. To transfer files larger than 2GB to devices, use the following process to deploy from an external staging server: </p>
+
+<ol>
+<li><strong>Transfer the large file(s) to an external server</strong> capable of processing FTP/S or HTTP/S* requests for downloads.</li>
+
+<li><strong>Specify the location of each file using the <a href="#new-source-uri" rel="noopener noreferrer">Source URI2</a> parameter</strong> (seen here as "New Source URI") in the settings Profile. </li>
+</ol>
+
+<p><strong>*</strong> <i><font> <b>Secure File Transfer Protocol (SFTP) <u>NOT supported</u> for file deployment</b>.</font></i> </p>
+
+<hr>
+
+<h3 id="usingssm" class="anchor"><a class="heading-anchor" href="#usingssm" rel="noopener noreferrer"><span></span></a>Using SSM</h3>
+
+<p><i class="fa fa-exclamation-circle"></i> <strong>Zebra strongly recommends using <a href="https://techdocs.zebra.com/ssm" rel="noopener noreferrer">Secure Storage Manager</a> for on-device file sharing and persistence</strong>. SSM provides greater security than the legacy <code>/enterprise</code> partition method and aligns with Google's long-term strategy for Android security. </p>
+
+<p><strong>For administrators, Secure Storage Manager processes are similar to those of legacy methods</strong>. For example, where the legacy method uses an on-device path for file deployment, SSM employs a <a href="https://techdocs.zebra.com/oeminfo/faq/#whatarethecomponentsofauri" rel="noopener noreferrer">URI</a> specific to the sharing app. <strong>For complete instructions, see the StageNow guide <a href="https://techdocs.zebra.com/stagenow/latest/ssmusage" rel="noopener noreferrer">Using SSM with AppMgr and FileMgr</a></strong>. </p>
+
+<p><strong>SSM is compatible with MX 11.3</strong> (and later; MX 11.9 is recommended) and its processes were designed to be transparent to the administrator in many file- and/or data-sharing scenarios. However, <strong><u>apps designated as the recipient of files and/or data shared through SSM must be able to <a href="https://techdocs.zebra.com/oeminfo/consume/" rel="noopener noreferrer">access a file via URI</a></u></strong>. Such changes would be required not specifically for working with Zebra devices, but for compliance with Android security mandates that will eventually be required of all Android devices sharing data. </p>
+
+<blockquote>
+  <p><i class="fa fa-check-circle"></i> <strong>SSM is preinstalled on all Zebra devices running Android 11 and later</strong>.</p>
+</blockquote>
+
+<h4 id="requiredparameters" class="anchor"><a class="heading-anchor" href="#requiredparameters" rel="noopener noreferrer"><span></span></a>Required Parameters</h4>
+
+<p><strong>File Action Option 10 (in the table below) requires (or optionally works with, as indicated) these additional parameters</strong>: </p>
+
+<ul>
+<li><strong>TargetApplicationAndFileName (required)</strong> provides a "Target Application File Definition," which combines the target app name, optional target-app folder and file name in the format:
+
+
+<ul>
+<li><code>com.targetApp.package.name/optionalAppFolderName/file.name</code> (see notes, below)</li></ul>
+</li>
+
+<li><strong>TargetApplicationSignature (required)</strong> verifies that the "target" app (with which the file is being shared) is genuine </li>
+
+<li><strong>SourceAccessMethod2 (required)</strong> provides the location of the file being shared to be copied/transferred to the device<br>
+<i class="fa fa-check-circle"></i> For added security, Zebra recommends selecting the "File on remote server" option (see SourceURI2, below)</li>
+
+<li><strong>SourceURI2</strong> provides the server location of file being shared (<strong>required if using the "File on remote server" option</strong>)<br></li>
+
+<li><strong>PersistFile (optional)</strong> allows copied data and/or file to securely persist following an Enterprise Reset</li>
+
+<li><i class="fa fa-exclamation-circle"></i> <strong>When exporting a StageNow Profile that contains any "ExternalURI" field, data in that field is encrypted.<br> <u>If a Profile containing an encrypted field is imported, contents of that field cannot be edited</u></strong>.</li>
+</ul>
+
+<h4 id="abouttargetapplicationfiledefinition" class="anchor"><a class="heading-anchor" href="#abouttargetapplicationfiledefinition" rel="noopener noreferrer"><span></span></a>About Target Application File Definition</h4>
+
+<p>The "Target Application File Definition" parameter (aka 'TargetApplicationAndFileName') accepts a combination of an app's package name (<code>com.targetApp.package.name</code> in the example above), and the name of the file (<code>file.name</code>) being shared. This file can be an app installer package (<code>.apk</code>) for installation on the device, a config file for configuring app settings, or any other type of file. </p>
+
+<p>The middle section of the definition (<code>/optionalAppFolderName/</code>) is an <strong>OPTIONAL</strong> folder (or path) under the target app (or created there if it did not already exist) that can be used to organize files for the target app. <u>This storage area is accessible only by the designated target app</u>, which can be another app on the device or the target app itself. </p>
+
+<blockquote>
+  <p><i class="fa fa-exclamation-circle"></i> <strong>Any app intended to receive data shared through SSM must be capable of <u><a href="https://techdocs.zebra.com/oeminfo/consume/" rel="noopener noreferrer">consuming data via URI</a></u></strong>.<br> <br>
+  Also see docs for <a href="https://developer.android.com/guide/topics/providers/content-providers" rel="noopener noreferrer">Android Content Provider</a> <i class="fa fa-external-link"></i>  </p>
+</blockquote><p></p>
+                                        <blockquote>
+                                        <p><b><u>Status</u>:</b> In devices running Android 13 and later, this feature can be accessed through StageNow and compatible EMM systems, or using Android system APIs.</p>
+                                        <p><b>Parm Name:</b> FileAction</p>
+                                        <!-- <p><b>Pivotal Parm:</b> Yes</p> -->
+                                        
+
+                                        
+                                        </blockquote>
+                                    
+                                    
+                                    <div>
+                                        <table class="table">
+                                            <tbody><tr>
+                                                <th>Option</th>
+                                                <th>Name</th>
+                                                <th>Description</th>
+                                           <!-- <th>Model</th> -->
+                                                <th>Note</th>
+                                                <th>Status</th>
+                                                <th>Requires</th>
+                                            </tr>
+                                            <tr>
+                                                <td>1</td>
+                                                <td>Transfer/Copy File</td>
+                                                <td>Copies a specified file to the device.</td>
+                                                <td></td>
+
+                                                <td>
+                                    <a href="https://techdocs.zebra.com/mx/overview/#iconkey" rel="noopener noreferrer"><i class="fa fa-android fa-lg" title=""></i></a>
+                                    </td>
+
+
+                                        <!-- DEVICETYPE LOGIC FOR LIST TABLE --> 
+                                        
+<!--                                                <td> 
+                                                    All
+                                                </td>
+ -->                                                
+                                                <td>
+                                                    
+
+                                                        <p>MX: 4.3+ </p>
+                                                    
+                                                </td> 
+                                                
+                                            </tr>
+                                            
+                                            <tr>
+                                                <td>2</td>
+                                                <td>Upload File(s)</td>
+                                                <td>Uploads specified file(s) from the device to a remote system.</td>
+                                                <td>
+                                    <i class="fa fa-info-circle" title=""></i>
+                                    </td>
+
+                                                <td>
+                                    <a href="https://techdocs.zebra.com/mx/overview/#iconkey" rel="noopener noreferrer"><i class="fa fa-android fa-lg" title=""></i></a>
+                                    </td>
+
+
+                                        <!-- DEVICETYPE LOGIC FOR LIST TABLE --> 
+                                        
+<!--                                                <td> 
+                                                    All
+                                                </td>
+ -->                                                
+                                                <td>
+                                                    
+
+                                                        <p>MX: 10.1+ </p>
+                                                    
+                                                </td> 
+                                                
+                                            </tr>
+                                            
+                                            <tr>
+                                                <td>4</td>
+                                                <td>Delete File</td>
+                                                <td>Erases a specified file or folder (if empty) from the device.</td>
+                                                <td>
+                                    <i class="fa fa-info-circle" title=""></i>
+                                    </td>
+
+                                                <td>
+                                    <a href="https://techdocs.zebra.com/mx/overview/#iconkey" rel="noopener noreferrer"><i class="fa fa-android fa-lg" title=""></i></a>
+                                    </td>
+
+
+                                        <!-- DEVICETYPE LOGIC FOR LIST TABLE --> 
+                                        
+<!--                                                <td> 
+                                                    All
+                                                </td>
+ -->                                                
+                                                <td>
+                                                    
+
+                                                        <p>MX: 4.3+ </p>
+                                                    
+                                                </td> 
+                                                
+                                            </tr>
+                                            
+                                            <tr>
+                                                <td>9</td>
+                                                <td>Download and Expand Archive File</td>
+                                                <td>Copies an archive file to the device and extracts its contents.</td>
+                                                <td></td>
+
+                                                <td>
+                                    <a href="https://techdocs.zebra.com/mx/overview/#iconkey" rel="noopener noreferrer"><i class="fa fa-android fa-lg" title=""></i></a>
+                                    </td>
+
+
+                                        <!-- DEVICETYPE LOGIC FOR LIST TABLE --> 
+                                        
+<!--                                                <td> 
+                                                    All
+                                                </td>
+ -->                                                
+                                                <td>
+                                                    
+
+                                                        <p>MX: 5.0+ </p>
+                                                    
+                                                </td> 
+                                                
+                                            </tr>
+                                            
+                                            <tr>
+                                                <td>10</td>
+                                                <td>Deploy file for an application</td>
+                                                <td>Downloads or copies a file to the device and grants access to a targeted application on the device. See Using SSM section, above.</td>
+                                                <td>
+                                    <i class="fa fa-info-circle" title=""></i>
+                                    </td>
+
+                                                <td>
+                                    <a href="https://techdocs.zebra.com/mx/overview/#iconkey" rel="noopener noreferrer"><i class="fa fa-android fa-lg" title=""></i></a>
+                                    </td>
+
+
+                                        <!-- DEVICETYPE LOGIC FOR LIST TABLE --> 
+                                        
+<!--                                                <td> 
+                                                    All
+                                                </td>
+ -->                                                
+                                                <td>
+                                                    
+
+                                                        <p>MX: 11.3+ </p>
+                                                    
+                                                </td> 
+                                                
+                                            </tr>
+                                            
+                                            
+                                        </tbody></table>
+                                    </div>	
+                                    
+                                </section>
+<section>
+
+                                    <h2 class="anchor" id="source-uri"><a class="heading-anchor" href="#source-uri" rel="noopener noreferrer"><span></span></a>Source URI</h2>
+                                    <p class=""></p><p>Used to enter the URI of the location of the file on a server. Supports HTTP, HTTPS, FTP and FTPS (FTP over TLS or SSL) protocols and basic authentication of URL-embedded credentials. See <a href="https://techdocs.zebra.com/mx/filemgr/#examples" rel="noopener noreferrer">Examples section</a> for syntax. </p>
+
+<p><strong><u>IMPORTANT</u></strong>: File Manager does <u>NOT</u> support anonymous FTP.</p>
+
+<p><strong>Parm value input rules</strong>:</p>
+
+<ul>
+<li>String containing the URI of the source file</li>
+
+<li>Credentials must be embedded within URI </li>
+
+<li>Use "protocol=SSL" to override default (TLS)</li>
+
+<li>Use "implicit=true" to override default (false)</li>
+</ul><p></p>
+                                        <blockquote>
+                                        <p><b>Note:</b> HTTP/S requires MX 7.0+; FTPS requires MX 7.1+. HTTP/S not supported on devices running Android 4.4 (KitKat); use built-in source URI references only. File Manager does NOT support anonymous FTP.</p>
+                                        <p><b><u>Status</u>:</b> In devices running Android 13 and later, this feature can be accessed through StageNow and compatible EMM systems, or using Android system APIs. Deprecated in MX 11.2.</p>
+                                        <p><b>Shown if:</b> File Action is Transfer/Copy and source is remote server</p>
+                                        <p><b>Parm Name:</b> SourceURI</p>
+                                        <!-- <p><b>Pivotal Parm:</b> No</p> -->
+                                        <p><b>Requires:</b> 
+                                            </p><ul>
+                                                <li>MX: 4.3+ </li>
+                                           </ul>
+                                        <p></p>
+                                        
+
+                                        
+                                        </blockquote>
+                                    
+                                    
+                                    
+                                </section>
+<section>
+
+                                    <h2 class="anchor" id="new-source-uri"><a class="heading-anchor" href="#new-source-uri" rel="noopener noreferrer"><span></span></a>New Source URI</h2>
+                                    <p class=""></p><p>Used to enter the URI of the location of the file on a server. Supports FTP, FTPS, HTTP, HTTPS, and SFTP protocols and basic authentication of URL-embedded credentials. See <a href="https://techdocs.zebra.com/mx/filemgr/#examples" rel="noopener noreferrer">Examples section</a> for syntax. </p>
+
+<h4 id="iclassfafaexclamationcirclestylecolorff0000iimportant" class="anchor"><a class="heading-anchor" href="#iclassfafaexclamationcirclestylecolorff0000iimportant" rel="noopener noreferrer"><span></span></a><i class="fa fa-exclamation-circle"></i> IMPORTANT:</h4>
+
+<ul>
+<li><strong>StageNow limits file size to 2GB for FTP transfers from the workstation to devices</strong>. See <strong>IMPORTANT NOTE</strong> in <a href="#file-action" rel="noopener noreferrer">File Action</a> section for more information.  </li>
+
+<li><strong>File Manager does <u>NOT</u> support anonymous FTP</strong>.</li>
+
+<li><strong>When exporting a StageNow Profile that contains any "external" URI field, data in that field is encrypted.<br>
+<u>If such a Profile is imported, contents of external URI field(s) in the Profile cannot be edited</u></strong>. See video, below.</li>
+</ul>
+
+<a href="https://techdocs.zebra.com/mx/filemgr/#file-action" rel="noopener noreferrer">See the embedded media on the official FileMgr guide</a>
+
+<p><strong>Parm value input rules</strong>:</p>
+
+<ul>
+<li>String containing the URI of the source file</li>
+
+<li>Credentials must be embedded within URI </li>
+
+<li>Use "protocol=SSL" to override default (TLS)</li>
+
+<li>Use "implicit=true" to override default (false)</li>
+</ul><p></p>
+                                        <blockquote>
+                                        <p><b>Note:</b> HTTP/S requires MX 7.0+; FTPS requires MX 7.1+. SFTP requires MX 15.4+. HTTP/S not supported on devices running Android 4.4 (KitKat); use built-in source URI references only. File Manager does NOT support anonymous FTP. StageNow limits file size for some FTP transfers to 2GB.</p>
+                                        <p><b><u>Status</u>:</b> In devices running Android 13 and later, this feature can be accessed through StageNow and compatible EMM systems, or using Android system APIs.</p>
+                                        <p><b>Shown if:</b> File Action is "Deploy file for an application" and New Source Access Method is "File on device file system"</p>
+                                        <p><b>Parm Name:</b> SourceURI2</p>
+                                        <!-- <p><b>Pivotal Parm:</b> No</p> -->
+                                        <p><b>Requires:</b> 
+                                            </p><ul>
+                                                <li>MX: 11.3+ </li>
+                                                <li>Android API: 30+ </li>
+                                           </ul>
+                                        <p></p>
+                                        
+
+                                        
+                                        </blockquote>
+                                    
+                                    
+                                    
+                                </section></article></main></body></html>

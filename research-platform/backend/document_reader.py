@@ -113,6 +113,8 @@ FILES += (('/document-reader/stagenow58-dsd/assets/csp-library-review.png', 'sta
 
 FILES += (('/document-reader/dw113-launcher/assets/dw-profile-diagram.png', 'dw113-launcher/assets/dw-profile-diagram.png', 'image/png'), ('/document-reader/dw113-launcher/clean.html', 'dw113-launcher/clean.html', 'text/html'), ('/document-reader/dw113-launcher/index.html', 'dw113-launcher/index.html', 'text/html'), ('/document-reader/dw113-launcher/original.html', 'dw113-launcher/original.html', 'text/html'), ('/document-reader/dw113-launcher/provenance.html', 'dw113-launcher/provenance.html', 'text/html'), ('/document-reader/dw113-launcher/review.css', 'dw113-launcher/review.css', 'text/css'))
 
+FILES += (('/document-reader/mx154-filemgr/clean.html', 'mx154-filemgr/clean.html', 'text/html'), ('/document-reader/mx154-filemgr/index.html', 'mx154-filemgr/index.html', 'text/html'), ('/document-reader/mx154-filemgr/original.html', 'mx154-filemgr/original.html', 'text/html'), ('/document-reader/mx154-filemgr/provenance.html', 'mx154-filemgr/provenance.html', 'text/html'), ('/document-reader/mx154-filemgr/review.css', 'mx154-filemgr/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

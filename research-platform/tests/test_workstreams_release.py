@@ -13,7 +13,7 @@ ID='ZF-87cd0654309e19d4'
 class CaseWorkstreamsRelease(TestCase):
  def test_one_row_and_seven_linked_topics(self):
   rows=json.loads((R/'table-data.json').read_bytes())['rows']
-  self.assertEqual(len(rows),53)
+  self.assertEqual(len(rows),54)
   r,=[r for r in rows if r[0]==ID]
   self.assertIn('eb56-rhofile/index.html',r[9])
   self.assertTrue(r[10].endswith('#workstreams'))

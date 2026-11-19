@@ -38,6 +38,6 @@ class LauncherProfileTests(unittest.TestCase):
             self.assertEqual(client.get('/document-reader/stagenow58-dsd/assets/csp-library-review.png').status_code,200)
             self.assertIn('version-filter-route-replay',client.get('/document-reader/methods.html').text)
             self.assertIn(TARGET+'/index.html#'+KEY,client.get('/').text)
-        row=json.loads((DOC/'table-data.json').read_text())['rows'][-1]
+        row=next(r for r in json.loads((DOC/'table-data.json').read_text())['rows'] if r[0]==CASE)
         self.assertEqual(row[0],CASE)
         self.assertIn(TARGET+'/index.html#'+KEY,row[9])
