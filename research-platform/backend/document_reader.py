@@ -33,6 +33,8 @@ FILES += (('/document-reader/soft-scan-trigger15/index.html', 'soft-scan-trigger
 
 FILES += (('/document-reader/emdk-scanning11/assets/home_screen.png', 'emdk-scanning11/assets/home_screen.png', 'image/png'), ('/document-reader/emdk-scanning11/assets/status_idle.png', 'emdk-scanning11/assets/status_idle.png', 'image/png'), ('/document-reader/emdk-scanning11/assets/status_scanning.png', 'emdk-scanning11/assets/status_scanning.png', 'image/png'), ('/document-reader/emdk-scanning11/clean.html', 'emdk-scanning11/clean.html', 'text/html'), ('/document-reader/emdk-scanning11/index.html', 'emdk-scanning11/index.html', 'text/html'), ('/document-reader/emdk-scanning11/original.html', 'emdk-scanning11/original.html', 'text/html'), ('/document-reader/emdk-scanning11/provenance.html', 'emdk-scanning11/provenance.html', 'text/html'), ('/document-reader/emdk-scanning11/review.css', 'emdk-scanning11/review.css', 'text/css'))
 
+FILES += (('/document-reader/stagenow-filemgr54/clean.html', 'stagenow-filemgr54/clean.html', 'text/html'), ('/document-reader/stagenow-filemgr54/index.html', 'stagenow-filemgr54/index.html', 'text/html'), ('/document-reader/stagenow-filemgr54/original.html', 'stagenow-filemgr54/original.html', 'text/html'), ('/document-reader/stagenow-filemgr54/provenance.html', 'stagenow-filemgr54/provenance.html', 'text/html'), ('/document-reader/stagenow-filemgr54/review.css', 'stagenow-filemgr54/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

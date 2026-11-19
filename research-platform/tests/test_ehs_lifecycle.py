@@ -538,6 +538,17 @@ SOFT_SCAN_TRIGGER_TRANSITIONS = (('research-platform/backend/app.py', 'e5b82b299
 
 EMDK_SCAN_LIFECYCLE_TRANSITIONS = (('research-platform/backend/app.py', '7fe7451519648615b1895c53e56fcb91f56468db', '7a4fe59ed900b4dc32a247146609d3704b86ca50'), ('research-platform/tests/test_android_integration.py', '5154b6092909d1a48cb327886bbf5a3b802fcbfd', 'a59506f388ad0a54e4ccdf44e5e7818f4c6e8b62'), ('research-platform/tests/test_device_readiness.py', '4f5989e6713d30a7937dd7b5d3732de00d87fa12', 'defd737ada442cb7be9274879874c0697fe1e9f4'))
   
+STAGENOW_TARGET_TRANSITIONS = (('research-platform/backend/app.py', '7a4fe59ed900b4dc32a247146609d3704b86ca50', '5ac70cbe101a5d9d49f3c1fda85188f59b744d84'), ('research-platform/tests/test_android_integration.py', 'a59506f388ad0a54e4ccdf44e5e7818f4c6e8b62', '30ce4a1fbf971fd3e1ec787ef4f6976a75ec789b'), ('research-platform/tests/test_device_readiness.py', 'defd737ada442cb7be9274879874c0697fe1e9f4', '0dc5c2dcb6a31f69104deb1202049cadb2e4c28e'))
+  
+def apply_stagenow_target_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in STAGENOW_TARGET_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError('StageNow Target URI transition mismatch: ' + name)
+        updated[name] = revised
+    return updated
+
+
 def apply_emdk_scan_lifecycle_transition(expected):
     updated = dict(expected)
     for name, original, revised in EMDK_SCAN_LIFECYCLE_TRANSITIONS:
@@ -561,7 +572,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))
+    expected = apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1100,7 +1111,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 417)
+        self.assertEqual(len(manifest), 422)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1112,8 +1123,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_emdk_scan_lifecycle_inventory(files)
-        self.assertEqual(len(files), 474)
+        validate_stagenow_target_inventory(files)
+        self.assertEqual(len(files), 479)
 
 
 CHANGE_SCOPE = {
@@ -1613,7 +1624,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -1939,3 +1950,11 @@ def validate_emdk_scan_lifecycle_inventory(files):
     if len(files) != 474 or len(set(files)) != 474 or not EMDK_SCANNING_LIFECYCLE_FILES <= set(files):
         raise ValueError('Exact EMDK scanning lifecycle inventory required')
     validate_soft_scan_trigger_inventory(set(files) - EMDK_SCANNING_LIFECYCLE_FILES)
+
+
+STAGENOW_TARGET_FILES = frozenset(('research-platform/frontend/document-reader/stagenow-filemgr54/clean.html', 'research-platform/frontend/document-reader/stagenow-filemgr54/index.html', 'research-platform/frontend/document-reader/stagenow-filemgr54/original.html', 'research-platform/frontend/document-reader/stagenow-filemgr54/provenance.html', 'research-platform/frontend/document-reader/stagenow-filemgr54/review.css'))
+
+def validate_stagenow_target_inventory(files):
+    if len(files) != 479 or len(set(files)) != 479 or not STAGENOW_TARGET_FILES <= set(files):
+        raise ValueError('Exact StageNow Target URI inventory required')
+    validate_emdk_scan_lifecycle_inventory(set(files) - STAGENOW_TARGET_FILES)

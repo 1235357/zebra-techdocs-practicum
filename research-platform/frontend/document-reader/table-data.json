@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,7 +165,7 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -186,7 +186,7 @@
       "Version-label clarification; runtime relevance not established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-19"
     ],
     [
@@ -207,7 +207,7 @@
       "Source-only navigation defect; not a device root cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-19"
     ],
     [
@@ -228,7 +228,7 @@
       "Documentation clarification; actual value source unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
       "2026-11-19"
     ],
     [
@@ -249,7 +249,28 @@
       "Documentation discoverability; device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r12",
+      "public-table-20261119-r13",
+      "2026-11-19"
+    ],
+    [
+      "ZF-1307bb38010b04a6",
+      "StageNow · File Manager",
+      "Source and destination wording (project assessment)",
+      "https://techdocs.zebra.com/stagenow/5-4/csp/file/#target-uri",
+      "For Upload File(s), the opening paragraph describes a remote target but the input rule calls it a source-file URI.",
+      "Replace the input rule with remote destination URI. Retain MX prerequisites and clarify that the name-pattern interaction remains unresolved.",
+      "Public forum",
+      "A developer asks how to configure a device-to-computer upload, its Target URI, and its file-name pattern.",
+      "https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-filemgr54/index.html#target-uri",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-filemgr54/provenance.html",
+      "StageNow 5.4",
+      "Installed StageNow, MX and device versions unknown",
+      "Complete captured article content; compatibility-filter and site shell not mirrored",
+      "Documentation contradiction; no device outcome established",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r13",
       "2026-11-19"
     ]
   ]
