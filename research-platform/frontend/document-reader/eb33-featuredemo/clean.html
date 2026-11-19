@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Clean | Enterprise Browser 3.3 Feature Demo</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/enterprise-browser/3-3/guide/featuredemo/#barcodescanning">Official Feature Demo</a></p><h1>Feature Demo</h1><p>Enterprise Browser 3.3 · ZF-d3fe7791128cec41 · Checked 2026-11-19 UTC</p><nav><a href="index.html#enable-versus-start">Revision marks</a> · <a href="original.html#enable-versus-start">Source excerpt</a> · <a href="clean.html#enable-versus-start">Clean revision</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This static excerpt covers only Barcode Scanning, not the complete Feature Demo. The original test barcode is included. The off-site result image redirected to a third-party page during verification; it is not bundled. Use the official guide to view it.</p><article><h3 id="barcodescanning" class="anchor"><a class="heading-anchor" href="#barcodescanning"><span></span></a>Barcode Scanning</h3>
+<p>Demonstrates use of the most common <a href="https://techdocs.zebra.com/enterprise-browser/3-3/api/barcode/">Barcode APIs</a>:</p>
+<p><strong>Enumerate –</strong> scans the device for all capable barcode interfaces. These might include 2D imager, laser, and camera. Tap in a scanner type to Enable or Disable that scanner.  </p>
+<p><strong>Enable –</strong> enables the dedicated scanner button on the device. Press the hardware scan trigger and point it at a barcode, the decode information will be presented.   </p>
+<p><strong>Disable –</strong> disable the active barcode scanner.  </p>
+<p><strong>Start –</strong> activates the scanner in "soft trigger" mode. Scanner remains active until a barcode is decoded or a timeout occurs. This button is active only after tapping the Enable button. </p>
+<p><strong>Stop –</strong> disables the soft trigger mode.  </p>
+<p><strong>To Test the Scanner</strong>:</p>
+<ol>
+<li><p>Go to the Barcode section of the application  </p></li>
+<li><p>Click <strong>Enumerate</strong> to be presented with a list of available scanners  </p></li>
+<li><p>Select a scanner to use  </p></li>
+<li><p id="enable-versus-start">After selecting a scanner, click <strong>Enable</strong>. Press the hardware scan trigger to test scanning, or continue to step 5 to test the soft trigger.</p></li>
+<li><p>Press start and try scanning the image below  </p>
+<p><img src="assets/feature-demo-barcode.png" alt="Original Code 128 test barcode labeled EB.Barcode Test" width="200" height="50">  </p>
+<p>When done correctly, the Barcode Scanner should return the following  </p>
+<p><a href="https://techdocs.zebra.com/enterprise-browser/3-3/guide/featuredemo/#barcodescanning" rel="noopener noreferrer">View the original result illustration on the official guide</a>  </p></li>
+</ol>
+<hr>
+</article></main></body></html>

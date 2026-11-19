@@ -31,4 +31,4 @@ class DataWedge82GS1Test(unittest.TestCase):
     self.assertEqual((r.status_code,r.content),(200,(DOC/name).read_bytes()))
    self.assertEqual(c.get('/document-reader/ehs8-settings/assets/settings-scope.png').status_code,200)
    self.assertEqual(c.get('/document-reader/eb34-settings/assets/settings-scope.png').status_code,404)
-   self.assertIn('50 proposed documentation revisions',c.get('/').text)
+   self.assertIn('/document-reader/dw82-gs1-intent/index.html#gs1-datamatrix-label-type',c.get('/').text)

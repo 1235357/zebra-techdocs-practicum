@@ -107,6 +107,8 @@ FILES += (('/document-reader/ehs8-settings/assets/settings-scope.png', 'ehs8-set
 
 FILES += (('/document-reader/dw82-gs1-intent/clean.html', 'dw82-gs1-intent/clean.html', 'text/html'), ('/document-reader/dw82-gs1-intent/index.html', 'dw82-gs1-intent/index.html', 'text/html'), ('/document-reader/dw82-gs1-intent/original.html', 'dw82-gs1-intent/original.html', 'text/html'), ('/document-reader/dw82-gs1-intent/provenance.html', 'dw82-gs1-intent/provenance.html', 'text/html'), ('/document-reader/dw82-gs1-intent/review.css', 'dw82-gs1-intent/review.css', 'text/css'))
 
+FILES += (('/document-reader/eb33-featuredemo/assets/feature-demo-barcode.png', 'eb33-featuredemo/assets/feature-demo-barcode.png', 'image/png'), ('/document-reader/eb33-featuredemo/clean.html', 'eb33-featuredemo/clean.html', 'text/html'), ('/document-reader/eb33-featuredemo/index.html', 'eb33-featuredemo/index.html', 'text/html'), ('/document-reader/eb33-featuredemo/original.html', 'eb33-featuredemo/original.html', 'text/html'), ('/document-reader/eb33-featuredemo/provenance.html', 'eb33-featuredemo/provenance.html', 'text/html'), ('/document-reader/eb33-featuredemo/review.css', 'eb33-featuredemo/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
