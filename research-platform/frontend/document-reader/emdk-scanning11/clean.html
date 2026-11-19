@@ -394,7 +394,7 @@ updateStatus</span><span class="pun">(</span><span class="str">"EMDK closed unex
 <li><p>Run the application. The the scanner is enabled (scan status: IDLE) and a status message "Waiting for trigger press..." appears in the <a href="https://developer.android.com/reference/android/widget/TextView.html">TextView</a> field.</p>
 
 <p><img alt="image" src="assets/home_screen.png" class="img-responsive" width="720" height="1280"><br>
-<em>Click to enlarge; ESC to exit</em>.</p></li>
+<em>Click to enlarge; ESC to exit</em>.</p><p id="debug-vs-release-scanner-startup">If scanning works in a debug build but not in a staged or release build, first check whether each build reaches IDLE before testing the trigger. If initialization differs, compare the <a href="https://developer.android.com/build/manage-manifests">merged manifests</a> for both build variants and check for the documented EMDK permission and library in <a href="#enableandroidpermissions">Enable Android Permissions</a>. This comparison helps isolate the stage that differs; it does not identify the cause of a particular release failure.</p></li>
 
 <li><p>Pressing the scan trigger executes the status listener code. The status changes to "Scanning..." as displayed in the Status <a href="https://developer.android.com/reference/android/widget/TextView.html">TextView</a>:  </p>
 

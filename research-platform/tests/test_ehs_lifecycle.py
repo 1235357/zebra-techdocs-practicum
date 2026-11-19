@@ -1455,7 +1455,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 705)
+        self.assertEqual(len(manifest), 706)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1467,8 +1467,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_r50_inventory(files)
-        self.assertEqual(len(files), 762)
+        validate_r51_inventory(files)
+        self.assertEqual(len(files), 763)
 
 
 CHANGE_SCOPE = {
@@ -2566,3 +2566,11 @@ def validate_r50_inventory(files):
     if len(files) != 762 or len(set(files)) != 762 or not R50_FILES <= set(files):
         raise ValueError("Exact R50 inventory required")
     validate_r49_inventory(set(files) - R50_FILES)
+
+
+R51_FILES = frozenset(("research-platform/tests/test_r51_emdk_variant.py",))
+
+def validate_r51_inventory(files):
+    if len(files) != 763 or len(set(files)) != 763 or not R51_FILES <= set(files):
+        raise ValueError("Exact R51 inventory required")
+    validate_r50_inventory(set(files) - R51_FILES)
