@@ -578,6 +578,16 @@ STAGENOW32_LKI_TRANSITIONS = (('research-platform/backend/app.py', 'd8baa4eec1f3
 
 DW73_SUSPEND_TRANSITIONS = (('research-platform/backend/app.py', '389b9640ea63b8185997d045e41f3f6673862410', '09f76300d3523755141a75cf764f326329e80bf3'), ('research-platform/tests/test_android_integration.py', '936b1e70c3e84b723b0d6a4168231112ffb7391b', '58557ca86345f5a0e24b53e26428e83d9b468cc0'), ('research-platform/tests/test_device_readiness.py', 'fccaf9572f556f7a905d8e7bf23996fb13639e21', 'a73cd475490f333463609dc4713a34b7a43e9054'))
 
+EMDK13_ET51CE_TRANSITIONS = (('research-platform/backend/app.py', '09f76300d3523755141a75cf764f326329e80bf3', '1717f9c131ea0b0f1f22051a59cd9caf7bf7fc91'), ('research-platform/tests/test_android_integration.py', '58557ca86345f5a0e24b53e26428e83d9b468cc0', 'dc2ac0873cb93170d0db450323d3ad7ab0711510'), ('research-platform/tests/test_device_readiness.py', 'a73cd475490f333463609dc4713a34b7a43e9054', '266d67375969168adfddfb740fedc633155704c4'))
+
+def apply_emdk13_et51ce_transition(expected):
+    updated = dict(expected)
+    for name, before, after in EMDK13_ET51CE_TRANSITIONS:
+        if updated.get(name) != before:
+            raise ValueError("EMDK13 ET51CE transition mismatch: " + name)
+        updated[name] = after
+    return updated
+
 def apply_dw73_suspend_transition(expected):
     updated = dict(expected)
     for name, before, after in DW73_SUSPEND_TRANSITIONS:
@@ -766,7 +776,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))))))))))
+    expected = apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1305,7 +1315,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 590)
+        self.assertEqual(len(manifest), 596)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1317,8 +1327,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_dw73_suspend_inventory(files)
-        self.assertEqual(len(files), 647)
+        validate_emdk13_et51ce_inventory(files)
+        self.assertEqual(len(files), 653)
 
 
 CHANGE_SCOPE = {
@@ -1818,7 +1828,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2296,3 +2306,11 @@ def validate_dw73_suspend_inventory(files):
     if len(files) != 647 or len(set(files)) != 647 or not DW73_SUSPEND_FILES <= set(files):
         raise ValueError("Exact DW7.3 suspend inventory required")
     validate_stagenow32_lki_inventory(set(files) - DW73_SUSPEND_FILES)
+
+
+EMDK13_ET51CE_FILES = frozenset(('research-platform/frontend/document-reader/emdk13-et51ce/clean.html', 'research-platform/frontend/document-reader/emdk13-et51ce/index.html', 'research-platform/frontend/document-reader/emdk13-et51ce/original.html', 'research-platform/frontend/document-reader/emdk13-et51ce/provenance.html', 'research-platform/frontend/document-reader/emdk13-et51ce/review.css', 'research-platform/tests/test_emdk13_et51ce_release.py'))
+
+def validate_emdk13_et51ce_inventory(files):
+    if len(files) != 653 or len(set(files)) != 653 or not EMDK13_ET51CE_FILES <= set(files):
+        raise ValueError("Exact EMDK13 ET51CE inventory required")
+    validate_dw73_suspend_inventory(set(files) - EMDK13_ET51CE_FILES)

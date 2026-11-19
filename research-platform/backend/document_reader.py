@@ -71,6 +71,8 @@ FILES += (('/document-reader/stagenow32-lki/clean.html', 'stagenow32-lki/clean.h
 
 FILES += (('/document-reader/dw73-suspend/clean.html', 'dw73-suspend/clean.html', 'text/html'), ('/document-reader/dw73-suspend/index.html', 'dw73-suspend/index.html', 'text/html'), ('/document-reader/dw73-suspend/original.html', 'dw73-suspend/original.html', 'text/html'), ('/document-reader/dw73-suspend/provenance.html', 'dw73-suspend/provenance.html', 'text/html'), ('/document-reader/dw73-suspend/review.css', 'dw73-suspend/review.css', 'text/css'))
 
+FILES += (('/document-reader/emdk13-et51ce/clean.html', 'emdk13-et51ce/clean.html', 'text/html'), ('/document-reader/emdk13-et51ce/index.html', 'emdk13-et51ce/index.html', 'text/html'), ('/document-reader/emdk13-et51ce/original.html', 'emdk13-et51ce/original.html', 'text/html'), ('/document-reader/emdk13-et51ce/provenance.html', 'emdk13-et51ce/provenance.html', 'text/html'), ('/document-reader/emdk13-et51ce/review.css', 'emdk13-et51ce/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
