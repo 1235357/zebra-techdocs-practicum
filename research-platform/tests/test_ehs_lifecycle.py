@@ -556,6 +556,16 @@ DW15_FAQ_TRANSITIONS = (('research-platform/backend/app.py', '40d9ef120c19e7b7b9
 
 ET40_RESULT_TRANSITIONS = (('research-platform/backend/app.py', '2174b5ac92bfacb3f889a3ed5e0f270060456a9c', 'd50e90a25198a53e3ac3582a3f9b3f45ac25129d'), ('research-platform/tests/test_android_integration.py', '8689491409c957a24393059faeda84d143af6d27', '7b918fd467811558b3e58ddfa00f454a2ccaea84'), ('research-platform/tests/test_device_readiness.py', 'a0d039fbd87a01481497050fdb8dd722fbce5a1b', 'b7737b16a93c0ddd445d56f9f6e2e5d0d5ae25a4'))
 
+RFID_BANK_TRANSITIONS = (('research-platform/backend/app.py', 'd50e90a25198a53e3ac3582a3f9b3f45ac25129d', 'f245f4f4cd1a46ce242414a82c222763b6c8dcb1'), ('research-platform/tests/test_android_integration.py', '7b918fd467811558b3e58ddfa00f454a2ccaea84', 'e7ea53a66f9a082177f8c7322de3a9a786072e8f'), ('research-platform/tests/test_device_readiness.py', 'b7737b16a93c0ddd445d56f9f6e2e5d0d5ae25a4', 'fbc5a97150374d135c718a77c613d47acbba8f41'))
+
+def apply_rfid_bank_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in RFID_BANK_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError("RFID bank transition mismatch: " + name)
+        updated[name] = revised
+    return updated
+
 def apply_et40_result_transition(expected):
     updated = dict(expected)
     for name, original, revised in ET40_RESULT_TRANSITIONS:
@@ -656,7 +666,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))
+    expected = apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1195,7 +1205,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 505)
+        self.assertEqual(len(manifest), 513)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1207,8 +1217,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_et40_result_inventory(files)
-        self.assertEqual(len(files), 562)
+        validate_rfid_bank_inventory(files)
+        self.assertEqual(len(files), 570)
 
 
 CHANGE_SCOPE = {
@@ -1708,7 +1718,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2106,3 +2116,11 @@ def validate_et40_result_inventory(files):
     if len(files) != 562 or len(set(files)) != 562 or not ET40_RESULT_FILES <= set(files):
         raise ValueError("Exact ET40 Result Codes inventory required")
     validate_dw15_faq_inventory(set(files) - ET40_RESULT_FILES)
+
+
+RFID_BANK_FILES = frozenset(('research-platform/frontend/document-reader/dw14-rfid/assets/profile-rwdemo.jpg', 'research-platform/frontend/document-reader/dw14-rfid/assets/rfid-input.jpg', 'research-platform/frontend/document-reader/dw14-rfid/clean.html', 'research-platform/frontend/document-reader/dw14-rfid/index.html', 'research-platform/frontend/document-reader/dw14-rfid/original.html', 'research-platform/frontend/document-reader/dw14-rfid/provenance.html', 'research-platform/frontend/document-reader/dw14-rfid/review.css', 'research-platform/tests/test_rfid_bank_release.py'))
+
+def validate_rfid_bank_inventory(files):
+    if len(files) != 570 or len(set(files)) != 570 or not RFID_BANK_FILES <= set(files):
+        raise ValueError("Exact RFID bank inventory required")
+    validate_et40_result_inventory(set(files) - RFID_BANK_FILES)

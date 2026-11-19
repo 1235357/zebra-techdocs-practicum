@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,7 +165,7 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -186,7 +186,7 @@
       "Version-label clarification; runtime relevance not established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -207,7 +207,7 @@
       "Source-only navigation defect; not a device root cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -228,7 +228,7 @@
       "Documentation clarification; actual value source unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -249,7 +249,7 @@
       "Documentation discoverability; device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -270,7 +270,7 @@
       "Documentation contradiction; no device outcome established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -291,7 +291,7 @@
       "Documentation distinction; API coverage and device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -312,7 +312,7 @@
       "Documentation discoverability; runtime cause unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -333,7 +333,7 @@
       "Documentation discoverability; no verified device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -354,7 +354,7 @@
       "Documentation discoverability; no verified device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -375,7 +375,7 @@
       "Documentation discoverability; no known device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -396,7 +396,7 @@
       "Documentation discoverability; no known device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -417,7 +417,7 @@
       "Ambiguous presentation; no device cause established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
       "2026-11-19"
     ],
     [
@@ -438,7 +438,28 @@
       "Example interpretation and discoverability; no device cause established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r21",
+      "public-table-20261119-r22",
+      "2026-11-19"
+    ],
+    [
+      "ZF-24c525b3af05b146",
+      "DataWedge · RFID Input",
+      "Ambiguous setting names (project assessment)",
+      "https://techdocs.zebra.com/datawedge/14-0/guide/input/rfid/#rfidinput",
+      "Two controls are called Memory bank: one selects the bank to read and the other selects where to match the pre-filter pattern.",
+      "Distinguish the read bank from the pre-filter bank and link the separate version-matched API parameters.",
+      "Public forum (archived)",
+      "A TC53e developer reports no read response after changing the RFID Memory bank setting from None to TID in a Cordova app.",
+      "https://developer.zebra.com/content/how-get-tid-value-using-datawedge-tc53e-rfid-device-cordova-application",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/dw14-rfid/index.html#read-bank-vs-prefilter-bank",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/dw14-rfid/provenance.html",
+      "DataWedge 14.0",
+      "TC53e reported; DataWedge build, tag and cause unverified",
+      "Complete captured article; static reconstruction; site shell not mirrored",
+      "Setting scope clarification; no device cause established",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r22",
       "2026-11-19"
     ]
   ]

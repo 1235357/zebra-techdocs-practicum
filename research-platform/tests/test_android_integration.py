@@ -495,6 +495,16 @@ DW15_FAQ_TRANSITIONS = (('research-platform/backend/app.py', '40d9ef120c19e7b7b9
 
 ET40_RESULT_TRANSITIONS = (('research-platform/backend/app.py', '2174b5ac92bfacb3f889a3ed5e0f270060456a9c', 'd50e90a25198a53e3ac3582a3f9b3f45ac25129d'),)
 
+RFID_BANK_TRANSITIONS = (('research-platform/backend/app.py', 'd50e90a25198a53e3ac3582a3f9b3f45ac25129d', 'f245f4f4cd1a46ce242414a82c222763b6c8dcb1'),)
+
+def apply_rfid_bank_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in RFID_BANK_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError("RFID bank transition mismatch: " + name)
+        updated[name] = revised
+    return updated
+
 def apply_et40_result_transition(expected):
     updated = dict(expected)
     for name, original, revised in ET40_RESULT_TRANSITIONS:
@@ -595,7 +605,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))
+    expected = apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1688,7 +1698,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))
         self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))

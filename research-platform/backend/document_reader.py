@@ -51,6 +51,8 @@ FILES += (('/document-reader/dw15-faq/assets/version_selector.png', 'dw15-faq/as
 
 FILES += (('/document-reader/dw11-result/clean.html', 'dw11-result/clean.html', 'text/html'), ('/document-reader/dw11-result/index.html', 'dw11-result/index.html', 'text/html'), ('/document-reader/dw11-result/original.html', 'dw11-result/original.html', 'text/html'), ('/document-reader/dw11-result/provenance.html', 'dw11-result/provenance.html', 'text/html'), ('/document-reader/dw11-result/review.css', 'dw11-result/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw14-rfid/assets/profile-rwdemo.jpg', 'dw14-rfid/assets/profile-rwdemo.jpg', 'image/jpeg'), ('/document-reader/dw14-rfid/assets/rfid-input.jpg', 'dw14-rfid/assets/rfid-input.jpg', 'image/jpeg'), ('/document-reader/dw14-rfid/clean.html', 'dw14-rfid/clean.html', 'text/html'), ('/document-reader/dw14-rfid/index.html', 'dw14-rfid/index.html', 'text/html'), ('/document-reader/dw14-rfid/original.html', 'dw14-rfid/original.html', 'text/html'), ('/document-reader/dw14-rfid/provenance.html', 'dw14-rfid/provenance.html', 'text/html'), ('/document-reader/dw14-rfid/review.css', 'dw14-rfid/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
