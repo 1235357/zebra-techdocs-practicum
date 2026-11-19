@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; img-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Licensing | DataWedge 8.1</title><link rel="stylesheet" href="review.css"><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/8-1/guide/licensing/#overview">Official source</a><p>DataWedge 8.1 · Case ZF-1b034c8f202807a0 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#license-and-build-specific-menu">Revision marks</a> · <a href="clean.html#license-and-build-specific-menu">Clean revision</a> · <a href="original.html#overview">Original</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><h1>Licensing</h1><div class="license-layout"><nav class="license-toc" aria-label="Article contents"><strong>Licensing</strong><ul><li><a href="#overview">Overview</a></li><li><a href="#licenseddevices">Licensed Devices</a></li><li><a href="#unlicenseddevices">Unlicensed Devices</a></li><li><a href="#usingswitchscannerparamsapi">Using Switch Scanner Params API</a></li><li><a href="#usingsetconfigapi">Using Set Config API</a></li><li><a href="#expiredlicenses">Expired Licenses</a></li><li><a href="#importingdatawedgeconfigurations">Importing DataWedge Configurations</a></li></ul></nav><article><p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview"><span></span></a>Overview</h2>
+
+<p>For <strong>Zebra Professional-series devices, certain DataWedge features require the purchase of a <a href="https://techdocs.zebra.com/licensing/#mdnacomponentsandfeatures">Mobility DNA (MDNA) Enterprise license</a>.</strong> The DataWedge features that require MDNA license include MultiBarcode and Document Capture as part of NextGen SimulScan. This section discusses DataWedge behavior on licensed and unlicensed Zebra Professional devices.</p>
+
+<p id="license-and-build-specific-menu" class="revision">Check licensing and menu location separately. Using an Intent API does not remove the license requirement on Zebra Professional-series devices. Before DataWedge 8.1.45, look for Basic MultiBarcode in <a href="https://techdocs.zebra.com/datawedge/8-1/guide/input/barcode/#nextgensimulscanconfiguration">Configure NG SimulScan settings</a>, where available. Starting with 8.1.45, Zebra calls that setting MultiBarcode. The separate Scanning Modes selector in Configure scanner settings was added in 8.1.45; it is not where you select NextGen MultiBarcode.</p><h2 id="licenseddevices" class="anchor"><a class="heading-anchor" href="#licenseddevices"><span></span></a>Licensed Devices</h2>
+
+<p>On Zebra Professional devices with MDNA license, applications with MultiBarcode or NextGen SimulScan enabled do not encounter any issues. MultiBarcode and NextGen SimulScan features continue to work as expected.</p>
+
+<h2 id="unlicenseddevices" class="anchor"><a class="heading-anchor" href="#unlicenseddevices"><span></span></a>Unlicensed Devices</h2>
+
+<p>On unlicensed Zebra Professional devices, applications with MultiBarcode or NextGen SimulScan enabled (using profile configuration or intent APIs) can scan only single barcodes. The use of SWITCH_SCANNER_PARAMS and SET_CONFIG APIs are affected. See the following subsections for more information.</p>
+
+<p>Without a valid MDNA Enterprise license, <strong>Configure NG SimulScan Configuration</strong> cannot be accessed from DataWedge. Instead, the following alert is displayed:</p>
+
+<p><img class="img-responsive" src="assets/license_required.png" alt="DataWedge profile showing the Mobility DNA Enterprise licensing alert">
+<em>License required on Zebra Professional devices</em></p>
+
+<h3 id="usingswitchscannerparamsapi" class="anchor"><a class="heading-anchor" href="#usingswitchscannerparamsapi"><span></span></a>Using Switch Scanner Params API</h3>
+
+<p>On unlicensed Zebra Professional devices, if the app uses SWITCH_SCANNER_PARAMS API to change the "scanning mode" at runtime to MultiBarcode or NextGen SimulScan, error code UNLICENSED_FEATURE is returned. It is required to purchase the MDNA Enterprise license for MultiBarcode or NextGen SimulScan feature support. Otherwise, only single barcode scanning is supported. </p>
+
+<p>Refer to <a href="https://techdocs.zebra.com/licensing">MDNA licensing</a> for more information.  </p>
+
+<h3 id="usingsetconfigapi" class="anchor"><a class="heading-anchor" href="#usingsetconfigapi"><span></span></a>Using Set Config API</h3>
+
+<p>On unlicensed Zebra Professional devices, if the app uses SET_CONFIG API to change the "scanning mode" to MultiBarcode or NextGen SimulScan in a profile, it returns error code UNLICENSED_FEATURE. It is required to purchase the MDNA Enterprise license for MultiBarcode or NextGen SimulScan feature support. Otherwise, the "scanning mode" is set to “Single” in the profile. </p>
+
+<p>Refer to <a href="https://techdocs.zebra.com/licensing">MDNA licensing</a> for more information.</p>
+
+<h2 id="expiredlicenses" class="anchor"><a class="heading-anchor" href="#expiredlicenses"><span></span></a>Expired Licenses</h2>
+
+<p>On a Zebra Professional device, if the MDNA Enterprise license is expired while using MultiBarcode or NextGen SimulScan, "scanning mode" automatically switches to "Single". DataWedge UI does not allow access to the NextGen SimulScan section and the "scanning mode" is set as “Single”.</p>
+
+<p>Re-applying a valid MDNA Enterprise license re-stores the "scanning mode" back to MultiBarcode or NextGen SimulScan and DataWedge UI is updated accordingly. Configurations do not need to be manually changed and APIs calls are not needed to restore the functionality since it occurs automatically.</p>
+
+<p>Note: After the license is expired, if the "scanning mode" parameter is manually changed to “Single” or “UDI” in the profile configuration, re-applying a valid MDNA license does NOT restore the scanning mode back to the previous configuration of “MultiBarcode” or “SimulScan”.</p>
+
+<h2 id="importingdatawedgeconfigurations" class="anchor"><a class="heading-anchor" href="#importingdatawedgeconfigurations"><span></span></a>Importing DataWedge Configurations</h2>
+
+<p>If a DataWedge profile with MultiBarcode or NextGen SimulScan enabled is imported from a Zebra Enterprise-series device to a Zebra Professional-series device without a valid MDNA Enterprise license, the following behavior occurs:</p>
+
+<ul>
+<li><strong>"Scanning mode" is switched to "Single" barcode mode.</strong> In DataWedge UI, "scanning mode" is set to “Single”, even if the imported profile was using “MultiBarcode” or “SimulScan”. Applying a valid MDNA enterprise license automatically switches the "scanning mode" back to "MultiBarcode" or "NextGen SimulScan". DataWedge UI also reflects the same scanning mode used on the Zebra Enterprise device.</li>
+
+<li><strong>DataWedge does not show any error message during the import process</strong> if any of the profiles are using licensed features.</li>
+</ul>
+
+<hr>
+
+<p>Related Guides: </p>
+
+<ul>
+<li><a href="https://techdocs.zebra.com/licensing">Mobility DNA licensing</a> </li>
+
+<li><a href="https://techdocs.zebra.com/datawedge/8-1/guide/input/barcode/#nextgensimulscanconfiguration">NextGen SimulScan</a> </li>
+</ul><p></p>
+                                        
+
+
+                                    </article></div></main></body></html>
