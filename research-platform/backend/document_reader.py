@@ -105,6 +105,8 @@ FILES += (('/document-reader/eb34-battery/assets/indicator-1.png', 'eb34-battery
 
 FILES += (('/document-reader/ehs8-settings/assets/settings-scope.png', 'ehs8-settings/assets/settings-scope.png', 'image/png'), ('/document-reader/ehs8-settings/clean.html', 'ehs8-settings/clean.html', 'text/html'), ('/document-reader/ehs8-settings/index.html', 'ehs8-settings/index.html', 'text/html'), ('/document-reader/ehs8-settings/original.html', 'ehs8-settings/original.html', 'text/html'), ('/document-reader/ehs8-settings/provenance.html', 'ehs8-settings/provenance.html', 'text/html'), ('/document-reader/ehs8-settings/review.css', 'ehs8-settings/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw82-gs1-intent/clean.html', 'dw82-gs1-intent/clean.html', 'text/html'), ('/document-reader/dw82-gs1-intent/index.html', 'dw82-gs1-intent/index.html', 'text/html'), ('/document-reader/dw82-gs1-intent/original.html', 'dw82-gs1-intent/original.html', 'text/html'), ('/document-reader/dw82-gs1-intent/provenance.html', 'dw82-gs1-intent/provenance.html', 'text/html'), ('/document-reader/dw82-gs1-intent/review.css', 'dw82-gs1-intent/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
@@ -113,7 +115,7 @@ def attach_public_reader(assets):
     fd = None
     try:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 512 * 1024 if name == 'ehs8-settings/assets/settings-scope.png' and media == "image/png" else 256 * 1024))), media)
+        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 512 * 1024 if name == 'ehs8-settings/assets/settings-scope.png' and media == "image/png" else 512 * 1024 if name == 'index.html' and media == 'text/html' else 256 * 1024))), media)
                   for route, name, media in FILES}
     except (OSError, ValueError) as exc:
         raise StartupError("Public reader assets unavailable") from exc

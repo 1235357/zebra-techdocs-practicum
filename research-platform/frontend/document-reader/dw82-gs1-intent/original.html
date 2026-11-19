@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Source excerpt | DataWedge 8.2 Intent Output</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/8-2/guide/output/intent/#otherdecodetags">Official Intent Output</a></p><h1>Intent Output</h1><p>DataWedge 8.2 · ZF-73c9a4ec9ed02888 · Checked 2026-11-19 UTC</p><nav aria-label="Review views"><a href="index.html#gs1-datamatrix-label-type">Revision marks</a> · <a href="clean.html#gs1-datamatrix-label-type">Clean revision</a> · <a href="original.html#otherdecodetags">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">Static review excerpt: Other Decode Tags only. Other sections and their images remain in the official guide. The original code, examples and three field descriptions in this section are retained.</p><article><h2 id="otherdecodetags" class="anchor"><a class="heading-anchor" href="#otherdecodetags"><span></span></a>Other Decode Tags</h2><p>The decode-related data added to an intent bundle can be retrieved using specific string tags. Use the code below with the string tags in the section that follows.</p><pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="typ">Intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">()</span></code></pre><p><strong>Tag</strong>: LABEL_TYPE_TAG <br>
+<strong>Type</strong>: [String]<br>
+<strong>Name</strong>: "com.symbol.datawedge.label_type"<br>
+<strong>Contents</strong>: Barcode label type <br>
+<strong>Example</strong>: "LABEL-TYPE-EAN128"<br></p><hr><p><strong>Tag</strong>: DATA_STRING_TAG<br>
+<strong>Type</strong>: [String]<br>
+<strong>Name</strong>: "com.symbol.datawedge.data_string"<br>
+<strong>Contents</strong>: Acquired barcode characters <br>
+<strong>Example</strong>: "abcde12345"<br></p><p><strong>Note</strong>: When multiple barcodes are acquired simultaneously, the decoded data is concatenated and sent out as a single string.</p><hr><p><strong>Tag</strong>: DECODE_DATA_TAG<br>
+<strong>Type</strong>: [byte [ ] ]<br>
+<strong>Name</strong>: "com.symbol.datawedge.decode_data"<br>
+<strong>Contents</strong>: Decoded data returned as a list of byte arrays.<br></p><hr><p><strong>Other DataWedge Output Options</strong>:</p><ul>
+<li><strong><a href="https://techdocs.zebra.com/datawedge/8-2/guide/output/keystroke" rel="noopener noreferrer">Keystroke</a> -</strong> outputs acquired data as if the keyboard was pressed</li>
+
+<li><strong><a href="https://techdocs.zebra.com/datawedge/8-2/guide/output/ip" rel="noopener noreferrer">Internet Protocol</a> -</strong> outputs data over a network using TCP or UDP</li>
+</ul><p><strong>Related guides</strong>:</p><ul>
+<li><a href="https://techdocs.zebra.com/datawedge/8-2/guide/profiles" rel="noopener noreferrer">Profiles/Plug-ins</a></li>
+
+<li><a href="https://techdocs.zebra.com/datawedge/8-2/guide/api" rel="noopener noreferrer">DataWedge APIs</a> </li>
+</ul><p></p></article></main></body></html>
