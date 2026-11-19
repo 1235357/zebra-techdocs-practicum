@@ -69,6 +69,8 @@ FILES += (('/document-reader/emdk73-barcode/assets/Barcode.jpg', 'emdk73-barcode
 
 FILES += (('/document-reader/stagenow32-lki/clean.html', 'stagenow32-lki/clean.html', 'text/html'), ('/document-reader/stagenow32-lki/index.html', 'stagenow32-lki/index.html', 'text/html'), ('/document-reader/stagenow32-lki/original.html', 'stagenow32-lki/original.html', 'text/html'), ('/document-reader/stagenow32-lki/provenance.html', 'stagenow32-lki/provenance.html', 'text/html'), ('/document-reader/stagenow32-lki/review.css', 'stagenow32-lki/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw73-suspend/clean.html', 'dw73-suspend/clean.html', 'text/html'), ('/document-reader/dw73-suspend/index.html', 'dw73-suspend/index.html', 'text/html'), ('/document-reader/dw73-suspend/original.html', 'dw73-suspend/original.html', 'text/html'), ('/document-reader/dw73-suspend/provenance.html', 'dw73-suspend/provenance.html', 'text/html'), ('/document-reader/dw73-suspend/review.css', 'dw73-suspend/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
