@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Clean proposal | StageNow 5.8 Troubleshooting</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/stagenow/5-8/troubleshooting/#plugincspissues">Official Troubleshooting guide</a></p><h1>StageNow Troubleshooting</h1><p>StageNow 5.8 · ZF-60c662336a299db8 · Checked 2026-11-19 UTC</p><nav aria-label="Review views"><a href="index.html#dsd-xpert-step">Revision marks</a> · <a href="clean.html#dsd-xpert-step">Clean revision</a> · <a href="original.html#plugincspissues">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This static excerpt covers the surrounding Plug-in CSP Issues section, not the whole Troubleshooting guide. The illustration masks a workstation network address; the original click-to-enlarge widget is not reproduced. The original removal procedure below is retained for context only, and addresses a different error.</p><article><section class="addition" data-review="clean"><h2 id="dsd-xpert-step">DSD validation message when selecting an Xpert Mode step</h2>
+<p>If a DSD validation message appears when you select a step in Xpert Mode, record the StageNow Workstation version, selected MX version, and affected step or setting type. Note whether the profile was created on that workstation or imported. If you can determine which type the setting uses, record whether it is a built-in CSP or a plug-in CSP; otherwise record the type as unknown.</p>
+<p>For a confirmed plug-in CSP, compare its package with the requirements in <a href="https://techdocs.zebra.com/stagenow/5-8/stagingprofiles/#mxnotes">Profiles &gt; MX Notes</a>. The separate Plug-in CSP Issues procedure below addresses an error when deleting an imported APK, not this step-selection message.</p></section><h2 id="plugincspissues" class="anchor"><a class="heading-anchor" href="#plugincspissues"><span></span></a>Plug-in CSP Issues</h2>
+<p><strong>Profiles created with <a href="https://techdocs.zebra.com/stagenow/5-8/stagingprofiles/#mxnotes" rel="noopener noreferrer">plug-in CSPs</a> behave differently than those made with built-in CSPs</strong>. The most important difference involves Profile importation and deletion. </p>
+<p><img alt="StageNow CSP Library, with the workstation network address masked" src="assets/csp-library-review.png" class="img-responsive">
+<em>Click image to enlarge; ESC to cancel</em>.
+<br></p>
+<h4 id="problem-3" class="anchor"><a class="heading-anchor" href="#problem-3"><span></span></a>Problem</h4>
+<p>An error occurs when attempting to delete an <code>.apk</code> imported into the CSP library as a plug-in CSP.</p>
+<h4 id="solution-3" class="anchor"><a class="heading-anchor" href="#solution-3"><span></span></a>Solution</h4>
+<ol>
+<li>Export all profiles to a location on the administrator host PC. </li>
+
+<li>Delete the StageNow DB from the %appdata% directory on the PC. </li>
+
+<li>Re-import the exported profiles.</li>
+</ol>
+<p></p>
+</article></main></body></html>

@@ -109,6 +109,8 @@ FILES += (('/document-reader/dw82-gs1-intent/clean.html', 'dw82-gs1-intent/clean
 
 FILES += (('/document-reader/eb33-featuredemo/assets/feature-demo-barcode.png', 'eb33-featuredemo/assets/feature-demo-barcode.png', 'image/png'), ('/document-reader/eb33-featuredemo/clean.html', 'eb33-featuredemo/clean.html', 'text/html'), ('/document-reader/eb33-featuredemo/index.html', 'eb33-featuredemo/index.html', 'text/html'), ('/document-reader/eb33-featuredemo/original.html', 'eb33-featuredemo/original.html', 'text/html'), ('/document-reader/eb33-featuredemo/provenance.html', 'eb33-featuredemo/provenance.html', 'text/html'), ('/document-reader/eb33-featuredemo/review.css', 'eb33-featuredemo/review.css', 'text/css'))
 
+FILES += (('/document-reader/stagenow58-dsd/assets/csp-library-review.png', 'stagenow58-dsd/assets/csp-library-review.png', 'image/png'), ('/document-reader/stagenow58-dsd/clean.html', 'stagenow58-dsd/clean.html', 'text/html'), ('/document-reader/stagenow58-dsd/index.html', 'stagenow58-dsd/index.html', 'text/html'), ('/document-reader/stagenow58-dsd/original.html', 'stagenow58-dsd/original.html', 'text/html'), ('/document-reader/stagenow58-dsd/provenance.html', 'stagenow58-dsd/provenance.html', 'text/html'), ('/document-reader/stagenow58-dsd/review.css', 'stagenow58-dsd/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
