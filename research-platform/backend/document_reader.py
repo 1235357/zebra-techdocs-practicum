@@ -89,6 +89,8 @@ FILES += (('/document-reader/eb17-buttonbar/clean.html', 'eb17-buttonbar/clean.h
 
 FILES += (('/document-reader/ehs40-wireless/assets/homePrompt.png', 'ehs40-wireless/assets/homePrompt.png', 'image/png'), ('/document-reader/ehs40-wireless/clean.html', 'ehs40-wireless/clean.html', 'text/html'), ('/document-reader/ehs40-wireless/index.html', 'ehs40-wireless/index.html', 'text/html'), ('/document-reader/ehs40-wireless/original.html', 'ehs40-wireless/original.html', 'text/html'), ('/document-reader/ehs40-wireless/provenance.html', 'ehs40-wireless/provenance.html', 'text/html'), ('/document-reader/ehs40-wireless/review.css', 'ehs40-wireless/review.css', 'text/css'))
 
+FILES += (('/document-reader/xamarin70-scanner/clean.html', 'xamarin70-scanner/clean.html', 'text/html'), ('/document-reader/xamarin70-scanner/index.html', 'xamarin70-scanner/index.html', 'text/html'), ('/document-reader/xamarin70-scanner/original.html', 'xamarin70-scanner/original.html', 'text/html'), ('/document-reader/xamarin70-scanner/provenance.html', 'xamarin70-scanner/provenance.html', 'text/html'), ('/document-reader/xamarin70-scanner/review.css', 'xamarin70-scanner/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

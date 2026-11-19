@@ -1,0 +1,585 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Basic Scanning Tutorial | EMDK for Xamarin 7.0 review</title><link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/tutorial/barcodeapitutorial/#initscanner">Official source</a><p>EMDK for Xamarin 7.0 archive · ZF-13bfdb2fe504ac65 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#scanner-enable-readiness">Revision marks</a> · <a href="clean.html#scanner-enable-readiness">Clean revision</a> · <a href="original.html#initscanner">Original</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">Complete captured tutorial article body. The source’s dismiss control and site scripts are not reproduced. Proposed revision; not Zebra approval.</p><h1>Basic Scanning Tutorial using Barcode API</h1><p>EMDK for Xamarin 7.0</p><div class="layout"><nav aria-label="Article contents"><ul><li><a href="#regarding-emdk-barcode-scanning-apis">Regarding EMDK Barcode Scanning APIs</a></li><li><a href="#createanewproject">Create a new project</a></li><li><a href="#addsymbolemdkcomponent">Add Symbol EMDK Component</a></li><li><a href="#setupandroidmanifestxml">Setup AndroidManifest.xml</a></li><li><a href="#setupuserinterface">Setup User Interface</a></li><li><a href="#addsomecode">Add Some Code</a></li><li><a href="#initscanner">InitScanner</a></li><li><a href="#deinitscanner">DeinitScanner</a></li><li><a href="#scanner_dataeventhandler">scanner_Data event handler</a></li><li><a href="#scanner_statuseventhandler">scanner_Status event handler</a></li><li><a href="#runningtheapplication">Running the application</a></li></ul></nav><article><p></p><div>  <h4 id="regarding-emdk-barcode-scanning-apis"><a href="#regarding-emdk-barcode-scanning-apis" aria-label="Link to Regarding EMDK Barcode Scanning APIs"><span></span></a>Regarding EMDK Barcode Scanning APIs</h4> <p><u>Zebra strongly recommends the use of DataWedge for all applications that require barcode scanning</u>. <b>While Zebra will continue to support EMDK Barcode APIs</b>, the efficiency and feature richness of intent-based interfaces make it a simpler alternative to app development using EMDK Barcode APIs.</p> <p> <b>DataWedge facts</b>:
+    </p><ul>
+        <li><b>DataWedge APIs have the same capabilities currently available in EMDK Barcode APIs.</b></li>
+        <li><b>DataWedge intent-based APIs are easier and faster to implement than EMDK Barcode APIs.</b></li>
+        <li><b>New features are added to DataWedge before being considered for EMDK Barcode APIs.</b></li>
+    </ul>
+    <br>
+    <a href="https://techdocs.zebra.com/datawedge">Learn About DataWedge</a>  <p></p> </div>
+
+<p></p><p>This guide will walk you through creating an EMDK For Xamarin application that will use Barcode/Scanning APIs  to perform Scanning operations on your Symbol Android devices without using Profile Wizard. The API uses Barcode Manager, which is the primary object to access barcode scanning feature.</p>
+
+<h2 id="createanewproject"><a href="#createanewproject" aria-label="Link to Create a new project"><span></span></a>Create a new project</h2>
+
+<p>When creating a project for this tutorial use the project name <strong>BasicScanningTutorial</strong></p>
+
+<p>Follow this <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/guide/newprojectvisualstudio">guide</a> to create a new project in Visual Studio.</p>
+
+<p>Follow this <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/guide/newprojectxamarinstudio">guide</a> to create a new project in Xamarin Studio.</p>
+
+<h2 id="addsymbolemdkcomponent"><a href="#addsymbolemdkcomponent" aria-label="Link to Add Symbol EMDK Component"><span></span></a>Add Symbol EMDK Component</h2>
+
+<p>Follow this <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/guide/component/install">guide</a> to add the needed component you your project.</p>
+
+<h2 id="setupandroidmanifestxml"><a href="#setupandroidmanifestxml" aria-label="Link to Setup AndroidManifest.xml"><span></span></a>Setup AndroidManifest.xml</h2>
+
+<p>In order to use the Symbol EMDK for Xamarin in your project we first need to add a few items to the AndroidManifest.xml in your project.</p>
+
+<p><strong>Perform the following steps to setup your AndroidManifest</strong></p>
+
+<ol>
+<li><p>Open the AndroidManifest.xml in your project from the <strong>Solution pane</strong> &gt; "Project Name" &gt; Properties</p></li>
+
+<li><p>Replace the <code>&lt;uses-sdk /&gt;</code> line with  <code>&lt;uses-sdk android:minSdkVersion="19" /&gt;</code></p></li>
+
+<li><p>Add a new android permission directly below the <code>uses-sdk</code> line.</p>
+
+<pre><code><span>
+</span><span>&lt;uses-permission</span><span> </span><span>android:name</span><span>=</span><span>"com.symbol.emdk.permission.EMDK"</span><span> </span><span>/&gt;</span></code></pre></li>
+
+<li><p>Now add a <code>uses-library</code> tag inside the <code>application</code> node.</p>
+
+<pre><code><span>
+</span><span>&lt;uses-library</span><span> </span><span>android:name</span><span>=</span><span>"com.symbol.emdk"</span><span> </span><span>/&gt;</span></code></pre></li>
+</ol>
+
+<p><strong>Your completed AndroidManifest.xml should resemble the following:</strong></p>
+
+<pre><code><span>
+</span><span>&lt;?</span><span>xml version</span><span>=</span><span>"1.0"</span><span> encoding</span><span>=</span><span>"utf-8"</span><span>?&gt;</span><span>
+</span><span>&lt;manifest</span><span> </span><span>xmlns:android</span><span>=</span><span>"http://schemas.android.com/apk/res/android"</span><span> </span><span>package</span><span>=</span><span>"BasicScanningTutorial.BasicScanningTutorial"</span><span> </span><span>android:versionCode</span><span>=</span><span>"1"</span><span> </span><span>android:versionName</span><span>=</span><span>"1.0"</span><span>&gt;</span><span>
+  </span><span>&lt;uses-sdk</span><span> </span><span>android:minSdkVersion</span><span>=</span><span>"19"</span><span> </span><span>/&gt;</span><span>
+  </span><span>&lt;uses-permission</span><span> </span><span>android:name</span><span>=</span><span>"com.symbol.emdk.permission.EMDK"</span><span> </span><span>/&gt;</span><span>
+    </span><span>&lt;application</span><span> </span><span>android:label</span><span>=</span><span>"BasicScanningTutorial"</span><span> </span><span>android:icon</span><span>=</span><span>"@drawable/Icon"</span><span>&gt;</span><span>
+    </span><span>&lt;uses-library</span><span> </span><span>android:name</span><span>=</span><span>"com.symbol.emdk"</span><span> </span><span>/&gt;</span><span>
+  </span><span>&lt;/application&gt;</span><span>
+</span><span>&lt;/manifest&gt;</span></code></pre>
+
+<h2 id="setupuserinterface"><a href="#setupuserinterface" aria-label="Link to Setup User Interface"><span></span></a>Setup User Interface</h2>
+
+<p>Lets begin by adding some new strings to our Strings.xml Resource file. The Strings we add will be use as static text for our TextView UI labels.</p>
+
+<ol>
+<li><p>Open the Strings.xml file by selecting <strong>Solution pane</strong> &gt; "Project Name" &gt; Resources &gt; values &gt; Strings.xml</p></li>
+
+<li><p>Add the following xml inside the <strong>resources</strong> node.</p>
+
+<pre><code><span>
+</span><span>&lt;string</span><span> </span><span>name</span><span>=</span><span>"statusView_text"</span><span>&gt;</span><span>Status:</span><span>&lt;/string&gt;</span><span>
+</span><span>&lt;string</span><span> </span><span>name</span><span>=</span><span>"dataView_text"</span><span>&gt;</span><span>Data:</span><span>&lt;/string&gt;</span></code></pre></li>
+</ol>
+
+<p>Your completed Strings.xml should resemble the following:</p>
+
+<pre><code><span>
+</span><span>&lt;?</span><span>xml version</span><span>=</span><span>"1.0"</span><span> encoding</span><span>=</span><span>"utf-8"</span><span>?&gt;</span><span>
+</span><span>&lt;resources&gt;</span><span>
+    </span><span>&lt;string</span><span> </span><span>name</span><span>=</span><span>"Hello"</span><span>&gt;</span><span>Hello World, Click Me!</span><span>&lt;/string&gt;</span><span>
+    </span><span>&lt;string</span><span> </span><span>name</span><span>=</span><span>"ApplicationName"</span><span>&gt;</span><span>BasicScanningTutorial</span><span>&lt;/string&gt;</span><span>
+
+    </span><span>&lt;string</span><span> </span><span>name</span><span>=</span><span>"statusView_text"</span><span>&gt;</span><span>Status:</span><span>&lt;/string&gt;</span><span>
+    </span><span>&lt;string</span><span> </span><span>name</span><span>=</span><span>"dataView_text"</span><span>&gt;</span><span>Data:</span><span>&lt;/string&gt;</span><span>
+</span><span>&lt;/resources&gt;</span></code></pre>
+
+<p>Next we will add new Resource file that will hold a few Dimension values that will be used to properly position our UI elements.</p>
+
+<ol>
+<li><p>In the <strong>Solution pane</strong>, expand the <strong>Resources</strong> folder, right click on the <strong>values</strong> folder, and select <strong>Add</strong> &gt; <strong>New Item</strong>.</p></li>
+
+<li><p>In the center pane of the <strong>Add New Item</strong> dialog, select XML File.</p></li>
+
+<li><p>Enter Dimens.xml in the <strong>Name:</strong> field, then click <strong>Add</strong>.</p></li>
+
+<li><p>Now open the new Dimens.xml file, add the following xml.</p>
+
+<pre><code><span>
+</span><span>&lt;resources&gt;</span><span>
+  </span><span>&lt;dimen</span><span> </span><span>name</span><span>=</span><span>"activity_horizontal_margin"</span><span>&gt;</span><span>16dp</span><span>&lt;/dimen&gt;</span><span>
+  </span><span>&lt;dimen</span><span> </span><span>name</span><span>=</span><span>"activity_vertical_margin"</span><span>&gt;</span><span>16dp</span><span>&lt;/dimen&gt;</span><span>
+</span><span>&lt;/resources&gt;</span></code></pre></li>
+</ol>
+
+<p>Your completed Dimens.xml should resemble the following</p>
+
+<pre><code><span>  
+  </span><span>&lt;?</span><span>xml version</span><span>=</span><span>"1.0"</span><span> encoding</span><span>=</span><span>"utf-8"</span><span> </span><span>?&gt;</span><span>
+  </span><span>&lt;resources&gt;</span><span>
+    </span><span>&lt;dimen</span><span> </span><span>name</span><span>=</span><span>"activity_horizontal_margin"</span><span>&gt;</span><span>16dp</span><span>&lt;/dimen&gt;</span><span>
+    </span><span>&lt;dimen</span><span> </span><span>name</span><span>=</span><span>"activity_vertical_margin"</span><span>&gt;</span><span>16dp</span><span>&lt;/dimen&gt;</span><span>
+  </span><span>&lt;/resources&gt;</span></code></pre>
+
+<p>Now lets build our User Interface by opening our main layout file and modifying the underlying XML.</p>
+
+<ol>
+<li><p>Open our main layout by selecting <strong>Solution pane</strong> &gt; "Project Name" &gt; Resources &gt; layout &gt; Main.axml</p></li>
+
+<li><p>Wait for the layout to load in the Form Builder.</p></li>
+
+<li><p>Switch from <strong>Design view</strong> to <strong>Source view</strong> by selecting the <strong>Source Tab</strong> in the bottom left corner of the <strong>Form Builder</strong></p></li>
+
+<li><p>Select and delete all xml in the source view.</p></li>
+
+<li><p>Now add the following xml to the source view:  </p>
+
+<pre><code><span>
+</span><span>&lt;?</span><span>xml version</span><span>=</span><span>"1.0"</span><span> encoding</span><span>=</span><span>"utf-8"</span><span>?&gt;</span><span>
+</span><span>&lt;RelativeLayout</span><span> </span><span>xmlns:android</span><span>=</span><span>"http://schemas.android.com/apk/res/android"</span><span>
+    </span><span>xmlns:tools</span><span>=</span><span>"http://schemas.android.com/tools"</span><span>
+    </span><span>android:layout_width</span><span>=</span><span>"match_parent"</span><span>
+    </span><span>android:layout_height</span><span>=</span><span>"match_parent"</span><span>
+    </span><span>android:paddingLeft</span><span>=</span><span>"@dimen/activity_horizontal_margin"</span><span>
+    </span><span>android:paddingRight</span><span>=</span><span>"@dimen/activity_horizontal_margin"</span><span>
+    </span><span>android:paddingTop</span><span>=</span><span>"@dimen/activity_vertical_margin"</span><span>
+    </span><span>android:paddingBottom</span><span>=</span><span>"@dimen/activity_vertical_margin"</span><span>
+    </span><span>tools:context</span><span>=</span><span>".MainActivity"</span><span>&gt;</span><span>
+  </span><span>&lt;TextView</span><span>
+      </span><span>android:layout_width</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:layout_height</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:text</span><span>=</span><span>"@string/statusView_text"</span><span>
+      </span><span>android:layout_below</span><span>=</span><span>"@+id/textView"</span><span>
+      </span><span>android:layout_marginTop</span><span>=</span><span>"20dp"</span><span>
+      </span><span>android:id</span><span>=</span><span>"@+id/statusViewTitle"</span><span> </span><span>/&gt;</span><span>
+  </span><span>&lt;TextView</span><span>
+      </span><span>android:layout_width</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:layout_height</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:text</span><span>=</span><span>""</span><span>
+      </span><span>android:layout_below</span><span>=</span><span>"@+id/statusViewTitle"</span><span>
+      </span><span>android:id</span><span>=</span><span>"@+id/statusView"</span><span> </span><span>/&gt;</span><span>
+  </span><span>&lt;TextView</span><span>
+      </span><span>android:layout_width</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:layout_height</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:text</span><span>=</span><span>"@string/dataView_text"</span><span>
+      </span><span>android:layout_below</span><span>=</span><span>"@+id/statusView"</span><span>
+      </span><span>android:id</span><span>=</span><span>"@+id/DataViewTitle"</span><span> </span><span>/&gt;</span><span>
+  </span><span>&lt;ScrollView</span><span>
+      </span><span>android:layout_width</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:layout_height</span><span>=</span><span>"wrap_content"</span><span>
+      </span><span>android:id</span><span>=</span><span>"@+id/scrollView2"</span><span>
+      </span><span>android:layout_alignParentLeft</span><span>=</span><span>"true"</span><span>
+      </span><span>android:layout_alignParentStart</span><span>=</span><span>"true"</span><span>
+      </span><span>android:layout_alignParentRight</span><span>=</span><span>"true"</span><span>
+      </span><span>android:layout_alignParentEnd</span><span>=</span><span>"true"</span><span>
+      </span><span>android:layout_alignParentBottom</span><span>=</span><span>"true"</span><span>
+      </span><span>android:layout_below</span><span>=</span><span>"@+id/DataViewTitle"</span><span>&gt;</span><span>
+    </span><span>&lt;TextView</span><span>
+        </span><span>android:layout_width</span><span>=</span><span>"wrap_content"</span><span>
+        </span><span>android:layout_height</span><span>=</span><span>"wrap_content"</span><span>
+        </span><span>android:layout_below</span><span>=</span><span>"@+id/scrollView2"</span><span>
+        </span><span>android:id</span><span>=</span><span>"@+id/DataView"</span><span> </span><span>/&gt;</span><span>
+  </span><span>&lt;/ScrollView&gt;</span><span>
+</span><span>&lt;/RelativeLayout&gt;</span></code></pre></li>
+
+<li><p>Now switch back to <strong>Design view</strong> to see our completed User Interface.</p></li>
+</ol>
+
+<h2 id="addsomecode"><a href="#addsomecode" aria-label="Link to Add Some Code"><span></span></a>Add Some Code</h2>
+
+<p>Now lets add some code to our project.</p>
+
+<ol>
+<li><p>Start by opening up our MainActivity, select <strong>Solution pane</strong> &gt; "Project Name" &gt; MainActivity.cs</p></li>
+
+<li><p>Add a <code>using</code> directive that references the Symbol EMDK for Xamarin</p>
+
+<pre><code><span>
+</span><span>using</span><span> </span><span>Symbol</span><span>.</span><span>XamarinEMDK</span><span>;</span><span>
+</span><span>using</span><span> </span><span>Symbol</span><span>.</span><span>XamarinEMDK</span><span>.</span><span>Barcode</span><span>;</span></code></pre></li>
+
+<li><p>Now lets add some global variables to the MainActivity class for later use.</p>
+
+<pre><code><span>
+</span><span>private</span><span> </span><span>TextView</span><span> statusView </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+</span><span>private</span><span> </span><span>TextView</span><span> dataView </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+
+</span><span>EMDKManager</span><span> emdkManager </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+</span><span>BarcodeManager</span><span> barcodeManager </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+</span><span>Scanner</span><span> scanner </span><span>=</span><span> </span><span>null</span><span>;</span></code></pre></li>
+
+<li><p>When our OnCreate Activity lifecycle method is called, we call the Activity's SetContentVeiw() method, which will pull in the layout we created previously in Main.axml. We now need to initialize our User Interface global variables so they can be referenced anywhere in the MainActivity class. We will do that inside our OnCreate method just below where SetContentVeiw() is called.</p>
+
+<pre><code><span>    
+    statusView </span><span>=</span><span> </span><span>FindViewById</span><span>&lt;</span><span>TextView</span><span>&gt;(</span><span>Resource</span><span>.</span><span>Id</span><span>.</span><span>statusView</span><span>);</span><span>
+    dataView </span><span>=</span><span> </span><span>FindViewById</span><span>&lt;</span><span>TextView</span><span>&gt;(</span><span>Resource</span><span>.</span><span>Id</span><span>.</span><span>DataView</span><span>);</span></code></pre></li>
+
+
+<li><p>Also in our OnCreate method, we will call the EMDKManager.GetEMDKManger() method to start the EMDKManger initialization process. Then we will check the result of the method and alert the user by updating the statusView TextView.</p>
+
+<pre><code><span>    
+    </span><span>EMDKResults</span><span> results </span><span>=</span><span> </span><span>EMDKManager</span><span>.</span><span>GetEMDKManager</span><span>(</span><span>Android</span><span>.</span><span>App</span><span>.</span><span>Application</span><span>.</span><span>Context</span><span>,</span><span> </span><span>this</span><span>);</span><span>
+    </span><span>if</span><span> </span><span>(</span><span>results</span><span>.</span><span>StatusCode</span><span> </span><span>!=</span><span> </span><span>EMDKResults</span><span>.</span><span>STATUS_CODE</span><span>.</span><span>Success</span><span>)</span><span>
+    </span><span>{</span><span>
+        statusView</span><span>.</span><span>Text</span><span> </span><span>=</span><span> </span><span>"Status: EMDKManager object creation failed ..."</span><span>;</span><span>
+    </span><span>}</span><span>
+    </span><span>else</span><span>
+    </span><span>{</span><span>
+        statusView</span><span>.</span><span>Text</span><span> </span><span>=</span><span> </span><span>"Status: EMDKManager object creation succeeded ..."</span><span>;</span><span>
+    </span><span>}</span></code></pre></li>
+
+<li><p>In step 5, we updated the statusView.Text property directly, which is safe to do since we are doing so on the UI thread. Later in this tutorial we will be receiving information off of the UI tread, and we will want to update the statusVeiw and dataView from that background thread. In order to do this safely, we will implement a few helper methods to check which thread we are on, and perform the proper thread safe method to update the Text property of our UI element.</p>
+
+<p>Add the following helper methods to your Activity class</p>
+
+<pre><code><span>
+
+</span><span>void</span><span> displayStatus</span><span>(</span><span>String</span><span> status</span><span>)</span><span>
+</span><span>{</span><span>
+
+</span><pre><code><span>if</span><span> </span><span>(</span><span>Looper</span><span>.</span><span>MainLooper</span><span>.</span><span>Thread</span><span> </span><span>==</span><span> </span><span>Java</span><span>.</span><span>Lang</span><span>.</span><span>Thread</span><span>.</span><span>CurrentThread</span><span>())</span><span>
+</span><span>{</span><span>
+    statusView</span><span>.</span><span>Text</span><span> </span><span>=</span><span> status</span><span>;</span><span>
+</span><span>}</span><span>
+</span><span>else</span><span>
+</span><span>{</span><span>
+    </span><span>RunOnUiThread</span><span>(()</span><span> </span><span>=&amp;</span><span>gt</span><span>;</span><span> statusView</span><span>.</span><span>Text</span><span> </span><span>=</span><span> status</span><span>);</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span><span>
+
+
+</span><span>void</span><span> displaydata</span><span>(</span><span>string</span><span> data</span><span>)</span><span>
+</span><span>{</span><span>
+
+</span><pre><code><span>if</span><span> </span><span>(</span><span>Looper</span><span>.</span><span>MainLooper</span><span>.</span><span>Thread</span><span> </span><span>==</span><span> </span><span>Java</span><span>.</span><span>Lang</span><span>.</span><span>Thread</span><span>.</span><span>CurrentThread</span><span>())</span><span>
+</span><span>{</span><span>
+    dataView</span><span>.</span><span>Text</span><span> </span><span>+=</span><span> </span><span>(</span><span>data </span><span>+</span><span> </span><span>"\n"</span><span>);</span><span>
+</span><span>}</span><span>
+</span><span>else</span><span>
+</span><span>{</span><span>
+    </span><span>RunOnUiThread</span><span>(()</span><span> </span><span>=&amp;</span><span>gt</span><span>;</span><span> dataView</span><span>.</span><span>Text</span><span> </span><span>+=</span><span> data </span><span>+</span><span> </span><span>"\n"</span><span>);</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre></li>
+
+
+
+
+
+<li><p>Next we will need to add and interface to our Activity that notifies the client ( MainActivity ) that the EMDKManager object is ready to use <code>OnOpened</code> or is no longer available for use <code>OnClosed</code>.</p>
+
+<ol>
+<li><p>Add the the interface to our MainActivity</p>
+
+<pre><code><span>
+</span><span>public</span><span> </span><span>class</span><span> </span><span>MainActivity</span><span> </span><span>:</span><span> </span><span>Activity</span><span>,</span><span> </span><span>EMDKManager</span><span>.</span><span>IEMDKListener</span></code></pre></li>
+
+<li><p>Add the IEMDKListener methods <strong>OnOpened</strong> and <strong>OnClosed</strong> to the MainActivity class</p>
+
+<pre><code><span>
+</span><span>void</span><span> </span><span>EMDKManager</span><span>.</span><span>IEMDKListener</span><span>.</span><span>OnOpened</span><span>(</span><span>EMDKManager</span><span> emdkManager</span><span>)</span><span>
+</span><span>{</span><span>
+
+</span><span>}</span><span>
+
+</span><span>void</span><span> </span><span>EMDKManager</span><span>.</span><span>IEMDKListener</span><span>.</span><span>OnClosed</span><span>()</span><span>
+</span><span>{</span><span>
+
+</span><span>}</span></code></pre></li>
+
+<li><p>When the OnOpened method is called, an instance of the EMDKManger is passed as its only argument. We will
+use this instance of the EMDKManger to initialize our global EMDKManager object. We will also alert the user that EMDKManager was successfully Opened and is ready for use. This is also a good time to initialize the barcode scanner by calling a helper method <strong>InitScanner</strong> that we will cover later in this tutorial.</p>
+
+<pre><code><span>
+</span><span>void</span><span> </span><span>EMDKManager</span><span>.</span><span>IEMDKListener</span><span>.</span><span>OnOpened</span><span>(</span><span>EMDKManager</span><span> emdkManager</span><span>)</span><span>
+</span><span>{</span><span>
+    statusView</span><span>.</span><span>Text</span><span> </span><span>=</span><span> </span><span>"Status: EMDK Opened successfully ..."</span><span>;</span><span>
+
+</span><pre><code><span>this</span><span>.</span><span>emdkManager </span><span>=</span><span> emdkManager</span><span>;</span><span>
+
+</span><span>InitScanner</span><span>();</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre></li>
+
+<li><p>We also need to make sure we clean up the EMDKManger references when they can no longer be used. We will do this in the OnClosed method.</p>
+
+<pre><code><span>
+</span><span>void</span><span> </span><span>EMDKManager</span><span>.</span><span>IEMDKListener</span><span>.</span><span>OnClosed</span><span>()</span><span>
+</span><span>{</span><span>
+    statusView</span><span>.</span><span>Text</span><span> </span><span>=</span><span> </span><span>"Status: EMDK Open failed unexpectedly. "</span><span>;</span><span>
+
+</span><pre><code><span>if</span><span> </span><span>(</span><span>emdkManager </span><span>!=</span><span> </span><span>null</span><span>)</span><span>
+</span><span>{</span><span>
+    emdkManager</span><span>.</span><span>Release</span><span>();</span><span>
+    emdkManager </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre></li></ol></li>
+
+<li><p>During the lifecycle of our application we will need to initialize the scanner when our application resumes and de-initialize the scanner to insure that the scanner hardware is available to other applications if our application is not in the foreground. To simplify the process, we will encapsulate all scanner initialization code into a method called <strong>InitScanner</strong> and all of the de-initialization code into method called <strong>DeinitScanner</strong>.</p>
+
+<h3 id="initscanner"><a href="#initscanner" aria-label="Link to InitScanner"><span></span></a>InitScanner</h3>
+
+<p>In the <strong>InitScanner</strong> method we insure that our emdkManager object is not null, and then if our barcodeManager object has not already been initialized, we retrieve an instance of the barcode manager from the emdkManager by calling emdkManager.GetInstance() and pass a Barcode Feature type as an argument.</p>
+
+<pre><code><span>
+barcodeManager </span><span>=</span><span> </span><span>(</span><span>BarcodeManager</span><span>)</span><span>emdkManager</span><span>.</span><span>GetInstance</span><span>(</span><span>EMDKManager</span><span>.</span><span>FEATURE_TYPE</span><span>.</span><span>Barcode</span><span>);</span></code></pre>
+
+<p>Once our barcodeManger object is initialized, we can initialize our scanner object by calling barcodeManger.GetDevice().</p>
+
+<pre><code><span>
+scanner </span><span>=</span><span> barcodeManager</span><span>.</span><span>GetDevice</span><span>(</span><span>BarcodeManager</span><span>.</span><span>DeviceIdentifier</span><span>.</span><span>Default</span><span>);</span></code></pre>
+
+<p>The GetDevice method takes a DeviceIdentifier type as an argument.  By specifying <strong>Default</strong>, we tell the barcodeManager Object what we want a scanner instance of the hardware that is default for a given device.  For instance, a TC55 that has laser hardware, <strong>Defualt</strong> would return an laser scanner instance.</p>
+
+<p>Now that we have our scanner object instance, we can attach some event handlers that will be used to asynchronously receive scanner data and status messages.  At this time we will just attach the handlers and then we will cover the handlers in depth later in this tutorial.</p>
+
+<pre><code><span>
+</span><span>//Attahch the Data Event handler to get the data callbacks.</span><span>
+scanner</span><span>.</span><span>Data</span><span> </span><span>+=</span><span> scanner_Data</span><span>;</span><span>
+
+</span><span>//Attach Scanner Status Event to get the status callbacks.</span><span>
+scanner</span><span>.</span><span>Status</span><span> </span><span>+=</span><span> scanner_Status</span><span>;</span></code></pre>
+
+<p>Now we can Enable enable and configure our scanner instance, by calling <strong>scanner.Enable()</strong>, and then retrieving the scanners current config with <strong>scanner.GetConfig</strong>. We will then modify the config and set the scanner's configuration to our modified version.</p>
+
+<pre><code><span>
+scanner</span><span>.</span><span>Enable</span><span>();</span><span>
+
+</span><span>//EMDK: Configure the scanner settings</span><span>
+</span><span>ScannerConfig</span><span> config </span><span>=</span><span> scanner</span><span>.</span><span>GetConfig</span><span>();</span><span>
+config</span><span>.</span><span>SkipOnUnsupported</span><span> </span><span>=</span><span> </span><span>ScannerConfig</span><span>.</span><span>SkipOnUnSupported</span><span>.</span><span>None</span><span>;</span><span>
+config</span><span>.</span><span>ScanParams</span><span>.</span><span>DecodeLEDFeedback</span><span> </span><span>=</span><span> </span><span>true</span><span>;</span><span>
+config</span><span>.</span><span>ReaderParams</span><span>.</span><span>ReaderSpecific</span><span>.</span><span>ImagerSpecific</span><span>.</span><span>PickList</span><span> </span><span>=</span><span> </span><span>ScannerConfig</span><span>.</span><span>PickList</span><span>.</span><span>Enabled</span><span>;</span><span>
+config</span><span>.</span><span>DecoderParams</span><span>.</span><span>Code39</span><span>.</span><span>Enabled</span><span> </span><span>=</span><span> </span><span>true</span><span>;</span><span>
+config</span><span>.</span><span>DecoderParams</span><span>.</span><span>Code128</span><span>.</span><span>Enabled</span><span> </span><span>=</span><span> </span><span>false</span><span>;</span><span>
+scanner</span><span>.</span><span>SetConfig</span><span>(</span><span>config</span><span>);</span></code></pre>
+
+<p>Your completed <strong>InitScanner()</strong> should resemble the following</p>
+
+<pre><code><span>
+</span><span>void</span><span> </span><span>InitScanner</span><span>()</span><span>
+</span><span>{</span><span>
+    </span><span>if</span><span> </span><span>(</span><span>emdkManager </span><span>!=</span><span> </span><span>null</span><span>)</span><span>
+    </span><span>{</span><span>
+
+</span><pre><code><span>    </span><span>if</span><span> </span><span>(</span><span>barcodeManager </span><span>==</span><span> </span><span>null</span><span>)</span><span>
+    </span><span>{</span><span>
+        </span><span>try</span><span>
+        </span><span>{</span><span>
+
+            </span><span>//Get the feature object such as BarcodeManager object for accessing the feature.</span><span>
+            barcodeManager </span><span>=</span><span> </span><span>(</span><span>BarcodeManager</span><span>)</span><span>emdkManager</span><span>.</span><span>GetInstance</span><span>(</span><span>EMDKManager</span><span>.</span><span>FEATURE_TYPE</span><span>.</span><span>Barcode</span><span>);</span><span>
+
+            scanner </span><span>=</span><span> barcodeManager</span><span>.</span><span>GetDevice</span><span>(</span><span>BarcodeManager</span><span>.</span><span>DeviceIdentifier</span><span>.</span><span>Default</span><span>);</span><span>
+
+            </span><span>if</span><span> </span><span>(</span><span>scanner </span><span>!=</span><span> </span><span>null</span><span>)</span><span>
+            </span><span>{</span><span>
+
+                </span><span>//Attahch the Data Event handler to get the data callbacks.</span><span>
+                scanner</span><span>.</span><span>Data</span><span> </span><span>+=</span><span> scanner_Data</span><span>;</span><span>
+
+                </span><span>//Attach Scanner Status Event to get the status callbacks.</span><span>
+                scanner</span><span>.</span><span>Status</span><span> </span><span>+=</span><span> scanner_Status</span><span>;</span><span>
+
+                scanner</span><span>.</span><span>Enable</span><span>();</span><span>
+
+                </span><span>//EMDK: Configure the scanner settings</span><span>
+                </span><span>ScannerConfig</span><span> config </span><span>=</span><span> scanner</span><span>.</span><span>GetConfig</span><span>();</span><span>
+                config</span><span>.</span><span>SkipOnUnsupported</span><span> </span><span>=</span><span> </span><span>ScannerConfig</span><span>.</span><span>SkipOnUnSupported</span><span>.</span><span>None</span><span>;</span><span>
+                config</span><span>.</span><span>ScanParams</span><span>.</span><span>DecodeLEDFeedback</span><span> </span><span>=</span><span> </span><span>true</span><span>;</span><span>
+                config</span><span>.</span><span>ReaderParams</span><span>.</span><span>ReaderSpecific</span><span>.</span><span>ImagerSpecific</span><span>.</span><span>PickList</span><span> </span><span>=</span><span> </span><span>ScannerConfig</span><span>.</span><span>PickList</span><span>.</span><span>Enabled</span><span>;</span><span>
+                config</span><span>.</span><span>DecoderParams</span><span>.</span><span>Code39</span><span>.</span><span>Enabled</span><span> </span><span>=</span><span> </span><span>true</span><span>;</span><span>
+                config</span><span>.</span><span>DecoderParams</span><span>.</span><span>Code128</span><span>.</span><span>Enabled</span><span> </span><span>=</span><span> </span><span>false</span><span>;</span><span>
+                scanner</span><span>.</span><span>SetConfig</span><span>(</span><span>config</span><span>);</span><span>
+
+            </span><span>}</span><span>
+            </span><span>else</span><span>
+            </span><span>{</span><span>
+                displayStatus</span><span>(</span><span>"Failed to enable scanner.\n"</span><span>);</span><span>
+            </span><span>}</span><span>
+        </span><span>}</span><span>
+        </span><span>catch</span><span> </span><span>(</span><span>ScannerException</span><span> e</span><span>)</span><span>
+        </span><span>{</span><span>
+            displayStatus</span><span>(</span><span>"Error: "</span><span> </span><span>+</span><span> e</span><span>.</span><span>Message</span><span>);</span><span>
+        </span><span>}</span><span>
+        </span><span>catch</span><span> </span><span>(</span><span>Exception</span><span> ex</span><span>)</span><span>
+        </span><span>{</span><span>
+            displayStatus</span><span>(</span><span>"Error: "</span><span> </span><span>+</span><span> ex</span><span>.</span><span>Message</span><span>);</span><span>
+        </span><span>}</span><span>
+    </span><span>}</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre>
+
+<h3 id="deinitscanner"><a href="#deinitscanner" aria-label="Link to DeinitScanner"><span></span></a>DeinitScanner</h3>
+
+<p>In the <strong>DeinitScanner</strong> method we will detach our scanner data and status events and disable the scanner.</p>
+
+<pre><code><span>
+scanner</span><span>.</span><span>Data</span><span> </span><span>-=</span><span> scanner_Data</span><span>;</span><span>
+scanner</span><span>.</span><span>Status</span><span> </span><span>-=</span><span> scanner_Status</span><span>;</span><span>
+
+scanner</span><span>.</span><span>Disable</span><span>();</span></code></pre>
+
+<p>Then we will clean up our used barcodeManager resources my telling the emdkManger to release the barcodeManager.</p>
+
+<pre><code><span>
+emdkManager</span><span>.</span><span>Release</span><span>(</span><span>EMDKManager</span><span>.</span><span>FEATURE_TYPE</span><span>.</span><span>Barcode</span><span>);</span></code></pre>
+
+<p>Your completed <strong>DeinitScanner</strong> should resemble the following</p>
+
+<pre><code><span>
+</span><span>void</span><span> </span><span>DeinitScanner</span><span>()</span><span>
+</span><span>{</span><span>
+    </span><span>if</span><span> </span><span>(</span><span>emdkManager </span><span>!=</span><span> </span><span>null</span><span>)</span><span>
+    </span><span>{</span><span>
+
+</span><pre><code><span>    </span><span>if</span><span> </span><span>(</span><span>scanner </span><span>!=</span><span> </span><span>null</span><span>)</span><span> </span><span>{</span><span>
+        </span><span>try</span><span> </span><span>{</span><span>
+
+            scanner</span><span>.</span><span>Data</span><span> </span><span>-=</span><span> scanner_Data</span><span>;</span><span>
+            scanner</span><span>.</span><span>Status</span><span> </span><span>-=</span><span> scanner_Status</span><span>;</span><span>
+
+            scanner</span><span>.</span><span>Disable</span><span>();</span><span>
+
+
+        </span><span>}</span><span> </span><span>catch</span><span> </span><span>(</span><span>ScannerException</span><span> e</span><span>)</span><span> </span><span>{</span><span>
+            </span><span>Log</span><span>.</span><span>Debug</span><span>(</span><span>this</span><span>.</span><span>Class</span><span>.</span><span>SimpleName</span><span>,</span><span> </span><span>"Exception:"</span><span> </span><span>+</span><span> e</span><span>.</span><span>Result</span><span>.</span><span>Description</span><span>);</span><span>
+        </span><span>}</span><span>
+    </span><span>}</span><span>
+
+    </span><span>if</span><span> </span><span>(</span><span>barcodeManager </span><span>!=</span><span> </span><span>null</span><span>)</span><span>
+    </span><span>{</span><span>
+        emdkManager</span><span>.</span><span>Release</span><span>(</span><span>EMDKManager</span><span>.</span><span>FEATURE_TYPE</span><span>.</span><span>Barcode</span><span>);</span><span>
+    </span><span>}</span><span>
+    barcodeManager </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+    scanner </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre>
+
+<h3 id="scanner_dataeventhandler"><a href="#scanner_dataeventhandler" aria-label="Link to scanner_Data event handler"><span></span></a>scanner_Data event handler</h3>
+
+<p>As mention earlier in this tutorial, we need to implement an event handler to asynchronously receive scanner data. When the scanner_Data event is called an DataEventArgs will be passed. We will need to pull the ScanDataCollection from the DataEventArgs and then iterate through ScanDataCollection appending the data to our dataView</p>
+
+<pre><code><span>
+</span><span>void</span><span> scanner_Data</span><span>(</span><span>object</span><span> sender</span><span>,</span><span> </span><span>Scanner</span><span>.</span><span>DataEventArgs</span><span> e</span><span>)</span><span>
+</span><span>{</span><span>
+    </span><span>ScanDataCollection</span><span> scanDataCollection </span><span>=</span><span> e</span><span>.</span><span>P0</span><span>;</span><span>
+
+</span><pre><code><span>if</span><span> </span><span>((</span><span>scanDataCollection </span><span>!=</span><span> </span><span>null</span><span>)</span><span> </span><span>&amp;</span><span>amp</span><span>;&amp;</span><span>amp</span><span>;</span><span> </span><span>(</span><span>scanDataCollection</span><span>.</span><span>Result</span><span> </span><span>==</span><span> </span><span>ScannerResults</span><span>.</span><span>Success</span><span>))</span><span>
+</span><span>{</span><span>
+    </span><span>IList</span><span>&amp;</span><span>lt</span><span>;</span><span>ScanDataCollection</span><span>.</span><span>ScanData</span><span>&amp;</span><span>gt</span><span>;</span><span> scanData </span><span>=</span><span> scanDataCollection</span><span>.</span><span>GetScanData</span><span>();</span><span>
+
+    </span><span>foreach</span><span> </span><span>(</span><span>ScanDataCollection</span><span>.</span><span>ScanData</span><span> data </span><span>in</span><span> scanData</span><span>)</span><span>
+    </span><span>{</span><span>
+        displaydata</span><span>(</span><span>data</span><span>.</span><span>LabelType</span><span> </span><span>+</span><span> </span><span>" : "</span><span> </span><span>+</span><span> data</span><span>.</span><span>Data</span><span>);</span><span>
+    </span><span>}</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre>
+
+<h3 id="scanner_statuseventhandler"><a href="#scanner_statuseventhandler" aria-label="Link to scanner_Status event handler"><span></span></a>scanner_Status event handler</h3>
+
+<p>When the scanner_Status event is called an StatusEventArgs will be passed. Will need to pull the Scanner State from the EventArgs and then update the statusView with the proper message based on the scanner state.</p>
+
+<pre><code><span>
+</span><span>void</span><span> scanner_Status</span><span>(</span><span>object</span><span> sender</span><span>,</span><span> </span><span>Scanner</span><span>.</span><span>StatusEventArgs</span><span> e</span><span>)</span><span>
+</span><span>{</span><span>
+    </span><span>String</span><span> statusStr </span><span>=</span><span> </span><span>""</span><span>;</span><span>
+
+</span><pre><code><span>//EMDK: The status will be returned on multiple cases. Check the state and take the action.</span><span>
+</span><span>StatusData</span><span>.</span><span>ScannerStates</span><span> state </span><span>=</span><span> e</span><span>.</span><span>P0</span><span>.</span><span>State</span><span>;</span><span>
+
+</span><span>if</span><span> </span><span>(</span><span>state </span><span>==</span><span> </span><span>StatusData</span><span>.</span><span>ScannerStates</span><span>.</span><span>Idle</span><span>)</span><span>
+</span><span>{</span><span>
+    statusStr </span><span>=</span><span> </span><span>"Scanner is idle and ready to submit read."</span><span>;</span><span>
+    </span><span>try</span><span>
+    </span><span>{</span><span>
+        </span><span>if</span><span> </span><span>(</span><span>scanner</span><span>.</span><span>IsEnabled</span><span> </span><span>&amp;</span><span>amp</span><span>;&amp;</span><span>amp</span><span>;</span><span> </span><span>!</span><span>scanner</span><span>.</span><span>IsReadPending</span><span>)</span><span>
+        </span><span>{</span><span>
+            scanner</span><span>.</span><span>Read</span><span>();</span><span>
+        </span><span>}</span><span>
+    </span><span>}</span><span>
+    </span><span>catch</span><span> </span><span>(</span><span>ScannerException</span><span> e1</span><span>)</span><span>
+    </span><span>{</span><span>
+        statusStr </span><span>=</span><span> e1</span><span>.</span><span>Message</span><span>;</span><span>
+    </span><span>}</span><span>
+</span><span>}</span><span>
+</span><span>if</span><span> </span><span>(</span><span>state </span><span>==</span><span> </span><span>StatusData</span><span>.</span><span>ScannerStates</span><span>.</span><span>Waiting</span><span>)</span><span>
+</span><span>{</span><span>
+    statusStr </span><span>=</span><span> </span><span>"Waiting for Trigger Press to scan"</span><span>;</span><span>
+</span><span>}</span><span>
+</span><span>if</span><span> </span><span>(</span><span>state </span><span>==</span><span> </span><span>StatusData</span><span>.</span><span>ScannerStates</span><span>.</span><span>Scanning</span><span>)</span><span>
+</span><span>{</span><span>
+    statusStr </span><span>=</span><span> </span><span>"Scanning in progress..."</span><span>;</span><span>
+</span><span>}</span><span>
+</span><span>if</span><span> </span><span>(</span><span>state </span><span>==</span><span> </span><span>StatusData</span><span>.</span><span>ScannerStates</span><span>.</span><span>Disabled</span><span>)</span><span>
+</span><span>{</span><span>
+    statusStr </span><span>=</span><span> </span><span>"Scanner disabled"</span><span>;</span><span>
+</span><span>}</span><span>
+</span><span>if</span><span> </span><span>(</span><span>state </span><span>==</span><span> </span><span>StatusData</span><span>.</span><span>ScannerStates</span><span>.</span><span>Error</span><span>)</span><span>
+</span><span>{</span><span>
+    statusStr </span><span>=</span><span> </span><span>"Error occurred during scanning"</span><span>;</span><span>
+
+</span><span>}</span><span>
+displayStatus</span><span>(</span><span>statusStr</span><span>);</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre></li>
+
+
+<li><p>Lastly we need to make sure we handle the lifecycle methods in our application by overriding OnPause and OnResume to properly handle our application going to the background and coming back to the foreground. We also need to clean up references EMDKManager before our application exits by overriding OnDestroy.</p>
+
+<pre><code><span>
+</span><span>protected</span><span> </span><span>override</span><span> </span><span>void</span><span> </span><span>OnResume</span><span>()</span><span>
+</span><span>{</span><span>
+    </span><span>base</span><span>.</span><span>OnResume</span><span>();</span><span>
+    </span><span>InitScanner</span><span>();</span><span>
+</span><span>}</span><span>
+
+
+</span><span>protected</span><span> </span><span>override</span><span> </span><span>void</span><span> </span><span>OnPause</span><span>()</span><span>
+</span><span>{</span><span>
+    </span><span>base</span><span>.</span><span>OnPause</span><span>();</span><span>
+    </span><span>DeinitScanner</span><span>();</span><span>
+</span><span>}</span><span>
+
+
+
+</span><span>protected</span><span> </span><span>override</span><span> </span><span>void</span><span> </span><span>OnDestroy</span><span>()</span><span>
+</span><span>{</span><span>
+    </span><span>base</span><span>.</span><span>OnDestroy</span><span>();</span><span>
+
+</span><pre><code><span>//Clean up the emdkManager</span><span>
+</span><span>if</span><span> </span><span>(</span><span>emdkManager </span><span>!=</span><span> </span><span>null</span><span>)</span><span>
+</span><span>{</span><span>
+    </span><span>//EMDK: Release the EMDK manager object</span><span>
+    emdkManager</span><span>.</span><span>Release</span><span>();</span><span>
+    emdkManager </span><span>=</span><span> </span><span>null</span><span>;</span><span>
+</span><span>}</span><span>
+</span></code></pre><span>
+
+</span><span>}</span></code></pre></li>
+</ol>
+
+<h2 id="runningtheapplication"><a href="#runningtheapplication" aria-label="Link to Running the application"><span></span></a>Running the application</h2>
+
+<p>Now that we are finished with our Barcode API Application, lets see how it runs.</p>
+
+<blockquote>
+  <p>NOTE: Make sure the device is connected to your development system via a USB cable, and that Developer Mode/USB debugging is enabled on the device.</p>
+</blockquote>
+
+<ol>
+<li>Start the application by pressing the "Play" button on the toolbar in your IDE.
+The IDE will install the new application on the device and run it.</li>
+
+<li>If all goes well, you should eventually see your application start and the status message change to <code>Scanner is idle and ready to submit read.</code></li>
+
+<li>Now point the scanner at a barcode and press the <code>Hardware Scan Trigger</code>.</li>
+
+<li>The Barcode type and data should be appended to dataView and the Status Message should now read <code>Waiting for Trigger Press to scan</code> indicating that it is ready to scan again.</li>
+</ol>
+
+<p></p>
+                                        
+
+
+                                    </article></div></main></body></html>
