@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Get Profiles List · Clean proposal</title><link rel="stylesheet" href="review.css"></head><body><header><p>TechDocs source mirror</p><nav aria-label="Article versions"><a href="/#cases">Cases</a> · <a href="original.html#examplecode">Original</a> · <a href="index.html#profiles-list-result-receiver">Marked revision</a> · <a href="clean.html#profiles-list-result-receiver">Clean revision</a> · <a href="provenance.html#evidence">Case evidence</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getprofileslist/#examplecode">Official TechDocs</a></nav></header><nav aria-label="On this page"><ol><li><a href="#get_profiles_list">GET_PROFILES_LIST</a></li><li><a href="#functionprototype">Function Prototype</a></li><li><a href="#parameters">Parameters</a></li><li><a href="#returnvalues">Return Values</a></li><li><a href="#examplecode">Example Code</a></li></ol></nav><main><h1 id="get-profiles-list" class="anchor"><a class="heading-anchor" href="#get-profiles-list"><span></span></a>Get Profiles List</h1><p class="notice">Clean proposal · DataWedge 15.0 · ZF-dea1fcea2b5ca4c2 · Official source checked 19 November 2026. This copy is not a Zebra-approved revision.</p><article><p></p><h2 id="get_profiles_list" class="anchor"><a class="heading-anchor" href="#get_profiles_list"><span></span></a>GET_PROFILES_LIST</h2>
+
+<p>Gets a list of DataWedge Profiles on the device.</p>
+
+<h3 id="functionprototype" class="anchor"><a class="heading-anchor" href="#functionprototype"><span></span></a>Function Prototype</h3>
+
+<pre class="prettyprint prettyprinted"><code><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.GET_PROFILES_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="str">""</span><span class="pun">);</span></code></pre>
+
+<h3 id="parameters" class="anchor"><a class="heading-anchor" href="#parameters"><span></span></a>Parameters</h3>
+
+<p><strong>ACTION</strong> [String]: "com.symbol.datawedge.api.ACTION"</p>
+
+<p><strong>EXTRA_DATA</strong> [String]: "com.symbol.datawedge.api.GET_PROFILES_LIST"</p>
+
+<p><strong>EXTRA VALUE</strong>: Empty string</p>
+
+<h3 id="returnvalues" class="anchor"><a class="heading-anchor" href="#returnvalues"><span></span></a>Return Values</h3>
+
+<p>Returns a String array of Datawedge Profiles</p>
+
+<p><strong>EXTRA NAME</strong>: "com.symbol.datawedge.api.RESULT_GET_PROFILES_LIST"</p>
+
+<p><strong>EXTRA TYPE</strong> [String]: [ ]</p>
+
+<h2 id="examplecode" class="anchor"><a class="heading-anchor" href="#examplecode"><span></span></a>Example Code</h2>
+
+<p id="profiles-list-result-receiver">Before sending the query, register a receiver for the DataWedge API result action and category described in <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/overview/#receivingresults">Receiving Results</a>. Read the profiles array from <code>com.symbol.datawedge.api.RESULT_GET_PROFILES_LIST</code> on the received intent. This result is separate from barcode data delivered through a Profile’s <a href="https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/#intentoutputsetup">Intent Output</a> settings. The code below is an excerpt, not a complete Android receiver implementation.</p><pre class="prettyprint prettyprinted"><code><span class="com">//SENDING THE INTENT</span><span class="pln">
+</span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.GET_PROFILES_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="str">""</span><span class="pun">);</span><span class="pln">
+</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">//RECEIVING THE RESULT</span><span class="pln">
+</span><span class="kwd">private</span><span class="pln"> </span><span class="typ">BroadcastReceiver</span><span class="pln"> myBroadcastReceiver </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">BroadcastReceiver</span><span class="pun">(){</span><span class="pln">
+
+    </span><span class="lit">@Override</span><span class="pln">
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onReceive</span><span class="pun">(</span><span class="typ">Context</span><span class="pln"> context</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Intent</span><span class="pln"> intent</span><span class="pun">){</span><span class="pln">
+
+        </span><span class="typ">Bundle</span><span class="pln"> extras </span><span class="pun">=</span><span class="pln"> getIntent</span><span class="pun">().</span><span class="pln">getExtras</span><span class="pun">();</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.RESULT_GET_PROFILES_LIST"</span><span class="pun">)){</span><span class="pln">
+            </span><span class="typ">String</span><span class="pun">[]</span><span class="pln"> profilesList </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringArrayExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.RESULT_GET_PROFILES_LIST"</span><span class="pun">)</span></code></pre>
+
+<hr>
+
+<p><strong>SEE ALSO</strong>:</p>
+
+<p><a href="https://www.zebra.com/us/en/support-downloads.html">Zebra Support Central</a> | Integrator Guides, Product Manuals, Software Downloads and Support</p>
+
+<p><a href="https://developer.zebra.com/welcome">LaunchPad</a> | Zebra Developer Community</p>
+
+<p><a href="https://developer.android.com/reference/android/content/Intent.html">Intent</a> | Android Developers</p>
+
+<p><a href="https://developer.android.com/guide/components/intents-filters.html">Intents and Intent Filters</a> | Android Developers</p>
+
+<p><a href="https://www.vogella.com/tutorials/AndroidIntent/article.html">Android Intents</a> | Tutorial</p><p></p>
+                                        
+
+
+                                    </article></main></body></html>

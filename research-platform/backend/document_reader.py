@@ -95,6 +95,8 @@ FILES += (('/document-reader/rfid-xamarin-trigger/clean.html', 'rfid-xamarin-tri
 
 FILES += (('/document-reader/sc13-wt5400-clean.html', 'sc13-wt5400-clean.html', 'text/html'), ('/document-reader/sc13-wt5400-evidence.html', 'sc13-wt5400-evidence.html', 'text/html'))
 
+FILES += (('/document-reader/dw15-profiles-list/clean.html', 'dw15-profiles-list/clean.html', 'text/html'), ('/document-reader/dw15-profiles-list/index.html', 'dw15-profiles-list/index.html', 'text/html'), ('/document-reader/dw15-profiles-list/original.html', 'dw15-profiles-list/original.html', 'text/html'), ('/document-reader/dw15-profiles-list/provenance.html', 'dw15-profiles-list/provenance.html', 'text/html'), ('/document-reader/dw15-profiles-list/review.css', 'dw15-profiles-list/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
