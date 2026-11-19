@@ -33,3 +33,25 @@ class LKIReview(unittest.TestCase):
    self.assertEqual(c.get(prefix+'source.json').status_code,404)
    case=next(x for x in json.loads((D/'table-data.json').read_bytes())['rows'] if x[0]==CASE)
    self.assertEqual(case[9],'https://'+PUBLIC_HOST+prefix+'index.html#lki-version-scope')
+
+ def test_adjacent_virtual_keyboard_scope(self):
+  mode=lambda n: (D/NAME/n).read_text()
+  start='<h2 id="virtual-keyboard-showhide">'
+  end='<h2 id="lki-usage-enabledisable">'
+  section=lambda s:s[s.index(start):s.index(end,s.index(start))]
+  old,marked,clean=[section(mode(n)) for n in ('original.html','index.html','clean.html')]
+  for verb in ('Shows','Hides'):
+   example=verb+' the Gear icon in the Notifications panel.'
+   self.assertIn(example,old)
+   self.assertIn('<del>'+example+'</del>',marked)
+   self.assertNotIn(example,clean)
+  for text in ('Allows the on-screen keyboard','Prevents the on-screen keyboard','does not document a way to hide or disable only the keyboard-picker icon'):
+   self.assertIn(text,marked);self.assertIn(text,clean)
+  for view in ('index.html','clean.html'):
+   self.assertIn('id="keyboard-visibility-vs-picker"',mode(view))
+   self.assertIn('provenance.html#keyboard-evidence',mode(view))
+   self.assertIn('id="lki-version-scope"',mode(view))
+  self.assertIn('id="keyboard-evidence"',mode('provenance.html'))
+  data=json.loads((D/'table-data.json').read_bytes())['rows']
+  row=next(x for x in data if x[0]=='ZF-9e956c2e5922f219')
+  self.assertEqual(row[9],'https://'+PUBLIC_HOST+'/document-reader/stagenow32-lki/index.html#keyboard-visibility-vs-picker')
