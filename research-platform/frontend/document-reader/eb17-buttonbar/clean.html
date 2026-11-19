@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>ButtonBar1 Module | Enterprise Browser 1.7 review</title><link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/enterprise-browser/1-7/api/re2x/buttonbar/buttonbar1/#syntax">Official source</a><p>Enterprise Browser 1.7 archive · ZF-b10b34b76b4276b9 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#buttonbar1-javascript-case">Revision marks</a> · <a href="clean.html#buttonbar1-javascript-case">Clean revision</a> · <a href="original.html#syntax">Original</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">Captured Zebra TechDocs archive article body, with static section navigation. The source displays an archive banner; the original site shell and styles are not reproduced. Proposed revision; not Zebra approval.</p><h1>ButtonBar1 Module</h1><p>RhoElements 2.x API</p><div class="layout"><nav aria-label="Article contents"><ul><li><a href="#overview">Overview</a></li><li><a href="#syntax">Syntax</a></li><li><a href="#methods">Methods</a></li><li><a href="#parameters">Parameters</a></li><li><a href="#remarks">Remarks</a></li><li><a href="#screenorientation">Screen Orientation</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#htmljavascriptexamples">HTML/JavaScript Examples</a></li></ul></nav><article><p></p><h2 id="overview"><a href="#overview" aria-label="Link to Overview"><span></span></a>Overview</h2>
+
+<p>The ButtonBar1 Module is used to show/hide a particular ButtonBar. <strong>To control the size, position, actions and other button attributes, see the <a href="https://techdocs.zebra.com/enterprise-browser/1-7/guide/customize">ButtonBar Usage guide</a></strong>.</p>
+
+<h2 id="syntax"><a href="#syntax" aria-label="Link to Syntax"><span></span></a>Syntax</h2>
+
+<table><tbody><tr><th>buttonBar1 (Module) &lt;META&gt; Syntax
+</th></tr><tr><td><p>&lt;META HTTP-Equiv="ButtonBar1" content="[parameter]"&gt;</p></td></tr></tbody></table>
+
+<table><tbody><tr><th>ButtonBar1 JavaScript Object Syntax:</th></tr><tr><td>
+By default the JavaScript Object <b>'buttonBar1'</b> will exist on the current page and can be used to interact directly with the buttonBar1.
+</td></tr><tr><td id="buttonbar1-javascript-case">
+To Invoke ButtonBar1 methods via JavaScript use the following syntax: buttonBar1.method();
+<p>e.g. <b>buttonBar1</b>.show();
+</p><p>e.g. <b>buttonBar1</b>.hide();
+</p></td></tr></tbody></table>
+
+<h2 id="methods"><a href="#methods" aria-label="Link to Methods"><span></span></a>Methods</h2>
+
+<p>Items listed in this section indicate methods or, in some cases, indicate parameters which will be retrieved.</p>
+
+<table><colgroup><col><col><col></colgroup><tbody><tr><th>Name</th><th>Description</th><th>Default Value</th></tr><tr><td><b>show</b></td><td>Show this ButtonBar.</td><td>N/A</td></tr><tr><td><b>hide</b></td><td>Hide this ButtonBar.</td><td>N/A</td></tr></tbody></table>
+
+<h2 id="parameters"><a href="#parameters" aria-label="Link to Parameters"><span></span></a>Parameters</h2>
+
+<p>Items listed in this section indicate parameters, or attributes which can be set.</p>
+
+<table><colgroup><col><col><col><col></colgroup><tbody><tr><th>Name</th><th>Possible Values</th><th>Description</th><th>Default Value</th></tr><tr><td><b>visibility:[Value]
+</b></td><td>'visible' or 'hidden'</td><td>Sets the visibility of the button Bar.</td><td>Hidden.</td></tr></tbody></table>    
+
+<h2 id="remarks"><a href="#remarks" aria-label="Link to Remarks"><span></span></a>Remarks</h2>
+
+<h3 id="screenorientation"><a href="#screenorientation" aria-label="Link to Screen Orientation"><span></span></a>Screen Orientation</h3>
+
+<p>When the screen orientation changes, either using the ScreenOrientation tag or by rotating a device with hardware support the buttons themselves are not moved and in some cases this may result in them being off the screen or not in the expected position. If so one has to create and show a different ButtonBar with different coordinates to fit in particular screen orienetation mode(Portrait or Landscape) by detecting the ScreenOrientationEvent.</p>
+
+<h2 id="requirements"><a href="#requirements" aria-label="Link to Requirements"><span></span></a>Requirements</h2>
+
+<table><tbody><tr><th>EnterpriseBrowser Version</th><td>1.7.0 or above
+</td></tr><tr><th>Supported Devices</th><td>All Android devices.</td></tr><tr><th>Minimum Requirements</th><td>None.</td></tr><tr><th>Persistence</th><td>Persistent - Changes to this module will persist when navigating to a new page.</td></tr></tbody></table>
+
+<h2 id="htmljavascriptexamples"><a href="#htmljavascriptexamples" aria-label="Link to HTML/JavaScript Examples"><span></span></a>HTML/JavaScript Examples</h2>
+
+<p>The following example demonstrates how to show the buttonBar via injecting metatag in a page.</p>
+
+<pre><code><span>&lt;META</span><span> </span><span>HTTP-Equiv</span><span>=</span><span>"ButtonBar1"</span><span> </span><span>Content</span><span>=</span><span>"Visibility:Visible"</span><span>&gt;</span><span>
+</span><span>&lt;META</span><span> </span><span>HTTP-Equiv</span><span>=</span><span>"ButtonBar1"</span><span> </span><span>Content</span><span>=</span><span>"Visibility:Hidden"</span><span>&gt;</span></code></pre>
+
+<p>Alternatively you can also show a particular ButtonBar on all pages of your application using DefaultMetaTags tag in Config.xml without changing your server application code. Please include the following in the DefaultMetaTags section in Config.xml.</p>
+
+<pre><code><span>&lt;DefaultMetaTags&gt;</span><span>
+    </span><span>&lt;MetaTag</span><span> </span><span>value</span><span>=</span><span>"ButtonBar1~visibility:visible;"</span><span>/&gt;</span><span>
+</span><span>&lt;/DefaultMetaTags&gt;</span></code></pre>
+
+<p>The following example demonstrates how to show/hide the ButtonBar via JavaScriptable objects.</p>
+
+<pre><code><span>&lt;script&gt;</span><span>
+    </span><span>function</span><span> showbuttonbar</span><span>()</span><span>
+    </span><span>{</span><span>
+        buttonBar1</span><span>.</span><span>show</span><span>();</span><span>
+    </span><span>}</span><span>
+
+    </span><span>function</span><span> hidebuttonbar</span><span>()</span><span>
+    </span><span>{</span><span>
+        buttonBar1</span><span>.</span><span>hide</span><span>();</span><span>
+    </span><span>}</span><span>
+</span><span>&lt;/script&gt;</span></code></pre><p></p>
+                                        
+
+
+                                    </article></div></main></body></html>
