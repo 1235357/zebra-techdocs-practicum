@@ -507,6 +507,16 @@ CRADLE74_TRANSITIONS = (('research-platform/backend/app.py', '92818441a8ade85ece
 
 RFID82_TRANSITIONS = (('research-platform/backend/app.py', '233f8bd667590380dd336dbba79927e27f6c1a16', 'a35f5fea30bd966cd2d28c26b9400eeffc75499b'),)
 
+ORIGINAL_MEDIA_TRANSITIONS = (('research-platform/frontend/original/assets/home/images/nws2.jpg', '948053f85fe0cbc33defd0110b29f1e815478a31', '2d76116bea1ef1954b7bd34bade57ac657b5685c'), ('research-platform/frontend/original/asset-manifest.json', '2f9d3f0e15d92b88854bcec8f2e641dbda17a606', '669483cb775a30d09e9d3abc97cb22ae85a2c8dd'))
+
+def apply_original_media_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in ORIGINAL_MEDIA_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError("Original media transition mismatch: " + name)
+        updated[name] = revised
+    return updated
+
 def apply_rfid82_transition(expected):
     updated = dict(expected)
     for name, original, revised in RFID82_TRANSITIONS:
@@ -655,7 +665,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))
+    expected = apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1748,7 +1758,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))
         self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -1764,7 +1774,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
         self.assertEqual(FROZEN_BASELINE_BLOBS, original)
         self.assertEqual(set(current), set(original))
         self.assertEqual({p for p in original if current[p] != original[p]},
-                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113})
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS})
 
     def test_second_layer_metadata_and_chain_mutations(self):
         changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},

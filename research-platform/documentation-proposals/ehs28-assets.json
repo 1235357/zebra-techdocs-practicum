@@ -91,9 +91,10 @@
     "source": "28_device_ID_title.png",
     "url": "https://techdocs.zebra.com/ehs/2-8/guide/settings/28_device_ID_title.png",
     "path": "assets/83169ea8afd40ad9.png",
-    "sha256": "8db66b6625749361988ee17c0529b526f5ffc09078dc5829b5610a191de72163",
-    "bytes": 183891,
-    "status": "FETCHED"
+    "sha256": "05bb1ff15d1a202fc838620e8f8d3b3f2e1c2e16fa18d5337678a330a1d91ef1",
+    "bytes": 152461,
+    "status": "REDACTED_SNAPSHOT",
+    "note": "Example device serial number redacted from the rightmost title bar. Dimensions and other pixels preserved; source metadata not republished."
   },
   {
     "source": "28_reuse_icon.png",
