@@ -81,6 +81,8 @@ FILES += (('/document-reader/oeminfo-properties/clean.html', 'oeminfo-properties
 
 FILES += (('/document-reader/eb56-rhofile/clean.html', 'eb56-rhofile/clean.html', 'text/html'), ('/document-reader/eb56-rhofile/index.html', 'eb56-rhofile/index.html', 'text/html'), ('/document-reader/eb56-rhofile/original.html', 'eb56-rhofile/original.html', 'text/html'), ('/document-reader/eb56-rhofile/provenance.html', 'eb56-rhofile/provenance.html', 'text/html'), ('/document-reader/eb56-rhofile/review.css', 'eb56-rhofile/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw15-switch-profile/clean.html', 'dw15-switch-profile/clean.html', 'text/html'), ('/document-reader/dw15-switch-profile/index.html', 'dw15-switch-profile/index.html', 'text/html'), ('/document-reader/dw15-switch-profile/original.html', 'dw15-switch-profile/original.html', 'text/html'), ('/document-reader/dw15-switch-profile/review.css', 'dw15-switch-profile/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

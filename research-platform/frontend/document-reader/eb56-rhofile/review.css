@@ -7,3 +7,5 @@
 img{max-width:100%;height:auto} .proposal,.note{scroll-margin-top:1.5rem}
 
 section.proposal, aside.note {scroll-margin-top: 1rem} del {text-decoration-thickness: 2px}
+
+.workstream-scroll{overflow-x:auto}.workstream-scroll table{border-collapse:collapse;width:100%;min-width:48rem}.workstream-scroll :is(td,th){padding:.6rem;border:1px solid #cbd5e1;vertical-align:top;text-align:left}.workstream-scroll tbody th{width:17%}

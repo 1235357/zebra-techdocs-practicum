@@ -10,7 +10,7 @@ class CaseTableTests(unittest.TestCase):
   data=json.loads((D/'table-data.json').read_text());rows=data['rows'];self.assertEqual(len(rows),37);self.assertEqual(len({r[0] for r in rows}),37)
   self.assertEqual(list(csv.reader(io.StringIO((D/'zebra-cases.csv').read_text(encoding='utf-8-sig')))),[data['fields']]+rows)
   h=(D/'index.html').read_text();self.assertNotIn('id="directory"',h);self.assertNotIn('directory-toggle',h)
-  self.assertIn('download="public-table-20261119-r39.csv"',h);self.assertIn('download="public-table-20261119-r39.xlsx"',h);self.assertNotIn('Methods and evidence',h);self.assertEqual(h.split('<main id="case-table"')[1].split('</main>')[0].count('<th scope="col">'),6);self.assertNotRegex(h,r'[\u3400-\u9fff]')
+  self.assertIn('download="public-table-20261119-r40.csv"',h);self.assertIn('download="public-table-20261119-r40.xlsx"',h);self.assertNotIn('Methods and evidence',h);self.assertEqual(h.split('<main id="case-table"')[1].split('</main>')[0].count('<th scope="col">'),6);self.assertNotRegex(h,r'[\u3400-\u9fff]')
   self.assertIn('<main id="case-table"',h);self.assertIn('id="reader-workspace" class="workspace" hidden',h)
   for r in rows:
    self.assertIn(r[0],h);self.assertIn(r[9].removeprefix('https://zebra-techdocs-practicum.vercel.app').replace('&','&amp;'),h);self.assertTrue(r[8].startswith('https://'));self.assertIn(r[6],('Public forum','Public forum (archived)','Public Q&A'))
@@ -79,7 +79,7 @@ class ImportClosureTests(unittest.TestCase):
   self.assertEqual(restored,original);self.assertEqual(len(blocks),2)
   self.assertIn('i.putExtra("SEND_RESULT", "LAST_RESULT");',blocks[1]);self.assertIn('id="comment-n4"',n)
   self.assertIn('not a device-tested fix',n);self.assertIn('The receiver lifecycle and application-specific handling are not provided',n)
-  data=json.loads((D/'table-data.json').read_text());r=next(x for x in data['rows'] if x[0]=='ZF-d19627eb162c4aee');self.assertIn('N4',r[5]);self.assertIn('15.0',r[11]);self.assertIn('unverified',r[4]);self.assertEqual(r[17],'public-table-20261119-r39')
+  data=json.loads((D/'table-data.json').read_text());r=next(x for x in data['rows'] if x[0]=='ZF-d19627eb162c4aee');self.assertIn('N4',r[5]);self.assertIn('15.0',r[11]);self.assertIn('unverified',r[4]);self.assertEqual(r[17],'public-table-20261119-r40')
 
  def test_methods_report_route_is_bounded_and_honest(self):
   with TestClient(create_vercel_app({'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'})) as c:

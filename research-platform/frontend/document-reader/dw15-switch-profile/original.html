@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Switch to Profile | DataWedge 15.0 review</title><link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/#profilesrecap">Official source</a><p>DataWedge 15.0 · ZF-87cd0654309e19d4 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#association-vs-temporary-activation">Revision marks</a> · <a href="clean.html#association-vs-temporary-activation">Clean revision</a> · <a href="original.html#profilesrecap">Original</a> · <a href="../eb56-rhofile/provenance.html#q7">Case evidence</a></nav></header><main><p class="scope">TechDocs static article preview. Dynamic version filtering is not reproduced.</p><h1>Switch to Profile</h1><div class="layout"><nav aria-label="Article contents"><ul><li><a href="#switch_to_profile">SWITCH_TO_PROFILE</a></li><li><a href="#profilesrecap">Profiles Recap</a></li><li><a href="#usagescenario">Usage Scenario</a></li><li><a href="#notes">Notes</a></li><li><a href="#functionprototype">Function Prototype</a></li><li><a href="#parameters">Parameters</a></li><li><a href="#resultcodes">Result Codes</a></li><li><a href="#examplecode">Example Code</a></li><li><a href="#generateandreceiveresultcodes">Generate and receive result codes</a></li></ul></nav><article><p></p><h2 id="switch_to_profile" class="anchor"><a class="heading-anchor" href="#switch_to_profile"><span></span></a>SWITCH_TO_PROFILE</h2>
+
+<p>Used to switch an application's association to a specified Profile. <strong>An app cannot be associated to more than one Profile, and the specified Profile must not already be associated with another app.</strong> Zebra recommends registering for profile switch notifications to identify when the profile switch is complete. <strong>This API will not function if the specified Profile does not exist or is already associated with an application.</strong></p>
+
+<p><i class="fa fa-exclamation-triangle"></i> <strong>CAUTION</strong>: Switching to a disabled Profile is not allowed if the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getignoredisabledprofiles">GET_IGNORE_DISABLED_PROFILES API</a> returns "true."</p>
+
+<h3 id="profilesrecap" class="anchor"><a class="heading-anchor" href="#profilesrecap"><span></span></a>Profiles Recap</h3>
+
+<p>DataWedge operates using Profiles and Plug-ins. A Profile contains information about how DataWedge interacts with a specific application and includes:</p>
+
+<ul>
+<li>Associated application</li>
+
+<li>Input plug-in configurations</li>
+
+<li>Process plug-in configurations</li>
+
+<li>Output plug-in configurations</li>
+</ul>
+
+<p>DataWedge includes a default Profile, Profile0, automatically created the first time DataWedge runs. Profiles allow each application to have a tailored DataWedge configuration. For example, each user application can have a Profile that outputs scanned data in the required format when that application is active in the foreground. DataWedge can be configured to process the same captured data differently based on the requirements of each application.</p>
+
+<p><strong>Note:</strong> A single Profile can be associated with one or more activities or apps, but an activity can only be associated with one Profile. DataWedge enforces a one-to-one relationship between Profiles and activities; a Profile can only be associated with a single activity. When a Profile is created, it is not associated with any application and will not activate until it is associated to an app. This allows the creation of multiple unassociated Profiles. This API function is used to activate such Profiles.</p>
+
+<h3 id="usagescenario" class="anchor"><a class="heading-anchor" href="#usagescenario"><span></span></a>Usage Scenario</h3>
+
+<p>Consider an application with two activities: ActivityA, which requires scanning EAN13 barcodes, and ActivityB, which requires MSR card data. ProfileA is configured for EAN13 barcodes and is unassociated. ProfileB is configured for MSR input and is also left unassociated. When ActivityA launches, it uses <code>SWITCH_TO_PROFILE</code> to activate ProfileA. Similarly, when ActivityB launches it uses <code>SWITCH_TO_PROFILE</code> to activate ProfileB.</p>
+
+<p>When another activity or app becomes active in the foreground, DataWedge automatically switches to the appropriate Profile, either default or associated. When ActivityA (or ActivityB) returns to the foreground, it will use <code>SWITCH_TO_PROFILE</code> to return the Profile to ProfileA (or ProfileB), respectively.</p>
+
+<p>For example, if ProfileA is unassociated and ProfileB is associated with activity B, using <code>SWITCH_TO_PROFILE</code> to switch to ProfileA will keep it active while activity A is in the foreground. When activity B becomes active in the foreground, DataWedge automatically switches to ProfileB. When activity A resumes, the app must use <code>SWITCH_TO_PROFILE</code> in the <code>onResume</code> method to switch back to ProfileA.</p>
+
+<h3 id="notes" class="anchor"><a class="heading-anchor" href="#notes"><span></span></a>Notes</h3>
+
+<ul>
+<li>Since DataWedge automatically switches Profile when an activity is paused, Zebra recommends calling this API from the <code>onResume</code> method of the activity.</li>
+
+<li>After switching to a Profile, an unassociated Profile remains unassigned and can be used by other apps/activities later.</li>
+
+<li>For backward compatibility, DataWedge’s automatic Profile switching unaffected by the these API commands, which is the reason why the commands work only with unassociated Profiles and apps.</li>
+
+<li>DataWedge's automatic Profile switching functions as follows, every second:
+
+
+<ul>
+<li>Sets <strong>newProfileId</strong> to the Profile ID associated with the current foreground activity.</li>
+
+<li>If no associated Profile is found, sets <strong>newProfileId</strong> to the Profile ID associated with the current foreground app.</li>
+
+<li>If no associated Profile is still found, sets <strong>newProfileId</strong> to the current default Profile (which MAY NOT be Profile0).</li>
+
+<li>Compares <strong>newProfileId</strong> with <strong>currentProfileId</strong>. If they differ:</li>
+
+<li>Deactivates the current Profile</li>
+
+<li>Activates the new Profile (<strong>newProfileId</strong>)</li>
+
+<li>Sets <strong>currentProfileId</strong> to <strong>newProfileId</strong></li></ul>
+</li>
+</ul>
+
+<h3 id="functionprototype" class="anchor"><a class="heading-anchor" href="#functionprototype"><span></span></a>Function Prototype</h3>
+
+<pre class="prettyprint prettyprinted"><code><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.SWITCH_TO_PROFILE"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"&lt;profile name&gt;"</span><span class="pun">);</span></code></pre>
+
+<h3 id="parameters" class="anchor"><a class="heading-anchor" href="#parameters"><span></span></a>Parameters</h3>
+
+<p><strong>ACTION</strong> [String]: "com.symbol.datawedge.api.ACTION"</p>
+
+<p><strong>EXTRA_DATA</strong> [String]: "com.symbol.datawedge.api.SWITCH_TO_PROFILE"</p>
+
+<p><strong>&lt;profile name</strong>&gt;: The Profile name (a case-sensitive string) to set as the active Profile.</p>
+
+<h3 id="resultcodes" class="anchor"><a class="heading-anchor" href="#resultcodes"><span></span></a>Result Codes</h3>
+
+<p>DataWedge returns the following error codes if the app includes the intent extras <code>SEND_RESULT</code> and <code>COMMAND_IDENTIFIER</code> to enable the app to get results using the DataWedge result intent mechanism. See <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchtoprofile/#example">Example</a>, below.</p>
+
+<ul>
+<li><strong>PROFILE_HAS_APP_ASSOCIATION -</strong> FAILURE</li>
+
+<li><strong>PROFILE_NOT_FOUND -</strong> FAILURE</li>
+
+<li><strong>PROFILE_ALREADY_SET -</strong> FAILURE</li>
+
+<li><strong>PROFILE_NAME_EMPTY -</strong> FAILURE</li>
+
+<li><strong>DATAWEDGE_DISABLED -</strong> FAILURE</li>
+</ul>
+
+<p>Also see the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/resultinfo">Result Codes guide</a> for more information.</p>
+
+<h2 id="examplecode" class="anchor"><a class="heading-anchor" href="#examplecode"><span></span></a>Example Code</h2>
+
+<pre class="prettyprint prettyprinted"><code><span class="com">// define action and data strings</span><span class="pln">
+</span><span class="typ">String</span><span class="pln"> switchToProfile </span><span class="pun">=</span><span class="pln"> </span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">;</span><span class="pln">
+</span><span class="typ">String</span><span class="pln"> extraData </span><span class="pun">=</span><span class="pln"> </span><span class="str">"com.symbol.datawedge.api.SWITCH_TO_PROFILE"</span><span class="pun">;</span><span class="pln">
+
+</span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onResume</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="kwd">super</span><span class="pun">.</span><span class="pln">onResume</span><span class="pun">();</span><span class="pln">
+
+        </span><span class="com">// create the intent</span><span class="pln">
+        </span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+
+        </span><span class="com">// set the action to perform</span><span class="pln">
+        i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="pln">switchToProfile</span><span class="pun">);</span><span class="pln">
+
+        </span><span class="com">// add additional info</span><span class="pln">
+        i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="pln">extraData</span><span class="pun">,</span><span class="pln"> </span><span class="str">"myProfile"</span><span class="pun">);</span><span class="pln">
+
+        </span><span class="com">// send the intent to DataWedge</span><span class="pln">
+        </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">}</span></code></pre>
+
+<h4 id="generateandreceiveresultcodes" class="anchor"><a class="heading-anchor" href="#generateandreceiveresultcodes"><span></span></a>Generate and receive result codes</h4>
+
+<p>Command and configuration intent parameters determine whether to send result codes (disabled by default). When using <code>SEND_RESULT</code>, the <code>COMMAND_IDENTIFIER</code> is used to match the result code with the originating intent. Sample usage of these parameters is shown below.</p>
+
+<p><strong>Note: Modify this generic code to match the API being used</strong>.</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="com">// send the intent</span><span class="pln">
+    </span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="pln">ACTION</span><span class="pun">);</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.CREATE_PROFILE"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Profile1"</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">// request and identify the result code</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">,</span><span class="str">"123456789"</span><span class="pun">);</span><span class="pln">
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">// register to receive the result</span><span class="pln">
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onReceive</span><span class="pun">(</span><span class="typ">Context</span><span class="pln"> context</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Intent</span><span class="pln"> intent</span><span class="pun">){</span><span class="pln">
+
+        </span><span class="typ">String</span><span class="pln"> command </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND"</span><span class="pun">);</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> commandidentifier </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">);</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> result </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"RESULT"</span><span class="pun">);</span><span class="pln">
+
+        </span><span class="typ">Bundle</span><span class="pln"> bundle </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> resultInfo </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+        </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">)){</span><span class="pln">
+            bundle </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getBundleExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">);</span><span class="pln">
+            </span><span class="typ">Set</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> keys </span><span class="pun">=</span><span class="pln"> bundle</span><span class="pun">.</span><span class="pln">keySet</span><span class="pun">();</span><span class="pln">
+            </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> key</span><span class="pun">:</span><span class="pln"> keys</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pun">+</span><span class="pln">bundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">)</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+            </span><span class="pun">}</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+
+        </span><span class="typ">String</span><span class="pln"> text </span><span class="pun">=</span><span class="pln"> </span><span class="str">"Command: "</span><span class="pun">+</span><span class="pln">command</span><span class="pun">+</span><span class="str">"\n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln">
+                      </span><span class="str">"Result: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln">result</span><span class="pun">+</span><span class="str">"\n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln">
+                      </span><span class="str">"Result Info: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln">resultInfo </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln">
+                      </span><span class="str">"CID:"</span><span class="pun">+</span><span class="pln">commandidentifier</span><span class="pun">;</span><span class="pln">
+
+        </span><span class="typ">Toast</span><span class="pun">.</span><span class="pln">makeText</span><span class="pun">(</span><span class="pln">context</span><span class="pun">,</span><span class="pln"> text</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Toast</span><span class="pun">.</span><span class="pln">LENGTH_LONG</span><span class="pun">).</span><span class="pln">show</span><span class="pun">();</span><span class="pln">
+
+    </span><span class="pun">};</span></code></pre>
+
+<hr>
+
+<p><strong>SEE ALSO</strong>:</p>
+
+<p><a href="https://www.zebra.com/us/en/support-downloads.html">Zebra Support Central</a> | Integrator Guides, Product Manuals, Software Downloads and Support</p>
+
+<p><a href="https://developer.zebra.com/welcome">LaunchPad</a> | Zebra Developer Community</p>
+
+<p><a href="https://developer.android.com/reference/android/content/Intent.html">Intent</a> | Android Developers</p>
+
+<p><a href="https://developer.android.com/guide/components/intents-filters.html">Intents and Intent Filters</a> | Android Developers</p>
+
+<p><a href="https://www.vogella.com/tutorials/AndroidIntent/article.html">Android Intents</a> | Tutorial</p><p></p>
+                                        
+
+
+                                    </article></div></main></body></html>
