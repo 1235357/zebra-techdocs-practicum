@@ -61,6 +61,8 @@ FILES += (('/document-reader/dw81-licensing/assets/license_required.png', 'dw81-
 
 FILES += (('/document-reader/emdk74-cradle/clean.html', 'emdk74-cradle/clean.html', 'text/html'), ('/document-reader/emdk74-cradle/index.html', 'emdk74-cradle/index.html', 'text/html'), ('/document-reader/emdk74-cradle/original.html', 'emdk74-cradle/original.html', 'text/html'), ('/document-reader/emdk74-cradle/provenance.html', 'emdk74-cradle/provenance.html', 'text/html'), ('/document-reader/emdk74-cradle/review.css', 'emdk74-cradle/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw82-rfid/assets/profile-rwdemo.jpg', 'dw82-rfid/assets/profile-rwdemo.jpg', 'image/jpeg'), ('/document-reader/dw82-rfid/clean.html', 'dw82-rfid/clean.html', 'text/html'), ('/document-reader/dw82-rfid/index.html', 'dw82-rfid/index.html', 'text/html'), ('/document-reader/dw82-rfid/original.html', 'dw82-rfid/original.html', 'text/html'), ('/document-reader/dw82-rfid/provenance.html', 'dw82-rfid/provenance.html', 'text/html'), ('/document-reader/dw82-rfid/review.css', 'dw82-rfid/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
