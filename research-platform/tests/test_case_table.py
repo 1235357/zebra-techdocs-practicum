@@ -10,10 +10,10 @@ class CaseTableTests(unittest.TestCase):
   data=json.loads((D/'table-data.json').read_text());rows=data['rows'];self.assertEqual(len(rows),10);self.assertEqual(len({r[0] for r in rows}),10)
   self.assertEqual(list(csv.reader(io.StringIO((D/'zebra-cases.csv').read_text(encoding='utf-8-sig')))),[data['fields']]+rows)
   h=(D/'index.html').read_text();self.assertNotIn('id="directory"',h);self.assertNotIn('directory-toggle',h)
-  self.assertIn('download="public-table-20261119-r10.csv"',h);self.assertIn('download="public-table-20261119-r10.xlsx"',h);self.assertNotIn('Methods and evidence',h);self.assertIn('Earlier two-case evidence (not an overall methods report)',h)
+  self.assertIn('download="public-table-20261119-r11.csv"',h);self.assertIn('download="public-table-20261119-r11.xlsx"',h);self.assertNotIn('Methods and evidence',h);self.assertEqual(h.split('<main id="case-table"')[1].split('</main>')[0].count('<th scope="col">'),6);self.assertNotRegex(h,r'[\u3400-\u9fff]')
   self.assertIn('<main id="case-table"',h);self.assertIn('id="reader-workspace" class="workspace" hidden',h)
   for r in rows:
-   self.assertIn(r[0],h);self.assertIn(r[9].removeprefix('https://zebra-techdocs-practicum.vercel.app').replace('&','&amp;'),h);self.assertIn(r[8],h);self.assertEqual(r[6],'Public forum')
+   self.assertIn(r[0],h);self.assertIn(r[9].removeprefix('https://zebra-techdocs-practicum.vercel.app').replace('&','&amp;'),h);self.assertTrue(r[8].startswith('https://'));self.assertEqual(r[6],'Public forum')
    self.assertTrue(r[9].startswith('https://zebra-techdocs-practicum.vercel.app/#doc=') or r[9] in ['https://zebra-techdocs-practicum.vercel.app/document-reader/ehs28-revised.html#linkremoval','https://zebra-techdocs-practicum.vercel.app/document-reader/sc13-revised.html#plugin_configbundle','https://zebra-techdocs-practicum.vercel.app/document-reader/eb18-revised.html#massdeployment','https://zebra-techdocs-practicum.vercel.app/document-reader/si11-revised.html#revision-p1','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-setup9/index.html#package-version','https://zebra-techdocs-practicum.vercel.app/document-reader/soft-scan-trigger15/index.html#resultcodes'])
  def test_xlsx_real_text_workbook_hyperlinks_and_no_external_connections(self):
   data=json.loads((D/'table-data.json').read_text())
@@ -79,11 +79,11 @@ class ImportClosureTests(unittest.TestCase):
   self.assertEqual(restored,original);self.assertEqual(len(blocks),2)
   self.assertIn('i.putExtra("SEND_RESULT", "LAST_RESULT");',blocks[1]);self.assertIn('id="comment-n4"',n)
   self.assertIn('not a device-tested fix',n);self.assertIn('The receiver lifecycle and application-specific handling are not provided',n)
-  data=json.loads((D/'table-data.json').read_text());r=next(x for x in data['rows'] if x[0]=='ZF-d19627eb162c4aee');self.assertIn('N4',r[5]);self.assertIn('15.0',r[11]);self.assertIn('unverified',r[4]);self.assertEqual(r[17],'public-table-20261119-r10')
+  data=json.loads((D/'table-data.json').read_text());r=next(x for x in data['rows'] if x[0]=='ZF-d19627eb162c4aee');self.assertIn('N4',r[5]);self.assertIn('15.0',r[11]);self.assertIn('unverified',r[4]);self.assertEqual(r[17],'public-table-20261119-r11')
 
  def test_methods_report_route_is_bounded_and_honest(self):
   with TestClient(create_vercel_app({'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'})) as c:
    r=c.get('/document-reader/methods.html');self.assertEqual(r.status_code,200);self.assertEqual(r.content,(D/'methods.html').read_bytes());self.assertIn('connect-src \'none\'',r.headers['content-security-policy'])
    self.assertEqual(c.post('/document-reader/methods.html',json={}).status_code,404)
-  h=(D/'methods.html').read_text();self.assertIn('NOT_RUN',h);self.assertIn('不自动沿用',h);self.assertIn('/#doc=import-latest&amp;section=comment-i3',h);self.assertNotIn('<script',h);self.assertNotIn('<form',h);self.assertNotIn('/workspace/',h)
+  h=(D/'methods.html').read_text();self.assertIn('NOT_RUN',h);self.assertIn('do not automatically carry over',h);self.assertNotRegex(h,r'[\u3400-\u9fff]');self.assertIn('/#doc=import-latest&amp;section=comment-i3',h);self.assertNotIn('<script',h);self.assertNotIn('<form',h);self.assertNotIn('/workspace/',h)
   self.assertIn('href="/document-reader/methods.html"',(D/'index.html').read_text())
