@@ -25,6 +25,12 @@ FILES += (('/document-reader/eb18-ehs_kiosk.png', 'eb18-ehs_kiosk.png', 'image/p
 
 FILES += (('/document-reader/si11-original.html', 'si11-original.html', 'text/html'), ('/document-reader/si11-revised.html', 'si11-revised.html', 'text/html'))
 
+FILES += (('/document-reader/emdk-setup9/index.html', 'emdk-setup9/index.html', 'text/html'), ('/document-reader/emdk-setup9/clean.html', 'emdk-setup9/clean.html', 'text/html'), ('/document-reader/emdk-setup9/original.html', 'emdk-setup9/original.html', 'text/html'), ('/document-reader/emdk-setup9/provenance.md', 'emdk-setup9/provenance.md', 'text/plain'), ('/document-reader/emdk-setup9/assets/Mac_install_01.png', 'emdk-setup9/assets/Mac_install_01.png', 'image/png'), ('/document-reader/emdk-setup9/assets/Mac_install_02.png', 'emdk-setup9/assets/Mac_install_02.png', 'image/png'), ('/document-reader/emdk-setup9/assets/Mac_install_03.png', 'emdk-setup9/assets/Mac_install_03.png', 'image/png'), ('/document-reader/emdk-setup9/assets/Mac_install_04.png', 'emdk-setup9/assets/Mac_install_04.png', 'image/png'), ('/document-reader/emdk-setup9/assets/emdk-x_5_vs2019.png', 'emdk-setup9/assets/emdk-x_5_vs2019.png', 'image/png'), ('/document-reader/emdk-setup9/assets/mac_uninstall.png', 'emdk-setup9/assets/mac_uninstall.png', 'image/png'), ('/document-reader/emdk-setup9/assets/remove-package-win.jpg', 'emdk-setup9/assets/remove-package-win.jpg', 'image/jpeg'), ('/document-reader/emdk-setup9/assets/setup_01.png', 'emdk-setup9/assets/setup_01.png', 'image/png'), ('/document-reader/emdk-setup9/assets/setup_02.png', 'emdk-setup9/assets/setup_02.png', 'image/png'), ('/document-reader/emdk-setup9/assets/setup_03.png', 'emdk-setup9/assets/setup_03.png', 'image/png'), ('/document-reader/emdk-setup9/assets/setup_05.png', 'emdk-setup9/assets/setup_05.png', 'image/png'))
+
+FILES += (('/document-reader/emdk-setup9/review.css', 'emdk-setup9/review.css', 'text/css'),)
+
+FILES += (('/document-reader/soft-scan-trigger15/index.html', 'soft-scan-trigger15/index.html', 'text/html'), ('/document-reader/soft-scan-trigger15/clean.html', 'soft-scan-trigger15/clean.html', 'text/html'), ('/document-reader/soft-scan-trigger15/original.html', 'soft-scan-trigger15/original.html', 'text/html'), ('/document-reader/soft-scan-trigger15/provenance.html', 'soft-scan-trigger15/provenance.html', 'text/html'), ('/document-reader/soft-scan-trigger15/review.css', 'soft-scan-trigger15/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
@@ -33,7 +39,7 @@ def attach_public_reader(assets):
     fd = None
     try:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        loaded = {route: (_read_original_file(fd, [name], (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 256 * 1024)), media)
+        loaded = {route: (_read_original_file(fd, name.split("/"), (2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 256 * 1024))), media)
                   for route, name, media in FILES}
     except (OSError, ValueError) as exc:
         raise StartupError("Public reader assets unavailable") from exc

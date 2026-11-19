@@ -457,12 +457,39 @@ def apply_oem_table_transition(expected):
         result[entry['path']] = entry['after']
     return result
 
+EMDK_SETUP_TRANSITIONS = (
+    ('research-platform/backend/app.py', '693427e98363351f1c57482ee95bb3d92654f79a', 'e5b82b299481d4fd76855ede41fc69102b702550'),
+)
+
+
+def apply_emdk_setup_transition(expected):
+    """Keep previous releases pinned while validating the EMDK Setup delta."""
+    result = dict(expected)
+    for path, before, after in EMDK_SETUP_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('EMDK Setup transition mismatch: ' + path)
+        result[path] = after
+    return result
+
+
+SOFT_SCAN_TRIGGER_TRANSITIONS = (('research-platform/backend/app.py', 'e5b82b299481d4fd76855ede41fc69102b702550', '7fe7451519648615b1895c53e56fcb91f56468db'),)
+ 
+
+def apply_soft_scan_trigger_transition(expected):
+    result = dict(expected)
+    for path, before, after in SOFT_SCAN_TRIGGER_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('Soft Scan Trigger transition mismatch: ' + path)
+        result[path] = after
+    return result
+
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_oem_table_transition(apply_table_transition(expected))
+    expected = apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1555,7 +1582,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_oem_table_transition(apply_table_transition(current)))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))
         self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))

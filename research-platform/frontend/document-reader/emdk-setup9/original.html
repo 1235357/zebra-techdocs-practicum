@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EMDK Setup | Original wording</title>
+<link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Return to case table</a><br><strong>TechDocs | Project review copy</strong><br>EMDK For MAUI/Xamarin 9.0<br><a href="https://techdocs.zebra.com/emdk-for-xamarin/9-0/guide/nuget/">Official source</a> · <a href="https://developer.zebra.com/content/nuget-package-maui-emdk-90-not-available">Forum case</a> · <a href="https://techdocs.zebra.com/emdk-for-xamarin/9-0/guide/maui/#createanapp">Related MAUI guide</a><br>Source checked November 18, 2026 (America/Chicago)</header>
+<div class="grid"><nav aria-label="Article sections"><strong>EMDK Setup</strong><ul><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#installemdkplugin">Install EMDK Plug-in</a></li><li><a href="#removeemdkplugin">Remove EMDK Plug-in</a></li></ul></nav><main><h1 id="emdk-setup">EMDK Setup</h1><nav aria-label="Revision views"><a href="index.html#package-version">Revision marks</a> · <a href="clean.html#package-version">Clean draft</a> · <a href="original.html#package-version" aria-current="page">Original wording</a></nav><p>Starting with version 3.0, EMDK for Xamarin development tools are installed from NuGet packages and updated using the NuGet package management system. The EMDK-X NuGet package adds to Microsoft Visual Studio the API libraries required for building Android applications with Xamarin. <strong>The package must be added to any Android project before the APIs are available for use</strong>.</p>
+<span id="package-version"></span>
+<p><strong>These instructions apply to</strong>:</p>
+<ul><li><strong>Visual Studio 2022 for Windows (incl. Community Edition)</strong></li><li>Visual Studio 2019 for Windows and MacOS</li><li>Visual Studio 2017 for MacOS</li></ul>
+<blockquote><p><strong><u>EMDK-X no longer supports Visual Studio 2017</u> for Windows</strong></p></blockquote>
+<hr>
+<h3 id="prerequisites">Prerequisites</h3>
+<p>The following software is required to use EMDK for Xamarin:</p>
+<h4 id="windows">Windows:</h4>
+<ul><li><strong>Visual Studio 2022</strong> or 2019 for Windows</li><li><strong>Windows 7, 8, 8.1, 10</strong> (32- or 64-bit)</li><li><strong>Java Development Kit (JDK) v8u44</strong></li></ul>
+<h4 id="macos">MacOS:</h4>
+<ul><li><strong>Visual Studio 2019 or 2017 for MacOS</strong><br>(Xamarin Studio no longer supported)</li><li><strong>MacOS X 10.11</strong> (El Capitan) or newer</li><li><strong>Java for OS X 2014-10x</strong> or newer</li><li><strong>Java Development Kit (JDK) v8u44</strong></li></ul>
+<hr>
+<h3 id="targetingandroid11">Targeting Android 11</h3>
+<p>Due to package visibility restrictions imposed by Android 11 (API 30), <strong>EMDK apps targeting A-11 (or later) must include the following &lt;queries&gt; element in their</strong> <code>AndroidManifest.xml</code> <strong>file</strong>:</p>
+<pre><code>  &lt;queries&gt;
+     ...
+     &lt;package android:name="com.symbol.emdk.emdkservice" /&gt;
+     ...
+  &lt;/queries&gt;</code></pre>
+<p>Apps targeting API 29 (or earlier) have no such restriction; no change to the &lt;queries&gt; element is required.</p>
+<hr>
+<h2 id="installemdkplugin">Install EMDK Plug-in</h2>
+<h3 id="windows-1">Windows</h3>
+<p>The following instructions apply to Visual Studio 2019 (or later). A supported version of Visual Studio must be installed to complete the steps below. If necessary, <a href="https://visualstudio.microsoft.com/downloads/">install Visual Studio</a> before proceeding.</p>
+<p><strong>To install the NuGet package in Visual Studio for Windows</strong>:</p>
+<ol>
+<li>From within a project, right-click the project name and <strong>select "Manage NuGet Packages..."</strong> from the menu: <br><a href="assets/setup_01.png"><img src="assets/setup_01.png" alt="Official setup screenshot 1; open full size"></a><br></li>
+<li><strong>Click "Browse"</strong> (if necessary) and <strong>enter "EMDK" in the search box</strong>. The Symbol.XamarinEMDK package appears: <br><a href="assets/setup_02.png"><img src="assets/setup_02.png" alt="Official setup screenshot 2; open full size"></a><br></li>
+<li><strong>Select the package</strong> to show its info and Install button.<br>Then <strong>click "Install" button</strong>: <br><a href="assets/setup_03.png"><img src="assets/setup_03.png" alt="Official setup screenshot 3; open full size"></a><br></li>
+<li><strong>Click the "I Accept" button</strong> to accept the license, if necessary. <br><a href="assets/setup_05.png"><img src="assets/setup_05.png" alt="Official setup screenshot 4; open full size"></a><br></li>
+<li>Repeat Steps 1–4 for each project that uses EMDK for Xamarin APIs.</li>
+</ol>
+<h4 id="theprojectisreadytouseemdkforxamarinapis">The project is ready to use EMDK for Xamarin APIs.</h4>
+<h4 id="noteforvisualstudio2019users">Note for Visual Studio 2019 users:</h4>
+<p>In Visual Studio 2019, an EMDK sub-menu is displayed in the "Extensions" menu similar to the image below: <br><a href="assets/emdk-x_5_vs2019.png"><img src="assets/emdk-x_5_vs2019.png" alt="Official setup screenshot 5; open full size"></a><br></p>
+<hr>
+<h3 id="macos-1">MacOS</h3>
+<p>The following instructions apply to supported versions of Visual Studio, which must be installed to complete the steps below. If necessary, <a href="https://visualstudio.microsoft.com/vs/older-downloads/">install Visual Studio</a> before proceeding.</p>
+<p><strong>To install the NuGet package in Visual Studio 2017 for Mac</strong>:</p>
+<ol>
+<li>In the project, select <strong>Project -&gt; "Add NuGet Packages..."</strong> <br><a href="assets/Mac_install_01.png"><img src="assets/Mac_install_01.png" alt="Official setup screenshot 6; open full size"></a><br></li>
+<li><strong>Enter "EMDK" in the search box</strong>. The Symbol.XamarinEMDK package appears: <br><a href="assets/Mac_install_02.png"><img src="assets/Mac_install_02.png" alt="Official setup screenshot 7; open full size"></a><br></li>
+<li><strong>Select the package</strong> and <strong>click the "Add Package" button</strong>. <br><a href="assets/Mac_install_03.png"><img src="assets/Mac_install_03.png" alt="Official setup screenshot 8; open full size"></a><br></li>
+<li><strong>Click "Accept"</strong> to accept the license when prompted: <br><a href="assets/Mac_install_04.png"><img src="assets/Mac_install_04.png" alt="Official setup screenshot 9; open full size"></a><br></li>
+</ol>
+<blockquote><p>The project is ready to use EMDK for Xamarin APIs.</p></blockquote>
+<hr>
+<h2 id="removeemdkplugin">Remove EMDK Plug-in</h2>
+<h3 id="windows-2">Windows</h3>
+<p><strong>To remove the EMDK for Xamarin NuGet package from a Windows project</strong>:</p>
+<p>From within a project, <strong>right-click the</strong> <code>Symbol.XamarinEMDK</code> <strong>package and select "Remove"</strong> as below: <br><a href="assets/remove-package-win.jpg"><img src="assets/remove-package-win.jpg" alt="Official setup screenshot 10; open full size"></a><br></p>
+<hr>
+<h3 id="macos-2">MacOS</h3>
+<p><strong>To remove the EMDK for Xamarin NuGet package from a MacOS project</strong>:</p>
+<p>From within a project, <strong>right-click the</strong> <code>Symbol.XamarinEMDK</code> <strong>package and select "Remove"</strong> as below: <br><a href="assets/mac_uninstall.png"><img src="assets/mac_uninstall.png" alt="Official setup screenshot 11; open full size"></a><br></p>
+</main></div><footer>Source content and screenshots are attributed to Zebra Technologies. Proposed review copy; not an official Zebra release. <a href="provenance.md">Evidence and limitations</a></footer></body></html>

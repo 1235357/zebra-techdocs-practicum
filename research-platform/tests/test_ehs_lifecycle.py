@@ -516,12 +516,41 @@ def apply_oem_table_transition(expected):
         result[entry['path']] = entry['after']
     return result
 
+EMDK_SETUP_TRANSITIONS = (
+    ('research-platform/backend/app.py', '693427e98363351f1c57482ee95bb3d92654f79a', 'e5b82b299481d4fd76855ede41fc69102b702550'),
+    ('research-platform/tests/test_android_integration.py', '4208c06ba9a0902103bbe11610084fe3ff342b4f', '8e471cb9b1d5370b8e1914552e6df82044e27ad5'),
+    ('research-platform/tests/test_device_readiness.py', '53165ac1a9f245d25e62bed9ab04b815ec6871ae', 'd2c7569f48352694df9c40757450517c5bb8a5bd'),
+)
+
+
+def apply_emdk_setup_transition(expected):
+    """Keep previous releases pinned while validating the EMDK Setup delta."""
+    result = dict(expected)
+    for path, before, after in EMDK_SETUP_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('EMDK Setup transition mismatch: ' + path)
+        result[path] = after
+    return result
+
+
+SOFT_SCAN_TRIGGER_TRANSITIONS = (('research-platform/backend/app.py', 'e5b82b299481d4fd76855ede41fc69102b702550', '7fe7451519648615b1895c53e56fcb91f56468db'), ('research-platform/tests/test_android_integration.py', '8e471cb9b1d5370b8e1914552e6df82044e27ad5', '5154b6092909d1a48cb327886bbf5a3b802fcbfd'), ('research-platform/tests/test_device_readiness.py', 'd2c7569f48352694df9c40757450517c5bb8a5bd', '4f5989e6713d30a7937dd7b5d3732de00d87fa12'))
+ 
+
+def apply_soft_scan_trigger_transition(expected):
+    result = dict(expected)
+    for path, before, after in SOFT_SCAN_TRIGGER_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('Soft Scan Trigger transition mismatch: ' + path)
+        result[path] = after
+    return result
+
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_oem_table_transition(apply_table_transition(expected))
+    expected = apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1060,7 +1089,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 386)
+        self.assertEqual(len(manifest), 409)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1072,8 +1101,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_oem_table_inventory(files)
-        self.assertEqual(len(files), 443)
+        validate_soft_scan_trigger_inventory(files)
+        self.assertEqual(len(files), 466)
 
 
 CHANGE_SCOPE = {
@@ -1573,7 +1602,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_oem_table_transition(apply_table_transition(current)))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -1856,3 +1885,38 @@ _prior_oem_inventory = validate_oem_table_inventory
 def validate_oem_table_inventory(files):
  if len(files)!=443 or len(set(files))!=443 or not EHS_FULL_FILES <= set(files): raise ValueError('Exact EHS inventory required')
  _prior_oem_inventory(set(files)-EHS_FULL_FILES)
+
+
+EMDK_SETUP_FILES = frozenset((
+    'research-platform/frontend/document-reader/emdk-setup9/assets/Mac_install_01.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/Mac_install_02.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/Mac_install_03.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/Mac_install_04.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/emdk-x_5_vs2019.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/mac_uninstall.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/remove-package-win.jpg',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/setup_01.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/setup_02.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/setup_03.png',
+    'research-platform/frontend/document-reader/emdk-setup9/assets/setup_05.png',
+    'research-platform/frontend/document-reader/emdk-setup9/clean.html',
+    'research-platform/frontend/document-reader/emdk-setup9/index.html',
+    'research-platform/frontend/document-reader/emdk-setup9/original.html',
+    'research-platform/frontend/document-reader/emdk-setup9/provenance.md',
+    'research-platform/frontend/document-reader/emdk-setup9/review.css',
+    'research-platform/tests/test_emdk_setup_candidate.py',
+))
+
+
+def validate_emdk_setup_inventory(files):
+    if len(files) != 460 or len(set(files)) != 460 or not EMDK_SETUP_FILES <= set(files):
+        raise ValueError('Exact EMDK Setup inventory required')
+    validate_oem_table_inventory(set(files) - EMDK_SETUP_FILES)
+
+
+SOFT_SCAN_TRIGGER_FILES = frozenset(('research-platform/frontend/document-reader/soft-scan-trigger15/clean.html', 'research-platform/frontend/document-reader/soft-scan-trigger15/index.html', 'research-platform/frontend/document-reader/soft-scan-trigger15/original.html', 'research-platform/frontend/document-reader/soft-scan-trigger15/provenance.html', 'research-platform/frontend/document-reader/soft-scan-trigger15/review.css', 'research-platform/tests/test_soft_scan_trigger_candidate.py'))
+
+def validate_soft_scan_trigger_inventory(files):
+    if len(files) != 466 or len(set(files)) != 466 or not SOFT_SCAN_TRIGGER_FILES <= set(files):
+        raise ValueError('Exact Soft Scan Trigger inventory required')
+    validate_emdk_setup_inventory(set(files) - SOFT_SCAN_TRIGGER_FILES)

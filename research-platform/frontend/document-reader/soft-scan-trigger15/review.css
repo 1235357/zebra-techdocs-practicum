@@ -1,0 +1,14 @@
+:root { color-scheme: light; font: 1rem/1.55 system-ui, sans-serif; color:#172029; background:white }
+body { max-width: 58rem; margin: auto; padding: clamp(1rem, 4vw, 3rem) }
+header { margin-bottom:2rem; border-bottom: 1px solid #a8b6c1 }
+a { color: #074986; }
+:focus-visible { outline: .18rem solid #074986; outline-offset: .16rem }
+a[aria-current=page] { font-weight: 700 }
+aside { padding: .2rem .9rem; border-left: .35rem solid #597485; background: #eef5f9 }
+del { color: #7a1b17; text-decoration: line-through }
+ins { font-weight: 700; background: #e0f5e6 }
+code { overflow-wrap:anywhere }
+pre { overflow: auto; white-space: pre; padding: 1rem; background:#f4f6f8 }
+pre code { overflow-wrap:normal }
+:target { scroll-margin-top: 1rem }
+footer { border-top: 1px solid #a8b6c1; padding-top: 1rem }

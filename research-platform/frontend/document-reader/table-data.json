@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,8 +165,50 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261113-r8",
+      "public-table-20261119-r9",
       "2026-11-13T21:41:51.421597+00:00"
+    ],
+    [
+      "ZF-87952b19266547c4",
+      "EMDK for MAUI/Xamarin · Setup",
+      "Version labeling and package discoverability (project assessment)",
+      "https://techdocs.zebra.com/emdk-for-xamarin/9-0/guide/nuget/#emdk-setup",
+      "The EMDK 9.0 heading may be mistaken for a package version; the article does not promise a 9.x NuGet package.",
+      "Add a version clarification after the opening NuGet paragraph. Preserve setup instructions and original screenshots.",
+      "Public forum",
+      "A developer expects a 9.x MAUI EMDK NuGet package but sees 8.0.0.9 and asks which package to use.",
+      "https://developer.zebra.com/content/nuget-package-maui-emdk-90-not-available",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-setup9/index.html#package-version",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-setup9/provenance.md",
+      "EMDK for MAUI/Xamarin 9.0",
+      "Expected 9.x package; runtime versions not established",
+      "Full rendered article content and 11 source screenshots; offline reconstruction",
+      "Version-label clarification; runtime relevance not established",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r9",
+      "2026-11-19"
+    ],
+    [
+      "DW-SO-76280041",
+      "Soft Scan Trigger · Result Codes",
+      "Broken in-page cross-reference (project assessment)",
+      "https://techdocs.zebra.com/datawedge/15-0/guide/api/softscantrigger/#resultcodes",
+      "The Example link in Result Codes has no matching target in the 15.0 article. This is separate from the related device question.",
+      "Retarget Example to Generate and receive results. Preserve all API wording, warnings and six original code blocks.",
+      "Public forum",
+      "An MC33X developer asks how to trigger scanning from an on-screen button and whether automatic or continuous scanning is possible.",
+      "https://stackoverflow.com/questions/76280041/zebra-datawedge-how-to-trigger-a-scan-from-code",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/soft-scan-trigger15/index.html#resultcodes",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/soft-scan-trigger15/provenance.html",
+      "DataWedge 15.0",
+      "Installed DataWedge version unknown",
+      "Complete rendered article body; original site shell not mirrored",
+      "Source-only navigation defect; not a device root cause",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r9",
+      "2026-11-19"
     ]
   ]
 }
