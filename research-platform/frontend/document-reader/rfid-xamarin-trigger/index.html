@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>RFID Trigger Mode | Xamarin SDK review</title><link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/dcs/rfid/xamarin/2-0-2-82/tutorials/trigger-mode/#tutorial1">Official source</a><p>RFID SDK for Xamarin 2.0.2.82 · ZF-945d14c065e4c7d8 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#trigger-mode-not-data-delivery">Revision marks</a> · <a href="clean.html#trigger-mode-not-data-delivery">Clean revision</a> · <a href="original.html#tutorial1">Original</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">Static reproduction of the captured versioned article body. The second repeated source anchor “code1” is disambiguated locally for Scanner Plugin; the original source is unchanged. Proposed revision; not Zebra approval.</p><h1>Trigger Mode switching Configurations Tutorial</h1><p>RFID SDK for Xamarin 2.0.2.82</p><div class="layout"><nav aria-label="Article contents"><ul><li><a href="#overview">Overview</a></li><li><a href="#createtheproject">Create the Project</a></li><li><a href="#tutorial1">Details</a></li><li><a href="#code1">Setting it up</a></li><li><a href="#code1-scanner-plugin">Scanner Plugin</a></li><li><a href="#code2">Closer look</a></li></ul></nav><article><p></p>
+                                                <h2 id="overview"><a href="#overview" aria-label="Link to Overview"><span></span></a>Overview</h2>
+
+                                                <p>This Tutorial provides a walk-through of the steps to perform Trigger Mode switching configuration using Xamarin RFID SDK</p>
+
+
+                                                <h3 id="createtheproject"><a href="#createtheproject" aria-label="Link to Create the Project"><span></span></a>Create the Project</h3>
+                                                <ul>
+                                                    <li>Start by creating a new project in Visual Studio. For help, see the <a href="https://techdocs.zebra.com/dcs/rfid/xamarin/2-0-2-82/tutorials/tutCreateProjectVisualStudio">Create Project</a>. </li>
+                                                    <li>Refer <a href="https://techdocs.zebra.com/dcs/rfid/xamarin/2-0-2-82/samples/hellorfid">Hello RFID</a> to prepare basic setup to work with RFID Reader and then follow this guide</li>
+                                                </ul>
+
+                                                <h3 id="tutorial1"><a href="#tutorial1" aria-label="Link to Details"><span></span></a>Details</h3>
+                                                <p>Trigger Mode switching API is used to move reader trigger and functionality between RFID and BARCODE</p>
+                                                <p>In case of RFD8500 this API works same as physical mode button thus giving software control of modes </p>
+
+                                                <p class="proposal" id="trigger-mode-not-data-delivery"><strong>Added:</strong> <ins>Selecting barcode mode changes how the reader trigger works; it does not, by itself, register an app to receive barcode data. The <a href="#code1-scanner-plugin">Scanner Plugin</a> section below describes controlling the host scanner plug-in. Separately verify the barcode data path your app uses and the prerequisites for the installed SDK and device software.</ins></p><aside id="mode-evidence" class="note"><strong>Why:</strong> The author reports that the RFID SDK detects the RFD8500 and that changing the trigger to barcode mode did not deliver a barcode payload. The post does not identify the installed SDK edition, configured barcode delivery path, or device software build. This edit distinguishes responsibilities; it does not diagnose the reported device or imply support by another SDK. <a href="provenance.html#evidence">Evidence</a>.</aside><h2 id="code1"><a href="#code1" aria-label="Link to Setting it up"><span></span></a>Setting it up</h2>
+                                                <p>First parameter is mode enum value and second parameter indicates whether SDK should take care of scanner plugin.
+                                                    i.e. when mode is <code>ENUM_TRIGGER_MODE.RfidMode</code> and second parameter is true then SDK puts reader trigger in RFID mode as well executes code to disable scanner plugin on host device.</p>
+
+                                                <pre><code><span>
+</span><span>private</span><span> </span><span>void</span><span> </span><span>SetTriggerMode</span><span>(</span><span>String</span><span> mode</span><span>)</span><span>
+</span><span>{</span><span>
+    </span><span>try</span><span>
+    </span><span>{</span><span>
+        </span><span>if</span><span> </span><span>(</span><span>mode</span><span>.</span><span>Equals</span><span>(</span><span>"Barcode"</span><span>))</span><span>
+        </span><span>{</span><span>
+            </span><span>Reader</span><span>.</span><span>Config</span><span>.</span><span>SetTriggerMode</span><span>(</span><span>ENUM_TRIGGER_MODE</span><span>.</span><span>BarcodeMode</span><span>,</span><span> </span><span>false</span><span>);</span><span>
+        </span><span>}</span><span>
+        </span><span>else</span><span> </span><span>if</span><span> </span><span>(</span><span>mode</span><span>.</span><span>Equals</span><span>(</span><span>"RFID"</span><span>))</span><span>
+        </span><span>{</span><span>
+            </span><span>Reader</span><span>.</span><span>Config</span><span>.</span><span>SetTriggerMode</span><span>(</span><span>ENUM_TRIGGER_MODE</span><span>.</span><span>RfidMode</span><span>,</span><span> </span><span>false</span><span>);</span><span>
+        </span><span>}</span><span>
+    </span><span>}</span><span>
+    </span><span>catch</span><span> </span><span>(</span><span>InvalidUsageException</span><span> ex</span><span>)</span><span>
+    </span><span>{</span><span>
+        </span><span>var</span><span> exMessage </span><span>=</span><span> </span><span>"EXCEPTION: InvalidUsageException"</span><span> </span><span>+</span><span> ex</span><span>.</span><span>VendorMessage</span><span> </span><span>+</span><span> ex</span><span>.</span><span>Info</span><span>;</span><span>
+    </span><span>}</span><span>
+    </span><span>catch</span><span> </span><span>(</span><span>OperationFailureException</span><span> ex</span><span>)</span><span>
+    </span><span>{</span><span>
+        </span><span>var</span><span> exMessage </span><span>=</span><span> </span><span>"EXCEPTION: OperationFailureException"</span><span> </span><span>+</span><span> ex</span><span>.</span><span>VendorMessage</span><span> </span><span>+</span><span> ex</span><span>.</span><span>StatusDescription</span><span> </span><span>+</span><span> ex</span><span>.</span><span>Results</span><span>;</span><span>
+    </span><span>}</span><span>
+</span><span>}</span></code></pre>
+
+                                                <blockquote>Important note: either use RFID SDK second parameter to control scanner plugin for host device or below given method but not both</blockquote>
+
+                                                <h2 id="code1-scanner-plugin"><a href="#code1-scanner-plugin" aria-label="Link to Scanner Plugin"><span></span></a>Scanner Plugin</h2>
+                                                <p> Application can control scanner functionality using DataWedge APIs
+                                                    </p><blockquote>It is recommended that Application handles scanner plugin enable\disable in pause and resume activity respectively to avoid cross triggering and better control</blockquote>
+                                                    <p>Refer DataWedge documentation at following links</p>
+                                                    <ul>
+                                                        <li><a href="https://techdocs.zebra.com/datawedge/6-5/guide/api/scannerinputplugin/">scannerinputplugin</a></li>
+                                                        <li><a href="https://techdocs.zebra.com/datawedge/6-5/guide/api/resultinfo/">resultinfo</a></li>
+                                                    </ul>
+                                                <p></p>
+
+                                                <h2 id="code2"><a href="#code2" aria-label="Link to Closer look"><span></span></a>Closer look</h2>
+                                                <ul>
+                                                    <li>Trigger Mode <code>ENUM_TRIGGER_MODE.RfidMode</code> moves Reader gun trigger to work for RFID functionality</li>
+                                                    <li>Trigger Mode <code>ENUM_TRIGGER_MODE.BarcodeMode</code> moves Reader gun trigger to work for Barcode scanning functionality</li>
+                                                </ul>
+
+
+                                            </article></div></main></body></html>
