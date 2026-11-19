@@ -65,6 +65,8 @@ FILES += (('/document-reader/dw82-rfid/assets/profile-rwdemo.jpg', 'dw82-rfid/as
 
 FILES += (('/document-reader/oemconfig135-power/clean.html', 'oemconfig135-power/clean.html', 'text/html'), ('/document-reader/oemconfig135-power/index.html', 'oemconfig135-power/index.html', 'text/html'), ('/document-reader/oemconfig135-power/original.html', 'oemconfig135-power/original.html', 'text/html'), ('/document-reader/oemconfig135-power/provenance.html', 'oemconfig135-power/provenance.html', 'text/html'), ('/document-reader/oemconfig135-power/review.css', 'oemconfig135-power/review.css', 'text/css'))
 
+FILES += (('/document-reader/emdk73-barcode/assets/Barcode.jpg', 'emdk73-barcode/assets/Barcode.jpg', 'image/jpeg'), ('/document-reader/emdk73-barcode/assets/Barcode_data-review.png', 'emdk73-barcode/assets/Barcode_data-review.png', 'image/png'), ('/document-reader/emdk73-barcode/assets/Barcode_scanner_list.jpg', 'emdk73-barcode/assets/Barcode_scanner_list.jpg', 'image/jpeg'), ('/document-reader/emdk73-barcode/clean.html', 'emdk73-barcode/clean.html', 'text/html'), ('/document-reader/emdk73-barcode/index.html', 'emdk73-barcode/index.html', 'text/html'), ('/document-reader/emdk73-barcode/original.html', 'emdk73-barcode/original.html', 'text/html'), ('/document-reader/emdk73-barcode/provenance.html', 'emdk73-barcode/provenance.html', 'text/html'), ('/document-reader/emdk73-barcode/review.css', 'emdk73-barcode/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
@@ -73,7 +75,7 @@ def attach_public_reader(assets):
     fd = None
     try:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 256 * 1024))), media)
+        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 256 * 1024))), media)
                   for route, name, media in FILES}
     except (OSError, ValueError) as exc:
         raise StartupError("Public reader assets unavailable") from exc
