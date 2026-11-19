@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,7 +165,7 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -186,7 +186,7 @@
       "Version-label clarification; runtime relevance not established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-19"
     ],
     [
@@ -207,7 +207,7 @@
       "Source-only navigation defect; not a device root cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
       "2026-11-19"
     ],
     [
@@ -228,7 +228,28 @@
       "Documentation clarification; actual value source unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r11",
+      "public-table-20261119-r12",
+      "2026-11-19"
+    ],
+    [
+      "ZF-d5d2e4ffa3039059",
+      "EMDK for Android · Basic Scanning",
+      "Lifecycle guidance discoverability (project assessment)",
+      "https://techdocs.zebra.com/emdk-for-android/11-0/tutorial/tutbasicscanningapi/#overview",
+      "The Overview links to Barcode Manager generally but does not point directly to the lifecycle guidance from the tutorial-only note; the reported restart remains unexplained.",
+      "Add the version-matched lifecycle link next to the tutorial-only note. Preserve the sample code and warnings.",
+      "Public forum",
+      "A developer reports a restart after leaving the app foreground and allowing the device to idle.",
+      "https://developer.zebra.com/content/why-restarts-my-device-if-i-use-barcode-reader",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-scanning11/index.html#barcode-lifecycle-reference",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-scanning11/provenance.html",
+      "EMDK for Android 11.0",
+      "Installed EMDK version and device build unknown",
+      "Complete rendered article body and 3 screenshots; site-wide shell not mirrored",
+      "Documentation discoverability; device root cause unverified",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r12",
       "2026-11-19"
     ]
   ]

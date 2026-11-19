@@ -31,6 +31,8 @@ FILES += (('/document-reader/emdk-setup9/review.css', 'emdk-setup9/review.css', 
 
 FILES += (('/document-reader/soft-scan-trigger15/index.html', 'soft-scan-trigger15/index.html', 'text/html'), ('/document-reader/soft-scan-trigger15/clean.html', 'soft-scan-trigger15/clean.html', 'text/html'), ('/document-reader/soft-scan-trigger15/original.html', 'soft-scan-trigger15/original.html', 'text/html'), ('/document-reader/soft-scan-trigger15/provenance.html', 'soft-scan-trigger15/provenance.html', 'text/html'), ('/document-reader/soft-scan-trigger15/review.css', 'soft-scan-trigger15/review.css', 'text/css'))
 
+FILES += (('/document-reader/emdk-scanning11/assets/home_screen.png', 'emdk-scanning11/assets/home_screen.png', 'image/png'), ('/document-reader/emdk-scanning11/assets/status_idle.png', 'emdk-scanning11/assets/status_idle.png', 'image/png'), ('/document-reader/emdk-scanning11/assets/status_scanning.png', 'emdk-scanning11/assets/status_scanning.png', 'image/png'), ('/document-reader/emdk-scanning11/clean.html', 'emdk-scanning11/clean.html', 'text/html'), ('/document-reader/emdk-scanning11/index.html', 'emdk-scanning11/index.html', 'text/html'), ('/document-reader/emdk-scanning11/original.html', 'emdk-scanning11/original.html', 'text/html'), ('/document-reader/emdk-scanning11/provenance.html', 'emdk-scanning11/provenance.html', 'text/html'), ('/document-reader/emdk-scanning11/review.css', 'emdk-scanning11/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
