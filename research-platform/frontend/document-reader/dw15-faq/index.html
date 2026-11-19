@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; img-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Frequently Asked Questions | DataWedge 15.0</title><link rel="stylesheet" href="review.css"><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/faq/#qhowcanidynamicallychangescannerconfigurationsbasedonmybusinessusecase">Official source</a> · <a href="provenance.html">Evidence</a><p>DataWedge 15.0 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#scanner-status-vs-decode-outcome" aria-current="page">Revision marks</a> · <a href="clean.html#scanner-status-vs-decode-outcome">Clean revision</a> · <a href="original.html#qhowcanidynamicallychangescannerconfigurationsbasedonmybusinessusecase">Original</a></nav></header><main><h1>Frequently Asked Questions</h1><nav aria-label="DataWedge navigation"><a href="https://techdocs.zebra.com/datawedge/15-0/guide/about">About</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted">Get Started</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/profiles">Profiles</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/programmers-guides">Guides</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/matrix">Feature Matrix</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api">APIs</a> · <a href="https://techdocs.zebra.com/datawedge/15-0/guide/samples">Samples</a></nav><details><summary>Article sections</summary><nav aria-label="Article sections"><a href="#generalguidanceandrecommendations">General Guidance and Recommendations</a> · <a href="#qshouldiusedatawedgeoremdkformyapp">Q: Should I use DataWedge or EMDK for my app?</a> · <a href="#qcanitestmyscanningapponanemulator">Q: Can I test my scanning app on an emulator?</a> · <a href="#featureandcompatibility">Feature and Compatibility</a> · <a href="#qhowcanideterminewhichfeaturesaresupportedwiththespecificdatawedgeversiononmydevice">Q: How can I determine which features are supported with the specific DataWedge version on my device?</a> · <a href="#qsomefeaturesarenotworkingasexpectedwhy">Q: Some features are not working as expected. Why?</a> · <a href="#qdoesdatawedgesupportnfc">Q: Does DataWedge support NFC?</a> · <a href="#configurationandsetup">Configuration and Setup</a> · <a href="#qhowdoiconfiguredatawedgetocapturedatainanappwithoutanycoding">Q: How do I configure DataWedge to capture data in an app without any coding?</a> · <a href="#qhowdoimassdeploymydatawedgesettingsandconfigurations">Q: How do I mass deploy my DataWedge settings and configurations?</a> · <a href="#datawedgeapiusecases">DataWedge API Use Cases</a> · <a href="#qhowdoiintegratescanningwithinmyapp">Q: How do I integrate scanning within my app?</a> · <a href="#qhowdoitemporarilysuspendscanninginmydatawedgeapp">Q: How do I temporarily suspend scanning in my DataWedge app?</a> · <a href="#qcandatawedgeapiscontroldatacaptureinrealtime">Q: Can DataWedge APIs control data capture in real-time?</a> · <a href="#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot">Q: How do I use DataWedge Intent API calls for an application after a reboot?</a> · <a href="#qhowcanidynamicallychangescannerconfigurationsbasedonmybusinessusecase">Q: How can I dynamically change scanner configurations based on my business use case?</a> · <a href="#qhowcanieffectivelyusedatawedgeintentapisinmultithreadedapplications">Q: How can I effectively use DataWedge Intent APIs in multithreaded applications?</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="#qscanningworksindwdemobutnotinmyownappwhy">Q: Scanning works in DWDemo but not in my own app. Why?</a> · <a href="#qicanscanbarcodesbuttheyarenotsenttomyappwhy">Q: I can scan barcodes but they are not sent to my app. Why?</a></nav></details><article><p></p><h2 id="generalguidanceandrecommendations" class="anchor"><a class="heading-anchor" href="#generalguidanceandrecommendations"><span></span></a>General Guidance and Recommendations</h2>
+
+<h3 id="qshouldiusedatawedgeoremdkformyapp" class="anchor"><a class="heading-anchor" href="#qshouldiusedatawedgeoremdkformyapp"><span></span></a>Q: Should I use DataWedge or EMDK for my app?</h3>
+
+<p>A: For apps that require barcode scanning, Zebra strongly recommends DataWedge, particularly since it is a simpler approach to app development. DataWedge provides a quick and easy way to add data capture capabilities to an existing app and comes preinstalled on all Zebra devices. DataWedge can be used by configuring the UI without any coding required. Alternatively, all functions can be controlled programmatically through Android intents. See the <a href="https://techdocs.zebra.com/help/#datawedgevsemdkcomparison" rel="noopener noreferrer">DataWedge vs. EMDK feature comparison chart</a> and the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted" rel="noopener noreferrer">Get Started</a> guide for more information.</p>
+
+<h3 id="qcanitestmyscanningapponanemulator" class="anchor"><a class="heading-anchor" href="#qcanitestmyscanningapponanemulator"><span></span></a>Q: Can I test my scanning app on an emulator?</h3>
+
+<p>A: Zebra recommends testing apps on the actual hardware. When this is not possible, adb shell commands can be used to simulate data captured by DataWedge that is sent to the device when scanning barcodes. Refer to this related <a href="https://developer.zebra.com/blog/test-your-zebra-scanning-application-emulator" rel="noopener noreferrer">blog post</a> for more details.</p>
+
+<h2 id="featureandcompatibility" class="anchor"><a class="heading-anchor" href="#featureandcompatibility"><span></span></a>Feature and Compatibility</h2>
+
+<h3 id="qhowcanideterminewhichfeaturesaresupportedwiththespecificdatawedgeversiononmydevice" class="anchor"><a class="heading-anchor" href="#qhowcanideterminewhichfeaturesaresupportedwiththespecificdatawedgeversiononmydevice"><span></span></a>Q: How can I determine which features are supported with the specific DataWedge version on my device?</h3>
+
+<p>A: Once a version is selected from the version selector dropdown in the DataWedge tile from the main TechDocs page, subsequent navigation to related DataWedge pages displays information specific to that version.
+<img class="img-responsive" src="assets/version_selector.png" alt="" height="200">
+<i>DataWedge version selector</i>
+<br>
+The selected version is also reflected in the URL. See <a href="https://techdocs.zebra.com/datawedge/15-0/guide/about#whichversionisinstalled" rel="noopener noreferrer">Which Version is Installed</a> to check for the DataWedge version running on the device.</p>
+
+<h3 id="qsomefeaturesarenotworkingasexpectedwhy" class="anchor"><a class="heading-anchor" href="#qsomefeaturesarenotworkingasexpectedwhy"><span></span></a>Q: Some features are not working as expected. Why?</h3>
+
+<p>Check the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/matrix/" rel="noopener noreferrer">feature matrix</a> to ensure the proper component versions are in use.</p>
+
+<h3 id="qdoesdatawedgesupportnfc" class="anchor"><a class="heading-anchor" href="#qdoesdatawedgesupportnfc"><span></span></a>Q: Does DataWedge support NFC?</h3>
+
+<p>A: No, NFC is supported with <a href="https://techdocs.zebra.com/emdk-for-android/latest/guide/samapiusage" rel="noopener noreferrer">EMDK for Android</a> with Secure NFC or Android’s NFC API.</p>
+
+<h2 id="configurationandsetup" class="anchor"><a class="heading-anchor" href="#configurationandsetup"><span></span></a>Configuration and Setup</h2>
+
+<h3 id="qhowdoiconfiguredatawedgetocapturedatainanappwithoutanycoding" class="anchor"><a class="heading-anchor" href="#qhowdoiconfiguredatawedgetocapturedatainanappwithoutanycoding"><span></span></a>Q: How do I configure DataWedge to capture data in an app without any coding?</h3>
+
+<p>A: DataWedge can be configured through the UI to capture data, process data based on specific requirements, and output data into any associated app or activity with the use of profiles. When DataWedge is invoked to scan and acquire data, the profile which the app is associated to formats or appends the data as specified, and then passes the data to the associated foreground app. Follow the procedure to <a href="https://techdocs.zebra.com/datawedge/15-0/guide/createprofile#createanewprofile" rel="noopener noreferrer">create a new profile</a>. For more information, refer to the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/profiles" rel="noopener noreferrer">Profiles</a> section and <a href="https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted" rel="noopener noreferrer">Get Started</a> guide.</p>
+
+<h3 id="qhowdoimassdeploymydatawedgesettingsandconfigurations" class="anchor"><a class="heading-anchor" href="#qhowdoimassdeploymydatawedgesettingsandconfigurations"><span></span></a>Q: How do I mass deploy my DataWedge settings and configurations?</h3>
+
+<p>A: Once DataWedge is set up and configured as desired on a device, settings can be saved to a file and distributed to other devices either manually or using a Mobile Device Management (MDM) system. There are two files that can be exported:</p>
+
+<ol>
+<li><strong>Config</strong> – contains DataWedge settings, including all profiles and related configurations, and saves them to ‘datawedge.db’.</li>
+
+<li><strong>Profile</strong> – contains individual profile settings, including how to capture, process, and output data acquired, and sames them to ‘dwprofile_[profileName].db’, where [profileName] is the name of the profile.
+See <a href="https://techdocs.zebra.com/datawedge/15-0/guide/admin" rel="noopener noreferrer">Mass Deployment</a> for more information.</li>
+</ol>
+
+<h2 id="datawedgeapiusecases" class="anchor"><a class="heading-anchor" href="#datawedgeapiusecases"><span></span></a>DataWedge API Use Cases</h2>
+
+<h3 id="qhowdoiintegratescanningwithinmyapp" class="anchor"><a class="heading-anchor" href="#qhowdoiintegratescanningwithinmyapp"><span></span></a>Q: How do I integrate scanning within my app?</h3>
+
+<p>A: There are two intent-based interfaces into the scanner:</p>
+
+<ol>
+<li><strong>Using a generic Android intent to acquire scanned data</strong> - This eliminates the need to use DataWedge APIs to capture data. Refer to the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/samples/tutorial-ReceiveScannedData" rel="noopener noreferrer">tutorial</a> which walks through how to receive scanned barcode data into an app.</li>
+
+<li><strong>Using <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api" rel="noopener noreferrer">DataWedge APIs</a> to control the scanner</strong> - Provides the ability to programmatically control, modify and query the DataWedge configuration settings and operations through Android intents. This allows new or existing Android apps to be easily modified to acquire data using Zebra devices without concern of the underlying hardware. Refer to <a href="https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted" rel="noopener noreferrer">Get Started</a> guide and <a href="https://techdocs.zebra.com/datawedge/15-0/guide/samples" rel="noopener noreferrer">sample demo apps</a>.</li>
+</ol>
+
+<p>See our blog post on <a href="https://developer.zebra.com/blog/interface-device-scanner-android-devices-through-datawedge" rel="noopener noreferrer">how to interface the scanner through DataWedge</a>.</p>
+
+<h3 id="qhowdoitemporarilysuspendscanninginmydatawedgeapp" class="anchor"><a class="heading-anchor" href="#qhowdoitemporarilysuspendscanninginmydatawedgeapp"><span></span></a>Q: How do I temporarily suspend scanning in my DataWedge app?</h3>
+
+<p>A: There are two methods to temporarily disable the barcode scanner in an app using the Scanner Input Plugin:</p>
+
+<ol>
+<li><strong>Enable / Disable</strong> - can be called at any time</li>
+
+<li><strong>Suspend / Resume</strong> - much quicker but can be called only when the scanner is in the <code>SCANNING</code> or <code>WAITING</code> state. The scanner state can be retrieved using <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus" rel="noopener noreferrer">Get Scanner Status</a> or <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/registerfornotification" rel="noopener noreferrer">Register for Notification</a>.</li>
+</ol>
+
+<p>For more information and sample code, visit our blog on <a href="https://developer.zebra.com/blog/quickly-suspend-scanning-your-app-datawedge" rel="noopener noreferrer">how to quickly suspend scanning in your app with DataWedge.</a></p>
+
+<h3 id="qcandatawedgeapiscontroldatacaptureinrealtime" class="anchor"><a class="heading-anchor" href="#qcandatawedgeapiscontroldatacaptureinrealtime"><span></span></a>Q: Can DataWedge APIs control data capture in real-time?</h3>
+
+<p>A: Yes, <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api" rel="noopener noreferrer">DataWedge APIs</a> provide dynamic control over data capture whether via scanner, magnetic stripe reader, RFID, serial/USB port, SimulScan, or voice.</p>
+
+<h3 id="qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot" class="anchor"><a class="heading-anchor" href="#qhowdoiusedatawedgeintentapicallsforanapplicationafterareboot"><span></span></a>Q: How do I use DataWedge Intent API calls for an application after a reboot?</h3>
+
+<p>After a device reboot, DataWedge may require a few seconds to initialize before it is ready to accept intent requests. Zebra recommends using <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getdatawedgestatus/" rel="noopener noreferrer">Get DataWedge Status</a> API to verify whether DataWedge is enabled before setting any configuration or altering scanner parameters to ensure successful operation.</p>
+
+<h3 id="qhowcanidynamicallychangescannerconfigurationsbasedonmybusinessusecase" class="anchor"><a class="heading-anchor" href="#qhowcanidynamicallychangescannerconfigurationsbasedonmybusinessusecase"><span></span></a>Q: How can I dynamically change scanner configurations based on my business use case?</h3>
+
+<p>To dynamically change scanner configurations, use the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchscannerparams/" rel="noopener noreferrer">Switch Scanner Params</a> API, which allows temporary adjustments to scanner parameters without modifying the existing DataWedge profile. This API is particularly beneficial for applications that must swiftly adapt to changing conditions while meeting scanning requirements.</p>
+
+<p>Steps to dynamically change scanner configurations:</p>
+
+<ol>
+<li><p><strong>Register for Notifications -</strong> By <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/registerfornotification/" rel="noopener noreferrer">registering for notifications</a>, the application can receive real-time updates on the scanner status (e.g., IDLE, WAITING, SCANNING, DISABLED) during data capture operations. <span id="scanner-status-vs-decode-outcome"><del>This includes updates on successful or failed scans, as well as when the scanner is enabled or disabled.</del> <ins>A return to <code>WAITING</code> indicates readiness to scan, not why the previous scan ended. <code>SCANNER_STATUS</code> does not document a timeout or decode-result field. To receive decoded barcode data, see <a href="https://techdocs.zebra.com/datawedge/15-0/guide/output/intent/">Intent Output</a>.</ins></span></p><aside class="evidence">The FAQ wording can be read as a per-scan result. The API defines scanner states, while the output documentation describes decoded data. The reported device, DataWedge version and cause are unverified. <a href="provenance.html">Case evidence</a>.</aside></li>
+
+<li><p><strong>Register for Scanner Status Notifications -</strong> The scanner must be in an IDLE state before invoking the Switch Scanner Params API. This can be verified by registering for notifications. It is also important to check the <code>PROFILE_NAME</code> extra to ensure the scanner status aligns with the intended profile. Below is a sample code snippet:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="kwd">case</span><span class="pln"> NOTIFICATION_TYPE_SCANNER_STATUS</span><span class="pun">:</span><span class="pln">
+    </span><span class="typ">Log</span><span class="pun">.</span><span class="pln">d</span><span class="pun">(</span><span class="pln">TAG</span><span class="pun">,</span><span class="pln"> </span><span class="str">"SCANNER_STATUS: status: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> b</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="str">"STATUS"</span><span class="pun">)</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> </span><span class="str">", profileName: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> b</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="str">"PROFILE_NAME"</span><span class="pun">));</span><span class="pln">
+
+</span><pre><code><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">b</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="str">"STATUS"</span><span class="pun">).</span><span class="pln">equals</span><span class="pun">(</span><span class="str">"IDLE"</span><span class="pun">)</span><span class="pln"> </span><span class="pun">&amp;</span><span class="pln">amp</span><span class="pun">;&amp;</span><span class="pln">amp</span><span class="pun">;</span><span class="pln"> b</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="str">"PROFILE_NAME"</span><span class="pun">).</span><span class="pln">equals</span><span class="pun">(</span><span class="str">"myprofile"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="com">//Scanner is enabled for the profile. Do something here.</span><span class="pln">
+</span><span class="pun">}</span><span class="pln"> 
+</span><span class="kwd">else</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="com">//Ignore the status event             </span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+</span></code></pre><span class="pln">
+</span></code></pre>
+
+<p>For more information, see the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/registerfornotification/#examplecode" rel="noopener noreferrer">example code</a> for registering notifications.</p></li>
+
+<li><p><strong>Switch Scanner Parameters -</strong> Once the scanner status is confirmed as IDLE, use the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/switchscannerparams/" rel="noopener noreferrer">Switch Scanner Params</a> API to change the scanner parameters. </p></li>
+</ol>
+
+<h3 id="qhowcanieffectivelyusedatawedgeintentapisinmultithreadedapplications" class="anchor"><a class="heading-anchor" href="#qhowcanieffectivelyusedatawedgeintentapisinmultithreadedapplications"><span></span></a>Q: How can I effectively use DataWedge Intent APIs in multithreaded applications?</h3>
+
+<p>When developing applications that interact with DataWedge Intent APIs, synchronization is crucial due to the asynchronous nature of intents. This guide highlights the potential issues arising from unsynchronized API calls, strategies to prevent them, and best practices for implementing synchronized intent handling.</p>
+
+<p><strong>Problem Description:</strong> Without proper synchronization, using DataWedge Intent APIs can lead to critical issues. When multiple threads or processes make API calls simultaneously, it can lead to:</p>
+
+<ul>
+<li>Concurrent API calls resulting in unpredictable results due to the lack of guaranteed execution order.</li>
+
+<li>Requests being processed out of order, causing inconsistent application states.</li>
+
+<li>Inconsistent data states within the application, resulting to errors or unexpected behavior.</li>
+</ul>
+
+<p><strong>Solution - Best Practices for Synchronizing DataWedge Intent APIs:</strong> Given the asynchronous nature of intents, developers must ensure synchronization when calling DataWedge intent APIs. </p>
+
+<ul>
+<li>For applications with multiple activities or fragments:
+
+
+<ul>
+<li>Register a broadcast receiver in the global context of the application to handle intents related to DataWedge status (e.g., API Result Notifications, Profile Switch, Scanner Status, DataWedge status). </li>
+
+<li>Spawn a dedicated thread or coroutine in the global context to manage intent API calls.</li>
+
+<li>Execute Intent API calls through this dedicated thread.<br>
+<strong>Note:</strong> The application must handle intent results and application states to determine subsequent API calls. </li></ul>
+</li>
+
+<li>In single-activity applications, intents can be dispatched via the main thread. Make sure to listen for results from the calling Intent API and update application states to decide which API to call next.</li>
+</ul>
+
+<h2 id="troubleshooting" class="anchor"><a class="heading-anchor" href="#troubleshooting"><span></span></a>Troubleshooting</h2>
+
+<h3 id="qscanningworksindwdemobutnotinmyownappwhy" class="anchor"><a class="heading-anchor" href="#qscanningworksindwdemobutnotinmyownappwhy"><span></span></a>Q: Scanning works in DWDemo but not in my own app. Why?</h3>
+
+<p>A: By default, the DWDemo profile is built-in to send scanned data via intent to the DWDemo app. A profile would need to be configured for your app to receive the scanned data. Make sure the profile is configured with the appropriate input (e.g. Barcode input) and output (e.g. Intent or Keystroke output). See <a href="https://techdocs.zebra.com/datawedge/15-0/guide/createprofile/" rel="noopener noreferrer">Managing Profiles</a> on how to accomplish this.</p>
+
+<h3 id="qicanscanbarcodesbuttheyarenotsenttomyappwhy" class="anchor"><a class="heading-anchor" href="#qicanscanbarcodesbuttheyarenotsenttomyappwhy"><span></span></a>Q: I can scan barcodes but they are not sent to my app. Why?</h3>
+
+<p>A: It is likely either a profile is not associated with your app or the profile input/output is not configured properly. DataWedge is using the default profile (Profile0) to perform the scan, which allows the scan beam to appear. However, if improperly configured, it does not know how to output the data captured. Either <a href="https://techdocs.zebra.com/datawedge/15-0/guide/createprofile/" rel="noopener noreferrer">create a profile</a> and associate it with your app with the appropriate configurations or configure the default profile (Profile0) with the proper input/output to capture the scanned data.</p>
+
+<hr>
+
+<p>Related Guides:</p>
+
+<ul>
+<li><a href="https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted" rel="noopener noreferrer">DataWedge Get Started guide</a></li>
+
+<li><a href="https://techdocs.zebra.com/datawedge/15-0/guide/profiles" rel="noopener noreferrer">Profiles/Plug-Ins</a></li>
+
+<li><a href="https://techdocs.zebra.com/datawedge/15-0/guide/samples" rel="noopener noreferrer">DataWedge sample apps</a></li>
+</ul><p></p>
+                                        
+
+
+                                    </article></main></body></html>

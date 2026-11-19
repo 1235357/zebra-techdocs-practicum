@@ -552,6 +552,16 @@ TC78_PROXY_TRANSITIONS = (('research-platform/backend/app.py', 'a7c27a2b3059db50
 
 EB_LISTENER_TRANSITIONS = (('research-platform/backend/app.py', '0cc245c86f057693c069e60d20af5669041d368a', '40d9ef120c19e7b7b917e8c4c5c00a013461a932'), ('research-platform/tests/test_android_integration.py', '83fb74f57e174aff197ddcd1e4b31d53cc072a55', '7dec91fe806fb3e3b8b9eeb0ebc47de84380bdc5'), ('research-platform/tests/test_device_readiness.py', '5810f868cce98bdeaa906df19079ed13319cfb31', '552b8c9c4e974829d67f137a45857c2976414453'))
 
+DW15_FAQ_TRANSITIONS = (('research-platform/backend/app.py', '40d9ef120c19e7b7b917e8c4c5c00a013461a932', '2174b5ac92bfacb3f889a3ed5e0f270060456a9c'), ('research-platform/tests/test_android_integration.py', '7dec91fe806fb3e3b8b9eeb0ebc47de84380bdc5', '8689491409c957a24393059faeda84d143af6d27'), ('research-platform/tests/test_device_readiness.py', '552b8c9c4e974829d67f137a45857c2976414453', 'a0d039fbd87a01481497050fdb8dd722fbce5a1b'))
+
+def apply_dw15_faq_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in DW15_FAQ_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError("DataWedge FAQ transition mismatch: " + name)
+        updated[name] = revised
+    return updated
+
 def apply_eb_listener_transition(expected):
     updated = dict(expected)
     for name, original, revised in EB_LISTENER_TRANSITIONS:
@@ -636,7 +646,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))
+    expected = apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1175,7 +1185,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 492)
+        self.assertEqual(len(manifest), 499)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1187,8 +1197,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_eb_listener_inventory(files)
-        self.assertEqual(len(files), 549)
+        validate_dw15_faq_inventory(files)
+        self.assertEqual(len(files), 556)
 
 
 CHANGE_SCOPE = {
@@ -1688,7 +1698,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2070,3 +2080,11 @@ def validate_eb_listener_inventory(files):
     if len(files) != 549 or len(set(files)) != 549 or not EB_LISTENER_FILES <= set(files):
         raise ValueError("Exact EB listener inventory required")
     validate_tc78_proxy_inventory(set(files) - EB_LISTENER_FILES)
+
+
+DW15_FAQ_FILES = frozenset(('research-platform/frontend/document-reader/dw15-faq/assets/version_selector.png', 'research-platform/frontend/document-reader/dw15-faq/clean.html', 'research-platform/frontend/document-reader/dw15-faq/index.html', 'research-platform/frontend/document-reader/dw15-faq/original.html', 'research-platform/frontend/document-reader/dw15-faq/provenance.html', 'research-platform/frontend/document-reader/dw15-faq/review.css', 'research-platform/tests/test_dw15_faq_release.py'))
+
+def validate_dw15_faq_inventory(files):
+    if len(files) != 556 or len(set(files)) != 556 or not DW15_FAQ_FILES <= set(files):
+        raise ValueError("Exact DataWedge FAQ inventory required")
+    validate_eb_listener_inventory(set(files) - DW15_FAQ_FILES)
