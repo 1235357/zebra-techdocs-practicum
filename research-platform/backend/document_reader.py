@@ -59,6 +59,8 @@ FILES += (('/document-reader/dw112-workflow/assets/free-form-capture-params.png'
 
 FILES += (('/document-reader/dw81-licensing/assets/license_required.png', 'dw81-licensing/assets/license_required.png', 'image/png'), ('/document-reader/dw81-licensing/clean.html', 'dw81-licensing/clean.html', 'text/html'), ('/document-reader/dw81-licensing/index.html', 'dw81-licensing/index.html', 'text/html'), ('/document-reader/dw81-licensing/original.html', 'dw81-licensing/original.html', 'text/html'), ('/document-reader/dw81-licensing/provenance.html', 'dw81-licensing/provenance.html', 'text/html'), ('/document-reader/dw81-licensing/review.css', 'dw81-licensing/review.css', 'text/css'))
 
+FILES += (('/document-reader/emdk74-cradle/clean.html', 'emdk74-cradle/clean.html', 'text/html'), ('/document-reader/emdk74-cradle/index.html', 'emdk74-cradle/index.html', 'text/html'), ('/document-reader/emdk74-cradle/original.html', 'emdk74-cradle/original.html', 'text/html'), ('/document-reader/emdk74-cradle/provenance.html', 'emdk74-cradle/provenance.html', 'text/html'), ('/document-reader/emdk74-cradle/review.css', 'emdk74-cradle/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
