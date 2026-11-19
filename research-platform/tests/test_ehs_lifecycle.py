@@ -560,6 +560,16 @@ RFID_BANK_TRANSITIONS = (('research-platform/backend/app.py', 'd50e90a25198a53e3
 
 RS6100_TRANSITIONS = (('research-platform/backend/app.py', 'f245f4f4cd1a46ce242414a82c222763b6c8dcb1', 'abcc7122dd0ed07bd327e4d2f5288e2002b2fbad'), ('research-platform/tests/test_android_integration.py', 'e7ea53a66f9a082177f8c7322de3a9a786072e8f', '98cae2a3a05ee011c8647254f3c5e4222a611584'), ('research-platform/tests/test_device_readiness.py', 'fbc5a97150374d135c718a77c613d47acbba8f41', '7a19c4d17a7476cc6f7a01b46746baf2f4100249'))
 
+OCR112_TRANSITIONS = (('research-platform/backend/app.py', 'abcc7122dd0ed07bd327e4d2f5288e2002b2fbad', '2af146bd5238e3afceec4036307c47ee02562513'), ('research-platform/tests/test_android_integration.py', '98cae2a3a05ee011c8647254f3c5e4222a611584', '68dd35425a62da9cf7ec87ab980326d058e56e31'), ('research-platform/tests/test_device_readiness.py', '7a19c4d17a7476cc6f7a01b46746baf2f4100249', '29ec3a161a73ada97dda4ccf128d0937652bdf05'))
+
+def apply_ocr112_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in OCR112_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError("OCR112 transition mismatch: " + name)
+        updated[name] = revised
+    return updated
+
 def apply_rs6100_transition(expected):
     updated = dict(expected)
     for name, original, revised in RS6100_TRANSITIONS:
@@ -676,7 +686,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))
+    expected = apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1215,7 +1225,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 519)
+        self.assertEqual(len(manifest), 543)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1227,8 +1237,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_rs6100_inventory(files)
-        self.assertEqual(len(files), 576)
+        validate_ocr112_inventory(files)
+        self.assertEqual(len(files), 600)
 
 
 CHANGE_SCOPE = {
@@ -1728,7 +1738,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2142,3 +2152,11 @@ def validate_rs6100_inventory(files):
     if len(files) != 576 or len(set(files)) != 576 or not RS6100_FILES <= set(files):
         raise ValueError("Exact RS6100 inventory required")
     validate_rfid_bank_inventory(set(files) - RS6100_FILES)
+
+
+OCR112_FILES = frozenset(('research-platform/frontend/document-reader/dw112-workflow/assets/free-form-capture-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/free-form-capture.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/id-doc-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/id-icon.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/license-plate-icon.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/license-plate-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/license-plate.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/meter-icon.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/meter-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/meter.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/ocr-feedback-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/tin-icon.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/tin-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/tin.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/vin-icon.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/vin-params.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/vin.png', 'research-platform/frontend/document-reader/dw112-workflow/assets/workflow-input.png', 'research-platform/frontend/document-reader/dw112-workflow/clean.html', 'research-platform/frontend/document-reader/dw112-workflow/index.html', 'research-platform/frontend/document-reader/dw112-workflow/original.html', 'research-platform/frontend/document-reader/dw112-workflow/provenance.html', 'research-platform/frontend/document-reader/dw112-workflow/review.css', 'research-platform/tests/test_ocr112_release.py'))
+
+def validate_ocr112_inventory(files):
+    if len(files) != 600 or len(set(files)) != 600 or not OCR112_FILES <= set(files):
+        raise ValueError("Exact OCR112 inventory required")
+    validate_rs6100_inventory(set(files) - OCR112_FILES)

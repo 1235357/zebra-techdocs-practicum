@@ -1,0 +1,852 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; img-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Workflow Input | DataWedge 11.2</title><link rel="stylesheet" href="review.css"><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/11-2/guide/input/workflow/#overview">Official source</a> · <a href="provenance.html">Evidence</a><p>DataWedge 11.2 · Case ZF-1abf2c254e87a197 · Source checked 2026-11-19 UTC · Proposed revision. Some media are not mirrored.</p><nav aria-label="Review views"><a href="index.html#image-capture-versus-free-form-ocr">Revision marks</a> · <a href="clean.html#image-capture-versus-free-form-ocr">Clean revision</a> · <a href="original.html#overview" aria-current="page">Original</a></nav></header><main><h1>Workflow Input</h1><article><p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview"><span></span></a>Overview</h2>
+
+<p>Workflow Input provides options to capture data when executing advanced tasks from a workflow process. This includes capturing text from digital images, or decoding the barcode from a captured image with the built-in imager.</p>
+
+<p>Workflow Input consists of:</p>
+
+<ul>
+<li><strong><a href="#ocr">OCR</a> -</strong> Mobility DNA OCR Wedge allows for the automatic recognition and capture of text in specific use cases and its conversion into digital data for delivery to any application. The specific use cases are: license plates, vehicle identification numbers (VIN), tire identification numbers (TIN), utility meters and identification documents, where OCR can extract specific information from drivers licenses and identification cards.</li>
+
+<li><strong><a href="#imagecapture">Image Capture</a> -</strong> Free-Form Image Capture uses the built-in imager to capture an image with the option to decode the barcode(s), if present.</li>
+</ul>
+
+<p>Use <a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/api/setconfig/#workflowinputparameters">SetConfig</a> to programmatically configure Workflow Input parameters in the DataWedge profile.</p>
+
+<p>To capture data from Workflow Input (OCR or free-form image capture) into your app, see <a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/programmers-guides/workflow-input">Workflow Input Programmer's Guide</a>.</p>
+
+<hr>
+
+<h2 id="requirements" class="anchor"><a class="heading-anchor" href="#requirements"><span></span></a>Requirements</h2>
+
+<ul>
+<li>DataWedge version 11.2 or higher (<a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/about/#whichversionisinstalled">find the version</a>)</li>
+
+<li>Scanning framework 32.0.3.6 or higher (<a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/about/#whichversionisinstalled">find the version</a>)</li>
+
+<li>Zebra mobile computer on SD660 platform</li>
+
+<li>Android 11 or higher</li>
+
+<li>For Mobility DNA OCR Wedge offerings:
+
+
+<ul>
+<li>Built-in camera on mobile computer</li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/licensing/about/">Mobility DNA OCR Wedge license</a> - required for each individual OCR offering:
+
+
+<ul>
+<li>Mobility DNA License Plate OCR Wedge License</li>
+
+<li>Mobility DNA Identification Documents OCR Wedge License</li>
+
+<li>Mobility DNA Vehicle Identification Number OCR Wedge License</li>
+
+<li>Mobility DNA Tire Identification Number OCR Wedge License</li>
+
+<li>Mobility DNA Meter Reading OCR Wedge License</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>Also see DataWedge <a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/licensing">licensing</a>.</p>
+
+<p>Note: When using DWDemo for testing or demonstration of Mobility DNA OCR Wedge, a license is not required.</p>
+
+<hr>
+
+<h2 id="ocr" class="anchor"><a class="heading-anchor" href="#ocr"><span></span></a>OCR</h2>
+
+<p><strong>Mobility DNA OCR Wedge</strong> uses machine learning to enable fine-tuned, use-case specific models to extract data in real-time via the Zebra Android device camera without the need for a data connection. Supported use cases:</p>
+
+<table>
+    <tbody><tr>
+        <td><img class="img-responsive" src="assets/license-plate-icon.png" alt=""> </td>
+        <td>   </td>
+        <td><a href="#licenseplate">License Plates</a> (See <a href="#licenseplatessupported">supported countries/states</a>.)</td>
+    </tr>
+    <tr>
+        <td><img class="img-responsive" src="assets/id-icon.png" alt=""> </td>
+        <td>   </td>
+        <td><a href="#identificationdocument">Identification Documents</a> (See <a href="#identificationdocumentssupported">supported document types</a> by state, country, province.)</td>
+    </tr>
+    <tr>
+        <td><img class="img-responsive" src="assets/vin-icon.png" alt=""> </td>
+        <td>   </td>
+        <td><a href="#vehicleidentificationnumbervin">Vehicle Identification Number (VIN)</a> </td>
+    </tr>
+    <tr>
+        <td><img class="img-responsive" src="assets/tin-icon.png" alt=""> </td>
+        <td>   </td>
+        <td><a href="#tireidentificationnumbertin">Tire Identification Number (TIN)</a> </td>
+    </tr>
+    <tr>
+        <td><img class="img-responsive" src="assets/meter-icon.png" alt=""> </td>
+        <td>   </td>
+        <td><a href="#meter">Meter Reading</a></td>
+    </tr>
+</tbody></table>
+
+<p>See more information on each in the sections below.</p>
+
+<p><br></p>
+
+<p><strong>Main features:</strong></p>
+
+<ul>
+<li>Automatic text data capture using trained machine learning models</li>
+
+<li>Visual feedback provided to guide users during data capture</li>
+
+<li>On-device processing of data being captured</li>
+</ul>
+
+<hr>
+
+<h3 id="licenseplate" class="anchor"><a class="heading-anchor" href="#licenseplate"><span></span></a>License Plate</h3>
+
+<p>License Plate OCR Wedge offers automatic recognition of license plates with the following characteristics:</p>
+
+<ul>
+<li><strong>Region/Country of origin:</strong> US, EU. See <a href="#licenseplatessupported">list of states/countries supported</a>.</li>
+
+<li><strong>Supported character colors:</strong> black, green, blue, red</li>
+
+<li>License plates with 1 or 2 lines of characters</li>
+
+<li>License plates with a width-height ratio of at least 1:1</li>
+
+<li>Dark text on brighter background</li>
+</ul>
+
+<table>
+    <tbody><tr>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+        <td>   </td>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+    </tr>
+    <tr>
+        <td><i>Sample license plate from US (New York) and UK</i></td>
+    </tr>
+</tbody></table>
+
+<p><br></p>
+
+<p class="source-omission">Video not mirrored; see the official source.</p>
+
+<p><em>Video demonstrating license plate scans</em></p>
+
+<p><br></p>
+
+<p>Performance and behavior considerations:</p>
+
+<ul>
+<li>Performance may be impacted by contributing factors such as reflections, sunlight, debris (e.g., dirt, snow), scratches, etc.</li>
+
+<li>Characters dash ( - ) and colon ( : ) are not supported.</li>
+</ul>
+
+<p><br></p>
+
+<h4 id="licenseplatessupported" class="anchor"><a class="heading-anchor" href="#licenseplatessupported"><span></span></a>License Plates Supported:</h4>
+
+<p><p class="source-omission">External reference table not mirrored; see the official source.</p></p>
+
+<p><br></p>
+
+<h4 id="configuration" class="anchor"><a class="heading-anchor" href="#configuration"><span></span></a>Configuration</h4>
+
+<p>License Plate parameters:</p>
+
+<ul>
+<li><strong>Input Source -</strong> Specify the input source to capture data; set to camera by default for OCR support.</li>
+
+<li><strong>Session Timeout -</strong> Specify the timeout period. Integer range: 0 – 60000 (increments of 500),
+default: 10000.</li>
+
+<li><strong>Illumination -</strong> Turn on/off illumination during scanning.</li>
+
+<li><strong>Output Image -</strong> Output the image captured from which the data is decoded:
+
+
+<ul>
+<li><strong>Full -</strong> Output entire image (default)</li>
+
+<li><strong>None -</strong> Do not output image</li></ul>
+</li>
+
+<li><strong>Region Selection -</strong> Select scan mode based on the region of the license plate; see <a href="#licenseplatessupported">License Plates Supported</a>.
+
+
+<ul>
+<li><strong>EU -</strong> European License Plates</li>
+
+<li><strong>US -</strong> US License Plates</li></ul>
+</li>
+
+<li><strong>Feedback Parameters:</strong>
+
+
+<ul>
+<li><strong>Decode Audio Feedback -</strong> Select from the list an audio tone to play for a successful decode </li>
+
+<li><strong>Decode Haptic Feedback -</strong> Enable/disable the device to vibrate for a successful decode</li>
+
+<li><strong>Decoding LED Notification -</strong> When enabled, the green LED flashes to indicate a successful decode</li>
+
+<li><strong>Beep Volume Channel -</strong> Select the volume setting to be used when playing the Decode Audio Feedback: 
+
+
+<ul>
+<li><strong>Ringer -</strong> Uses Ringer volume setting for audio feedback</li>
+
+<li><strong>Music and Media -</strong> Uses Music and Media volume setting for audio feedback</li>
+
+<li><strong>Alarms -</strong> Uses the Alarms volume setting for audio feedback</li>
+
+<li><strong>Notification -</strong> Uses Notification volume setting for audio feedback (default)</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>To configure License Plate parameters:</p>
+
+<ol>
+<li>In the DataWedge profile, enable <strong>Workflow Input</strong> and <strong>License Plate</strong> under OCR. Note: A <strong>Mobility DNA License Plate OCR Wedge</strong> license is required for access from a custom DataWedge profile (i.e., profile that is not DWDemo).
+<img class="img-responsive" src="assets/license-plate.png" alt=""></li>
+
+<li>Tap the hamburger menu next to <strong>License Plate</strong> to open the <strong>License Plate</strong> parameters.
+<img class="img-responsive" src="assets/license-plate-params.png" alt=""></li>
+
+<li>Select and configure the License Plate parameters as desired.</li>
+
+<li>Tap on <strong>Region Selection</strong> to select the appropriate region.</li>
+
+<li>Tap back twice to return to the <strong>License Plate</strong> parameters screen.</li>
+
+<li>Tap on <strong>Feedback Parameters</strong>.
+<img class="img-responsive" src="assets/ocr-feedback-params.png" alt=""></li>
+
+<li>Set the desired Feedback Parameters.</li>
+</ol>
+
+<hr>
+
+<h3 id="identificationdocument" class="anchor"><a class="heading-anchor" href="#identificationdocument"><span></span></a>Identification Document</h3>
+
+<p>Identification Document OCR Wedge offers automatic recognition of different identification cards (e.g., national ID and resident cards) and driver's licenses based on region:</p>
+
+<ul>
+<li><strong>Driver's Licenses:</strong> Europe, US, Canada, Australia, New Zealand</li>
+
+<li><strong>National/Resident ID Cards:</strong> Europe, US, Mexico</li>
+</ul>
+
+<p>See <a href="#identificationdocumentssupported">Identification Documents Supported</a>.</p>
+
+<p>See the <a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/programmers-guides/workflow-input/#identificationdocument">list of individual fields</a> that can be retrieved from the Identification Document.</p>
+
+<table>
+    <tbody><tr>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+        <td>  </td>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+    </tr>
+    <tr>
+        <td><i>Sample driver license from US (Pennsylvania) and Norway</i></td>
+    </tr>
+</tbody></table>
+
+<p><br></p>
+
+<p class="source-omission">Video not mirrored; see the official source.</p>
+
+<p><em>Video demonstrating an identification document scan</em></p>
+
+<p><br></p>
+
+<p>Performance and behavior considerations:</p>
+
+<ul>
+<li>Performance may be impacted by contributing factors such as reflections, lighting conditions, debris (e.g., dirt, snow), abrasion, poor background contrast, etc.</li>
+
+<li>Some special characters are not supported (e.g., ñ, á, etc.).</li>
+</ul>
+
+<p><br></p>
+
+<h4 id="identificationdocumentssupported" class="anchor"><a class="heading-anchor" href="#identificationdocumentssupported"><span></span></a>Identification Documents Supported</h4>
+
+<p><p class="source-omission">External reference table not mirrored; see the official source.</p></p>
+
+
+
+<p><br></p>
+
+<h4 id="configuration-1" class="anchor"><a class="heading-anchor" href="#configuration-1"><span></span></a>Configuration</h4>
+
+<p>Identification Document parameters:</p>
+
+<ul>
+<li><strong>Input Source -</strong> Specify the input source to capture data; set to camera by default for OCR support.</li>
+
+<li><strong>Session Timeout -</strong> Specify the timeout period. Integer range: 0 – 60000 (increments of 500),
+default: 10000.</li>
+
+<li><strong>Illumination -</strong> Turn on/off illumination during scanning.</li>
+
+<li><strong>Output Image -</strong> Output the image captured from which the data is decoded:
+
+
+<ul>
+<li><strong>Full -</strong> Output entire image (default)</li>
+
+<li><strong>None -</strong> Do not output image</li></ul>
+</li>
+
+<li><strong>Feedback Parameters:</strong>
+
+
+<ul>
+<li><strong>Decode Audio Feedback -</strong> Select from the list an audio tone to play for a successful decode </li>
+
+<li><strong>Decode Haptic Feedback -</strong> Enable/disable the device to vibrate for a successful decode</li>
+
+<li><strong>Decoding LED Notification -</strong> When enabled, the green LED flashes to indicate a successful decode</li>
+
+<li><strong>Beep Volume Channel -</strong> Select the volume setting to be used when playing the Decode Audio Feedback: 
+
+
+<ul>
+<li><strong>Ringer -</strong> Uses Ringer volume setting for audio feedback</li>
+
+<li><strong>Music and Media -</strong> Uses Music and Media volume setting for audio feedback</li>
+
+<li><strong>Alarms -</strong> Uses the Alarms volume setting for audio feedback</li>
+
+<li><strong>Notification -</strong> Uses Notification volume setting for audio feedback (default)</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>To configure Identification Document parameters:</p>
+
+<ol>
+<li>In the DataWedge profile, enable <strong>Workflow Input</strong> and <strong>Identification Documents</strong> under OCR. Note: A <strong>Mobility DNA Identification Documents OCR Wedge</strong> license is required.
+<span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></li>
+
+<li>Tap the hamburger menu next to <strong>Identification Documents</strong> to open <strong>Identification Document</strong> parameters.
+<img class="img-responsive" src="assets/id-doc-params.png" alt=""></li>
+
+<li>Select and configure the Identification Document parameters as desired.</li>
+
+<li>Tap on <strong>Feedback Parameters</strong>.
+<img class="img-responsive" src="assets/ocr-feedback-params.png" alt=""></li>
+
+<li>Set the desired Feedback Parameters.</li>
+</ol>
+
+<hr>
+
+<h3 id="vehicleidentificationnumbervin" class="anchor"><a class="heading-anchor" href="#vehicleidentificationnumbervin"><span></span></a>Vehicle Identification Number (VIN)</h3>
+
+<p>Vehicle identification number (VIN) Mobility DNA OCR Wedge offers automatic recognition of ISO-compliant ISO3779 VINs from automobile windshields or paper documents with the following characteristics:</p>
+
+<ul>
+<li>Consists of 17 characters (digits and capital letters) </li>
+
+<li>Horizontal or vertical format</li>
+</ul>
+
+<table>
+    <tbody><tr>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+        <td>        </td>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+    </tr>
+    <tr>
+        <td><i>VIN samples</i></td>
+    </tr>
+</tbody></table>
+
+<p><br></p>
+
+<p class="source-omission">Video not mirrored; see the official source.</p>
+
+<p><em>Video demonstrating a VIN scan</em></p>
+
+<p><br>
+Performance and behavior considerations:</p>
+
+<ul>
+<li>Embossed and low-contrast VIN cannot be read.</li>
+
+<li>Performance may be impacted by contributing factors such as reflections, lighting conditions, debris (e.g., dirt, snow), abrasion, etc.</li>
+</ul>
+
+<p><br></p>
+
+<h4 id="configuration-2" class="anchor"><a class="heading-anchor" href="#configuration-2"><span></span></a>Configuration</h4>
+
+<p>Vehicle Identification Number parameters:</p>
+
+<ul>
+<li><strong>Input Source -</strong> Specify the input source to capture data; set to camera by default for OCR support..</li>
+
+<li><strong>Session Timeout -</strong> Specify the timeout period. Integer range: 0 – 60000 (increments of 500),
+default: 10000.</li>
+
+<li><strong>Illumination -</strong> Turn on/off illumination during scanning.</li>
+
+<li><strong>Output Image -</strong> Output the image captured from which the data is decoded:
+
+
+<ul>
+<li><strong>Full -</strong> Output entire image (default)</li>
+
+<li><strong>None -</strong> Do not output image</li></ul>
+</li>
+
+<li><strong>Feedback Parameters:</strong>
+
+
+<ul>
+<li><strong>Decode Audio Feedback -</strong> Select from the list an audio tone to play for a successful decode </li>
+
+<li><strong>Decode Haptic Feedback -</strong> Enable/disable the device to vibrate for a successful decode</li>
+
+<li><strong>Decoding LED Notification -</strong> When enabled, the green LED flashes to indicate a successful decode</li>
+
+<li><strong>Beep Volume Channel -</strong> Select the volume setting to be used when playing the Decode Audio Feedback: 
+
+
+<ul>
+<li><strong>Ringer -</strong> Uses Ringer volume setting for audio feedback</li>
+
+<li><strong>Music and Media -</strong> Uses Music and Media volume setting for audio feedback</li>
+
+<li><strong>Alarms -</strong> Uses the Alarms volume setting for audio feedback</li>
+
+<li><strong>Notification -</strong> Uses Notification volume setting for audio feedback (default)</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>To configure Vehicle Identification Number parameters:</p>
+
+<ol>
+<li>In the DataWedge profile, enable <strong>Workflow Input</strong> and <strong>Vehicle Identification Number (VIN)</strong> under OCR. Note: A <strong>Mobility DNA Vehicle Identification Number OCR Wedge</strong> license is required.
+<img class="img-responsive" src="assets/vin.png" alt=""></li>
+
+<li>Tap the hamburger menu next to <strong>Vehicle Identification Number (VIN)</strong> to open its parameters.
+<img class="img-responsive" src="assets/vin-params.png" alt=""></li>
+
+<li>Select and configure the VIN parameters as desired.</li>
+
+<li>Tap on <strong>Feedback Parameters</strong>.
+<img class="img-responsive" src="assets/ocr-feedback-params.png" alt=""></li>
+
+<li>Set the desired Feedback Parameters.</li>
+</ol>
+
+<hr>
+
+<h3 id="tireidentificationnumbertin" class="anchor"><a class="heading-anchor" href="#tireidentificationnumbertin"><span></span></a>Tire Identification Number (TIN)</h3>
+
+<p>Tire Identification Number (TIN) Mobility DNA OCR Wedge automatically recognizes the U.S. Department of Transportation (DOT) serial number located on the inside sidewall near the rim of the tire. </p>
+
+<p><strong>TIN OCR Modes:</strong></p>
+
+<table class="facelift">
+  <tbody><tr>
+        <td></td>
+        <th>US DOT 1</th>
+        <th>US DOT 2</th>
+    </tr>
+    <tr>
+        <td>Symbol Support</td>
+        <td colspan="2">A, B, C, D, E, F, H, J, K, L, M, N, P, R, T, U, V, W, X, Y<br>0-9</td>
+    </tr>
+    <tr>
+        <td>Starting Characters</td>
+        <td colspan="2">Must Start with “DOT”</td>
+    </tr>
+    <tr>
+        <td>String Length</td>
+        <td>Minimum: 15 characters<br>Maximum: 16 characters</td>
+        <td>Minimum: 11 characters<br>Maximum: 16 characters</td>
+    </tr>
+    <tr>
+        <td>Other Requirements</td>
+        <td colspan="2">Only supports tires produced after the year 2000.<br>The production year is referenced in the last 2 digits of the TIN.</td>
+    </tr>
+</tbody></table>
+
+<p><br></p>
+
+<table>
+    <tbody><tr>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+        <td>      </td>
+        <td><span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></td>
+    </tr>
+    <tr>
+        <td><i>TIN samples</i></td>
+    </tr>
+</tbody></table>
+
+<p><br></p>
+
+<p class="source-omission">Video not mirrored; see the official source.</p>
+
+<p><em>Video demonstrating TIN scans</em></p>
+
+<p><br></p>
+
+<h4 id="configuration-3" class="anchor"><a class="heading-anchor" href="#configuration-3"><span></span></a>Configuration</h4>
+
+<p>Tire Identification Number parameters:</p>
+
+<ul>
+<li><strong>Input Source -</strong> Specify the input source to capture data; set to camera by default for OCR support..</li>
+
+<li><strong>Session Timeout -</strong> Specify the timeout period. Integer range: 0 – 60000 (increments of 500),
+default: 10000.</li>
+
+<li><strong>Illumination -</strong> Turn on/off illumination during scanning.</li>
+
+<li><strong>Output Image -</strong> Output the image captured from which the data is decoded:
+
+
+<ul>
+<li><strong>Full -</strong> Output entire image (default)</li>
+
+<li><strong>None -</strong> Do not output image</li></ul>
+</li>
+
+<li><strong>TIN Type -</strong> Scan mode for TIN reading:
+
+
+<ul>
+<li><a href="#tireidentificationnumbertin">US DOT 1 (Strict DOT)</a></li>
+
+<li><a href="#tireidentificationnumbertin">US DOT 2</a></li></ul>
+</li>
+
+<li><strong>Feedback Parameters:</strong>
+
+
+<ul>
+<li><strong>Decode Audio Feedback -</strong> Select from the list an audio tone to play for a successful decode </li>
+
+<li><strong>Decode Haptic Feedback -</strong> Enable/disable the device to vibrate for a successful decode</li>
+
+<li><strong>Decoding LED Notification -</strong> When enabled, the green LED flashes to indicate a successful decode</li>
+
+<li><strong>Beep Volume Channel -</strong> Select the volume setting to be used when playing the Decode Audio Feedback: 
+
+
+<ul>
+<li><strong>Ringer -</strong> Uses Ringer volume setting for audio feedback</li>
+
+<li><strong>Music and Media -</strong> Uses Music and Media volume setting for audio feedback</li>
+
+<li><strong>Alarms -</strong> Uses the Alarms volume setting for audio feedback</li>
+
+<li><strong>Notification -</strong> Uses Notification volume setting for audio feedback (default)</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>To configure Tire Identification Number (TIN) parameters.</p>
+
+<ol>
+<li><p>In the DataWedge profile, enable <strong>Workflow Input</strong> and <strong>Tire Identification Number (TIN)</strong> under Mobility DNA OCR. Note: A <strong>Mobility DNA Tire Identification Number OCR Wedge</strong> license is required.</p>
+
+<table>
+    <tbody><tr><td><img class="img-responsive" src="assets/workflow-input.png" alt=""></td>
+    <td>      </td>
+    <td><img class="img-responsive" src="assets/tin.png" alt=""></td>
+</tr></tbody></table></li>
+
+<li><p>Tap the hamburger menu next to <strong>Tire Identification Number (TIN)</strong> to open the parameters.
+<img class="img-responsive" src="assets/tin-params.png" alt=""></p></li>
+
+<li><p>Select and configure the TIN parameters as desired.</p></li>
+
+<li><p>Tap on <strong>Feedback Parameters</strong>.
+<img class="img-responsive" src="assets/ocr-feedback-params.png" alt=""></p></li>
+
+<li><p>Set the desired Feedback Parameters.</p></li>
+</ol>
+
+<hr>
+
+<h3 id="meter" class="anchor"><a class="heading-anchor" href="#meter"><span></span></a>Meter</h3>
+
+<p>Meter Mobility DNA OCR Wedge supports the automatic recognition of most analog, dial, and digital meter readings. <br>
+Read utility meters, such as gas, electricity, or water meters, while automatically detecting half-digits, decimal points and changing values (in digital meters).
+<span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span></p>
+
+<p><em>Field service meter reading</em></p>
+
+<table>
+    <tbody><tr>
+        <td>
+            <span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span><br>
+            <span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span>
+        </td>
+        <td>  </td>
+        <td>
+            <span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span><br>
+            <span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span>
+        </td>
+        <td>  </td>
+        <td>
+            <span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span><br>
+            <span class="source-omission withheld-image">Sample illustration not reproduced in this review copy; see the official source.</span>
+        </td>
+    </tr>
+</tbody></table>
+
+<p><em>Samples of analog, dot matrix (digital), and electric (digital) meters</em>
+<br></p>
+
+<p class="source-omission">Video not mirrored; see the official source.</p>
+
+<p><em>Video demonstrating meter readings</em></p>
+
+<p><br></p>
+
+<p>Meter types supported:</p>
+
+<ul>
+<li><strong>Analog –</strong> commonly electricity, gas or water meters
+
+
+<ul>
+<li>Optimal performance up to 3 decimal digits and 4-10 pre-decimal digits.</li>
+
+<li>Supports black and white backgrounds.</li></ul>
+</li>
+
+<li><strong>Digital –</strong> commonly heat meters:
+
+
+<ul>
+<li>Read from LCD and LED displays</li>
+
+<li>Typically, 7-segment display with at least 3 digits</li>
+
+<li>Dot matrix display – automatic comma detection for commas displayed as a separate character</li>
+
+<li>Heat meter with 4-6 pre-decimal digits and up to 3 decimal digits</li></ul>
+</li>
+
+<li><strong>Dial –</strong> commonly electricity meters
+
+
+<ul>
+<li>Supports 4 and 5 main dials and up to 1 (red) decimal dial (labeled with numbers)</li>
+
+<li>Only numeric values are returned</li>
+
+<li>Read black or red dials on white background.</li>
+
+<li>The dials are not required to be in a straight line and can be arranged in an arc or slightly shifted.</li>
+
+<li>Dials arranged in a circle are not supported.</li></ul>
+</li>
+</ul>
+
+<p>Performance may be impacted by contributing factors such as reflections, lighting conditions, debris (e.g., dirt), scratches, etc.</p>
+
+<p><br></p>
+
+<h4 id="configuration-4" class="anchor"><a class="heading-anchor" href="#configuration-4"><span></span></a>Configuration</h4>
+
+<p>Meter reading parameters:</p>
+
+<ul>
+<li><strong>Input Source -</strong> Specify the input source to capture data; set to camera by default for OCR support.</li>
+
+<li><strong>Session Timeout -</strong> Specify the timeout period. Integer range: 0 – 60000 (increments of 500), default: 10000.</li>
+
+<li><strong>Illumination -</strong> Turn on/off illumination during scanning.</li>
+
+<li><strong>Output Image -</strong> Output the image captured from which the data is decoded:
+
+
+<ul>
+<li><strong>Full -</strong> Output entire image (default)</li>
+
+<li><strong>None -</strong> Do not output image</li></ul>
+</li>
+
+<li><strong>Meter Type -</strong> Scan mode for Meter reading:
+
+
+<ul>
+<li>Analog, Digital, or Digital Dot Matrix Meter</li>
+
+<li>Dial Meter</li></ul>
+</li>
+
+<li><strong>Feedback Parameters:</strong>
+
+
+<ul>
+<li><strong>Decode Audio Feedback -</strong> Select from the list an audio tone to play for a successful decode </li>
+
+<li><strong>Decode Haptic Feedback -</strong> Enable/disable the device to vibrate for a successful decode</li>
+
+<li><strong>Decoding LED Notification -</strong> When enabled, the green LED flashes to indicate a successful decode</li>
+
+<li><strong>Beep Volume Channel -</strong> Select the volume setting to be used when playing the Decode Audio Feedback: 
+
+
+<ul>
+<li><strong>Ringer -</strong> Uses Ringer volume setting for audio feedback</li>
+
+<li><strong>Music and Media -</strong> Uses Music and Media volume setting for audio feedback</li>
+
+<li><strong>Alarms -</strong> Uses the Alarms volume setting for audio feedback</li>
+
+<li><strong>Notification -</strong> Uses Notification volume setting for audio feedback (default)</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>To configure Meter parameters:</p>
+
+<ol>
+<li><p>In the DataWedge profile, enable <strong>Workflow Input</strong> and <strong>Meter</strong> under Mobility DNA OCR. Note: A <strong>Mobility DNA Meter Reading OCR Wedge</strong> license is required.</p>
+
+<table>
+    <tbody><tr><td><img class="img-responsive" src="assets/workflow-input.png" alt=""></td>
+    <td>      </td>
+    <td><img class="img-responsive" src="assets/meter.png" alt=""></td>
+</tr></tbody></table></li>
+
+<li><p>Tap the hamburger menu next to <strong>Meter</strong> to open <strong>Meter</strong> parameters.
+<img class="img-responsive" src="assets/meter-params.png" alt=""></p></li>
+
+<li><p>Select and configure the Meter parameters as desired.</p></li>
+
+<li><p>Tap on <strong>Feedback Parameters</strong>.
+<img class="img-responsive" src="assets/ocr-feedback-params.png" alt=""></p></li>
+
+<li><p>Set the desired Feedback Parameters.</p></li>
+</ol>
+
+<hr>
+
+<h2 id="imagecapture" class="anchor"><a class="heading-anchor" href="#imagecapture"><span></span></a>Image Capture</h2>
+
+<p><strong>Free-Form Image Capture</strong> enables the built-in imager to capture an image and optionally highlight and decode the barcode(s), if present. This is useful if there is no built-in camera on the device.</p>
+
+<p>How it works:</p>
+
+<ol>
+<li>The initial trigger (soft button or hard trigger) on the device initiates a session; the preview frame appears. As barcodes are being read, they are highlighted to let the user know they have been detected. </li>
+
+<li>The next trigger captures the image. The user can step back, if need be, to ensure the entire object is within view.</li>
+
+<li>If <strong>Decode and Highlight Barcodes</strong> option is enabled, it returns the image and decodes the barcodes that were highlighted. </li>
+</ol>
+
+<h3 id="configuration-5" class="anchor"><a class="heading-anchor" href="#configuration-5"><span></span></a>Configuration</h3>
+
+<p>Free-Form Image Capture parameters:</p>
+
+<ul>
+<li><strong>Input Source -</strong> Specify the input source to capture data: Imager or Camera.</li>
+
+<li><strong>Session Timeout -</strong> Specify the timeout period. Integer range: 0 – 60000 (increments of 500), default: 10000.</li>
+
+<li><strong>Illumination -</strong> Turn on/off illumination during scanning.</li>
+
+<li><strong>Decode And Highlight Barcodes:</strong>
+
+
+<ul>
+<li><strong>Off -</strong> decode and highlight turned off</li>
+
+<li><strong>Highlight -</strong> only highlight barcodes</li>
+
+<li><strong>Decode and Highlight -</strong> decode and highlight barcodes</li></ul>
+</li>
+
+<li><strong>Feedback Parameters:</strong>
+
+
+<ul>
+<li><strong>Decode Audio Feedback -</strong> Select from the list an audio tone to play for a successful decode </li>
+
+<li><strong>Decode Haptic Feedback -</strong> Enable/disable the device to vibrate for a successful decode</li>
+
+<li><strong>Decoding LED Notification -</strong> When enabled, the green LED flashes to indicate a successful decode</li>
+
+<li><strong>Beep Volume Channel -</strong> Select the volume setting to be used when playing the Decode Audio Feedback: 
+
+
+<ul>
+<li><strong>Ringer -</strong> Uses Ringer volume setting for audio feedback</li>
+
+<li><strong>Music and Media -</strong> Uses Music and Media volume setting for audio feedback</li>
+
+<li><strong>Alarms -</strong> Uses the Alarms volume setting for audio feedback</li>
+
+<li><strong>Notification -</strong> Uses Notification volume setting for audio feedback (default)</li></ul>
+</li></ul>
+</li>
+</ul>
+
+<p>Configure options to capture an image with Free-Form Image Capture:</p>
+
+<ol>
+<li><p>In the DataWedge profile, enable <strong>Workflow Input</strong> and <strong>Free-Form Image Capture</strong> under Image Capture.</p>
+
+<table>
+    <tbody><tr><td><img class="img-responsive" src="assets/workflow-input.png" alt=""></td>
+    <td>      </td>
+    <td><img class="img-responsive" src="assets/free-form-capture.png" alt=""></td>
+</tr></tbody></table></li>
+
+<li><p>Tap the hamburger menu next to <strong>Free-Form Image Capture</strong> to open its parameters.
+<img class="img-responsive" src="assets/free-form-capture-params.png" alt=""></p></li>
+
+<li><p>Select and configure the <strong>Free-Form Image Capture</strong> parameters as desired.</p></li>
+
+<li><p>Tap on <strong>Feedback Parameters</strong>.
+<img class="img-responsive" src="assets/ocr-feedback-params.png" alt=""></p></li>
+
+<li><p>Set the desired Feedback Parameters.</p></li>
+</ol>
+
+<p>Note: If using <a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/output/keystroke">Keystroke Output</a> to output data scanned from multiple barcodes, there are no separators between each barcode.</p>
+
+<hr>
+
+<p><strong>Related guides</strong>:</p>
+
+<ul>
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/process/adf">Advanced Data Formatting</a></li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/process/bdf">Basic Data Formatting</a></li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/output/intent">Intent Output</a></li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/output/keystroke">Keystroke Output</a></li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/profiles">Profiles/Plug-ins</a></li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/api">DataWedge APIs</a></li>
+
+<li><a rel="noopener noreferrer" href="https://techdocs.zebra.com/datawedge/11-2/guide/licensing">Licensing</a></li>
+</ul><p></p>
+                                        
+
+
+                                    </article></main></body></html>
