@@ -43,6 +43,8 @@ FILES += (('/document-reader/datawedge-keystroke13/assets/data-formatting-orderi
 
 FILES += (('/document-reader/emdk-xamarin-sam7/assets/SamSample1.png', 'emdk-xamarin-sam7/assets/SamSample1.png', 'image/png'), ('/document-reader/emdk-xamarin-sam7/assets/logo.png', 'emdk-xamarin-sam7/assets/logo.png', 'image/png'), ('/document-reader/emdk-xamarin-sam7/clean.html', 'emdk-xamarin-sam7/clean.html', 'text/html'), ('/document-reader/emdk-xamarin-sam7/index.html', 'emdk-xamarin-sam7/index.html', 'text/html'), ('/document-reader/emdk-xamarin-sam7/original.html', 'emdk-xamarin-sam7/original.html', 'text/html'), ('/document-reader/emdk-xamarin-sam7/provenance.html', 'emdk-xamarin-sam7/provenance.html', 'text/html'), ('/document-reader/emdk-xamarin-sam7/review.css', 'emdk-xamarin-sam7/review.css', 'text/css'))
 
+FILES += (('/document-reader/stagenow-wifi511/clean.html', 'stagenow-wifi511/clean.html', 'text/html'), ('/document-reader/stagenow-wifi511/index.html', 'stagenow-wifi511/index.html', 'text/html'), ('/document-reader/stagenow-wifi511/original.html', 'stagenow-wifi511/original.html', 'text/html'), ('/document-reader/stagenow-wifi511/provenance.html', 'stagenow-wifi511/provenance.html', 'text/html'), ('/document-reader/stagenow-wifi511/review.css', 'stagenow-wifi511/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
@@ -51,7 +53,7 @@ def attach_public_reader(assets):
     fd = None
     try:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        loaded = {route: (_read_original_file(fd, name.split("/"), (2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 256 * 1024))), media)
+        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 256 * 1024))), media)
                   for route, name, media in FILES}
     except (OSError, ValueError) as exc:
         raise StartupError("Public reader assets unavailable") from exc

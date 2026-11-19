@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,7 +165,7 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -186,7 +186,7 @@
       "Version-label clarification; runtime relevance not established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -207,7 +207,7 @@
       "Source-only navigation defect; not a device root cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -228,7 +228,7 @@
       "Documentation clarification; actual value source unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -249,7 +249,7 @@
       "Documentation discoverability; device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -270,7 +270,7 @@
       "Documentation contradiction; no device outcome established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -291,7 +291,7 @@
       "Documentation distinction; API coverage and device root cause unverified",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -312,7 +312,7 @@
       "Documentation discoverability; runtime cause unknown",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -333,7 +333,7 @@
       "Documentation discoverability; no verified device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
       "2026-11-19"
     ],
     [
@@ -354,7 +354,28 @@
       "Documentation discoverability; no verified device cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r17",
+      "public-table-20261119-r18",
+      "2026-11-19"
+    ],
+    [
+      "ZF-f88b249a64e3860e",
+      "StageNow · Wi-Fi Use Proxy",
+      "Proxy scope and verification clarity (project assessment)",
+      "https://techdocs.zebra.com/stagenow/5-11/csp/wifi/#use-proxy",
+      "Use Proxy, global proxy and saved-network actions are documented separately. The procedure does not explain how to distinguish per-network proxy settings from global configuration or how to separate verification from profile-processing success.",
+      "After Use Proxy, explain the per-network and global scopes and the Android 11+ MX query restriction without assuming the reported configuration or device outcome.",
+      "Public forum (archived)",
+      "The forum author reports Android 13 on a TC78 and StageNow 5.11. They want to remove a proxy for a particular Wi-Fi network without switching to a newer StageNow installation. The available author report does not identify the proxy scope, device MX/build, or applied configuration.",
+      "https://developer.zebra.com/content/remove-proxy-android-device-tc78",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-wifi511/index.html#proxy-scope-verification",
+      "https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-wifi511/provenance.html",
+      "StageNow 5.11",
+      "Reports Android 13 on TC78 and StageNow 5.11; device MX and OS build unverified",
+      "Complete captured article; static reconstruction; site shell not mirrored",
+      "Documentation discoverability; no known device cause",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r18",
       "2026-11-19"
     ]
   ]

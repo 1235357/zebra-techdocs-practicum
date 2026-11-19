@@ -548,6 +548,16 @@ KEYSTROKE_STARTUP_TRANSITIONS = (('research-platform/backend/app.py', '368653a67
   
 SAM_SAMPLE_TRANSITIONS = (('research-platform/backend/app.py', 'b6dd88560691b13a7558c662d069935629f453c2', 'a7c27a2b3059db507f2ba274d6b51abef4b562be'), ('research-platform/tests/test_android_integration.py', 'f1eac2601179b26732ca4af046cc2a63a57abb44', '2750171fed807d176dfd9c8cede506d39977cf7d'), ('research-platform/tests/test_device_readiness.py', '23117243667a79c2d78cf093240e680017419923', '67ef377530f9a6e1e190586ca57710806205fbe1'))
 
+TC78_PROXY_TRANSITIONS = (('research-platform/backend/app.py', 'a7c27a2b3059db507f2ba274d6b51abef4b562be', '0cc245c86f057693c069e60d20af5669041d368a'), ('research-platform/tests/test_android_integration.py', '2750171fed807d176dfd9c8cede506d39977cf7d', '83fb74f57e174aff197ddcd1e4b31d53cc072a55'), ('research-platform/tests/test_device_readiness.py', '67ef377530f9a6e1e190586ca57710806205fbe1', '5810f868cce98bdeaa906df19079ed13319cfb31'))
+
+def apply_tc78_proxy_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in TC78_PROXY_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError("TC78 proxy transition mismatch: " + name)
+        updated[name] = revised
+    return updated
+
 def apply_sam_sample_transition(expected):
     updated = dict(expected)
     for name, original, revised in SAM_SAMPLE_TRANSITIONS:
@@ -616,7 +626,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))
+    expected = apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1155,7 +1165,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 480)
+        self.assertEqual(len(manifest), 486)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1167,8 +1177,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_sam_sample_inventory(files)
-        self.assertEqual(len(files), 537)
+        validate_tc78_proxy_inventory(files)
+        self.assertEqual(len(files), 543)
 
 
 CHANGE_SCOPE = {
@@ -1668,7 +1678,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2034,3 +2044,11 @@ def validate_sam_sample_inventory(files):
     if len(files) != 537 or len(set(files)) != 537 or not SAM_SAMPLE_FILES <= set(files):
         raise ValueError("Exact SAM sample inventory required")
     validate_keystroke_startup_inventory(set(files) - SAM_SAMPLE_FILES)
+
+
+TC78_PROXY_FILES = frozenset(('research-platform/frontend/document-reader/stagenow-wifi511/clean.html', 'research-platform/frontend/document-reader/stagenow-wifi511/index.html', 'research-platform/frontend/document-reader/stagenow-wifi511/original.html', 'research-platform/frontend/document-reader/stagenow-wifi511/provenance.html', 'research-platform/frontend/document-reader/stagenow-wifi511/review.css', 'research-platform/tests/test_tc78_review.py'))
+
+def validate_tc78_proxy_inventory(files):
+    if len(files) != 543 or len(set(files)) != 543 or not TC78_PROXY_FILES <= set(files):
+        raise ValueError("Exact TC78 proxy inventory required")
+    validate_sam_sample_inventory(set(files) - TC78_PROXY_FILES)
