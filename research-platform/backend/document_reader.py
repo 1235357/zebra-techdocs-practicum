@@ -87,6 +87,8 @@ FILES += (('/document-reader/stagenow522-nav/assets/mx131_activity.png', 'stagen
 
 FILES += (('/document-reader/eb17-buttonbar/clean.html', 'eb17-buttonbar/clean.html', 'text/html'), ('/document-reader/eb17-buttonbar/index.html', 'eb17-buttonbar/index.html', 'text/html'), ('/document-reader/eb17-buttonbar/original.html', 'eb17-buttonbar/original.html', 'text/html'), ('/document-reader/eb17-buttonbar/provenance.html', 'eb17-buttonbar/provenance.html', 'text/html'), ('/document-reader/eb17-buttonbar/review.css', 'eb17-buttonbar/review.css', 'text/css'))
 
+FILES += (('/document-reader/ehs40-wireless/assets/homePrompt.png', 'ehs40-wireless/assets/homePrompt.png', 'image/png'), ('/document-reader/ehs40-wireless/clean.html', 'ehs40-wireless/clean.html', 'text/html'), ('/document-reader/ehs40-wireless/index.html', 'ehs40-wireless/index.html', 'text/html'), ('/document-reader/ehs40-wireless/original.html', 'ehs40-wireless/original.html', 'text/html'), ('/document-reader/ehs40-wireless/provenance.html', 'ehs40-wireless/provenance.html', 'text/html'), ('/document-reader/ehs40-wireless/review.css', 'ehs40-wireless/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
