@@ -73,6 +73,8 @@ FILES += (('/document-reader/dw73-suspend/clean.html', 'dw73-suspend/clean.html'
 
 FILES += (('/document-reader/emdk13-et51ce/clean.html', 'emdk13-et51ce/clean.html', 'text/html'), ('/document-reader/emdk13-et51ce/index.html', 'emdk13-et51ce/index.html', 'text/html'), ('/document-reader/emdk13-et51ce/original.html', 'emdk13-et51ce/original.html', 'text/html'), ('/document-reader/emdk13-et51ce/provenance.html', 'emdk13-et51ce/provenance.html', 'text/html'), ('/document-reader/emdk13-et51ce/review.css', 'emdk13-et51ce/review.css', 'text/css'))
 
+FILES += (('/document-reader/xamarin80-uimgr/assets/mx131_activity.png', 'xamarin80-uimgr/assets/mx131_activity.png', 'image/png'), ('/document-reader/xamarin80-uimgr/clean.html', 'xamarin80-uimgr/clean.html', 'text/html'), ('/document-reader/xamarin80-uimgr/index.html', 'xamarin80-uimgr/index.html', 'text/html'), ('/document-reader/xamarin80-uimgr/original.html', 'xamarin80-uimgr/original.html', 'text/html'), ('/document-reader/xamarin80-uimgr/provenance.html', 'xamarin80-uimgr/provenance.html', 'text/html'), ('/document-reader/xamarin80-uimgr/review.css', 'xamarin80-uimgr/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
