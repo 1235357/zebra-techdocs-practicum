@@ -67,6 +67,8 @@ FILES += (('/document-reader/oemconfig135-power/clean.html', 'oemconfig135-power
 
 FILES += (('/document-reader/emdk73-barcode/assets/Barcode.jpg', 'emdk73-barcode/assets/Barcode.jpg', 'image/jpeg'), ('/document-reader/emdk73-barcode/assets/Barcode_data-review.png', 'emdk73-barcode/assets/Barcode_data-review.png', 'image/png'), ('/document-reader/emdk73-barcode/assets/Barcode_scanner_list.jpg', 'emdk73-barcode/assets/Barcode_scanner_list.jpg', 'image/jpeg'), ('/document-reader/emdk73-barcode/clean.html', 'emdk73-barcode/clean.html', 'text/html'), ('/document-reader/emdk73-barcode/index.html', 'emdk73-barcode/index.html', 'text/html'), ('/document-reader/emdk73-barcode/original.html', 'emdk73-barcode/original.html', 'text/html'), ('/document-reader/emdk73-barcode/provenance.html', 'emdk73-barcode/provenance.html', 'text/html'), ('/document-reader/emdk73-barcode/review.css', 'emdk73-barcode/review.css', 'text/css'))
 
+FILES += (('/document-reader/stagenow32-lki/clean.html', 'stagenow32-lki/clean.html', 'text/html'), ('/document-reader/stagenow32-lki/index.html', 'stagenow32-lki/index.html', 'text/html'), ('/document-reader/stagenow32-lki/original.html', 'stagenow32-lki/original.html', 'text/html'), ('/document-reader/stagenow32-lki/provenance.html', 'stagenow32-lki/provenance.html', 'text/html'), ('/document-reader/stagenow32-lki/review.css', 'stagenow32-lki/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
