@@ -39,7 +39,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -60,7 +60,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -81,7 +81,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -102,7 +102,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -123,7 +123,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -144,7 +144,7 @@
       "Needs version-specific verification",
       "Proposed; not expert approved",
       "No new device or model execution",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -165,7 +165,7 @@
       "Consolidation proposal; cause unverified",
       "Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-13T21:41:51.421597+00:00"
     ],
     [
@@ -186,7 +186,7 @@
       "Version-label clarification; runtime relevance not established",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
       "2026-11-19"
     ],
     [
@@ -207,7 +207,28 @@
       "Source-only navigation defect; not a device root cause",
       "Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
-      "public-table-20261119-r9",
+      "public-table-20261119-r10",
+      "2026-11-19"
+    ],
+    [
+      "ZF-5197f094a8e9da62",
+      "OEMinfo · Caller Signature",
+      "Ambiguous authorization input versus query result (project assessment)",
+      "https://techdocs.zebra.com/oeminfo/consume/#tograntaccessusingaccessmanagerandstagenow",
+      "The Caller Signature field describes the credential but does not distinguish it from the result of the separate build_serial query.",
+      "Clarify Caller Signature in place and link to Acquire Device Data for the serial query.",
+      "Public forum",
+      "A TC20 developer reports a certificate-like value where a serial was expected. It is unknown which step produced that value.",
+      "https://developer.zebra.com/content/serial-number-tc20",
+      "https://zebra-techdocs-practicum.vercel.app/#doc=oeminfo-tc-review&section=caller-signature-not-device-serial",
+      "https://zebra-techdocs-practicum.vercel.app/#doc=oeminfo-tc-review&section=comment-o2",
+      "OEMinfo 9.0.1.894 documentation",
+      "TC20 Android 8.1; MXMF 9.0.4.3 reported; installed OEMinfo/LifeGuard unknown",
+      "Complete archived article; reconstructed site shell",
+      "Documentation clarification; actual value source unknown",
+      "Proposed revision for client review; not client-approved",
+      "Device / model: NOT_RUN",
+      "public-table-20261119-r10",
       "2026-11-19"
     ]
   ]

@@ -50,3 +50,26 @@ test('OEMinfo retains its own scope and insertion annotation without inherited D
 test("Import I3 opens with explicit version disposition",()=>{const m=mounted("#doc=import-latest&section=comment-i3");assert(m.els["comment-i3"].open);assert.match(m.els["document-scope"].textContent,/replacement/);assert.match(m.els["evidence-link"].textContent,/15.0 disposition/);});
 
 test("Notify N4 opens and preserves reader identity",()=>{const m=mounted("#doc=notify-latest&section=comment-n4");assert(m.els["comment-n4"].open);assert(m.els["comment-n4"].focused);assert.match(m.els["document-scope"].textContent,/two added sample lines/);assert.match(m.els["evidence-link"].textContent,/15.0 references/);m.win.location.hash="#cases";m.events.hashchange();assert.equal(m.els["case-table"].hidden,false);});
+
+test('OEMinfo views are selectable in place and do not leak to other routes',()=>{
+ const app=mounted('#doc=oeminfo-tc-review&section=caller-signature-not-device-serial');
+ const x=app.els, pane=x['complete-article'];
+ const id=()=>x['document-title'].textContent;
+ assert.match(id(),/OEMinfo/);
+ assert.equal(x['oem-view-controls'].hidden,false);
+ assert.equal(pane['data-oem-view'],'marked');
+ x['oem-view-clean'].listeners.click();
+ assert.equal(pane['data-oem-view'],'clean');
+ assert.equal(x['oem-view-clean']['aria-pressed'],'true');
+ assert.equal(x['edit-legend'].hidden,true);
+ x['oem-view-original'].listeners.click();
+ assert.equal(pane['data-oem-view'],'original');
+ assert.equal(pane.children.at(-1).id,'oem-original-active');
+ x['oem-view-marked'].listeners.click();
+ assert.equal(pane['data-oem-view'],'marked');
+ assert.equal(x['edit-legend'].hidden,false);
+ app.win.location.hash='#doc=notify';
+ app.events.hashchange();
+ assert.equal(x['oem-view-controls'].hidden,true);
+ assert.equal(pane['data-oem-view'],undefined);
+});

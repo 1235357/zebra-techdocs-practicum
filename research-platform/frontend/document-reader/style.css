@@ -7,3 +7,13 @@
 #case-table{max-width:none;padding:22px 24px}.table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.table-toolbar h1{font-size:25px}.exports{display:flex;gap:12px}.exports a{border:1px solid #49715d;padding:7px 12px;border-radius:5px}.table-caption{font-size:13px;margin:12px 0}.table-scroll{overflow:auto;max-height:calc(100vh - 215px);border:1px solid #c9d8cf}.table-scroll:focus-visible{outline:3px solid #397bb0}.table-scroll table{border-collapse:separate;border-spacing:0;width:100%;min-width:1500px;font-size:13px;line-height:1.55}.table-scroll caption{text-align:left;padding:8px;font-size:12px}.table-scroll th{position:sticky;top:0;background:#214b3c;color:white;text-align:left;z-index:1}.table-scroll td,.table-scroll th{padding:12px;vertical-align:top;border-right:1px solid #d7e2da;border-bottom:1px solid #d7e2da;min-width:155px;max-width:260px;overflow-wrap:anywhere}.table-scroll tr:nth-child(even){background:#f4f7f5}.table-scroll td:nth-child(5),.table-scroll td:nth-child(6){min-width:235px}.table-scroll details p{max-width:320px}.workspace{display:block}@media(max-width:760px){#case-table{padding:16px 12px}.table-scroll{max-height:70vh}.table-toolbar h1{font-size:22px}}
 
 #complete-article img,#original-body img{display:block;max-width:100%;height:auto!important;margin:20px 0}
+
+#oem-view-controls button{font:inherit;padding:.2rem .5rem}
+#oem-view-controls button[aria-pressed=true]{font-weight:700;outline:2px solid currentColor;outline-offset:2px}
+#complete-article[data-oem-view=original] #oem-revised-active{display:none}
+#complete-article[data-oem-view=clean] .deleted-copy,
+#complete-article[data-oem-view=clean] .edit-marker,
+#complete-article[data-oem-view=clean] .inline-comment,
+#complete-article[data-oem-view=clean] .revision-note>strong:first-child{display:none}
+#complete-article[data-oem-view=clean] .inserted-copy{color:inherit;background:none;text-decoration:none;border:0}
+#complete-article[data-oem-view=clean] .revision-note{background:none;border:0;padding:0}
