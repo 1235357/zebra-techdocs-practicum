@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EMDK Setup · Marked proposal</title><link rel="stylesheet" href="review.css"></head><body><header><p>TechDocs source mirror</p><nav aria-label="Article versions"><a href="/#cases">Cases</a> · <a href="original.html#installemdkplugins">Original</a> · <a href="index.html#check-sdk-dependency-repository">Marked revision</a> · <a href="clean.html#check-sdk-dependency-repository">Clean revision</a> · <a href="provenance.html#evidence">Case evidence</a> · <a href="https://techdocs.zebra.com/emdk-for-android/7-0/guide/setup/#installemdkplugins">Official TechDocs</a></nav></header><nav aria-label="On this page"><ol><li><a href="#techdocs-archive-a-newer-version-of-this-product-and-documentation-are-available-see-the-latest">TECHDOCS ARCHIVE: A newer version of this product and documentation are available. See the latest</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#windows">Windows</a></li><li><a href="#macos">Mac OS</a></li><li><a href="#installemdkplugins">Install EMDK Plug-ins</a></li><li><a href="#notes">Notes</a></li><li><a href="#uninstallemdk">Uninstall EMDK</a></li><li><a href="#windows-1">Windows</a></li><li><a href="#macos-1">Mac OS</a></li></ol></nav><main><h1 id="emdk-setup" class="anchor"><a class="heading-anchor" href="#emdk-setup"><span></span></a>EMDK Setup</h1><p class="notice">Marked proposal · EMDK for Android 7.0 · ZF-1c73a6736f146b60 · Official source checked 19 November 2026. Not Zebra-approved.</p><div class="notice" id="techdocs-archive-a-newer-version-of-this-product-and-documentation-are-available-see-the-latest">TechDocs archive: a newer version of this product and documentation is available. <a href="https://techdocs.zebra.com/emdk-for-android/">See the latest</a>.</div><article><p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview"><span></span></a>Overview</h2>
+
+<p><strong>This document describes how to set up Mac OS and Windows computers to work with Zebra's EMDK for Android software development kit</strong>. EMDK extends Android Studio with tools to interface and configure Zebra Android devices and their peripherals, including imagers, scanners and serial ports. EMDK tools enable developers to easily create powerful line-of-business applications that help maximize workflow efficiency. </p>
+
+<h3 id="prerequisites" class="anchor"><a class="heading-anchor" href="#prerequisites"><span></span></a>Prerequisites</h3>
+
+<p>The following software is required to use EMDK for Android:</p>
+
+<h4 id="windows" class="anchor"><a class="heading-anchor" href="#windows"><span></span></a>Windows</h4>
+
+<ul>
+<li>Windows 7, 8, 8.1, 10 (32- or 64-bit)</li>
+
+<li><a href="https://developer.android.com/studio/">Android Studio</a> 2.2 or higher (includes OpenJDK) </li>
+
+<li><a href="https://www.oracle.com/technetwork/java/javase/downloads/index.html">Java Development Kit (JDK)</a> 7u45 or higher (<strong>optional</strong>)</li>
+</ul>
+
+<h4 id="macos" class="anchor"><a class="heading-anchor" href="#macos"><span></span></a>Mac OS</h4>
+
+<ul>
+<li>Mac OS X (aka macOS) 10.10.5 Yosemite or later</li>
+
+<li><a href="https://developer.android.com/studio/">Android Studio</a> 2.2 or higher (includes OpenJDK)</li>
+
+<li><a href="https://www.oracle.com/technetwork/java/javase/downloads/index.html">Java Development Kit (JDK)</a> 7u75 or higher (<strong>optional</strong>)</li>
+</ul>
+
+<blockquote>
+  <p><strong>Note</strong>: Zebra recommends OpenJDK, which is bundled with Android Studio 2.2 and higher.</p>
+</blockquote>
+
+<hr>
+
+<h3 id="installemdkplugins" class="anchor"><a class="heading-anchor" href="#installemdkplugins"><span></span></a>Install EMDK Plug-ins</h3>
+
+<p>The following instructions apply to Android Studio, which is required to use EMDK for Andriod and must be installed to complete the steps below. If necessary, <a href="https://developer.android.com/studio/">install Android Studio</a> before proceeding. </p>
+
+<p><strong>Note</strong>: Mac OS and Windows dialog boxes might vary slightly. </p>
+
+<ol>
+<li><p><a href="#uninstallemdk">Uninstall prior EMDK installations</a> and related files, if any.  </p></li>
+
+<li><p><strong>Activate OpenJDK</strong>:<br>
+a. Open an Android Studio project (if not already open).<br>
+b. Select <strong>File -&gt; Project Structure</strong>.<br>
+c. In the left-hand pane <strong>select "SDK Location"</strong> (if not already selected).<br>
+d. Confirm that <strong>"Use embedded JDK (recommended)" is checked</strong>. Click OK.</p></li>
+
+<li><p><strong>Install the EMDK Profile Manager plug-in</strong>:<br>
+a. In <strong>Android Studio -&gt; Preferences.</strong><br>
+b. In the left-hand pane, <strong>select "Plugins"</strong> to bring up Plug-in settings.<br>
+c. <strong>Enter "emdk" in the search box</strong>:<br>
+•  If no result appears, skip to Step d.<br>
+<a href="assets/uninstall_02.png"><img alt="image" src="assets/uninstall_02.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br>
+•  If any version prior to 7.0 appears, <strong>select it and click the "Uninstall" button</strong>.<br>
+<a href="assets/uninstall_03.png"><img alt="image" src="assets/uninstall_03.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br>
+•  Click the <strong>"Restart Android Studio"</strong> button.<br>
+•  Select <strong>File -&gt; Settings.</strong><br>
+•  In the left-hand pane, <strong>select "Plugins"</strong> to bring up Plug-in settings.<br>
+•  Proceed to Step d.<br>
+d. <strong>Click "Browse repositories..."</strong>.<br>
+<a href="assets/browse_repos_01.png"><img alt="image" src="assets/browse_repos_01.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit. Dialog boxes might vary from one version to another</em>.<br>
+e. <strong>Enter "emdk" in the search box</strong>.<br>Then <strong>click "Search in repositories"</strong> as below:
+<a href="assets/install_plugin_01.png"><img alt="image" src="assets/install_plugin_01.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br>
+f. <strong>Select "EMDK for Android"</strong> and <strong>hit "Install"</strong> as below:<br> 
+<a href="assets/install_plugin_02.png"><img alt="image" src="assets/install_plugin_02.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br>
+g. Click the <strong>"Restart Android Studio"</strong> button:<br>
+<a href="assets/install_plugin_03.png"><img alt="image" src="assets/install_plugin_03.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br>
+h. <strong>Click "Restart"</strong> to confirm and restart Android Studio.<br> 
+<a href="assets/install_plugin_05.png"><img alt="image" src="assets/install_plugin_05.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br></p></li>
+
+<li><p><strong>Enable the EMDK SDK</strong>:<br>
+a. <strong>Create or open an Android project</strong>.<br>
+b. <strong>Navigate to the</strong> <code>build.gradle</code> <strong>file</strong> in the app module:<br>
+<a href="assets/gradle_01.png"><img alt="image" src="assets/gradle_01.png" class="img-responsive">
+</a><em>Click to enlarge; ESC to exit</em>.<br>
+c. <strong>Add the following line to the dependencies section</strong>:<br></p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+    dependencies </span><span class="pun">{</span><span class="pln">
+    compileOnly </span><span class="str">'com.symbol:emdk:x.x.x'</span><span class="pln">
+        </span><span class="pun">...</span><span class="pln">
+    </span><span class="pun">}</span></code></pre><aside id="check-sdk-dependency-repository" class="revision-note"><strong>Proposed addition · ZF-1c73a6736f146b60</strong><p><ins>If Gradle cannot resolve the EMDK SDK dependency, check the requested SDK version and the project’s repository configuration separately from the Android Studio plug-in installation. Zebra’s <a href="https://techdocs.zebra.com/emdk-for-android/13-0/guide/setup/#buildconfiguration">later Build Configuration guide</a> explains the transition away from JCenter and distinguishes SDK versions and Gradle plug-in versions. It does not establish that this legacy SDK coordinate is available from another repository.</ins></p><p><strong>Why:</strong> The archived developer reported an unresolved EMDK 7.0 dependency after an Android Studio update. The 7.0 installation step shows how to declare the coordinate but does not point to the repository transition guidance. The supplied report does not identify which repository endpoints were reached or why the dependency failed.</p></aside></li>
+
+<li><p><strong>Rebuild the project</strong> (Build -&gt; Make Project). </p></li>
+</ol>
+
+<h5 id="emdkapisarenowreadytouse" class="anchor"><a class="heading-anchor" href="#emdkapisarenowreadytouse"><span></span></a>EMDK APIs are now ready to use.</h5>
+
+<h4 id="notes" class="anchor"><a class="heading-anchor" href="#notes"><span></span></a>Notes</h4>
+
+<ul>
+<li>A plus sign ("+") can be substituted for a major or minor version number in the dependencies section. For example, declaring <code>com.symbol:emdk:7.1+</code> uses SDK versions 7.1 and newer.</li>
+
+<li>The Java version used to compile a project is based on the <code>compileSdkVersion</code> selected for the project. Different versions of Android support different versions of Java. If necessary, the default Java version can be overridden. <a href="https://developer.android.com/studio/intro/studio-config#jdk">Learn more</a>. </li>
+</ul>
+
+<hr>
+
+<h3 id="uninstallemdk" class="anchor"><a class="heading-anchor" href="#uninstallemdk"><span></span></a>Uninstall EMDK</h3>
+
+<h4 id="windows-1" class="anchor"><a class="heading-anchor" href="#windows-1"><span></span></a>Windows</h4>
+
+<ol>
+<li><strong>Close Android Studio</strong>, if open.</li>
+
+<li>From <strong>Windows -&gt; All Programs -&gt; Symbol EMDK for Android, select "Uninstall."</strong>  </li>
+
+<li><strong>Follow prompts</strong> to complete the uninstallation.</li>
+</ol>
+
+<h4 id="macos-1" class="anchor"><a class="heading-anchor" href="#macos-1"><span></span></a>Mac OS</h4>
+
+<p><strong>Note</strong>: This process references folders that are hidden by default. To unhide, see section below. </p>
+
+<p><strong>In the Mac OS Finder</strong>:</p>
+
+<ol>
+<li><strong>Remove SDK add-ons</strong>:
+
+
+<ul>
+<li>Navigate to the <code>/Users/[userName]/Library/Android/sdk/add-ons</code> directory.<br></li>
+
+<li>Remove any <code>addon-symbol_emdk-symbol-XX</code> folders.<br></li></ul>
+</li>
+
+<li><strong>Remove Wizard Core</strong>:
+
+
+<ul>
+<li>Navigate to the <code>/Users/Shared</code> directory.</li>
+
+<li><strong>Remove the "Symbol EMDK for Android" folder</strong>.</li></ul>
+</li>
+
+<li><strong>Remove Wizard plug-in</strong>:
+
+
+<ul>
+<li><strong>Open Applications</strong> folder.</li>
+
+<li>Locate and <strong>right-click Android Studio</strong> app.</li>
+
+<li><strong>Select "Show Package Contents"</strong> from the menu.</li>
+
+<li>Navigate to <code>Contents</code> -&gt; <code>plugins</code> directory.</li>
+
+<li><strong>Remove</strong> <code>com.symbol.emdk.wizard.intellijIdea</code> <strong>folder</strong>, if present.</li></ul>
+</li>
+</ol>
+
+<hr>
+
+<p><strong>To unhide Mac OS folders</strong>:</p>
+
+<ol>
+<li><p><strong>Open Terminal</strong> app (in Finder -&gt; Applications -&gt; Utilities).</p></li>
+
+<li><p><strong>Paste the following into Terminal</strong> window (and hit RETURN): </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+defaults write com</span><span class="pun">.</span><span class="pln">apple</span><span class="pun">.</span><span class="pln">finder </span><span class="typ">AppleShowAllFiles</span><span class="pln"> YES</span></code></pre></li>
+
+<li><p><strong>Right-click on the Finder icon</strong> (in the Dock) while holding the "Option/alt" key.</p></li>
+
+<li><p><strong>Select "Relaunch"</strong> from the menu to make hidden files visible. </p></li>
+
+<li><p><strong>To reverse, replace "YES" with "NO"</strong> in the Terminal command and repeat Step 3. </p></li>
+</ol><p></p>
+                                        
+
+
+                                    </article></main></body></html>
