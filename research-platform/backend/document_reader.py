@@ -115,6 +115,8 @@ FILES += (('/document-reader/dw113-launcher/assets/dw-profile-diagram.png', 'dw1
 
 FILES += (('/document-reader/mx154-filemgr/clean.html', 'mx154-filemgr/clean.html', 'text/html'), ('/document-reader/mx154-filemgr/index.html', 'mx154-filemgr/index.html', 'text/html'), ('/document-reader/mx154-filemgr/original.html', 'mx154-filemgr/original.html', 'text/html'), ('/document-reader/mx154-filemgr/provenance.html', 'mx154-filemgr/provenance.html', 'text/html'), ('/document-reader/mx154-filemgr/review.css', 'mx154-filemgr/review.css', 'text/css'))
 
+FILES += (('/document-reader/eb56-api-runtime/clean.html', 'eb56-api-runtime/clean.html', 'text/html'), ('/document-reader/eb56-api-runtime/index.html', 'eb56-api-runtime/index.html', 'text/html'), ('/document-reader/eb56-api-runtime/original.html', 'eb56-api-runtime/original.html', 'text/html'), ('/document-reader/eb56-api-runtime/provenance.html', 'eb56-api-runtime/provenance.html', 'text/html'), ('/document-reader/eb56-api-runtime/review.css', 'eb56-api-runtime/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

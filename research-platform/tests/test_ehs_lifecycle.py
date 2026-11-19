@@ -608,6 +608,14 @@ R49_TRANSITIONS = (('research-platform/backend/app.py', '7116d030a0cc04245e16cc3
 
 R50_TRANSITIONS = (('research-platform/backend/app.py', '3168a0f746aa50fc2afd0d06814b98f716552d0c', 'e01fe5f3ecc45677e5821da639d89c9b930ed3cb'), ('research-platform/tests/test_android_integration.py', 'c5ec3a473c47e3ec417d8c1636b67b80f41371e6', 'ce523930d9afd1274bf47672cfe2237d9a5782c7'), ('research-platform/tests/test_device_readiness.py', 'b5cf75fdafc2f03b16df4098112560344df7144b', 'd44c1b4fa5e12828339e6de938c6654c5c73270e'))
 
+def apply_r60_transition(expected):
+    updated = dict(expected)
+    for name, before, after in (('research-platform/backend/app.py', 'a76de12561c5a41a2c2d33b36c2596dc2c5273fc', '0ecb44863bed897eab59d90c04bef5e2e547bd11'), ('research-platform/tests/test_android_integration.py', 'dfa7473cc1cacaa0f5743b76835830813bb01428', 'b73f8e70bbd31b19b22231838ed50c2b9876e23d'), ('research-platform/tests/test_device_readiness.py', '424d7ee53a15a00a9669d4fb6c25400df995ad70', '4099930989960a864501e2eec4ac88bd05d24654')):
+        if updated.get(name) != before:
+            raise ValueError("R60 transition mismatch: " + name)
+        updated[name] = after
+    return updated
+
 def apply_r59_transition(expected):
     updated = dict(expected)
     for name, before, after in (('research-platform/backend/app.py', '9b43545fcce48e490368297016794c45c2762832', 'a76de12561c5a41a2c2d33b36c2596dc2c5273fc'), ('research-platform/tests/test_android_integration.py', '819988248b1d002c2fcdd0dde16972e585fd58a0', 'dfa7473cc1cacaa0f5743b76835830813bb01428'), ('research-platform/tests/test_device_readiness.py', '4222f9e488e94b38d2ab09288bfdb7a040dbfdb6', '424d7ee53a15a00a9669d4fb6c25400df995ad70')):
@@ -972,7 +980,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))))))))))))))))))))))))))))))))
+    expected = apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))))))))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1511,7 +1519,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 756)
+        self.assertEqual(len(manifest), 762)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1523,8 +1531,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_r59_inventory(files)
-        self.assertEqual(len(files), 813)
+        validate_r60_inventory(files)
+        self.assertEqual(len(files), 819)
 
 
 CHANGE_SCOPE = {
@@ -2024,7 +2032,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2686,3 +2694,11 @@ def validate_r59_inventory(files):
     if len(files) != 813 or len(set(files)) != 813 or not R59_FILES <= set(files):
         raise ValueError("Exact R59 inventory required")
     validate_r58_inventory(set(files)-R59_FILES)
+
+
+R60_FILES=frozenset(['research-platform/frontend/document-reader/eb56-api-runtime/clean.html', 'research-platform/frontend/document-reader/eb56-api-runtime/index.html', 'research-platform/frontend/document-reader/eb56-api-runtime/original.html', 'research-platform/frontend/document-reader/eb56-api-runtime/provenance.html', 'research-platform/frontend/document-reader/eb56-api-runtime/review.css', 'research-platform/tests/test_eb56_api_runtime.py'])
+
+def validate_r60_inventory(files):
+    if len(files) != 819 or len(set(files)) != 819 or not R60_FILES <= set(files):
+        raise ValueError("Exact R60 inventory required")
+    validate_r59_inventory(set(files)-R60_FILES)

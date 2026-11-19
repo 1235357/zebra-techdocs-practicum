@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Clean proposal | Enterprise Browser APIs</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/apioverview/#accessfromwebpages">Official API Overview</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/compatibility/">Compatibility Matrix</a></p><h1>Enterprise Browser APIs</h1><p>Enterprise Browser 5.6 · ZF-154b70722e6a1fe4 · Checked 2026-11-19 UTC</p><nav aria-label="Official Enterprise Browser 5.6 navigation"><a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/about">About</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/gettingstarted/">Start Here</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/tutorial/">Tutorials</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/samples">Sample Apps</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide">Guides</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/licensing">License</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/migration">Migrate</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/configreference">Config.xml</a> · <a href="https://techdocs.zebra.com/enterprise-browser/5-6/api">APIs</a></nav><nav aria-label="Review views"><a href="index.html#eb-runtime-boundary">Revision marks</a> · <a href="clean.html#eb-runtime-boundary">Clean revision</a> · <a href="original.html#accessfromwebpages">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This static capture preserves the Enterprise Browser 5.6 API Overview article and its displayed examples. The linked official guide is the reference for the full site and interactive controls.</p><article><p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview" rel="noopener noreferrer"><span></span></a>Overview</h2>
+
+<p>Enterprise Browser contains a runtime environment inside which a company's new or legacy HTML and JavaScript application pages and logic can be executed, controlled, and given interfaces to device hardware (i.e. scanners, card readers, etc.) through EB APIs. This guide provides an overview and basic guidance for using the APIs. The capabilities of individual APIs are detailed in each of the <a href="https://techdocs.zebra.com/enterprise-browser/5-6/api/" rel="noopener noreferrer">EB API Guides</a>. </p>
+
+<p>See the <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/" rel="noopener noreferrer">Migration Guides</a> for information about accessing PocketBrowser, RhoElements and other legacy APIs. </p>
+
+<p>See the <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/compatibility/" rel="noopener noreferrer">Compatibility Matrix</a> for API support information relating to specific operating systems and webkits. </p>
+
+<h2 id="usingjavascriptapis" class="anchor"><a class="heading-anchor" href="#usingjavascriptapis" rel="noopener noreferrer"><span></span></a>Using JavaScript APIs</h2>
+
+<p>The way in which Enterprise Browser APIs are enabled differs when the app is running from HTML stored on the device and when running on a server. Either way, the relevant JavaScript files must be referenced in the appropriate location in the HTML. </p>
+
+<h3 id="javascriptapifiles" class="anchor"><a class="heading-anchor" href="#javascriptapifiles" rel="noopener noreferrer"><span></span></a>JavaScript API Files</h3>
+
+<p>The Enterprise Browser installation by default adds a <code>C:/EnterpriseBrowser/JavaScriptFiles/</code> directory, inside of which are two additional directories:</p>
+
+<ul>
+<li><code>/EnterpriseBrowser/</code> - contains the Enterprise Browser JavaScript API files:
+
+
+<ul>
+<li><strong>ebapi-modules.js</strong> - includes all <code>EB.module</code> APIs </li>
+
+<li><strong>individual JS modules</strong> - for <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/optimization" rel="noopener noreferrer">optimizing footprint</a> by including only required modules</li></ul>
+</li>
+
+<li><code>/BackwardCompatibility/</code> - contains legacy PocketBrowser and RhoElements 2.x APIs:
+
+
+<ul>
+<li><strong>rhoapi-modules.js</strong> - for supporting RhoMobile applications</li>
+
+<li><strong>elements.js</strong> - for supporting RhoElements 2.x and PocketBrowser 2.x/3.x applications </li></ul>
+</li>
+</ul>
+
+<hr>
+
+<p><strong>Related Guides</strong>: </p>
+
+<ul>
+<li><strong><a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/pb2/" rel="noopener noreferrer">PocketBrowser 2.x Migration Guide</a></strong> </li>
+
+<li><strong><a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/pb3/" rel="noopener noreferrer">PocketBrowser 3.x Migration Guide</a></strong></li>
+
+<li><strong><a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/elements" rel="noopener noreferrer">RhoElements Migration Guide</a></strong></li>
+
+<li><strong><a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/rhomobile" rel="noopener noreferrer">RhoMobile Migration guide</a></strong></li>
+
+<li><strong><a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/optimization" rel="noopener noreferrer">Optimization Guide</a> -</strong> for help minimizing device memory footprint</li>
+</ul>
+
+<h4 id="accessfromwebpages" class="anchor"><a class="heading-anchor" href="#accessfromwebpages" rel="noopener noreferrer"><span></span></a>Access from web pages</h4>
+
+<p>When running web pages from a server, Enterprise Browser is essentially acting as a simple browser, loading the pages and executing any JavaScript within. To use the Enterprise Browser APIs from within an HTML app, the <code>ebapi-modules.js</code> must be stored on the web server in a location accessible to all of the app's pages. Typically this will be the same <code>/js</code> folder in which other JavaScript libraries are stored. </p>
+
+<section id="eb-runtime-boundary" class="addition"><p><strong>Using the same site in other browsers:</strong> Hosting or loading <code>ebapi-modules.js</code> supplies the JavaScript files, not the Enterprise Browser runtime. Use Enterprise Browser device APIs only in Enterprise Browser; check the <a href="https://techdocs.zebra.com/enterprise-browser/5-6/guide/compatibility/">API Compatibility Matrix</a> for your edition and target platform. If the same application also runs in a regular browser, give that browser a separate input path rather than relying on the Enterprise Browser APIs.</p></section><h4 id="accessfromlocalpages" class="anchor"><a class="heading-anchor" href="#accessfromlocalpages" rel="noopener noreferrer"><span></span></a>Access from local pages</h4>
+
+<p>To use the APIs on a device that's displaying locally-stored web pages, the API files must be stored on the device as well, and be in a location accessible by all of the app's pages. For example, if the HTML and API files are stored in <code>&lt;device-root&gt;\myApp</code>, then the HTML files would link to the <code>ebapi-modules.js</code> using the following relative path:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="tag">&lt;script</span><span class="pln"> </span><span class="atn">src</span><span class="pun">=</span><span class="atv">"ebapi-modules.js"</span><span class="pln"> </span><span class="atn">type</span><span class="pun">=</span><span class="atv">"text/javascript"</span><span class="tag">&gt;&lt;/script&gt;</span></code></pre>
+
+<h2 id="usinginstanceobjects" class="anchor"><a class="heading-anchor" href="#usinginstanceobjects" rel="noopener noreferrer"><span></span></a>Using Instance Objects</h2>
+
+<p>Some API classes support instance objects, allowing the developer to maintain their own objects and assign different properties to them. The following example shows how to save a reference to the device's front-facing camera to manipulate that camera's properties separately from the rear-facing camera:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="kwd">var</span><span class="pln"> laserScanner</span><span class="pun">;</span><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">enumerate</span><span class="pun">(</span><span class="kwd">function</span><span class="pln"> </span><span class="pun">(</span><span class="pln">e</span><span class="pun">){</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">e</span><span class="pun">.</span><span class="pln">scannerType </span><span class="pun">==</span><span class="pln"> </span><span class="str">'Laser'</span><span class="pun">){</span><span class="pln">
+        laserScanner </span><span class="pun">=</span><span class="pln"> e</span><span class="pun">;</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">};);</span></code></pre>
+
+<p>Next is to reference instance methods on that object:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="kwd">var</span><span class="pln"> laserScannerProperties </span><span class="pun">=</span><span class="pln"> </span><span class="pun">{</span><span class="pln">beamWidth</span><span class="pun">:</span><span class="pln">EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">BEAM_NARROW</span><span class="pun">,</span><span class="pln"> decodeVolume</span><span class="pun">:</span><span class="lit">5</span><span class="pun">};</span><span class="pln">
+
+laserScanner</span><span class="pun">.</span><span class="pln">enable</span><span class="pun">(</span><span class="pln">laserScannerProperties</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">function</span><span class="pun">(</span><span class="pln">e</span><span class="pun">){</span><span class="pln">
+        barcodeData </span><span class="pun">=</span><span class="pln"> e</span><span class="pun">.</span><span class="pln">data</span><span class="pun">;</span><span class="pln">
+    </span><span class="pun">});</span></code></pre>
+
+<h2 id="settingproperties" class="anchor"><a class="heading-anchor" href="#settingproperties" rel="noopener noreferrer"><span></span></a>Setting Properties</h2>
+
+<p>There are a few ways to set properties. </p>
+
+<h3 id="usingthedefaultinstance" class="anchor"><a class="heading-anchor" href="#usingthedefaultinstance" rel="noopener noreferrer"><span></span></a>Using the Default Instance</h3>
+
+<p>One way is to set properties is use the default instance of the API class. This will change the property of the object in a global sense until it is changed again (or the application is exited):</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Class</span><span class="pun">.</span><span class="typ">Property</span><span class="pln"> </span><span class="pun">=</span><span class="pln"> value</span><span class="pun">;</span></code></pre>
+
+<p>For example, the following snippet will turn off the <code>illuminationMode</code> for the default Barcode instance:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">illuminationMode</span><span class="pun">=</span><span class="str">'alwaysOff'</span><span class="pun">;</span></code></pre>
+
+<h3 id="usingspecialclassmethods" class="anchor"><a class="heading-anchor" href="#usingspecialclassmethods" rel="noopener noreferrer"><span></span></a>Using Special Class Methods</h3>
+
+<p>Properties also can be set using special class methods, as long as the class exposes such a method:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">setProperty</span><span class="pun">(</span><span class="str">'illuminationMode'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'alwaysOff'</span><span class="pun">);</span></code></pre>
+
+<p>A special class method can be used to set multiple properties in one line of code (again, if the class exposes such a method):</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="com">// An object of propertyName:value is passed into the setProperties method</span><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">setProperties</span><span class="pun">({</span><span class="pln">illuminationMode</span><span class="pun">:</span><span class="str">'alwaysOff'</span><span class="pun">,</span><span class="pln"> code128</span><span class="pun">:</span><span class="str">'enabled'</span><span class="pun">});</span></code></pre>
+
+<h3 id="usinganothermethod" class="anchor"><a class="heading-anchor" href="#usinganothermethod" rel="noopener noreferrer"><span></span></a>Using Another Method</h3>
+
+<p>Some methods support passing in a <code>propertyMap</code> as a parameter to a method. As with the <code>setProperties</code> method, this allows an object of multiple <code>propertyName:propertyValue</code> to be passed in:  </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="com">// Enable the default instance of Barcode with code128 enabled and illuminationMode off</span><span class="pln">
+</span><span class="com">// the first parameter of this method is a propertyMap</span><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">enable</span><span class="pun">({</span><span class="pln">illuminationMode</span><span class="pun">:</span><span class="str">'alwaysOff'</span><span class="pun">,</span><span class="pln"> code128</span><span class="pun">:</span><span class="str">'enabled'</span><span class="pun">},</span><span class="pln"> callbackHandler</span><span class="pun">());</span></code></pre>
+
+<blockquote>
+  <p>Note: When a parameter is of type propertyMap in the API reference, all possible values might not be shown in the documentation. However, any non-read only property listed can be used for that object class unless otherwise specified.</p>
+</blockquote>
+
+<h2 id="gettingproperties" class="anchor"><a class="heading-anchor" href="#gettingproperties" rel="noopener noreferrer"><span></span></a>Getting Properties</h2>
+
+<p>There are a few ways to get an object's property values. </p>
+
+<h3 id="readingvaluessynchronously" class="anchor"><a class="heading-anchor" href="#readingvaluessynchronously" rel="noopener noreferrer"><span></span></a>Reading Values Synchronously</h3>
+
+<p>The following examples use a synchronous method that will be blocking. The following example uses the <code>getProperty</code> class method. This method may not be available on all APIs.</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="kwd">var</span><span class="pln"> illumMode </span><span class="pun">=</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">getProperty</span><span class="pun">(</span><span class="str">'illuminationMode'</span><span class="pun">);</span></code></pre>
+
+<p>Use the <code>getProperties</code> method for a list of properties to expose. An array of property names to be retrieved is passed into this method, and a hash is returned containing the values of the properties: </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="com">// An object is returned by the getProperties method</span><span class="pln">
+</span><span class="kwd">var</span><span class="pln"> settingsObj </span><span class="pun">=</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">getProperties</span><span class="pun">([</span><span class="str">'illuminationMode'</span><span class="pun">,</span><span class="pln"> </span><span class="str">'code128'</span><span class="pun">]);</span><span class="pln">
+
+</span><span class="com">// The object properties will be the list of properties used</span><span class="pln">
+</span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">settingsObj</span><span class="pun">.</span><span class="pln">illuminationMode </span><span class="pun">==</span><span class="pln"> </span><span class="str">'alwaysOff'</span><span class="pun">)...</span></code></pre>
+
+<p>Use the <code>getAllProperties</code> method to get all properties of an object:    </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="kwd">var</span><span class="pln"> settingsObj </span><span class="pun">=</span><span class="pln"> EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">getAllProperties</span><span class="pun">();</span></code></pre>
+
+<blockquote>
+  <p>Note: Use this method sparingly. APIs such as Barcode have many properties and reading them all might cause an undesirable performance hit. </p>
+</blockquote>
+
+<h3 id="readingvaluesasynchronously" class="anchor"><a class="heading-anchor" href="#readingvaluesasynchronously" rel="noopener noreferrer"><span></span></a>Reading Values Asynchronously</h3>
+
+<p>There are a few ways to read properties in a non-blocking, asynchronous way by specifying a callback. The following code snippet uses a self-describing autonomous function that will execute when the callback is executed:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">getAllProperties</span><span class="pun">(</span><span class="kwd">function</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">){</span><span class="pln">
+    alert</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">.</span><span class="pln">code128</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">};);</span></code></pre>
+
+<p>The following code snippet also uses a self-describing anonymous function that will execute when the callback is executed, and also passes in other parameters:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">getProperties</span><span class="pun">([</span><span class="str">"autoEnter"</span><span class="pun">,</span><span class="str">"code128"</span><span class="pun">],</span><span class="pln"> </span><span class="kwd">function</span><span class="pln"> </span><span class="pun">(</span><span class="kwd">params</span><span class="pun">){</span><span class="pln">
+        alert</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">.</span><span class="pln">code128</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">};);</span></code></pre>
+
+<blockquote>
+  <p>Note: For methods that support callbacks, the callback function will always be the last parameter of the method.</p>
+</blockquote>
+
+<p>The following code snippet uses a function name for the callback instead of an anonymous function: </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">getAllProperties</span><span class="pun">(</span><span class="pln">fnPropertyPerser</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">));</span></code></pre>
+
+<h2 id="handlingcallbacks" class="anchor"><a class="heading-anchor" href="#handlingcallbacks" rel="noopener noreferrer"><span></span></a>Handling Callbacks</h2>
+
+<p>Some methods support a callback for returning information in an unblocking, asynchronous way. This is indicated in the documentation by the <code>callback</code> parameter: </p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">take</span><span class="pun">(</span><span class="pln">HASH propertyMap</span><span class="pun">,</span><span class="pln"> </span><span class="typ">CallbackHandler</span><span class="pln"> callback</span><span class="pun">)</span></code></pre>
+
+<p>The <code>callback</code> parameter will either be marked as &lt;span class="label label-info"&gt;Optional&lt;/span&gt; or &lt;span class="label label-warning"&gt;Mandatory&lt;/span&gt;. Be sure to check the type of object the <code>callback</code> will be returning as well as the list of available <code>callback</code> parameters for each method. Typically the <code>callback</code> will return an object with a pre-defined set of objects that can be accessed for information.</p>
+
+<h3 id="callbackasanonymousfunction" class="anchor"><a class="heading-anchor" href="#callbackasanonymousfunction" rel="noopener noreferrer"><span></span></a>Callback as anonymous function</h3>
+
+<p>The following code snippet enables the hardware barcode button. Upon scanning a barcode, the anonymous function will be executed:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+</span><span class="com">// The documentation will list the callback type as well as callback parameters that are available</span><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">enable</span><span class="pun">({},</span><span class="kwd">function</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">){</span><span class="pln">
+    alert</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">.</span><span class="pln">data</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">};);</span></code></pre>
+
+<h3 id="callbackasajavascriptfunction" class="anchor"><a class="heading-anchor" href="#callbackasajavascriptfunction" rel="noopener noreferrer"><span></span></a>Callback as a JavaScript function</h3>
+
+<p>The following code snippet enables the hardware barcode button. Upon scanning a barcode, it then calls the <code>mycallbackhandler</code> JavaScript function:</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="pln">
+EB</span><span class="pun">.</span><span class="typ">Barcode</span><span class="pun">.</span><span class="pln">enable</span><span class="pun">({},</span><span class="pln"> mycallbackHandler</span><span class="pun">);</span><span class="pln">
+
+</span><span class="kwd">function</span><span class="pln"> mycallbackHandler</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">){</span><span class="pln">
+</span><span class="com">// The documentation will list the callback type as well as callback parameters that are available</span><span class="pln">
+    alert</span><span class="pun">(</span><span class="kwd">params</span><span class="pun">.</span><span class="pln">data</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">}</span></code></pre><p></p>
+                                        
+
+
+                                    </article></main></body></html>
