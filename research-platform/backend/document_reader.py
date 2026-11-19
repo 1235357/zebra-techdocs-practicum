@@ -77,6 +77,8 @@ FILES += (('/document-reader/xamarin80-uimgr/assets/mx131_activity.png', 'xamari
 
 FILES += (('/document-reader/eb16-printer/assets/camera_source.png', 'eb16-printer/assets/camera_source.png', 'image/png'), ('/document-reader/eb16-printer/assets/right-click_view_source.png', 'eb16-printer/assets/right-click_view_source.png', 'image/png'), ('/document-reader/eb16-printer/clean.html', 'eb16-printer/clean.html', 'text/html'), ('/document-reader/eb16-printer/index.html', 'eb16-printer/index.html', 'text/html'), ('/document-reader/eb16-printer/original.html', 'eb16-printer/original.html', 'text/html'), ('/document-reader/eb16-printer/provenance.html', 'eb16-printer/provenance.html', 'text/html'), ('/document-reader/eb16-printer/review.css', 'eb16-printer/review.css', 'text/css'))
 
+FILES += (('/document-reader/oeminfo-properties/clean.html', 'oeminfo-properties/clean.html', 'text/html'), ('/document-reader/oeminfo-properties/index.html', 'oeminfo-properties/index.html', 'text/html'), ('/document-reader/oeminfo-properties/original.html', 'oeminfo-properties/original.html', 'text/html'), ('/document-reader/oeminfo-properties/provenance.html', 'oeminfo-properties/provenance.html', 'text/html'), ('/document-reader/oeminfo-properties/review.css', 'oeminfo-properties/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

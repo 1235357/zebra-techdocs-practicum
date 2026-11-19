@@ -584,6 +584,16 @@ XAMARIN80_TRANSITIONS = (('research-platform/backend/app.py', '1717f9c131ea0b0f1
 
 EB16_PRINTER_TRANSITIONS = (('research-platform/backend/app.py', '0c53b6c89b27f907d1c1d7bfdf01760891ea0799', '86261a36d0cc2587af661d217d4ed9da3d69ecae'), ('research-platform/tests/test_android_integration.py', '8fe50988e81b9c4a508927183059fd3bd57a4f17', 'd843acd48564ee001e2e9c4fa5fa839798f0d4c0'), ('research-platform/tests/test_device_readiness.py', '150446d4f078818006c969799a9cfc76bb21648b', '18542c2974f4cafba4501cb2a48f56df9b533708'))
 
+OEMINFO_BATCH_TRANSITIONS = (('research-platform/backend/app.py', '86261a36d0cc2587af661d217d4ed9da3d69ecae', '3d27f09bc992381c17f9ccaba81147cdf7e4e4ab'), ('research-platform/tests/test_android_integration.py', 'd843acd48564ee001e2e9c4fa5fa839798f0d4c0', '6a21e6ac26dd4ef0fd7e2ece16bc44c59d2b06c9'), ('research-platform/tests/test_device_readiness.py', '18542c2974f4cafba4501cb2a48f56df9b533708', '8e9fb1c3cbf7ffd35018f60ab7c0256e1c49e2cc'))
+
+def apply_oeminfo_batch_transition(expected):
+    updated = dict(expected)
+    for name, before, after in OEMINFO_BATCH_TRANSITIONS:
+        if updated.get(name) != before:
+            raise ValueError("OEMinfo batch transition mismatch: " + name)
+        updated[name] = after
+    return updated
+
 def apply_eb16_printer_transition(expected):
     updated = dict(expected)
     for name, before, after in EB16_PRINTER_TRANSITIONS:
@@ -796,7 +806,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))
+    expected = apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1335,7 +1345,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 611)
+        self.assertEqual(len(manifest), 617)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1347,8 +1357,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_eb16_printer_inventory(files)
-        self.assertEqual(len(files), 668)
+        validate_oeminfo_batch_inventory(files)
+        self.assertEqual(len(files), 674)
 
 
 CHANGE_SCOPE = {
@@ -1848,7 +1858,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2350,3 +2360,11 @@ def validate_eb16_printer_inventory(files):
     if len(files) != 668 or len(set(files)) != 668 or not EB16_PRINTER_FILES <= set(files):
         raise ValueError("Exact EB16 printer inventory required")
     validate_xamarin80_inventory(set(files) - EB16_PRINTER_FILES)
+
+
+OEMINFO_BATCH_FILES = frozenset(('research-platform/frontend/document-reader/oeminfo-properties/clean.html', 'research-platform/frontend/document-reader/oeminfo-properties/index.html', 'research-platform/frontend/document-reader/oeminfo-properties/original.html', 'research-platform/frontend/document-reader/oeminfo-properties/provenance.html', 'research-platform/frontend/document-reader/oeminfo-properties/review.css', 'research-platform/tests/test_oeminfo_shared_batch.py'))
+
+def validate_oeminfo_batch_inventory(files):
+    if len(files) != 674 or len(set(files)) != 674 or not OEMINFO_BATCH_FILES <= set(files):
+        raise ValueError("Exact OEMinfo batch inventory required")
+    validate_eb16_printer_inventory(set(files) - OEMINFO_BATCH_FILES)
