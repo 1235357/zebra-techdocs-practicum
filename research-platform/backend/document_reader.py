@@ -83,6 +83,8 @@ FILES += (('/document-reader/eb56-rhofile/clean.html', 'eb56-rhofile/clean.html'
 
 FILES += (('/document-reader/dw15-switch-profile/clean.html', 'dw15-switch-profile/clean.html', 'text/html'), ('/document-reader/dw15-switch-profile/index.html', 'dw15-switch-profile/index.html', 'text/html'), ('/document-reader/dw15-switch-profile/original.html', 'dw15-switch-profile/original.html', 'text/html'), ('/document-reader/dw15-switch-profile/review.css', 'dw15-switch-profile/review.css', 'text/css'))
 
+FILES += (('/document-reader/stagenow522-nav/assets/mx131_activity.png', 'stagenow522-nav/assets/mx131_activity.png', 'image/png'), ('/document-reader/stagenow522-nav/clean.html', 'stagenow522-nav/clean.html', 'text/html'), ('/document-reader/stagenow522-nav/index.html', 'stagenow522-nav/index.html', 'text/html'), ('/document-reader/stagenow522-nav/original.html', 'stagenow522-nav/original.html', 'text/html'), ('/document-reader/stagenow522-nav/review.css', 'stagenow522-nav/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

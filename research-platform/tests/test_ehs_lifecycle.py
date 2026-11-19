@@ -590,6 +590,16 @@ EB56_RHOFILE_TRANSITIONS = (('research-platform/backend/app.py', '3d27f09bc99238
 
 R40_TRANSITIONS = (('research-platform/backend/app.py', 'e8f487f5388b3931d728896fd7fd7231c0d1451e', 'a667bd5394c7ef526a44d925ffc15f4a9396bf0a'), ('research-platform/tests/test_android_integration.py', '956844e4896301ca848289ea16b1d71c5ebbdd21', 'fff283f76710cf4e5cbbe0bf1181f52ca26ef60f'), ('research-platform/tests/test_device_readiness.py', '95cda5acaa81162aee2cc11910bbff9d247fab9f', '64bcd92bc320b37e435978e53b5a6eb55018fbfb'))
 
+R41_TRANSITIONS = (('research-platform/backend/app.py', 'a667bd5394c7ef526a44d925ffc15f4a9396bf0a', 'a64c8cb273492285e9a8d6520812dea41e477c03'), ('research-platform/tests/test_android_integration.py', 'fff283f76710cf4e5cbbe0bf1181f52ca26ef60f', '694c3762bc363b2c827e8742b6a683e8ab9f647b'), ('research-platform/tests/test_device_readiness.py', '64bcd92bc320b37e435978e53b5a6eb55018fbfb', 'e27632f15f1833e98ca24e267790176caf7a8290'))
+
+def apply_r41_transition(expected):
+    updated = dict(expected)
+    for name, before, after in R41_TRANSITIONS:
+        if updated.get(name) != before:
+            raise ValueError("R41 transition mismatch: " + name)
+        updated[name] = after
+    return updated
+
 def apply_r40_transition(expected):
     updated = dict(expected)
     for name, before, after in R40_TRANSITIONS:
@@ -826,7 +836,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))))))))))))))))))))))))))
+    expected = apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1365,7 +1375,7 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 628)
+        self.assertEqual(len(manifest), 634)
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1377,8 +1387,8 @@ class EHSLifecycleTests(unittest.TestCase):
             with self.subTest(path=relative):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
-        validate_r40_inventory(files)
-        self.assertEqual(len(files), 685)
+        validate_r41_inventory(files)
+        self.assertEqual(len(files), 691)
 
 
 CHANGE_SCOPE = {
@@ -1878,7 +1888,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2404,3 +2414,11 @@ def validate_r40_inventory(files):
     if len(files) != 685 or len(set(files)) != 685 or not R40_FILES <= set(files):
         raise ValueError("Exact R40 inventory required")
     validate_eb56_rhofile_inventory(set(files) - R40_FILES)
+
+
+R41_FILES = frozenset(('research-platform/frontend/document-reader/stagenow522-nav/assets/mx131_activity.png', 'research-platform/frontend/document-reader/stagenow522-nav/clean.html', 'research-platform/frontend/document-reader/stagenow522-nav/index.html', 'research-platform/frontend/document-reader/stagenow522-nav/original.html', 'research-platform/frontend/document-reader/stagenow522-nav/review.css', 'research-platform/tests/test_stage522_release.py'))
+
+def validate_r41_inventory(files):
+    if len(files) != 691 or len(set(files)) != 691 or not R41_FILES <= set(files):
+        raise ValueError("Exact R41 inventory required")
+    validate_r40_inventory(set(files) - R41_FILES)
