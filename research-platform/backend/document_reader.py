@@ -35,6 +35,8 @@ FILES += (('/document-reader/emdk-scanning11/assets/home_screen.png', 'emdk-scan
 
 FILES += (('/document-reader/stagenow-filemgr54/clean.html', 'stagenow-filemgr54/clean.html', 'text/html'), ('/document-reader/stagenow-filemgr54/index.html', 'stagenow-filemgr54/index.html', 'text/html'), ('/document-reader/stagenow-filemgr54/original.html', 'stagenow-filemgr54/original.html', 'text/html'), ('/document-reader/stagenow-filemgr54/provenance.html', 'stagenow-filemgr54/provenance.html', 'text/html'), ('/document-reader/stagenow-filemgr54/review.css', 'stagenow-filemgr54/review.css', 'text/css'))
 
+FILES += (('/document-reader/datawedge-rfid15/assets/nested_bundles_labelled.png', 'datawedge-rfid15/assets/nested_bundles_labelled.png', 'image/png'), ('/document-reader/datawedge-rfid15/assets/setconfig_nested.jpg', 'datawedge-rfid15/assets/setconfig_nested.jpg', 'image/jpeg'), ('/document-reader/datawedge-rfid15/clean.html', 'datawedge-rfid15/clean.html', 'text/html'), ('/document-reader/datawedge-rfid15/index.html', 'datawedge-rfid15/index.html', 'text/html'), ('/document-reader/datawedge-rfid15/original.html', 'datawedge-rfid15/original.html', 'text/html'), ('/document-reader/datawedge-rfid15/provenance.html', 'datawedge-rfid15/provenance.html', 'text/html'), ('/document-reader/datawedge-rfid15/review.css', 'datawedge-rfid15/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

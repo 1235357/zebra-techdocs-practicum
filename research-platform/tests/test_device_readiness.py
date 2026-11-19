@@ -506,6 +506,17 @@ EMDK_SCAN_LIFECYCLE_TRANSITIONS = (('research-platform/backend/app.py', '7fe7451
   
 STAGENOW_TARGET_TRANSITIONS = (('research-platform/backend/app.py', '7a4fe59ed900b4dc32a247146609d3704b86ca50', '5ac70cbe101a5d9d49f3c1fda85188f59b744d84'), ('research-platform/tests/test_android_integration.py', 'a59506f388ad0a54e4ccdf44e5e7818f4c6e8b62', '30ce4a1fbf971fd3e1ec787ef4f6976a75ec789b'))
   
+RFID_REPORTING_TRANSITIONS = (('research-platform/backend/app.py', '5ac70cbe101a5d9d49f3c1fda85188f59b744d84', '95c860f401cd3851fc763ba4c0a1cf8b02ebe072'), ('research-platform/tests/test_android_integration.py', '30ce4a1fbf971fd3e1ec787ef4f6976a75ec789b', '0f40de2aaf4554dce3e31e54428832012dbd7c8c'))
+  
+def apply_rfid_reporting_transition(expected):
+    updated = dict(expected)
+    for name, original, revised in RFID_REPORTING_TRANSITIONS:
+        if updated.get(name) != original:
+            raise ValueError('RFID reporting transition mismatch: ' + name)
+        updated[name] = revised
+    return updated
+
+
 def apply_stagenow_target_transition(expected):
     updated = dict(expected)
     for name, original, revised in STAGENOW_TARGET_TRANSITIONS:
@@ -538,7 +549,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
-    expected = apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))
+    expected = apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected)))))))
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -1804,7 +1815,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))
         self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
