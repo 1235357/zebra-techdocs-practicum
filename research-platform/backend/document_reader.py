@@ -49,6 +49,8 @@ FILES += (('/document-reader/eb-intent30/clean.html', 'eb-intent30/clean.html', 
 
 FILES += (('/document-reader/dw15-faq/assets/version_selector.png', 'dw15-faq/assets/version_selector.png', 'image/png'), ('/document-reader/dw15-faq/clean.html', 'dw15-faq/clean.html', 'text/html'), ('/document-reader/dw15-faq/index.html', 'dw15-faq/index.html', 'text/html'), ('/document-reader/dw15-faq/original.html', 'dw15-faq/original.html', 'text/html'), ('/document-reader/dw15-faq/provenance.html', 'dw15-faq/provenance.html', 'text/html'), ('/document-reader/dw15-faq/review.css', 'dw15-faq/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw11-result/clean.html', 'dw11-result/clean.html', 'text/html'), ('/document-reader/dw11-result/index.html', 'dw11-result/index.html', 'text/html'), ('/document-reader/dw11-result/original.html', 'dw11-result/original.html', 'text/html'), ('/document-reader/dw11-result/provenance.html', 'dw11-result/provenance.html', 'text/html'), ('/document-reader/dw11-result/review.css', 'dw11-result/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

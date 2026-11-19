@@ -1,0 +1,453 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Intent Result Codes | DataWedge 11.3</title><link rel="stylesheet" href="review.css"><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/api/resultinfo/#generateandreceiveresultcodes">Official source</a> · <a href="provenance.html">Evidence</a><p>DataWedge 11.3 · Source checked 2026-11-19 UTC · Proposed revision</p><nav aria-label="Review views"><a href="index.html#command-status-and-result-details" aria-current="page">Revision marks</a> · <a href="clean.html#command-status-and-result-details">Clean revision</a> · <a href="original.html#generateandreceiveresultcodes">Original</a></nav></header><main><h1>Intent Result Codes</h1><nav aria-label="DataWedge navigation"><a href="https://techdocs.zebra.com/datawedge/11-3/guide/about">About</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/gettingstarted">Get Started</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/profiles">Profiles</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/programmers-guides">Guides</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/matrix">Feature Matrix</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/api">APIs</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/samples">Samples</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/faq">FAQ</a></nav><article><p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview"><span></span></a>Overview</h2>
+
+<p>Introduced in DataWedge 6.5.</p>
+
+<p><strong>Intent result codes deliver status information about DataWedge API commands</strong> to help developers determine the flow of data and the function of their business logic. Result codes are implemented with some of the APIs Introduced in DataWedge 6.5 and have been added to many APIs that existed previously.</p>
+
+<p>Result codes are accessed using the <code>RESULT_INFO</code> intent mechanism, which returns error codes if the app includes the intent extras <code>SEND_RESULT</code> and <code>COMMAND_IDENTIFIER</code> as shown in the prototype below. See the <a href="#example">Example section</a> below for code showing how to register the app to receive result codes.</p>
+
+<h3 id="functionprototype" class="anchor"><a class="heading-anchor" href="#functionprototype"><span></span></a>Function Prototype</h3>
+
+<pre class="prettyprint prettyprinted"><code><span class="com">// send the intent</span><span class="pln">
+</span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.CREATE_PROFILE"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Profile007"</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">// request and identify the result code</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="str">"LAST_RESULT"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported values: NONE, LAST_RESULT, COMPLETE_RESULT</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">,</span><span class="str">"123456789"</span><span class="pun">);</span><span class="pln">
+</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span></code></pre>
+
+<h3 id="parameters" class="anchor"><a class="heading-anchor" href="#parameters"><span></span></a>Parameters</h3>
+
+<p><strong>RESULT</strong> [String]: Success/failure of the operation</p>
+
+<p><strong>COMMAND</strong> [String]: Name of the received intent command</p>
+
+<p><strong>COMMAND_IDENTIFIER</strong> [String]: Optional parameter for linking results to a specific command</p>
+
+<p><strong>SEND_RESULT</strong> [String]: Accepts the following values in DataWedge 7.1 or higher. (DataWedge versions lower than 7.1 accept only TRUE and FALSE).</p>
+
+<ul>
+<li><strong>NONE</strong>: No result returned to the application. (This is equivalent to FALSE for DataWedge versions lower than 7.1).</li>
+
+<li><strong>LAST_RESULT</strong>: Sends the result info for the last executed module. If the user sends multiple plugins, the result info is returned for the last plugin sent. (This is equivalent to TRUE for versions lower than DataWedge 7.1).
+E.g.: Send BARCODE, SIMULSCAN and SERIAL plugins in order. The result info received by the application returns results from the SERIAL plugin only.</li>
+
+<li><strong>COMPLETE_RESULT</strong>: Returns a list of result info for each and every plugin if multiple plugins are sent.</li>
+</ul>
+
+<p><strong>RESULT_INFO</strong> [Bundle]: Can contain any of the fields below depending on the API in use:</p>
+
+<ul>
+<li><p><strong>PREVIOUS_DEFAULT_PROFILE -</strong> Specifies the previous default Profile when setting a new default Profile</p></li>
+
+<li><p><strong>PREVIOUS_PROFILE -</strong> Specifies the previous Profile in the parameter when switching and renaming a Profile</p></li>
+
+<li><p><strong>PROFILE_NAME -</strong> Always the current or next Profile name</p></li>
+
+<li><p><strong>RESULT_CODE -</strong> One of the possible result codes shown in list table</p></li>
+
+<li><p><strong>SOURCE_PROFILE_NAME -</strong> Specifies the source Profile when cloning a Profile</p></li>
+
+<li><p><strong>RESULT_CODE -</strong> returned only for FAILURE. Can contain any of the fields below depending on the API in use:</p></li>
+
+<li><p><strong>APP_ALREADY_ASSOCIATED -</strong> An attempt was made to associate an app that was already associated with another Profile</p></li>
+
+<li><p><strong>BUNDLE_EMPTY -</strong> The bundle contains no data</p></li>
+
+<li><p><strong>DATAWEDGE_ALREADY_DISABLED -</strong> An attempt was made to disable DataWedge when it was already disabled</p></li>
+
+<li><p><strong>DATAWEDGE_ALREADY_ENABLED -</strong> An attempt was made to enable DataWedge when it was already enabled</p></li>
+
+<li><p><strong>DATAWEDGE_DISABLED -</strong> An attempt was made to perform an operation when DataWedge was disabled</p></li>
+
+<li><p><strong>INPUT_NOT_ENABLED -</strong> An attempt was made to acquire data when the Barcode or SimulScan plug-in was disabled</p></li>
+
+<li><p><strong>OPERATION_NOT_ALLOWED -</strong> An attempt was made to rename or delete a protected Profile or to associate an app with Profile0</p></li>
+
+<li><p><strong>PARAMETER_INVALID -</strong> The passed parameters were empty, null or invalid</p></li>
+
+<li><p><strong>PLUGIN_NOT_SUPPORTED -</strong> An attempt was made to configure a plug-in that is not supported by DataWedge intent APIs</p></li>
+
+<li><p><strong>PLUGIN_BUNDLE_INVALID -</strong> A passed plug-in parameter bundle is empty or contains insufficient information</p></li>
+
+<li><p><strong>PROFILE_ALREADY_EXISTS -</strong> An attempt was made to create, clone or rename a Profile with a name that already exists</p></li>
+
+<li><p><strong>PROFILE_ALREADY_SET -</strong> An attempt was made to set the default Profile as the default Profile</p></li>
+
+<li><p><strong>PROFILE_DISABLED -</strong> An attempt was made to perform an operation on a disabled Profile</p></li>
+
+<li><p><strong>PLUGIN_DISABLED_IN_CONFIG -</strong> An attempt was made to enable or disable the scanner when barcode plug-in was disabled manually from the DataWedge UI</p></li>
+
+<li><p><strong>PROFILE_HAS_APP_ASSOCIATION -</strong> An attempt was made to switch to or set as the default a Profile that is already associated with another app</p></li>
+
+<li><p><strong>PROFILE_NAME_EMPTY -</strong> An attempt was made to configure an empty Profile name</p></li>
+
+<li><p><strong>PROFILE_NOT_FOUND -</strong> An attempt was made to perform an operation on a Profile that does not exist</p></li>
+
+<li><p><strong>SCANNER_ALREADY_DISABLED -</strong> An attempt was made to disable a scanner that is already disabled</p></li>
+
+<li><p><strong>SCANNER_ALREADY_ENABLED -</strong> An attempt was made to enable a scanner that is already enabled</p></li>
+
+<li><p><strong>SCANNER_DISABLE_FAILED -</strong> An exception occurred while disabling the scanner</p></li>
+
+<li><p><strong>SCANNER_ENABLE_FAILED -</strong> An exception occurred while enabling the scanner</p></li>
+
+<li><p><strong>UNKNOWN -</strong> An unidentified error occurred</p></li>
+</ul>
+
+<h2 id="examplecode" class="anchor"><a class="heading-anchor" href="#examplecode"><span></span></a>Example Code</h2>
+
+<pre class="prettyprint prettyprinted"><code><span class="com">//SENDING THE INTENT</span><span class="pln">
+</span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.RESTORE_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">""</span><span class="pun">);</span><span class="pln">
+</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast </span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span></code></pre>
+
+<h3 id="generateandreceiveresultcodes" class="anchor"><a class="heading-anchor" href="#generateandreceiveresultcodes"><span></span></a>Generate and receive result codes</h3>
+
+<p>Command and configuration intent parameters determine whether to send result codes (disabled by default). When using <code>SEND_RESULT</code>, the <code>COMMAND_IDENTIFIER</code> is used to match the result code with the originating intent. Sample usage of these parameters is shown below.</p>
+
+<p id="command-status-and-result-details" class="revision"><strong>Added:</strong> <ins>In this example, the receiver reads <code>COMMAND</code> and <code>RESULT</code> separately from <code>RESULT_INFO</code>. Use the command and its result to track completion; read details only when present. If the app also consumes scans, handle decoded data separately using the configured <a href="https://techdocs.zebra.com/datawedge/11-3/guide/output/intent/">Intent Output</a> action and payload.</ins></p><aside id="result-evidence" class="evidence">This annotation explains the existing generic example. It does not establish a device cause or assert that every successful result omits details. <a href="provenance.html">Case evidence</a>.</aside><p><strong>Note: Modify this generic code to match the API being used</strong>.</p>
+
+<pre class="prettyprint prettyprinted"><code><span class="com">// send the intent</span><span class="pln">
+</span><span class="typ">Intent</span><span class="pln"> i </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.CREATE_PROFILE"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Profile007"</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">// request and identify the result code</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="str">"LAST_RESULT"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported values: NONE, LAST_RESULT, COMPLETE_RESULT</span><span class="pln">
+i</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">,</span><span class="str">"123456789"</span><span class="pun">);</span><span class="pln">
+</span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">i</span><span class="pun">);</span><span class="pln">
+
+</span><span class="com">// register to receive the result</span><span class="pln">
+</span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onReceive</span><span class="pun">(</span><span class="typ">Context</span><span class="pln"> context</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Intent</span><span class="pln"> intent</span><span class="pun">){</span><span class="pln">
+
+    </span><span class="typ">String</span><span class="pln"> command </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND"</span><span class="pun">);</span><span class="pln">
+    </span><span class="typ">String</span><span class="pln"> commandidentifier </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">);</span><span class="pln">
+    </span><span class="typ">String</span><span class="pln"> result </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"RESULT"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bundle </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">String</span><span class="pln"> resultInfo </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+    </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">)){</span><span class="pln">
+        bundle </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getBundleExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">);</span><span class="pln">
+        </span><span class="typ">Set</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> keys </span><span class="pun">=</span><span class="pln"> bundle</span><span class="pun">.</span><span class="pln">keySet</span><span class="pun">();</span><span class="pln">
+        </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> key</span><span class="pun">:</span><span class="pln"> keys</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+            resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pun">+</span><span class="pln">bundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">)</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+
+    </span><span class="typ">String</span><span class="pln"> text </span><span class="pun">=</span><span class="pln"> </span><span class="str">"Command: "</span><span class="pun">+</span><span class="pln">command</span><span class="pun">+</span><span class="str">"\n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln">
+            </span><span class="str">"Result: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln">result</span><span class="pun">+</span><span class="str">"\n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln">
+            </span><span class="str">"Result Info: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln">resultInfo </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln">
+            </span><span class="str">"CID:"</span><span class="pun">+</span><span class="pln">commandidentifier</span><span class="pun">;</span><span class="pln">
+
+    </span><span class="typ">Toast</span><span class="pun">.</span><span class="pln">makeText</span><span class="pun">(</span><span class="pln">context</span><span class="pun">,</span><span class="pln"> text</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Toast</span><span class="pun">.</span><span class="pln">LENGTH_LONG</span><span class="pun">).</span><span class="pln">show</span><span class="pun">();</span><span class="pln">
+
+</span><span class="pun">};</span></code></pre>
+
+<h3 id="generateandreceiveresultcodesformultiplemodulespluginsapp_listanddatacaptureplus" class="anchor"><a class="heading-anchor" href="#generateandreceiveresultcodesformultiplemodulespluginsapp_listanddatacaptureplus"><span></span></a>Generate and receive result codes for multiple modules (plugins, APP_LIST, and Data Capture Plus)</h3>
+
+<pre class="prettyprint prettyprinted"><code><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> setConfig</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+    </span><span class="com">// SetConfig [Start]</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bMain </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigIntent </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsIntent </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bParamsIntent</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"intent_output_enabled"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bParamsIntent</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"intent_action"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"com.symbol.dwudiusertokens.udi"</span><span class="pun">);</span><span class="pln">
+    bParamsIntent</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"intent_category"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"zebra.intent.dwudiusertokens.UDI"</span><span class="pun">);</span><span class="pln">
+    bParamsIntent</span><span class="pun">.</span><span class="pln">putInt</span><span class="pun">(</span><span class="str">"intent_delivery"</span><span class="pun">,</span><span class="pln"> </span><span class="lit">5</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Use "0" for Start Activity, "1" for Start Service, "2" for Broadcast, "3" for start foreground service</span><span class="pln">
+    bConfigIntent</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PLUGIN_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"INTENT"</span><span class="pun">);</span><span class="pln">
+    bConfigIntent</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+    bConfigIntent</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsIntent</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigSimulScan </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsSimulScan </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"simulscan_input_enabled"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"simulscan_input_source"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Imager"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported values: Camera, Imager, Default</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"simulscan_region_separator"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"TAB"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values:None, TAB, CR, LF, NONE</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"simulscan_log_dir"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"/storage/zebra/intent/"</span><span class="pun">);</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"simulscan_enable_timestamp"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> templateParamsBundle </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    templateParamsBundle</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dynamic_quantity"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"99"</span><span class="pun">);</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"simulscan_template"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"UserDefinedQuantity.xml"</span><span class="pun">);</span><span class="pln"> </span><span class="com">// Ex:  UserDefinedQuantity.xml, Default - BankCheck.xml, Default - Barcode 1.xml, Default - Barcode 10.xml, Default - Barcode 2.xml, Default - Barcode 4.xml, Default - Barcode 5.xml, Default - BookNumber.xml, Default - DocCap + Optional Barcode.xml, Default - DocCap + Required Barcode.xml, Default - TravelDoc.xml, Default - Unstructured Multi-Line.xml, Default - Unstructured Single Line.xml</span><span class="pln">
+    bParamsSimulScan</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"simulscan_template_params"</span><span class="pun">,</span><span class="pln">templateParamsBundle</span><span class="pun">);</span><span class="pln">
+
+    bConfigSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PLUGIN_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"SIMULSCAN"</span><span class="pun">);</span><span class="pln">
+    bConfigSimulScan</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+    bConfigSimulScan</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsSimulScan</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigBarcode </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsBarcode </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bParamsBarcode</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"scanner_selection"</span><span class="pun">,</span><span class="str">"auto"</span><span class="pun">);</span><span class="pln">
+    bParamsBarcode</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"scanner_input_enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bConfigBarcode</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PLUGIN_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"BARCODE"</span><span class="pun">);</span><span class="pln">
+    bConfigBarcode</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+    bConfigBarcode</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsBarcode</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigMSR </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsMSR </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bParamsMSR</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"msr_input_enabled"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bConfigMSR</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PLUGIN_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"MSR"</span><span class="pun">);</span><span class="pln">
+    bConfigMSR</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+    bConfigMSR</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsMSR</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigIPOutput </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsIPOutput </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bParamsIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"ip_output_enabled"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bParamsIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"ip_output_ip_wedge_enabled"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+    bParamsIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"ip_output_protocol"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"UDP"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values: TCP: UDP</span><span class="pln">
+    bParamsIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"ip_output_address"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"192.168.0.1"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values : IP Address format</span><span class="pln">
+    bParamsIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"ip_output_port"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"55555"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values : 1 - 65535</span><span class="pln">
+
+    bConfigIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PLUGIN_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"IP"</span><span class="pun">);</span><span class="pln">
+    bConfigIPOutput</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+    bConfigIPOutput</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsIPOutput</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigToken </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsToken </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+
+    bParamsToken</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"send_tokens_option"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"BARCODES_TOKENS"</span><span class="pun">);</span><span class="pln"> </span><span class="com">// Supported Values: DISABLED, TOKENS, BARCODES_TOKENS</span><span class="pln">
+    bParamsToken</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"token_separator"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"LF"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values:None, TAB, CR, LF, NONE</span><span class="pln">
+    bParamsToken</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"multibarcode_separator"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"LF"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values:None, TAB, CR, LF, NONE</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_manufacturing_date_original </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_manufacturing_date_original</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"manufacturing_date_original"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_manufacturing_date_original</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_expiration_date_original </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_expiration_date_original</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"expiration_date_original"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_expiration_date_original</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_di </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_di</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"di"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_di</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_lot_number </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_lot_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"lot_number"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_lot_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_serial_number </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_serial_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"serial_number"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_serial_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_mpho_lot_number </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_mpho_lot_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"mpho_lot_number"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_mpho_lot_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_donation_id </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_donation_id</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"donation_id"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_donation_id</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_labeler_identification_code </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_labeler_identification_code</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"labeler_identification_code"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_labeler_identification_code</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_product_or_catalog_number </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_product_or_catalog_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"product_or_catalog_number"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_product_or_catalog_number</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_unit_of_measure_id </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_unit_of_measure_id</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"unit_of_measure_id"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_unit_of_measure_id</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> tokenOrder_quantity </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    tokenOrder_quantity</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"name"</span><span class="pun">,</span><span class="str">"quantity"</span><span class="pun">);</span><span class="pln">
+    tokenOrder_quantity</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"enabled"</span><span class="pun">,</span><span class="str">"false"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">Bundle</span><span class="pun">&gt;</span><span class="pln"> tokenOrderList </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">ArrayList</span><span class="pun">&lt;&gt;();</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_manufacturing_date_original</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_expiration_date_original</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_lot_number</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_di</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_serial_number</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_mpho_lot_number</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_donation_id</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_labeler_identification_code</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_product_or_catalog_number</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_unit_of_measure_id</span><span class="pun">);</span><span class="pln">
+    tokenOrderList</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">tokenOrder_quantity</span><span class="pun">);</span><span class="pln">
+
+    bParamsToken</span><span class="pun">.</span><span class="pln">putParcelableArrayList</span><span class="pun">(</span><span class="str">"token_order"</span><span class="pun">,</span><span class="pln"> tokenOrderList</span><span class="pun">);</span><span class="pln">
+
+    bConfigToken</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PLUGIN_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"TOKEN"</span><span class="pun">);</span><span class="pln">
+    bConfigToken</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"OUTPUT_PLUGIN_NAME"</span><span class="pun">,</span><span class="str">"IP"</span><span class="pun">);</span><span class="pln">
+    bConfigToken</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bConfigToken</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsToken</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">Bundle</span><span class="pun">&gt;</span><span class="pln"> bundlePluginConfig </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">ArrayList</span><span class="pun">&lt;&gt;();</span><span class="pln">
+    bundlePluginConfig</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">bConfigIntent</span><span class="pun">);</span><span class="pln">
+    bundlePluginConfig</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">bConfigBarcode</span><span class="pun">);</span><span class="pln">
+    bundlePluginConfig</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">bConfigSimulScan</span><span class="pun">);</span><span class="pln">
+    bundlePluginConfig</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">bConfigMSR</span><span class="pun">);</span><span class="pln">
+    bundlePluginConfig</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">bConfigIPOutput</span><span class="pun">);</span><span class="pln">
+    bundlePluginConfig</span><span class="pun">.</span><span class="pln">add</span><span class="pun">(</span><span class="pln">bConfigToken</span><span class="pun">);</span><span class="pln">
+
+    bMain</span><span class="pun">.</span><span class="pln">putParcelableArrayList</span><span class="pun">(</span><span class="str">"PLUGIN_CONFIG"</span><span class="pun">,</span><span class="pln"> bundlePluginConfig</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="com">//AppList[Start]</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bundleApp1 </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bundleApp1</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PACKAGE_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"com.symbol.emdk.simulscansample1"</span><span class="pun">);</span><span class="pln">
+    bundleApp1</span><span class="pun">.</span><span class="pln">putStringArray</span><span class="pun">(</span><span class="str">"ACTIVITY_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">String</span><span class="pun">[]{</span><span class="pln">
+            </span><span class="str">"com.symbol.emdk.simulscansample1.DeviceControl"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.symbol.emdk.simulscansample1.MainActivity"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.symbol.emdk.simulscansample1.ResultsActivity"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.symbol.emdk.simulscansample1.ResultsActivity2"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.symbol.emdk.simulscansample1.SettingsFragment1"</span><span class="pun">});</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bundleApp2 </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bundleApp2</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PACKAGE_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"com.example.intents.datawedgeintent"</span><span class="pun">);</span><span class="pln">
+    bundleApp2</span><span class="pun">.</span><span class="pln">putStringArray</span><span class="pun">(</span><span class="str">"ACTIVITY_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">String</span><span class="pun">[]{</span><span class="pln">
+            </span><span class="str">"com.example.intents.datawedgeintent.DeviceControl"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.example.intents.datawedgeintent.MainActivity"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.example.intents.datawedgeintent.ResultsActivity"</span><span class="pun">,</span><span class="pln">
+            </span><span class="str">"com.example.intents.datawedgeintent.SettingsFragment1"</span><span class="pun">});</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bundleApp3 </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bundleApp3</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PACKAGE_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"com.symbol.pubudu"</span><span class="pun">);</span><span class="pln">
+    bundleApp3</span><span class="pun">.</span><span class="pln">putStringArray</span><span class="pun">(</span><span class="str">"ACTIVITY_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">String</span><span class="pun">[]{</span><span class="str">"*"</span><span class="pun">});</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bundleApp4 </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bundleApp4</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PACKAGE_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"com.symbol.myzebraapp"</span><span class="pun">);</span><span class="pln">
+    bundleApp4</span><span class="pun">.</span><span class="pln">putStringArray</span><span class="pun">(</span><span class="str">"ACTIVITY_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">String</span><span class="pun">[]{</span><span class="str">"*"</span><span class="pun">});</span><span class="pln">
+
+    </span><span class="com">// ADD APP_LIST BUNDLE(S) INTO THE MAIN BUNDLE</span><span class="pln">
+    bMain</span><span class="pun">.</span><span class="pln">putParcelableArray</span><span class="pun">(</span><span class="str">"APP_LIST"</span><span class="pun">,</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">[]{</span><span class="pln">
+            bundleApp1
+            </span><span class="pun">,</span><span class="pln"> bundleApp2
+            </span><span class="pun">,</span><span class="pln"> bundleApp3
+            </span><span class="pun">,</span><span class="pln"> bundleApp4
+    </span><span class="pun">});</span><span class="pln">
+
+    </span><span class="com">//AppList [End]</span><span class="pln">
+
+    </span><span class="typ">Bundle</span><span class="pln"> bConfigDCP </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    </span><span class="typ">Bundle</span><span class="pln"> bParamsDCP </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Bundle</span><span class="pun">();</span><span class="pln">
+    bParamsDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dcp_input_enabled"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bParamsDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dcp_dock_button_on"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"LEFT"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported values: BOTH - Left or Right, LEFT - Left only, RIGHT - Right only</span><span class="pln">
+    bParamsDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dcp_start_in"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"FULLSCREEN"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values: FULLSCREEN, BUTTON, BUTTON_ONLY</span><span class="pln">
+    bParamsDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dcp_highest_pos"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"10"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values:  0 - 100</span><span class="pln">
+    bParamsDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dcp_lowest_pos"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"20"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values: 0 - 100</span><span class="pln">
+    bParamsDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"dcp_drag_detect_time"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"501"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported Values: 0 - 1000</span><span class="pln">
+    bConfigDCP</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"RESET_CONFIG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bConfigDCP</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"PARAM_LIST"</span><span class="pun">,</span><span class="pln"> bParamsDCP</span><span class="pun">);</span><span class="pln">
+
+    bMain</span><span class="pun">.</span><span class="pln">putBundle</span><span class="pun">(</span><span class="str">"DCP"</span><span class="pun">,</span><span class="pln"> bConfigDCP</span><span class="pun">);</span><span class="pln">
+
+    bMain</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PROFILE_NAME"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"Profile007"</span><span class="pun">);</span><span class="pln">
+    bMain</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"PROFILE_ENABLED"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"true"</span><span class="pun">);</span><span class="pln">
+    bMain</span><span class="pun">.</span><span class="pln">putString</span><span class="pun">(</span><span class="str">"CONFIG_MODE"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"CREATE_IF_NOT_EXIST"</span><span class="pun">);</span><span class="pln">
+
+    </span><span class="typ">Intent</span><span class="pln"> iSetConfig </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">Intent</span><span class="pun">();</span><span class="pln">
+    iSetConfig</span><span class="pun">.</span><span class="pln">setAction</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.ACTION"</span><span class="pun">);</span><span class="pln">
+    iSetConfig</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.SET_CONFIG"</span><span class="pun">,</span><span class="pln"> bMain</span><span class="pun">);</span><span class="pln">
+    iSetConfig</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"SEND_RESULT"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"COMPLETE_RESULT"</span><span class="pun">);</span><span class="pln"> </span><span class="com">//Supported values: NONE, LAST_RESULT, COMPLETE_RESULT</span><span class="pln">
+    iSetConfig</span><span class="pun">.</span><span class="pln">putExtra</span><span class="pun">(</span><span class="str">"COMMAND_IDENTIFIER"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"INTENT_API"</span><span class="pun">);</span><span class="pln">
+    </span><span class="com">// SetConfig [End]</span><span class="pln">
+
+    </span><span class="kwd">this</span><span class="pun">.</span><span class="pln">sendBroadcast</span><span class="pun">(</span><span class="pln">iSetConfig</span><span class="pun">);</span><span class="pln">
+</span><span class="pun">}</span><span class="pln">
+
+</span><span class="kwd">private</span><span class="pln"> </span><span class="typ">BroadcastReceiver</span><span class="pln"> broadcastReceiver </span><span class="pun">=</span><span class="pln"> </span><span class="kwd">new</span><span class="pln"> </span><span class="typ">BroadcastReceiver</span><span class="pun">()</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+    </span><span class="lit">@Override</span><span class="pln">
+    </span><span class="kwd">public</span><span class="pln"> </span><span class="kwd">void</span><span class="pln"> onReceive</span><span class="pun">(</span><span class="typ">Context</span><span class="pln"> context</span><span class="pun">,</span><span class="pln"> </span><span class="typ">Intent</span><span class="pln"> intent</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> action </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getAction</span><span class="pun">();</span><span class="pln">
+
+        </span><span class="typ">String</span><span class="pln"> strFinalResult </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> command </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"COMMAND"</span><span class="pun">);</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> profileName </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"PROFILE_NAME"</span><span class="pun">);</span><span class="pln">
+        </span><span class="typ">String</span><span class="pln"> resultInfo </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+
+        </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">action</span><span class="pun">.</span><span class="pln">equals</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.RESULT_ACTION"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+            </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"RESULT_LIST"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="com">// returns for COMPLETE_RESULT</span><span class="pln">
+                resultInfo </span><span class="pun">+=</span><span class="pln"> </span><span class="str">"ProfileName: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> profileName </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                </span><span class="typ">ArrayList</span><span class="pun">&lt;</span><span class="typ">Bundle</span><span class="pun">&gt;</span><span class="pln"> result_list </span><span class="pun">=</span><span class="pln"> </span><span class="pun">(</span><span class="typ">ArrayList</span><span class="pun">)</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">getSerializableExtra</span><span class="pun">(</span><span class="str">"RESULT_LIST"</span><span class="pun">);</span><span class="pln">
+                </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">Bundle</span><span class="pln"> bundleResult </span><span class="pun">:</span><span class="pln"> result_list</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+                    resultInfo </span><span class="pun">+=</span><span class="str">"\n\n"</span><span class="pun">;</span><span class="pln">
+
+                    </span><span class="typ">Set</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> keys </span><span class="pun">=</span><span class="pln"> bundleResult</span><span class="pun">.</span><span class="pln">keySet</span><span class="pun">();</span><span class="pln">
+                    </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> key </span><span class="pun">:</span><span class="pln"> keys</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                        </span><span class="typ">String</span><span class="pln"> val </span><span class="pun">=</span><span class="pln"> bundleResult</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">);</span><span class="pln">
+                        </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">val </span><span class="pun">==</span><span class="pln"> </span><span class="kwd">null</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+                            </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">bundleResult</span><span class="pun">.</span><span class="pln">getStringArray</span><span class="pun">(</span><span class="pln">key</span><span class="pun">)</span><span class="pln"> </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">null</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                                val </span><span class="pun">=</span><span class="pln"> </span><span class="str">""</span><span class="pun">;</span><span class="pln">
+                                </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> s </span><span class="pun">:</span><span class="pln"> bundleResult</span><span class="pun">.</span><span class="pln">getStringArray</span><span class="pun">(</span><span class="pln">key</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                                    val </span><span class="pun">+=</span><span class="pln"> </span><span class="str">""</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> s </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                                </span><span class="pun">}</span><span class="pln">
+                            </span><span class="pun">}</span><span class="pln">
+                        </span><span class="pun">}</span><span class="pln">
+
+                        resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> val </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                    </span><span class="pun">}</span><span class="pln">
+                </span><span class="pun">}</span><span class="pln">
+            </span><span class="pun">}</span><span class="pln">
+            </span><span class="kwd">else</span><span class="pln"> </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">intent</span><span class="pun">.</span><span class="pln">hasExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln"> </span><span class="com">// returns for LAST_RESULT</span><span class="pln">
+                </span><span class="typ">String</span><span class="pln"> result </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getStringExtra</span><span class="pun">(</span><span class="str">"RESULT"</span><span class="pun">);</span><span class="pln">
+                </span><span class="typ">Bundle</span><span class="pln"> bundle </span><span class="pun">=</span><span class="pln"> intent</span><span class="pun">.</span><span class="pln">getBundleExtra</span><span class="pun">(</span><span class="str">"RESULT_INFO"</span><span class="pun">);</span><span class="pln">
+                resultInfo </span><span class="pun">+=</span><span class="pln"> </span><span class="str">"Result: "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> result </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                </span><span class="typ">Set</span><span class="pun">&lt;</span><span class="typ">String</span><span class="pun">&gt;</span><span class="pln"> keys </span><span class="pun">=</span><span class="pln"> bundle</span><span class="pun">.</span><span class="pln">keySet</span><span class="pun">();</span><span class="pln">
+                </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> key </span><span class="pun">:</span><span class="pln"> keys</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                    </span><span class="typ">String</span><span class="pln"> val </span><span class="pun">=</span><span class="pln"> bundle</span><span class="pun">.</span><span class="pln">getString</span><span class="pun">(</span><span class="pln">key</span><span class="pun">);</span><span class="pln">
+                    </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">val </span><span class="pun">==</span><span class="pln"> </span><span class="kwd">null</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+
+                        </span><span class="kwd">if</span><span class="pun">(</span><span class="pln">bundle</span><span class="pun">.</span><span class="pln">getStringArray</span><span class="pun">(</span><span class="pln">key</span><span class="pun">)</span><span class="pln"> </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">null</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                            val</span><span class="pun">=</span><span class="str">""</span><span class="pun">;</span><span class="pln">
+                            </span><span class="kwd">for</span><span class="pln"> </span><span class="pun">(</span><span class="typ">String</span><span class="pln"> s </span><span class="pun">:</span><span class="pln"> bundle</span><span class="pun">.</span><span class="pln">getStringArray</span><span class="pun">(</span><span class="pln">key</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                                val </span><span class="pun">+=</span><span class="pln"> </span><span class="str">""</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> s </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                            </span><span class="pun">}</span><span class="pln">
+                        </span><span class="pun">}</span><span class="pln">
+                    </span><span class="pun">}</span><span class="pln">
+
+                    resultInfo </span><span class="pun">+=</span><span class="pln"> key </span><span class="pun">+</span><span class="pln"> </span><span class="str">": "</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> val </span><span class="pun">+</span><span class="pln"> </span><span class="str">"\n"</span><span class="pun">;</span><span class="pln">
+                </span><span class="pun">}</span><span class="pln">
+
+            </span><span class="pun">}</span><span class="pln">
+            </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">command </span><span class="pun">!=</span><span class="pln"> </span><span class="kwd">null</span><span class="pun">)</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                </span><span class="kwd">if</span><span class="pln"> </span><span class="pun">(</span><span class="pln">command</span><span class="pun">.</span><span class="pln">equalsIgnoreCase</span><span class="pun">(</span><span class="str">"com.symbol.datawedge.api.SET_CONFIG"</span><span class="pun">))</span><span class="pln"> </span><span class="pun">{</span><span class="pln">
+                    </span><span class="typ">Log</span><span class="pun">.</span><span class="pln">d</span><span class="pun">(</span><span class="str">"TAG"</span><span class="pun">,</span><span class="pln"> </span><span class="str">"#IntentApp# \n\nSetConfig status received:\nResultInfo: \n"</span><span class="pln"> </span><span class="pun">+</span><span class="pln"> resultInfo</span><span class="pun">);</span><span class="pln">
+                </span><span class="pun">}</span><span class="pln">
+            </span><span class="pun">}</span><span class="pln">
+        </span><span class="pun">}</span><span class="pln">
+    </span><span class="pun">}</span><span class="pln">
+</span><span class="pun">};</span></code></pre>
+
+<h3 id="comments" class="anchor"><a class="heading-anchor" href="#comments"><span></span></a>Comments</h3>
+
+<ul>
+<li><p>The result intent mechanism does not perform parameter-level validation for scanner input parameters and intent output parameters. For example, it would be not be possible for any app to validate every possible parameter for a scanner that is no longer connected. However, if a parameter value in a configuration is not valid when that Profile is loaded, DataWedge uses the default value for that parameter.</p></li>
+
+<li><p>DataWedge executes the SET_CONFIG command in the following order if multiple modules are received.</p></li>
+</ul>
+
+<ol>
+<li>Plugins</li>
+
+<li>APP_LIST</li>
+
+<li>DCP (Data Capture Plus)</li>
+</ol>
+
+<hr>
+
+<p><strong>SEE ALSO</strong>:</p>
+
+<p><a rel="noopener noreferrer" href="https://www.zebra.com/us/en/support-downloads.html">Zebra Support Central</a> | Integrator Guides, Product Manuals, Software Downloads and Support</p>
+
+<p><a rel="noopener noreferrer" href="https://developer.zebra.com/welcome">LaunchPad</a> | Zebra Developer Community</p>
+
+<p><a rel="noopener noreferrer" href="https://developer.android.com/reference/android/content/Intent.html">Intent</a> | Android Developers</p>
+
+<p><a rel="noopener noreferrer" href="http://developer.android.com/guide/components/intents-filters.html">Intents and Intent Filters</a> | Android Developers</p>
+
+<p><a rel="noopener noreferrer" href="http://www.vogella.com/tutorials/AndroidIntent/article.html">Android Intents</a> | Tutorial</p><p></p>
+                                        
+
+
+                                    </article></main></body></html>
