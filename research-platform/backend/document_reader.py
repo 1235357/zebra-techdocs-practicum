@@ -111,6 +111,8 @@ FILES += (('/document-reader/eb33-featuredemo/assets/feature-demo-barcode.png', 
 
 FILES += (('/document-reader/stagenow58-dsd/assets/csp-library-review.png', 'stagenow58-dsd/assets/csp-library-review.png', 'image/png'), ('/document-reader/stagenow58-dsd/clean.html', 'stagenow58-dsd/clean.html', 'text/html'), ('/document-reader/stagenow58-dsd/index.html', 'stagenow58-dsd/index.html', 'text/html'), ('/document-reader/stagenow58-dsd/original.html', 'stagenow58-dsd/original.html', 'text/html'), ('/document-reader/stagenow58-dsd/provenance.html', 'stagenow58-dsd/provenance.html', 'text/html'), ('/document-reader/stagenow58-dsd/review.css', 'stagenow58-dsd/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw113-launcher/assets/dw-profile-diagram.png', 'dw113-launcher/assets/dw-profile-diagram.png', 'image/png'), ('/document-reader/dw113-launcher/clean.html', 'dw113-launcher/clean.html', 'text/html'), ('/document-reader/dw113-launcher/index.html', 'dw113-launcher/index.html', 'text/html'), ('/document-reader/dw113-launcher/original.html', 'dw113-launcher/original.html', 'text/html'), ('/document-reader/dw113-launcher/provenance.html', 'dw113-launcher/provenance.html', 'text/html'), ('/document-reader/dw113-launcher/review.css', 'dw113-launcher/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

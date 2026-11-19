@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Source excerpt | DataWedge 11.3 Profiles</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/profiles/#datawedge-profiles">Official Profiles guide</a></p><h1>DataWedge Profiles</h1><p>DataWedge 11.3 · ZF-d9208525fc3832b8 · Checked 2026-11-19 UTC</p><nav aria-label="Official DataWedge navigation"><a href="https://techdocs.zebra.com/datawedge/11-3/guide/about">About</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/gettingstarted">Get Started</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/profiles">Profiles</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/programmers-guides">Guides</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/matrix">Feature Matrix</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/api">APIs</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/samples">Samples</a> · <a href="https://techdocs.zebra.com/datawedge/11-3/guide/faq">FAQ</a></nav><nav aria-label="Review views"><a href="index.html#launcher-active-profile">Revision marks</a> · <a href="clean.html#launcher-active-profile">Clean revision</a> · <a href="original.html#datawedge-profiles">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This static excerpt mirrors the DataWedge Profiles overview, including Visible Profiles, not the entire guide. The profile diagram is included. The original video is linked rather than embedded.</p><article><h1 id="datawedge-profiles" class="anchor"><a class="heading-anchor" href="#datawedge-profiles"><span></span></a>DataWedge Profiles</h1>
+        <p></p>
+        <p></p><p>DataWedge functionality is based on <strong>Profiles,</strong> which contains information about how DataWedge should behave with one or more associated applications, and provides a means to allow different apps that might be acquiring the same data to manipulate the data differently. Through Profiles, DataWedge can be configured to process the same set of captured data according to the requirements of any number of individual applications. Alternatively, a single Profile can be created and associated with many applications, acquiring and processing data in exactly the same way. A single Profile can be associated with one or more activities or apps, but an activity or app can be associated only to a single Profile.</p>
+
+<p>Each Profile contains options, also known as <em>plugins,</em> for determining how the data is acquired (input), processed for data formatting (if needed), and delivered to the app (output). Additionally, optional Profile specific configuration settings are categorized under <em>Utilities,</em> which can be associated with apps or controlled at runtime. Details can be found in the links below within the table.</p>
+
+<p>Any number of Profiles can be created to suit all the needs of an enterprise. DataWedge includes several pre-configured Profiles to support general needs or for specific apps that are built into every device. Some of these are visible to the user and can be edited as needed. Others contain fixed parameters and are not visible or configurable. By default, Profile0 is provided to take into effect for foreground apps that have not been associated to any Profile. This ensures DataWedge is ready to capture data out of the box.</p>
+
+<p>Visible Profiles:</p>
+
+<ul>
+<li><strong>Profile0 -</strong> default Profile that automatically takes effect for any app that has not been associated with a DataWedge profile. Since Profile0 applies to all apps not associated to a DataWedge profile, it cannot be associated with any app or activity. <em>Profile0 can be disabled</em> to prevent scanning in apps that are not explicitly configured for scanning.</li>
+
+<li><strong>Launcher -</strong> Profile used when the device is in the Android launcher or home screen.</li>
+
+<li><strong>DWDemo -</strong> contains settings for DWDemo, the <a href="https://techdocs.zebra.com/datawedge/11-3/guide/demo" rel="noopener noreferrer">DataWedge Demo</a> app. When DWDemo comes to the foreground, data captured with DataWedge is sent via a StartActivity intent to the DWDemo application and displayed.</li>
+
+<li><strong><em>User-defined</em> -</strong> Profiles created by the user that are always visible, can be associated with one or more apps and can be edited as needed.</li>
+</ul>
+
+<p><img alt="DataWedge Profile diagram: associated app/activity, input, processing, output and optional utilities" src="assets/dw-profile-diagram.png" class="img-responsive" width="1614" height="785">
+<em><b>DataWedge Profile.</b> When the associated app/activity is in the foreground, DataWedge loads the Profile and performs actions to acquire (input), format (process), if needed, and deliver (output) the data based on the Profile configuration. Data Capture Plus and Enterprise Keyboard Configuration are optional separate utilities that perform specific functions for the app/activity. Data Capture Plus enables areas of the screen to behave as a scan trigger. Enterprise Keyboard Configuration enables a custom generated keyboard layout to be displayed in the associated app/activity.</em>
+<br></p>
+
+<a href="https://techdocs.zebra.com/datawedge/11-3/guide/profiles/#datawedge-profiles" rel="noopener noreferrer">View the original video on the official guide</a>
+
+<p><em>An introduction to DataWedge profiles</em></p>
+
+<p><br>
+<b>Main configurations for plugins:</b></p>
+
+<table class="facelift">
+  <tbody><tr>
+    <th>Plugin</th>
+    <th>Type</th>
+    <th>Main Configurations (not an exhaustive list)</th>
+  </tr>
+
+  <tr>
+    <td rowspan="6">Input</td>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/barcode" rel="noopener noreferrer">Barcode</a></td>
+      <td>∙ Select scanner: camera, 1D or 2D imager, Bluetooth scanner, etc.<br>∙ Enable/disable hardware trigger<br>∙ Set the symbologies/decoders the scanner should recognize, e.g. EAN8, UPCA, Code128<br>∙ Set the properties for each decoder, e.g. maximum length or check digits<br>∙ Configure the scanner hardware, e.g. aim type or trigger behavior<br>∙ Configure Bluetooth scanner behavior</td>
+  </tr>
+
+  <tr>
+      <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/workflow" rel="noopener noreferrer">Workflow</a></td>
+      <td>∙ <b>OCR</b> - Mobility DNA OCR Wedge allows for the automatic recognition and capture of text in specific use cases and its conversion into digital data for delivery to any application. The specific use cases are:<br>     ◦ License Plates<br>     ◦ Identification Documents - specific information can be extracted<br>     ◦ Vehicle Identification Numbers (VIN)<br>     ◦ Tire Identification Numbers (TIN)<br>     ◦ Shipping Container IDs<br>     ◦ Meter Readings<br>∙ <b>Image Capture:</b><br>     ◦ <b>Free-Form Image Capture -</b> uses the built-in imager to capture an image with the option to decode the barcode(s), if present.<br>     ◦ <b>Document Capture -</b> uses the built-in imager or camera to preview the document, either highlighted or enclosed by a border, prior to capturing it.</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/msr" rel="noopener noreferrer">Magnetic Stripe Reader (MSR)</a></td>
+      <td>∙ Enable encryption<br>∙ Output data through intents<br>∙ Configure feedback</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/rfid" rel="noopener noreferrer">Radio-frequency Identification (RFID)</a></td>
+      <td>∙ Enable/disable hardware trigger<br>∙ Configure reader settings, e.g. filter duplicate tags, set antenna transmit power, specify tag pattern</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/serial" rel="noopener noreferrer">Serial</a></td>
+      <td>∙ Set serial port configuration</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/voice" rel="noopener noreferrer">Voice</a></td>
+      <td>∙ Use PTT button to trigger voice capture<br>∙ Configure voice commands<br>∙ Configure data type returned: alpha, numeric, any<br>∙ Offline speech recognition<br>∙ Validation window (validate captured data allowing to edit if needed)</td>
+  </tr>
+
+  <tr>
+    <td rowspan="2">Process</td>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/process/bdf" rel="noopener noreferrer">Basic Data Formatting (BDF)</a><br><i>(Optional)</i></td>
+      <td>∙ Add prefix<br>∙ Add suffix<br>∙ Send as hex<br>∙ Append TAB key<br>∙ Append ENTER key</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/process/adf" rel="noopener noreferrer">Advanced Data Formatting (ADF)</a><br><i>(Optional)</i></td>
+      <td>∙ Create custom rule with specific criteria and actions to process acquired data</td>
+  </tr>
+
+  <tr>
+    <td rowspan="3">Output</td>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/output/intent" rel="noopener noreferrer">Intent</a></td>
+    <td>∙ Set intent action<br>∙ Set intent category<br>∙ Set intent delivery</td>
+  </tr>
+
+  <tr>
+      <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/output/keystroke" rel="noopener noreferrer">Keystroke</a></td>
+      <td>∙ Send keystrokes as key events<br>∙ Send certain key events as a string<br>∙ Set key event delay</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/output/ip" rel="noopener noreferrer">Internet Protocol</a></td>
+      <td>∙ Set protocol: TCP or UDP<br>∙ Set IP address<br>∙ Set Port number</td>
+  </tr>
+
+<tr>
+    <td rowspan="2">Utilities (Options)</td>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/input/dcp" rel="noopener noreferrer">Data Capture Plus (DCP)</a></td>
+      <td>∙ Set location of button to trigger scanning: left side, right side, either side<br>∙ Set mode to launch DCP: button only, full-screen only, button interchangeable to full screen</td>
+  </tr>
+
+  <tr>
+    <td><a href="https://techdocs.zebra.com/datawedge/11-3/guide/utilities/ekb" rel="noopener noreferrer">Enterprise Keyboard Configuration</a></td>
+      <td>∙ Select custom generated layout</td>
+  </tr>
+</tbody></table><p></p>
+    </article></main></body></html>
