@@ -45,6 +45,8 @@ FILES += (('/document-reader/emdk-xamarin-sam7/assets/SamSample1.png', 'emdk-xam
 
 FILES += (('/document-reader/stagenow-wifi511/clean.html', 'stagenow-wifi511/clean.html', 'text/html'), ('/document-reader/stagenow-wifi511/index.html', 'stagenow-wifi511/index.html', 'text/html'), ('/document-reader/stagenow-wifi511/original.html', 'stagenow-wifi511/original.html', 'text/html'), ('/document-reader/stagenow-wifi511/provenance.html', 'stagenow-wifi511/provenance.html', 'text/html'), ('/document-reader/stagenow-wifi511/review.css', 'stagenow-wifi511/review.css', 'text/css'))
 
+FILES += (('/document-reader/eb-intent30/clean.html', 'eb-intent30/clean.html', 'text/html'), ('/document-reader/eb-intent30/index.html', 'eb-intent30/index.html', 'text/html'), ('/document-reader/eb-intent30/original.html', 'eb-intent30/original.html', 'text/html'), ('/document-reader/eb-intent30/provenance.html', 'eb-intent30/provenance.html', 'text/html'), ('/document-reader/eb-intent30/review.css', 'eb-intent30/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
