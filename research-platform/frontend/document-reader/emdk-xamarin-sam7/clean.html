@@ -1,0 +1,194 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>NFC SAM Configuration | EMDK for Xamarin 7.0</title><link rel="stylesheet" href="review.css"><body><div class="review-bar"><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/samples/sam/">Official page</a> · <a href="https://developer.zebra.com/content/javalangnosuchmethoderror">Case ZF-9dd6c5f6ceed75ff</a><p>Review snapshot · EMDK for Xamarin 7.0 · Verified 2026-11-19 UTC · Not an official Zebra revision</p><nav aria-label="Revision view"><a href="index.html#sam-version-note">Revision marks</a> · <a href="clean.html#sam-version-note" aria-current="page">Clean revision</a> · <a href="original.html#sample-source">Original</a></nav></div><div id="source-content"><header id="header">
+        <nav id="main-menu" class="navbar navbar-default navbar-fixed-top">
+            <div class="container-fluid">
+                <div class="navbar-header">
+                    <button class="navbar-toggle">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                    <a class="navbar-brand" rel="noopener noreferrer" href="https://techdocs.zebra.com/"><img class="img-responsive" alt="Zebra TechDocs" src="assets/logo.png" width="110" height="42"></a> 
+                    
+                   
+                </div>
+                <div class="collapse navbar-collapse navbar-left">
+                    <ul class="nav navbar-nav">
+                        <li class="navbar-text pull-left"><strong>TechDocs</strong></li>
+                        <p class="navbar-text">
+                                            EMDK For Xamarin
+                                            7.0
+                        </p>
+
+                    </ul>
+                </div>
+                <div class="collapse navbar-collapse navbar-right">
+                    <ul class="nav navbar-nav">
+                        
+
+
+                        
+                        
+                        
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+<section id="cta" class="wow fadeIn animated">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-9">
+                    <h1 id="nfc-sam-configuration" class="anchor"><a class="heading-anchor" href="#nfc-sam-configuration"><span></span></a>NFC SAM Configuration</h1>
+                    <p>Demonstrates use of the NFC Secure Access Module.
+                    </p>
+                </div>
+                <div class="col-sm-3 text-right">
+		            <a class="btn btn-primary" rel="noopener noreferrer" href="https://github.com/Zebra/samples-emdkforxamarin-4_0/archive/samples-emdkforxamarin-5_0.zip"><i class="fa fa-download"></i> Download</a>
+		            <a class="btn btn-primary" rel="noopener noreferrer" href="https://github.com/Zebra/samples-emdkforxamarin-4_0/tree/samples-emdkforxamarin-5_0" id="sample-source"><i class="fa fa-github"></i> Source</a>
+
+					<p class="revision" id="sam-version-note">The linked sample declares <code>Symbol.XamarinEMDK</code> <code>4.0.0.3</code>. The EMDK for Xamarin 7.0 label identifies this documentation page; do not use it to infer the sample dependency or the EMDK runtime installed on your device. Before comparing behavior, record the package used to build the app and the EMDK runtime on the device.</p><div id="download" class="hidden">
+						<div class="popover-heading">
+						    Available Downloads
+						</div>
+
+						<div class="popover-body">
+						<ul class="nav nav-pills nav-stacked">
+						</ul>
+						</div>
+					</div>
+					<div id="source" class="hidden">
+						<div class="popover-heading">
+						    Available Source 
+						</div>
+
+						<div class="popover-body">
+						<ul class="nav nav-pills nav-stacked">
+						</ul>
+						</div>
+					</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="blog">
+        <div class="container">
+            
+            <div class="row">
+                <div class="col-sm-8">
+                    <div class="blog-post blog-large wow fadeInLeft animated">
+	                    <div class="service-box wow fadeInRight animated">
+	                        <div>
+	                            <h2 id="product" class="media-heading anchor"><a class="heading-anchor" href="#product"><span></span></a>Product</h2>
+	                            <p>EMDK For Xamarin - 7.0</p>
+	                        </div>
+	                    </div>
+	                    <div class="service-box wow fadeInRight animated">
+	                        <div>
+	                            <h2 id="devices" class="anchor"><a class="heading-anchor" href="#devices"><span></span></a>Devices</h2>
+	                            <p>
+	                            	TC72,
+	                            	TC77
+	                            	
+	                            </p>
+	                        </div>
+	                    </div>
+	                    <div class="service-box wow fadeInRight animated">
+	                        <div>
+	                            <h4 class="anchor"><a class="heading-anchor" href="#"><span></span></a></h4>
+	                            <p></p><h2 id="overview" class="anchor"><a class="heading-anchor" href="#overview"><span></span></a>Overview</h2>
+
+<p>EMDK for Xamarin allows secure communication with NFC tags through use of the Secure Access Module (SAM). </p>
+
+<p><strong>Available SAM actions</strong>:</p>
+
+<ul>
+<li>Get the SAM Manager</li>
+
+<li>Enumerate SAM objects  </li>
+
+<li>Use the SAM module  </li>
+
+<li>Tranceive data</li>
+
+<li>Disconnect the SAM module</li>
+
+<li>Get the SAM index</li>
+
+<li>Detect an NFC tag</li>
+</ul>
+
+<h2 id="requirements" class="anchor"><a class="heading-anchor" href="#requirements"><span></span></a>Requirements</h2>
+
+<ul>
+<li>Supported Visual Studio version on a Mac or Windows PC with Android API 22 (or higher) installed.<br>See <a rel="noopener noreferrer" href="https://techdocs.zebra.com/emdk-for-xamarin/7-0/guide/setup">EMDK Setup Guide</a> for help. </li>
+
+<li>A supported Zebra Android device (see list above)</li>
+
+<li>A Zebra SAM module installed and configured </li>
+</ul>
+
+<h2 id="loadsampleapp" class="anchor"><a class="heading-anchor" href="#loadsampleapp"><span></span></a>Load Sample App</h2>
+
+<ol>
+<li>Click the <strong>Download</strong> button from the sample-app details page. </li>
+
+<li><code>IMPORTANT:</code> <strong>Extract the downloaded project zip file <u>to C:\</u></strong> (or to the <strong>root</strong> of an alternate drive).</li>
+
+<li>Navigate to the root of the unzipped project folder and double-click the <strong>.sln</strong> file. The project loads in the default IDE for that file type.</li>
+</ol>
+
+<blockquote>
+  <p><strong>NOTE</strong>: The appearance of sample app screens can vary by sample app version, Android version and screen size.</p>
+</blockquote>
+
+<h2 id="usingthissample" class="anchor"><a class="heading-anchor" href="#usingthissample"><span></span></a>Using This Sample</h2>
+
+<ol>
+<li><p>When the application starts it should look like the following:</p>
+
+<p><img class="img-responsive" alt="NFC SAM Configuration sample app screen" src="assets/SamSample1.png" width="720" height="1280"></p></li>
+
+<li><p><strong>Note the information provided</strong> by this static sample app. </p></li>
+</ol>
+
+<p></p>
+	                        </div>
+	                    </div>
+
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                	<div class="row">
+                		<div class="col-sm-12">
+						    <section id="main-slider">
+						        <div class="owl-carousel owl-theme">
+						            <div class="owl-wrapper-outer"><div class="owl-wrapper owl-origin"><div class="owl-item owl-fade-out owl-fade-in"><div class="item">
+						            	<img class="img-responsive" src="assets/SamSample1.png" width="720" height="1280" alt="NFC SAM Configuration sample app screen">
+						                
+						            </div></div></div></div>
+						        <div class="owl-controls clickable"><div class="owl-pagination"><div class="owl-page active"><span></span></div></div><div class="owl-buttons"><div class="owl-prev"><i class="fa fa-angle-left"></i></div><div class="owl-next"><i class="fa fa-angle-right"></i></div></div></div><div id="progressBar"><div id="bar"></div></div></div>
+						    </section>
+
+
+            			</div>
+                	</div>
+
+				</div>                
+            </div>
+        </div>
+    </section>    
+<footer id="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-10">
+                        ZEBRA and the stylized Zebra head are trademarks of Zebra Technologies Corp., registered in many jurisdictions worldwide. All other trademarks are the property of their respective owners. ©2025 Zebra Technologies Corp. and/or its affiliates.<br> <a rel="noopener noreferrer" href="https://www.zebra.com/us/en/about-zebra/company-information/legal.html">Legal</a> | <a rel="noopener noreferrer" href="https://www.zebra.com/us/en/about-zebra/company-information/compliance/information-privacy/terms-of-use.html">Terms of Use</a> | <a rel="noopener noreferrer" href="https://www.zebra.com/us/en/about-zebra/company-information/legal/privacy-statement.html">Privacy Policy</a> 
+                    </div>
+                     
+                 </div>
+            </div>
+        </footer>
+    
+    
+    </div></body></html>
