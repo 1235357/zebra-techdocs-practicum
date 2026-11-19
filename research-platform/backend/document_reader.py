@@ -75,6 +75,8 @@ FILES += (('/document-reader/emdk13-et51ce/clean.html', 'emdk13-et51ce/clean.htm
 
 FILES += (('/document-reader/xamarin80-uimgr/assets/mx131_activity.png', 'xamarin80-uimgr/assets/mx131_activity.png', 'image/png'), ('/document-reader/xamarin80-uimgr/clean.html', 'xamarin80-uimgr/clean.html', 'text/html'), ('/document-reader/xamarin80-uimgr/index.html', 'xamarin80-uimgr/index.html', 'text/html'), ('/document-reader/xamarin80-uimgr/original.html', 'xamarin80-uimgr/original.html', 'text/html'), ('/document-reader/xamarin80-uimgr/provenance.html', 'xamarin80-uimgr/provenance.html', 'text/html'), ('/document-reader/xamarin80-uimgr/review.css', 'xamarin80-uimgr/review.css', 'text/css'))
 
+FILES += (('/document-reader/eb16-printer/assets/camera_source.png', 'eb16-printer/assets/camera_source.png', 'image/png'), ('/document-reader/eb16-printer/assets/right-click_view_source.png', 'eb16-printer/assets/right-click_view_source.png', 'image/png'), ('/document-reader/eb16-printer/clean.html', 'eb16-printer/clean.html', 'text/html'), ('/document-reader/eb16-printer/index.html', 'eb16-printer/index.html', 'text/html'), ('/document-reader/eb16-printer/original.html', 'eb16-printer/original.html', 'text/html'), ('/document-reader/eb16-printer/provenance.html', 'eb16-printer/provenance.html', 'text/html'), ('/document-reader/eb16-printer/review.css', 'eb16-printer/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
