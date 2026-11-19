@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;self&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;"><title>Power Configuration | Zebra OEMConfig 13.5 review</title><link rel="stylesheet" href="review.css"></head><body><header><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#mode-1">Official schema</a><p>OEMConfig 13.5 · Case ZF-a5bafc4259ba6a5e · Verified 2026-11-19 UTC · Proposed, not approved</p><nav aria-label="Review views"><a href="index.html#payload-value-type">Revision marks</a> · <a href="clean.html#payload-value-type">Clean revision</a> · <a href="original.html#mode-1">Original section</a> · <a href="provenance.html#evidence">Evidence</a></nav><nav aria-label="Zebra documentation"><a href="https://techdocs.zebra.com/oemconfig/13-5/about">About</a> · <a href="https://techdocs.zebra.com/oemconfig/13-5/setup">Setup</a> · <a href="https://techdocs.zebra.com/oemconfig/11-4/mc">Managed Configs (Legacy)</a> · <a href="https://techdocs.zebra.com/oemconfig/13-5/mc2">Managed Configs (A11+)</a> · <a href="https://techdocs.zebra.com/oemconfig/13-5/faq">FAQ</a></nav></header><main><h1>Zebra Managed Configurations</h1><p class="scope">This preview preserves the complete Power Configuration section, not the full 13.5 schema page. Neighboring sections and original navigation are linked to Zebra TechDocs; the site header, version-filter widgets and scripts are not mirrored.</p><div class="layout"><nav aria-label="Section contents"><strong>Power Configuration</strong><ul><li><a href="#powerconfiguration-1">Power Configuration</a></li><li><a href="#stayawake">Stay Awake</a></li><li><a href="#timeout">Timeout</a></li><li><a href="#mode-1">Mode</a></li><li><a href="#brightness">Brightness</a></li></ul></nav><article><h4 id="powerconfiguration-1" class="original-heading"><a href="#powerconfiguration-1"><span></span></a>Power Configuration</h4>
+<p><span>
+<font>
+  
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig">UI Configuration</a>  &gt; 
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig">Display Configuration</a>
+</font>
+</span> <br><br></p>
+<p>Use this <em>Sub-group</em> to configure Stay Awake, Timeout, Mode, and Brightness.</p>
+<p><strong>Detail Information:</strong></p>
+<ul>
+<li><p>Key = displayPowerConfig</p></li>
+
+<li><p>Type = bundle</p></li>
+</ul>
+<p><a id="uiConfig.displayConfig.displayPowerConfig.displayPowerStayAwake"></a></p>
+<h5 id="stayawake" class="original-heading"><a href="#stayawake"><span></span></a>Stay Awake</h5>
+<p><span>
+<font>
+  
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig">UI Configuration</a>  &gt; 
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig">Display Configuration</a>  &gt; 
+<a href="#powerconfiguration-1">Power Configuration</a>
+</font>
+</span> <br><br></p>
+<p>Select whether the Display Power State will be forced to remain On whenever the device is connected to external power.</p>
+<ul>
+<li>If the value <strong><em>Turn Off</em></strong> is selected, the Display Power State will NOT be forced to remain On whenever the device is connected to external power and hence the Display Power State MAY be Automatically turned Off, after a period of inactivity specified via <strong>Timeout</strong>.</li>
+
+<li>If the value <strong><em>Turn On</em></strong> is selected, the Display Power State WILL be forced to remain On whenever the device is connected to external power and hence the Display Power State will NOT be Automatically turned Off, even after a period of inactivity specified via <strong>Timeout</strong>.</li>
+</ul>
+<p>When a device is used in a specialized environment, such as in a vehicle-mounted cradle or in a desktop docking station, the device may be continuously receiving power, rather than running off its own internal battery. In such situations, it may desirable to keep the device awake all the time since little would be gained from allowing the Display Power State to be Automatically turned Off.</p>
+<p><strong>Detail Information:</strong></p>
+<ul>
+<li><p>Key = displayPowerStayAwake</p></li>
+
+<li><p>Type = string</p></li>
+</ul>
+<table><tbody><tr><th><small> UI Choice </small></th><th><small> JSON Value </small></th></tr><tr><td><b><i><small> Do not change </small></i></b></td><td><small>  </small></td></tr><tr><td><b><i><small> Turn On </small></i></b></td><td><small> 15 </small></td></tr><tr><td><b><i><small> Turn Off </small></i></b></td><td><small> 0 </small></td></tr></tbody></table>
+<p><strong>Support Information:</strong></p>
+<ul>
+<li><p>NOT supported on Device(s): TC20 and TC25.</p></li>
+
+<li><p>Supported from: MX 7.2.</p></li>
+</ul>
+<p><a id="uiConfig.displayConfig.displayPowerConfig.displayPowerTimeout"></a></p>
+<h5 id="timeout" class="original-heading"><a href="#timeout"><span></span></a>Timeout</h5>
+<p><span>
+<font>
+  
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig">UI Configuration</a>  &gt; 
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig">Display Configuration</a>  &gt; 
+<a href="#powerconfiguration-1">Power Configuration</a>
+</font>
+</span> <br><br></p>
+<p>Enter the Duration of inactivity (in seconds), after which the Display Power State will Automatically be turned Off.</p>
+<p>A given device may not support all available Duration values. In the event that a selected Durationvalue is not supported on a given device, the smallest larger value that is supported will be used or, if no larger value is supported, the largest smaller value that is supported will be used.</p>
+<p><strong>Detail Information:</strong></p>
+<ul>
+<li><p>Key = displayPowerTimeout</p></li>
+
+<li><p>Type = string</p></li>
+</ul>
+<table><tbody><tr><th><small> UI Choice </small></th><th><small> JSON Value </small></th></tr><tr><td><b><i><small> Do not change </small></i></b></td><td><small>  </small></td></tr><tr><td><b><i><small> 15 seconds </small></i></b></td><td><small> 15 </small></td></tr><tr><td><b><i><small> 30 seconds </small></i></b></td><td><small> 30 </small></td></tr><tr><td><b><i><small> 1 minute </small></i></b></td><td><small> 60 </small></td></tr><tr><td><b><i><small> 2 minutes </small></i></b></td><td><small> 120 </small></td></tr><tr><td><b><i><small> 5 minutes </small></i></b></td><td><small> 300 </small></td></tr><tr><td><b><i><small> 10 minutes </small></i></b></td><td><small> 600 </small></td></tr><tr><td><b><i><small> 30 minutes </small></i></b></td><td><small> 1800 </small></td></tr><tr><td><b><i><small> Never </small></i></b></td><td><small> 65535 </small></td></tr></tbody></table>
+<p><strong>Support Information:</strong></p>
+<ul>
+<li>Supported from: MX 4.3.</li>
+</ul>
+<p><a id="uiConfig.displayConfig.displayPowerConfig.displayPowerBrightnessMode"></a></p>
+<h5 id="mode-1" class="original-heading"><a href="#mode-1"><span></span></a>Mode</h5>
+<p><span>
+<font>
+  
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig">UI Configuration</a>  &gt; 
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig">Display Configuration</a>  &gt; 
+<a href="#powerconfiguration-1">Power Configuration</a>
+</font>
+</span> <br><br></p>
+<p>Select how the Power State of the Display Backlight will be controlled.</p>
+<ul>
+<li><p>If the value <strong><em>Manual</em></strong> is selected, the Power State of the Display Backlight will be controlled Manually by the User or by specifying <strong>Brightness</strong>.</p></li>
+
+<li><p>If the value <strong><em>Automatic</em></strong> is selected, the Power State of the Display Backlight will be controlled automatically, based on the Ambient Light Sensor.</p></li>
+</ul>
+<p><strong>Detail Information:</strong></p>
+<ul>
+<li><p>Key = displayPowerBrightnessMode</p></li>
+
+<li><p>Type = string</p></li>
+</ul>
+<table><tbody><tr><th><small> UI Choice </small></th><th><small> JSON Value </small></th></tr><tr><td><b><i><small> Do not change </small></i></b></td><td><small>  </small></td></tr><tr><td><b><i><small> Manual </small></i></b></td><td><small> 2 </small></td></tr><tr><td><b><i><small> Automatic </small></i></b></td><td><small> 1 </small></td></tr></tbody></table>
+<p class="proposal" id="payload-value-type"><strong>Added: Value type.</strong> <ins>When building a managed-configuration payload, encode the Mode choice as a string: <code>"2"</code> for Manual and <code>"1"</code> for Automatic. Do not send these choices as integers. The separate Brightness field is an integer and applies when Mode is Manual.</ins></p><p class="proposal" id="processing-is-separate"><strong>Added: Verification.</strong> <ins>Reading the stored restrictions back confirms the payload is present; it does not confirm that OEMConfig received or applied the update. Check the application’s processing status separately. If no processing evidence is available, verify delivery and the supported management path before attributing the issue to a particular field.</ins></p><aside id="revision-evidence" class="note"><strong>Case evidence:</strong> The reported payload used an integer for Mode. This conflicts with the 13.5 schema type; it does not establish the cause of blank processing timestamps, that changing the type resolves the larger report, or that Zebra supports the reported custom device policy controller. <a href="provenance.html#evidence">Details</a>.</aside><p><strong>Support Information:</strong></p>
+<ul>
+<li>Supported from: MX 10.2.</li>
+</ul>
+<p><a id="uiConfig.displayConfig.displayPowerConfig.displayPowerBrightness"></a></p>
+<h5 id="brightness" class="original-heading"><a href="#brightness"><span></span></a>Brightness</h5>
+<p><span>
+<font>
+  
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig">UI Configuration</a>  &gt; 
+<a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#uiConfig.displayConfig">Display Configuration</a>  &gt; 
+<a href="#powerconfiguration-1">Power Configuration</a>
+</font>
+</span> <br><br></p>
+<p>Enter the Backlight Brightness when the value <strong><em>Manual</em></strong> is selected for <strong>Mode</strong> or enter -1 to leave the setting unchanged.</p>
+<ul>
+<li>#### Note - Setting the brightness level to 10 percent or less results in a setting of zero percent.</li>
+</ul>
+<p><strong>Detail Information:</strong></p>
+<ul>
+<li><p>Key = displayPowerBrightness</p></li>
+
+<li><p>Type = integer</p></li>
+</ul>
+<p><strong>Support Information:</strong></p>
+<ul>
+<li>Supported from: MX 10.2.</li>
+</ul>
+</article></div><p><a href="https://techdocs.zebra.com/oemconfig/13-5/mc2/#secondarydisplayconfiguration">Continue on Zebra TechDocs: Secondary Display Configuration</a></p></main></body></html>

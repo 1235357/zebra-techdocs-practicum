@@ -63,6 +63,8 @@ FILES += (('/document-reader/emdk74-cradle/clean.html', 'emdk74-cradle/clean.htm
 
 FILES += (('/document-reader/dw82-rfid/assets/profile-rwdemo.jpg', 'dw82-rfid/assets/profile-rwdemo.jpg', 'image/jpeg'), ('/document-reader/dw82-rfid/clean.html', 'dw82-rfid/clean.html', 'text/html'), ('/document-reader/dw82-rfid/index.html', 'dw82-rfid/index.html', 'text/html'), ('/document-reader/dw82-rfid/original.html', 'dw82-rfid/original.html', 'text/html'), ('/document-reader/dw82-rfid/provenance.html', 'dw82-rfid/provenance.html', 'text/html'), ('/document-reader/dw82-rfid/review.css', 'dw82-rfid/review.css', 'text/css'))
 
+FILES += (('/document-reader/oemconfig135-power/clean.html', 'oemconfig135-power/clean.html', 'text/html'), ('/document-reader/oemconfig135-power/index.html', 'oemconfig135-power/index.html', 'text/html'), ('/document-reader/oemconfig135-power/original.html', 'oemconfig135-power/original.html', 'text/html'), ('/document-reader/oemconfig135-power/provenance.html', 'oemconfig135-power/provenance.html', 'text/html'), ('/document-reader/oemconfig135-power/review.css', 'oemconfig135-power/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
