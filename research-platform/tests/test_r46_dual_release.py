@@ -9,9 +9,9 @@ SITE='zebra-techdocs-practicum.vercel.app'
 class R46Batch(TestCase):
  def test_dual_rows_and_sources(self):
   rows=json.loads((D/'table-data.json').read_bytes())['rows']
-  self.assertEqual(len(rows),56)
-  self.assertEqual([r[0] for r in rows[-16:-14]],['ZF-945d14c065e4c7d8','ZF-8b041d8405cdf023'])
-  self.assertTrue(rows[-15][9].endswith('sc13-revised.html#set-config-multiple-plugin-bundles'))
+  self.assertEqual(len(rows),57)
+  self.assertEqual([r[0] for r in rows[-17:-15]],['ZF-945d14c065e4c7d8','ZF-8b041d8405cdf023'])
+  self.assertTrue(rows[-16][9].endswith('sc13-revised.html#set-config-multiple-plugin-bundles'))
   old=next(r for r in rows if r[0]=='ZF-152088f63120d0f2')
   self.assertTrue(old[9].endswith('sc13-revised.html#plugin_configbundle'))
  def test_exact_variants_and_sites(self):

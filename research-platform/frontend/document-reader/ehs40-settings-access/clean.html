@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Clean proposal | Enterprise Home Screen 4.0</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/ehs/4-0/guide/setup/#useraccesstosettings">Official EHS 4.0 Setup</a> · <a href="https://techdocs.zebra.com/ehs/4-0/guide/settings/">Official Advanced Settings</a></p><h1>Enterprise Home Screen Setup</h1><p>Enterprise Home Screen 4.0 · ZF-482d8537ce2474d1 · Checked 2026-11-20 UTC</p><nav aria-label="Review views"><a href="index.html#settings-control-scope">Revision marks</a> · <a href="clean.html#settings-control-scope">Clean revision</a> · <a href="original.html#useraccesstosettings">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This static review preserves the User Access to Settings section of the EHS 4.0 Setup guide and its original figures, not the entire guide. The screenshots illustrate the guide, not the reported setup.</p><article><h3 id="useraccesstosettings" class="anchor"><a class="heading-anchor" href="#useraccesstosettings" rel="noopener noreferrer"><span></span></a>User Access to Settings</h3>
+<p>EHS provides extensive control over which device settings (such as networking) and resources (such as cameras and the file system) will be available to users when the device is in User Mode. Administrators can allow complete control of all device settings, limit access to just a few settings, or hide device settings completely. </p>
+<section id="settings-control-scope" class="addition"><p><strong>Choose the setting that matches your goal.</strong> Removing a Settings shortcut from the User Mode home screen changes what the launcher shows; it does not by itself disable the Settings app. <strong>System Settings Restricted</strong> limits what the Settings panel displays; see its <a href="https://techdocs.zebra.com/ehs/4-0/guide/settings/#systemsettingsrestricted">prerequisites and limitations</a>. App availability is managed separately under <a href="https://techdocs.zebra.com/ehs/4-0/guide/settings/#enabledisableapps">Enable/Disable Apps</a>. Before uninstalling EHS, review <a href="https://techdocs.zebra.com/ehs/4-0/guide/setup/#manualuninstallation">the warning about settings that do not revert automatically</a>.</p></section><p>In User Mode, the following features are disabled by default:</p>
+<ul>
+<li>USB debugging</li>
+
+<li>Access to the file system</li>
+
+<li>Access to the Search app</li>
+
+<li>Keyguard-screen camera and search functions</li>
+
+<li>Full access to the System Settings panel</li>
+
+<li>Recent apps button</li>
+</ul>
+<p><strong>To select which settings will be available while the device is in User Mode and/or to modify other User Mode preferences</strong>:</p>
+<p>14. While in Admin Mode, <b>Select Preferences</b> from the menu:  </p>
+<p><img alt="Enterprise Home Screen Admin Mode menu showing Preferences" src="assets/prefs_admin_menu.png" class="img-responsive" width="480" height="800">
+<br></p>
+<p>15. Scroll the Preferences panel and <b>select the desired settings</b>: </p>
+<p><img alt="Enterprise Home Screen Preferences, first view" src="assets/prefs_1.png" class="img-responsive" width="480" height="800"></p>
+<p><img alt="Enterprise Home Screen Preferences, second view" src="assets/prefs_2.png" class="img-responsive" width="480" height="800"></p>
+<p><img alt="Enterprise Home Screen Preferences, third view" src="assets/prefs_3.png" class="img-responsive" width="480" height="800"></p>
+<p>For scenarios that require even more security, EHS offers Kiosk mode, which is documented in the <a href="https://techdocs.zebra.com/ehs/4-0/guide/features/#kioskmode" rel="noopener noreferrer">Special Features</a> section. For a complete usage reference for the <code>enterprisehomescreen.xml</code> configuration file, please see the <a href="https://techdocs.zebra.com/ehs/4-0/guide/settings" rel="noopener noreferrer">Advanced Settings</a> section. </p>
+<hr></article></main></body></html>
