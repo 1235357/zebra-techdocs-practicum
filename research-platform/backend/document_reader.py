@@ -117,6 +117,8 @@ FILES += (('/document-reader/mx154-filemgr/clean.html', 'mx154-filemgr/clean.htm
 
 FILES += (('/document-reader/eb56-api-runtime/clean.html', 'eb56-api-runtime/clean.html', 'text/html'), ('/document-reader/eb56-api-runtime/index.html', 'eb56-api-runtime/index.html', 'text/html'), ('/document-reader/eb56-api-runtime/original.html', 'eb56-api-runtime/original.html', 'text/html'), ('/document-reader/eb56-api-runtime/provenance.html', 'eb56-api-runtime/provenance.html', 'text/html'), ('/document-reader/eb56-api-runtime/review.css', 'eb56-api-runtime/review.css', 'text/css'))
 
+FILES += (('/document-reader/dw62-intent-receiver/assets/intent-output.png', 'dw62-intent-receiver/assets/intent-output.png', 'image/png'), ('/document-reader/dw62-intent-receiver/clean.html', 'dw62-intent-receiver/clean.html', 'text/html'), ('/document-reader/dw62-intent-receiver/index.html', 'dw62-intent-receiver/index.html', 'text/html'), ('/document-reader/dw62-intent-receiver/original.html', 'dw62-intent-receiver/original.html', 'text/html'), ('/document-reader/dw62-intent-receiver/provenance.html', 'dw62-intent-receiver/provenance.html', 'text/html'), ('/document-reader/dw62-intent-receiver/review.css', 'dw62-intent-receiver/review.css', 'text/css'))
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:

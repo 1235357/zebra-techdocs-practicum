@@ -27,7 +27,7 @@ class StageNow522Release(TestCase):
   self.assertIn('Queries are not supported',clean.get_element_by_id('getnavigationbarstatus').getnext().text_content())
  def test_same_case_and_bounded_routes(self):
   data=json.loads((D/'table-data.json').read_bytes())
-  self.assertEqual(len(data['rows']),55)
+  self.assertEqual(len(data['rows']),56)
   r,=[r for r in data['rows'] if r[0]=='ZF-87cd0654309e19d4']
   self.assertIn('workstream 5',r[14])
   c='https://'+SITE

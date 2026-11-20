@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="stylesheet" href="review.css"><title>Marked proposal | DataWedge 6.2</title></head><body><header><p><a href="/#case-table">Case table</a> · <a href="https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput">Official DataWedge 6.2 Setup guide</a></p><h1>DataWedge Setup: Intent Output</h1><p>DataWedge 6.2 · ZF-2d4d077ffd880919 · Verified November 19, 2026 UTC</p><nav aria-label="Review views"><a href="index.html#receiving-app-intent-filter">Revision marks</a> · <a href="clean.html#receiving-app-intent-filter">Clean revision</a> · <a href="original.html#intentoutput">Source excerpt</a> · <a href="provenance.html#evidence">Evidence</a></nav></header><main><p class="scope">This review preserves the Intent Output section of the archived DataWedge 6.2 guide, not the entire Setup guide. The example image illustrates the original menu; it does not indicate the case’s settings.</p><article><h2 id="intentoutput" class="anchor"><a class="heading-anchor" href="#intentoutput"><span></span></a>Intent Output</h2>
+<p>The Intent Output Plug-in allows acquired data to be passed programmatically to an application using the Android Intent mechanism. The core components of an application (its activities, services, and broadcast receivers) are activated by Intents. An Intent Object is a bundle of information that describes a desired action. It includes the data to be acted upon, the category of component that should perform the action and some other pertinent instructions. When an Intent is initiated, Android locates an appropriate component to respond to the Intent, launches a new instance of the component (if needed), and passes the Intent Object to it.</p>
+<p class="removed"><del>Components advertise the kinds of Intents they can handle through Intent Filters, which are specified in the <code>AndroidManifest.xml</code> file as &lt;intent-filter&gt; elements. A component may have any number of Intent Filters, each describing a different capability. </del></p>
+<p class="proposed">The receiving app uses intent filters to describe which intents its components handle. Filters can be declared in <code>AndroidManifest.xml</code>. A broadcast receiver can also register its filter at runtime.</p><p><img src="assets/intent-output.png" class="img-responsive" alt="DataWedge 6.2 Intent Output settings: Enabled, Intent action, Intent category, and Intent delivery" width="480" height="800">
+<em>Intent Output Plug-in options</em>. 
+<br></p>
+<p class="removed"><del>DataWedge invokes an Intent though an <strong>Intent Action</strong> in an <strong>Intent Category</strong> as described in its <code>AndroidManifest.xml</code> file. For example, if the DataWedge manifest contains the lines...</del></p>
+<p class="edit-label"><strong>Replacement:</strong> Receiving app filter</p><p id="receiving-app-intent-filter" class="proposed">Set the Intent Output action to an action in the receiving app’s filter. If you configure a category for the broadcast, include that category in the filter. For example, the following filter is declared in the receiving app’s manifest:</p><aside>The original example describes a receiving app’s filter, not a declaration from DataWedge’s own manifest. The archived report does not establish why scan delivery failed. <a href="provenance.html#evidence">Evidence and limits</a>.</aside><pre class="prettyprint prettyprinted"><code><span class="tag">&lt;intent-filter&gt;</span><span class="pln">
+    ...
+    </span><span class="tag">&lt;action</span><span class="pln"> </span><span class="atn">android:name</span><span class="pun">=</span><span class="atv">"com.myapp.action"</span><span class="pln"> </span><span class="tag">/&gt;</span><span class="pln">
+    </span><span class="tag">&lt;category</span><span class="pln"> </span><span class="atn">android:name</span><span class="pun">=</span><span class="atv">"android.intent.category.DEFAULT"</span><span class="pln"> </span><span class="tag">/&gt;</span><span class="pln">
+    ...
+</span><span class="tag">&lt;/intent-filter&gt;</span></code></pre>
+<p>...then the <strong>Intent Action</strong> in the Intent Output Plug-in would be <code>com.myapp.action</code> and the <strong>Intent Category</strong> would be <code>android.intent.category.DEFAULT</code>.</p>
+<p>The Intent Delivery option allows the method by which the Intent is delivered to be specified. Intent-based data is delivered through one of three delivery mechanisms:  </p>
+<ul>
+<li><p><strong>Send via startActivity</strong> </p></li>
+
+<li><p><strong>Send via startService</strong> </p></li>
+
+<li><p><strong>Broadcast Intent</strong> </p></li>
+</ul>
+<p>When Intent delivery is sent via Broadcast Intent, DataWedge sets the <strong>Receiver foreground flag</strong> <code>Intent.FLAG_RECEIVER_FOREGROUND</code> in the broadcast Intent, giving the broadcast recipient permission to run at foreground priority with a shorter timeout interval. This flag is set only when Intent delivery is set to Broadcast Intent. <strong>Note: Use this flag only if delays are seen in delivery of Intents immediately following device boot-up</strong>.</p>
+<p id="verify-scan-delivery" class="proposed"><strong>Added verification note: </strong>A separate test broadcast can confirm that the receiving app got that test; it does not verify scan delivery. Check scan delivery separately using the enabled DataWedge Profile associated with the foreground app or activity, and confirm that Intent Output is enabled with the intended delivery method.</p><h4 id="decoderelateddata" class="anchor"><a class="heading-anchor" href="#decoderelateddata"><span></span></a>Decode-related data</h4>
+<p>The decode-related data added to an Intent bundle can be retrieved using the followng call: </p>
+<ul>
+<li><code>Intent.getStringtExtra()</code>
+</li>
+</ul>
+<p>The call above can be used with the following String tags:</p>
+<ul>
+<li><p><strong>String LABEL_TYPE_TAG = "com.symbol.datawedge.label_type"</strong>; String contains the barcode label type</p></li>
+
+<li><p><strong>String DATA_STRING_TAG = "com.symbol.datawedge.data_string"</strong>; String contains the output data as a String. In the case of concatenated barcodes, the decode data is concatenated and sent out as a single string.</p></li>
+
+<li><p><strong>String DECODE_DATA_TAG = "com.symbol.datawedge.decode_data"</strong>; Decode data is returned as a list of byte arrays. In most cases there will be one byte array per decode. For barcode symbologies that support concatenation (i.e. Codabar, Code128, MicroPDF, etc.) the decoded data is stored in multiple byte arrays (one byte array, per bar code). Clients can get data in each byte array by passing an index.</p></li>
+</ul>
+<h4 id="simulscanrelateddata" class="anchor"><a class="heading-anchor" href="#simulscanrelateddata"><span></span></a>SimulScan-related Data</h4>
+<p>The SimulScan-related data added to an Intent bundle can be retrieved using the following calls: </p>
+<ul>
+<li><code>Intent.getStringtExtra()</code></li>
+
+<li><code>Intent. getParcelableArrayListExtra()</code></li>
+
+<li><code>Bundle.getInt()</code></li>
+
+<li><code>Bundle.getString()</code></li>
+
+<li><code>Bundle.getByteArray()</code>
+</li>
+</ul>
+<p>The calls above can use the following String tags:</p>
+<ul>
+<li><p><strong>String SIMULSCAN_TEMPLATE_NAME_TAG = "com.symbol.datawedge.simulscan_template_name"</strong>; The name of the template which used by SimulScan to capture the form.</p></li>
+
+<li><p><strong>String SIMULSCAN_REGIONS_BUNDLE_TAG= "com.symbol.datawedge.simulscan_region_data"</strong>; Return an array of Bundles where each bundle contains data and information about a region and the form.</p></li>
+
+<li><p><strong>String SIMULSCAN_REGION_NAME_TAG = "com.symbol.datawedge.simulscan_region_name"</strong>; Returns the region name of the bundle object for reach region. To get the region name <code>Bundle.getString()</code> should be called.</p></li>
+
+<li><p><strong>String SIMULSCAN_REGION_ID_TAG = "com.symbol.datawedge.simulscan_region_id"</strong>; Returns the region id of the bundle object for reach region. Region id is an integer and can be retrieved by calling <code>Bundle.getInt ()</code>.</p></li>
+
+<li><p><strong>String SIMULSCAN_REGION_STRING_DATA= "com.symbol.datawedge.simulscan_region_string_data"</strong>; Returns the string data of the region. String data comes with barcode, OCR and OMR data.</p></li>
+
+<li><p><strong>String SIMULSCAN_REGION_BINARY_DATA= "com.symbol.datawedge.simulscan_region_string_data"</strong>;
+Returns the data of the region in the form of byte array. Binary data comes only for picture regions and the form image. Both picture and form data can be load in to a bitmap and display in the application.</p></li>
+
+<li><p><strong>String SIMULSCAN_REGION_TYPE_TAG = "com.symbol.datawedge.simulscan_region_type"</strong>; Returns the region type of the bundle object for reach region. Region type is a string and can be retrieved by calling <code>Bundle.getString ()</code>. </p></li>
+</ul>
+<p>Possible return values for the region type:</p>
+<ul>
+<li><strong>Barcode -</strong> Region is a barcode.</li>
+
+<li><strong>OCR -</strong> Region is an Optical Character Recognition (OCR) region (i.e name or address). </li>
+
+<li><strong>OMR -</strong> Region is an Optical Mark Recognition (OMR) region (i.e checkbox, radio button).</li>
+
+<li><strong>Picture -</strong> Region is a picture; data will be in the JPEG format.</li>
+
+<li><strong>Form -</strong> Form type to specify that the bundle contains a picture of the captured form. Form image will be in the JPEG format.</li>
+</ul>
+<p><strong>Important</strong>: For some scanning applications, it might be preferable for decoded data to be sent directly to the current activity and not necessarily displayed. For such instances, the activity must be designated  as "singleTop" in its AndroidManifest.xml file. Failure to designate an activity in this way will cause an instance of the activity to be launched on every decode, and the data sent to each newly spawned copy. </p>
+<p>For more information about Android Intents, please refer to the <a href="https://developer.android.com/guide/components/intents-filters.html">Android Developer site</a>.</p></article></main></body></html>
