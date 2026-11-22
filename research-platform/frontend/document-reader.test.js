@@ -39,7 +39,7 @@ test('complete Import section hashes preserve page identity and validate destina
 test('complete archive evidence explicitly identifies the earlier 13.0 proposal',()=>{for(const id of ['notify-latest','import-latest']){const m=mounted('#doc='+id);assert.match(m.els['evidence-link'].textContent,id==='import-latest'?/earlier 13.0 analysis.*15.0 disposition/:/earlier 13.0 analysis.*15.0 references/);}});
 
 test('numbered edit markers open and focus the matching inline comment',()=>{const m=mounted('#doc=notify-latest&section=comment-n3');assert(m.els['comment-n3'].open);assert(m.els['comment-n3'].focused);assert(m.els['comment-n3'].scrolled);assert.equal(m.els['edit-legend'].hidden,false);m.win.location.hash='#doc=import-latest&section=comment-i1';m.events.hashchange();assert(m.els['comment-i1'].open);assert(m.els['comment-i1'].focused);m.win.location.hash='#doc=notify';m.events.hashchange();assert.equal(m.els['edit-legend'].hidden,true);});
-test('redline templates distinguish insertions and two explicit replacements',()=>{const h=fs.readFileSync(__dirname+'/document-reader/index.html','utf8'),n=h.match(/<template id="notify-latest-revised">(.*?)<\/template>/s)[1],i=h.match(/<template id="import-latest-revised">(.*?)<\/template>/s)[1];assert.equal((n.match(/<del class="deleted-copy"/g)||[]).length,1);assert.equal((i.match(/<del class="deleted-copy"/g)||[]).length,1);assert.equal((n.match(/<ins class="inserted-copy"/g)||[]).length,4);assert.equal((i.match(/<ins class="inserted-copy"/g)||[]).length,3);for(const label of ['n1','n2','n3','n4','i1','i2','i3'])assert(h.includes('id="comment-'+label+'"'));assert(n.includes('revised example; receiver registration is still required'));});
+test('redline templates distinguish Notify deletion from Import note-only changes',()=>{const h=fs.readFileSync(__dirname+'/document-reader/index.html','utf8'),n=h.match(/<template id="notify-latest-revised">(.*?)<\/template>/s)[1],i=h.match(/<template id="import-latest-revised">(.*?)<\/template>/s)[1];assert.equal((n.match(/<del class="deleted-copy"/g)||[]).length,1);assert.equal((i.match(/<del class="deleted-copy"/g)||[]).length,0);assert.equal((n.match(/<ins class="inserted-copy"/g)||[]).length,4);assert.equal((i.match(/<ins class="inserted-copy"/g)||[]).length,2);assert.match(i,/<strong>Added note[.]<\/strong>/);assert.doesNotMatch(i,/data-edit="I3"/);for(const label of ['n1','n2','n3','n4','i1','i2','i3'])assert(h.includes('id="comment-'+label+'"'));assert(n.includes('revised example; receiver registration is still required'));});
 
 test('comment markers also reopen on click when the fragment does not change',()=>{const s=fs.readFileSync(__dirname+'/document-reader/page.js','utf8');assert.match(s,/section\.startsWith\('comment-'\)\)a\.addEventListener\('click'/);});
 
@@ -47,7 +47,7 @@ test('root and return show the table without a directory; old doc hashes still w
 
 test('OEMinfo retains its own scope and insertion annotation without inherited DataWedge labels',()=>{const m=mounted('#doc=oeminfo-complete&section=comment-o1');assert.match(m.els.breadcrumb.textContent,/OEMinfo.*9.0.1.894/);assert.match(m.els['document-scope'].textContent,/marked insertion.*O1/);assert.match(m.els['evidence-link'].textContent,/OEMinfo/);assert.doesNotMatch(m.els['evidence-link'].textContent,/13.0/);assert(m.els['comment-o1'].open);assert(m.els['comment-o1'].focused);});
 
-test("Import I3 opens with explicit version disposition",()=>{const m=mounted("#doc=import-latest&section=comment-i3");assert(m.els["comment-i3"].open);assert.match(m.els["document-scope"].textContent,/replacement/);assert.match(m.els["evidence-link"].textContent,/15.0 disposition/);});
+test("Import I3 opens with explicit version disposition",()=>{const m=mounted("#doc=import-latest&section=comment-i3");assert(m.els["comment-i3"].open);assert.match(m.els["document-scope"].textContent,/preserves the original example and receiver/);assert.match(m.els["evidence-link"].textContent,/15.0 disposition/);});
 
 test("Notify N4 opens and preserves reader identity",()=>{const m=mounted("#doc=notify-latest&section=comment-n4");assert(m.els["comment-n4"].open);assert(m.els["comment-n4"].focused);assert.match(m.els["document-scope"].textContent,/two added sample lines/);assert.match(m.els["evidence-link"].textContent,/15.0 references/);m.win.location.hash="#cases";m.events.hashchange();assert.equal(m.els["case-table"].hidden,false);});
 
@@ -72,4 +72,25 @@ test('OEMinfo views are selectable in place and do not leak to other routes',()=
  app.events.hashchange();
  assert.equal(x['oem-view-controls'].hidden,true);
  assert.equal(pane['data-oem-view'],undefined);
+});
+
+test('table and reader transitions focus the destination landmark, without stealing initial focus',()=>{
+ const m=mounted(); const {els,win,events}=m;
+ assert.equal(els['case-table'].focused,undefined);
+ for (const [id,home] of [['notify-latest','#cases'],['import-latest','']]){
+  if(els.document)els.document.focused=false;els['case-table'].focused=false;
+  win.location.hash='#doc='+id;events.hashchange();
+  assert.equal(els.document.focused,true);
+  assert.equal(els['case-table'].hidden,true);
+  win.location.hash=home;events.hashchange();
+  assert.equal(els['case-table'].focused,true);
+  assert.equal(els['case-table'].hidden,false);
+ }
+});
+test('the table to inline-comment route still opens and focuses its comment summary',()=>{
+ const {els,win,events}=mounted();
+ win.location.hash='#doc=import-latest&section=comment-i3';events.hashchange();
+ assert.equal(els['comment-i3'].open,true);
+ assert.equal(els['comment-i3'].focused,true);
+ assert.equal(els['comment-i3'].scrolled,true);
 });

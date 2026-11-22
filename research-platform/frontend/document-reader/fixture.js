@@ -219,7 +219,7 @@ const pages=[
       "The original question was checked against the supplied archive dated 26 October 2026. A current request to its forum URL returned 403; this review did not retrieve a live forum page. The archived code needs formatting review. The actual path returned by the application is not established."
     ],
     "limits": "Archived latest article with 15.0 navigation, not a frozen official release. Two explanatory insertions and one proposed SEND_RESULT value replacement. The original comparison, other code, and import-specific receiver are preserved. Current 15.0 reference text checked on 13 November 2026. No runtime, device, reader, or Zebra approval is claimed.",
-    "official": "https://techdocs.zebra.com/datawedge/latest/guide/api/importconfig/",
+    "official": "https://techdocs.zebra.com/datawedge/15-0/guide/api/importconfig/",
     "forum": "https://developer.zebra.com/content/import-datawedge-profile-intent",
     "breadcrumb": "DataWedge / archived latest (15.0 navigation) / API",
     "fullTemplate": "import-latest",
@@ -239,7 +239,7 @@ const pages=[
       "revision-evidence",
       "comment-i3"
     ],
-    "fullScope": "Complete archived article with two insertions and one marked result-mode replacement [I3]. Each change has an explanation and source links. The original comparison retains the original code.",
+    "fullScope": "Complete archived article with proposed notes and source links. The I3 note preserves the original example and receiver; result-mode behavior for multiple files is unverified.",
     "evidenceLabel": "Read the earlier 13.0 analysis; I3 explains its 15.0 disposition"
   },
   {
