@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>What changed on November 20? | Zebra documentation study</title>
+<link rel="stylesheet" href="project-shift.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to comparison</a>
+<header class="bar"><nav class="wrap" aria-label="Demo navigation"><a href="/">Zebra documentation study</a><a href="#quick-chinese" lang="zh-Hans">中文速读</a></nav></header>
+<main id="main" tabindex="-1" class="wrap">
+<header class="hero">
+<p class="eyebrow">ZEBRA TECHDOCS PRACTICUM · NOVEMBER 20, 2026</p>
+<h1>What changed on November 20?</h1>
+<p class="lead">We had shown <strong>what we could change.</strong> The study now asks us to show <strong>when a change would help, and what the original guide could already do.</strong></p>
+</header>
+<section aria-labelledby="progress">
+<h2 id="progress">1. The project, before and after</h2>
+<div class="comparison">
+<article class="panel before" aria-labelledby="before">
+<p class="tag">BEFORE NOV 20 · WHAT WE HAD BUILT</p>
+<h3 id="before">Find the page. Propose an edit.</h3>
+<ol>
+<li>Start with a real developer’s problem.</li>
+<li>Find the official guide and the relevant section.</li>
+<li>Show the original beside a proposed change that a Zebra writer can review.</li>
+</ol>
+<p class="status"><strong>What we had:</strong> a case table, links to versioned guides and in-place edit previews. They made the edits reviewable; they did not show that the edits solved the task.</p>
+</article>
+<article class="panel after" aria-labelledby="after">
+<p class="tag">AFTER NOV 20 · WHAT THE STUDY NOW TESTS</p>
+<h3 id="after">Check what actually helps.</h3>
+<ol>
+<li><strong>Before a question is posted:</strong> Can people solve the task with the new guide more often or more easily than with the old one?</li>
+<li><strong>After a question is posted:</strong> Can AI give a correct answer using only the original Zebra documentation and examples for the right version, without reading the forum reply?</li>
+</ol>
+<p class="status"><strong>What stays:</strong> Writer-ready edits still matter. The evaluation now tests the original documentation separately from the proposed edits.</p>
+</article>
+</div>
+</section>
+<section aria-labelledby="example">
+<h2 id="example">2. The same real example, side by side</h2>
+<div class="question">
+<p class="tag">HISTORICAL ZEBRA FORUM CASE · ZF-da94f7a1a1234027</p>
+<p class="scenario"><strong>Why does my barcode only show up after I tap the text box?</strong></p>
+<p>A developer reported that scans on a Zebra TC22 filled the input box only after a tap. Think of the scan as typing a string into an app. The report tells us <em>what happened</em>, not <em>why</em>.</p>
+</div>
+<div class="comparison">
+<article class="panel before" aria-labelledby="example-before">
+<p class="tag">BEFORE · AN EDIT FOR THE WRITER</p>
+<h3 id="example-before">Add a short troubleshooting check.</h3>
+<p>Near setup, tell readers to check the app’s scan settings and whether its text box is ready to receive typing. Compare what happens before and after a tap.</p>
+<p class="status"><strong>What we can show:</strong> the exact place to add the check and the proposed wording. We do not claim the tap diagnoses or fixes the device.</p>
+<a href="https://zebra-techdocs-practicum.vercel.app/document-reader/datawedge-keystroke13/index.html#startup-input-readiness">See the existing edit proposal</a>
+</article>
+<article class="panel after" aria-labelledby="example-after">
+<p class="tag">AFTER · TWO DIFFERENT CHECKS</p>
+<h3 id="example-after">Would the note help? Is the old guide enough?</h3>
+<p><strong>A · Test the note with people.</strong> Start new readers at the same guide entry. Give some the original and others the version with the note. See who finds a useful check and applies it correctly.</p>
+<p><strong>B · Test the original with AI.</strong> Give AI the question and only the DataWedge 13.0 original guide selected for this example. Check whether its suggested next step is backed by that guide, not by the forum answer.</p>
+<p class="status"><strong>Why both?</strong> AI might find a passage in the old guide that people miss. If the new note helps people find it too, both approaches could be useful.</p>
+</article>
+</div>
+</section>
+<aside class="boundary" aria-labelledby="limits">
+<h2 id="limits">An example of the method, not a test result</h2>
+<p>This case was already known to the team and is for the demo only. It is not a fresh test case. No reader comparison, original-guide AI trial, or device reproduction is reported here.</p>
+<p><a href="https://developer.zebra.com/content/datawedge-keystroke-output-not-working-initially">Public forum source</a> · <a href="https://techdocs.zebra.com/datawedge/13-0/guide/output/keystroke/#keystrokeoutputsetup">Original DataWedge 13.0 guide</a></p>
+</aside>
+<section id="quick-chinese" class="recap" lang="zh-Hans" aria-labelledby="cn">
+<h2 id="cn">中文速读</h2>
+<div class="comparison">
+<article class="panel before"><p class="tag">11/20 前｜我们做出来了什么</p><h3>找到段落，给作者看改法。</h3><p>真实案例：扫码后，字没进输入框；点一下才进。我们在原文旁建议加一条排查提示：先检查扫描配置，再对比点之前和点之后，输入框是否能接收文字。它是一条可审阅的建议，不是已经确认的修复。</p></article>
+<article class="panel after"><p class="tag">11/20 后｜项目接下来验证什么</p><h3>分别验证：人用改版、AI 用原版。</h3><p><strong>对人：</strong>从同样的入口开始，有提示和没提示，哪组更能找到正确的排查方法？<br><strong>对 AI：</strong>不给新提示，也不给论坛回复；只查原来的指南，它能不能给出有根据的下一步？</p><p>两边可以同时成立：AI 能从旧版找到，人却难找；新增提示后，人也能找到。这个已见案例只讲方法，不算正式实测。</p></article>
+</div>
+</section>
+</main>
+<footer class="wrap foot">Independent student project. Not official Zebra documentation.</footer>
+</body>
+</html>
