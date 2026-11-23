@@ -4,77 +4,231 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>What changed on November 20? | Zebra documentation study</title>
+<title>Zebra documentation study | November 20 briefing</title>
 <link rel="stylesheet" href="project-shift.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to comparison</a>
-<header class="bar"><nav class="wrap" aria-label="Demo navigation"><a href="/">Zebra documentation study</a><a href="#quick-chinese" lang="zh-Hans">中文速读</a></nav></header>
-<main id="main" tabindex="-1" class="wrap">
+<a class="skip" href="#main">Skip to briefing</a>
+<header class="bar"><nav class="wrap" aria-label="Briefing navigation"><a href="/">Zebra documentation study</a><a href="#next">Next experiment</a></nav></header>
+<main id="main" class="wrap" tabindex="-1">
 <header class="hero">
-<p class="eyebrow">ZEBRA TECHDOCS PRACTICUM · NOVEMBER 20, 2026</p>
-<h1>What changed on November 20?</h1>
-<p class="lead">We had shown <strong>what we could change.</strong> The study now asks us to show <strong>when a change would help, and what the original guide could already do.</strong></p>
+<p class="eyebrow">ZEBRA TECHDOCS PRACTICUM / NOVEMBER 20</p>
+<h1>Can AI answer before we edit the guide?</h1>
+<p class="lead">Keep showing the proposed edit. Now test whether AI can answer a real question using only the existing Zebra documentation, without the forum reply.</p>
 </header>
-<section aria-labelledby="progress">
-<h2 id="progress">1. The project, before and after</h2>
-<div class="comparison">
-<article class="panel before" aria-labelledby="before">
-<p class="tag">BEFORE NOV 20 · WHAT WE HAD BUILT</p>
-<h3 id="before">Find the page. Propose an edit.</h3>
-<ol>
-<li>Start with a real developer’s problem.</li>
-<li>Find the official guide and the relevant section.</li>
-<li>Show the original beside a proposed change that a Zebra writer can review.</li>
-</ol>
-<p class="status"><strong>What we had:</strong> a case table, links to versioned guides and in-place edit previews. They made the edits reviewable; they did not show that the edits solved the task.</p>
+<section id="progress" aria-labelledby="examples">
+<h2 id="examples">What we can show today</h2>
+<div id="example" class="comparison">
+<article class="panel before" aria-labelledby="edit-title">
+<p class="tag">1 / PROPOSED EDIT</p>
+<h3 id="edit-title">A scan only types after a tap</h3>
+<p>Our proposed revision adds a troubleshooting note next to the setup instructions. A writer can review the exact wording in context.</p>
+<p><a href="/document-reader/datawedge-keystroke13/index.html#startup-input-readiness">View the proposed edit</a></p>
+<p class="status">A proposal, not a confirmed device fix.</p>
 </article>
-<article class="panel after" aria-labelledby="after">
-<p class="tag">AFTER NOV 20 · WHAT THE STUDY NOW TESTS</p>
-<h3 id="after">Check what actually helps.</h3>
-<ol>
-<li><strong>Before a question is posted:</strong> Can people solve the task with the new guide more often or more easily than with the old one?</li>
-<li><strong>After a question is posted:</strong> Can AI give a correct answer using only the original Zebra documentation and examples for the right version, without reading the forum reply?</li>
-</ol>
-<p class="status"><strong>What stays:</strong> Writer-ready edits still matter. The evaluation now tests the original documentation separately from the proposed edits.</p>
+<article class="panel after" aria-labelledby="answer-title">
+<p class="tag">2 / SAVED INSTANT ANSWER</p>
+<h3 id="answer-title">A missing menu is not proof a license is needed</h3>
+<p>In a separate forum case, Instant answered using paraphrases of the existing guide. It recommended checking the device model and software version before buying a license.</p>
+<p class="status">One saved answer, not a live run or a device diagnosis.</p>
 </article>
 </div>
+<details id="response-datawedge-8139-instant" class="panel transcript">
+<summary>Read the full saved Instant answer</summary>
+<p><a href="https://developer.zebra.com/forum/25681">Forum question</a> · <a href="https://techdocs.zebra.com/datawedge/8-1/guide/about/">DataWedge 8.1 guide</a></p>
+<p>Saved November 11. This run used supplied paraphrases of official guide excerpts, not a full manual. The prompt prohibited browsing and tool use; no tool use was visible in the retained capture.</p>
+<div class="raw-answer">1. Assessment: Does MultiBarcode require a Mobility DNA Enterprise license?
+
+The supplied documentation supports a conditional licensing requirement, not a universal requirement for all devices.
+
+According to the DataWedge 8.1 documentation, NextGen SimulScan includes MultiBarcode and document capture. For Professional-series devices, explicitly including the TC21 and TC26, NextGen SimulScan requires a Mobility DNA Enterprise license.
+
+However, the developer's device model is not provided. Therefore, the licensing requirement cannot be conclusively determined for their specific deployment.
+
+Question
+
+	
+
+Evidence-supported conclusion
+
+
+
+
+Does MultiBarcode always require an Enterprise license?
+
+	
+
+Not established by the supplied documentation.
+
+
+
+
+Does NextGen SimulScan require a license on TC21/TC26?
+
+	
+
+Yes, according to the supplied DataWedge 8.1 overview.
+
+
+
+
+Does the developer's device require a license?
+
+	
+
+Unknown until the device model and applicable feature requirements are established.
+
+
+
+
+Does the missing option prove a licensing problem?
+
+	
+
+No. Version differences and device compatibility are alternative explanations.
+
+Source: Zebra DataWedge 8.1 — About — Overview, lines 31–37.
+
+2. Version limitations: DataWedge 8.1.39 versus 8.1.45
+
+The reported installed version is DataWedge 8.1.39, but this has not been independently verified.
+
+The supplied documentation specifically associates the introduction of Scanning Modes within Barcode Input scanner configuration with DataWedge 8.1.45.
+
+It also documents terminology changes:
+
+Earlier terminology
+
+	
+
+Updated terminology
+
+
+
+
+SimulScan
+
+	
+
+Document Capture
+
+
+
+
+Basic MultiBarcode
+
+	
+
+MultiBarcode
+
+
+
+
+Document Capture Template
+
+	
+
+Document Selection
+
+These details are important because the developer may be looking for an option under a name or configuration location associated with a different release.
+
+In particular, documentation describing an 8.1.45 feature does not establish that the same configuration interface exists in 8.1.39.
+
+The supplied evidence does not establish precisely which MultiBarcode controls are available in 8.1.39, nor whether the missing option is caused by the version difference.
+
+Source: DataWedge 8.1 — New in DataWedge 8.1, lines 147–155.
+
+3. Relevant prerequisites
+
+The following conditions should be checked before concluding that the missing option indicates a defect or licensing failure.
+
+1. Device model and product tier. Determine whether the device belongs to the Professional series, such as TC21 or TC26, for which the supplied documentation explicitly states the licensing requirement.
+
+2. Operating system version. The described NextGen SimulScan hardware support includes Zebra devices using Android 8 or newer, subject to supported scanner hardware.
+
+3. Scanner hardware. Confirm that the device uses a supported built-in imager, camera, or applicable Bluetooth scanner.
+
+4. Actual DataWedge version. Verify the installed build rather than assuming that the reported 8.1.39 version is correct.
+
+5. License entitlement. If the device falls within a licensing-restricted category, establish whether the required Mobility DNA Enterprise entitlement is present.
+
+6. Feature name and configuration location. Determine whether the developer is searching for Basic MultiBarcode, MultiBarcode, Scanning Modes, or a NextGen SimulScan configuration.
+
+Source: DataWedge 8.1 — Overview, lines 31–37; Main Functionality, lines 57 and 87; New in DataWedge 8.1, lines 147–155.
+
+4. Supported diagnostic next steps
+
+A safe, evidence-based investigation would proceed as follows.
+
+Establish the device environment. Record the exact Zebra model, Android version, installed DataWedge build, and scanner type.
+
+Identify the missing control. Ask for the precise menu path and option label, ideally accompanied by a screenshot of the Barcode Input configuration.
+
+Check the version boundary. Compare the reported 8.1.39 interface against the documentation's explicit 8.1.45 Scanning Modes introduction. Do not assume that a control introduced in 8.1.45 is present in 8.1.39.
+
+Evaluate licensing applicability. If the device is a TC21, TC26, or another applicable Professional-series model, verify its Mobility DNA Enterprise license status.
+
+Validate feature support. Check the relevant model, OS, scanner hardware, and DataWedge version combination before recommending a software upgrade or license purchase.
+
+These are recommended checks, not actions performed on the developer's device.
+
+5. Missing information and minimum clarification questions
+
+Four questions would substantially narrow the diagnosis:
+
+What is the exact Zebra device model and Android version?
+
+Is DataWedge 8.1.39 the version shown on the device itself?
+
+Which exact option is missing, and where is the developer looking for it?
+
+Does the device have an active Mobility DNA Enterprise license, if one is required for that model?
+
+An additional useful clarification is whether the intended operation is basic simultaneous barcode capture or another NextGen SimulScan capability, such as document capture.
+
+6. Reconciling the apparently conflicting documentation
+
+The supplied passages address different aspects of the feature:
+
+Licensing: The Overview describes a device-category-specific requirement for NextGen SimulScan.
+
+Naming and interface: The 8.1.45 release subsection describes Scanning Modes and terminology changes.
+
+Compatibility: The Main Functionality section indicates that behavior and availability depend on the DataWedge version, device, and operating system.
+
+These statements are not necessarily contradictory. They describe different conditions governing feature availability.
+
+However, the supplied excerpts do not establish whether the renamed MultiBarcode capability and every NextGen SimulScan implementation share identical licensing requirements across all device models and DataWedge builds. That distinction remains unresolved.
+
+7. Conclusion
+
+The strongest supported conclusion is that the missing MultiBarcode option cannot yet be attributed to licensing alone.
+
+The documentation establishes that:
+
+NextGen SimulScan includes MultiBarcode.
+
+Professional-series devices including TC21 and TC26 require Mobility DNA Enterprise licensing for NextGen SimulScan.
+
+Scanning Modes is specifically introduced in the documented 8.1.45 subsection.
+
+Feature availability depends on DataWedge version, device, and operating system.
+
+The reported 8.1.39 installation creates a plausible version-related explanation, while licensing remains a conditional explanation dependent on the device model and entitlement.
+
+Recommended next action: Verify the device model, actual DataWedge build, missing option's exact name and location, and applicable license status before recommending either a license purchase or an upgrade.
+
+This assessment relies exclusively on the supplied source-grounded paraphrases. The source URL identifies the referenced official documentation, but no live documentation verification, device inspection, or runtime test was performed. No root cause or resolution has been confirmed.</div>
+</details>
 </section>
-<section aria-labelledby="example">
-<h2 id="example">2. The same real example, side by side</h2>
-<div class="question">
-<p class="tag">HISTORICAL ZEBRA FORUM CASE · ZF-da94f7a1a1234027</p>
-<p class="scenario"><strong>Why does my barcode only show up after I tap the text box?</strong></p>
-<p>A developer reported that scans on a Zebra TC22 filled the input box only after a tap. Think of the scan as typing a string into an app. The report tells us <em>what happened</em>, not <em>why</em>.</p>
-</div>
-<div class="comparison">
-<article class="panel before" aria-labelledby="example-before">
-<p class="tag">BEFORE · AN EDIT FOR THE WRITER</p>
-<h3 id="example-before">Add a short troubleshooting check.</h3>
-<p>Near setup, tell readers to check the app’s scan settings and whether its text box is ready to receive typing. Compare what happens before and after a tap.</p>
-<p class="status"><strong>What we can show:</strong> the exact place to add the check and the proposed wording. We do not claim the tap diagnoses or fixes the device.</p>
-<a href="https://zebra-techdocs-practicum.vercel.app/document-reader/datawedge-keystroke13/index.html#startup-input-readiness">See the existing edit proposal</a>
-</article>
-<article class="panel after" aria-labelledby="example-after">
-<p class="tag">AFTER · TWO DIFFERENT CHECKS</p>
-<h3 id="example-after">Would the note help? Is the old guide enough?</h3>
-<p><strong>A · Test the note with people.</strong> Start new readers at the same guide entry. Give some the original and others the version with the note. See who finds a useful check and applies it correctly.</p>
-<p><strong>B · Test the original with AI.</strong> Give AI the question and only the DataWedge 13.0 original guide selected for this example. Check whether its suggested next step is backed by that guide, not by the forum answer.</p>
-<p class="status"><strong>Why both?</strong> AI might find a passage in the old guide that people miss. If the new note helps people find it too, both approaches could be useful.</p>
-</article>
-</div>
-</section>
-<aside class="boundary" aria-labelledby="limits">
-<h2 id="limits">An example of the method, not a test result</h2>
-<p>This case was already known to the team and is for the demo only. It is not a fresh test case. No reader comparison, original-guide AI trial, or device reproduction is reported here.</p>
-<p><a href="https://developer.zebra.com/content/datawedge-keystroke-output-not-working-initially">Public forum source</a> · <a href="https://techdocs.zebra.com/datawedge/13-0/guide/output/keystroke/#keystrokeoutputsetup">Original DataWedge 13.0 guide</a></p>
-</aside>
-<section id="quick-chinese" class="recap" lang="zh-Hans" aria-labelledby="cn">
-<h2 id="cn">中文速读</h2>
-<div class="comparison">
-<article class="panel before"><p class="tag">11/20 前｜我们做出来了什么</p><h3>找到段落，给作者看改法。</h3><p>真实案例：扫码后，字没进输入框；点一下才进。我们在原文旁建议加一条排查提示：先检查扫描配置，再对比点之前和点之后，输入框是否能接收文字。它是一条可审阅的建议，不是已经确认的修复。</p></article>
-<article class="panel after"><p class="tag">11/20 后｜项目接下来验证什么</p><h3>分别验证：人用改版、AI 用原版。</h3><p><strong>对人：</strong>从同样的入口开始，有提示和没提示，哪组更能找到正确的排查方法？<br><strong>对 AI：</strong>不给新提示，也不给论坛回复；只查原来的指南，它能不能给出有根据的下一步？</p><p>两边可以同时成立：AI 能从旧版找到，人却难找；新增提示后，人也能找到。这个已见案例只讲方法，不算正式实测。</p></article>
-</div>
+<section id="next" class="boundary" aria-labelledby="next-heading">
+<h2 id="next-heading">Next: compare the original and revised text</h2>
+<ol>
+<li>Pick a new forum question and identify the right guide version.</li>
+<li>Run Instant twice with the same question: original text, then proposed revision. Use separate sessions, no web browsing and no forum reply.</li>
+<li>Check both answers against the same criteria: correct advice, the right version, and claims supported by the guide.</li>
+</ol>
+<p id="limits"><strong>Not run yet.</strong> This is our proposed AI-only experiment. It does not measure how people use the guide.</p>
 </section>
 </main>
 <footer class="wrap foot">Independent student project. Not official Zebra documentation.</footer>

@@ -36,3 +36,8 @@ li+li{margin-block-start:.4rem}
 
 .diagram{margin:1.25rem 0 1.8rem}.diagram img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:.85rem}.diagram figcaption{font-size:.93rem;color:var(--muted);margin:.55rem 0 0}@media(max-width:44rem){.diagram{margin-block-end:1rem}}
 button,input,select,textarea{font:inherit}
+
+.transcript{margin-block-start:1rem}
+.transcript summary{font-weight:700;cursor:pointer}
+.raw-answer{white-space:pre-wrap;overflow-wrap:anywhere;max-width:76ch;margin-block-start:1rem}
+#next li{max-width:72ch}
