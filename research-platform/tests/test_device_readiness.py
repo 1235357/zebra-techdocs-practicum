@@ -580,10 +580,14 @@ def apply_project_shift_transition(expected):
     if updated.get(name) != '5fbb5235d7116afd5e449d8731dfa7b13d53698e':
         raise ValueError("Project Shift transition mismatch: " + name)
     updated[name] = '3fea67ce67737f9cc0560266db92e5de06730900'
+    name = '.github/workflows/research-platform-tests.yml'
+    if updated.get(name) != '40cf1e7870b7fdfa91d7bfae6d2eac4e8d25ae1b':
+        raise ValueError("Project Shift transition mismatch: " + name)
+    updated[name] = 'a0fd14e665001b9a09c9947b33d74995a12483c2'
     name = 'research-platform/tests/test_android_integration.py'
     if updated.get(name) != 'f739f9f60881f292a6bd1c5233ef47b8d485f45e':
         raise ValueError("Project Shift transition mismatch: " + name)
-    updated[name] = '359d497f8cac01f0b25f028a10a403face217949'
+    updated[name] = 'c3c5596689fa9c4d031a5afde92c037a1e878df7'
     return updated
 
 
@@ -2257,7 +2261,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
         self.assertEqual(FROZEN_BASELINE_BLOBS, original)
         self.assertEqual(set(current), set(original))
         self.assertEqual({p for p in original if current[p] != original[p]},
-                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS})
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'})
 
     def test_second_layer_metadata_and_chain_mutations(self):
         changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},
