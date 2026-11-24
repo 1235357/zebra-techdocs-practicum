@@ -53,7 +53,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler) as server, tempfil
                         break
                 time.sleep(.1)
             else: raise RuntimeError('ChromeDriver unavailable')
-            s=qa.wd(base,'POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':{
+            s=qa.wd(base,'POST','/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:loggingPrefs':{'browser':'ALL'},'goog:chromeOptions':{
                 'args':['--headless','--disable-background-networking','--disable-component-update','--no-first-run']}}}})
             session='/session/'+s['sessionId']
             def call(name,data): return qa.wd(base,'POST',session+name,data)
@@ -61,7 +61,21 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler) as server, tempfil
             for _ in range(100):
                 status=call('/execute/sync',{'script':"return document.querySelector('#report')?.textContent", 'args':[]})
                 if status=='Exported': break
-                if status and status.startswith('Error:'): raise RuntimeError(status)
+                if status and status.startswith('Error:'):
+                    events=call('/execute/sync',{'script':"return document.querySelector('#report').dataset.events || '[]'", 'args':[]})
+                    print('Official embed events:',events,flush=True)
+                    tree=call('/goog/cdp/execute',{'cmd':'Page.getFrameTree','params':{}})
+                    for child in tree.get('frameTree',{}).get('childFrames',[]):
+                        f=child['frame']
+                        print('Frame URL scheme:',f.get('url','').split(':',1)[0],
+                              'embed destination:', 'embed.diagrams.net' in (f.get('url','')+f.get('unreachableUrl','')),
+                              'unreachable:', bool(f.get('unreachableUrl')),flush=True)
+                    with contextlib.suppress(Exception):
+                        for item in call('/se/log',{'type':'browser'}):
+                            m=item.get('message','')
+                            if 'embed.diagrams.net' in m or 'Content Security Policy' in m or 'frame-ancestors' in m:
+                                print('Browser diagnostic:',m[:380],flush=True)
+                    raise RuntimeError(status)
                 time.sleep(.5)
             else: raise RuntimeError('No successful draw.io export event')
             uri=call('/execute/sync',{'script':"return document.querySelector('#report').dataset.svg",'args':[]})
