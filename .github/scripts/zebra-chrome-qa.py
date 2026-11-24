@@ -106,16 +106,16 @@ def run(reader_dir):
                     assert evaluate("return document.querySelectorAll('#team-findings').length") == 1
                     assert evaluate("return document.querySelector('#team-findings').open") is False
                     for _ in range(35):
-                        key('\\ue004')
+                        key('\ue004')
                         if evaluate("return document.activeElement.matches('#team-findings > summary')"):
                             break
                     else: raise AssertionError('Keyboard focus missed the team findings')
                     assert evaluate("const s=getComputedStyle(document.activeElement); return s.outlineStyle==='solid' && parseFloat(s.outlineWidth)>0;")
-                    key('\\ue007')
+                    key('\ue007')
                     assert evaluate("return document.querySelector('#team-findings').open") is True
                     assert evaluate("return document.querySelector('#team-findings').innerText.includes('has not been run')")
                     assert evaluate("return document.documentElement.scrollWidth === document.documentElement.clientWidth")
-                    key('\\ue00d')
+                    key('\ue00d')
                     assert evaluate("return document.querySelector('#team-findings').open") is False
                     print(width,'px: team disclosure keyboard, evidence status and width verified',flush=True)
 
