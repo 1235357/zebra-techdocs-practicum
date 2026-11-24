@@ -14,8 +14,8 @@ import time
 from urllib.request import ProxyHandler, Request, build_opener
 
 PINS = {
-    'project-shift.html': '563c7faaa7733a6a36d6a95b9816b89f5d0d483f136d58c6c1524640b6851e38',
-    'project-shift.css': '226f96c8f32d1ccb16ab4e684b56609f01ff1c4acef2c2f60b6da6788ae93151',
+    'project-shift.html': '8a3cea272ec9add2ad463e8c43df5384ecfc217852d040f920b16104849228c3',
+    'project-shift.css': 'fc5546e95b1de6c838416af08604c64ca19a13dae0cfe2a258854c18d75e412b',
 }
 NO_PROXY = build_opener(ProxyHandler({}))
 
@@ -79,31 +79,29 @@ def run(reader_dir):
                     metrics=evaluate("return {viewport:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}")
                     print(width,'px dimensions',json.dumps(metrics),flush=True)
                     assert metrics['viewport']==width and metrics['scroll']==metrics['client'], metrics
-                    assert evaluate("return document.querySelector('#writer-pattern').open") is False
-                    for _ in range(30):
-                        key('\ue004')
-                        if evaluate("return document.activeElement.matches('#writer-pattern > summary')"):
-                            break
-                    else: raise AssertionError('Keyboard focus did not reach the writer pattern')
-                    assert evaluate("const s=getComputedStyle(document.activeElement); return s.outlineStyle==='solid' && parseFloat(s.outlineWidth)>0;")
-                    assert evaluate("return getComputedStyle(document.querySelector('.comparison')).gridTemplateColumns.trim().split(/\\s+/).length") == (1 if width==320 else 2)
-                    key('\ue007')
+                    assert evaluate("return document.querySelectorAll('.comparison').length") == 3
+                    cols=evaluate("return [...document.querySelectorAll('.comparison')].map(x=>getComputedStyle(x).gridTemplateColumns.trim().split(/\\s+/).length)")
+                    assert cols == ([1,1,1] if width==320 else [2,2,2]), cols
+                    assert evaluate("return [...document.querySelectorAll('.comparison article')].slice(0,4).every(x=>x.querySelectorAll(':scope > p').length >= 4)")
                     assert evaluate("return document.querySelector('#writer-pattern').open") is True
-                    metrics=evaluate("return {viewport:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}")
-                    print(width,'px dimensions',json.dumps(metrics),flush=True)
-                    assert metrics['viewport']==width and metrics['scroll']==metrics['client'], metrics
-                    assert evaluate("return document.querySelectorAll('#writer-pattern li a').length") == 2
-                    for index in range(2):
+                    target='#response-datawedge-8139-instant'
+                    assert evaluate(f"return document.querySelector('{target}').open") is False
+                    for _ in range(35):
                         key('\ue004')
-                        assert evaluate("return [...document.querySelectorAll('#writer-pattern li a')].indexOf(document.activeElement)") == index
-                    for _ in range(2):
-                        call('/actions',{'actions':[{'type':'key','id':'keyboard','actions':[
-                            {'type':'keyDown','value':'\ue008'},{'type':'keyDown','value':'\ue004'},
-                            {'type':'keyUp','value':'\ue004'},{'type':'keyUp','value':'\ue008'}]}]})
-                    assert evaluate("return document.activeElement.matches('#writer-pattern > summary')")
+                        if evaluate(f"return document.activeElement.matches('{target} > summary')"):
+                            break
+                    else: raise AssertionError('Keyboard focus missed the saved answer')
+                    assert evaluate("const s=getComputedStyle(document.activeElement); return s.outlineStyle==='solid' && parseFloat(s.outlineWidth)>0;")
+                    key('\ue007')
+                    assert evaluate(f"return document.querySelector('{target}').open") is True
+                    assert evaluate(f"return document.querySelector('{target} .raw-answer').innerText.includes('8.1.39')")
+                    metrics=evaluate("return {viewport:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}")
+                    print(width,'px answer expanded:',json.dumps(metrics),flush=True)
+                    assert metrics['viewport']==width and metrics['scroll']==metrics['client'], metrics
                     key('\ue00d')
-                    assert evaluate("return document.querySelector('#writer-pattern').open") is False
-                    print(width,'px: keyboard focus, Enter open, Space close, 2 source links, no horizontal overflow')
+                    assert evaluate(f"return document.querySelector('{target}').open") is False
+                    assert evaluate("return ['progress','example','instant-title','next','speaker-notes'].every(x=>document.getElementById(x))")
+                    print(width,'px: all three comparisons, visible keyboard focus, full answer opens/closes, route landmarks preserved',flush=True)
             finally:
                 if session:
                     with contextlib.suppress(Exception): wd(base,'DELETE',session)
