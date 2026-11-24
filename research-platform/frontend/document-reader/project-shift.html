@@ -229,6 +229,15 @@ This assessment relies exclusively on the supplied source-grounded paraphrases. 
 <li>Check both answers against the same criteria: correct advice, the right version, and claims supported by the guide.</li>
 </ol>
 <p id="limits"><strong>Not run yet.</strong> This is our proposed AI-only experiment. It does not measure how people use the guide.</p>
+<details id="writer-pattern">
+<summary>A writing rule worth testing</summary>
+<p><strong>Separate the reply from the result.</strong> Beside the setup step, name the signal that says the request started or returned, and the separate check that tells readers what actually happened.</p>
+<ul>
+<li><a href="https://techdocs.zebra.com/datawedge/7-3/guide/api/scannerinputplugin/#parameters">DataWedge 7.3 scanner control</a>: match the command reply to the request, then check scanner status for the relevant profile. Scanner status is not barcode data.</li>
+<li><a href="https://techdocs.zebra.com/emdk-for-android/13-0/guide/xmlresponseguide/#profile-response">EMDK for Android 13.0 profile processing</a>: <code>PROCESSING</code> means the request started. Read the callback for the result. If it returns <code>CHECK_XML</code>, check each feature in the response XML. One feature can succeed while another fails.</li>
+</ul>
+<p>Use this rule only where the sources support separate checks. The <a href="https://techdocs.zebra.com/enterprise-browser/1-7/api/re2x/buttonbar/buttonbar1/#syntax">ButtonBar syntax example</a> instead needs a capitalization correction. These are official documentation examples, not new forum cases or evidence of an effect on readers or AI answers.</p>
+</details>
 </section>
 </main>
 <footer class="wrap foot">Independent student project. Not official Zebra documentation.</footer>
