@@ -37,6 +37,8 @@ jobs:
             target.setAttribute('data-mxgraph', JSON.stringify({xml: XML_HERE, highlight: 'none', toolbar: "", zoom: 1, resize: false}));
             GraphViewer.createViewerForElement(target, v => {
               try {
+              v.graph.isHtmlLabel = () => false;  // All labels in the pinned source are plain text.
+              v.graph.refresh();
               const svg = v.graph.getSvg('#ffffff', 1, 0, false, true, true);
               const bytes = new TextEncoder().encode(new XMLSerializer().serializeToString(svg));
               document.getElementById('result').textContent = btoa(Array.from(bytes, n => String.fromCharCode(n)).join(''));
@@ -63,8 +65,8 @@ jobs:
           svg=ET.fromstring(content)
           assert svg.tag=='{http://www.w3.org/2000/svg}svg'
           for x in svg.iter():
-              assert x.tag.rsplit('}',1)[-1] not in ('script','foreignObject','iframe','object','embed')
-              assert not any(k.rsplit('}',1)[-1].startswith('on') or k.rsplit('}',1)[-1] in ('href','src') and not v.startswith('#') for k,v in x.attrib.items())
+              assert x.tag.rsplit('}',1)[-1] not in ('script','foreignObject','iframe','object','embed'), x.tag
+              assert not any(k.rsplit('}',1)[-1].startswith('on') or k.rsplit('}',1)[-1] in ('href','src') and not v.startswith('#') for k,v in x.attrib.items()), x.tag
           expected=[c.attrib['value'] for c in ET.parse('source.drawio').iter('mxCell') if c.get('value')]
           txt=' '.join(' '.join(svg.itertext()).split())
           for value in expected:
