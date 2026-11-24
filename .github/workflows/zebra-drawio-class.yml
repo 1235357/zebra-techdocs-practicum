@@ -36,10 +36,12 @@ jobs:
             const target = document.getElementById('diagram');
             target.setAttribute('data-mxgraph', JSON.stringify({xml: XML_HERE, highlight: 'none', toolbar: false, zoom: 1, resize: false}));
             GraphViewer.createViewerForElement(target, v => {
+              try {
               const svg = v.graph.getSvg('#ffffff', 1, 0, false, true, true);
               const bytes = new TextEncoder().encode(new XMLSerializer().serializeToString(svg));
               document.getElementById('result').textContent = btoa(Array.from(bytes, n => String.fromCharCode(n)).join(''));
               document.getElementById('status').textContent = 'exported';
+              } catch (e) { document.getElementById('status').textContent = String(e); }
             });
           } catch (e) {
             document.getElementById('status').textContent = String(e);
@@ -47,13 +49,14 @@ jobs:
           </script>"""
           Path('export.html').write_text(page.replace('XML_HERE',xml))
           PY
-          timeout 32 google-chrome --headless --disable-dev-shm-usage --disable-background-networking --disable-component-update --no-first-run --user-data-dir="$work/chrome" --dump-dom "file://$work/export.html" > result.html
+          timeout 32 google-chrome --headless --disable-dev-shm-usage --disable-background-networking --disable-component-update --no-first-run --virtual-time-budget=6000 --user-data-dir="$work/chrome" --dump-dom "file://$work/export.html" > result.html
           python3 - <<'PY'
           import base64, hashlib, re
           from pathlib import Path
           from xml.etree import ElementTree as ET
           html=Path('result.html').read_text()
-          assert '<output id="status">exported</output>' in html, html[:1000]
+          status=re.search(r'<output id="status">([^<]*)</output>',html)
+          assert status and status.group(1)=='exported', status.group(1) if status else 'no status'
           content=base64.b64decode(re.search(r'<pre id="result" hidden="">([A-Za-z0-9+/=]+)</pre>',html).group(1),validate=True)
           assert 1000<len(content)<65000
           assert not re.search(rb'<!DOCTYPE|<!ENTITY|@import|url\(\s*[\x22\x27]?(?:https?:|//|data:)',content,re.I)
