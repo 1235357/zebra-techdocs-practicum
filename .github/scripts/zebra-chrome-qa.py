@@ -14,7 +14,7 @@ import time
 from urllib.request import ProxyHandler, Request, build_opener
 
 PINS = {
-    'project-shift.html': '087d34a0f125a2251c71c929b5f254164d11c540674d9eac997cb6d928656e55',
+    'project-shift.html': 'fd0a9670246c9c3bfa349041a89bc7f9e5ad880e9099ad5a138fcf204d7dd110',
     'project-shift.css': 'fc5546e95b1de6c838416af08604c64ca19a13dae0cfe2a258854c18d75e412b',
 }
 NO_PROXY = build_opener(ProxyHandler({}))
@@ -102,6 +102,23 @@ def run(reader_dir):
                     assert evaluate(f"return document.querySelector('{target}').open") is False
                     assert evaluate("return ['progress','example','instant-title','next','speaker-notes'].every(x=>document.getElementById(x))")
                     print(width,'px: all three comparisons, visible keyboard focus, full answer opens/closes, route landmarks preserved',flush=True)
+
+                    assert evaluate("return document.querySelectorAll('#team-findings').length") == 1
+                    assert evaluate("return document.querySelector('#team-findings').open") is False
+                    for _ in range(35):
+                        key('\\ue004')
+                        if evaluate("return document.activeElement.matches('#team-findings > summary')"):
+                            break
+                    else: raise AssertionError('Keyboard focus missed the team findings')
+                    assert evaluate("const s=getComputedStyle(document.activeElement); return s.outlineStyle==='solid' && parseFloat(s.outlineWidth)>0;")
+                    key('\\ue007')
+                    assert evaluate("return document.querySelector('#team-findings').open") is True
+                    assert evaluate("return document.querySelector('#team-findings').innerText.includes('has not been run')")
+                    assert evaluate("return document.documentElement.scrollWidth === document.documentElement.clientWidth")
+                    key('\\ue00d')
+                    assert evaluate("return document.querySelector('#team-findings').open") is False
+                    print(width,'px: team disclosure keyboard, evidence status and width verified',flush=True)
+
             finally:
                 if session:
                     with contextlib.suppress(Exception): wd(base,'DELETE',session)
