@@ -14,7 +14,7 @@ import time
 from urllib.request import ProxyHandler, Request, build_opener
 
 PINS = {
-    'project-shift.html': '8a3cea272ec9add2ad463e8c43df5384ecfc217852d040f920b16104849228c3',
+    'project-shift.html': '087d34a0f125a2251c71c929b5f254164d11c540674d9eac997cb6d928656e55',
     'project-shift.css': 'fc5546e95b1de6c838416af08604c64ca19a13dae0cfe2a258854c18d75e412b',
 }
 NO_PROXY = build_opener(ProxyHandler({}))
