@@ -23,7 +23,7 @@ NO_PROXY = build_opener(ProxyHandler({}))
 def wd(base, method, path, data=None):
     body = None if data is None else json.dumps(data).encode()
     with NO_PROXY.open(Request(base + path, data=body, method=method,
-                         headers={'Content-Type':'application/json'}), timeout=10) as r:
+                         headers={'Content-Type':'application/json'}), timeout=45 if path=='/session' else 12) as r:
         return json.load(r)['value']
 
 
