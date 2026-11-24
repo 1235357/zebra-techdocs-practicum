@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (("/document-reader/methods.html", "methods.html", "text/html"),
          ("/document-reader/project-shift.html", "project-shift.html", "text/html"),
          ("/document-reader/project-shift.css", "project-shift.css", "text/css"),
+         ("/document-reader/project-shift-comparison.svg", "project-shift-comparison.svg", "image/svg+xml"),
          ("/document-reader/oeminfo-stagenow_access_mgr.png", "oeminfo-stagenow_access_mgr.png", "image/png"),
          ("/document-reader/oeminfo-oeminfo_coding.jpg", "oeminfo-oeminfo_coding.jpg", "image/jpeg"),
          ("/", "index.html", "text/html"),

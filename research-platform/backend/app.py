@@ -770,6 +770,7 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get('/document-reader/stagenow56-smartprofiles/review.css')
     @app.get("/document-reader/project-shift.html")
     @app.get("/document-reader/project-shift.css")
+    @app.get("/document-reader/project-shift-comparison.svg")
     @app.get("/document-reader/methods.html")
     @app.get("/document-reader/engine.js")
     @app.get("/document-reader/page.js")
