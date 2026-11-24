@@ -34,7 +34,7 @@ jobs:
           <script>
           try {
             const target = document.getElementById('diagram');
-            target.setAttribute('data-mxgraph', JSON.stringify({xml: XML_HERE, highlight: 'none', toolbar: false, zoom: 1, resize: false}));
+            target.setAttribute('data-mxgraph', JSON.stringify({xml: XML_HERE, highlight: 'none', toolbar: "", zoom: 1, resize: false}));
             GraphViewer.createViewerForElement(target, v => {
               try {
               const svg = v.graph.getSvg('#ffffff', 1, 0, false, true, true);
