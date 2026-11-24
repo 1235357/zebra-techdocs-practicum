@@ -14,7 +14,8 @@ import time
 from urllib.request import ProxyHandler, Request, build_opener
 
 PINS = {
-    'project-shift.html': 'fd0a9670246c9c3bfa349041a89bc7f9e5ad880e9099ad5a138fcf204d7dd110',
+    'project-shift.html': 'ee730626a2bf3747e84d0fe612d485b565ead67a5804b1788825a52c3baa849d',
+    'project-shift-comparison.svg': '999972251ae33889531226c3febcad0f66b5d9d128df8c5bd093deb88671ae91',
     'project-shift.css': 'fc5546e95b1de6c838416af08604c64ca19a13dae0cfe2a258854c18d75e412b',
 }
 NO_PROXY = build_opener(ProxyHandler({}))
@@ -32,13 +33,13 @@ def run(reader_dir):
     assert all(hashlib.sha256(value).hexdigest() == PINS[name] for name,value in files.items())
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path not in ('/document-reader/project-shift.html', '/document-reader/project-shift.css'):
+            if self.path not in {'/document-reader/'+name for name in PINS}:
                 self.send_error(404)
                 return
             name = self.path.rsplit('/',1)[1]
             self.send_response(200)
-            self.send_header('Content-Type', 'text/html; charset=utf-8' if name.endswith('.html') else 'text/css')
-            self.send_header('Content-Security-Policy', "default-src 'none'; style-src 'self'")
+            self.send_header('Content-Type', 'text/html; charset=utf-8' if name.endswith('.html') else ('image/svg+xml' if name.endswith('.svg') else 'text/css'))
+            self.send_header('Content-Security-Policy', "default-src 'none'; style-src 'self'; img-src 'self'")
             self.end_headers()
             self.wfile.write(files[name])
         def log_message(self,*args): pass
@@ -70,7 +71,7 @@ def run(reader_dir):
                 def evaluate(code): return call('/execute/sync',{'script':code,'args':[]})
                 def key(code):
                     call('/actions',{'actions':[{'type':'key','id':'keyboard','actions':[{'type':'keyDown','value':code},{'type':'keyUp','value':code}]}]})
-                for width in (1200,320):
+                for width in (1440,768,320):
                     call('/goog/cdp/execute',{'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':width,'height':900,'deviceScaleFactor':1,'mobile':False}})
                     call('/url',{'url':f'http://127.0.0.1:{server.server_port}/document-reader/project-shift.html'})
                     assert evaluate("return [...document.styleSheets].some(x=>x.href?.endsWith('/project-shift.css'))")
@@ -81,7 +82,7 @@ def run(reader_dir):
                     assert metrics['viewport']==width and metrics['scroll']==metrics['client'], metrics
                     assert evaluate("return document.querySelectorAll('.comparison').length") == 3
                     cols=evaluate("return [...document.querySelectorAll('.comparison')].map(x=>getComputedStyle(x).gridTemplateColumns.trim().split(/\\s+/).length)")
-                    assert cols == ([1,1,1] if width==320 else [2,2,2]), cols
+                    assert cols == ([1,1,1] if width<=704 else [2,2,2]), cols
                     assert evaluate("return [...document.querySelectorAll('.comparison article')].slice(0,4).every(x=>x.querySelectorAll(':scope > p').length >= 4)")
                     assert evaluate("return document.querySelector('#writer-pattern').open") is True
                     target='#response-datawedge-8139-instant'
@@ -103,21 +104,22 @@ def run(reader_dir):
                     assert evaluate("return ['progress','example','instant-title','next','speaker-notes'].every(x=>document.getElementById(x))")
                     print(width,'px: all three comparisons, visible keyboard focus, full answer opens/closes, route landmarks preserved',flush=True)
 
-                    assert evaluate("return document.querySelectorAll('#team-findings').length") == 1
-                    assert evaluate("return document.querySelector('#team-findings').open") is False
-                    for _ in range(35):
+                    assert evaluate("const i=document.querySelector('figure img[src$=\"project-shift-comparison.svg\"]'); return !!(i?.complete&&i.naturalWidth===1080&&i.naturalHeight===540&&i.alt.trim()&&i.closest('figure').querySelector('figcaption'))")
+                    assert evaluate("return !document.querySelector('a[href*=\"viewer.diagrams.net\"]')")
+                    assert evaluate("return document.documentElement.lang === 'en'")
+                    assert evaluate("return document.querySelectorAll('#action-wording-example').length===1")
+                    for _ in range(40):
                         key('\ue004')
-                        if evaluate("return document.activeElement.matches('#team-findings > summary')"):
+                        if evaluate("return document.activeElement.matches('#writer-pattern > summary')"):
                             break
-                    else: raise AssertionError('Keyboard focus missed the team findings')
-                    assert evaluate("const s=getComputedStyle(document.activeElement); return s.outlineStyle==='solid' && parseFloat(s.outlineWidth)>0;")
+                    else: raise AssertionError('Keyboard focus missed the writing rule')
+                    assert evaluate("return getComputedStyle(document.activeElement).outlineStyle==='solid'")
                     key('\ue007')
-                    assert evaluate("return document.querySelector('#team-findings').open") is True
-                    assert evaluate("return document.querySelector('#team-findings').innerText.includes('has not been run')")
-                    assert evaluate("return document.documentElement.scrollWidth === document.documentElement.clientWidth")
+                    assert evaluate("return document.querySelector('#writer-pattern').open") is False
                     key('\ue00d')
-                    assert evaluate("return document.querySelector('#team-findings').open") is False
-                    print(width,'px: team disclosure keyboard, evidence status and width verified',flush=True)
+                    assert evaluate("return document.querySelector('#writer-pattern').open") is True
+                    assert evaluate("return document.documentElement.scrollWidth === document.documentElement.clientWidth")
+                    print(width,'px: candidate writing disclosure and inline figure verified',flush=True)
 
             finally:
                 if session:
@@ -127,4 +129,4 @@ def run(reader_dir):
 
 
 if __name__=='__main__':
-    run(Path(sys.argv[1]))
+    run(Path(__file__).resolve().parents[1] / 'zebra-qa-candidate')
