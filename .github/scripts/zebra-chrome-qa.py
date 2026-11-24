@@ -76,7 +76,9 @@ def run(reader_dir):
                     assert evaluate("return [...document.styleSheets].some(x=>x.href?.endsWith('/project-shift.css'))")
                     assert evaluate("return getComputedStyle(document.querySelector('.comparison')).display") == 'grid'
                     assert evaluate("return innerWidth") == width
-                    assert evaluate("return document.documentElement.scrollWidth") == width
+                    metrics=evaluate("return {viewport:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}")
+                    print(width,'px dimensions',json.dumps(metrics),flush=True)
+                    assert metrics['viewport']==width and metrics['scroll']==metrics['client'], metrics
                     assert evaluate("return document.querySelector('#writer-pattern').open") is False
                     for _ in range(30):
                         key('\ue004')
@@ -84,9 +86,12 @@ def run(reader_dir):
                             break
                     else: raise AssertionError('Keyboard focus did not reach the writer pattern')
                     assert evaluate("const s=getComputedStyle(document.activeElement); return s.outlineStyle==='solid' && parseFloat(s.outlineWidth)>0;")
+                    assert evaluate("return getComputedStyle(document.querySelector('.comparison')).gridTemplateColumns.trim().split(/\\s+/).length") == (1 if width==320 else 2)
                     key('\ue007')
                     assert evaluate("return document.querySelector('#writer-pattern').open") is True
-                    assert evaluate("return document.documentElement.scrollWidth") == width
+                    metrics=evaluate("return {viewport:innerWidth,client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}")
+                    print(width,'px dimensions',json.dumps(metrics),flush=True)
+                    assert metrics['viewport']==width and metrics['scroll']==metrics['client'], metrics
                     assert evaluate("return document.querySelectorAll('#writer-pattern li a').length") == 2
                     for index in range(2):
                         key('\ue004')
