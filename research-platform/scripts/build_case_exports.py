@@ -56,8 +56,18 @@ def xlsx_bytes(fields,rows,url_columns=(3,8,9,10)):
   for name,content in sorted(parts.items()):
    info=zipfile.ZipInfo(name,date_time=(2026,11,13,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;z.writestr(info,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+content)
  return b.getvalue()
+PRIORITY_CASE_IDS=frozenset(('ZF-1307bb38010b04a6','ZF-9e956c2e5922f219','ZF-d3fe7791128cec41'))
+
+def priority_rows(rows):
+ selected=[r for r in rows if r[0] in PRIORITY_CASE_IDS]
+ if len(selected)!=len(PRIORITY_CASE_IDS) or {r[0] for r in selected}!=PRIORITY_CASE_IDS:raise ValueError('Priority case IDs missing or duplicated')
+ return selected
+
 def main():
  data=json.loads((D/'table-data.json').read_text());fields,rows=data['fields'],data['rows']
  csv_data=csv_bytes(fields,rows);xlsx_data=xlsx_bytes(fields,rows)
+ selected=priority_rows(rows)
+ priority_csv=csv_bytes(fields,selected);priority_xlsx=xlsx_bytes(fields,selected)
  (D/'zebra-cases.csv').write_bytes(csv_data);(D/'zebra-cases.xlsx').write_bytes(xlsx_data)
+ (D/'priority-cases.csv').write_bytes(priority_csv);(D/'priority-cases.xlsx').write_bytes(priority_xlsx)
 if __name__=='__main__':main()

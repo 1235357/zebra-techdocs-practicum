@@ -780,6 +780,8 @@ def _compose_app(store: AnalysisStore, assets, origin, *, public_read_only=False
     @app.get("/document-reader/oeminfo-oeminfo_coding.jpg")
     @app.get("/document-reader/zebra-cases.csv")
     @app.get("/document-reader/zebra-cases.xlsx")
+    @app.get("/document-reader/priority-cases.csv")
+    @app.get("/document-reader/priority-cases.xlsx")
     @app.get("/app.js")
     @app.get("/style.css")
     @app.get("/concept-demo.js")

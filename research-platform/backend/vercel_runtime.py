@@ -63,6 +63,17 @@ def create_vercel_app(values=None):
             return create_public_demo_app(enable_original_snapshot=True)
         except (StartupError, OSError):
             return create_unavailable_preview_app(ROOT / "frontend")
+    if (environment == "preview" and
+            values.get("VERCEL_GIT_COMMIT_REF") == "dev/zebra-inline-figure-20261124"):
+        # This existing presentation branch is a public, read-only review only.
+        # Never initialize persistent Preview storage on this branch.
+        if values.get("VERCEL_PROJECT_PRODUCTION_URL") != PUBLIC_HOST:
+            return _unavailable_review_app()
+        try:
+            from .mobile_evidence import create_mobile_evidence_app
+            return create_mobile_evidence_app(enable_original_snapshot=True, enable_workflow_coverage=True, enable_public_reader=True)
+        except (StartupError, OSError):
+            return _unavailable_review_app()
     if environment == "preview":
         from .vercel_preview import create_vercel_preview_app
         return create_vercel_preview_app(values)

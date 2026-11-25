@@ -37,7 +37,7 @@
       "Not established by this projection",
       "complete_archived_article",
       "Needs version-specific verification",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "No new device or model execution",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -58,7 +58,7 @@
       "Not established by this projection",
       "complete_archived_article",
       "Needs version-specific verification",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "No new device or model execution",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -79,7 +79,7 @@
       "Not established by this projection",
       "complete_official_article",
       "Needs version-specific verification",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "No new device or model execution",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -100,7 +100,7 @@
       "Not established by this projection",
       "Complete captured article; example device serial redacted in one screenshot",
       "Needs version-specific verification",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "No new device or model execution",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -121,7 +121,7 @@
       "Not established by this projection",
       "complete_official_article",
       "Needs version-specific verification",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "No new device or model execution",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -142,7 +142,7 @@
       "Reported TC21 Android 10/API 29; installed OEMinfo version unknown",
       "complete_archived_article",
       "Needs version-specific verification",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "No new device or model execution",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -163,7 +163,7 @@
       "DataWedge 11.0 and TC20* author-reported; exact build and Android unknown",
       "complete_official_article",
       "Consolidation proposal; cause unverified",
-      "Proposed; not expert approved",
+      "Archived example; not a current recommendation | Proposed; not expert approved",
       "Device / SDK / model / reader: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-13T21:41:51.421597+00:00"
@@ -184,7 +184,7 @@
       "Expected 9.x package; runtime versions not established",
       "Full rendered article content and 11 source screenshots; offline reconstruction",
       "Version-label clarification; runtime relevance not established",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -205,7 +205,7 @@
       "Installed DataWedge version unknown",
       "Complete rendered article body; original site shell not mirrored",
       "Source-only navigation defect; not a device root cause",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -226,7 +226,7 @@
       "TC20 Android 8.1; MXMF 9.0.4.3 reported; installed OEMinfo/LifeGuard unknown",
       "Complete archived article; reconstructed site shell",
       "Documentation clarification; actual value source unknown",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -247,7 +247,7 @@
       "Installed EMDK version and device build unknown",
       "Complete rendered article body and 3 screenshots; site-wide shell not mirrored",
       "Documentation discoverability; device root cause unverified",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -268,7 +268,7 @@
       "Installed StageNow, MX and device versions unknown",
       "Complete captured article content; compatibility-filter and site shell not mirrored",
       "Documentation contradiction; no device outcome established",
-      "Proposed revision for client review; not client-approved",
+      "Priority correction candidate | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -289,7 +289,7 @@
       "Installed DataWedge and firmware versions unknown",
       "Complete captured article, examples and two diagrams; site shell not mirrored",
       "Documentation distinction; API coverage and device root cause unverified",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -310,7 +310,7 @@
       "Reports DataWedge 13→15 and Android 13→14; app target SDK unverified",
       "Complete captured article, examples and seven screenshots; site shell not mirrored",
       "Documentation discoverability; runtime cause unknown",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -331,7 +331,7 @@
       "Reported 13.0.325 and Android 14; runtime cause unknown",
       "Complete captured article and 26 screenshot assets; site shell not mirrored",
       "Documentation discoverability; no verified device cause",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -352,7 +352,7 @@
       "Linked source declares 4.0.0.3; reported binary and runtime unverified",
       "Captured visible page and both image assets; static styling reconstructed",
       "Documentation discoverability; no verified device cause",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -373,7 +373,7 @@
       "Reports Android 13 on TC78 and StageNow 5.11; device MX and OS build unverified",
       "Complete captured article; static reconstruction; site shell not mirrored",
       "Documentation discoverability; no known device cause",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -394,7 +394,7 @@
       "Reports EB 3.0.6.0 and DataWedge 8.2.48; runtime cause unknown",
       "Complete captured article; static reconstruction; site shell not mirrored",
       "Documentation discoverability; no known device cause",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -415,7 +415,7 @@
       "Installed DataWedge and device unknown; 15.0 is the reviewed edition",
       "Complete captured article; static reconstruction; site shell not mirrored",
       "Ambiguous presentation; no device cause established",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -436,7 +436,7 @@
       "ET40 and DataWedge 11.3 reported; exact builds and slowdown cause unverified",
       "Complete captured article; static reconstruction; site shell not mirrored",
       "Example interpretation and discoverability; no device cause established",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -457,7 +457,7 @@
       "TC53e reported; DataWedge build, tag and cause unverified",
       "Static article; reader identifier redacted in one screenshot; site shell not mirrored",
       "Setting scope clarification; no device cause established",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -478,7 +478,7 @@
       "RS6100 named; installed EMDK, host build and pairing unverified",
       "Complete captured article; static reconstruction; site shell not mirrored",
       "Workflow discoverability; no compatibility or runtime diagnosis",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -499,7 +499,7 @@
       "11.2 reference linked; installed build, device and licensing unverified",
       "Static article reconstruction; selected sample media and external embeds omitted",
       "Feature introduced in 11.4; no workflow constant or compatibility conclusion",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -520,7 +520,7 @@
       "DataWedge 8.1.39 reported; device series and license state not identified",
       "Captured article and generic license alert; static reconstructed shell",
       "Current docs already explain licensing; additional UI routing, not a device diagnosis",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -541,7 +541,7 @@
       "EC30 and EMDK 7.4 reference; Android build and cradle firmware not reported",
       "Captured article with original headings, section links, four code blocks; static reconstructed shell",
       "Command, power and removal are distinct; physical removal event needs Zebra confirmation",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -562,7 +562,7 @@
       "DataWedge 8.2.16 and MC3300x reported; exact SKU and usable reader not verified",
       "Static article and contents, reader-identifier screenshot omitted",
       "No upgrade cause or device compatibility conclusion",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -583,7 +583,7 @@
       "OEMConfig 13.5.0.3, Android 13, MX 13.4 (author report)",
       "Complete Power Configuration section and neighboring reference links; full schema not mirrored",
       "Documented type mismatch; processing cause and custom controller support unverified",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -604,7 +604,7 @@
       "EMDK 7.3 sample referenced; installed runtime and scanner setup unverified",
       "Captured archived article body and all 3 image placements; one example value redacted",
       "Documentation should explain read preparation; specific setup and device cause unverified",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -625,7 +625,7 @@
       "Author links the archived StageNow page; installed versions and device behavior unverified",
       "Captured archived UI Manager article; see provenance for asset and interaction coverage",
       "Documentation scope clarification; does not establish how to configure an MC2200 indicator",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -646,7 +646,7 @@
       "Android 11 and MC2200 reported; installed MX and StageNow versions unverified",
       "Shared captured UI Manager article; no interactive SmartDocs filters",
       "Doc text correction; distinct keyboard-picker control not verified",
-      "Proposed revision for client review; not client-approved",
+      "Priority correction candidate | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -667,7 +667,7 @@
       "Author referenced 7.3 documentation; installed DataWedge and event timing unverified",
       "Captured archived Scanner Input Plug-in article; see provenance for scope",
       "Result/status clarification; not a device fix or diagnosis",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -688,7 +688,7 @@
       "Author references 13.0 and Maven 9.1.1; installed runtime, scanner, error and Android build unverified",
       "Complete captured tutorial body with 22 code blocks; three reused identical screenshots",
       "Navigation and preflight correction; not a scanner compatibility or device fix",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -709,7 +709,7 @@
       "Author names MC330L and MAUI; Android build, MX level, app version and input method unverified",
       "Static article body; 121 headings, 59 tables, 28 code blocks and one image; no SmartDocs scripts",
       "Clarifies two levels of control; not a MAUI implementation or a verified device fix",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -730,7 +730,7 @@
       "The author links the 1.6 docs; installed Enterprise Browser and Android builds, printer and configuration are unverified",
       "Static complete Sample Apps body, 13 headings and two pixel-preserved source illustrations; linked demo apps run separately",
       "Clarifies documented app-side selection. Does not verify unattended pairing or device compatibility",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -751,7 +751,7 @@
       "Reported property names are documented; installed Android and OEMinfo versions and query timing are unknown",
       "Static article shares original body, 45 headings, 12 code blocks and two reviewed illustrations with the EID case",
       "Clarifies documented collection and observation; not a device diagnosis or forced refresh API",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -772,7 +772,7 @@
       "Feature entry for 11-30-24.00-RG-U00 verified; deployment, provider choice, installed mode and slot not verified",
       "Static article shares original body, 45 headings, 12 code blocks and two reviewed illustrations with touch-mode case",
       "Clarifies fields already documented; no new endpoint, device compatibility or queried values",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -783,7 +783,7 @@
       "Scoped-storage path and applicability (project assessment)",
       "https://techdocs.zebra.com/enterprise-browser/5-6/api/file/#iclassfafaexclamationcircleariahiddentruestylecolorff0000isdcardaccess",
       "The Remarks use an incomplete path and do not separate Enterprise Browser JavaScript file migration from deploying configuration files.",
-      "Scope the shared-path restriction to legacy EB file I/O, give the same-edition guide’s full app-specific path, and distinguish cross-app access. Clarify temporary Profile activation and link all seven workstreams. Correct the StageNow navigational example parameter.",
+      "Scope the shared-path restriction to legacy EB file I/O, give the same-edition guide’s full app-specific path, and distinguish cross-app access.",
       "Public forum (archived)",
       "A public web-app planning thread asks, among seven topics, how Android 13+ file storage differs between Chrome and Enterprise Browser.",
       "https://developer.zebra.com/content/zebra-android-web-application-development-datawedge-and-enterprise-browser-integration-1",
@@ -793,7 +793,7 @@
       "Installed EB build, Android build, destination, and intended reader not confirmed",
       "Static full RhoFile body: 161 headings and five code blocks; dynamic version filters not reproduced",
       "RhoFile workstream 4 of seven only, plus separate workstream 5 navigation sample and workstream 7 profile terminology revisions; no Chrome, permission, OCR or device performance guarantee.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -814,7 +814,7 @@
       "Reported Enterprise Browser 1.7; specific build and configuration not reported",
       "Complete static article body: 8 headings, 5 tables, 3 code blocks; original site scripts not mirrored",
       "The documentation mismatch is confirmed. Does not establish runtime behavior, setup, or a device fix.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -835,7 +835,7 @@
       "TC26, Android 10 and EHS 4.0 reported; exact configuration unavailable",
       "Complete static About article body plus its generic launcher illustration; linked Settings section checked separately",
       "The wireless information feature is distinguished from navigation to Android settings. No conclusions about kiosk policy or a device-specific fix.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -856,7 +856,7 @@
       "TC26 reported; installed Android and SDK builds unconfirmed",
       "Complete static tutorial article, including original example code; no source page scripts",
       "Author reports a symptom at GetInstance. This independently documented precondition occurs later and does not establish the cause.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -877,7 +877,7 @@
       "RFD8500 and TC52x reported; SDK and Android builds unconfirmed",
       "Complete static tutorial body with original code and warnings",
       "Mode and delivery are separate. No SDK interoperability, diagnosis, or device fix claimed.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -898,7 +898,7 @@
       "Reporter’s installed version, intent extras and result options not established",
       "Shared complete static article, with original assets and earlier revision link retained",
       "Explains the exact 13.0 example, without diagnosing the reported command-only response.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -919,7 +919,7 @@
       "WT5400: DataWedge 13.0.325 and scanning framework 42.7.35.0 reported; scanner and sample revision not verified",
       "Complete shared static SET_CONFIG article; 36 original examples retained",
       "The proposed note distinguishes returned configuration from scan behavior; no WT5400-specific cause or fix verified.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -940,7 +940,7 @@
       "TC26, Android 14 and DataWedge 15.0.9 reported; app target SDK, bridge version and runtime unverified",
       "Complete captured article with both original code blocks",
       "Links existing same-edition receiver registration; does not diagnose the application, confirm a product defect, or change the result extra.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -961,7 +961,7 @@
       "Android Studio 3.6.3 and Gradle 5.6.4 reported; exact resolved artifact and repository response unknown",
       "Complete captured 7.0 article, two original code blocks, eight source screenshots with metadata removed",
       "Later official EMDK 13.0 guidance establishes migration context, not current availability for the 7.0 coordinate.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Build / device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -982,7 +982,7 @@
       "Exact click and workstation Java state unverified",
       "Complete captured article structure; eight unchanged, seven masked and two omitted source illustrations",
       "Official support article 000022717 covers the symptom in the Plus-button operation; exact build and cause unresolved.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "Workstation / device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1003,7 +1003,7 @@
       "Cited tutorial is 11.0; installed EMDK, Android, build and scanner state unknown",
       "Shared mirror retains 22 original code elements, three screenshots and the prior lifecycle note",
       "Android manifest merging supports the comparison; it does not establish the specific cause or relation to the broadcast log.",
-      "Proposed revision for client review; not client-approved",
+      "Archived example; not a current recommendation | Proposed revision for client review; not client-approved",
       "APK / device / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1024,7 +1024,7 @@
       "3.4 documentation route; installed edition, OS, and battery unknown",
       "Static article mirror: 67 original section headings, all three code blocks, four original diagrams",
       "The versioned source confirms the example mismatch, not the actual invocation on the developer’s device.",
-      "Proposed clarification and open Zebra verification; not client-approved",
+      "Archived example; not a current recommendation | Proposed clarification and open Zebra verification; not client-approved",
       "Device / executable example / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1045,7 +1045,7 @@
       "Reference edition 8.0; installed EHS version, policy and app state unknown",
       "Scoped excerpt; original setting values and screenshot retained, two examples omitted and disclosed",
       "The documentation applies the restriction to both modes, but does not establish the reason for this device behavior or widget availability.",
-      "Proposed clarification; not client-approved",
+      "Archived example; not a current recommendation | Proposed clarification; not client-approved",
       "Device / widget / model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1066,7 +1066,7 @@
       "8.2 is one reported version; this edit does not make claims about 11.3",
       "Complete Other Decode Tags section; other sections referenced by official link",
       "The 8.2 decoder matrix documents a condition under which a GS1 DataMatrix can be reported as a generic label. Device settings and FNC1 behavior are unknown.",
-      "Proposed clarification; not client-approved",
+      "Archived example; not a current recommendation | Proposed clarification; not client-approved",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1087,7 +1087,7 @@
       "3.3.2.1 reported on working Android 10 unit; affected Android 11 app build and BSP unknown",
       "Scoped Barcode Scanning section; test barcode preserved; linked result image is not bundled",
       "The sequence ambiguity is present in the document; it does not diagnose the CC600 issue or establish compatibility.",
-      "Proposed clarification; not client-approved",
+      "Priority correction candidate | Proposed clarification; not client-approved",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1108,7 +1108,7 @@
       "5.7 to 5.8 is reported; exact affected setting and CSP origin unknown",
       "Scoped static section; adjacent original deletion guidance retained and screenshot address masked",
       "Existing guidance applies to a different error. The cause and corrective steps for the reported symptom are not established.",
-      "Proposed diagnostic clarification; client approval not recorded",
+      "Archived example; not a current recommendation | Proposed diagnostic clarification; client approval not recorded",
       "Device, workstation and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1129,7 +1129,7 @@
       "Two DataWedge build strings are reported; installed build and active Profile unverified",
       "Scoped static section; original profile list and diagram retained",
       "The same-edition API documents how to read the active Profile name. The reported cause is not established.",
-      "Proposed diagnostic clarification; client approval not recorded",
+      "Archived example; not a current recommendation | Proposed diagnostic clarification; client approval not recorded",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1150,7 +1150,7 @@
       "Installed MX, StageNow, device, selected action and source field are unverified",
       "Two scoped static adjacent sections; version and workflow warnings retained",
       "Official sections differ in scope; the acceptable protocol for the reported operation and the cause remain unknown.",
-      "Proposed diagnostic clarification; client approval not recorded",
+      "Archived example; not a current recommendation | Proposed diagnostic clarification; client approval not recorded",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1171,7 +1171,7 @@
       "Installed Enterprise Browser edition and target browsers are unknown; 5.6 is the reviewed document edition.",
       "Scoped static source capture; context and included examples retained",
       "Overview documents the EB runtime and JavaScript placement separately. No reliable runtime detection or alternate camera implementation was verified.",
-      "Proposed diagnostic clarification; client approval not recorded",
+      "Archived example; not a current recommendation | Proposed diagnostic clarification; client approval not recorded",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-19"
@@ -1192,7 +1192,7 @@
       "Author reported DataWedge 6.2.23 and Android 6.0.1; actual profile and receiving filter not independently verified.",
       "Static Intent Output excerpt; original sample, diagram and warnings retained",
       "The versioned guide documents action, category and delivery method; Android permits context-registered receivers. Device root cause remains unknown.",
-      "Proposed documentation correction; client approval not recorded",
+      "Archived example; not a current recommendation | Proposed documentation correction; client approval not recorded",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-20"
@@ -1213,7 +1213,7 @@
       "Author did not specify the EHS edition, device, Android version or administrator policy; 4.0 is the review edition.",
       "Bounded User Access to Settings excerpt; defaults, numbered steps and original four figures retained.",
       "The 4.0 Setup and Advanced Settings guides describe separate display, reduced-panel and app-availability controls. No access-control outcome is verified.",
-      "Proposed documentation clarification; client approval not recorded",
+      "Archived example; not a current recommendation | Proposed documentation clarification; client approval not recorded",
       "Device and model: NOT_RUN",
       "public-table-20261120-r62",
       "2026-11-20"
