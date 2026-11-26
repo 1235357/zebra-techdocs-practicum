@@ -55,3 +55,14 @@ class LKIReview(unittest.TestCase):
   data=json.loads((D/'table-data.json').read_bytes())['rows']
   row=next(x for x in data if x[0]=='ZF-9e956c2e5922f219')
   self.assertEqual(row[9],'https://'+PUBLIC_HOST+'/document-reader/stagenow32-lki/index.html#keyboard-visibility-vs-picker')
+
+ def test_shared_case_header_identity_and_anchors(self):
+  for filename in ('index.html','clean.html','original.html','provenance.html'):
+   page=(D/NAME/filename).read_text()
+   header=page.split('<header>',1)[1].split('</header>',1)[0]
+   for case in ('ZF-679c2e28308240c6','ZF-9e956c2e5922f219'):
+    self.assertIn(case,header)
+   for target in ('index.html#keyboard-visibility-vs-picker','clean.html#keyboard-visibility-vs-picker','original.html#virtual-keyboard-showhide','provenance.html#keyboard-evidence'):
+    self.assertIn('href="'+target+'"',header)
+    page_name,fragment=target.split('#',1)
+    self.assertEqual((D/NAME/page_name).read_text().count('id="'+fragment+'"'),1)

@@ -967,6 +967,17 @@ def apply_priority_web_transition(expected):
         result[path] = after
     return result
 
+EDITORIAL_REVIEW_TRANSITIONS = (('research-platform/backend/app.py', '7c48168e4f328feac0c2dcd850c491ba40a69c40', '3d1fc69db49b9ebb5b567aa14c735d1b608ffcb6'),)
+
+def apply_editorial_review_transition(expected):
+    """Apply only pinned before/after values; preserve the earlier history."""
+    result = dict(expected)
+    for path, before, after in EDITORIAL_REVIEW_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
@@ -974,6 +985,7 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
             apply_historical_transitions_20261111(historical), tc21), public_reader)
     expected = apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))))))))))))))))))))))))))
     expected = apply_priority_web_transition(expected)
+    expected = apply_editorial_review_transition(expected)
     seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
@@ -2066,7 +2078,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(FROZEN_BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in FROZEN_BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))

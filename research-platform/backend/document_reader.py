@@ -4,7 +4,11 @@ from pathlib import Path
 from .app import _read_original_file
 from .contracts import StartupError
 ROOT = Path(__file__).resolve().parents[1]
-FILES = (("/document-reader/methods.html", "methods.html", "text/html"),
+FILES = (("/document-reader/coverage-review.html", "coverage-review.html", "text/html"),
+         ("/document-reader/coverage-review.css", "coverage-review.css", "text/css"),
+         ("/document-reader/review-queue.html", "review-queue.html", "text/html"),
+         ("/document-reader/review-queue.js", "review-queue.js", "application/javascript"),
+         ("/document-reader/methods.html", "methods.html", "text/html"),
          ("/document-reader/project-shift.html", "project-shift.html", "text/html"),
          ("/document-reader/project-shift.css", "project-shift.css", "text/css"),
          ("/document-reader/project-shift-comparison.svg", "project-shift-comparison.svg", "image/svg+xml"),
