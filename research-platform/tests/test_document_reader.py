@@ -41,6 +41,11 @@ class ReaderTests(unittest.TestCase):
    self.assertEqual(c.get('/design-assets/project-shift-comparison.drawio').status_code,404)
    html=c.get('/document-reader/project-shift.html').text
    self.assertIn('<img src="project-shift-comparison.svg"',html)
+   self.assertIn('50 of 50 numbered modules',html)
+   self.assertIn('one repeated document family',html)
+   self.assertIn('<del><code>ButtonBar1.method()</code></del> <ins><code>buttonBar1.method()</code></ins>',html)
+   for n in range(1,51):
+    self.assertEqual(html.count(f'https://techdocs.zebra.com/enterprise-browser/latest/api/re2x/buttonbar/buttonbar{n}/#syntax'),1)
    self.assertIn('<figcaption>',html)
    self.assertNotIn('viewer.diagrams.net',html)
    self.assertIn("img-src 'self'", c.get('/document-reader/project-shift.html').headers['content-security-policy'])
