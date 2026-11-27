@@ -1,0 +1,2 @@
+"use strict";
+(function(){const select=document.getElementById("review-group"),status=document.getElementById("review-count"),rows=Array.from(document.querySelectorAll("tr[data-review-group]"));function update(){const selected=select.value;let visible=0;for(const row of rows){row.hidden=selected!=="all"&&row.dataset.reviewGroup!==selected;if(!row.hidden)visible++;}status.textContent=visible+" "+(visible===1?"case":"cases")+" shown";}select.addEventListener("change",update);update();})();

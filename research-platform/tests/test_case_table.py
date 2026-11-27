@@ -27,7 +27,7 @@ class CaseTableTests(unittest.TestCase):
  def test_case_ids_are_first_cell_row_headers_in_export_order(self):
   from html import unescape
   markup=(D/'index.html').read_text().split('<tbody>',1)[1].split('</tbody>',1)[0]
-  rows=re.findall(r'<tr>(.*?)</tr>',markup,re.S)
+  rows=re.findall(r'<tr class="(?:priority-example|archived-example)">(.*?)</tr>',markup,re.S)
   projection=json.loads((D/'table-data.json').read_text())['rows']
   self.assertEqual(len(rows),57)
   for markup_row,record in zip(rows,projection,strict=True):
@@ -45,9 +45,23 @@ class CaseTableTests(unittest.TestCase):
    self.assertEqual(rows,[data['fields']]+data['rows']);self.assertEqual(len(sheet.findall('s:hyperlinks/s:hyperlink',NS)),228)
    rel=ET.fromstring(z.read('xl/worksheets/_rels/sheet1.xml.rels'))
    for r in rel:self.assertTrue(r.attrib['Target'].startswith('https://'))
+ def test_priority_subset_is_generated_from_same_projection(self):
+  from scripts.build_case_exports import priority_rows,csv_bytes,xlsx_bytes
+  data=json.loads((D/'table-data.json').read_text())
+  subset=priority_rows(data['rows'])
+  self.assertEqual(len(subset),3)
+  self.assertEqual((D/'priority-cases.csv').read_bytes(),csv_bytes(data['fields'],subset))
+  self.assertEqual((D/'priority-cases.xlsx').read_bytes(),xlsx_bytes(data['fields'],subset))
+  markup=(D/'index.html').read_text().split('<tbody>',1)[1].split('</tbody>',1)[0]
+  keys=re.findall(r'<tr class="priority-example"><th scope="row"><a[^>]*>([^<]+)</a>',markup)
+  self.assertEqual(keys,[row[0] for row in subset])
+  status_index=data['fields'].index('Revision status')
+  for row in data['rows']:
+   prefix='Priority correction candidate | ' if row[0] in keys else 'Archived example; not a current recommendation | '
+   self.assertTrue(row[status_index].startswith(prefix),row[0])
  def test_live_app_download_bytes_and_scope(self):
   with TestClient(create_vercel_app({'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'})) as c:
-   for name in ['zebra-cases.csv','zebra-cases.xlsx']:
+   for name in ['zebra-cases.csv','zebra-cases.xlsx','priority-cases.csv','priority-cases.xlsx']:
     r=c.get('/document-reader/'+name);self.assertEqual(r.status_code,200);self.assertEqual(r.content,(D/name).read_bytes())
    self.assertEqual(c.get('/document-reader/table-data.json').status_code,404)
    self.assertEqual(c.post('/api/analyses',json={}).status_code,403)

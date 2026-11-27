@@ -1025,13 +1025,41 @@ def apply_soft_scan_trigger_transition(expected):
     return result
 
 
+PRIORITY_WEB_TRANSITIONS = (
+    ('research-platform/tests/test_android_integration.py', '024ea82d689a653ce9f017eb2fd47e5bca59bacc', '2c789089f79085e3d9c383bb6256edb2e2ef4a7a'),
+    ('research-platform/tests/test_device_readiness.py', 'a7b6d603ec5afc24e3d1464190e63ca1d1235070', 'd486a46ba7d9153c75ca2c807b18f36dee121eea'),
+    ('research-platform/backend/app.py', 'e4b3a0e9a80384e5689270b00995ee39cec577dd', '7c48168e4f328feac0c2dcd850c491ba40a69c40'),
+    ('research-platform/backend/vercel_runtime.py', 'c3b27c3d405ec3fe5e459c0f381fa90ae51ea328', '1973507a1b837b2b23d621ab6b6223ec3900d75b'),
+)
+
+def apply_priority_web_transition(expected):
+    result = dict(expected)
+    for path, before, after in PRIORITY_WEB_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
+EDITORIAL_REVIEW_TRANSITIONS = (('research-platform/backend/app.py', '7c48168e4f328feac0c2dcd850c491ba40a69c40', '3d1fc69db49b9ebb5b567aa14c735d1b608ffcb6'), ('research-platform/tests/test_android_integration.py', '2c789089f79085e3d9c383bb6256edb2e2ef4a7a', '174a470921802840035f44fe5e6048d71bdf0593'), ('research-platform/tests/test_device_readiness.py', 'd486a46ba7d9153c75ca2c807b18f36dee121eea', 'ca9030539e0b450822c940aaf767192b535df6e9'))
+
+def apply_editorial_review_transition(expected):
+    """Apply only pinned before/after values; preserve the earlier history."""
+    result = dict(expected)
+    for path, before, after in EDITORIAL_REVIEW_TRANSITIONS:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
         apply_tc21_transitions_20261111(
             apply_historical_transitions_20261111(historical), tc21), public_reader)
     expected = apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))))))))))))))))))))))))))
-    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows}
+    expected = apply_priority_web_transition(expected)
+    expected = apply_editorial_review_transition(expected)
+    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
         actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
@@ -1569,7 +1597,8 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES))
+        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES))
+        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES} <= set(manifest))
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1582,8 +1611,10 @@ class EHSLifecycleTests(unittest.TestCase):
                 self.assertEqual(actual, expected)
         files = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and '.git' not in p.parts}
         self.assertTrue(PROJECT_SHIFT_FILES <= files)
-        validate_r62_inventory(files - PROJECT_SHIFT_FILES)
-        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES))
+        self.assertTrue(PRIORITY_EXPORT_FILES <= files)
+        self.assertTrue(EDITORIAL_REVIEW_FILES <= files)
+        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES)
+        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES))
 
 
 CHANGE_SCOPE = {
@@ -2083,7 +2114,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2767,6 +2798,9 @@ PROJECT_SHIFT_FILES = frozenset(
     "research-platform/frontend/document-reader/" + f
     for f in ("project-shift.html", "project-shift.css", "project-shift-comparison.svg")
 ) | {"research-platform/design-assets/project-shift-comparison.drawio"}
+
+PRIORITY_EXPORT_FILES = frozenset("research-platform/frontend/document-reader/" + f for f in ("priority-cases.csv", "priority-cases.xlsx"))
+EDITORIAL_REVIEW_FILES = frozenset("research-platform/frontend/document-reader/" + f for f in ("coverage-review.html", "coverage-review.css", "review-queue.html", "review-queue.js"))
 
 R62_FILES=frozenset(['research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_1.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_2.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_3.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_admin_menu.png', 'research-platform/frontend/document-reader/ehs40-settings-access/clean.html', 'research-platform/frontend/document-reader/ehs40-settings-access/index.html', 'research-platform/frontend/document-reader/ehs40-settings-access/original.html', 'research-platform/frontend/document-reader/ehs40-settings-access/provenance.html', 'research-platform/frontend/document-reader/ehs40-settings-access/review.css', 'research-platform/tests/test_ehs40_settings_access.py'])
 
