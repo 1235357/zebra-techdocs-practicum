@@ -55,3 +55,22 @@ main.review-queue-main{max-width:none;padding-inline:clamp(12px,3vw,32px)}
 #case-table .table-scroll .case-scope{font-size:.76rem;line-height:1.4;overflow-wrap:anywhere}
 @media(max-width:760px){#case-table .exports{justify-content:flex-start;flex-basis:100%}#case-table .table-scroll{max-block-size:70vh;max-block-size:70dvh;--case-id-width:10.75rem}#case-table .table-scroll tbody th>a{font-size:.75rem}}
 @media(max-width:360px){#case-table .table-scroll tbody th>a{white-space:normal;overflow-wrap:anywhere}}
+
+/* Evidence review shares the case table design and native controls. */
+main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:clamp(.75rem,2vw,1.5rem)}
+.review-queue-main .table-toolbar h1{font-size:clamp(1.4rem,2.2vw,1.8rem);text-wrap:balance}
+.review-resources{display:flex;flex-flow:row wrap;gap:.5rem}
+.review-resources a{min-block-size:2.5rem;display:inline-flex;align-items:center;border:1px solid #b8c8c1;border-radius:.375rem;padding:.4rem .8rem;color:#214b3c}
+.review-caption{font-size:.875rem;color:#495a50;margin-block:.65rem;overflow-wrap:anywhere}
+.review-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin-block:.65rem .85rem;font-size:.875rem}
+.review-controls select{font:inherit;max-inline-size:100%;min-block-size:2.5rem;border:1px solid #81968a;border-radius:.375rem;padding:.35rem .65rem;background:#fff;color:#24313a}
+.review-controls select:focus-visible{outline:3px solid #397bb0;outline-offset:3px}
+.review-controls p{margin:0;color:#495a50}
+.review-queue-main .table-scroll{--case-id-width:11.75rem;scroll-padding-block-start:4rem;max-block-size:calc(100vh - 15rem);max-block-size:calc(100dvh - 15rem);border-radius:.375rem;scrollbar-gutter:stable}
+.review-queue-main .table-scroll table{min-inline-size:76rem;font-size:.875rem;line-height:1.5}
+.review-queue-main .table-scroll thead th{text-wrap:balance}
+.review-queue-main .table-scroll tbody th>a{font-size:.8rem;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+.review-queue-main .case-scope{font-size:.76rem;line-height:1.4}
+.review-queue-main tr[data-review-group="candidate"] .case-scope{color:#18572f;font-weight:650}
+@media(max-width:760px){.review-queue-main .table-scroll{--case-id-width:10.75rem;max-block-size:70vh;max-block-size:70dvh}.review-queue-main .table-scroll tbody th>a{font-size:.75rem}}
+@media(max-width:360px){.review-queue-main .table-scroll tbody th>a{white-space:normal;overflow-wrap:anywhere}}
