@@ -36,3 +36,22 @@ tr[data-review-group][hidden]{display:none!important}
 /* Keep the full six-column catalogue in the available viewport. */
 main.review-queue-main{max-width:none;padding-inline:clamp(12px,3vw,32px)}
 @media(max-width:760px){#case-table .exports{justify-content:flex-start;flex-basis:100%}.table-toolbar{align-items:flex-start}.exports a{padding:7px 10px}}
+
+/* Case review: content first, compact native links, readable identifiers. */
+#case-table{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:clamp(.75rem,2vw,1.5rem)}
+#case-table .table-toolbar{gap:.75rem;align-items:center}
+#case-table .table-toolbar h1{font-size:clamp(1.4rem,2.2vw,1.8rem);text-wrap:balance}
+#case-table .exports{flex:0 1 auto;justify-content:flex-end;gap:.5rem}
+#case-table .exports a{min-block-size:2.5rem;display:inline-flex;align-items:center;font-size:.875rem;padding:.4rem .8rem;border:1px solid #b8c8c1;border-radius:.375rem;color:#214b3c}
+#case-table .exports .primary-resource{background:#214b3c;color:#fff;border-color:#214b3c;font-weight:650}
+#case-table .exports .primary-resource:hover{background:#153c30}
+#case-table .table-caption{font-size:.875rem;margin-block:.65rem .85rem;color:#495a50;overflow-wrap:anywhere}
+#case-table .table-scroll{--case-id-width:11.75rem;scroll-padding-block-start:4rem;max-block-size:calc(100vh - 12rem);max-block-size:calc(100dvh - 12rem);border-radius:.375rem;scrollbar-gutter:stable}
+#case-table .table-scroll table{min-inline-size:76rem;font-size:.875rem;line-height:1.5}
+#case-table .table-scroll thead th{text-wrap:balance}
+#case-table .table-scroll tbody th>a{font-size:.8rem;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+#case-table .table-scroll tbody tr.priority-example th{box-shadow:inset .25rem 0 #378363}
+#case-table .table-scroll tbody tr.priority-example .case-scope{color:#18572f;font-weight:650}
+#case-table .table-scroll .case-scope{font-size:.76rem;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:760px){#case-table .exports{justify-content:flex-start;flex-basis:100%}#case-table .table-scroll{max-block-size:70vh;max-block-size:70dvh;--case-id-width:10.75rem}#case-table .table-scroll tbody th>a{font-size:.75rem}}
+@media(max-width:360px){#case-table .table-scroll tbody th>a{white-space:normal;overflow-wrap:anywhere}}
