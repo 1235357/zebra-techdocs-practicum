@@ -29,11 +29,6 @@
 
 
 /* Prioritized public case view; no script or CSP change. */
-#show-archive:not([open]) ~ .table-scroll .archived-example{display:none}
-#show-archive[open] ~ .priority-downloads{display:none}
-#show-archive:not([open]) ~ .archive-downloads{display:none}
-.scope-control{margin-block:0.75rem}.scope-control summary{cursor:pointer}
-#show-archive summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
 tr[data-review-group][hidden]{display:none!important}
 .case-scope{display:block;margin-block-start:.35rem}
