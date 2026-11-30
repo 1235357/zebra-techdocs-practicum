@@ -130,6 +130,12 @@ FILES += (('/document-reader/dw62-intent-receiver/assets/intent-output.png', 'dw
 
 FILES += (('/document-reader/ehs40-settings-access/assets/prefs_1.png', 'ehs40-settings-access/assets/prefs_1.png', 'image/png'), ('/document-reader/ehs40-settings-access/assets/prefs_2.png', 'ehs40-settings-access/assets/prefs_2.png', 'image/png'), ('/document-reader/ehs40-settings-access/assets/prefs_3.png', 'ehs40-settings-access/assets/prefs_3.png', 'image/png'), ('/document-reader/ehs40-settings-access/assets/prefs_admin_menu.png', 'ehs40-settings-access/assets/prefs_admin_menu.png', 'image/png'), ('/document-reader/ehs40-settings-access/clean.html', 'ehs40-settings-access/clean.html', 'text/html'), ('/document-reader/ehs40-settings-access/index.html', 'ehs40-settings-access/index.html', 'text/html'), ('/document-reader/ehs40-settings-access/original.html', 'ehs40-settings-access/original.html', 'text/html'), ('/document-reader/ehs40-settings-access/provenance.html', 'ehs40-settings-access/provenance.html', 'text/html'), ('/document-reader/ehs40-settings-access/review.css', 'ehs40-settings-access/review.css', 'text/css'))
 
+FILES += (
+    ("/document-reader/integrated-findings-20261130.html", "integrated-findings-20261130.html", "text/html"),
+    ("/document-reader/integrated-findings-20261130.css", "integrated-findings-20261130.css", "text/css"),
+    ("/document-reader/Zebra_Integrated_Findings_20261130.pdf", "Zebra_Integrated_Findings_20261130.pdf", "application/pdf"),
+)
+
 def attach_public_reader(assets):
     """Add only the explicitly listed bounded regular files; retain the prior homepage."""
     if "/" not in assets or "/case-review/" in assets:
