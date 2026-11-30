@@ -115,3 +115,8 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 #case-table #cases .table-scroll{max-block-size:calc(100vh - 10rem);max-block-size:calc(100dvh - 10rem)}
 @media(max-width:760px){#case-table #cases .table-scroll{max-block-size:70dvh}}
 @media print{#findings .findings-nav,.review-controls,.exports{display:none}#cases .table-scroll{max-block-size:none;overflow:visible}#findings .card,#findings .rule{break-inside:avoid}}
+
+#findings .agent-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem;padding:0;list-style-position:inside;margin-block:1rem}
+#findings .agent-flow li{border-block-start:3px solid #214b3c;background:#edf4f1;padding:.85rem;border-radius:.25rem;max-inline-size:none;font-size:.9rem;line-height:1.45}
+#findings .agent-flow li span{display:block;margin-block-start:.4rem}
+#findings .agent-subhead{margin-block:1.4rem .65rem}
