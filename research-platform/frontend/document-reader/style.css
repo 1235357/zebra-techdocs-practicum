@@ -74,3 +74,11 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 .review-queue-main tr[data-review-group="candidate"] .case-scope{color:#18572f;font-weight:650}
 @media(max-width:760px){.review-queue-main .table-scroll{--case-id-width:10.75rem;max-block-size:70vh;max-block-size:70dvh}.review-queue-main .table-scroll tbody th>a{font-size:.75rem}}
 @media(max-width:360px){.review-queue-main .table-scroll tbody th>a{white-space:normal;overflow-wrap:anywhere}}
+
+#case-table .review-controls .export-note{margin-inline-start:auto;color:#495a50;font-size:.8rem}
+#case-table .table-scroll{max-block-size:calc(100vh - 16rem);max-block-size:calc(100dvh - 16rem)}
+#case-table .forum-source{display:block;inline-size:fit-content;margin-block-start:.35rem;font-size:.78rem;white-space:normal}
+#case-table .current-action{display:block;color:#214b3c;margin-block-end:.35rem;font-weight:650}
+#case-table .draft-label{color:#495a50;font-size:.8rem;font-weight:600}
+#case-table tr[data-review-group="existing"] .current-action,#case-table tr[data-review-group="historical"] .current-action{color:#495a50}
+@media(max-width:760px){#case-table .table-scroll{max-block-size:70vh;max-block-size:70dvh}#case-table .review-controls .export-note{margin-inline-start:0}}
