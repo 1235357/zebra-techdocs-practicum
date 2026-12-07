@@ -1,0 +1,230 @@
+Id: 01M7VTV7NW9S79BEXED51FNMM5
+DateString: 2026-11-30T16:00:00.000Z
+Privacy: link
+Speakers: Wei, Catherine, Yuxuan Jin
+Sentences: [00:02 - 00:02] Wei, Catherine: Hello?
+[00:04 - 00:05] Yuxuan Jin: It's just me.
+[00:08 - 00:08] Wei, Catherine: Okay.
+[00:08 - 00:09] Wei, Catherine: Are we expecting anyone?
+[00:09 - 00:10] Wei, Catherine: Anyone else?
+[00:12 - 00:12] Yuxuan Jin: No.
+[00:13 - 00:21] Yuxuan Jin: I guess Jinhong stayed up late so he wouldn't be able to be here.
+[00:21 - 00:23] Yuxuan Jin: So no one.
+[00:23 - 00:25] Yuxuan Jin: No one's going to be here.
+[00:28 - 00:28] Wei, Catherine: I see.
+[00:28 - 00:29] Wei, Catherine: Okay.
+[00:32 - 00:37] Wei, Catherine: Is there anything you want to cover or you want.
+[00:37 - 00:38] Yuxuan Jin: To show.
+[00:38 - 00:39] Wei, Catherine: Your.
+[00:39 - 00:39] Yuxuan Jin: Progress?
+[00:40 - 00:40] Yuxuan Jin: Yeah.
+[00:50 - 00:51] Yuxuan Jin: Yeah.
+[00:51 - 00:53] Yuxuan Jin: This is something we made last week.
+[00:55 - 01:01] Yuxuan Jin: And this is zhentongye did this.
+[01:01 - 01:02] Yuxuan Jin: Did this last night.
+[01:04 - 01:16] Yuxuan Jin: And he told me that this demo could recognize the pattern from the cases and prevent the future cases.
+[01:17 - 01:51] Yuxuan Jin: So I don't exactly know the actual features of it, but he told me by letting the users know the where the documents are, that in this demo it will show the user where to find those documentations so that they could in the future, if someone want to ask such case, they would.
+[01:51 - 01:56] Yuxuan Jin: It would prevent them from asking the questions.
+[02:04 - 02:05] Yuxuan Jin: Yeah.
+[02:06 - 02:07] Yuxuan Jin: You can see the agent implementation.
+[02:09 - 02:15] Yuxuan Jin: This is more than a plan to deploy the agent.
+[02:17 - 02:20] Yuxuan Jin: This is the idea for Chrome extension.
+[02:21 - 02:24] Yuxuan Jin: As the Zebra team, we could use this.
+[02:26 - 02:30] Yuxuan Jin: We could make it extension so that you could easily use it.
+[02:30 - 02:38] Yuxuan Jin: I don't know if it's comfortable for you to use that extension to deploy such agent.
+[02:39 - 02:40] Yuxuan Jin: You know the.
+[02:40 - 02:45] Yuxuan Jin: The idea of stopping them asking these cases.
+[02:47 - 02:58] Wei, Catherine: So it sounds like this is like an agent that would be visible like on tech talks to help answer questions.
+[02:59 - 03:00] Yuxuan Jin: Yes.
+[03:01 - 03:03] Wei, Catherine: Kind of like conversation like tools.
+[03:03 - 03:04] Wei, Catherine: Look for information.
+[03:05 - 03:05] Yuxuan Jin: Yes.
+[03:05 - 03:05] Yuxuan Jin: On.
+[03:05 - 03:06] Wei, Catherine: Tech docs.
+[03:06 - 03:07] Yuxuan Jin: Yes.
+[03:08 - 03:08] Wei, Catherine: Okay.
+[03:24 - 03:24] Yuxuan Jin: Yeah.
+[03:25 - 03:29] Yuxuan Jin: There's so much word, so many words here.
+[03:44 - 03:44] Yuxuan Jin: This.
+[03:45 - 03:46] Yuxuan Jin: This is the steel.
+[03:46 - 03:48] Yuxuan Jin: This is still the old review.
+[03:50 - 04:01] Yuxuan Jin: And we have a domain of 2854 records.
+[04:02 - 04:03] Yuxuan Jin: And.
+[04:06 - 04:08] Wei, Catherine: That's from the developer forum.
+[04:10 - 04:15] Yuxuan Jin: Yes, we got this data set from the developer forum.
+[04:15 - 04:16] Wei, Catherine: Okay.
+[04:16 - 04:17] Yuxuan Jin: Yes.
+[04:20 - 04:25] Yuxuan Jin: Let me see if I can something recipe worked.
+[04:28 - 04:29] Yuxuan Jin: Okay.
+[04:29 - 04:31] Yuxuan Jin: The reusable guidance for writers.
+[04:36 - 04:47] Yuxuan Jin: This is much like methodology, but I guess at last it would be.
+[04:48 - 04:57] Yuxuan Jin: If we want to reuse this, we will focus on the agent implementation to use this as a extension.
+[04:57 - 05:14] Yuxuan Jin: So the Zebra team engineers would be able to use this in their browser to deploy such agent.
+[05:15 - 05:19] Yuxuan Jin: But I was wondering, because I didn't make this agent.
+[05:19 - 05:25] Yuxuan Jin: So I was wondering who's going to support this agent.
+[05:26 - 05:30] Yuxuan Jin: But our idea is to make an extension.
+[05:30 - 05:36] Yuxuan Jin: But as you can see, we have not done this so far.
+[05:37 - 05:51] Yuxuan Jin: But if we want to deliver some mythology or deliver some approach, we would probably give you some extension to do the bonus.
+[05:53 - 05:53] Yuxuan Jin: And.
+[05:57 - 05:58] Wei, Catherine: So it sounds like you haven't.
+[05:59 - 06:01] Wei, Catherine: Like you haven't created the agent.
+[06:01 - 06:10] Wei, Catherine: It's more of a recommendation on how to generate the agent and maintain it.
+[06:11 - 06:12] Yuxuan Jin: Yes.
+[06:12 - 06:14] Yuxuan Jin: The agent is not released.
+[06:16 - 06:18] Yuxuan Jin: We're still doing this.
+[06:19 - 06:28] Yuxuan Jin: So Next time probably show you something, what we actually do with the agent and browser extension.
+[06:30 - 06:33] Yuxuan Jin: That's something we want eventually have.
+[06:38 - 06:38] Wei, Catherine: Yeah.
+[06:38 - 06:40] Wei, Catherine: With the agent, I guess I.
+[06:41 - 06:46] Wei, Catherine: We'd have to understand, you know, what kind of maintenance is involved, what kind of cost is involved.
+[06:47 - 06:54] Wei, Catherine: If there is a cost, How to maintain it.
+[06:57 - 06:58] Yuxuan Jin: Okay.
+[06:59 - 07:05] Yuxuan Jin: Yeah, we just want to show the idea, but.
+[07:05 - 07:06] Wei, Catherine: Right.
+[07:06 - 07:07] Yuxuan Jin: Yes.
+[07:07 - 07:07] Yuxuan Jin: What is.
+[07:08 - 07:15] Yuxuan Jin: Okay, so, Kathy, you care about what is the cost and maintenance cost.
+[07:15 - 07:16] Yuxuan Jin: Okay.
+[07:16 - 07:32] Wei, Catherine: Well, if we were to consider implementing it, we'd have to understand how we'd have to go about creating it, what is involved to maintain it.
+[07:34 - 07:36] Wei, Catherine: Do we need to make any updates?
+[07:36 - 07:38] Wei, Catherine: Do we need to make adjustments?
+[07:40 - 07:44] Wei, Catherine: Do we need to create a database for it to crawl through.
+[07:48 - 07:53] Wei, Catherine: And how we maintain it and whether or not there's a cost involved?
+[07:58 - 08:05] Yuxuan Jin: Okay, yeah, that's something we'll figure out next time.
+[08:07 - 08:18] Yuxuan Jin: I'm not sure is it the better way to deliver for this agent or just.
+[08:18 - 08:18] Yuxuan Jin: Just keep.
+[08:19 - 08:19] Yuxuan Jin: Just.
+[08:19 - 08:21] Yuxuan Jin: Just get the word agent.
+[08:22 - 08:23] Yuxuan Jin: Is this bad word for.
+[08:27 - 08:33] Yuxuan Jin: Is it the better the delivery than we propose something?
+[08:34 - 08:35] Yuxuan Jin: Because last time.
+[08:36 - 08:42] Yuxuan Jin: I understand that Raj proposed something that we need to.
+[08:48 - 09:08] Yuxuan Jin: Propose, something that seems hard to accomplish, but he also mentioned that we could only focus on the documents and we tried to figure out how to use the AI tools to finish this task.
+[09:09 - 09:10] Wei, Catherine: Right.
+[09:10 - 09:26] Wei, Catherine: He was more focused on a couple goals, like what the recommendations are for improvement on our docs, like generalizations based on, for example, patterns.
+[09:28 - 09:49] Wei, Catherine: Are there like specific areas of documentation that need improvement or, you know, what suggestions might help to make it easier to navigate, for example, or for users to find information.
+[09:55 - 09:58] Wei, Catherine: I think just more general recommendations as to how.
+[09:59 - 10:05] Wei, Catherine: How to improve the documentation and make it easier to consume and find information.
+[10:07 - 10:08] Yuxuan Jin: Yeah, we are.
+[10:11 - 10:18] Yuxuan Jin: We're on the way, but I just want to make sure.
+[10:20 - 10:26] Yuxuan Jin: Do we still need to focus on mobile computing or other.
+[10:26 - 10:27] Wei, Catherine: Yes.
+[10:27 - 10:27] Yuxuan Jin: Yes.
+[10:27 - 10:28] Yuxuan Jin: Okay.
+[10:28 - 10:28] Wei, Catherine: Right.
+[10:28 - 10:32] Wei, Catherine: So we would still focus on the mobile computing aspect of the documentation.
+[10:32 - 10:32] Wei, Catherine: Right.
+[10:36 - 10:42] Wei, Catherine: Because that's essentially what's under our control and that's under Raj's department.
+[10:43 - 10:44] Yuxuan Jin: Oh, yeah.
+[10:44 - 10:45] Yuxuan Jin: Okay.
+[10:51 - 11:04] Wei, Catherine: And I think the other goal that we discussed with Raj was how to automate the ability to find answers through the developer forum.
+[11:09 - 11:11] Yuxuan Jin: Through the developer forum.
+[11:12 - 11:16] Yuxuan Jin: I could give you an example what we have done so far.
+[11:17 - 11:25] Yuxuan Jin: If the user asks a case and say where were to find this task, the.
+[11:28 - 11:33] Yuxuan Jin: Our approach would automatically guide them to find the exact document.
+[11:34 - 11:45] Yuxuan Jin: And so if in the future more users or more users ask this such question, they will deal with their.
+[11:47 - 11:51] Yuxuan Jin: Deal with their cases automatically.
+[11:53 - 12:00] Yuxuan Jin: But I haven't seen zhentongye Deliver something on this website.
+[12:03 - 12:03] Yuxuan Jin: So.
+[12:03 - 12:19] Wei, Catherine: Is that part of the agent where for example if someone posts a question on the developer forum, how would they go about finding or how would there be an automated response to find the answer?
+[12:20 - 12:23] Yuxuan Jin: Yes, this.
+[12:25 - 12:26] Wei, Catherine: Part of the agent.
+[12:26 - 12:27] Yuxuan Jin: Yeah, this part of the agent, yes.
+[12:28 - 12:28] Wei, Catherine: Okay.
+[12:34 - 12:34] Yuxuan Jin: Okay.
+[12:36 - 12:42] Yuxuan Jin: I guess he, he zhentongye proposed this thing but I believe we've done.
+[12:44 - 12:48] Yuxuan Jin: We've started to deal with the browser layout or something.
+[12:50 - 12:54] Yuxuan Jin: We just haven't made this extension.
+[12:55 - 13:04] Yuxuan Jin: Once we have figured out the way to get them, we know to bridge them.
+[13:05 - 13:09] Yuxuan Jin: We will know what's the actual.
+[13:10 - 13:11] Yuxuan Jin: The final product.
+[13:11 - 13:13] Yuxuan Jin: What would the final product would be?
+[13:28 - 13:32] Wei, Catherine: Yeah, the focus was more on like you know, finding the gaps in documentation.
+[13:32 - 13:32] Wei, Catherine: Like is.
+[13:32 - 13:35] Wei, Catherine: Is the documentation enough with all the information there or.
+[13:40 - 13:47] Wei, Catherine: Is there a way to guide them to find the information in the documentation?
+[13:48 - 13:52] Wei, Catherine: If it's not there, you know what, what improvements can be made.
+[13:58 - 14:01] Wei, Catherine: To help eliminate, you know, any gaps in the documentation?
+[14:05 - 14:06] Yuxuan Jin: Okay.
+[14:06 - 14:07] Yuxuan Jin: And.
+[14:11 - 14:13] Yuxuan Jin: I'm curious what's the reported.
+[14:24 - 14:25] Yuxuan Jin: Okay, so.
+[14:48 - 14:52] Yuxuan Jin: Use AI assistance to find this path.
+[14:53 - 15:12] Yuxuan Jin: And again we're still this week we'll still focus on how to recommend the evaluation, how to, how to evaluate and how to evolve this method.
+[15:13 - 15:13] Yuxuan Jin: And.
+[15:27 - 15:37] Yuxuan Jin: Yeah, I don't actually understand what is the issue he mentioned here, but.
+[15:39 - 15:44] Wei, Catherine: Yeah, it almost looks like these are like specific to each forum.
+[15:44 - 15:46] Wei, Catherine: Question was.
+[15:47 - 15:56] Wei, Catherine: I know Raj mentioned in the last call that he was looking for more generalizations on improvements in the documentation.
+[15:57 - 15:57] Yuxuan Jin: Not.
+[15:57 - 16:04] Wei, Catherine: Necessarily, you know, specific to each individual forum.
+[16:04 - 16:05] Wei, Catherine: Question.
+[16:05 - 16:12] Yuxuan Jin: Yes, I, I see these 50 reviews are still.
+[16:12 - 16:16] Yuxuan Jin: I guess they're still old reviews so.
+[16:16 - 16:16] Wei, Catherine: Oh, I see.
+[16:16 - 16:22] Yuxuan Jin: We'll just eliminate these to more general idea.
+[16:23 - 16:37] Yuxuan Jin: And from what I see, from what I've seen, I can, I can, I can see we have an integration for the extension to do to deal with.
+[16:37 - 16:42] Yuxuan Jin: So what is the cost for, for dealing with this extension?
+[16:43 - 16:49] Yuxuan Jin: And another part is to keep evolving these methods.
+[16:50 - 17:01] Yuxuan Jin: That's what we might show you the extension on Friday or maybe not but yeah, we will try to do something by Friday.
+[17:04 - 17:15] Yuxuan Jin: And oh our final presentation for the, for the, for.
+[17:15 - 17:18] Yuxuan Jin: For this project and this quarter would be.
+[17:18 - 17:19] Yuxuan Jin: Will be next Monday.
+[17:20 - 17:25] Yuxuan Jin: So I guess we, we might actually do something by Friday.
+[17:25 - 17:33] Yuxuan Jin: And we have a, we had our poster draft and some, some kind of video.
+[17:34 - 17:37] Yuxuan Jin: So you could expect.
+[17:38 - 17:59] Yuxuan Jin: We project some videos and maybe you do not care about the poster, but after we do something we'll give you some video to explain our method and the way to use probably the extension.
+[18:01 - 18:04] Wei, Catherine: Okay, so what is the expectation for Friday?
+[18:05 - 18:11] Wei, Catherine: What do you plan to produce or provide to us,.
+[18:13 - 18:24] Yuxuan Jin: I expect in my mind, I really would like to see rf proposed method integrated in the extension.
+[18:24 - 18:38] Yuxuan Jin: So I'll mainly focus on how to implement this method in our extension and give you something that actually would work.
+[18:40 - 18:52] Yuxuan Jin: And probably by next Monday we will have our video ready to introduce our way to solve this problem.
+[18:55 - 18:58] Wei, Catherine: So how would that be supplied to us?
+[18:59 - 19:21] Wei, Catherine: I guess, are you just supplying a video on how you implement it or are you providing like a report on your findings and analysis and showing the raw data or, you know, I guess just trying to understand, you know, what, what to expect in terms of the output.
+[19:24 - 19:25] Yuxuan Jin: Oh, just to help you.
+[19:25 - 19:28] Wei, Catherine: Think about, you know, what to provide for output as well.
+[19:29 - 19:37] Yuxuan Jin: I guess the video is more like introduction, not dealing with this specific, not dealing with the specific data.
+[19:38 - 19:43] Yuxuan Jin: And it is more like introduction for the approach.
+[19:48 - 19:55] Yuxuan Jin: Maybe you could give me some more suggestions for what to expect in a video.
+[19:56 - 20:07] Yuxuan Jin: Like what was the, what would be the other things important other than the introduction for the approach?
+[20:08 - 20:10] Yuxuan Jin: Introduction to the approach.
+[20:14 - 20:51] Wei, Catherine: Well, I guess the steps that you went through to determine, you know, why you decided on one approach, not the other, if, you know, you had considered other approaches, how you went about implementing the approach, how we can glean information from that approach to understand the recommendations you might have for the documentation improvement to address any gaps.
+[20:57 - 20:57] Yuxuan Jin: Okay.
+[20:58 - 21:14] Wei, Catherine: The other, the other, the other goal was to also determine, you know, I guess, taking a step back, whether the existing docs provide enough information and then, you know, moving forward.
+[21:14 - 21:20] Wei, Catherine: If not, then, you know, what kind of recommendations do you have to address those gaps?
+[21:21 - 21:22] Yuxuan Jin: Hmm.
+[21:28 - 21:31] Wei, Catherine: So, you know, are there certain patterns of missing information?
+[21:32 - 21:32] Wei, Catherine: Are there.
+[21:37 - 21:56] Wei, Catherine: Certain areas and in certain, like product documentation that causes confusion that could be, you know, modified in a better, more understandable way, you know, and what, what might that be?
+[21:58 - 22:06] Wei, Catherine: Kind of things like that, like generalizations in terms of recommendations on improvement in documentation.
+[22:09 - 22:12] Yuxuan Jin: Okay, that's good.
+[22:25 - 22:32] Yuxuan Jin: Okay, so we're close to the end of these, to this quota.
+[22:32 - 22:48] Yuxuan Jin: But if you need anything for, if, if he, if you would like to, would like us to do anything more.
+[22:49 - 22:59] Yuxuan Jin: It doesn't matter if the, if the quarter end next week or not, we will still be doing that.
+[22:59 - 23:00] Yuxuan Jin: But.
+[23:01 - 23:11] Yuxuan Jin: And one good thing, one good thing is we'll have more free time to do during the vacation.
+[23:13 - 23:19] Yuxuan Jin: I, I guess we'll, we'll have our winter vacation after next Monday, so.
+[23:22 - 23:23] Wei, Catherine: Oh, wow, okay.
+[23:23 - 23:23] Yuxuan Jin: Oh,.
+[23:23 - 23:25] Wei, Catherine: That's pretty soon.
+[23:25 - 23:26] Yuxuan Jin: Yes, that's pretty soon.
+[23:28 - 23:51] Yuxuan Jin: So we're still, we'll be glad to cooperate further after next week because I could see there's something more to discover and yeah, I.
+[23:51 - 23:53] Wei, Catherine: Guess we'll see how the results are.
+[23:54 - 24:00] Wei, Catherine: If there's anything that we can use moving forward, you know, everything.
+[24:00 - 24:10] Wei, Catherine: I'll leave up to Raj to decide how, if, if we would like to move forward beyond this.
+[24:10 - 24:42] Wei, Catherine: It also depends on the business and you know, we all have our full time jobs too and if there's something useful that we might be able to use from this or there's any help, you know, maybe that could be a possibility and we'll see what Raj says once, you know, once we see the results and you know, if there's a path forward.
+[24:44 - 25:04] Yuxuan Jin: Okay, so there's so much, there's so much work to do by Friday and I guess, I guess we're done today and is there anything, any suggestions, any more suggestions?
+[25:09 - 25:15] Wei, Catherine: It's hard to, I guess from there wasn't too much that I had seen.
+[25:15 - 25:18] Wei, Catherine: So it's kind of hard to get a grasp as to, you know, what's.
+[25:19 - 25:29] Wei, Catherine: What you have at this point aside from, you know, what we just discussed in general.
+[25:32 - 25:38] Wei, Catherine: So, you know, without having seen like a draft or, you know, walking through.
+[25:43 - 25:52] Wei, Catherine: The results of what you have so far, it's hard to provide specifics in terms of recommendations.
+[25:56 - 26:04] Wei, Catherine: But yeah, we look forward to the resulting output and any recommendations you guys might have going through this project.
+[26:08 - 26:32] Wei, Catherine: And hopefully this process has been helpful for you guys and, and we hope to be able to glean some insights and make any, you know, changes if necessary moving forward to help improve our documentation based on what you guys recommend.
+[26:34 - 26:35] Yuxuan Jin: Okay.
+[26:40 - 26:46] Wei, Catherine: Okay, so I guess that looks like that's it for today and we'll meet again on Friday.
+[26:47 - 26:48] Yuxuan Jin: Yes, thank you.
+[26:49 - 26:49] Wei, Catherine: Okay, great.
+[26:49 - 26:50] Wei, Catherine: Thanks, Yushen.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
