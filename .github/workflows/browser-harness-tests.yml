@@ -17,5 +17,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Run 9-role Browser Harness unit test suite
+      - name: Run 9-role Browser Harness & CWS Pure compliance test suite
         run: node --test browser-harness/tests/*.test.mjs
+      - name: Verify committed CWS Pure release archive & SHA256SUMS
+        run: |
+          python3 browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-check
+          cmp -s /tmp/cws-ci-check/techdocs-research-harness-v0.56.0-cws.zip browser-harness/cws-release/techdocs-research-harness-v0.56.0-cws.zip
+          (cd browser-harness/cws-release && sha256sum --check SHA256SUMS)

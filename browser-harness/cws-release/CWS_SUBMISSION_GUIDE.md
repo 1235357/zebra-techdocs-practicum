@@ -87,7 +87,7 @@ TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into
   - **`scripting`**: `Executes a read-only DOM extraction function on the user-opened public documentation or forum tab (only upon explicit button click) to extract the author's initial forum post or official TechDocs HTML without mutating the page.`
   - **`storage`**: `Stores non-sensitive LLM endpoint preferences in chrome.storage.local and stores optional user-supplied API keys strictly in volatile RAM-only chrome.storage.session (cleared when the browser closes).`
   - **`sidePanel`**: `Displays the multi-agent research console inside Chrome's built-in Side Panel alongside documentation or forum tabs.`
-  - **Host Permissions (`optional_host_permissions` only — zero install-time host permissions)**: `Dynamically requested at runtime via chrome.permissions.request() only when the user initiates fetching public TechDocs (techdocs.zebra.com), capturing public developer forum topics (developer.zebra.com), or connecting their chosen HTTPS LLM API (generativelanguage.googleapis.com, api.openai.com, or *.northwestern.edu).`
+  - **Host Permissions (`optional_host_permissions` only — zero install-time host permissions, zero wildcards)**: `Dynamically requested at runtime via chrome.permissions.request() only when the user initiates fetching public TechDocs (techdocs.zebra.com), capturing public developer forum topics (developer.zebra.com), or connecting their chosen HTTPS LLM API (generativelanguage.googleapis.com or api.openai.com).`
 
 - **Are you using remote code?**
   **`No, I am not using remote code.`** *(100% self-contained ES modules inside the zip, strict MV3 CSP `script-src 'self'`, zero `eval`, zero remote scripts.)*

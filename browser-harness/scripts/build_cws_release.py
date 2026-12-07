@@ -21,15 +21,22 @@ Produces:
 4. Verifies the unzipped CWS zip in real Windows Chromium (0 page errors, 0 console errors).
 """
 
+import argparse
+import hashlib
 import io
 import json
+import os
 import pathlib
 import re
 import shutil
+import stat
+import subprocess
+import sys
 import tempfile
 import zipfile
-from PIL import Image
-from playwright.sync_api import sync_playwright
+
+ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
+TEXT_SUFFIXES = {".json", ".js", ".mjs", ".html", ".css", ".md", ".txt", ".svg"}
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
@@ -284,8 +291,9 @@ def generate_icons_and_promos(playwright):
 
 
 def build_cws_manifest(dev_manifest: dict) -> dict:
-    """Produce strict HTTPS-only Chrome Web Store production manifest (zero localhost, zero 192.168, zero http://)."""
+    """Produce strict HTTPS-only, zero-wildcard Chrome Web Store Pure manifest."""
     m = json.loads(json.dumps(dev_manifest))
+    m.pop("key", None)
     m["version"] = VERSION
     m["name"] = "TechDocs Research Harness · Multi-Agent Audit"
     m["short_name"] = "TechDocs Harness"
@@ -297,8 +305,8 @@ def build_cws_manifest(dev_manifest: dict) -> dict:
         "extension_pages": (
             "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; "
             "connect-src 'self' https://techdocs.zebra.com https://developer.zebra.com "
-            "https://generativelanguage.googleapis.com https://api.openai.com "
-            "https://*.northwestern.edu:*; frame-src 'none'; base-uri 'none'"
+            "https://generativelanguage.googleapis.com https://api.openai.com; "
+            "frame-src 'none'; base-uri 'none'"
         )
     }
     m["optional_host_permissions"] = [
@@ -306,13 +314,12 @@ def build_cws_manifest(dev_manifest: dict) -> dict:
         "https://developer.zebra.com/*",
         "https://generativelanguage.googleapis.com/*",
         "https://api.openai.com/*",
-        "https://*.northwestern.edu/*",
     ]
     return m
 
 
 def patch_cws_provider_defaults(stage_dir: pathlib.Path):
-    """Sanitize CWS production bundle to strictly HTTPS BYOK (Gemini / OpenAI / Enterprise HTTPS); zero campus HTTP/private IPs."""
+    """Sanitize CWS production bundle to strictly HTTPS BYOK (Gemini / OpenAI); zero campus HTTP/private IPs/wildcards."""
     llm_js = stage_dir / "llm-provider.mjs"
     txt = llm_js.read_text(encoding="utf-8")
     txt = txt.replace(
@@ -340,14 +347,6 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     requiresTlsTrustNote: false,
     isExternalCloud: true,
   }),
-  custom_openai: Object.freeze({
-    id: 'custom_openai',
-    label: 'Custom Enterprise HTTPS Endpoint (*.northwestern.edu)',
-    baseUrl: 'https://api.openai.com/v1',
-    defaultModel: 'gpt-4.1-mini',
-    requiresTlsTrustNote: false,
-    isExternalCloud: true,
-  }),
 });""",
         txt,
     )
@@ -365,7 +364,6 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
   if (u.protocol === 'https:') {
     if (u.hostname === 'api.openai.com' && (!u.port || u.port === '443')) return true;
     if (u.hostname === 'generativelanguage.googleapis.com' && (!u.port || u.port === '443')) return true;
-    if (u.hostname.endsWith('.northwestern.edu')) return true;
     return false;
   }
   return false;
@@ -383,7 +381,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     txt = txt.replace(": 'campus_c3dgx0';", ": 'google_gemini';")
     txt = re.sub(
         r"'Unsupported endpoint URL\.[^']*'",
-        "'Unsupported endpoint URL. Allowed HTTPS hosts under MV3 CSP: generativelanguage.googleapis.com, api.openai.com, or *.northwestern.edu, with no embedded URL credentials.'",
+        "'Unsupported endpoint URL. Allowed HTTPS hosts under MV3 CSP: generativelanguage.googleapis.com or api.openai.com, with no embedded URL credentials.'",
         txt,
     )
     txt = re.sub(
@@ -402,7 +400,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         "const diagnosticNote = null;",
         txt,
     )
-    llm_js.write_text(txt, encoding="utf-8")
+    llm_js.write_text(txt, encoding="utf-8", newline="\n")
 
     # Clean console-ui.mjs dev-only TLS note & remove classic link references
     cui_p = stage_dir / "console-ui.mjs"
@@ -412,7 +410,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         "if (preset.isExternalCloud)",
         ctxt,
     )
-    cui_p.write_text(ctxt, encoding="utf-8")
+    cui_p.write_text(ctxt, encoding="utf-8", newline="\n")
 
     # Clean background.js to authorize strictly /harness.html inside the lean CWS bundle
     bg_p = stage_dir / "background.js"
@@ -422,7 +420,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         "const ALLOWED_PAGES=new Set(['/harness.html']);",
         btxt,
     )
-    bg_p.write_text(btxt, encoding="utf-8")
+    bg_p.write_text(btxt, encoding="utf-8", newline="\n")
 
     # Clean harness.html: remove Classic 0.53 dev link and default to Google Gemini / OpenAI HTTPS BYOK
     html_p = stage_dir / "harness.html"
@@ -435,11 +433,10 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         '          <option value="campus_alt_https">Campus Relay HTTPS (192.168.51.18:19443 · Needs Caddy CA)</option>\n'
         '          <option value="custom_openai">Custom Local / Enterprise Endpoint</option>',
         '<option value="google_gemini" selected>Google Gemini API (OpenAI-Compatible · Client API Key)</option>\n'
-        '          <option value="openai_api">OpenAI API (HTTPS · Client API Key)</option>\n'
-        '          <option value="custom_openai">Custom Enterprise HTTPS Endpoint (*.northwestern.edu)</option>',
+        '          <option value="openai_api">OpenAI API (HTTPS · Client API Key)</option>',
     )
     htxt = htxt.replace("2. LLM API Key / Campus Endpoint &amp; Launch", "2. LLM API Key (BYOK) &amp; Launch")
-    htxt = htxt.replace("Provider Preset (Campus vLLM / Gemini / OpenAI)", "Provider Preset (Google Gemini / OpenAI / Enterprise HTTPS)")
+    htxt = htxt.replace("Provider Preset (Campus vLLM / Gemini / OpenAI)", "Provider Preset (Google Gemini / OpenAI HTTPS)")
     htxt = htxt.replace(
         'value="http://c3dgx0.cs.northwestern.edu:8000/v1"',
         'value="https://generativelanguage.googleapis.com/v1beta/openai"',
@@ -460,7 +457,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         "Ready to probe campus vLLM or connect a Gemini/OpenAI API key.",
         "Paste your Google Gemini or OpenAI API key (RAM-only session) and click Probe /v1/models.",
     )
-    html_p.write_text(htxt, encoding="utf-8")
+    html_p.write_text(htxt, encoding="utf-8", newline="\n")
 
 
 def trace_minimal_js_closure(ext_dir: pathlib.Path) -> list[str]:
@@ -483,9 +480,57 @@ def trace_minimal_js_closure(ext_dir: pathlib.Path) -> list[str]:
     return sorted(seen)
 
 
-def package_cws_zip() -> pathlib.Path:
-    CWS_DIR.mkdir(parents=True, exist_ok=True)
-    zip_path = CWS_DIR / f"techdocs-research-harness-v{VERSION}-cws.zip"
+def validate_cws_pure_archive(zip_path: pathlib.Path, version: str):
+    """Enforce Chrome Web Store Single-Purpose Pure compliance invariants (modeled on agent-continue --cws-pure)."""
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        if zf.testzip() is not None:
+            raise ValueError("Invalid CWS Pure ZIP checksum.")
+        names = [info.filename for info in zf.infolist() if not info.is_dir()]
+        if "manifest.json" not in names:
+            raise ValueError("CWS Pure ZIP must place manifest.json at archive root.")
+        manifest = json.loads(zf.read("manifest.json"))
+        if manifest.get("version") != version:
+            raise ValueError(f"CWS Pure manifest version mismatch: {manifest.get('version')} != {version}")
+        if "key" in manifest:
+            raise ValueError("CWS Pure manifest must not contain development key.")
+        if set(manifest.get("permissions", [])) != {"activeTab", "scripting", "storage", "sidePanel"}:
+            raise ValueError(f"Unexpected CWS Pure permissions: {manifest.get('permissions')}")
+        if manifest.get("host_permissions"):
+            raise ValueError("CWS Pure manifest must have zero install-time host_permissions.")
+        expected_opt_hosts = [
+            "https://techdocs.zebra.com/*",
+            "https://developer.zebra.com/*",
+            "https://generativelanguage.googleapis.com/*",
+            "https://api.openai.com/*",
+        ]
+        if manifest.get("optional_host_permissions") != expected_opt_hosts:
+            raise ValueError(f"Unexpected CWS Pure optional_host_permissions: {manifest.get('optional_host_permissions')}")
+        csp = manifest.get("content_security_policy", {}).get("extension_pages", "")
+        if "http://" in csp or "127.0.0.1" in csp or "localhost" in csp or "northwestern.edu" in csp or "192.168." in csp:
+            raise ValueError(f"Disallowed origin leaked into CWS Pure CSP: {csp}")
+        for sz in ("16", "32", "48", "128"):
+            icon_rel = manifest.get("icons", {}).get(sz)
+            if not icon_rel or icon_rel not in names:
+                raise ValueError(f"Missing icon-{sz} in CWS Pure archive: {icon_rel}")
+        if manifest.get("background", {}).get("service_worker") not in names:
+            raise ValueError("Missing service_worker in CWS Pure archive.")
+        if manifest.get("side_panel", {}).get("default_path") not in names:
+            raise ValueError("Missing side_panel.default_path in CWS Pure archive.")
+        forbidden_tokens = (b"192.168.", b"c3dgx0", b"127.0.0.1", b"localhost", b"classic-harness.html", b"northwestern.edu")
+        for name in names:
+            if pathlib.Path(name).suffix.lower() in {".json", ".js", ".mjs", ".html", ".css"}:
+                raw = zf.read(name)
+                for tok in forbidden_tokens:
+                    if tok in raw:
+                        raise ValueError(f"Forbidden dev token {tok.decode('ascii')} found in CWS archive member {name}")
+                if name == "manifest.json" and b"http://" in raw:
+                    raise ValueError("Plaintext http:// found in CWS manifest.json")
+
+
+def package_cws_zip(output_dir: pathlib.Path | None = None) -> pathlib.Path:
+    out_dir = (output_dir or CWS_DIR).resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    zip_path = out_dir / f"techdocs-research-harness-v{VERSION}-cws.zip"
 
     runtime_js = trace_minimal_js_closure(EXT_DIR)
     runtime_files = [
@@ -508,39 +553,52 @@ def package_cws_zip() -> pathlib.Path:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
-        # Write strict CWS HTTPS-only manifest
+        # Write strict CWS HTTPS-only zero-wildcard manifest
         dev_manifest = json.loads((stage / "manifest.json").read_text(encoding="utf-8"))
         cws_manifest = build_cws_manifest(dev_manifest)
         (stage / "manifest.json").write_text(
             json.dumps(cws_manifest, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
+            newline="\n",
         )
 
         # Patch CWS default presets to Gemini/OpenAI HTTPS BYOK & strip dev hosts
         patch_cws_provider_defaults(stage)
 
-        # Strict CWS static security scan across EVERY file in the release bundle!
-        forbidden_tokens = ["192.168.", "c3dgx0", "127.0.0.1", "localhost", "classic-harness.html"]
-        for fp in stage.rglob("*"):
-            if fp.is_file() and fp.suffix in (".json", ".js", ".mjs", ".html", ".css"):
-                body = fp.read_text(encoding="utf-8")
-                for tok in forbidden_tokens:
-                    assert tok not in body, f"Forbidden dev token '{tok}' found in CWS file {fp.name}!"
-                if fp.name == "manifest.json":
-                    assert "http://" not in body, "Plaintext http:// leaked into CWS manifest!"
+        # Syntax check every packaged JS/MJS module with node --check (if node available)
+        node_bin = shutil.which("node")
+        if node_bin:
+            for fp in sorted(stage.rglob("*")):
+                if fp.is_file() and fp.suffix in (".js", ".mjs"):
+                    subprocess.run([node_bin, "--check", str(fp)], check=True, capture_output=True)
 
-        for sz in ("16", "32", "48", "128"):
-            assert (stage / cws_manifest["icons"][sz]).is_file(), f"Missing icon-{sz}.png"
-
-        # Create clean deterministic ZIP with manifest.json at archive root
-        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-            for file_path in sorted(stage.rglob("*")):
-                if file_path.is_file():
+        # Write deterministic ZIP (fixed 1980-01-01 timestamp, LF normalized text, atomic replace)
+        tmp_zip = out_dir / f".{zip_path.name}.tmp"
+        try:
+            with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+                for file_path in sorted(stage.rglob("*")):
+                    if not file_path.is_file():
+                        continue
                     rel = file_path.relative_to(stage).as_posix()
-                    zf.write(file_path, arcname=rel)
+                    raw = file_path.read_bytes()
+                    if file_path.suffix.lower() in TEXT_SUFFIXES and b"\x00" not in raw:
+                        raw = raw.replace(b"\r\n", b"\n")
+                    info = zipfile.ZipInfo(rel, date_time=ZIP_TIMESTAMP)
+                    info.create_system = 3
+                    info.external_attr = (stat.S_IFREG | 0o644) << 16
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    info.extra = b""
+                    info.comment = b""
+                    zf.writestr(info, raw, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            validate_cws_pure_archive(tmp_zip, VERSION)
+            os.replace(tmp_zip, zip_path)
+        finally:
+            tmp_zip.unlink(missing_ok=True)
 
+    digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    (out_dir / "SHA256SUMS").write_text(f"{digest}  {zip_path.name}\n", encoding="ascii", newline="\n")
     size_kb = zip_path.stat().st_size / 1024
-    print(f"[2/4] Built lean CWS release zip: {zip_path.name} ({len(runtime_files)} files, {size_kb:.1f} KB, 0 dev hosts/IPs).")
+    print(f"[2/4] Built deterministic CWS Pure zip: {zip_path.name} ({len(runtime_files)} files, {size_kb:.1f} KB, sha256={digest[:16]}...)")
     return zip_path
 
 
@@ -578,10 +636,20 @@ def verify_cws_zip_and_capture_1280x800_screenshots(playwright, zip_path: pathli
             page.wait_for_selector("#btn-probe-provider", timeout=8000)
             page.wait_for_timeout(400)
 
-            # Verify CWS defaults: Google Gemini preset selected, 9 SVG topology nodes rendered
+            # Verify CWS defaults: Google Gemini preset selected, 9 SVG topology nodes rendered, zero overflow
             assert page.input_value("#select-provider-preset") == "google_gemini"
             assert "generativelanguage.googleapis.com" in page.input_value("#input-base-url")
             assert page.locator("#legion-topology-svg-wrap svg g.svg-agent-group").count() == 9
+            full_overflow = page.evaluate("Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
+            assert full_overflow == 0, f"Full-tab horizontal overflow detected: {full_overflow}px"
+
+            # Verify narrow Chrome Side Panel viewport (380x700) has zero horizontal overflow!
+            page.set_viewport_size({"width": 380, "height": 700})
+            page.wait_for_timeout(150)
+            narrow_overflow = page.evaluate("Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
+            assert narrow_overflow == 0, f"Side Panel (380px) horizontal overflow detected: {narrow_overflow}px"
+            page.set_viewport_size({"width": 1280, "height": 800})
+            page.wait_for_timeout(150)
 
             # Screenshot 1: Clean 1280x800 Welcome & Gemini/OpenAI BYOK Console
             to_rgb_png(
@@ -691,9 +759,22 @@ def verify_cws_zip_and_capture_1280x800_screenshots(playwright, zip_path: pathli
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Build & verify Chrome Web Store Pure release package.")
+    parser.add_argument("--cws-pure", action="store_true", help="Build & statically verify deterministic CWS Pure ZIP + SHA256SUMS only (no Playwright).")
+    parser.add_argument("--output-dir", type=pathlib.Path, default=None, help="Optional output directory for --cws-pure.")
+    args = parser.parse_args()
+
+    if args.cws_pure:
+        zip_path = package_cws_zip(output_dir=args.output_dir)
+        print(str(zip_path))
+        return
+
+    from PIL import Image as _Image  # noqa: F401
+    from playwright.sync_api import sync_playwright
+    globals()["Image"] = _Image
     with sync_playwright() as p:
         generate_icons_and_promos(p)
-        zip_path = package_cws_zip()
+        zip_path = package_cws_zip(output_dir=args.output_dir)
         verify_cws_zip_and_capture_1280x800_screenshots(p, zip_path)
 
 
