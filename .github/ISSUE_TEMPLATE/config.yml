@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Executive Client Report Portal
+    url: https://zebra-techdocs-practicum.vercel.app/
+    about: Read the Dec 7 Final Findings, Live 6-Product TechDocs Audit, and 54-Case Diff Reader online.
+  - name: Chrome Extension Privacy Policy
+    url: https://zebra-techdocs-practicum.vercel.app/privacy-policy
+    about: Review the Chrome Web Store Limited Use & zero-backend local data policy.

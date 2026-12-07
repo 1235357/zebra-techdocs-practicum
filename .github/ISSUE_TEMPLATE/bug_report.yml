@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a bug in the Chrome MV3 Multi-Agent Harness, CWS packager, or live report portal.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please include only **public** TechDocs / developer forum URLs or synthetic inputs. Never paste API keys, cookies, or private internal records.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Chrome Extension (browser-harness v0.56.0)
+        - CWS Pure Packager / CI (build_cws_release.py)
+        - Live Vercel Client Portal (research-platform)
+        - Documentation / Assets
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / Runtime Version
+      placeholder: "e.g., Chrome 131 on Windows 11, Node 22, Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open Side Panel / Full Tab...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+    validations:
+      required: true

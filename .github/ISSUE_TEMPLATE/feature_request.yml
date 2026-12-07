@@ -1,0 +1,29 @@
+name: Feature / Skill Request
+description: Propose a new EGM domain skill, EMC product parser rule, or export enhancement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Target Pillar
+      options:
+        - Pillar 1 · Documentation Audit / Portal Findings
+        - Pillar 2 · 9-Role Multi-Agent Harness / EGM Domain Skill
+        - Packaging / Chrome Web Store / CI
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Stakeholder Problem & Evidence
+      description: Explain the real documentation or developer workflow problem this solves.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution & Verification Criteria
+      description: Include expected invariants (e.g., version-label quarantine, zero-DB local persistence, verbatim quote checks).
+    validations:
+      required: true
