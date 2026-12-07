@@ -1,0 +1,92 @@
+{
+  "archiveName": "Zebra_Engineering_History_20261207.zip",
+  "archiveBytes": 70410209,
+  "archiveSHA256": "451b33519f8599340fc10190738ddabaf27fa2bf1ce7eb35f8b7ec70ed7da6bc",
+  "parts": [
+    {
+      "name": "Zebra_Engineering_History.v2-part-001.bin",
+      "bytes": 4194304,
+      "sha256": "1fa48c81fde635703afa37daf0c4649fe980869dc13dd71613a2b58f96b00c46"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-002.bin",
+      "bytes": 4194304,
+      "sha256": "809a2e2fe0d46d82d84776b1aff33306f8c41bed9654796929d5bb093c66e9f9"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-003.bin",
+      "bytes": 4194304,
+      "sha256": "47f354343dd74911a6b2b100db505f7a2f43b29918b7a326eb1212afe75b3ff4"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-004.bin",
+      "bytes": 4194304,
+      "sha256": "55c7834441cf171937553e1db27d02d23abac073f9555e22725d125f5336aa3b"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-005.bin",
+      "bytes": 4194304,
+      "sha256": "4c3579dfc21cab7d270c3f965ca85b94ebb328998c6e82a5635cd3c23713ea62"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-006.bin",
+      "bytes": 4194304,
+      "sha256": "a2487eb74bf74bb9274a40b8d1bf78324a4c1b35c92fd37a27290ff2571ed92f"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-007.bin",
+      "bytes": 4194304,
+      "sha256": "1caa5f0ea82eef16a4fa123ddce2a472524e2568228436b8f133802eff6ec74c"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-008.bin",
+      "bytes": 4194304,
+      "sha256": "24a9d56037a24d35b13357468eca7edffac95fe12c21635282f1257615a65f29"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-009.bin",
+      "bytes": 4194304,
+      "sha256": "4677d1d4f2b958f4e6b20f6f244ab1c7ed110db9d1acf4258cfcc304bb5392f5"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-010.bin",
+      "bytes": 4194304,
+      "sha256": "c28594bd51a6defec6c5e5e3097b65e6185d932dbdb58661546252d0e719ab5e"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-011.bin",
+      "bytes": 4194304,
+      "sha256": "7eafe18dadf304a8c098f12548806b429f107e542cc607d28522aaea25105aa2"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-012.bin",
+      "bytes": 4194304,
+      "sha256": "4d5a63c89b207747d5f066d6426e722302f296c9f02338063babfe7a4d2289b2"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-013.bin",
+      "bytes": 4194304,
+      "sha256": "7a7e92ba7209281483eb524e14df49e9237167a21f50aea0f5539a590e899de3"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-014.bin",
+      "bytes": 4194304,
+      "sha256": "b32a9f58179826cedb4c30867267e78c72048b1471f8ee0aa939ff48225eb38b"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-015.bin",
+      "bytes": 4194304,
+      "sha256": "d98b7b479d9ff1628fa7dc6d77be0df641997025622fbb8ba6f251e194a22474"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-016.bin",
+      "bytes": 4194304,
+      "sha256": "a1b9044f1038ae27a800ba3eaf47febabf487ac3b885ac616d2f9d2dcb5b12a5"
+    },
+    {
+      "name": "Zebra_Engineering_History.v2-part-017.bin",
+      "bytes": 3301345,
+      "sha256": "c4f3ce61acffc3e5332d5a9684b9bab877cd58d2a4e1739638f73e4c5b7f1fef"
+    }
+  ]
+}
