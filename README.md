@@ -3,7 +3,8 @@
 **Final Client Deliverable · December 7, 2026 · Enterprise Mobile Computing (EMC) Software**
 
 > **Live Executive Report & Interactive Evidence Portal:** **[https://zebra-techdocs-practicum.vercel.app/](https://zebra-techdocs-practicum.vercel.app/)**  
-> **Chrome Extension Privacy Policy (CWS Ready):** **[https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)**  
+> **Chrome Web Store Submission (`v0.56.0`, Pending Review · Auto-Publish Enabled):** Item ID `fkjggallnfglobmgnmcjhhpbabpcdnbp` (`https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`)  
+> **Chrome Extension Privacy Policy (CWS Live):** **[https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)**  
 > **Scope & Independence:** Independent Northwestern University MSCS research deliverable for Zebra EMC documentation stakeholders. Strictly public `developer.zebra.com` author first posts and public versioned `techdocs.zebra.com` pages across `DataWedge`, `StageNow`, `Enterprise Browser`, `EMDK for Android`, `EMDK for Xamarin`, and `Enterprise Home Screen (EHS)`. Zero internal SPR records, zero forum reply threads, and zero device-verified fixes are claimed.
 
 ---
@@ -37,7 +38,7 @@ Everything learned over the quarter is distilled into a zero-build, zero-externa
 | **Stateless Goldfish Cold Verification** | Physically isolated cold reviewer (`0` Analyst context) + neutral Claim Critic + deterministic `>=16`-char verbatim quote offset checker + patch-family abstention cap | Live Scenario B: **32 / 32** surviving claims verified verbatim back to SHA-256 live HTML; `0` fabricated patterns |
 | **Dual Outcomes (Raj's A & B)** | Separates Outcome A (pre-post developer find/apply patterns) from Outcome B (one-click copyable grounded forum reply drafts) with interactive Quote Provenance Modal | Visually audited across `380px` Chrome Side Panel (`0` horizontal overflow) & `1460px` Full Tab |
 | **Zero Database & Client BYOK Cost** | 100% browser-local `IndexedDB` + `chrome.storage` (**$0/month** server/DB cost); built-in **Google Gemini API**, **OpenAI API**, and enterprise HTTPS presets (RAM-only session keys) | **~$0.01–$0.06** per 10-case run on flash/mini APIs, or **$0 API fee** on self-hosted vLLM |
-| **Chrome Web Store Release Kit** | Lean 35-file HTTPS-only package (`techdocs-research-harness-v0.56.0-cws.zip`), custom `16/32/48/128` icons, `1280×800` screenshots, promo tiles, and live Privacy Policy URL | Verified unzipped in real Chromium (`0` page/console errors, `0` dev hosts/IPs) |
+| **Chrome Web Store Release Kit** | Deterministic 35-file zero-wildcard HTTPS-only `--cws-pure` package (`techdocs-research-harness-v0.56.0-cws.zip` + `SHA256SUMS`), `16/32/48/128` icons, `1280×800` screenshots, promo tiles, and live Privacy Policy URL | Submitted to Chrome Web Store (`ID: fkjggallnfglobmgnmcjhhpbabpcdnbp`, **Pending review**, `27/27` tests + real Chromium `0` errors) |
 
 ---
 

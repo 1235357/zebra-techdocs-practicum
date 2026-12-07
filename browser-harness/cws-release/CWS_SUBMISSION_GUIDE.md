@@ -1,6 +1,16 @@
-# Chrome Web Store (CWS) Submission Kit — TechDocs Research Harness (`v0.56.0`)
+# Chrome Web Store (CWS) Submission Kit & Receipt — TechDocs Research Harness (`v0.56.0`)
 
-Everything below is pre-verified against Chrome Web Store Manifest V3 policies (Zero Remotely Hosted Code, HTTPS-only `optional_host_permissions`, Zero Private IPs/Localhost, Zero Leading Trademark Impersonation, Exact Pixel Dimensions for Icons/Screenshots/Promos, and Limited Use Privacy Disclosures).
+> **Submission Receipt (December 7, 2026 — America/Chicago):**
+> - **Status:** `Pending review` (automatic publishing after review enabled; visibility: `Public`, `All regions`, `Free of charge`)
+> - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
+> - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
+> - **Submitted Package:** `techdocs-research-harness-v0.56.0-cws.zip` (`148.4 KB`, `35` files, SHA-256 `60fef84f75fc86a9fb5bdbb22749a2e7b7d3e15b316f2b6ca94b03b3b3aadf5b`)
+> - **Homepage URL:** `https://zebra-techdocs-practicum.vercel.app/`
+> - **Support URL:** `https://zebra-techdocs-practicum.vercel.app/#agent-progress`
+> - **Privacy Policy URL:** `https://zebra-techdocs-practicum.vercel.app/privacy-policy`
+> - **Note:** Submission does not establish review approval or public availability until Google completes review. Existing `Agent Continue` listings (`v3.0.22` and `v3.0.20`) were left untouched.
+
+Everything below is pre-verified against Chrome Web Store Manifest V3 policies (Zero Remotely Hosted Code, zero-wildcard HTTPS-only `optional_host_permissions`, Zero Private IPs/Localhost, Zero Leading Trademark Impersonation, Exact Pixel Dimensions for Icons/Screenshots/Promos, and Limited Use Privacy Disclosures).
 
 ---
 
