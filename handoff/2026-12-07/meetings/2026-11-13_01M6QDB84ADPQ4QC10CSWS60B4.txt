@@ -1,0 +1,434 @@
+Id: 01M6QDB84ADPQ4QC10CSWS60B4
+DateString: 2026-11-13T16:30:00.000Z
+Privacy: link
+Speakers: Wei, Catherine, Zhentong Ye, Yuxuan Jin
+Sentences: [00:01 - 00:01] Wei, Catherine: Hello?
+[00:37 - 00:37] Wei, Catherine: Hello.
+[00:38 - 00:39] Zhentong Ye: Oh yeah, hello.
+[00:39 - 00:39] Zhentong Ye: Yeah,.
+[00:40 - 00:41] Wei, Catherine: Sorry during late.
+[00:41 - 00:47] Wei, Catherine: I was having a system issues as I guess most people are.
+[00:49 - 00:49] Zhentong Ye: Yes.
+[00:50 - 00:50] Zhentong Ye: Okay.
+[00:57 - 00:59] Zhentong Ye: I'd like to show something.
+[01:04 - 01:04] Zhentong Ye: Wait,.
+[01:27 - 01:29] Wei, Catherine: So I guess we can start.
+[01:30 - 01:32] Wei, Catherine: Are we waiting for Yushan?
+[01:34 - 01:34] Zhentong Ye: Never mind.
+[01:34 - 01:36] Zhentong Ye: Yeah, we can start here.
+[01:36 - 01:37] Zhentong Ye: I also think this.
+[01:39 - 01:40] Zhentong Ye: Okay.
+[01:42 - 01:43] Zhentong Ye: No, not this one.
+[01:44 - 01:44] Zhentong Ye: Here.
+[01:46 - 01:46] Zhentong Ye: Yes.
+[01:47 - 01:51] Zhentong Ye: Since our last meeting we have two kinds of delivery.
+[01:51 - 01:57] Zhentong Ye: One is a kind of city to detail the revision and updates of our documents.
+[01:57 - 01:57] Zhentong Ye: Yeah.
+[01:58 - 02:02] Zhentong Ye: So there's you inside the demo website.
+[02:02 - 02:05] Zhentong Ye: I can send a thing here.
+[02:08 - 02:12] Zhentong Ye: Yeah, you can check the link we are trying to move.
+[02:12 - 02:15] Zhentong Ye: So for which you can see for which kind of.
+[02:15 - 02:20] Zhentong Ye: I mean which part of our document needs to be removed or something or revised.
+[02:21 - 02:24] Zhentong Ye: Yeah, here's.
+[02:25 - 02:27] Zhentong Ye: Oh yeah, here's.
+[02:27 - 02:29] Zhentong Ye: I archive it so you can check that.
+[02:30 - 02:31] Zhentong Ye: Here's the demo.
+[02:33 - 02:33] Zhentong Ye: Wait.
+[02:39 - 02:41] Zhentong Ye: Oh, oh yeah, great, great.
+[02:41 - 02:42] Zhentong Ye: Yeah, thanks.
+[02:42 - 02:44] Zhentong Ye: You should know he is now sitting here.
+[02:44 - 02:44] Zhentong Ye: Yeah.
+[02:44 - 02:45] Zhentong Ye: Your laptop.
+[02:46 - 02:47] Zhentong Ye: Yeah, if you want.
+[02:48 - 02:48] Zhentong Ye: Okay.
+[02:48 - 02:49] Zhentong Ye: Yeah.
+[02:49 - 02:55] Zhentong Ye: So generally you may or may say you can share my screen.
+[02:55 - 02:56] Zhentong Ye: I mean you can.
+[02:56 - 02:57] Zhentong Ye: You can view this one.
+[02:57 - 02:58] Zhentong Ye: Yeah, here, here's.
+[02:58 - 02:59] Zhentong Ye: Here's the example.
+[03:01 - 03:05] Zhentong Ye: So for each document we proposed for which kinds of edits.
+[03:06 - 03:07] Zhentong Ye: Still doing this.
+[03:11 - 03:13] Zhentong Ye: Yeah, for the thing.
+[03:15 - 03:17] Zhentong Ye: This is our findings.
+[03:18 - 03:20] Zhentong Ye: This is the first kind of delivery here.
+[03:21 - 03:28] Zhentong Ye: Still trying to move into this kind of say delivery and then this kinds of output.
+[03:30 - 03:39] Wei, Catherine: Oh, so it looks like you're going to go through each example and then dig into the details and supply the content of what the suggestions are.
+[03:41 - 03:42] Zhentong Ye: Yeah.
+[03:42 - 03:43] Zhentong Ye: One is the.
+[03:45 - 03:46] Zhentong Ye: This is the.
+[03:46 - 03:50] Zhentong Ye: The final say the revised document and then you added.
+[03:50 - 03:51] Zhentong Ye: Why.
+[03:51 - 03:54] Zhentong Ye: Why we should make this kind of say the revise.
+[03:54 - 03:56] Zhentong Ye: You have some evidence and why.
+[03:56 - 03:57] Zhentong Ye: What are our findings?
+[03:57 - 03:59] Zhentong Ye: So this is the say the output.
+[03:59 - 04:00] Zhentong Ye: Yes.
+[04:00 - 04:02] Zhentong Ye: Outcomes and then why we make this.
+[04:02 - 04:05] Zhentong Ye: There's no, you know, some kind of a detailed analysis in.
+[04:06 - 04:10] Zhentong Ye: In some things behind compare with.
+[04:10 - 04:11] Zhentong Ye: Yeah, we are trying to.
+[04:11 - 04:18] Zhentong Ye: I mean just like we said last week, we are trying to finding a better way to demonstrate and illustrate these kinds of findings.
+[04:19 - 04:24] Zhentong Ye: So yeah, one of the outcome is the revised updated document.
+[04:24 - 04:38] Zhentong Ye: You can just like say a preview a preview version of the updated document and then we attach our detailed analysis about behind this kind of revision why we make this kind of changes.
+[04:39 - 04:39] Wei, Catherine: Okay.
+[04:40 - 04:42] Zhentong Ye: Yeah, this is a kind of delivery.
+[04:42 - 04:43] Zhentong Ye: Another.
+[04:45 - 04:46] Zhentong Ye: Yeah just.
+[04:46 - 04:48] Zhentong Ye: You'll see we are trying to.
+[04:48 - 04:51] Wei, Catherine: I'm actually not able to access that link.
+[04:51 - 04:54] Wei, Catherine: I don't know if access.
+[04:58 - 05:01] Zhentong Ye: I'm sorry, you may not access the link I share in the chat.
+[05:02 - 05:03] Wei, Catherine: Okay.
+[05:08 - 05:18] Wei, Catherine: Because with the output, you know, it's something that we'd want to be able to See, so I don't know if it's going to be kind of different format or system.
+[05:25 - 05:25] Zhentong Ye: Yeah.
+[05:26 - 05:28] Zhentong Ye: This is the second delivery.
+[05:29 - 05:32] Zhentong Ye: Usually he is working on this.
+[05:33 - 05:34] Zhentong Ye: Where's the GitHub?
+[05:38 - 05:39] Zhentong Ye: Did you share.
+[05:43 - 05:45] Zhentong Ye: The link is in your laptop.
+[05:46 - 05:47] Zhentong Ye: So what you this.
+[05:47 - 05:48] Zhentong Ye: I mean first I cannot.
+[05:48 - 05:49] Zhentong Ye: I cannot find your.
+[05:50 - 05:52] Zhentong Ye: Although I am the collaborator.
+[05:53 - 05:54] Zhentong Ye: Oh, you cannot find mine.
+[05:55 - 05:57] Zhentong Ye: It's only show mine.
+[05:57 - 06:02] Zhentong Ye: So for your part you may need to show the screen.
+[06:06 - 06:07] Zhentong Ye: Oh yeah.
+[06:07 - 06:08] Zhentong Ye: So yeah, that doesn't.
+[06:09 - 06:10] Zhentong Ye: Yeah.
+[06:10 - 06:11] Zhentong Ye: You could continue.
+[06:11 - 06:12] Zhentong Ye: Okay.
+[06:13 - 06:14] Zhentong Ye: Yeah.
+[06:15 - 06:22] Zhentong Ye: So now Yishuan is to accessing his laptop and then to share the screen about the system we are still developing already.
+[06:23 - 06:28] Zhentong Ye: So I'm waiting for him.
+[06:36 - 06:37] Zhentong Ye: Yes.
+[06:52 - 06:58] Wei, Catherine: So with that output that you were showing, how many examples do you think that you'd be providing.
+[06:59 - 07:01] Zhentong Ye: Still adding basically.
+[07:01 - 07:15] Zhentong Ye: I think for each question raised in the forum I need to find out some relationship about why the question raised whether there are some problems behind all the gaps live inside our document.
+[07:15 - 07:20] Zhentong Ye: That's why the reason I can try to do some revisions or maybe some, you know, more clearance.
+[07:20 - 07:21] Zhentong Ye: Yeah, that's the reason.
+[07:21 - 07:28] Zhentong Ye: And so for each one you're not trying to build the agent system a kind of say more just like you know, I can click something.
+[07:28 - 07:30] Zhentong Ye: Click the extension or something.
+[07:30 - 07:33] Zhentong Ye: Then you can automatically to help to.
+[07:34 - 07:42] Zhentong Ye: I mean by providing the API of large language models our system can by.
+[07:42 - 07:53] Zhentong Ye: I mean use the RLM to dreaming and then he can automatically to try to find out I mean to make it, you know, more scalability and autonomous process.
+[07:55 - 07:56] Wei, Catherine: I see.
+[07:56 - 07:57] Wei, Catherine: Okay.
+[07:59 - 08:00] Zhentong Ye: This is the direction.
+[08:00 - 08:09] Zhentong Ye: The direction here we are still developing because I mean not only for our this quarter we have the same.
+[08:09 - 08:13] Zhentong Ye: The same course say the same program for next quarter or the other thing.
+[08:14 - 08:24] Zhentong Ye: So our professor is now thinking to continue to some existing project or absence the light.
+[08:26 - 08:40] Wei, Catherine: Okay, well I think our commitment was until December 4th, so I'm not sure if you know we'll be able to or we'll have to discuss, you know, if we're able to support beyond that.
+[08:41 - 08:43] Zhentong Ye: Yeah, because we have.
+[08:44 - 08:44] Zhentong Ye: Yeah.
+[08:44 - 08:46] Zhentong Ye: In our next quarter we still have the same course.
+[08:46 - 08:51] Zhentong Ye: So there may be new or I mean to continue doing the same thing.
+[08:53 - 08:53] Zhentong Ye: Okay.
+[08:56 - 08:57] Zhentong Ye: Yeah.
+[09:00 - 09:03] Zhentong Ye: So you can see this is still trying to.
+[09:03 - 09:04] Zhentong Ye: Yeah.
+[09:04 - 09:05] Zhentong Ye: You check you're here.
+[09:09 - 09:11] Yuxuan Jin: Yes, I'm here.
+[09:11 - 09:11] Zhentong Ye: Okay.
+[09:18 - 09:23] Yuxuan Jin: So I haven't already checked my website.
+[09:25 - 09:32] Yuxuan Jin: There's another website here and I could show you around but give me a few seconds.
+[09:33 - 09:47] Yuxuan Jin: I have made some model drive before conversation at environment signal going well you got this.
+[09:50 - 09:58] Wei, Catherine: So with what Gentong just showed is that working Hand in hand with yours also Yushan, are they connected or.
+[09:59 - 09:59] Yuxuan Jin: Are they.
+[10:00 - 10:00] Wei, Catherine: Totally separate.
+[10:01 - 10:02] Yuxuan Jin: Synchrony connected.
+[10:02 - 10:05] Yuxuan Jin: I I didn't actually saw.
+[10:05 - 10:07] Yuxuan Jin: I didn't actually see.
+[10:08 - 10:09] Zhentong Ye: Just like.
+[10:09 - 10:11] Zhentong Ye: Yeah, we are trying to from both sides.
+[10:11 - 10:14] Zhentong Ye: Yeah, we are planning to connect it in the final.
+[10:14 - 10:15] Zhentong Ye: Yeah.
+[10:15 - 10:15] Yuxuan Jin: Yes.
+[10:16 - 10:20] Yuxuan Jin: So you can see some is not readable.
+[10:20 - 10:29] Yuxuan Jin: You could actually see something in connection but some are overlapping like these things.
+[10:29 - 10:36] Yuxuan Jin: They are overlapping but I could receive his.
+[10:40 - 10:45] Yuxuan Jin: His result and assess like it's a better way.
+[10:46 - 10:48] Yuxuan Jin: Perhaps it is a better way to collaborate.
+[10:48 - 10:51] Yuxuan Jin: Define what's the missing part?
+[10:52 - 10:57] Yuxuan Jin: No, what's the part to be improved in this documents.
+[11:00 - 11:03] Wei, Catherine: Oh so it almost sounds like both of you are working from different approaches.
+[11:04 - 11:06] Yuxuan Jin: Yeah, no, no, no different approaches.
+[11:07 - 11:07] Yuxuan Jin: We're not.
+[11:07 - 11:13] Yuxuan Jin: We're trying not to word different approaches for one single task.
+[11:13 - 11:14] Wei, Catherine: Right?
+[11:17 - 11:17] Yuxuan Jin: Yes.
+[11:18 - 11:18] Yuxuan Jin: So.
+[11:20 - 11:20] Wei, Catherine: We will.
+[11:20 - 11:31] Yuxuan Jin: Try something like different approaches but it will be a little bit boring to all trying to solve this single task.
+[11:33 - 11:37] Yuxuan Jin: After we, after Gentong had have these.
+[11:41 - 11:44] Yuxuan Jin: After he has he having these.
+[11:49 - 12:05] Zhentong Ye: I mean there are several prototypes today so our plan is to connect the evidence framework Yisheng is sharing we are still developing and then connect this the framework to the documentation preview the final revision delivery output.
+[12:06 - 12:18] Zhentong Ye: So an analyzed forum question can lead to say the proposed changes on the relevant pages and then so today the two prototypes they are separate.
+[12:18 - 12:34] Zhentong Ye: So we have the two complete revised document pages I'm still sharing and then updating and then and we are validating additional cases so we agree as a team own realistic number so we can delve deliver as much as we can before.
+[12:34 - 12:36] Zhentong Ye: You know, the December 4th.
+[12:39 - 13:04] Yuxuan Jin: Yeah, I didn't heard you what you hear what you said but I actually made it these presentation notes so that I could remember something I did but what I want to say is I. I don't have to read about all of that but after his approach I have to.
+[13:05 - 13:44] Yuxuan Jin: I have a sense that I what I'm responsible is doing a maintenance, not just maintenance issues structure it into a framework and find the type of failure and and revise and I guess I could just do the test but instead of building it from zero and in my vision I would like to see how the developers would maybe you could not see that.
+[13:47 - 13:56] Yuxuan Jin: I would like to see the developers would like to use this thing we build not just the documents.
+[13:57 - 14:20] Yuxuan Jin: That's what I mean so we could add more features in a. I would not say a system but more like sort of plugin framework, a light version of a system but not exactly a system that our customer would like to use did that make any sense?
+[14:21 - 14:36] Yuxuan Jin: Because we today we haven't set up a good environment where we're in a school's library but someone has taken over take has taken apart our reserved room.
+[14:37 - 14:41] Yuxuan Jin: So you can see the environment is not very quiet.
+[14:42 - 14:44] Yuxuan Jin: Is that making any sense to you?
+[14:47 - 15:03] Wei, Catherine: Maybe if you go over what the output and how your system works to understand where the inputs are coming from, what the output is, what's being analyzed.
+[15:05 - 15:06] Yuxuan Jin: Okay.
+[15:06 - 15:15] Wei, Catherine: The handoff to Jen Tom's framework just, just to understand how everything works together.
+[15:18 - 15:22] Yuxuan Jin: So I had this.
+[15:33 - 15:35] Yuxuan Jin: Oh no, I, I don't want to waste more time.
+[15:35 - 15:47] Yuxuan Jin: I, I, I, I gotta prepare something because I'll hand it over to Genton I, I gotta think think about it.
+[15:47 - 15:50] Yuxuan Jin: How, how, how would, how would I present this?
+[15:51 - 15:52] Zhentong Ye: Oh, never mind.
+[15:52 - 15:59] Zhentong Ye: Yeah because I know we know that the zebra we need more, more than say more than at least of the foreign question.
+[15:59 - 16:33] Zhentong Ye: So the teams needs the concrete say actionable documentation improvements and then for each selected cases we should identify the relevant pages and section explain the gap using the forum evidence and then show the proposed wording in context and then separately we provide an overall analysis of the approaches Just like we are trying to detail the explain yes the detailed analysis approaches and then we tried and how well the identity identify the documentation gap.
+[16:33 - 16:40] Zhentong Ye: So this is now we are trying to develop a kind of framework so before that what we have done is we're doing this manually.
+[16:41 - 16:45] Zhentong Ye: We are trying to manually go through the process I mean by hands, by investigating.
+[16:45 - 17:03] Zhentong Ye: Yeah and now we are trying to develop make it even more autonomous and agentic way so we know that our team's final goal is to provide say the zebra team both the changes you can view and a method you can evaluate and then reused.
+[17:04 - 17:11] Zhentong Ye: So his workbench, I mean the Yishuan his workbench organizes the evidence and evaluations.
+[17:11 - 17:17] Zhentong Ye: And now the demo, my demo shows the proposed changes in the documentation itself.
+[17:17 - 17:24] Zhentong Ye: So they are currently connected by a manual handoff and the direct integration is still for work.
+[17:24 - 17:25] Zhentong Ye: We are trying to doing this.
+[17:27 - 17:32] Yuxuan Jin: Yeah it's like we have I got a few words to say.
+[17:33 - 17:38] Yuxuan Jin: We got something like prior expectation and the post expectation.
+[17:39 - 17:42] Yuxuan Jin: Well first we decide what went wrong.
+[17:43 - 17:49] Yuxuan Jin: It's a test that's important part in a development process.
+[17:51 - 18:00] Yuxuan Jin: And then we have this document revision Ask you the previous part because there are some overlapping.
+[18:01 - 18:04] Yuxuan Jin: I guess I could load the document.
+[18:05 - 18:08] Yuxuan Jin: This is some kind of a revised art.
+[18:09 - 19:57] Yuxuan Jin: Yeah the way we collaborate is that I could get his doc share document that gentlemen has has it already have it changed and we Upload this one and here I try to revise you use more evidence so it's not typically the same thing we're doing but something I try to made a compliment made the compliment and yes just fixing if there's a possible expecting problems here and the bigger part is that we're trying to in this document revision I will collect his changes and try to use different ways to was still revising it so I I could not definitely tell what kind of approach that is the best but we could eliminate things that are less efficient less so and that way we could get something some kind of framework not just this demonstration other than this demonstration and try to figure out something better or more than just a document.
+[19:57 - 20:25] Yuxuan Jin: So maybe you could take it as from five to eight we're trying to figure out something more than the documentation like what the title actually talked would talk about like what would be the conversational and vegan stuff.
+[20:26 - 20:31] Yuxuan Jin: Okay that's something I would like to share so.
+[20:32 - 20:39] Zhentong Ye: Okay yeah so yeah let me try to walk through one example from input to output.
+[20:40 - 21:07] Zhentong Ye: So first, just like for each kind of analysis we find the forum yeah in the forum the input is a real developer question from I mean the zebra forum and together with the relevant version of our zebra documentations and then in Yu Xuan's workbench we organize the question and supporting evidence I mean reveal possible answers and trying to record where the documentations may be unclear.
+[21:09 - 21:14] Zhentong Ye: Next, we use that evidence to prepare a specific documentation change.
+[21:14 - 21:36] Zhentong Ye: So you can see in my demo I present the full documentation page and show the proposed change at each location say just like deleting some deleting deleted wording is crossed out and the new wording I'm trying to highlight it and some annotations to explain why the reasons and the links back to the following questions.
+[21:36 - 22:27] Zhentong Ye: And then finally the deliverable is will be a kind of a set of revised pages through I mean the format and can be reviewed and together via V2 Connected this I mean it's a revised pages the outcome will be say the outcome from the analysis I mean our workbench we are connecting yeah so so today these are separate prototypes and the handoff is manual so the direct connecting to the workspring is if you are trying to make this so we understand our zebra needs the two concrete outcomes the first, I mean your team needs the specific documentation changes it can review and potentially used and each tied to a real forum question connected to each other.
+[22:28 - 22:37] Zhentong Ye: And second, you need an overall analysis of the methods and we tried to identify the documentation gaps, including their limitations.
+[22:38 - 22:40] Zhentong Ye: So Yu Xuan, he's working on.
+[22:40 - 22:46] Zhentong Ye: We are working on the workbench and that to support revealing the question and evidence.
+[22:46 - 22:53] Zhentong Ye: And my demo proposed, I mean it presents the proposed edits directly on the documentation pages.
+[22:53 - 22:56] Zhentong Ye: So the evidence edits it requires.
+[22:56 - 22:58] Zhentong Ye: Now it requires the manual handoff.
+[22:58 - 23:02] Zhentong Ye: However it will be, you know, automatically integrated.
+[23:02 - 23:10] Zhentong Ye: Yeah, we are working on this because detailing technical speaking, they are in different projects.
+[23:10 - 23:14] Zhentong Ye: We are trying to connect them to combine them into one.
+[23:15 - 23:17] Wei, Catherine: Right, okay, I see that makes more sense.
+[23:17 - 23:17] Wei, Catherine: Now.
+[23:17 - 23:20] Wei, Catherine: Initially it looked like they were overlapping.
+[23:21 - 23:31] Yuxuan Jin: Yeah, initially actually they were overlapping because we would not just stick to one approach.
+[23:32 - 23:36] Yuxuan Jin: We would definitely need to find out what is the better solution.
+[23:36 - 23:37] Yuxuan Jin: There's no best solution.
+[23:37 - 23:38] Yuxuan Jin: Yes,.
+[23:38 - 23:38] Wei, Catherine: Right.
+[23:40 - 23:41] Zhentong Ye: Yeah, yeah.
+[23:41 - 23:53] Zhentong Ye: Because now I am from my side, I am manually to making this kind of delivery and Yujian we are still developing developing say the automatically the agentic ways.
+[23:54 - 23:56] Zhentong Ye: So there's some overlap between our work.
+[23:56 - 24:01] Zhentong Ye: So both approach we analyze the forum question and then the documentation evidence.
+[24:01 - 24:06] Zhentong Ye: And Yuxuan is focusing on say the evaluation working flow.
+[24:06 - 24:12] Zhentong Ye: So why are I focusing on showing the proposed edits directly in the documentation and then.
+[24:13 - 24:14] Zhentong Ye: Yeah, together.
+[24:14 - 24:19] Zhentong Ye: So I mean there's overlap just like so manually and we are developing.
+[24:19 - 24:19] Zhentong Ye: Yeah.
+[24:19 - 24:20] Zhentong Ye: Tutor approaches.
+[24:22 - 24:23] Wei, Catherine: Okay, that makes sense.
+[24:30 - 24:35] Wei, Catherine: Is there anything that you need from us that could help with.
+[24:40 - 24:41] Wei, Catherine: The process?
+[24:41 - 24:41] Wei, Catherine: And.
+[24:43 - 24:52] Zhentong Ye: So one of the I remember is that in our early email you shared with us is out of the scope the question namely.
+[24:52 - 24:54] Zhentong Ye: Yeah, so it's a Excel sheet.
+[24:54 - 25:03] Zhentong Ye: In that sheet it's a kind of saying, a good kind of say the reference, a good kind of say, a prototype to show the real analysis.
+[25:03 - 25:04] Zhentong Ye: Yeah.
+[25:04 - 25:06] Zhentong Ye: So however, in that Excel sheet.
+[25:06 - 25:06] Zhentong Ye: Yeah.
+[25:07 - 25:09] Zhentong Ye: I fail to find out the original question.
+[25:10 - 25:16] Zhentong Ye: I can only find out say the proposed revision of the documentations, what action we should take.
+[25:16 - 25:19] Zhentong Ye: However, I cannot connect it to the original say the question.
+[25:20 - 25:21] Zhentong Ye: So if possible I'd like to.
+[25:22 - 25:23] Zhentong Ye: I mean to gain.
+[25:23 - 25:24] Zhentong Ye: To gain the original question raised.
+[25:24 - 25:30] Zhentong Ye: And why in that Excel sheet we say that we propose this kind of revision.
+[25:32 - 25:41] Wei, Catherine: Let me pull that up because I thought there was a column that showed the reason or the problem.
+[25:42 - 25:42] Zhentong Ye: Yeah, the reason.
+[25:52 - 25:54] Zhentong Ye: Because the other TM mode is the one that.
+[26:07 - 26:08] Zhentong Ye: I'm trying to find out.
+[26:11 - 26:13] Zhentong Ye: We do see in the uncomfortable.
+[26:13 - 26:14] Zhentong Ye: We don't see, see.
+[26:17 - 26:19] Zhentong Ye: So see how the uncouple in the.
+[26:19 - 26:19] Wei, Catherine: Top.
+[26:31 - 26:31] Wei, Catherine: Yeah.
+[26:31 - 26:33] Wei, Catherine: My system's so slow.
+[26:33 - 26:37] Wei, Catherine: I'm trying to open up the spreadsheet.
+[26:40 - 26:48] Zhentong Ye: Yeah, Yeah.
+[26:48 - 26:51] Zhentong Ye: That's the preview of the spreadsheet.
+[26:51 - 26:51] Zhentong Ye: Yeah,.
+[26:51 - 26:52] Wei, Catherine: There's.
+[26:52 - 26:52] Zhentong Ye: A feature.
+[26:52 - 26:53] Zhentong Ye: Yeah.
+[26:53 - 26:55] Zhentong Ye: So the root cause.
+[26:55 - 26:55] Zhentong Ye: So.
+[26:57 - 26:57] Wei, Catherine: No, no,.
+[26:57 - 26:58] Zhentong Ye: No.
+[26:58 - 26:58] Zhentong Ye: Oh, okay.
+[26:58 - 26:59] Zhentong Ye: Yeah.
+[26:59 - 27:00] Zhentong Ye: So it may know.
+[27:00 - 27:00] Zhentong Ye: Okay.
+[27:00 - 27:01] Zhentong Ye: Yeah, that's great.
+[27:01 - 27:01] Zhentong Ye: I. I got this.
+[27:01 - 27:02] Zhentong Ye: Yeah.
+[27:02 - 27:03] Zhentong Ye: Because it's not some kind of the.
+[27:04 - 27:07] Zhentong Ye: The forum question raised by the original client.
+[27:09 - 27:09] Wei, Catherine: Yeah.
+[27:09 - 27:09] Wei, Catherine: So.
+[27:09 - 27:10] Zhentong Ye: I got this.
+[27:11 - 27:18] Wei, Catherine: These are actual calls that came in from customers reporting, you know, problems or issues.
+[27:19 - 27:23] Wei, Catherine: And these are the issues related to documentation.
+[27:24 - 27:26] Zhentong Ye: Okay, okay.
+[27:28 - 27:29] Zhentong Ye: So yeah, great.
+[27:29 - 27:29] Zhentong Ye: Yeah.
+[27:29 - 27:33] Zhentong Ye: So if possible, we may need some more kinds of, you know, this kind of examples.
+[27:33 - 27:39] Zhentong Ye: Yeah, the more example we have, the final we develop and then the deliverable will be the same.
+[27:40 - 27:41] Zhentong Ye: So just like say we are.
+[27:41 - 27:44] Zhentong Ye: Since Yushuan, we are now building the framework.
+[27:45 - 27:48] Zhentong Ye: So one outcome of the framework will be proposed.
+[27:48 - 27:55] Zhentong Ye: This kind of the Excel sheet output, maybe a similar format to show for quickly review.
+[27:56 - 28:01] Zhentong Ye: I mean that's why we are trying to know what our zebra teams the actual.
+[28:01 - 28:02] Zhentong Ye: So it's a working flow.
+[28:02 - 28:04] Zhentong Ye: We are trying to integrate it.
+[28:04 - 28:05] Zhentong Ye: I mean, by our commitment.
+[28:08 - 28:09] Wei, Catherine: Yeah.
+[28:09 - 28:11] Wei, Catherine: This was collected over the past several years.
+[28:12 - 28:13] Wei, Catherine: So there isn't.
+[28:14 - 28:22] Wei, Catherine: This is essentially the sample set up to, you know, up to the current day.
+[28:25 - 28:35] Wei, Catherine: There isn't much beyond this in terms of reports from customers that are out of scope, that were flagged out of scope.
+[28:37 - 28:42] Yuxuan Jin: Okay, so where, where would these recommendations come from?
+[28:43 - 28:45] Yuxuan Jin: Where were these recommendations come from?
+[28:46 - 28:49] Wei, Catherine: So these have gone through our engineering team.
+[28:49 - 28:50] Wei, Catherine: They've been.
+[28:52 - 29:20] Wei, Catherine: So when the customer reports the issue, if it requires engineers to engage and work with the customers, when it's escalated, then the engineers work through the issue, investigate, identify what the problem is and work on a solution.
+[29:21 - 29:29] Wei, Catherine: So essentially all of these have gone through.
+[29:29 - 29:35] Wei, Catherine: The solution was generally to revise the documentation.
+[29:39 - 29:40] Wei, Catherine: Out of scope.
+[29:42 - 29:48] Wei, Catherine: Yeah, so actually out of scope is meant to capture information that's.
+[29:48 - 29:50] Wei, Catherine: That doesn't require documentation.
+[29:50 - 29:57] Wei, Catherine: But apparently all of these happen to be flagged and they did require documentation updates.
+[29:58 - 30:02] Wei, Catherine: So this can be another sample set for you guys to process.
+[30:04 - 30:07] Yuxuan Jin: Okay, so I think.
+[30:07 - 30:08] Zhentong Ye: What you're saying now.
+[30:08 - 30:14] Yuxuan Jin: I can see the core is the documentation need to be improved.
+[30:15 - 30:15] Wei, Catherine: Right?
+[30:15 - 30:16] Yuxuan Jin: Yeah.
+[30:20 - 30:28] Wei, Catherine: So like for example, the one that you have highlighted, if you go to the right to the root cause, this is row 12.
+[30:32 - 30:37] Wei, Catherine: So in row 12, let's say that's just an example I'm going through.
+[30:37 - 30:41] Wei, Catherine: So the product is EMDK for Android.
+[30:41 - 30:42] Wei, Catherine: That's the SDK.
+[30:44 - 30:46] Wei, Catherine: And then if you scroll to the right.
+[30:46 - 30:46] Wei, Catherine: Right.
+[30:46 - 30:47] Wei, Catherine: The root cause.
+[30:47 - 30:48] Wei, Catherine: So the.
+[30:49 - 30:59] Wei, Catherine: The reported or it's been identified after investigation that it's the error codes provided only.
+[31:00 - 31:02] Wei, Catherine: I have a hard time reading because it looks small.
+[31:06 - 31:06] Wei, Catherine: Oh yeah, that helps.
+[31:06 - 31:11] Wei, Catherine: I provided only Teresa without recovery retry strategies.
+[31:11 - 31:26] Wei, Catherine: So that's the root cause and if you scroll to the right to the next column it should state what the solution was or what steps are done to resolve this.
+[31:26 - 31:29] Wei, Catherine: So supplements API ENUM and return code references.
+[31:31 - 31:37] Wei, Catherine: So return code references were added with the recommended error handling actions.
+[31:38 - 31:41] Wei, Catherine: So this was updated in documentation.
+[31:48 - 31:58] Yuxuan Jin: We'll read this carefully, just get more sense of the of this sample set.
+[32:06 - 32:14] Yuxuan Jin: Yeah, this is basically everything we need for analyzing the data.
+[32:14 - 32:18] Yuxuan Jin: This is somewhat useful.
+[32:22 - 32:28] Yuxuan Jin: I'm not sure whether my website version of demonstration is appropriate.
+[32:30 - 32:43] Yuxuan Jin: Perhaps the professor has suggested us to use video or it's better to use video or something.
+[32:44 - 32:49] Yuxuan Jin: But there's not going to be the work.
+[32:49 - 32:51] Yuxuan Jin: It's just for a better demonstration.
+[32:53 - 32:54] Yuxuan Jin: So I would like.
+[32:55 - 32:56] Yuxuan Jin: I would have be.
+[32:56 - 32:59] Yuxuan Jin: I would glad to hear hear your advice.
+[33:01 - 33:10] Wei, Catherine: Yeah we're open to any suggestion on how to improve our and enhance our documentation.
+[33:11 - 33:13] Wei, Catherine: We know that it's lacking.
+[33:13 - 33:31] Wei, Catherine: There's some like platform limitations or resource constraints, you know, so that might have prevented us from you know creating a more robust documentation platform to begin with.
+[33:32 - 33:50] Wei, Catherine: But just we're open to you know, any suggestions that you guys find along your way through your investigations and analysis more specifics in terms of you know, how to make improvements.
+[33:58 - 34:07] Zhentong Ye: Yeah, this resolved example, I mean the result example shows I mean that useful improvement goes beyond say listing written code.
+[34:07 - 34:12] Zhentong Ye: I mean yeah, it gives the developer recommended error handling action.
+[34:13 - 34:18] Zhentong Ye: We check the current documentations version I mean before say calling a similar new game.
+[34:18 - 34:26] Zhentong Ye: So we understand I mean the improvements needs to be practical for your existing documentation platform and the team resources.
+[34:26 - 34:33] Zhentong Ye: We are focusing on the specific say evidence backend changes that your team can review and apply.
+[34:33 - 34:38] Zhentong Ye: I mean we will not trying to rather assuming a completed platform review.
+[34:38 - 34:38] Zhentong Ye: Okay.
+[34:38 - 34:41] Zhentong Ye: Yeah we are finding this, these are good examples.
+[34:41 - 34:46] Zhentong Ye: So if possible we may need more, you know, this kind of examples.
+[34:46 - 34:47] Zhentong Ye: Yeah, if possible.
+[34:47 - 34:50] Zhentong Ye: And not only I mean for out of scope.
+[34:50 - 34:53] Zhentong Ye: We want to know what our clients really needed.
+[34:53 - 35:02] Zhentong Ye: So this kind of, I mean the output format, the format we are providing kinds of, you know, a kind of delivery.
+[35:04 - 35:08] Wei, Catherine: Yeah, I can see if I can pull up additional reports.
+[35:09 - 35:12] Wei, Catherine: So you're looking for additional sample, a larger sample set.
+[35:12 - 35:13] Zhentong Ye: Yeah, larger.
+[35:14 - 35:14] Wei, Catherine: Yeah.
+[35:15 - 35:20] Wei, Catherine: So let me see if I can pull up additional reports maybe.
+[35:20 - 35:29] Wei, Catherine: Yeah thing cases that are not out of scope and required documentation updates.
+[35:32 - 35:59] Wei, Catherine: Yeah, so I can try to see if how to generate or whether I can create a report so that you guys can have the larger samples set with this format that essentially the essentially you're.
+[35:59 - 36:01] Wei, Catherine: You're more interested in these two columns, right?
+[36:01 - 36:04] Wei, Catherine: The root cause and the recommended action.
+[36:06 - 36:08] Zhentong Ye: Yeah, I mean, thank you.
+[36:08 - 36:08] Zhentong Ye: Yeah.
+[36:08 - 36:12] Zhentong Ye: So the additional documentation related examples would help.
+[36:12 - 36:13] Zhentong Ye: I mean, Borden, our evaluation.
+[36:14 - 36:14] Zhentong Ye: We will continue.
+[36:14 - 36:15] Wei, Catherine: Working.
+[36:17 - 36:18] Wei, Catherine: Yeah.
+[36:18 - 36:25] Wei, Catherine: So these reports are pulled from our internal system like a ticket tracking system.
+[36:26 - 36:31] Wei, Catherine: So it really depends on the engineers who made the comments in the system.
+[36:31 - 36:36] Wei, Catherine: Sometimes it's not as detailed as it probably should be.
+[36:38 - 36:56] Wei, Catherine: So that's the only caveat going through our ticket system where there might not be as many details specified in the ticket that can be pulled from the fields.
+[36:56 - 37:01] Wei, Catherine: Because this was generated with AI actually because it's not a standard report.
+[37:02 - 37:09] Wei, Catherine: So AI parsed through the system and pulled out the text from certain fields.
+[37:10 - 37:23] Wei, Catherine: So it relies on the engineer to provide enough detail and information in those specific fields within the ticket.
+[37:27 - 37:28] Zhentong Ye: Yeah, yeah.
+[37:28 - 37:28] Zhentong Ye: I mean the.
+[37:28 - 37:30] Wei, Catherine: Root cause may be a little limited.
+[37:31 - 37:31] Zhentong Ye: Okay.
+[37:31 - 37:32] Zhentong Ye: Yeah.
+[37:33 - 37:34] Zhentong Ye: We have.
+[37:34 - 37:35] Zhentong Ye: Nevermind.
+[37:35 - 37:36] Zhentong Ye: We can collect it.
+[37:36 - 37:37] Zhentong Ye: I mean, what do we have?
+[37:37 - 37:38] Zhentong Ye: Yeah, that's great.
+[37:38 - 37:43] Zhentong Ye: Yeah, we can try the root cause and the recommended action.
+[37:43 - 37:45] Zhentong Ye: They are the key fields for us.
+[37:45 - 37:46] Zhentong Ye: I mean we are available.
+[37:47 - 37:50] Zhentong Ye: We can connect it by the root cause and recommended action.
+[37:50 - 37:52] Zhentong Ye: Yeah, we just need more.
+[37:52 - 37:53] Zhentong Ye: Some simple set.
+[37:54 - 37:54] Zhentong Ye: Yeah.
+[37:54 - 37:56] Zhentong Ye: So we are level.
+[37:57 - 38:02] Zhentong Ye: So we are Treat the spreadsheet as a engineering task.
+[38:02 - 38:03] Zhentong Ye: Okay.
+[38:03 - 38:03] Zhentong Ye: Yeah.
+[38:04 - 38:04] Wei, Catherine: Okay.
+[38:04 - 38:05] Wei, Catherine: So let me.
+[38:06 - 38:09] Wei, Catherine: That'll be my action item to find additional reports.
+[38:12 - 38:13] Zhentong Ye: No question from our side.
+[38:13 - 38:13] Zhentong Ye: Yeah.
+[38:13 - 38:13] Zhentong Ye: Great.
+[38:13 - 38:14] Zhentong Ye: Yeah, we can wait.
+[38:14 - 38:15] Zhentong Ye: Never mind.
+[38:16 - 38:16] Wei, Catherine: Okay.
+[38:21 - 38:23] Wei, Catherine: Was there anything else that you wanted to discuss?
+[38:28 - 38:29] Yuxuan Jin: I guess no.
+[38:29 - 38:29] Yuxuan Jin: Yeah.
+[38:30 - 38:31] Zhentong Ye: Yeah, for today.
+[38:32 - 38:32] Wei, Catherine: Okay.
+[38:32 - 38:33] Wei, Catherine: So I'll try to work.
+[38:34 - 38:37] Wei, Catherine: I'll see if I can get the reports on early next week.
+[38:38 - 38:38] Yuxuan Jin: Good.
+[38:39 - 38:40] Wei, Catherine: And I'll reach out.
+[38:44 - 38:45] Wei, Catherine: Okay, great.
+[38:45 - 38:46] Wei, Catherine: Thank you.
+[38:46 - 38:47] Yuxuan Jin: Thanks.
+[38:47 - 38:48] Wei, Catherine: Have a good weekend.
+[38:48 - 38:49] Zhentong Ye: Yeah.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
