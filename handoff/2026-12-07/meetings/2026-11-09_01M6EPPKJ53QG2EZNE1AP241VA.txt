@@ -1,0 +1,255 @@
+Id: 01M6EPPKJ53QG2EZNE1AP241VA
+DateString: 2026-11-09T23:00:00.000Z
+Privacy: link
+Speakers: Harper Pack, Kristian Hammond - MSAI, Zhentong Ye, Yuxuan Jin
+Sentences: [05:32 - 05:32] Harper Pack: It.
+[06:22 - 06:23] Kristian Hammond - MSAI: Hi guys, how you doing?
+[06:25 - 06:25] Zhentong Ye: Yeah,.
+[06:26 - 06:27] Kristian Hammond - MSAI: Good.
+[06:32 - 06:33] Zhentong Ye: Yeah.
+[06:33 - 06:56] Zhentong Ye: I mean since last Monday we discussed starting a small set of real, I mean software related questions and then our plan was to connect each question to the relevant zebra documentations, identify specific documentation gaps and then validate the finding before the scaling up.
+[06:56 - 07:10] Zhentong Ye: So Professor Yu also asked us to break down the tools and the resources by function and then to explain where say large language model is actually needed and where a simpler approach would be enough.
+[07:11 - 07:14] Zhentong Ye: That's why we now have email with our V helper.
+[07:15 - 07:31] Zhentong Ye: Yeah, and then he provided us what resources our lab have and then from our sides I think our lab has already deployed self host some large language models from now on I mean we only need the API key, I mean currently which existing ones is enough?
+[07:31 - 07:49] Zhentong Ye: Yeah, we need the API the document to access to integrated the API the model into our say existing software, say some system, some architecture and then we can test something if anything is to be modified and then we further to request.
+[07:50 - 08:00] Zhentong Ye: And then this is from last Monday and then from last Friday our meeting with our client Catherine I mean we discussed two separate deliverables.
+[08:00 - 08:07] Zhentong Ye: The first is we need to our group needs to a set of actionable documentation improvements.
+[08:08 - 08:20] Zhentong Ye: I propose to showing the existing documents alongside with a revised version page so the Zepra can see exactly what we suggest changing and why.
+[08:20 - 08:42] Zhentong Ye: Yeah, just like I can we already can archive say image mapping their existing documentations and then we can also deploy the ones to make the same page but the revised version to show what we find out why we think this documentation needs to be revised based on the questions provided in the forum.
+[08:42 - 08:45] Zhentong Ye: Yeah, and then so the zebra.
+[08:45 - 08:55] Zhentong Ye: I mean our client can see exactly what we suggest changing in the why and then they agree this could be address one of the projects Projects go.
+[08:55 - 08:55] Zhentong Ye: Yeah.
+[08:55 - 09:13] Zhentong Ye: And then the second deliverable is an overall analysis of the methods we used to find documentation gaps and our client clarified that this would be a separate analysis, I mean rather than a full method report for every individual questions.
+[09:13 - 09:17] Zhentong Ye: Yeah, this is from last, from last week.
+[09:22 - 09:23] Yuxuan Jin: Okay.
+[09:23 - 09:27] Yuxuan Jin: I want to show you something that I try to work on.
+[09:27 - 09:29] Yuxuan Jin: Let me share my screen.
+[09:33 - 10:07] Yuxuan Jin: As you can see here, I don't know this is our requirement and I think it's clear, clear enough that we could use Deep seq or chewin chain1api through the API hopper provided and we could test the models and connect via email.
+[10:07 - 10:28] Yuxuan Jin: And the next step we're going to do is to talk about it within our teams and require some practical setup to activate one of the models, maybe Deep seq Maybe the models you tested.
+[10:30 - 10:31] Yuxuan Jin: This was good.
+[10:31 - 10:40] Yuxuan Jin: And what I'm trying to do is a little bit different from the prime.
+[10:41 - 10:41] Kristian Hammond - MSAI: Right.
+[10:44 - 10:47] Yuxuan Jin: Are you our customers primal requirement.
+[10:49 - 10:55] Yuxuan Jin: They've said they need suggested and the revised documentation.
+[10:56 - 11:04] Yuxuan Jin: And I was thinking about what if we do something that they could use it and repeat it.
+[11:05 - 11:28] Yuxuan Jin: So we've already constructed some plugin tools and we might try to extract some method or approaches that we could use them to, we could deliver to them that they could plug into.
+[11:32 - 11:38] Yuxuan Jin: Obviously we should test it by ourselves if it's reusable.
+[11:39 - 11:52] Yuxuan Jin: And then we could deliver some tools, not just the document, that they could automatically have their issues resolved.
+[11:54 - 11:58] Yuxuan Jin: Yes, this is the idea of reusable plugin tools.
+[11:59 - 12:20] Yuxuan Jin: And it's not just about the report because we thought about if we all of us just do work on the report and document things, there might be something out of that, not the scale of the documents.
+[12:20 - 12:29] Yuxuan Jin: Maybe something they're trying to figure out just outside of this issue.
+[12:30 - 12:30] Yuxuan Jin: Maybe.
+[12:33 - 12:40] Yuxuan Jin: I mean, if we try to test it by ourselves that we have the final deliverable document for them.
+[12:41 - 12:42] Yuxuan Jin: What if they.
+[12:43 - 12:57] Yuxuan Jin: They have encountered some new questions and cases and this time I might try to figure out how maybe we could be some tool that they could use for evaluation.
+[12:58 - 13:05] Yuxuan Jin: They have encountered new information that's not existed throughout collected data.
+[13:05 - 13:09] Yuxuan Jin: Okay, that's, that's all I'd like to share.
+[13:12 - 13:12] Yuxuan Jin: Stop here.
+[13:17 - 13:18] Kristian Hammond - MSAI: No, I mean, I, I think you're right.
+[13:18 - 13:27] Kristian Hammond - MSAI: I think that the, the notion of you can, you can give them the document, you know, at the end of the process, but I think giving them a.
+[13:27 - 13:31] Zhentong Ye: System that's persistent would be better.
+[13:33 - 13:33] Zhentong Ye: So.
+[13:35 - 13:37] Kristian Hammond - MSAI: What are you, what are you looking.
+[13:37 - 13:38] Zhentong Ye: For from us right now?
+[13:40 - 13:41] Zhentong Ye: I'm trying.
+[13:41 - 13:42] Kristian Hammond - MSAI: To figure this out.
+[13:47 - 13:50] Zhentong Ye: Yeah, Detail just told us.
+[13:50 - 13:51] Zhentong Ye: Yeah.
+[13:51 - 13:59] Zhentong Ye: Our lab has already deployed the larger language models and then we need the API say how to use the large language model to integrate it.
+[13:59 - 14:04] Zhentong Ye: I mean, for which say URL inside our, say university network.
+[14:04 - 14:13] Zhentong Ye: And then we need to call that, I mean, send a request to that URL, that address and then we can get response.
+[14:16 - 14:23] Harper Pack: I sent the curl example to Yushuan and I'm just going to hop into the VPN now and set the quin model back up.
+[14:23 - 14:27] Harper Pack: So, so you should be able to ping that at the.
+[14:27 - 14:28] Harper Pack: And I can paste in the chat.
+[14:28 - 14:29] Zhentong Ye: Too.
+[14:29 - 14:29] Zhentong Ye: So you have it?
+[14:29 - 14:30] Zhentong Ye: Oh, yeah.
+[14:30 - 14:30] Zhentong Ye: Great.
+[14:30 - 14:30] Zhentong Ye: Yeah.
+[14:30 - 14:33] Zhentong Ye: I mean, I mean the detailed API document, it is official.
+[14:33 - 14:41] Zhentong Ye: I mean it is the backend is the VLM or say the Llama C. I mean the backend running backend.
+[14:41 - 14:43] Zhentong Ye: The Quinn model It'll be vllm.
+[14:44 - 14:44] Zhentong Ye: Okay.
+[14:44 - 14:45] Zhentong Ye: Yeah, yeah.
+[14:45 - 14:46] Zhentong Ye: So we check the documentations.
+[14:46 - 14:49] Zhentong Ye: I mean the API, the usage, the key.
+[14:52 - 14:52] Harper Pack: So.
+[14:52 - 14:52] Zhentong Ye: That's.
+[14:52 - 14:54] Zhentong Ye: And I would replace the.
+[15:03 - 15:04] Kristian Hammond - MSAI: Let's.
+[15:04 - 15:04] Harper Pack: See.
+[15:05 - 15:06] Harper Pack: But yes, I will.
+[15:06 - 15:06] Harper Pack: I will get that.
+[15:06 - 15:14] Harper Pack: That back up and running and then keep me posted whether or not that is what you need because we have a few different options that we can run through.
+[15:16 - 15:20] Harper Pack: But this should be faster and give you more capacity than the initial deep SEQ deployment.
+[15:22 - 15:22] Harper Pack: Yeah,.
+[15:22 - 15:31] Zhentong Ye: So it is the chat completion say the address instead of the response API the new version.
+[15:31 - 15:33] Zhentong Ye: I mean for the tool calling function calling.
+[15:33 - 15:35] Zhentong Ye: I mean the response API.
+[15:36 - 15:36] Zhentong Ye: Oh, the.
+[15:36 - 15:37] Zhentong Ye: Another format.
+[15:37 - 15:38] Zhentong Ye: Yeah, another format.
+[15:38 - 15:38] Zhentong Ye: So.
+[15:38 - 15:39] Zhentong Ye: Okay.
+[15:44 - 15:47] Harper Pack: But anyway, I will send you guys a note when I have that back up and running.
+[15:47 - 15:47] Zhentong Ye: But I'll get that.
+[15:48 - 15:48] Zhentong Ye: Yeah, great.
+[15:48 - 15:50] Zhentong Ye: Yeah, we just need some.
+[15:50 - 15:51] Zhentong Ye: What.
+[15:51 - 15:58] Zhentong Ye: What we are wanting is the detailed API usage, the format document, how to integrate it.
+[15:58 - 15:59] Zhentong Ye: I mean how to use that thing.
+[15:59 - 16:10] Zhentong Ye: I mean some hyper parameters just like the temperature or anything, anything can be encapsulated in our request header and send a prompt.
+[16:10 - 16:11] Zhentong Ye: Yeah, send me things.
+[16:12 - 16:12] Zhentong Ye: Got.
+[16:12 - 16:12] Harper Pack: It.
+[16:12 - 16:22] Harper Pack: I'm not sure I know that the LANA CPP server you could specify per request some of those hyperparameters I know when I have the VLM running in its docker container.
+[16:22 - 16:25] Harper Pack: Those are all set as I set it to serve.
+[16:25 - 16:27] Harper Pack: So let me see whether or not you can modify those per.
+[16:28 - 16:28] Harper Pack: But I will.
+[16:28 - 16:30] Harper Pack: I'll make sure I include that.
+[16:30 - 16:30] Zhentong Ye: I agree.
+[16:30 - 16:34] Zhentong Ye: That's why we are asking for the documentations the API usage.
+[16:40 - 16:48] Zhentong Ye: Yeah so generally our client wanted us this kind of say two deliverable One is the specific documentation pages updated.
+[16:48 - 16:52] Zhentong Ye: Why this page needs to be updated by Updated like what?
+[16:52 - 16:57] Zhentong Ye: And then based on which question the user, the customer raised there.
+[16:57 - 16:58] Zhentong Ye: Yeah, the detail.
+[16:58 - 17:00] Zhentong Ye: I mean exactly.
+[17:00 - 17:02] Zhentong Ye: I mean say each pages updated.
+[17:02 - 17:12] Zhentong Ye: Another is they wanted us to provide the overall analysis instead of the single outcome just like from the whole process, the evaluating process.
+[17:12 - 17:14] Zhentong Ye: So we are now trying to using.
+[17:15 - 17:37] Zhentong Ye: Because previously we are using doing this by case by case and now Yuxuan he is building the framework kind of, you know, just like we can build on based on existing some open source framework to make it more specific and then specialized in this target in this field to make it to be say just like I can give.
+[17:38 - 17:43] Zhentong Ye: I mean building on the agent tools, building on the existing large language model.
+[17:43 - 17:44] Zhentong Ye: We can let.
+[17:44 - 17:54] Zhentong Ye: We can make the system to get input from the user the forum URL, the website, the question, the agent will understand it and then.
+[17:54 - 17:59] Zhentong Ye: And also based on the documentations they have both are the input and then the output.
+[17:59 - 18:05] Zhentong Ye: Our build systems will try to provide our customer a detailed analysis.
+[18:06 - 18:09] Zhentong Ye: It can be more say scale up and then reusable.
+[18:11 - 18:11] Zhentong Ye: Am I right?
+[18:11 - 18:12] Zhentong Ye: Yuxuan?
+[18:12 - 18:13] Zhentong Ye: Is that you are thinking?
+[18:16 - 18:17] Yuxuan Jin: You're right.
+[18:17 - 18:23] Yuxuan Jin: And I'm available from now to.
+[18:23 - 18:24] Yuxuan Jin: To Wednesday.
+[18:26 - 18:27] Yuxuan Jin: There's no class tomorrow.
+[18:28 - 18:34] Yuxuan Jin: So we could have a conversation maybe with someone who's.
+[18:34 - 18:34] Zhentong Ye: Not here.
+[18:35 - 18:35] Zhentong Ye: Okay.
+[18:37 - 18:38] Zhentong Ye: That's inside the team.
+[18:38 - 18:38] Zhentong Ye: Okay.
+[18:38 - 18:41] Zhentong Ye: And then that's what we are trying to build.
+[18:41 - 18:45] Zhentong Ye: And then what we need is as a large language model the usage itself.
+[18:45 - 18:49] Zhentong Ye: And also is we are finding the suitable idea.
+[18:49 - 18:51] Zhentong Ye: It will develop the software part.
+[19:02 - 19:03] Yuxuan Jin: Here's another thing.
+[19:04 - 19:07] Yuxuan Jin: On Thursday we're going to show some demo.
+[19:08 - 19:11] Yuxuan Jin: I mean real demo, not the slides.
+[19:11 - 19:20] Yuxuan Jin: So we might want speed up a little bit tomorrow and Wednesday.
+[19:21 - 19:23] Yuxuan Jin: So we could deliver something on Wednesday.
+[19:24 - 19:24] Yuxuan Jin: On Thursday.
+[19:30 - 19:31] Zhentong Ye: Harvey, you're with us.
+[19:32 - 19:33] Zhentong Ye: Yes, sorry,.
+[19:33 - 19:33] Harper Pack: I'm just.
+[19:33 - 19:35] Harper Pack: I'm trying to SSH into.
+[19:35 - 19:35] Zhentong Ye: That machine.
+[19:37 - 19:37] Zhentong Ye: Okay.
+[19:37 - 19:38] Zhentong Ye: Yeah.
+[19:38 - 19:43] Zhentong Ye: And then for now, the screen I'm sharing is just like a kind of panel, a small hub.
+[19:44 - 19:45] Zhentong Ye: There are two cases.
+[19:46 - 19:49] Zhentong Ye: I mean the final deliverable will be different.
+[19:49 - 19:52] Zhentong Ye: Just to think about this is what the original.
+[19:52 - 19:53] Zhentong Ye: The question raised.
+[19:53 - 19:55] Zhentong Ye: The original forums.
+[19:55 - 19:57] Zhentong Ye: The original forums is here.
+[19:57 - 19:58] Zhentong Ye: Yeah, the question.
+[19:59 - 20:03] Zhentong Ye: And then besides that website you.
+[20:03 - 20:06] Yuxuan Jin: Just showed could be improved and to be.
+[20:08 - 20:19] Zhentong Ye: Just to show that what will be included for which question we have and then what we will be analyzed what can needs to be clarified and by based on what.
+[20:19 - 20:23] Zhentong Ye: So our final system Yushuan he is now building to set up.
+[20:23 - 20:26] Zhentong Ye: We will use based on the language models to.
+[20:26 - 20:29] Zhentong Ye: And with our harness the system architecture.
+[20:29 - 20:30] Zhentong Ye: We will find anything.
+[20:32 - 20:34] Zhentong Ye: We will find more detailed things.
+[20:34 - 20:34] Zhentong Ye: Yeah.
+[20:38 - 20:38] Zhentong Ye: Affirm each step.
+[20:41 - 20:48] Zhentong Ye: Because when we discussed with our client they told me that their documentation has different version.
+[20:48 - 20:50] Zhentong Ye: And then some problem.
+[20:50 - 20:57] Zhentong Ye: Some questions used by the customer may relate it to some specific document version.
+[20:57 - 21:00] Zhentong Ye: However the documentations it may change day by day.
+[21:00 - 21:07] Zhentong Ye: If some new features comes, the documentations may come and then some old bugs the problem may be automatically solved.
+[21:11 - 21:12] Zhentong Ye: Yeah.
+[21:12 - 21:15] Zhentong Ye: That's why we are now still trying to figure it out.
+[21:15 - 21:23] Zhentong Ye: There's still some detailed steps, Detailed format we are trying to build.
+[21:23 - 21:27] Zhentong Ye: We have find more better way to list out.
+[21:28 - 21:28] Zhentong Ye: Yeah.
+[21:30 - 21:33] Zhentong Ye: That is suitable for our clients to understand from now.
+[21:33 - 21:35] Zhentong Ye: It's just like some report.
+[21:36 - 21:40] Zhentong Ye: However our clients I think they need more detailed version one.
+[21:40 - 21:41] Zhentong Ye: Yeah.
+[21:41 - 21:42] Zhentong Ye: Just like the updated.
+[21:42 - 21:44] Zhentong Ye: The final revised.
+[21:44 - 21:46] Zhentong Ye: The revised documentation pages.
+[21:46 - 21:52] Zhentong Ye: And how does the revision comes from the architecture say the software.
+[21:52 - 21:53] Zhentong Ye: At this point.
+[21:59 - 22:31] Yuxuan Jin: Our MOOC report we have the original case and evidence and suggestions and I think Might be information that are missing and customers that they don't just limit us to some domain of the.
+[22:32 - 22:36] Yuxuan Jin: The form of the final report.
+[22:36 - 22:41] Yuxuan Jin: But this is something they expect.
+[22:41 - 22:45] Yuxuan Jin: But no, they don't limit us to be just like that.
+[23:01 - 23:21] Yuxuan Jin: Remember there are four parts is the original case and the evidence and some revised advice like that they said and we could align some chatbot.
+[23:21 - 23:25] Yuxuan Jin: Chatbot or image input or something.
+[23:28 - 23:35] Yuxuan Jin: Yeah, we might also add some visualization features like that.
+[23:39 - 23:40] Yuxuan Jin: Is there.
+[23:40 - 23:43] Yuxuan Jin: They said that they don't want to limit.
+[23:44 - 23:45] Yuxuan Jin: They want.
+[23:45 - 23:49] Yuxuan Jin: They don't want to have limit to these forms.
+[23:50 - 23:55] Yuxuan Jin: Although they said it's okay to just present words to them.
+[24:11 - 24:12] Zhentong Ye: The add.
+[24:12 - 24:13] Yuxuan Jin: Ons.
+[24:14 - 24:15] Yuxuan Jin: I think I'm finished.
+[24:16 - 24:17] Yuxuan Jin: Okay.
+[24:19 - 24:20] Kristian Hammond - MSAI: Harpy, are you okay with all this?
+[24:21 - 24:21] Kristian Hammond - MSAI: Yeah.
+[24:23 - 24:23] Zhentong Ye: All right,.
+[24:25 - 24:26] Kristian Hammond - MSAI: Awesome.
+[24:29 - 24:31] Kristian Hammond - MSAI: I mean if that's the case, I'm gonna.
+[24:31 - 24:32] Kristian Hammond - MSAI: Then I'm gonna go away.
+[24:33 - 24:35] Kristian Hammond - MSAI: But I mean this.
+[24:37 - 24:37] Kristian Hammond - MSAI: Yeah.
+[24:44 - 24:44] Kristian Hammond - MSAI: Yeah.
+[24:44 - 24:45] Kristian Hammond - MSAI: I mean if we can get.
+[24:45 - 24:47] Kristian Hammond - MSAI: If we can get the documentation and make sure this.
+[24:47 - 24:50] Kristian Hammond - MSAI: This stands up, that would be good.
+[24:51 - 24:52] Kristian Hammond - MSAI: All right.
+[24:52 - 24:55] Kristian Hammond - MSAI: But I am going to go away guys.
+[24:55 - 24:57] Kristian Hammond - MSAI: Is this, is this good for you?
+[25:00 - 25:00] Yuxuan Jin: Good.
+[25:02 - 25:02] Yuxuan Jin: All right.
+[25:04 - 25:04] Harper Pack: If.
+[25:04 - 25:10] Harper Pack: If what I connect you with isn't serving your needs, just let me know and we can try out a different model because we're not.
+[25:10 - 25:11] Zhentong Ye: We're not locked into anything.
+[25:13 - 25:13] Zhentong Ye: Okay.
+[25:13 - 25:13] Zhentong Ye: Yeah.
+[25:14 - 25:17] Zhentong Ye: For the existing resources, I mean.
+[25:17 - 25:18] Zhentong Ye: Yeah,.
+[25:18 - 25:18] Harper Pack: I will.
+[25:18 - 25:22] Harper Pack: I will send you an email to follow up but if in trying that out you find.
+[25:22 - 25:29] Harper Pack: Oh we need a model that is faster, has better reasoning capacity, so on and so forth, just let me know and we.
+[25:29 - 25:30] Zhentong Ye: Can find a different model.
+[25:30 - 25:31] Zhentong Ye: Yeah yeah.
+[25:31 - 25:36] Zhentong Ye: If possible we'd like to maximizing the context windows to grab.
+[25:36 - 25:38] Zhentong Ye: To grab all the information if possible.
+[25:38 - 25:39] Zhentong Ye: Yeah, got it.
+[25:39 - 25:40] Zhentong Ye: Yeah.
+[25:40 - 25:40] Zhentong Ye: Yeah.
+[25:40 - 25:41] Zhentong Ye: In the email we can know.
+[25:41 - 25:47] Zhentong Ye: I mean the detailed resources of a lab have the existing half and then we can now to figuring out.
+[25:47 - 25:52] Zhentong Ye: But now any language model is enough adjust to in the first step.
+[25:52 - 25:53] Zhentong Ye: Great.
+[25:53 - 25:54] Harper Pack: Okay we'll do.
+[25:54 - 25:55] Harper Pack: Thank you guys.
+[25:55 - 25:56] Harper Pack: Yeah.
+[25:56 - 25:57] Harper Pack: Okay.
+[25:57 - 25:58] Harper Pack: All right, take care for now.
+[25:58 - 25:58] Zhentong Ye: Then.
+[25:58 - 25:59] Zhentong Ye: Bye Bye bye.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
