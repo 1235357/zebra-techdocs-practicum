@@ -1,0 +1,49 @@
+[
+  {
+    "file": "2026-11-09_01M6EPPKJ53QG2EZNE1AP241VA.txt",
+    "sentences": 249,
+    "sha256": "a301a4cb2b5e1c83738d413682775065735c510b1becf7a320b0c223eb1c0d58",
+    "original_response_sha256": "53229c000068536b44c4eba4ca0a5e4f31d5e65ae92ff069928b015c4a9e02e4"
+  },
+  {
+    "file": "2026-11-13_01M6QDB84ADPQ4QC10CSWS60B4.txt",
+    "sentences": 428,
+    "sha256": "aeefc6ce825ed49472d60c3f8bc7dda2a58b7420d6c3f063c6429ab5e5900ef9",
+    "original_response_sha256": "acaaa4e702b7ddbb1eab82dc67059ff16e2ed8c05fca4374ae56aab4fd188845"
+  },
+  {
+    "file": "2026-11-16_01M7190M5S2KBHQN1T1DJJQ0BM.txt",
+    "sentences": 415,
+    "sha256": "efa1a1a7015da85a8cc8f8dff2515a8058c70821e3af03ec7b2199361f673284",
+    "original_response_sha256": "f7c0c3032c475386021ad2ff9349f035d8870f1d4221b731b3392ed3601c6358"
+  },
+  {
+    "file": "2026-11-20_01M7BVJ403FSX4AT9YME6HE51N.txt",
+    "sentences": 787,
+    "sha256": "65f8371c146291f9592ed057f563ab07bbe19a781fb4edbddd2b1ba16bf8ab8b",
+    "original_response_sha256": "fd1a2e1ab68b53dbaf4ecc24d94768965435dacb335dbf412e07114f33baf8be"
+  },
+  {
+    "file": "2026-11-23_01M7H4Q6AX18KTMVCMY2ASXPGG.txt",
+    "sentences": 0,
+    "sha256": "7e40a8771f938c5ab2433b20e95f26e1673d8d8d2d6eaa0e9e80c6ccdeb459ea",
+    "original_response_sha256": "f1ac50971f5d6e83085ffee7da55216d04955b7d9619abfc656f3256e235dba5"
+  },
+  {
+    "file": "2026-11-30_01M7VTV7NW9S79BEXED51FNMM5.txt",
+    "sentences": 224,
+    "sha256": "a86234c9508fdc589357b8fd0158ee714b780f4c22d7670a6d0fb479e17b56df",
+    "original_response_sha256": "de1e8c7befd4529cb95e392d31481714bcab13bc94336af11d9fffbe3c500dae"
+  },
+  {
+    "file": "2026-12-04_01M8JSYX49CYSKYSM43JMS4C5B.txt",
+    "sentences": 439,
+    "sha256": "b7e3afdc3920b2ab20869455678ed21504c218adff891bf1562b5c24e4dd21bb",
+    "original_response_sha256": "77d9573dde3f293577aeb8e233354233976994937660ce86ddd4ba8add58d31c"
+  },
+  {
+    "file": "Zebra_CS338_Clean_Transcript_2026-10-14.md",
+    "source": "Historical cleaned transcript, not raw Fireflies",
+    "sha256": "c4a67762fef8bbe7dd347a814cbda3f3d83a4ac5c2a48e7c7a1a1ebd9a1ed9b0"
+  }
+]
