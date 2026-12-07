@@ -1,0 +1,1137 @@
+[
+  {
+    "project_artifact_directory": "Zebra-inline-revision-recovery-20261112",
+    "file_count_excluding_common_caches": 16,
+    "bytes_excluding_common_caches": 128680
+  },
+  {
+    "project_artifact_directory": "cs496-dec2-main-snapshot",
+    "file_count_excluding_common_caches": 435,
+    "bytes_excluding_common_caches": 3649316
+  },
+  {
+    "project_artifact_directory": "cs496-final-current",
+    "file_count_excluding_common_caches": 23,
+    "bytes_excluding_common_caches": 9105541
+  },
+  {
+    "project_artifact_directory": "cs496-final-recovery-2137",
+    "file_count_excluding_common_caches": 62,
+    "bytes_excluding_common_caches": 13718099
+  },
+  {
+    "project_artifact_directory": "cs496-final-story-dec2",
+    "file_count_excluding_common_caches": 801,
+    "bytes_excluding_common_caches": 289461666
+  },
+  {
+    "project_artifact_directory": "cs496-getconfig-control",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 23603
+  },
+  {
+    "project_artifact_directory": "cs496-notification-return-control-20261205",
+    "file_count_excluding_common_caches": 2,
+    "bytes_excluding_common_caches": 20314
+  },
+  {
+    "project_artifact_directory": "cs496-pilot-instrumented-20261204",
+    "file_count_excluding_common_caches": 3,
+    "bytes_excluding_common_caches": 33893
+  },
+  {
+    "project_artifact_directory": "cs496-public-case-evidence-20261203",
+    "file_count_excluding_common_caches": 8,
+    "bytes_excluding_common_caches": 150074
+  },
+  {
+    "project_artifact_directory": "cs496-recording-release-index",
+    "file_count_excluding_common_caches": 4,
+    "bytes_excluding_common_caches": 17099
+  },
+  {
+    "project_artifact_directory": "cs496-recording-v10-aligned",
+    "file_count_excluding_common_caches": 2,
+    "bytes_excluding_common_caches": 20286
+  },
+  {
+    "project_artifact_directory": "cs496-recording-v11-aligned",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 10659
+  },
+  {
+    "project_artifact_directory": "cs496-recording-v6",
+    "file_count_excluding_common_caches": 120,
+    "bytes_excluding_common_caches": 15952465
+  },
+  {
+    "project_artifact_directory": "cs496-recording-v7",
+    "file_count_excluding_common_caches": 132,
+    "bytes_excluding_common_caches": 17237444
+  },
+  {
+    "project_artifact_directory": "cs496-recording-v8",
+    "file_count_excluding_common_caches": 56,
+    "bytes_excluding_common_caches": 12827819
+  },
+  {
+    "project_artifact_directory": "cs496-recordings-20261204",
+    "file_count_excluding_common_caches": 9,
+    "bytes_excluding_common_caches": 8425110
+  },
+  {
+    "project_artifact_directory": "cs496-report-dec03",
+    "file_count_excluding_common_caches": 38,
+    "bytes_excluding_common_caches": 3073487
+  },
+  {
+    "project_artifact_directory": "cs496-report-v10",
+    "file_count_excluding_common_caches": 13,
+    "bytes_excluding_common_caches": 4139174
+  },
+  {
+    "project_artifact_directory": "cs496-report-v11",
+    "file_count_excluding_common_caches": 19,
+    "bytes_excluding_common_caches": 4788624
+  },
+  {
+    "project_artifact_directory": "cs496-report-v12",
+    "file_count_excluding_common_caches": 12,
+    "bytes_excluding_common_caches": 3747434
+  },
+  {
+    "project_artifact_directory": "cs496-report-v8",
+    "file_count_excluding_common_caches": 14,
+    "bytes_excluding_common_caches": 4227235
+  },
+  {
+    "project_artifact_directory": "cs496-report-v9",
+    "file_count_excluding_common_caches": 12,
+    "bytes_excluding_common_caches": 3937791
+  },
+  {
+    "project_artifact_directory": "cs496_continuity",
+    "file_count_excluding_common_caches": 18,
+    "bytes_excluding_common_caches": 15569
+  },
+  {
+    "project_artifact_directory": "cs496_export_0312",
+    "file_count_excluding_common_caches": 2,
+    "bytes_excluding_common_caches": 216080
+  },
+  {
+    "project_artifact_directory": "forge-final-video-20261204",
+    "file_count_excluding_common_caches": 76,
+    "bytes_excluding_common_caches": 8777528
+  },
+  {
+    "project_artifact_directory": "forge-original-source",
+    "file_count_excluding_common_caches": 3,
+    "bytes_excluding_common_caches": 187217742
+  },
+  {
+    "project_artifact_directory": "forge-video-handoff-20261204",
+    "file_count_excluding_common_caches": 53,
+    "bytes_excluding_common_caches": 17613950
+  },
+  {
+    "project_artifact_directory": "forge-video-poster-match-v2",
+    "file_count_excluding_common_caches": 790,
+    "bytes_excluding_common_caches": 475642506
+  },
+  {
+    "project_artifact_directory": "forge-video-revision-dec6",
+    "file_count_excluding_common_caches": 36,
+    "bytes_excluding_common_caches": 10794813
+  },
+  {
+    "project_artifact_directory": "poster-client-v10",
+    "file_count_excluding_common_caches": 66,
+    "bytes_excluding_common_caches": 5464315
+  },
+  {
+    "project_artifact_directory": "poster-client-v11",
+    "file_count_excluding_common_caches": 58,
+    "bytes_excluding_common_caches": 4891435
+  },
+  {
+    "project_artifact_directory": "poster-client-v12",
+    "file_count_excluding_common_caches": 102,
+    "bytes_excluding_common_caches": 8421824
+  },
+  {
+    "project_artifact_directory": "poster-client-v8",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 5472130
+  },
+  {
+    "project_artifact_directory": "poster-client-v9",
+    "file_count_excluding_common_caches": 59,
+    "bytes_excluding_common_caches": 5972935
+  },
+  {
+    "project_artifact_directory": "poster-coldread-2133",
+    "file_count_excluding_common_caches": 65,
+    "bytes_excluding_common_caches": 8639189
+  },
+  {
+    "project_artifact_directory": "poster-final-submission",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 7415954
+  },
+  {
+    "project_artifact_directory": "poster-forge-candidate",
+    "file_count_excluding_common_caches": 67,
+    "bytes_excluding_common_caches": 3690546
+  },
+  {
+    "project_artifact_directory": "poster-forge-client-story",
+    "file_count_excluding_common_caches": 69,
+    "bytes_excluding_common_caches": 7085499
+  },
+  {
+    "project_artifact_directory": "poster-forge-final-v13",
+    "file_count_excluding_common_caches": 179,
+    "bytes_excluding_common_caches": 9203634
+  },
+  {
+    "project_artifact_directory": "poster-forge-integrated",
+    "file_count_excluding_common_caches": 64,
+    "bytes_excluding_common_caches": 3605762
+  },
+  {
+    "project_artifact_directory": "poster-forge-v14",
+    "file_count_excluding_common_caches": 121,
+    "bytes_excluding_common_caches": 6017955
+  },
+  {
+    "project_artifact_directory": "poster-forge-v15",
+    "file_count_excluding_common_caches": 172,
+    "bytes_excluding_common_caches": 7699623
+  },
+  {
+    "project_artifact_directory": "poster-forge-v16",
+    "file_count_excluding_common_caches": 117,
+    "bytes_excluding_common_caches": 5689575
+  },
+  {
+    "project_artifact_directory": "poster-forge-worked",
+    "file_count_excluding_common_caches": 69,
+    "bytes_excluding_common_caches": 4564934
+  },
+  {
+    "project_artifact_directory": "poster-light-20261202",
+    "file_count_excluding_common_caches": 842,
+    "bytes_excluding_common_caches": 540531931
+  },
+  {
+    "project_artifact_directory": "poster-research-v6",
+    "file_count_excluding_common_caches": 67,
+    "bytes_excluding_common_caches": 8979093
+  },
+  {
+    "project_artifact_directory": "poster-research-v7",
+    "file_count_excluding_common_caches": 59,
+    "bytes_excluding_common_caches": 5553153
+  },
+  {
+    "project_artifact_directory": "poster-v9-context",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 9306997
+  },
+  {
+    "project_artifact_directory": "poster-v9-customer-final",
+    "file_count_excluding_common_caches": 62,
+    "bytes_excluding_common_caches": 9267636
+  },
+  {
+    "project_artifact_directory": "poster-v9-figure-polish",
+    "file_count_excluding_common_caches": 63,
+    "bytes_excluding_common_caches": 10320287
+  },
+  {
+    "project_artifact_directory": "poster-v9-final",
+    "file_count_excluding_common_caches": 62,
+    "bytes_excluding_common_caches": 8598960
+  },
+  {
+    "project_artifact_directory": "poster-v9-hammond-check",
+    "file_count_excluding_common_caches": 67,
+    "bytes_excluding_common_caches": 11855673
+  },
+  {
+    "project_artifact_directory": "poster-v9-layperson-final",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 8937824
+  },
+  {
+    "project_artifact_directory": "poster-v9-logos",
+    "file_count_excluding_common_caches": 72,
+    "bytes_excluding_common_caches": 10462261
+  },
+  {
+    "project_artifact_directory": "poster-v9-pattern-final",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 8899796
+  },
+  {
+    "project_artifact_directory": "poster-v9-plain-language",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 8283916
+  },
+  {
+    "project_artifact_directory": "poster-v9-print-final",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 8212187
+  },
+  {
+    "project_artifact_directory": "poster-v9-qr-final",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 9020008
+  },
+  {
+    "project_artifact_directory": "poster-v9-semester",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 8234792
+  },
+  {
+    "project_artifact_directory": "poster-v9-spacing-final",
+    "file_count_excluding_common_caches": 63,
+    "bytes_excluding_common_caches": 9574794
+  },
+  {
+    "project_artifact_directory": "poster-v9-visual-balance",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 9112074
+  },
+  {
+    "project_artifact_directory": "poster-visual-0032",
+    "file_count_excluding_common_caches": 67,
+    "bytes_excluding_common_caches": 7920599
+  },
+  {
+    "project_artifact_directory": "zebra",
+    "file_count_excluding_common_caches": 321,
+    "bytes_excluding_common_caches": 90466572
+  },
+  {
+    "project_artifact_directory": "zebra-audit-keypath-20261102",
+    "file_count_excluding_common_caches": 467,
+    "bytes_excluding_common_caches": 8588208
+  },
+  {
+    "project_artifact_directory": "zebra-ci-triage-20261203",
+    "file_count_excluding_common_caches": 5132,
+    "bytes_excluding_common_caches": 208338611
+  },
+  {
+    "project_artifact_directory": "zebra-client-frozen-20261204",
+    "file_count_excluding_common_caches": 11,
+    "bytes_excluding_common_caches": 353664
+  },
+  {
+    "project_artifact_directory": "zebra-cross-case-20261204",
+    "file_count_excluding_common_caches": 6,
+    "bytes_excluding_common_caches": 522024
+  },
+  {
+    "project_artifact_directory": "zebra-customer-acceptance-0474",
+    "file_count_excluding_common_caches": 89,
+    "bytes_excluding_common_caches": 505507
+  },
+  {
+    "project_artifact_directory": "zebra-customer-acceptance-dec4",
+    "file_count_excluding_common_caches": 87,
+    "bytes_excluding_common_caches": 497850
+  },
+  {
+    "project_artifact_directory": "zebra-customer-acceptance-dec4-delivery",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 4116
+  },
+  {
+    "project_artifact_directory": "zebra-customer-acceptance-fresh-20261206",
+    "file_count_excluding_common_caches": 4,
+    "bytes_excluding_common_caches": 12123
+  },
+  {
+    "project_artifact_directory": "zebra-dsh-compat-dec6",
+    "file_count_excluding_common_caches": 88,
+    "bytes_excluding_common_caches": 8358091
+  },
+  {
+    "project_artifact_directory": "zebra-export-check-dec2-1400",
+    "file_count_excluding_common_caches": 9,
+    "bytes_excluding_common_caches": 192395
+  },
+  {
+    "project_artifact_directory": "zebra-extension-spike-20261112",
+    "file_count_excluding_common_caches": 17,
+    "bytes_excluding_common_caches": 58224
+  },
+  {
+    "project_artifact_directory": "zebra-forum-author-0514",
+    "file_count_excluding_common_caches": 5,
+    "bytes_excluding_common_caches": 17854
+  },
+  {
+    "project_artifact_directory": "zebra-framework-contract-experiment-20261113",
+    "file_count_excluding_common_caches": 18,
+    "bytes_excluding_common_caches": 127366
+  },
+  {
+    "project_artifact_directory": "zebra-framework-recovery-20261113",
+    "file_count_excluding_common_caches": 18,
+    "bytes_excluding_common_caches": 265420
+  },
+  {
+    "project_artifact_directory": "zebra-framework-run-isolation-20261113",
+    "file_count_excluding_common_caches": 19,
+    "bytes_excluding_common_caches": 276997
+  },
+  {
+    "project_artifact_directory": "zebra-framework-web-20261113",
+    "file_count_excluding_common_caches": 15,
+    "bytes_excluding_common_caches": 224987
+  },
+  {
+    "project_artifact_directory": "zebra-friday-20261203",
+    "file_count_excluding_common_caches": 12,
+    "bytes_excluding_common_caches": 1284877
+  },
+  {
+    "project_artifact_directory": "zebra-friday-client-20261204",
+    "file_count_excluding_common_caches": 4,
+    "bytes_excluding_common_caches": 36784
+  },
+  {
+    "project_artifact_directory": "zebra-guided-v0500",
+    "file_count_excluding_common_caches": 195,
+    "bytes_excluding_common_caches": 9355293
+  },
+  {
+    "project_artifact_directory": "zebra-guided-v0501",
+    "file_count_excluding_common_caches": 154,
+    "bytes_excluding_common_caches": 7104460
+  },
+  {
+    "project_artifact_directory": "zebra-harness-compat-dec6",
+    "file_count_excluding_common_caches": 706,
+    "bytes_excluding_common_caches": 139530465
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0502",
+    "file_count_excluding_common_caches": 75,
+    "bytes_excluding_common_caches": 3014745
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0503",
+    "file_count_excluding_common_caches": 54,
+    "bytes_excluding_common_caches": 1312502
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0504",
+    "file_count_excluding_common_caches": 55,
+    "bytes_excluding_common_caches": 1315444
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0505",
+    "file_count_excluding_common_caches": 59,
+    "bytes_excluding_common_caches": 1323157
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0506",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 1328218
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0507",
+    "file_count_excluding_common_caches": 60,
+    "bytes_excluding_common_caches": 1328238
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0508",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 1333743
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0509",
+    "file_count_excluding_common_caches": 61,
+    "bytes_excluding_common_caches": 1336862
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0510",
+    "file_count_excluding_common_caches": 64,
+    "bytes_excluding_common_caches": 1349247
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0511",
+    "file_count_excluding_common_caches": 65,
+    "bytes_excluding_common_caches": 1356912
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0512",
+    "file_count_excluding_common_caches": 66,
+    "bytes_excluding_common_caches": 1357340
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0513",
+    "file_count_excluding_common_caches": 68,
+    "bytes_excluding_common_caches": 1366822
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0514",
+    "file_count_excluding_common_caches": 69,
+    "bytes_excluding_common_caches": 1369782
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0515",
+    "file_count_excluding_common_caches": 72,
+    "bytes_excluding_common_caches": 1380791
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0516",
+    "file_count_excluding_common_caches": 75,
+    "bytes_excluding_common_caches": 1393431
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0517",
+    "file_count_excluding_common_caches": 76,
+    "bytes_excluding_common_caches": 1399270
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0518",
+    "file_count_excluding_common_caches": 77,
+    "bytes_excluding_common_caches": 1402822
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0519",
+    "file_count_excluding_common_caches": 77,
+    "bytes_excluding_common_caches": 1404319
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0520",
+    "file_count_excluding_common_caches": 78,
+    "bytes_excluding_common_caches": 1406651
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0521",
+    "file_count_excluding_common_caches": 79,
+    "bytes_excluding_common_caches": 1416520
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0522",
+    "file_count_excluding_common_caches": 81,
+    "bytes_excluding_common_caches": 1428829
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0523",
+    "file_count_excluding_common_caches": 83,
+    "bytes_excluding_common_caches": 1440403
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0524",
+    "file_count_excluding_common_caches": 84,
+    "bytes_excluding_common_caches": 1442021
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0525",
+    "file_count_excluding_common_caches": 85,
+    "bytes_excluding_common_caches": 1448530
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0526",
+    "file_count_excluding_common_caches": 86,
+    "bytes_excluding_common_caches": 1460998
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0527",
+    "file_count_excluding_common_caches": 88,
+    "bytes_excluding_common_caches": 1468576
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0528",
+    "file_count_excluding_common_caches": 94,
+    "bytes_excluding_common_caches": 1495652
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0529",
+    "file_count_excluding_common_caches": 96,
+    "bytes_excluding_common_caches": 1502180
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0530",
+    "file_count_excluding_common_caches": 100,
+    "bytes_excluding_common_caches": 1513543
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0531",
+    "file_count_excluding_common_caches": 100,
+    "bytes_excluding_common_caches": 1533384
+  },
+  {
+    "project_artifact_directory": "zebra-harness-v0532-report-only",
+    "file_count_excluding_common_caches": 102,
+    "bytes_excluding_common_caches": 1537436
+  },
+  {
+    "project_artifact_directory": "zebra-integration-check-20261102",
+    "file_count_excluding_common_caches": 685,
+    "bytes_excluding_common_caches": 17650602
+  },
+  {
+    "project_artifact_directory": "zebra-monday-handoff-20261207",
+    "file_count_excluding_common_caches": 164,
+    "bytes_excluding_common_caches": 22025298
+  },
+  {
+    "project_artifact_directory": "zebra-new-author-0527",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 5031
+  },
+  {
+    "project_artifact_directory": "zebra-new-author-0529",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 6733
+  },
+  {
+    "project_artifact_directory": "zebra-portable-corpus-20261204",
+    "file_count_excluding_common_caches": 4,
+    "bytes_excluding_common_caches": 986487
+  },
+  {
+    "project_artifact_directory": "zebra-priority-20261204",
+    "file_count_excluding_common_caches": 58,
+    "bytes_excluding_common_caches": 2007564
+  },
+  {
+    "project_artifact_directory": "zebra-prospective-case-review-20261206",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 4041
+  },
+  {
+    "project_artifact_directory": "zebra-recovery-handoff",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 8239
+  },
+  {
+    "project_artifact_directory": "zebra-stream-bound-e421ed6",
+    "file_count_excluding_common_caches": 21,
+    "bytes_excluding_common_caches": 171621
+  },
+  {
+    "project_artifact_directory": "zebra-ui-0490",
+    "file_count_excluding_common_caches": 227,
+    "bytes_excluding_common_caches": 2326226
+  },
+  {
+    "project_artifact_directory": "zebra-v0492-field-review-transfer",
+    "file_count_excluding_common_caches": 11,
+    "bytes_excluding_common_caches": 177690
+  },
+  {
+    "project_artifact_directory": "zebra-v0493-delivery",
+    "file_count_excluding_common_caches": 11,
+    "bytes_excluding_common_caches": 177690
+  },
+  {
+    "project_artifact_directory": "zebra-v0494-candidate",
+    "file_count_excluding_common_caches": 146,
+    "bytes_excluding_common_caches": 1042857
+  },
+  {
+    "project_artifact_directory": "zebra-v0497-delivery",
+    "file_count_excluding_common_caches": 45,
+    "bytes_excluding_common_caches": 418238
+  },
+  {
+    "project_artifact_directory": "zebra-v0498-delivery",
+    "file_count_excluding_common_caches": 58,
+    "bytes_excluding_common_caches": 531030
+  },
+  {
+    "project_artifact_directory": "zebra-v0499-delivery",
+    "file_count_excluding_common_caches": 51,
+    "bytes_excluding_common_caches": 451749
+  },
+  {
+    "project_artifact_directory": "zebra-v0510-windows-provider-test",
+    "file_count_excluding_common_caches": 4,
+    "bytes_excluding_common_caches": 11396
+  },
+  {
+    "project_artifact_directory": "zebra-zoom-client-v4",
+    "file_count_excluding_common_caches": 93,
+    "bytes_excluding_common_caches": 16938059
+  },
+  {
+    "project_artifact_directory": "zebra-zoom-client-v5",
+    "file_count_excluding_common_caches": 20,
+    "bytes_excluding_common_caches": 12558750
+  },
+  {
+    "project_artifact_directory": "zebra-zoom-recording",
+    "file_count_excluding_common_caches": 193,
+    "bytes_excluding_common_caches": 12591844
+  },
+  {
+    "project_artifact_directory": "zebra-zoom-research-v2",
+    "file_count_excluding_common_caches": 158,
+    "bytes_excluding_common_caches": 14949845
+  },
+  {
+    "project_artifact_directory": "zebra-zoom-research-v3",
+    "file_count_excluding_common_caches": 108,
+    "bytes_excluding_common_caches": 11893753
+  },
+  {
+    "project_artifact_directory": "zebra_activity_ehs_candidate_20261113",
+    "file_count_excluding_common_caches": 699,
+    "bytes_excluding_common_caches": 13194938
+  },
+  {
+    "project_artifact_directory": "zebra_attachments",
+    "file_count_excluding_common_caches": 8,
+    "bytes_excluding_common_caches": 1313103
+  },
+  {
+    "project_artifact_directory": "zebra_builtin_keymap_20261113",
+    "file_count_excluding_common_caches": 19,
+    "bytes_excluding_common_caches": 335503
+  },
+  {
+    "project_artifact_directory": "zebra_candidate_intake_20261102",
+    "file_count_excluding_common_caches": 27,
+    "bytes_excluding_common_caches": 118224
+  },
+  {
+    "project_artifact_directory": "zebra_catalog_revalidation_20261105",
+    "file_count_excluding_common_caches": 1156,
+    "bytes_excluding_common_caches": 20869312
+  },
+  {
+    "project_artifact_directory": "zebra_combined_demo_20261102",
+    "file_count_excluding_common_caches": 285,
+    "bytes_excluding_common_caches": 4630394
+  },
+  {
+    "project_artifact_directory": "zebra_complete_import_20261113",
+    "file_count_excluding_common_caches": 379,
+    "bytes_excluding_common_caches": 6715258
+  },
+  {
+    "project_artifact_directory": "zebra_complete_notify_20261113",
+    "file_count_excluding_common_caches": 380,
+    "bytes_excluding_common_caches": 6637910
+  },
+  {
+    "project_artifact_directory": "zebra_complete_oeminfo_20261113",
+    "file_count_excluding_common_caches": 383,
+    "bytes_excluding_common_caches": 7497474
+  },
+  {
+    "project_artifact_directory": "zebra_complete_oeminfo_markup_20261113",
+    "file_count_excluding_common_caches": 396,
+    "bytes_excluding_common_caches": 7614648
+  },
+  {
+    "project_artifact_directory": "zebra_dataset_batch6_20261113",
+    "file_count_excluding_common_caches": 45,
+    "bytes_excluding_common_caches": 829164
+  },
+  {
+    "project_artifact_directory": "zebra_dataset_batch7_20261113",
+    "file_count_excluding_common_caches": 17,
+    "bytes_excluding_common_caches": 397191
+  },
+  {
+    "project_artifact_directory": "zebra_dataset_batch8_20261113",
+    "file_count_excluding_common_caches": 20,
+    "bytes_excluding_common_caches": 494020
+  },
+  {
+    "project_artifact_directory": "zebra_dataset_batch9_20261113",
+    "file_count_excluding_common_caches": 17,
+    "bytes_excluding_common_caches": 507885
+  },
+  {
+    "project_artifact_directory": "zebra_delivery_gap_20261113",
+    "file_count_excluding_common_caches": 7,
+    "bytes_excluding_common_caches": 37063
+  },
+  {
+    "project_artifact_directory": "zebra_direct_reader_20261113",
+    "file_count_excluding_common_caches": 378,
+    "bytes_excluding_common_caches": 7388994
+  },
+  {
+    "project_artifact_directory": "zebra_document_recovery_20261113",
+    "file_count_excluding_common_caches": 27,
+    "bytes_excluding_common_caches": 711195
+  },
+  {
+    "project_artifact_directory": "zebra_eb18_integrated_20261113",
+    "file_count_excluding_common_caches": 454,
+    "bytes_excluding_common_caches": 15590734
+  },
+  {
+    "project_artifact_directory": "zebra_eb30_full_20261113",
+    "file_count_excluding_common_caches": 10,
+    "bytes_excluding_common_caches": 95185
+  },
+  {
+    "project_artifact_directory": "zebra_ehs_integrated_20261113",
+    "file_count_excluding_common_caches": 444,
+    "bytes_excluding_common_caches": 14597553
+  },
+  {
+    "project_artifact_directory": "zebra_et40_candidate_view_20261102",
+    "file_count_excluding_common_caches": 8,
+    "bytes_excluding_common_caches": 24219
+  },
+  {
+    "project_artifact_directory": "zebra_explicit_version_context_20261102",
+    "file_count_excluding_common_caches": 352,
+    "bytes_excluding_common_caches": 5198763
+  },
+  {
+    "project_artifact_directory": "zebra_final_transcript",
+    "file_count_excluding_common_caches": 7,
+    "bytes_excluding_common_caches": 576067
+  },
+  {
+    "project_artifact_directory": "zebra_framework_integration_20261114",
+    "file_count_excluding_common_caches": 37,
+    "bytes_excluding_common_caches": 595250
+  },
+  {
+    "project_artifact_directory": "zebra_full_document_local_20261113",
+    "file_count_excluding_common_caches": 22,
+    "bytes_excluding_common_caches": 192442
+  },
+  {
+    "project_artifact_directory": "zebra_grammarly_review_20261105",
+    "file_count_excluding_common_caches": 13,
+    "bytes_excluding_common_caches": 228215
+  },
+  {
+    "project_artifact_directory": "zebra_import_closure_20261113",
+    "file_count_excluding_common_caches": 393,
+    "bytes_excluding_common_caches": 7232802
+  },
+  {
+    "project_artifact_directory": "zebra_inline_batch12_20261112",
+    "file_count_excluding_common_caches": 264,
+    "bytes_excluding_common_caches": 6040578
+  },
+  {
+    "project_artifact_directory": "zebra_inline_batch15_20261112",
+    "file_count_excluding_common_caches": 267,
+    "bytes_excluding_common_caches": 6166020
+  },
+  {
+    "project_artifact_directory": "zebra_inline_batch9_20261112",
+    "file_count_excluding_common_caches": 261,
+    "bytes_excluding_common_caches": 6255696
+  },
+  {
+    "project_artifact_directory": "zebra_inline_emdk_extension_20261112",
+    "file_count_excluding_common_caches": 257,
+    "bytes_excluding_common_caches": 5142271
+  },
+  {
+    "project_artifact_directory": "zebra_inline_followon49_20261112",
+    "file_count_excluding_common_caches": 709,
+    "bytes_excluding_common_caches": 19039649
+  },
+  {
+    "project_artifact_directory": "zebra_inline_followon_20261112",
+    "file_count_excluding_common_caches": 493,
+    "bytes_excluding_common_caches": 18481601
+  },
+  {
+    "project_artifact_directory": "zebra_inline_markup_20261113",
+    "file_count_excluding_common_caches": 377,
+    "bytes_excluding_common_caches": 6663881
+  },
+  {
+    "project_artifact_directory": "zebra_inline_nextbatch_20261112",
+    "file_count_excluding_common_caches": 1690,
+    "bytes_excluding_common_caches": 38999019
+  },
+  {
+    "project_artifact_directory": "zebra_inline_oeminfo_extension_20261112",
+    "file_count_excluding_common_caches": 243,
+    "bytes_excluding_common_caches": 5461454
+  },
+  {
+    "project_artifact_directory": "zebra_inline_review_evidence_20261112",
+    "file_count_excluding_common_caches": 14,
+    "bytes_excluding_common_caches": 371054
+  },
+  {
+    "project_artifact_directory": "zebra_inline_revision_20261112",
+    "file_count_excluding_common_caches": 220,
+    "bytes_excluding_common_caches": 4786151
+  },
+  {
+    "project_artifact_directory": "zebra_inline_scale_20261112",
+    "file_count_excluding_common_caches": 528,
+    "bytes_excluding_common_caches": 19374932
+  },
+  {
+    "project_artifact_directory": "zebra_inline_tc21_extension_20261112",
+    "file_count_excluding_common_caches": 245,
+    "bytes_excluding_common_caches": 4930924
+  },
+  {
+    "project_artifact_directory": "zebra_integrated_notify_20261113",
+    "file_count_excluding_common_caches": 385,
+    "bytes_excluding_common_caches": 7042223
+  },
+  {
+    "project_artifact_directory": "zebra_inventory_fix_20261101",
+    "file_count_excluding_common_caches": 98,
+    "bytes_excluding_common_caches": 652438
+  },
+  {
+    "project_artifact_directory": "zebra_latest",
+    "file_count_excluding_common_caches": 4,
+    "bytes_excluding_common_caches": 1278994
+  },
+  {
+    "project_artifact_directory": "zebra_library_transfer_20261112",
+    "file_count_excluding_common_caches": 2,
+    "bytes_excluding_common_caches": 32124
+  },
+  {
+    "project_artifact_directory": "zebra_lifecycle_full_20261113",
+    "file_count_excluding_common_caches": 10,
+    "bytes_excluding_common_caches": 481670
+  },
+  {
+    "project_artifact_directory": "zebra_live",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 1339056
+  },
+  {
+    "project_artifact_directory": "zebra_local_retrieval_integration_20261102",
+    "file_count_excluding_common_caches": 281,
+    "bytes_excluding_common_caches": 4959812
+  },
+  {
+    "project_artifact_directory": "zebra_meeting_brief",
+    "file_count_excluding_common_caches": 22,
+    "bytes_excluding_common_caches": 8118718
+  },
+  {
+    "project_artifact_directory": "zebra_methods_integrated_20261113",
+    "file_count_excluding_common_caches": 395,
+    "bytes_excluding_common_caches": 7097310
+  },
+  {
+    "project_artifact_directory": "zebra_mirror_audit_20261113",
+    "file_count_excluding_common_caches": 47,
+    "bytes_excluding_common_caches": 1725018
+  },
+  {
+    "project_artifact_directory": "zebra_next_fullpage_20261113",
+    "file_count_excluding_common_caches": 57,
+    "bytes_excluding_common_caches": 7617811
+  },
+  {
+    "project_artifact_directory": "zebra_notify_result_20261113",
+    "file_count_excluding_common_caches": 8,
+    "bytes_excluding_common_caches": 249518
+  },
+  {
+    "project_artifact_directory": "zebra_observation_demo_20261102",
+    "file_count_excluding_common_caches": 278,
+    "bytes_excluding_common_caches": 4521494
+  },
+  {
+    "project_artifact_directory": "zebra_offline_delivery_20261113",
+    "file_count_excluding_common_caches": 55,
+    "bytes_excluding_common_caches": 489348
+  },
+  {
+    "project_artifact_directory": "zebra_personal_grammar_draft_20261102",
+    "file_count_excluding_common_caches": 86,
+    "bytes_excluding_common_caches": 409389
+  },
+  {
+    "project_artifact_directory": "zebra_personal_local_delivery_20261102",
+    "file_count_excluding_common_caches": 79,
+    "bytes_excluding_common_caches": 397390
+  },
+  {
+    "project_artifact_directory": "zebra_pr28_integrated_20261104",
+    "file_count_excluding_common_caches": 905,
+    "bytes_excluding_common_caches": 18102900
+  },
+  {
+    "project_artifact_directory": "zebra_pr28_review_20261104",
+    "file_count_excluding_common_caches": 3,
+    "bytes_excluding_common_caches": 83580
+  },
+  {
+    "project_artifact_directory": "zebra_private_readme_candidate_20261105",
+    "file_count_excluding_common_caches": 110,
+    "bytes_excluding_common_caches": 719056
+  },
+  {
+    "project_artifact_directory": "zebra_public_preview_boundary_20261102",
+    "file_count_excluding_common_caches": 12,
+    "bytes_excluding_common_caches": 37948
+  },
+  {
+    "project_artifact_directory": "zebra_public_reader_20261113",
+    "file_count_excluding_common_caches": 739,
+    "bytes_excluding_common_caches": 13038308
+  },
+  {
+    "project_artifact_directory": "zebra_public_reader_acceptance_20261113",
+    "file_count_excluding_common_caches": 369,
+    "bytes_excluding_common_caches": 6536737
+  },
+  {
+    "project_artifact_directory": "zebra_public_sync_20261113",
+    "file_count_excluding_common_caches": 2,
+    "bytes_excluding_common_caches": 8706
+  },
+  {
+    "project_artifact_directory": "zebra_query_assist_20261102",
+    "file_count_excluding_common_caches": 298,
+    "bytes_excluding_common_caches": 4682426
+  },
+  {
+    "project_artifact_directory": "zebra_recorded_bridge_20261101",
+    "file_count_excluding_common_caches": 70,
+    "bytes_excluding_common_caches": 844120
+  },
+  {
+    "project_artifact_directory": "zebra_recovery_20261118",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 1077
+  },
+  {
+    "project_artifact_directory": "zebra_release_scope_20261113",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 2517
+  },
+  {
+    "project_artifact_directory": "zebra_retrieval_guardrails_20261102",
+    "file_count_excluding_common_caches": 287,
+    "bytes_excluding_common_caches": 4491298
+  },
+  {
+    "project_artifact_directory": "zebra_retrieval_guardrails_fix_20261102",
+    "file_count_excluding_common_caches": 300,
+    "bytes_excluding_common_caches": 4600980
+  },
+  {
+    "project_artifact_directory": "zebra_retrieval_scope_20261102",
+    "file_count_excluding_common_caches": 25,
+    "bytes_excluding_common_caches": 113139
+  },
+  {
+    "project_artifact_directory": "zebra_review_binding_verify_20261104",
+    "file_count_excluding_common_caches": 1150,
+    "bytes_excluding_common_caches": 21956252
+  },
+  {
+    "project_artifact_directory": "zebra_run_continuity",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 534
+  },
+  {
+    "project_artifact_directory": "zebra_scanner11_full_20261113",
+    "file_count_excluding_common_caches": 11,
+    "bytes_excluding_common_caches": 153480
+  },
+  {
+    "project_artifact_directory": "zebra_scanner11_integrated_20261113",
+    "file_count_excluding_common_caches": 455,
+    "bytes_excluding_common_caches": 15623513
+  },
+  {
+    "project_artifact_directory": "zebra_setconfig_full_20261113",
+    "file_count_excluding_common_caches": 9,
+    "bytes_excluding_common_caches": 853513
+  },
+  {
+    "project_artifact_directory": "zebra_setconfig_integrated_20261113",
+    "file_count_excluding_common_caches": 443,
+    "bytes_excluding_common_caches": 15118315
+  },
+  {
+    "project_artifact_directory": "zebra_softscan_increment_20261102",
+    "file_count_excluding_common_caches": 246,
+    "bytes_excluding_common_caches": 4314635
+  },
+  {
+    "project_artifact_directory": "zebra_source_inventory_20261102",
+    "file_count_excluding_common_caches": 22,
+    "bytes_excluding_common_caches": 108990
+  },
+  {
+    "project_artifact_directory": "zebra_table_contract_20261113",
+    "file_count_excluding_common_caches": 8,
+    "bytes_excluding_common_caches": 20940
+  },
+  {
+    "project_artifact_directory": "zebra_table_homepage_20261113",
+    "file_count_excluding_common_caches": 380,
+    "bytes_excluding_common_caches": 6708151
+  },
+  {
+    "project_artifact_directory": "zebra_table_oem_20261113",
+    "file_count_excluding_common_caches": 381,
+    "bytes_excluding_common_caches": 7186847
+  },
+  {
+    "project_artifact_directory": "zebra_tc21_demo_integration_20261105",
+    "file_count_excluding_common_caches": 259,
+    "bytes_excluding_common_caches": 4822713
+  },
+  {
+    "project_artifact_directory": "zebra_tc21_demo_publication_audit_20261105",
+    "file_count_excluding_common_caches": 1,
+    "bytes_excluding_common_caches": 27092
+  },
+  {
+    "project_artifact_directory": "zebra_tc21_local_linkage_20261105",
+    "file_count_excluding_common_caches": 241,
+    "bytes_excluding_common_caches": 4494346
+  },
+  {
+    "project_artifact_directory": "zebra_tc21_pr28_port_20261105",
+    "file_count_excluding_common_caches": 918,
+    "bytes_excluding_common_caches": 16307407
+  },
+  {
+    "project_artifact_directory": "zebra_tc21_recovered_20261104",
+    "file_count_excluding_common_caches": 30,
+    "bytes_excluding_common_caches": 668661
+  },
+  {
+    "project_artifact_directory": "zebra_team_candidate_20261105",
+    "file_count_excluding_common_caches": 69,
+    "bytes_excluding_common_caches": 10514163
+  },
+  {
+    "project_artifact_directory": "zebra_trace_gate_20261102",
+    "file_count_excluding_common_caches": 17,
+    "bytes_excluding_common_caches": 173900
+  },
+  {
+    "project_artifact_directory": "zebra_version_scope_fix_20261102",
+    "file_count_excluding_common_caches": 328,
+    "bytes_excluding_common_caches": 4893466
+  },
+  {
+    "project_artifact_directory": "zebra_wt6000_import_20261113",
+    "file_count_excluding_common_caches": 12,
+    "bytes_excluding_common_caches": 47370
+  }
+]
