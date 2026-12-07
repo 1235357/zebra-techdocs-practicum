@@ -273,15 +273,15 @@ def build_upgraded_findings_section() -> str:
         '<p class="label">Verified end-to-end in Windows Chromium · 7 December 2026 · Zero database · Chrome Web Store ready</p>'
         '<p>Everything we learned across the quarter is distilled into a zero-build <strong>Chrome Manifest V3 Extension</strong> (<code>TechDocs Research Harness · Multi-Agent Audit v0.56.0</code>) so Zebra writers and developer-experience engineers can run the exact same cold-review methodology on <em>future</em> forum posts without provisioning any database or backend server.</p>'
         '<ol class="agent-flow">'
-        '<li><strong>1. Planner</strong><span>Validates goal, EMC product scope, budgets, and deduplicates prior forum URLs.</span></li>'
-        '<li><strong>2. Collector</strong><span>Ingests author-only public forum first posts (live fetch, Open-Tab DOM Capture on WAF 403, or snapshots) and explicit TechDocs.</span></li>'
-        '<li><strong>3. TechDocs Scout</strong><span>Autonomously crawls exact-edition <code>techdocs.zebra.com</code> hubs from zero manual URLs and enforces <code>PATH_CONTENT_VERSION_AGREE</code>.</span></li>'
-        '<li><strong>4. Retriever</strong><span>Extracts bounded &le;850-char excerpts with SHA-256 digests, headings, anchors, and exact character offsets.</span></li>'
-        '<li><strong>5. Analyst</strong><span>Evaluates Outcome A (Pre-Post Find &amp; Apply) and Outcome B (Grounded AI Reply) with verbatim citations.</span></li>'
-        '<li><strong>6. Goldfish Reviewer</strong><span>Stateless cold reader with physically zero Analyst context hunting counterexamples where existing docs suffice, plus neutral Claim Critic.</span></li>'
-        '<li><strong>7. Quality Gate</strong><span>Verifies &ge;16-char verbatim quotes, loops back to scan uninspected sections, guards 4 overclaim rules, and caps patch-unverified cases at <code>UNRESOLVED</code>.</span></li>'
-        '<li><strong>8. Pattern Analyst</strong><span>Canonicalizes cross-edition lineages, requires &ge;2 independent cases for any pattern, and binds negative controls.</span></li>'
-        '<li><strong>9. Writer + Diff Gate</strong><span>Synthesizes reports, copyable Outcome B reply drafts, side-by-side diffs verified against source HTML, and exports MD/CSV/XLSX/JSON.</span></li>'
+        '<li><strong>Planner</strong><span>Validates goal, EMC product scope, budgets, and deduplicates prior forum URLs.</span></li>'
+        '<li><strong>Collector</strong><span>Ingests author-only public forum first posts (live fetch, Open-Tab DOM Capture on WAF 403, or snapshots) and explicit TechDocs.</span></li>'
+        '<li><strong>TechDocs Scout</strong><span>Autonomously crawls exact-edition <code>techdocs.zebra.com</code> hubs from zero manual URLs and enforces strict URL-vs-content version parity.</span></li>'
+        '<li><strong>Retriever</strong><span>Extracts bounded &le;850-char excerpts with SHA-256 digests, headings, anchors, and exact character offsets.</span></li>'
+        '<li><strong>Analyst</strong><span>Evaluates Outcome A (Pre-Post Find &amp; Apply) and Outcome B (Grounded AI Reply) with verbatim citations.</span></li>'
+        '<li><strong>Goldfish Reviewer</strong><span>Stateless cold reader with physically zero Analyst context hunting counterexamples where existing docs suffice, plus neutral Claim Critic.</span></li>'
+        '<li><strong>Quality Gate</strong><span>Verifies &ge;16-char verbatim quotes, loops back to scan uninspected sections, guards 4 overclaim rules, and caps patch-unverified cases at <code>UNRESOLVED</code>.</span></li>'
+        '<li><strong>Pattern Analyst</strong><span>Canonicalizes cross-edition lineages, requires &ge;2 independent cases for any pattern, and binds negative controls.</span></li>'
+        '<li><strong>Writer + Diff Gate</strong><span>Synthesizes reports, copyable Outcome B reply drafts, side-by-side diffs verified against source HTML, and exports MD/CSV/XLSX/JSON.</span></li>'
         '</ol>'
         '<h3 class="agent-subhead">Quarter-long lessons codified as versioned Domain Skills (<code>v2.1.0</code>)</h3>'
         '<div class="grid">'
@@ -345,6 +345,8 @@ def append_new_css(css_path: pathlib.Path):
 #findings .shot-card img{{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}}
 #findings .shot-card figcaption{{padding:.75rem .9rem;font-size:.85rem;line-height:1.5;color:#334155}}
 #findings .agent-subhead{{margin-block:1.4rem .6rem;color:#1e3529;font-size:1.12rem}}
+#findings .agent-flow li{{overflow-wrap:break-word}}
+#findings .card h3 code{{font-size:.86rem}}
 """
     css_path.write_text(css + addition, encoding="utf-8", newline="\n")
 

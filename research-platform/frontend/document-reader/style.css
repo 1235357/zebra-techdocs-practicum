@@ -137,3 +137,5 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 #findings .shot-card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
 #findings .shot-card figcaption{padding:.75rem .9rem;font-size:.85rem;line-height:1.5;color:#334155}
 #findings .agent-subhead{margin-block:1.4rem .6rem;color:#1e3529;font-size:1.12rem}
+#findings .agent-flow li{overflow-wrap:break-word}
+#findings .card h3 code{font-size:.86rem}
