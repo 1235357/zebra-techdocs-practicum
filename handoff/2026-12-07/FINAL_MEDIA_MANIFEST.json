@@ -1,0 +1,57 @@
+[
+  {
+    "path": "Zebra_Monday_Actual_Operating_Demo_Dec6_Silent.mp4",
+    "bytes": 2758680,
+    "sha256": "8e9b31663e98d476582b2b8f499f613ee8c6104846a50fdab798e4a59352a5d1"
+  },
+  {
+    "path": "Zebra_Monday_Operating_Demo_Narration.md",
+    "bytes": 2635,
+    "sha256": "26061ca5cf66b3b67b10e0a6e924414dfaaff2591bf559deaae5086ae10edfbc"
+  },
+  {
+    "path": "Zebra_Poster_Checked.drawio",
+    "bytes": 1860960,
+    "sha256": "d78b799da7c96469e6969691967223fc78ae47bbe8f509fbdf191f88626ec68a"
+  },
+  {
+    "path": "Zebra_Poster_Checked.pdf",
+    "bytes": 410223,
+    "sha256": "9297cbdbe684c5c7e46b4e4e3bfe6d9b4d01fa2c3aa1e03519ced77209144d35"
+  },
+  {
+    "path": "FORGE_Source_To_Excel_Final.pptx",
+    "bytes": 6364666,
+    "sha256": "32111701824b4c743c52985ab43dc99793110575ac246d5cd83633c2742ac279"
+  },
+  {
+    "path": "FORGE_Source_To_Excel_119s_Silent_Review.mp4",
+    "bytes": 7617259,
+    "sha256": "a200587c26da7c8ca2bc24bd97f22aa8cae33ae1c00df84e24e59f730f40eae9"
+  },
+  {
+    "path": "CS496_Pilot_23_Slides_Recording_v5.pptx",
+    "bytes": 1080009,
+    "sha256": "3347a7f4d389caece581e1e765d425717630acb6d452d1dbc42548bf4f31ce16"
+  },
+  {
+    "path": "CS496_Pilot_23_Slides_Recording_v5_Speech.md",
+    "bytes": 9240,
+    "sha256": "616fa1109eb6c4322266c72514f8244af8e98cdaf3465b73596ed589c77bd4e7"
+  },
+  {
+    "path": "CS496_Final_18_Slides_Recording_v6.pptx",
+    "bytes": 4428515,
+    "sha256": "895108c58390092b6f048a4e419b1fca1cfe8ee964fd053beea3e6d6b7f2c4dc"
+  },
+  {
+    "path": "CS496_Final_18_Slides_Recording_v6_Speech.md",
+    "bytes": 9801,
+    "sha256": "a5697e3a98bbc352613f79feb2eca02d3300d3cf00e29523624744038b7ab34a"
+  },
+  {
+    "path": "Zebra_Monday_Findings_Report_Dec6_Final.pdf",
+    "bytes": 48004,
+    "sha256": "02138dc17d8a72da2308fad464b1ba9dfdf6f68efd3a37a8d70c1da286fbb7f7"
+  }
+]
