@@ -122,6 +122,7 @@ test('Markdown, 12-column UTF-8 BOM CSV, and 3-sheet OOXML .xlsx export cleanly 
   const csv = buildHarnessCsv(SAMPLE_RUN);
   assert.ok(csv.startsWith('\uFEFF'));
   assert.equal(CLIENT_CSV_COLUMNS.length, 12);
+  assert.equal(CLIENT_CSV_COLUMNS[0], 'Case Ref ID (Public Forum)');
   assert.match(csv, /Public forum — not an SPR/);
   assert.match(csv, /'=SUM\(1,2\)/);
 

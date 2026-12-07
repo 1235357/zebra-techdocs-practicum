@@ -6,18 +6,32 @@ import { selectIntentSections, splitSections } from './intent-section-selection.
 import { routeAuthorCases } from './forum-case-route.mjs';
 import { reviewClaimScope } from './claim-scope-skills.mjs';
 
-export const DOMAIN_SKILL_CATALOG_VERSION = '2.0.0';
+export const DOMAIN_SKILL_CATALOG_VERSION = '2.1.0';
 
-function sanitizeHtmlForCspSafeParsing(rawHtml) {
-  return String(rawHtml || '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(
-      /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
-      (_match, dq, sq) => {
-        const val = dq ?? sq ?? '';
-        return /display\s*:\s*none/i.test(val) ? ' hidden=""' : '';
-      }
-    );
+export function sanitizeHtmlForCspSafeParsing(rawHtml) {
+  const withoutStyleTags = String(rawHtml || '').replace(
+    /<style\b[^>]*>[\s\S]*?<\/style>/gi,
+    ''
+  );
+  // Rewrite style attributes strictly inside real HTML open tags (<tag ...>), never touching
+  // escaped text/code nodes like &lt;div style="width:240px"&gt; inside <pre> or <code>!
+  return withoutStyleTags.replace(
+    /<([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[^<>]*?|(?=["'])[^<>]*?))(\/?)>/g,
+    (_fullTag, tagName, attrSlice, selfClose) => {
+      let hasDisplayNone = false;
+      const cleanedAttrs = attrSlice.replace(
+        /(^|\s+|(?<=["']))style\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>/]+))/gi,
+        (_m, lead, dq, sq, uq) => {
+          const val = dq ?? sq ?? uq ?? '';
+          if (/display\s*:\s*none/i.test(val)) hasDisplayNone = true;
+          return lead || ' ';
+        }
+      );
+      const hiddenAttr =
+        hasDisplayNone && !/\bhidden(?:\s*=|\s|$)/i.test(cleanedAttrs) ? ' hidden=""' : '';
+      return `<${tagName}${cleanedAttrs}${hiddenAttr}${selfClose}>`;
+    }
+  );
 }
 
 // Detached DOMParser wrapper so untrusted webpage <style>/style="" markup never attaches to
@@ -109,13 +123,25 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   COLLECTOR: Object.freeze({
     skillId: 'zebra-egm-collector',
-    version: '2.0.0',
+    version: '2.1.0',
     role: 'COLLECTOR',
     purpose: 'Collect author-only public forum first posts and version-audited exact-edition TechDocs snapshots.',
     deterministic: true,
     stopRules: [
       'Quarantine any TechDocs page whose version-label audit state !== PATH_CONTENT_VERSION_AGREE.',
       'Never read forum replies/comments and never bypass HTTP 403 anti-bot gates.',
+    ],
+  }),
+  TECHDOCS_SCOUT: Object.freeze({
+    skillId: 'zebra-egm-techdocs-scout',
+    version: '2.1.0',
+    role: 'TECHDOCS_SCOUT',
+    purpose: 'Autonomously crawl exact-edition TechDocs navigation hubs when manual TechDocs URLs are omitted, rank same-edition pages by API/feature tokens, and version-audit every discovered page.',
+    deterministic: true,
+    stopRules: [
+      'Restrict discovery strictly to https://techdocs.zebra.com/<product>/<edition>/ validated by officialLocator.',
+      'Abort edition crawl immediately if the edition hub fails PATH_CONTENT_VERSION_AGREE.',
+      'Skip network crawl for cases already covered by local version-agreed OfficialDocumentStore receipts unless follow-up expansion is requested.',
     ],
   }),
   RETRIEVER: Object.freeze({

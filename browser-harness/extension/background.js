@@ -21,6 +21,26 @@ function extractOfficialPageSnapshot(){
   const cleanUrl=String(location.href||'').split('#')[0];
   return {url:cleanUrl,title:String(document.title||'').slice(0,500),html:document.documentElement.outerHTML};
 }
+function extractForumListingCandidateLinks(){
+  const seen=new Set();
+  const topicPath=/^\/(?:content\/[a-z0-9][a-z0-9-]{0,200}|thread\/\d{1,12})\/?$/;
+  const add=raw=>{
+    if(!raw)return;
+    try{
+      const u=new URL(raw,location.href);
+      if(u.protocol==='https:'&&u.hostname==='developer.zebra.com'&&topicPath.test(u.pathname)){
+        u.hash='';u.search='';
+        seen.add(u.toString().replace(/\/$/,''));
+      }
+    }catch{}
+  };
+  add(location.href);
+  for(const a of document.querySelectorAll('a[href]')){
+    add(a.getAttribute('href'));
+    if(seen.size>=120)break;
+  }
+  return {pageUrl:String(location.href||'').split('#')[0],candidates:[...seen]};
+}
 async function resolveTargetTab(explicitTabId,urlPattern,kindLabel){
   if(Number.isInteger(explicitTabId)){
     const tab=await chrome.tabs.get(explicitTabId);
@@ -91,6 +111,19 @@ async function handle(message) {
     case 'CAPTURE_FORUM_TAB': {
       const tab=await resolveTargetTab(message.input?.tabId,'https://developer.zebra.com/*','Zebra Developer Forum');
       return captureDoubleReadHtml(tab,extractForumPageSnapshot,normalizeForumUrl);
+    }
+    case 'DISCOVER_OPEN_FORUM_LINKS': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://developer.zebra.com/*','Zebra Developer Forum');
+      const res=(await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:extractForumListingCandidateLinks}))[0];
+      const candidates=Array.isArray(res?.result?.candidates)?res.result.candidates:[];
+      const discoveredForumUrls=[];
+      for(const c of candidates){
+        try{
+          const norm=normalizeForumUrl(c);
+          if(!discoveredForumUrls.includes(norm))discoveredForumUrls.push(norm);
+        }catch{}
+      }
+      return {tabId:tab.id,pageUrl:String(res?.result?.pageUrl||tab.url||'').slice(0,300),discoveredForumUrls:discoveredForumUrls.slice(0,40)};
     }
     case 'CAPTURE_TECHDOCS_TAB': {
       const tab=await resolveTargetTab(message.input?.tabId,'https://techdocs.zebra.com/*','Zebra TechDocs');

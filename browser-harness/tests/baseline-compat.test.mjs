@@ -28,11 +28,11 @@ import { createMinimalDomDocument } from './test-helpers.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.54.0 adheres to strict MV3 CSP and portless optional_host_permissions', async () => {
+test('manifest.json v0.55.0 adheres to strict MV3 CSP, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '0.54.0');
+  assert.equal(manifest.version, '0.55.0');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
   assert.ok(!manifest.host_permissions, 'Zero install-time host_permissions');
 
@@ -48,6 +48,12 @@ test('manifest.json v0.54.0 adheres to strict MV3 CSP and portless optional_host
   assert.match(csp, /https:\/\/192\.168\.51\.18:19443/);
   assert.match(csp, /http:\/\/127\.0\.0\.1:\*/);
   assert.match(csp, /https:\/\/\*\.northwestern\.edu:\*/);
+
+  const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
+  const consoleUiJs = await fs.readFile(path.join(extDir, 'console-ui.mjs'), 'utf8');
+  assert.ok(!/\sstyle\s*=/i.test(harnessHtml), 'harness.html must not contain inline style attributes');
+  assert.ok(!/\.innerHTML\b/.test(consoleUiJs), 'console-ui.mjs must not use innerHTML');
+  assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(consoleUiJs), 'console-ui.mjs must not set inline style attributes');
 });
 
 test('classic-harness.html preserves legacy 0.53 workspace and background.js authorizes both consoles', async () => {

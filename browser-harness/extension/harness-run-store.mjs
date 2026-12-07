@@ -3,6 +3,7 @@
 // Strictly avoids any async/WebCrypto/hook await inside open IDB transactions (HC-05).
 
 import {
+  ALLOWED_PRODUCTS,
   DOMAIN_SKILL_CATALOG_VERSION,
   HUMAN_DECISION_VALUES,
   synthesizeCrossCasePatterns,
@@ -13,6 +14,7 @@ export const HARNESS_LOCK_NAME = 'zebra-egm-harness-lock-v1';
 export const STAGE_ORDER = Object.freeze([
   'PLANNER',
   'COLLECTOR',
+  'TECHDOCS_SCOUT',
   'RETRIEVER',
   'ANALYST',
   'GOLDFISH_REVIEWER',
@@ -139,6 +141,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       budget,
       inputs,
       allowRepeatRuns = false,
+      autoScoutTechDocs = true,
     }) {
       const cleanGoal = String(goal || '').trim();
       if (!cleanGoal || cleanGoal.length > 1000) {
@@ -152,6 +155,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         goal: cleanGoal,
         productScope: [...productScope],
         allowRepeatRuns: Boolean(allowRepeatRuns),
+        autoScoutTechDocs: Boolean(autoScoutTechDocs),
         providerSnapshot: {
           presetId: providerSnapshot.presetId,
           baseUrl: providerSnapshot.baseUrl,
@@ -177,6 +181,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         stages: createInitialStages(),
         plannerSummary: null,
         collectorSummary: null,
+        scoutSummary: null,
         batch: [],
         skippedCases: [],
         targetedTermsByCaseId: {},
@@ -484,9 +489,36 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       }
       if (!cloned.stages || typeof cloned.stages !== 'object') {
         cloned.stages = createInitialStages();
+      } else {
+        const defaults = createInitialStages();
+        for (const st of STAGE_ORDER) {
+          if (!cloned.stages[st] || typeof cloned.stages[st] !== 'object') {
+            cloned.stages[st] = { ...defaults[st], status: 'SKIPPED', summary: 'Not present in earlier schema.' };
+          }
+        }
       }
       if (!Array.isArray(cloned.llmLedger)) cloned.llmLedger = [];
       if (!Array.isArray(cloned.humanReviews)) cloned.humanReviews = [];
+      cloned.autoScoutTechDocs = Boolean(cloned.autoScoutTechDocs);
+      const validScope = Array.isArray(cloned.productScope)
+        ? cloned.productScope.filter(p => ALLOWED_PRODUCTS.includes(p))
+        : [];
+      cloned.productScope = validScope.length ? validScope : [...ALLOWED_PRODUCTS];
+      if (cloned.status === 'RUNNING') {
+        cloned.status = 'PAUSED';
+        cloned.pauseReason = cloned.pauseReason || 'IMPORTED_IN_PROGRESS_RUN';
+        for (const s of Object.values(cloned.stages)) {
+          if (s && (s.status === 'RUNNING' || s.status === 'IN_FLIGHT')) {
+            s.status = 'PAUSED';
+          }
+        }
+      }
+      const assertTechDocsHttps = (rawUrl, label) => {
+        const eu = new URL(String(rawUrl));
+        if (eu.protocol !== 'https:' || eu.hostname !== 'techdocs.zebra.com') {
+          throw new Error(`Untrusted ${label} URL in imported run.`);
+        }
+      };
       for (const c of cloned.caseLedger) {
         if (c?.forum_url) {
           const fu = new URL(String(c.forum_url));
@@ -495,11 +527,14 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           }
         }
         for (const ev of c?.evidence || []) {
-          if (ev?.url) {
-            const eu = new URL(String(ev.url));
-            if (eu.protocol !== 'https:' || eu.hostname !== 'techdocs.zebra.com') {
-              throw new Error('Untrusted evidence URL in imported run.');
-            }
+          if (ev?.url) assertTechDocsHttps(ev.url, 'evidence');
+        }
+        if (c?.proposedRevisionDraft?.targetUrl) {
+          assertTechDocsHttps(c.proposedRevisionDraft.targetUrl, 'proposedRevisionDraft.targetUrl');
+        }
+        for (const vc of c?.verifiedClaims || []) {
+          for (const cit of vc?.citations || []) {
+            if (cit?.url) assertTechDocsHttps(cit.url, 'verifiedClaims.citations');
           }
         }
       }

@@ -246,6 +246,10 @@ class MiniNode {
     this.childNodes.push(child);
     return child;
   }
+  getAttribute(name) {
+    const k = String(name || '').toLowerCase();
+    return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
+  }
   get textContent() {
     if (this.nodeType === 3) return this._text;
     return this.childNodes.map(c => c.textContent).join('');
@@ -351,7 +355,10 @@ function matchChainSelector(el, chainStr) {
 
 function parseHtmlIntoRoot(html) {
   const root = new MiniNode(11, '#fragment');
-  const cleaned = String(html || '').replace(/<!--[\s\S]*?-->/g, '');
+  const cleaned = String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
   const tagRe = /<\/?([a-zA-Z][a-zA-Z0-9:-]*)([^>]*)>|([^<]+)/g;
   const stack = [root];
   let m;

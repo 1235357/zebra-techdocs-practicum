@@ -66,9 +66,9 @@ test('Multi-version EHS and EMDK for MAUI parse and route cleanly (HC-07)', () =
   assert.equal(routes[0].candidateSources.length, 1);
 });
 
-test('All 5 bundled public forum snapshots extract cleanly with zero comments', () => {
+test('All 10 bundled public forum snapshots extract cleanly with zero comments', () => {
   const doc = createMinimalDomDocument();
-  assert.equal(VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length, 5);
+  assert.equal(VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length, 10);
   for (const snap of VERIFIED_PUBLIC_FORUM_SNAPSHOTS) {
     const res = extractForumAuthorOnly(snap.html, snap.url, doc);
     assert.ok(res.title.length > 5);

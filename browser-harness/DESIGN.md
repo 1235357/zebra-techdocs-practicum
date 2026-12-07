@@ -1,8 +1,8 @@
-# Zebra Browser-Native Multi-Agent Research Harness (`v0.54.0`) — EGM Design Document
+# Zebra Browser-Native Multi-Agent Research Harness (`v0.55.0`) — EGM Design Document
 
-**Status:** Goldfish-Reviewed & Reconciled Implementation Blueprint (`dev/browser-agent-harness-20261207`)
+**Status:** Goldfish-Reviewed, Mean-Code-Reviewed & Live-Chromium-Verified (`dev/browser-agent-harness-20261207`)
 **Baseline:** Restored `0.53.1` (140/140 tests) and `0.53.2-report-only` (143/143 tests)
-**Reviews Reconciled:** Stateless EGM Readiness Review (`9b30a34b`), Comprehension Review (`f283e9f7`), and Hostile Critic Audit (`c4a82615`, `HC-01` through `HC-18`)
+**Reviews Reconciled:** Stateless EGM Readiness Review (`9b30a34b`), Comprehension Review (`f283e9f7`), Hostile Critic Audit (`c4a82615`, `HC-01`–`HC-18`), v0.54.0 Mean Code Review (`c2be2269`), and v0.55.0 Mean Code Review (`a8f10dcd`, all 11 findings fixed & regression-tested)
 
 ---
 
@@ -62,7 +62,9 @@ The extension runs entirely inside desktop Chrome/Chromium (MV3, Chrome 120+) as
 +--------------------+
 ```
 
-### 2.2 Eight Agent Roles and Isolation Contracts
+### 2.2 Nine Agent Roles and Isolation Contracts
+
+> **v0.55.0 Upgrade:** Role `3. TECHDOCS_SCOUT` (`techdocs-scout.mjs`) runs between `COLLECTOR` and `RETRIEVER`, enabling true Zero-URL Autonomous TechDocs Discovery across exact-edition `techdocs.zebra.com` hubs, 1-hop index pages (`/guide/`, `/api/`, `/csp/`, `/mx/`, `/faq/`, `/samples/`), and `QUALITY_GATE -> TECHDOCS_SCOUT` multi-page follow-up loops while enforcing strict `PATH_CONTENT_VERSION_AGREE` admission and changed-source conflict quarantine. The provider adapter (`llm-provider.mjs`) also adds first-class **Google Gemini OpenAI-compatible** (`generativelanguage.googleapis.com`) and **OpenAI** (`api.openai.com`) presets alongside Northwestern Campus vLLM (`c3dgx0:8000`). CSV/XLSX exports label Column A `Case Ref ID (Public Forum)` per the Nov 20 client alignment meeting.
 
 1. **`PLANNER` (Deterministic + Goal Decomposition)**:
    - Validates the user's research goal (`1..1000` chars), product/edition filter, source inputs (live URLs, open-tab captures, or verified public snapshots), and execution budget (`maxCasesPerRun` `1..10`, `maxGateIterations` `0..2`, `maxModelCalls` `4..24`, reserving 1 call for `WRITER` before optional correction calls).

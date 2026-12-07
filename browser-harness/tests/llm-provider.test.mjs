@@ -23,6 +23,16 @@ test('validateProviderConfig enforces CSP allowlist, rejects embedded credential
   assert.equal(alt.originPattern, 'https://192.168.51.18/*');
   assert.equal(alt.requiresTlsTrustNote, true);
 
+  const gemini = validateProviderConfig({ presetId: 'google_gemini' });
+  assert.equal(gemini.baseUrl, 'https://generativelanguage.googleapis.com/v1beta/openai');
+  assert.equal(gemini.originPattern, 'https://generativelanguage.googleapis.com/*');
+  assert.equal(gemini.isExternalCloud, true);
+
+  const openai = validateProviderConfig({ presetId: 'openai_api' });
+  assert.equal(openai.baseUrl, 'https://api.openai.com/v1');
+  assert.equal(openai.originPattern, 'https://api.openai.com/*');
+  assert.equal(openai.isExternalCloud, true);
+
   const localOllama = validateProviderConfig({
     presetId: 'custom_openai',
     baseUrl: 'http://127.0.0.1:11434/v1/',

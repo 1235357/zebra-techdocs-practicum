@@ -7,11 +7,27 @@ export const DEFAULT_CAMPUS_BASE_URL = 'http://c3dgx0.cs.northwestern.edu:8000/v
 export const PROVIDER_PRESETS = Object.freeze({
   campus_c3dgx0: Object.freeze({
     id: 'campus_c3dgx0',
-    label: 'Northwestern Campus vLLM (c3dgx0:8000 · HTTP Verified)',
+    label: 'Northwestern Campus vLLM (c3dgx0:8000 · Live Simulation)',
     baseUrl: DEFAULT_CAMPUS_BASE_URL,
     defaultModel: DEFAULT_CAMPUS_MODEL,
     requiresTlsTrustNote: false,
     isExternalCloud: false,
+  }),
+  google_gemini: Object.freeze({
+    id: 'google_gemini',
+    label: 'Google Gemini API (OpenAI-Compatible · Client API Key)',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    defaultModel: 'gemini-2.5-flash',
+    requiresTlsTrustNote: false,
+    isExternalCloud: true,
+  }),
+  openai_api: Object.freeze({
+    id: 'openai_api',
+    label: 'OpenAI API (HTTPS · Client API Key)',
+    baseUrl: 'https://api.openai.com/v1',
+    defaultModel: 'gpt-4.1-mini',
+    requiresTlsTrustNote: false,
+    isExternalCloud: true,
   }),
   campus_alt_https: Object.freeze({
     id: 'campus_alt_https',
@@ -51,6 +67,7 @@ export function isPermittedEndpointUrl(rawUrl) {
   if (u.protocol === 'https:') {
     if (u.hostname === '192.168.51.18' && u.port === '19443') return true;
     if (u.hostname === 'api.openai.com' && (!u.port || u.port === '443')) return true;
+    if (u.hostname === 'generativelanguage.googleapis.com' && (!u.port || u.port === '443')) return true;
     if (u.hostname.endsWith('.northwestern.edu')) return true;
     return false;
   }
@@ -78,7 +95,7 @@ export function validateProviderConfig(input = {}) {
   const rawBaseUrl = String(input?.baseUrl ?? preset.baseUrl).trim().replace(/\/+$/, '');
   if (!isPermittedEndpointUrl(rawBaseUrl)) {
     throw new Error(
-      'Unsupported endpoint URL. Allowed hosts under MV3 CSP: c3dgx0.cs.northwestern.edu:8000, 192.168.51.18:19443, *.northwestern.edu (HTTPS), 127.0.0.1/localhost (HTTP), or api.openai.com (HTTPS), with no embedded URL credentials.'
+      'Unsupported endpoint URL. Allowed hosts under MV3 CSP: c3dgx0.cs.northwestern.edu:8000, 192.168.51.18:19443, *.northwestern.edu (HTTPS), 127.0.0.1/localhost (HTTP), generativelanguage.googleapis.com (HTTPS), or api.openai.com (HTTPS), with no embedded URL credentials.'
     );
   }
   const u = new URL(rawBaseUrl);
@@ -106,7 +123,8 @@ export function validateProviderConfig(input = {}) {
     maxTokens,
     timeoutMs,
     originPattern: `${u.protocol}//${u.hostname}/*`,
-    isExternalCloud: u.hostname === 'api.openai.com',
+    isExternalCloud:
+      u.hostname === 'api.openai.com' || u.hostname === 'generativelanguage.googleapis.com',
     requiresTlsTrustNote: u.hostname === '192.168.51.18' && u.port === '19443',
   };
 }

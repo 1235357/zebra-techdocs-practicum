@@ -1,6 +1,7 @@
-// Visual Console Controller for Zebra TechDocs Multi-Agent Research Harness (v0.54.0).
-// Enforces zero-innerHTML DOM rendering, single-gesture multi-origin permission requests (HC-03),
-// service-worker-safe Open-Tab DOM Capture (HC-02), Exact Source Quote Highlighting, and live exports.
+// Visual Console Controller for Zebra TechDocs Multi-Agent Research Harness (v0.55.0).
+// Enforces zero-innerHTML DOM rendering, strict MV3 CSP-compliant pure-SVG topology & analytics charts
+// (zero inline style="" attributes), single-gesture multi-origin permission requests (HC-03),
+// service-worker-safe Open-Tab DOM Capture & Forum Link Discovery (HC-02), and live client exports.
 
 import { openOfficialDocumentStore } from './official-document-store.mjs';
 import { openForumAuthorStore } from './forum-author-store.mjs';
@@ -17,6 +18,7 @@ import {
   probeProviderConnection,
 } from './llm-provider.mjs';
 import {
+  DOMAIN_SKILLS,
   computeEffectiveCaseDisposition,
   createInertHtmlDocument,
   mapNormalizedQuoteToRawOffsets,
@@ -38,22 +40,37 @@ import {
 import {
   VERIFIED_PUBLIC_FORUM_SNAPSHOTS,
   VERIFIED_PUBLIC_TECHDOCS_URLS,
+  ZERO_URL_AUTONOMOUS_SCOUT_FORUM_URLS,
   DEFAULT_PUBLIC_PACK_GOAL,
 } from './sample-public-pack.mjs';
 
 const WORKSPACE_LIMIT = 250;
 const PAGE_SIZE = 15;
+const SVG_NS = 'http://www.w3.org/2000/svg';
 const inertParserDoc = createInertHtmlDocument(document);
 
 const STAGE_TITLES = Object.freeze({
   PLANNER: '1. Planner',
   COLLECTOR: '2. Collector',
-  RETRIEVER: '3. Retriever',
-  ANALYST: '4. Analyst',
-  GOLDFISH_REVIEWER: '5. Goldfish',
-  QUALITY_GATE: '6. Quality Gate',
-  PATTERN_ANALYST: '7. Pattern Analyst',
-  WRITER: '8. Writer',
+  TECHDOCS_SCOUT: '3. TechDocs Scout',
+  RETRIEVER: '4. Retriever',
+  ANALYST: '5. Analyst',
+  GOLDFISH_REVIEWER: '6. Goldfish',
+  QUALITY_GATE: '7. Quality Gate',
+  PATTERN_ANALYST: '8. Pattern Analyst',
+  WRITER: '9. Writer',
+});
+
+const STAGE_BADGES = Object.freeze({
+  PLANNER: 'SCOPE',
+  COLLECTOR: 'INTAKE',
+  TECHDOCS_SCOUT: 'AUTO-CRAWL',
+  RETRIEVER: 'EXACT-ED',
+  ANALYST: 'LLM A/B',
+  GOLDFISH_REVIEWER: 'COLD 0-CTX',
+  QUALITY_GATE: 'PROVENANCE',
+  PATTERN_ANALYST: 'LINEAGE >=2',
+  WRITER: 'DIFF GATE',
 });
 
 const state = {
@@ -64,18 +81,31 @@ const state = {
   pendingPublicSnapshots: [],
   caseFilter: 'ALL',
   casePage: 0,
+  selectedStage: null,
   officialDocsByDigest: new Map(),
 };
 
 const $ = id => document.getElementById(id);
 
 function clearChildren(el) {
+  if (!el) return;
   while (el.firstChild) el.removeChild(el.firstChild);
 }
 
 function makeEl(tag, className = '', text = '') {
   const el = document.createElement(tag);
   if (className) el.className = className;
+  if (text !== '') el.textContent = text;
+  return el;
+}
+
+function makeSvgEl(tag, attrs = {}, text = '') {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) {
+      el.setAttribute(k, String(v));
+    }
+  }
   if (text !== '') el.textContent = text;
   return el;
 }
@@ -134,6 +164,25 @@ function setStatusPill(el, text, tone = 'neutral') {
   el.textContent = text;
 }
 
+function stageVisualPalette(status, isCurrent) {
+  if (status === 'COMPLETED') {
+    return { fill: '#e6f6ee', stroke: '#2c9d69', fg: '#0b5d3b', badgeBg: '#c8eedb' };
+  }
+  if (status === 'RUNNING' || status === 'IN_FLIGHT' || isCurrent) {
+    return { fill: '#e0f2fe', stroke: '#0284c7', fg: '#0c4a6e', badgeBg: '#bae6fd' };
+  }
+  if (status === 'PAUSED') {
+    return { fill: '#fef6e4', stroke: '#d97706', fg: '#824d05', badgeBg: '#fde68a' };
+  }
+  if (status === 'OUTCOME_UNKNOWN' || status === 'FAILED') {
+    return { fill: '#fdecec', stroke: '#dc2626', fg: '#8f1d1d', badgeBg: '#fecaca' };
+  }
+  if (status === 'SKIPPED') {
+    return { fill: '#f1f5f9', stroke: '#94a3b8', fg: '#475569', badgeBg: '#e2e8f0' };
+  }
+  return { fill: '#ffffff', stroke: '#cbd5e1', fg: '#334155', badgeBg: '#f1f5f9' };
+}
+
 async function refreshWorkspaceCounts() {
   const [officialStore, forumStore, auditStore] = await Promise.all([
     openOfficialDocumentStore(indexedDB, { limit: WORKSPACE_LIMIT }),
@@ -155,13 +204,293 @@ async function refreshWorkspaceCounts() {
   }
 }
 
+function renderStageTelemetry(run) {
+  const box = $('stage-telemetry-box');
+  if (!box) return;
+  if (!state.selectedStage) {
+    box.hidden = true;
+    return;
+  }
+  const stName = state.selectedStage;
+  const skill = DOMAIN_SKILLS[stName];
+  const st = run?.stages?.[stName] || { status: 'PENDING', summary: 'Not started' };
+  const lines = [
+    `[${STAGE_TITLES[stName] || stName}] · Skill: ${skill?.skillId || stName}@${skill?.version || '2.1.0'} · Status: ${st.status}`,
+    `Purpose: ${skill?.purpose || ''}`,
+  ];
+  if (st.summary) lines.push(`Summary: ${st.summary}`);
+  if (st.error) lines.push(`Error: ${st.error}`);
+
+  if (stName === 'TECHDOCS_SCOUT' && run?.scoutSummary) {
+    const ss = run.scoutSummary;
+    lines.push(
+      `Scout Telemetry: ${ss.totalNetworkFetches} live fetch(es), ${ss.admittedDocs?.length || 0} admitted, ${ss.quarantinedDocs?.length || 0} quarantined, ${ss.skippedCoveredAuthors || 0} local-cache covered.`
+    );
+    for (const ad of (ss.admittedDocs || []).slice(0, 6)) {
+      lines.push(`  + [${ad.edition}] ${ad.url}`);
+    }
+  }
+
+  const stageCalls = (run?.llmLedger || []).filter(c => c.stageName === stName);
+  if (stageCalls.length > 0) {
+    lines.push(`LLM Ledger Calls (${stageCalls.length}):`);
+    for (const c of stageCalls) {
+      lines.push(
+        `  • ${c.subStage} (iter ${c.iteration}, batch ${c.batchIndex + 1}) -> ${c.status}${c.elapsedMs ? ` (${c.elapsedMs} ms)` : ''}`
+      );
+    }
+  }
+  box.textContent = lines.join('\n');
+  box.hidden = false;
+}
+
+function renderLegionTopologySvg(run) {
+  const wrap = $('legion-topology-svg-wrap');
+  if (!wrap) return;
+  clearChildren(wrap);
+
+  const svg = makeSvgEl('svg', {
+    class: 'topology-svg',
+    viewBox: '0 0 880 186',
+    role: 'img',
+    'aria-label': '9-Role EGM Multi-Agent Pipeline Topology',
+  });
+
+  // Arrow marker definition
+  const defs = makeSvgEl('defs');
+  const marker = makeSvgEl('marker', {
+    id: 'arrow-head',
+    viewBox: '0 0 10 10',
+    refX: '8',
+    refY: '5',
+    markerWidth: '6',
+    markerHeight: '6',
+    orient: 'auto-start-reverse',
+  });
+  marker.appendChild(makeSvgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#64748b' }));
+  defs.appendChild(marker);
+
+  const loopMarker = makeSvgEl('marker', {
+    id: 'arrow-loop',
+    viewBox: '0 0 10 10',
+    refX: '8',
+    refY: '5',
+    markerWidth: '6',
+    markerHeight: '6',
+    orient: 'auto-start-reverse',
+  });
+  loopMarker.appendChild(makeSvgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#0284c7' }));
+  defs.appendChild(loopMarker);
+  svg.appendChild(defs);
+
+  // Node coordinates: 5 nodes on top row, 4 nodes on bottom row
+  const nodeW = 152;
+  const nodeH = 56;
+  const coords = {
+    PLANNER: { x: 14, y: 16 },
+    COLLECTOR: { x: 188, y: 16 },
+    TECHDOCS_SCOUT: { x: 362, y: 16 },
+    RETRIEVER: { x: 536, y: 16 },
+    ANALYST: { x: 710, y: 16 },
+    GOLDFISH_REVIEWER: { x: 100, y: 112 },
+    QUALITY_GATE: { x: 310, y: 112 },
+    PATTERN_ANALYST: { x: 520, y: 112 },
+    WRITER: { x: 710, y: 112 },
+  };
+
+  // Forward pipeline edges
+  const edges = [
+    ['PLANNER', 'COLLECTOR'],
+    ['COLLECTOR', 'TECHDOCS_SCOUT'],
+    ['TECHDOCS_SCOUT', 'RETRIEVER'],
+    ['RETRIEVER', 'ANALYST'],
+    ['GOLDFISH_REVIEWER', 'QUALITY_GATE'],
+    ['QUALITY_GATE', 'PATTERN_ANALYST'],
+    ['PATTERN_ANALYST', 'WRITER'],
+  ];
+
+  for (const [from, to] of edges) {
+    const a = coords[from];
+    const b = coords[to];
+    svg.appendChild(
+      makeSvgEl('line', {
+        x1: a.x + nodeW,
+        y1: a.y + nodeH / 2,
+        x2: b.x - 3,
+        y2: b.y + nodeH / 2,
+        stroke: '#64748b',
+        'stroke-width': '1.7',
+        'marker-end': 'url(#arrow-head)',
+      })
+    );
+  }
+
+  // Row 1 -> Row 2 transition (ANALYST -> GOLDFISH_REVIEWER cold-isolated boundary)
+  const an = coords.ANALYST;
+  const gf = coords.GOLDFISH_REVIEWER;
+  svg.appendChild(
+    makeSvgEl('path', {
+      d: `M ${an.x + nodeW / 2} ${an.y + nodeH} L ${an.x + nodeW / 2} 90 L ${gf.x + nodeW / 2} 90 L ${gf.x + nodeW / 2} ${gf.y - 3}`,
+      fill: 'none',
+      stroke: '#64748b',
+      'stroke-width': '1.6',
+      'marker-end': 'url(#arrow-head)',
+    })
+  );
+
+  // Quality Gate -> TechDocs Scout / Retriever iterative feedback loop arc
+  const qg = coords.QUALITY_GATE;
+  const sc = coords.TECHDOCS_SCOUT;
+  const loopsUsed = run?.budget?.gateIterationsUsed || 0;
+  const maxLoops = run?.budget?.maxGateIterations ?? 1;
+  svg.appendChild(
+    makeSvgEl('path', {
+      d: `M ${qg.x + nodeW / 2 + 24} ${qg.y} C ${qg.x + nodeW / 2 + 24} 84, ${sc.x + nodeW / 2} 96, ${sc.x + nodeW / 2} ${sc.y + nodeH + 4}`,
+      fill: 'none',
+      stroke: '#0284c7',
+      'stroke-width': loopsUsed > 0 ? '2.1' : '1.4',
+      'stroke-dasharray': '4 3',
+      'marker-end': 'url(#arrow-loop)',
+    })
+  );
+  svg.appendChild(
+    makeSvgEl(
+      'text',
+      {
+        x: (qg.x + sc.x + nodeW) / 2 + 34,
+        y: 101,
+        fill: '#0369a1',
+        'font-size': '10',
+        'font-weight': '700',
+        'font-family': 'monospace',
+      },
+      `Gate Loop ${loopsUsed}/${maxLoops}`
+    )
+  );
+
+  // Render each of the 9 agent nodes
+  for (const stName of STAGE_ORDER) {
+    const pos = coords[stName];
+    if (!pos) continue;
+    const st = run?.stages?.[stName] || { status: 'PENDING' };
+    const isCurrent = run?.status === 'RUNNING' && run?.currentStage === stName;
+    const isSelected = state.selectedStage === stName;
+    const pal = stageVisualPalette(st.status, isCurrent);
+    const callCount = (run?.llmLedger || []).filter(
+      x => x.stageName === stName && x.status === 'COMPLETED'
+    ).length;
+
+    const g = makeSvgEl('g', {
+      class: 'svg-agent-group',
+      'data-stage': stName,
+    });
+    g.addEventListener('click', () => {
+      state.selectedStage = state.selectedStage === stName ? null : stName;
+      renderLegionTopologySvg(state.activeRun);
+      renderDag(state.activeRun);
+      renderStageTelemetry(state.activeRun);
+    });
+
+    g.appendChild(
+      makeSvgEl('rect', {
+        class: 'svg-agent-box',
+        x: pos.x,
+        y: pos.y,
+        width: nodeW,
+        height: nodeH,
+        rx: '7',
+        fill: pal.fill,
+        stroke: isSelected ? '#0c4a6e' : pal.stroke,
+        'stroke-width': isSelected ? '2.6' : isCurrent ? '2.2' : '1.4',
+      })
+    );
+
+    // Role title
+    g.appendChild(
+      makeSvgEl(
+        'text',
+        {
+          x: pos.x + 8,
+          y: pos.y + 18,
+          fill: pal.fg,
+          'font-size': '11.2',
+          'font-weight': '700',
+        },
+        STAGE_TITLES[stName] || stName
+      )
+    );
+
+    // Role specialty badge
+    g.appendChild(
+      makeSvgEl('rect', {
+        x: pos.x + 8,
+        y: pos.y + 25,
+        width: 72,
+        height: 14,
+        rx: '3',
+        fill: pal.badgeBg,
+      })
+    );
+    g.appendChild(
+      makeSvgEl(
+        'text',
+        {
+          x: pos.x + 12,
+          y: pos.y + 35,
+          fill: pal.fg,
+          'font-size': '8.8',
+          'font-weight': '700',
+          'font-family': 'monospace',
+        },
+        STAGE_BADGES[stName] || ''
+      )
+    );
+
+    // Status + Call / Scout count
+    const rightMeta =
+      stName === 'TECHDOCS_SCOUT' && run?.scoutSummary
+        ? `+${run.scoutSummary.admittedDocs?.length || 0} docs`
+        : callCount > 0
+        ? `${callCount} call${callCount > 1 ? 's' : ''}`
+        : st.status.slice(0, 9);
+    g.appendChild(
+      makeSvgEl(
+        'text',
+        {
+          x: pos.x + nodeW - 8,
+          y: pos.y + 49,
+          fill: pal.fg,
+          'font-size': '9.2',
+          'font-family': 'monospace',
+          'text-anchor': 'end',
+        },
+        rightMeta
+      )
+    );
+
+    svg.appendChild(g);
+  }
+
+  wrap.appendChild(svg);
+}
+
 function renderDag(run) {
   const grid = $('dag-grid');
   clearChildren(grid);
   for (const stName of STAGE_ORDER) {
     const st = run?.stages?.[stName] || { status: 'PENDING', summary: 'Waiting' };
-    const card = makeEl('div', 'stage-node');
+    const card = makeEl(
+      'div',
+      `stage-node${state.selectedStage === stName ? ' is-selected' : ''}`
+    );
     card.dataset.status = st.status;
+    card.dataset.stage = stName;
+    card.addEventListener('click', () => {
+      state.selectedStage = state.selectedStage === stName ? null : stName;
+      renderLegionTopologySvg(state.activeRun);
+      renderDag(state.activeRun);
+      renderStageTelemetry(state.activeRun);
+    });
     const hdr = makeEl('div', 'stage-header');
     hdr.appendChild(makeEl('span', '', STAGE_TITLES[stName] || stName));
     hdr.appendChild(makeEl('span', 'stage-status', st.status));
@@ -175,6 +504,145 @@ function renderDag(run) {
     );
     grid.appendChild(card);
   }
+}
+
+function renderHorizontalBarSvg(title, rows, total) {
+  const card = makeEl('div', 'chart-card');
+  card.appendChild(makeEl('h3', '', title));
+
+  const rowH = 24;
+  const svgH = Math.max(40, rows.length * rowH + 10);
+  const svg = makeSvgEl('svg', {
+    class: 'analytics-svg',
+    viewBox: `0 0 360 ${svgH}`,
+    role: 'img',
+    'aria-label': title,
+  });
+
+  const safeTotal = Math.max(1, total);
+  const barStartX = 148;
+  const maxBarW = 156;
+
+  rows.forEach((r, idx) => {
+    const y = 6 + idx * rowH;
+    const w = Math.max(r.count > 0 ? 5 : 0, Math.round((r.count / safeTotal) * maxBarW));
+    const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
+
+    svg.appendChild(
+      makeSvgEl(
+        'text',
+        {
+          x: '2',
+          y: y + 13,
+          fill: '#334155',
+          'font-size': '10.2',
+          'font-weight': '600',
+        },
+        r.label
+      )
+    );
+    svg.appendChild(
+      makeSvgEl('rect', {
+        x: barStartX,
+        y: y + 2,
+        width: maxBarW,
+        height: '14',
+        rx: '3',
+        fill: '#eef2f6',
+      })
+    );
+    if (w > 0) {
+      svg.appendChild(
+        makeSvgEl('rect', {
+          x: barStartX,
+          y: y + 2,
+          width: w,
+          height: '14',
+          rx: '3',
+          fill: r.color,
+        })
+      );
+    }
+    svg.appendChild(
+      makeSvgEl(
+        'text',
+        {
+          x: barStartX + maxBarW + 6,
+          y: y + 13,
+          fill: '#1e293b',
+          'font-size': '10',
+          'font-family': 'monospace',
+        },
+        `${r.count} (${pct}%)`
+      )
+    );
+  });
+
+  card.appendChild(svg);
+  return card;
+}
+
+function renderAnalyticsChartsSvg(run, patterns) {
+  const wrap = $('analytics-charts-wrap');
+  if (!wrap) return;
+  clearChildren(wrap);
+
+  const ledger = run?.caseLedger || [];
+  if (!ledger.length) return;
+
+  const total = patterns.totalUniqueCases || ledger.length;
+
+  // Chart 1: Catherine's Editorial Actionability Breakdown
+  const dispCard = renderHorizontalBarSvg(
+    'Catherine Goal: Editorial Disposition & Restraint',
+    [
+      { label: 'Review Candidates', count: patterns.reviewCandidateCount, color: '#d97706' },
+      { label: 'Negative Controls', count: patterns.noChangeCount, color: '#16a34a' },
+      { label: 'Unresolved / Capped', count: patterns.unresolvedCount, color: '#64748b' },
+      { label: 'Patterns (>=2 Cases)', count: patterns.establishedCandidatePatterns, color: '#0284c7' },
+    ],
+    total
+  );
+  wrap.appendChild(dispCard);
+
+  // Chart 2: Raj's Pre-Post Find/Apply (Outcome A) vs Post-Post AI Answerability (Outcome B)
+  const countBy = fn => ledger.filter(fn).length;
+  const rajCard = renderHorizontalBarSvg(
+    'Raj Goal: Outcome A (Find/Apply) & Outcome B (AI Answer)',
+    [
+      {
+        label: 'A: Direct & Complete',
+        count: countBy(c => c.humanFindApply === 'DIRECT_AND_COMPLETE'),
+        color: '#16a34a',
+      },
+      {
+        label: 'A: Multi-Page / Gap',
+        count: countBy(
+          c =>
+            c.humanFindApply === 'FRAGMENTED_MULTI_PAGE' ||
+            c.humanFindApply === 'TERMINOLOGY_OR_CONTRACT_CONFLICT'
+        ),
+        color: '#d97706',
+      },
+      {
+        label: 'B: AI Complete',
+        count: countBy(c => c.answerability === 'COMPLETE'),
+        color: '#0284c7',
+      },
+      {
+        label: 'B: AI Partial/Capped',
+        count: countBy(c => c.answerability === 'PARTIAL'),
+        color: '#6366f1',
+      },
+      {
+        label: 'B: AI Insufficient',
+        count: countBy(c => c.answerability === 'INSUFFICIENT'),
+        color: '#94a3b8',
+      },
+    ],
+    ledger.length
+  );
+  wrap.appendChild(rajCard);
 }
 
 function renderEventStream(run) {
@@ -197,6 +665,7 @@ function renderEventStream(run) {
 function renderPatternsAndExports(run) {
   const container = $('pattern-summary-container');
   clearChildren(container);
+  clearChildren($('analytics-charts-wrap'));
 
   const hasRun = Boolean(run && Array.isArray(run.caseLedger));
   $('btn-export-md').disabled = !hasRun;
@@ -212,6 +681,8 @@ function renderPatternsAndExports(run) {
 
   const patterns = synthesizeCrossCasePatterns(run.caseLedger, run.humanReviews);
   const cost = buildUsageAndMaintenanceCostSummary(run);
+
+  renderAnalyticsChartsSvg(run, patterns);
 
   const summaryBar = makeEl('div', 'btn-row');
   summaryBar.appendChild(makeEl('span', 'pill pill-info', `Unique Cases: ${patterns.totalUniqueCases}`));
@@ -282,7 +753,6 @@ function openQuoteInspectorModal(caseEntry, citation) {
   const box = $('inspector-excerpt');
   clearChildren(box);
 
-  // Prefer full document block if available in memory, else ev.facts
   let rawSource = ev?.facts || '';
   const fullDoc = ev?.sourceDigest ? state.officialDocsByDigest.get(ev.sourceDigest) : null;
   const docBlkIdx = ev?.excerptLocator?.docBlockIndex;
@@ -386,7 +856,53 @@ function renderCaseCards(run) {
     forumLinkP.appendChild(aForum);
     card.appendChild(forumLinkP);
 
-    card.appendChild(makeEl('p', '', `Grounded Answer: ${c.cautiousAnswer}`));
+    // Outcome B (Raj Goal): Highlighted Grounded Forum Reply Draft with 1-click copy
+    const outBBox = makeEl('div', 'outcome-b-box');
+    const outBHdr = makeEl('div', 'outcome-b-header');
+    const outBTitle = makeEl('span', 'outcome-b-label', 'Outcome B · Grounded Forum Reply Draft');
+    outBHdr.appendChild(outBTitle);
+
+    const outBActions = makeEl('div', 'btn-row');
+    const ansTone =
+      c.answerability === 'COMPLETE' ? 'ok' : c.answerability === 'PARTIAL' ? 'warn' : 'neutral';
+    const ansPill = makeEl('span', '');
+    setStatusPill(
+      ansPill,
+      c.answerability === 'COMPLETE'
+        ? 'AI Complete (Review Ready)'
+        : c.answerability === 'PARTIAL'
+        ? 'AI Partial / Capped'
+        : 'AI Insufficient',
+      ansTone
+    );
+    outBActions.appendChild(ansPill);
+
+    const copyBtn = makeEl('button', '', 'Copy Draft');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', async () => {
+      const citedUrls = [...new Set((c.evidence || []).map(e => e.url).filter(Boolean))].slice(0, 3);
+      const draftPayload = [
+        c.cautiousAnswer || '',
+        citedUrls.length ? `\nOfficial TechDocs References:\n- ${citedUrls.join('\n- ')}` : '',
+      ]
+        .join('')
+        .trim();
+      try {
+        await navigator.clipboard.writeText(draftPayload);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy Draft';
+        }, 1600);
+      } catch {
+        copyBtn.textContent = 'Copy Blocked';
+      }
+    });
+    outBActions.appendChild(copyBtn);
+    outBHdr.appendChild(outBActions);
+    outBBox.appendChild(outBHdr);
+    outBBox.appendChild(makeEl('p', 'outcome-b-text', c.cautiousAnswer || 'No grounded answer synthesized.'));
+    card.appendChild(outBBox);
+
     card.appendChild(makeEl('p', 'muted', `Missing / Unverified Context: ${c.missingContext}`));
     card.appendChild(makeEl('p', 'muted', `Gate Rationale: ${c.gateReason}`));
 
@@ -394,7 +910,17 @@ function renderCaseCards(run) {
       card.appendChild(makeEl('h3', '', `Verified Exact-Quote Claims (${c.verifiedClaims.length})`));
       const ul = makeEl('ul', 'claim-list');
       for (const vc of c.verifiedClaims) {
-        const li = makeEl('li', '', `${vc.text} `);
+        const li = makeEl('li', '');
+        const roleLabel =
+          vc.originRole === 'GOLDFISH'
+            ? 'Goldfish'
+            : vc.originRole === 'ANALYST'
+            ? 'Analyst'
+            : String(vc.id || '').startsWith('G')
+            ? 'Goldfish'
+            : 'Analyst';
+        li.appendChild(makeEl('span', 'role-chip', roleLabel));
+        li.appendChild(document.createTextNode(`${vc.text} `));
         for (const cit of vc.citations.filter(x => x.valid)) {
           const btn = makeEl('button', '', `Inspect [${cit.evidenceId}] Quote`);
           btn.type = 'button';
@@ -408,13 +934,30 @@ function renderCaseCards(run) {
 
     if (c.proposedRevisionDraft && c._eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE') {
       const dBox = makeEl('div', 'draft-box');
-      dBox.appendChild(makeEl('strong', '', `Proposed Revision Draft (${c.proposedRevisionDraft.sectionHeading}): `));
-      dBox.appendChild(makeEl('p', '', c.proposedRevisionDraft.proposedWording));
+      const dHdr = makeEl('div', 'case-card-header');
+      dHdr.appendChild(
+        makeEl('strong', '', `Proposed Revision Draft · Section: ${c.proposedRevisionDraft.sectionHeading}`)
+      );
+      dHdr.appendChild(makeEl('span', 'pill pill-info', c.proposedRevisionDraft.editType || 'CLARIFICATION_NOTE'));
+      dBox.appendChild(dHdr);
+
+      const diffGrid = makeEl('div', 'revision-diff-grid');
+      const origCol = makeEl('div', 'diff-col diff-col-original');
+      origCol.appendChild(makeEl('span', 'diff-col-label', 'ORIGINAL VERBATIM TECHDOCS EXCERPT'));
+      origCol.appendChild(makeEl('div', '', `"${c.proposedRevisionDraft.originalExcerpt}"`));
+      diffGrid.appendChild(origCol);
+
+      const propCol = makeEl('div', 'diff-col diff-col-proposed');
+      propCol.appendChild(makeEl('span', 'diff-col-label', 'CANDIDATE CLARIFICATION DRAFT'));
+      propCol.appendChild(makeEl('div', '', c.proposedRevisionDraft.proposedWording));
+      diffGrid.appendChild(propCol);
+
+      dBox.appendChild(diffGrid);
       dBox.appendChild(
         makeEl(
           'p',
           'muted',
-          `Engineering Verification: ${c.proposedRevisionDraft.engineeringVerificationQuestion}`
+          `Mandatory Engineering Verification: ${c.proposedRevisionDraft.engineeringVerificationQuestion}`
         )
       );
       card.appendChild(dBox);
@@ -499,16 +1042,20 @@ async function applyRunToUi(run) {
     setStatusPill($('run-status-pill'), 'Idle', 'neutral');
     $('metrics-bar').textContent = 'Run: none | Status: IDLE';
     $('unknown-recovery-banner').hidden = true;
+    renderLegionTopologySvg(null);
     renderDag(null);
+    renderStageTelemetry(null);
     renderEventStream(null);
     renderPatternsAndExports(null);
     renderCaseCards(null);
+    $('btn-launch-run').disabled = !$('input-public-consent').checked;
     return;
   }
 
   const isRunning = run.status === 'RUNNING';
   const isUnknown = run.status === 'INTERRUPTED_NEEDS_DECISION';
   const isPaused = run.status === 'PAUSED';
+  $('btn-launch-run').disabled = isRunning || !$('input-public-consent').checked;
 
   const statusTone = isRunning
     ? 'info'
@@ -521,6 +1068,33 @@ async function applyRunToUi(run) {
     : 'neutral';
   setStatusPill($('run-status-pill'), run.status, statusTone);
 
+  // Reflect live verified LLM activity cleanly even after page reload
+  const completedLlmCount = (run.llmLedger || []).filter(x => x.status === 'COMPLETED').length;
+  const provPill = $('provider-pill');
+  if (
+    completedLlmCount > 0 &&
+    provPill &&
+    (provPill.textContent === 'LLM: Unchecked' || provPill.textContent.startsWith('LLM Active'))
+  ) {
+    setStatusPill(
+      provPill,
+      `LLM Active (${completedLlmCount} ${completedLlmCount === 1 ? 'call' : 'calls'})`,
+      'ok'
+    );
+  }
+  const provAlert = $('provider-alert');
+  if (
+    run.status === 'COMPLETED_PENDING_HUMAN_REVIEW' &&
+    provAlert &&
+    /^(?:Running|Resuming)\s+9-role/i.test(provAlert.textContent || '')
+  ) {
+    setProviderAlert(
+      `Completed run ${run.runId.slice(0, 8)} via ${run.providerSnapshot?.model || 'LLM'} (${completedLlmCount} calls).`,
+      'ok'
+    );
+  }
+
+  const scoutCount = run.scoutSummary?.admittedDocs?.length || 0;
   const mb = $('metrics-bar');
   clearChildren(mb);
   mb.appendChild(makeEl('span', '', `Run: ${run.runId.slice(0, 8)}`));
@@ -535,6 +1109,7 @@ async function applyRunToUi(run) {
       `Gate Loops: ${run.budget.gateIterationsUsed}/${run.budget.maxGateIterations}`
     )
   );
+  mb.appendChild(makeEl('span', '', `Scouted Docs: ${scoutCount}`));
 
   $('unknown-recovery-banner').hidden = !isUnknown;
   $('btn-pause-run').disabled = !isRunning;
@@ -543,7 +1118,9 @@ async function applyRunToUi(run) {
   $('btn-retry-stage').disabled = isRunning || isUnknown;
   $('btn-append-followup').disabled = isRunning || isUnknown;
 
+  renderLegionTopologySvg(run);
   renderDag(run);
+  renderStageTelemetry(run);
   renderEventStream(run);
   renderPatternsAndExports(run);
   renderCaseCards(run);
@@ -579,6 +1156,7 @@ async function sendBackgroundMessage(type, input = {}) {
 }
 
 async function initConsole() {
+  renderLegionTopologySvg(null);
   renderDag(null);
 
   // Load saved provider config
@@ -627,6 +1205,11 @@ async function initConsole() {
           'Note: 192.168.51.18:19443 uses a local Caddy ECC certificate untrusted by default Windows SChannel. Prefer c3dgx0:8000/v1 unless Caddy root CA is installed.',
           'warn'
         );
+      } else if (preset.isExternalCloud) {
+        setProviderAlert(
+          `${preset.label}: paste your API key above (kept RAM-only in session storage) and click Probe /v1/models.`,
+          'muted'
+        );
       } else {
         setProviderAlert('Preset updated. Click Save Endpoint or Probe /v1/models.', 'muted');
       }
@@ -634,7 +1217,8 @@ async function initConsole() {
   });
 
   $('input-public-consent').addEventListener('change', () => {
-    $('btn-launch-run').disabled = !$('input-public-consent').checked;
+    $('btn-launch-run').disabled =
+      state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
   });
 
   $('btn-save-provider').addEventListener('click', async () => {
@@ -658,7 +1242,6 @@ async function initConsole() {
   $('btn-probe-provider').addEventListener('click', async () => {
     try {
       const cfg = readProviderFormSync();
-      // Single-gesture permission request FIRST!
       const granted = await requestOriginsFromGesture([cfg.originPattern]);
       if (!granted) {
         setProviderAlert('Host permission declined for model endpoint.', 'warn');
@@ -700,6 +1283,8 @@ async function initConsole() {
       $('input-goal').value = DEFAULT_PUBLIC_PACK_GOAL;
       $('input-forum-urls').value = VERIFIED_PUBLIC_FORUM_SNAPSHOTS.map(s => s.url).join('\n');
       $('input-official-urls').value = VERIFIED_PUBLIC_TECHDOCS_URLS.join('\n');
+      $('input-max-cases').value = String(VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length);
+      $('input-max-calls').value = '28';
       state.pendingPublicSnapshots = [...VERIFIED_PUBLIC_FORUM_SNAPSHOTS];
 
       const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
@@ -712,11 +1297,41 @@ async function initConsole() {
       }
       await refreshWorkspaceCounts();
       setProviderAlert(
-        'Loaded 5 SHA-256-verified public forum first-posts into local workspace and populated 9 live TechDocs URLs.',
+        `Loaded ${VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length} SHA-256-verified public forum first-posts into local workspace and populated ${VERIFIED_PUBLIC_TECHDOCS_URLS.length} live TechDocs URLs.`,
         'ok'
       );
     } catch (err) {
       setProviderAlert(`Public pack error: ${err.message}`, 'danger');
+    }
+  });
+
+  $('btn-load-zero-url-scout').addEventListener('click', async () => {
+    try {
+      const targetSet = new Set(ZERO_URL_AUTONOMOUS_SCOUT_FORUM_URLS);
+      const selectedSnaps = VERIFIED_PUBLIC_FORUM_SNAPSHOTS.filter(s => targetSet.has(s.url));
+      $('input-goal').value = DEFAULT_PUBLIC_PACK_GOAL;
+      $('input-forum-urls').value = selectedSnaps.map(s => s.url).join('\n');
+      $('input-official-urls').value = '';
+      $('input-auto-scout').checked = true;
+      $('input-max-cases').value = String(selectedSnaps.length);
+      $('input-max-calls').value = '16';
+      state.pendingPublicSnapshots = [...selectedSnaps];
+
+      const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
+      try {
+        for (const snap of selectedSnaps) {
+          await forumStore.append(snap.html, snap.url, inertParserDoc);
+        }
+      } finally {
+        forumStore.close();
+      }
+      await refreshWorkspaceCounts();
+      setProviderAlert(
+        `Zero-URL Autonomous Scout Mode ready: loaded ${selectedSnaps.length} forum questions with ZERO manual TechDocs URLs. TECHDOCS_SCOUT will auto-crawl live techdocs.zebra.com hubs on launch.`,
+        'ok'
+      );
+    } catch (err) {
+      setProviderAlert(`Zero-URL Scout preset error: ${err.message}`, 'danger');
     }
   });
 
@@ -740,6 +1355,31 @@ async function initConsole() {
       setProviderAlert(`Captured author-only forum post: ${receipt.title}`, 'ok');
     } catch (err) {
       setProviderAlert(`Forum tab capture: ${err.message}`, 'danger');
+    }
+  });
+
+  $('btn-discover-forum-links').addEventListener('click', async () => {
+    try {
+      const granted = await requestOriginsFromGesture(['https://developer.zebra.com/*']);
+      if (!granted) throw new Error('Host permission for developer.zebra.com was not granted.');
+      const res = await sendBackgroundMessage('DISCOVER_OPEN_FORUM_LINKS', {});
+      const discovered = res.discoveredForumUrls || [];
+      if (!discovered.length) {
+        setProviderAlert(
+          `No canonical /content/... or /thread/... forum topic links found on ${res.pageUrl || 'open tab'}.`,
+          'warn'
+        );
+        return;
+      }
+      const existing = parseUrlLinesSync('input-forum-urls');
+      const merged = [...new Set([...existing, ...discovered])];
+      $('input-forum-urls').value = merged.join('\n');
+      setProviderAlert(
+        `Discovered ${discovered.length} canonical forum topic URL(s) from open tab (${merged.length} total queued).`,
+        'ok'
+      );
+    } catch (err) {
+      setProviderAlert(`Forum link discovery: ${err.message}`, 'danger');
     }
   });
 
@@ -781,8 +1421,11 @@ async function initConsole() {
       const cfg = readProviderFormSync();
       const forumUrls = parseUrlLinesSync('input-forum-urls');
       const officialUrls = parseUrlLinesSync('input-official-urls');
+      const autoScout = $('input-auto-scout').checked;
       const neededOrigins = [cfg.originPattern];
-      if (officialUrls.length) neededOrigins.push('https://techdocs.zebra.com/*');
+      if (officialUrls.length || autoScout) {
+        neededOrigins.push('https://techdocs.zebra.com/*');
+      }
       const forumSet = new Set(forumUrls.map(u => u.replace(/\/$/, '')));
       const matchingSnapshots = state.pendingPublicSnapshots.filter(s =>
         forumSet.has(s.url.replace(/\/$/, ''))
@@ -804,6 +1447,7 @@ async function initConsole() {
       state.apiKey = key;
 
       $('btn-launch-run').disabled = true;
+      setProviderAlert(`Running 9-role research pipeline via ${cfg.model}...`, 'ok');
       await orchestrator.startRun({
         goal: $('input-goal').value,
         productScope: collectSelectedProductScope(),
@@ -817,16 +1461,18 @@ async function initConsole() {
           officialSnapshots: [],
         },
         budget: {
-          maxCases: Number($('input-max-cases').value) || 5,
+          maxCases: Number($('input-max-cases').value) || 10,
           maxGateIterations: Number($('input-max-iter').value ?? 1),
-          maxModelCalls: Number($('input-max-calls').value) || 14,
+          maxModelCalls: Number($('input-max-calls').value) || 24,
         },
         allowRepeatRuns: $('input-allow-repeat').checked,
+        autoScoutTechDocs: autoScout,
       });
     } catch (err) {
       setProviderAlert(`Launch error: ${err.message}`, 'danger');
     } finally {
-      $('btn-launch-run').disabled = !$('input-public-consent').checked;
+      $('btn-launch-run').disabled =
+        state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
     }
   });
 
@@ -852,6 +1498,7 @@ async function initConsole() {
       }
       const granted = await requestOriginsFromGesture(origins);
       if (!granted) return;
+      setProviderAlert(`Resuming 9-role pipeline via ${cfg.model}...`, 'ok');
       await orchestrator.resumeRun({
         runId: state.activeRun.runId,
         providerConfig: cfg,
@@ -920,7 +1567,9 @@ async function initConsole() {
       const forumUrls = parseUrlLinesSync('input-forum-urls');
       const officialUrls = parseUrlLinesSync('input-official-urls');
       const origins = [cfg.originPattern, 'https://techdocs.zebra.com/*'];
-      if (forumUrls.length) origins.push('https://developer.zebra.com/*');
+      if (forumUrls.length || (state.activeRun.inputs?.forumUrls || []).length) {
+        origins.push('https://developer.zebra.com/*');
+      }
       const granted = await requestOriginsFromGesture(origins);
       if (!granted) return;
       await orchestrator.appendFollowupCases({

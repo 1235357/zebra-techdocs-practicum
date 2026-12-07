@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Zebra TechDocs \u00b7 Multi-Agent Research Harness",
-  "version": "0.54.0",
+  "version": "0.55.0",
   "minimum_chrome_version": "120",
-  "description": "Browser-native 8-role EGM multi-agent research harness for Zebra public forum questions and versioned TechDocs.",
+  "description": "Browser-native 9-role EGM multi-agent research harness with autonomous TechDocs Scout for Zebra public forum questions.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -21,7 +21,7 @@
     "default_path": "harness.html"
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://api.openai.com; frame-src 'none'; base-uri 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://api.openai.com https://generativelanguage.googleapis.com; frame-src 'none'; base-uri 'none'"
   },
   "optional_host_permissions": [
     "http://c3dgx0.cs.northwestern.edu/*",
@@ -31,6 +31,7 @@
     "https://techdocs.zebra.com/*",
     "https://developer.zebra.com/*",
     "https://*.northwestern.edu/*",
-    "https://api.openai.com/*"
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*"
   ]
 }

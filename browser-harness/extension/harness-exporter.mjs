@@ -10,7 +10,7 @@ import {
 } from './domain-skills.mjs';
 
 export const CLIENT_CSV_COLUMNS = Object.freeze([
-  'SPR Key',
+  'Case Ref ID (Public Forum)',
   'Feature/Component',
   'Documentation Root Cause Category',
   'Target TechDocs Page/Section',
