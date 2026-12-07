@@ -1,0 +1,421 @@
+Id: 01M7190M5S2KBHQN1T1DJJQ0BM
+DateString: 2026-11-16T23:00:00.000Z
+Privacy: link
+Speakers: Kristian Hammond - MSAI, Yuxuan Jin, Zhentong Ye
+Sentences: [05:20 - 05:21] Kristian Hammond - MSAI: How you doing?
+[05:27 - 05:32] Yuxuan Jin: Good and doing a.
+[05:33 - 05:33] Kristian Hammond - MSAI: Are your.
+[05:33 - 05:35] Kristian Hammond - MSAI: Are your teammates gonna.
+[05:36 - 05:39] Kristian Hammond - MSAI: What's the expectation in terms of your other teammates being here?
+[05:41 - 05:42] Yuxuan Jin: Will be here.
+[05:43 - 05:49] Yuxuan Jin: He's just finishing his class and he will be here in a couple of minutes.
+[05:49 - 05:50] Kristian Hammond - MSAI: Okay.
+[05:50 - 05:50] Kristian Hammond - MSAI: Awesome.
+[05:51 - 05:57] Yuxuan Jin: Yes.
+[05:57 - 05:58] Yuxuan Jin: It.
+[06:33 - 06:34] Kristian Hammond - MSAI: So actually.
+[06:38 - 06:39] Kristian Hammond - MSAI: So it's not that make you just sit there.
+[06:40 - 06:43] Kristian Hammond - MSAI: So how are things going in general with the project?
+[06:47 - 06:51] Yuxuan Jin: We have as several documents need to submit.
+[06:51 - 07:06] Yuxuan Jin: But for now we are hitting the last stage of making a document like find a way to refine these documents.
+[07:07 - 07:22] Yuxuan Jin: And I'm trying to use the evidence to revise the documents that could possibly be modified if possible.
+[07:23 - 07:34] Yuxuan Jin: And we're trying to make something that the Zepra team could reuse, not just use for a small project.
+[07:36 - 07:40] Yuxuan Jin: So that's what our goal is.
+[07:40 - 07:41] Kristian Hammond - MSAI: That's awesome.
+[07:42 - 07:42] Yuxuan Jin: Yes.
+[07:47 - 07:50] Yuxuan Jin: I could see another teammate.
+[07:50 - 07:51] Yuxuan Jin: He's here and we could start.
+[07:52 - 07:53] Kristian Hammond - MSAI: Yeah, why don't we start?
+[07:53 - 07:55] Kristian Hammond - MSAI: So somebody's just got to give me a quick.
+[07:55 - 07:59] Kristian Hammond - MSAI: I mean it's the same question I ask at the beginning of every meeting.
+[07:59 - 08:01] Kristian Hammond - MSAI: And that is what is the problem you're trying to solve?
+[08:07 - 08:08] Zhentong Ye: Yeah.
+[08:08 - 08:24] Zhentong Ye: For the problem we want to solve, we are serving for our client by providing a kind of framework, a kind of software that can help our client to identify the existing question say some gaps inside their documentations.
+[08:25 - 08:25] Kristian Hammond - MSAI: Awesome.
+[08:25 - 08:26] Kristian Hammond - MSAI: No, that's it.
+[08:26 - 08:27] Kristian Hammond - MSAI: You convinced me.
+[08:27 - 08:28] Kristian Hammond - MSAI: You've convinced me.
+[08:28 - 08:29] Kristian Hammond - MSAI: That was great.
+[08:30 - 08:31] Kristian Hammond - MSAI: That was great.
+[08:32 - 08:33] Kristian Hammond - MSAI: No, that was.
+[08:34 - 08:35] Kristian Hammond - MSAI: You went to the right place.
+[08:35 - 08:38] Kristian Hammond - MSAI: All right, so where are you?
+[08:38 - 08:43] Kristian Hammond - MSAI: Where are you right now in the process and then we'll get to sort of what comes next.
+[08:46 - 08:48] Zhentong Ye: Yeah, I'm trying to share the screen.
+[08:49 - 08:50] Zhentong Ye: Screen.
+[08:50 - 08:50] Zhentong Ye: Screen.
+[09:03 - 09:04] Zhentong Ye: Yep.
+[09:06 - 09:06] Zhentong Ye: Yeah.
+[09:07 - 09:09] Zhentong Ye: So yeah.
+[09:09 - 09:14] Zhentong Ye: Since from the last week our client facing the project has the two deliverable.
+[09:15 - 09:22] Zhentong Ye: First is the concrete documentation improvements that can help their maintainer, their developer to understand what they should be revised.
+[09:23 - 09:32] Zhentong Ye: And the second is to provide an overall analysis of the method we used our team used to find and revise how we find the documentation gaps.
+[09:33 - 09:36] Zhentong Ye: So in the last week meeting we presented this to deliverable.
+[09:37 - 09:43] Zhentong Ye: And then in last Friday the client asked about access the case coverage and then the integration.
+[09:44 - 09:44] Zhentong Ye: So from now.
+[09:44 - 09:50] Zhentong Ye: From now part our program is we can manually to identify the gaps to do.
+[09:50 - 09:52] Zhentong Ye: I mean by manually to testing.
+[09:52 - 09:57] Zhentong Ye: I mean by provide the question the document we can manually investigate the gaps.
+[09:57 - 10:00] Zhentong Ye: However our clients want more.
+[10:00 - 10:05] Zhentong Ye: You know, automatically is a framework that can we build a system.
+[10:05 - 10:09] Zhentong Ye: The Agentix system can help them to provide the forum.
+[10:09 - 10:11] Zhentong Ye: I mean the question the documentations and then our.
+[10:11 - 10:14] Zhentong Ye: Our system can generally.
+[10:14 - 10:16] Zhentong Ye: And then to don't don't.
+[10:16 - 10:17] Zhentong Ye: Don't need to be interrupted.
+[10:17 - 10:23] Zhentong Ye: And then by providing this kind of say the outcome to do the analysis.
+[10:24 - 10:27] Zhentong Ye: So I'd like to share here.
+[10:28 - 10:35] Zhentong Ye: It is a kind of example here Screen is a kind of the case we development.
+[10:37 - 10:42] Zhentong Ye: It was inspired by the original file shared by our client.
+[10:42 - 10:44] Zhentong Ye: They have an Excel sheet.
+[10:44 - 10:51] Zhentong Ye: In that sheet they collected all the questions saying what are the root cause the question internally.
+[10:52 - 10:56] Zhentong Ye: And then also they provided the recommended action that that what they should down.
+[10:56 - 11:01] Zhentong Ye: So I collect this kind of table as a kind of deliverable in each table.
+[11:02 - 11:04] Zhentong Ye: I deploy it in the website.
+[11:04 - 11:06] Zhentong Ye: Yeah, I can get it.
+[11:06 - 11:10] Zhentong Ye: And then in that form I can click detail to show for each one.
+[11:10 - 11:15] Zhentong Ye: Just like I can click this and then jump into the pages.
+[11:15 - 11:17] Zhentong Ye: So this is a kind of.
+[11:18 - 11:28] Kristian Hammond - MSAI: Just, you know, you're still showing me that sort of that first page of your PowerPoint doc.
+[11:28 - 11:29] Kristian Hammond - MSAI: Are you trying to show.
+[11:29 - 11:30] Kristian Hammond - MSAI: Are you showing me something else?
+[11:31 - 11:32] Zhentong Ye: Oh yeah, I'm sorry.
+[11:34 - 11:36] Zhentong Ye: Let me try to change the type of the sharing.
+[11:36 - 11:38] Zhentong Ye: I need to share the screen.
+[11:38 - 11:41] Zhentong Ye: Yeah, and then the zoom it specified this thing.
+[11:41 - 11:42] Kristian Hammond - MSAI: Yeah,.
+[11:42 - 11:44] Zhentong Ye: The screen here,.
+[11:44 - 11:45] Kristian Hammond - MSAI: No zoom locks you in.
+[11:45 - 11:46] Kristian Hammond - MSAI: You make a decision and it's like.
+[11:46 - 11:48] Zhentong Ye: Oh great, great.
+[11:48 - 11:48] Zhentong Ye: Yeah.
+[11:49 - 11:51] Zhentong Ye: Here, let me explain the things again.
+[11:52 - 11:53] Zhentong Ye: This is what we mentioned before.
+[11:54 - 11:59] Zhentong Ye: The first deliverable is exactly the revision the updated documentations.
+[11:59 - 12:05] Zhentong Ye: So in here a table say manually, it shows some of the root causes.
+[12:05 - 12:08] Zhentong Ye: I click this, I click the link.
+[12:10 - 12:12] Zhentong Ye: There's some panel here.
+[12:13 - 12:20] Zhentong Ye: And then the same thing I can show you where it is the updated documentations be looked like.
+[12:21 - 12:23] Zhentong Ye: For example, here is this archive.
+[12:23 - 12:28] Zhentong Ye: Let me show the revision the detailed revision of the document.
+[12:29 - 12:33] Zhentong Ye: Which sentence may be revised or which sentence needs to be added.
+[12:34 - 12:35] Zhentong Ye: I'd like to show.
+[12:36 - 12:39] Zhentong Ye: So for example, this is the forum case.
+[12:39 - 12:48] Zhentong Ye: It will be linked to the original forum by which say this is the evidence to support about each modification we made.
+[12:49 - 12:53] Zhentong Ye: And then the link is about connecting to each other.
+[12:54 - 12:55] Zhentong Ye: So this is a kind of deliverable.
+[12:56 - 13:03] Zhentong Ye: There are already some cases since this is we are testing around the forum the software part.
+[13:03 - 13:07] Zhentong Ye: So there's something the action needed the first deliverable.
+[13:10 - 13:12] Zhentong Ye: We are collect them all and then trying to increase.
+[13:15 - 13:20] Zhentong Ye: Yeah, there's already some cases I can add a link.
+[13:21 - 13:26] Zhentong Ye: Let me type the link in the chat in this table.
+[13:28 - 13:29] Zhentong Ye: In the table.
+[13:32 - 13:37] Zhentong Ye: Oh yeah, this is the first deliverable kind of examples.
+[13:37 - 13:41] Zhentong Ye: We are still to add more for each documentations.
+[13:41 - 13:45] Zhentong Ye: Yeah, this is a link to the original article.
+[13:47 - 13:49] Zhentong Ye: Yeah, we archive here.
+[13:49 - 13:51] Zhentong Ye: We can check here the original ones HTML.
+[13:51 - 14:00] Zhentong Ye: We archive it and then we revise the things for each sources, what we added and then for each part, why we add the things.
+[14:02 - 14:03] Zhentong Ye: And now the.
+[14:04 - 14:05] Zhentong Ye: Let me share back to the screen.
+[14:07 - 14:07] Zhentong Ye: And now.
+[14:07 - 14:10] Zhentong Ye: Yeah, this is to provide the examples.
+[14:12 - 14:18] Zhentong Ye: And also we are still doing the test.
+[14:22 - 14:25] Zhentong Ye: Yeah, here is the example I showed in the context.
+[14:25 - 14:31] Zhentong Ye: And then now what we are now working on and then what we start is we're trying to.
+[14:32 - 14:33] Zhentong Ye: We're trying to build, to connect it.
+[14:34 - 14:37] Zhentong Ye: First we said that the existing examples are.
+[14:37 - 14:50] Zhentong Ye: We are done this bimanually and then we are now setting up a kind of say a framework, maybe the software, the product that can automatically help our clients to do these kind of things and then provide the same output.
+[14:50 - 14:55] Zhentong Ye: Just like the output of our software will be say a kind of analysis panel.
+[14:55 - 15:02] Zhentong Ye: And then each panel will be say the local web file, web page, the HTML file to collect it.
+[15:02 - 15:05] Zhentong Ye: Say what the revised version of the documentations.
+[15:06 - 15:16] Zhentong Ye: We are trying to, you know, from my side I provided the documentation how to revision, how to revise, find the gap and then how to update it.
+[15:16 - 15:21] Zhentong Ye: And then from Yuchen, my teammate and he will try, he is working on to do the framework.
+[15:21 - 15:27] Zhentong Ye: And now the point is we are trying to find a way to connect to each other just like to alignment about the same output.
+[15:27 - 15:34] Zhentong Ye: So his framework, his software, the output should be the same as what I shown before in the existing evidence.
+[15:35 - 15:35] Kristian Hammond - MSAI: Sure.
+[15:36 - 15:36] Zhentong Ye: Yeah.
+[15:37 - 15:41] Zhentong Ye: This is a part another is.
+[15:44 - 15:47] Zhentong Ye: Yeah, there's something some technical part.
+[15:47 - 15:54] Zhentong Ye: Yeah, we are trying to set up the experiments and then what we want to show is here.
+[15:54 - 16:02] Zhentong Ye: Yeah, from our side we are trying to combine the evidence and the support page revisions.
+[16:02 - 16:08] Zhentong Ye: So so verified framework and then to provide it and the output is a demo passed.
+[16:08 - 16:22] Zhentong Ye: So we are now requesting to our professors May 1st is from our API in the last week, I mean helper provided us the API the large language model we self hosted and then it's a Cuban model.
+[16:22 - 16:28] Zhentong Ye: And then we are now trying to following up whether we have some way to deploy a new large language model.
+[16:28 - 16:40] Zhentong Ye: And I mean the deep seq, the deep seq v4 that flash once and then it can to take the multimodal input not only for the code, the tags, but also for the pictures, the multimodal inputs.
+[16:40 - 16:45] Zhentong Ye: And I think it can help us to more capability to continue doing the product.
+[16:46 - 16:52] Zhentong Ye: This is the first request and another is we noticed that our university providing us request the GPU clusters.
+[16:53 - 16:58] Zhentong Ye: So we are now trying to understand how to enroll and then how to set up a kind of project.
+[16:58 - 17:00] Zhentong Ye: Yeah, for the quest.
+[17:01 - 17:07] Zhentong Ye: These are the two requests our GPU server clusters and then how to join to.
+[17:07 - 17:08] Zhentong Ye: I mean how to use it.
+[17:08 - 17:11] Zhentong Ye: We are now learning to how to say to use the things.
+[17:11 - 17:14] Zhentong Ye: Because I checked the document provided by Aubrey University.
+[17:14 - 17:18] Zhentong Ye: It says that we may join say existing project and then to gain.
+[17:18 - 17:24] Zhentong Ye: So to gain the request to gain the authorizations to use our quest of our.
+[17:24 - 17:25] Zhentong Ye: Provided by our university.
+[17:25 - 17:27] Kristian Hammond - MSAI: And you put in that request.
+[17:30 - 17:32] Zhentong Ye: Sorry, I mean the quest.
+[17:32 - 17:35] Zhentong Ye: We are trying to understand how to use it.
+[17:35 - 17:35] Zhentong Ye: Yeah.
+[17:35 - 17:36] Kristian Hammond - MSAI: Okay.
+[17:38 - 17:41] Kristian Hammond - MSAI: And you've got the API for Quan.
+[17:42 - 17:43] Zhentong Ye: The Quam.
+[17:43 - 17:52] Zhentong Ye: Yeah, Helper, he sent us an email about how to use that and then he also provided us that he is now trying to deploy the deep Seq before.
+[17:52 - 17:56] Zhentong Ye: I mean a more powerful model than the cubic than the existing ones.
+[17:56 - 17:57] Kristian Hammond - MSAI: Yeah, okay.
+[17:57 - 18:00] Zhentong Ye: Yeah, these are the two requests we are trying to seeking for.
+[18:03 - 18:03] Kristian Hammond - MSAI: Alrighty.
+[18:04 - 18:07] Kristian Hammond - MSAI: So you know, so the quest.
+[18:07 - 18:10] Kristian Hammond - MSAI: So and you.
+[18:11 - 18:14] Kristian Hammond - MSAI: Okay, this is excellent.
+[18:15 - 18:16] Kristian Hammond - MSAI: I mean this is really excellent.
+[18:23 - 18:25] Kristian Hammond - MSAI: For the quest for the.
+[18:25 - 18:30] Kristian Hammond - MSAI: For the quest inquiry that you've already.
+[18:30 - 18:31] Kristian Hammond - MSAI: You've sent that in.
+[18:35 - 18:40] Zhentong Ye: It says that I need to I mean join some existing project.
+[18:40 - 18:42] Zhentong Ye: I mean select a PI or something.
+[18:42 - 18:44] Zhentong Ye: Yeah, we are now learning to how to use this.
+[18:45 - 18:45] Zhentong Ye: Yeah, because.
+[18:45 - 18:49] Zhentong Ye: Because we know that there are some say the priority of the users.
+[18:50 - 18:55] Zhentong Ye: For example, it has some name of the C as this kind of project.
+[18:56 - 18:58] Zhentong Ye: If we can join the existing ones, then we can have the access.
+[19:00 - 19:07] Kristian Hammond - MSAI: Okay, can you send me the email the email thread of that conversation.
+[19:12 - 19:13] Zhentong Ye: For the conversation about.
+[19:13 - 19:14] Kristian Hammond - MSAI: For quest.
+[19:14 - 19:16] Zhentong Ye: Oh yeah, for the quest.
+[19:16 - 19:16] Zhentong Ye: Okay.
+[19:16 - 19:18] Zhentong Ye: Yeah, we are trying to figuring out.
+[19:18 - 19:20] Zhentong Ye: Okay, yeah, we keep in mind of this.
+[19:21 - 19:25] Kristian Hammond - MSAI: Okay, this is.
+[19:28 - 19:29] Kristian Hammond - MSAI: This is excellent.
+[19:30 - 19:31] Kristian Hammond - MSAI: So.
+[19:31 - 19:33] Kristian Hammond - MSAI: So exactly what comes.
+[19:33 - 19:33] Kristian Hammond - MSAI: What comes next?
+[19:35 - 19:36] Zhentong Ye: Yeah, for the next.
+[19:36 - 19:39] Zhentong Ye: Now our clients since our last Friday our clients.
+[19:39 - 19:41] Zhentong Ye: Now the thing is that we can.
+[19:41 - 19:53] Zhentong Ye: We now can provide so some kind of the existing say individual revision of the document by our manually finding out and however they need more some overall part in a more generally part it can be.
+[19:53 - 19:53] Zhentong Ye: I mean scale up.
+[19:54 - 20:01] Zhentong Ye: So we need us to build this kind of framework a kind of software to help them to automatically to output.
+[20:01 - 20:01] Zhentong Ye: Yeah.
+[20:01 - 20:06] Zhentong Ye: So Yixuan, you can explain more about their wanted.
+[20:12 - 20:28] Yuxuan Jin: They didn't limit us doing such thing but actually what they need is have the document revised and they are very open to what kind of suggestions we provide.
+[20:29 - 20:30] Yuxuan Jin: So.
+[20:34 - 20:40] Kristian Hammond - MSAI: Oh, go ahead, Go ahead.
+[20:42 - 20:46] Yuxuan Jin: What our customer is trying to do is to find.
+[20:47 - 20:52] Yuxuan Jin: To enlarge the data set that they could provide like this CSV file.
+[20:53 - 21:16] Yuxuan Jin: And as you can see we've shown that there are all these columns and features and I asked them what is the source the recommendation and they Said it's provided by the engineers.
+[21:17 - 21:30] Yuxuan Jin: So the core is they couldn't find some evidence provided in the original document.
+[21:30 - 21:39] Yuxuan Jin: So the engineer have to recommend to revise this document.
+[21:40 - 21:47] Yuxuan Jin: So what we're trying to do, we would like to add something to these documents.
+[21:48 - 21:50] Yuxuan Jin: These are just data set.
+[21:50 - 22:03] Yuxuan Jin: So we were dealing with this to revise document and I would like to make it replicable.
+[22:04 - 22:19] Yuxuan Jin: So whenever they try to use this, Use this revision, they will think about how they're going to automate it.
+[22:20 - 22:29] Yuxuan Jin: So I'm dealing with the automation stuff like are we going to use this approach?
+[22:29 - 22:44] Yuxuan Jin: Or perhaps I'm still exploring how what is the potential approach or algorithm to realize the revision.
+[22:46 - 23:06] Yuxuan Jin: So I'm trying to in the complementary vision that what my teammate could not do like or what is the evidence that will allow them to make this suggestion.
+[23:07 - 23:15] Yuxuan Jin: So I'm trying to utilize something as you could know we could deploy powerful AI models.
+[23:15 - 23:25] Yuxuan Jin: So we're trying to make the AI model to get the evidence and make the make their suggestions.
+[23:26 - 23:28] Yuxuan Jin: That's what I'm trying to explore.
+[23:30 - 23:32] Kristian Hammond - MSAI: Okay, awesome.
+[23:34 - 23:37] Kristian Hammond - MSAI: I mean this sounds good.
+[23:37 - 23:44] Kristian Hammond - MSAI: So right now you need quest access, is that right?
+[23:45 - 23:45] Zhentong Ye: Yeah.
+[23:45 - 23:58] Kristian Hammond - MSAI: Okay, send me the, Send me the email thread where you requested it and we can, you can get hold of, we can get hold of them and talk, talk with them about this.
+[24:00 - 24:01] Kristian Hammond - MSAI: But this sounds, this sounds good.
+[24:01 - 24:02] Kristian Hammond - MSAI: This is very nice.
+[24:04 - 24:05] Kristian Hammond - MSAI: I take it your client is happy.
+[24:05 - 24:06] Kristian Hammond - MSAI: Zebra's happy.
+[24:08 - 24:13] Zhentong Ye: They may happy but what they really wanted maybe some more.
+[24:13 - 24:17] Zhentong Ye: I mean they may expect it more by knowing our progress.
+[24:18 - 24:25] Zhentong Ye: And then we told them we will continue doing the forge in the Winter Quarter and then continue doing something else.
+[24:25 - 24:37] Zhentong Ye: So we provided these situations and then we are now thinking about how to continue doing if we cannot finish it or they wanted us to, I mean continue collaborate more.
+[24:39 - 24:40] Kristian Hammond - MSAI: That's excellent.
+[24:40 - 24:41] Kristian Hammond - MSAI: And you want to continue.
+[24:42 - 24:45] Zhentong Ye: We can do some more project or continue or.
+[24:45 - 24:45] Zhentong Ye: Never mind.
+[24:45 - 24:46] Kristian Hammond - MSAI: Okay.
+[24:46 - 24:50] Zhentong Ye: Yeah, we'll be existing in our, you know, the quarter using the quarter classes.
+[24:51 - 24:54] Kristian Hammond - MSAI: All right, that sounds, that sounds great.
+[24:55 - 24:56] Kristian Hammond - MSAI: That sounds great.
+[24:56 - 24:56] Kristian Hammond - MSAI: All right.
+[24:58 - 25:02] Kristian Hammond - MSAI: Okay, so send me the email thread.
+[25:02 - 25:08] Kristian Hammond - MSAI: You know the, the, the email chain of asking for, you know about Quest and.
+[25:08 - 25:11] Kristian Hammond - MSAI: But this sounds, this sounds excellent.
+[25:12 - 25:15] Kristian Hammond - MSAI: And, and we're talking to Zebra later, later this week.
+[25:16 - 25:18] Kristian Hammond - MSAI: But this really does sound good.
+[25:19 - 25:20] Kristian Hammond - MSAI: All right.
+[25:22 - 25:24] Kristian Hammond - MSAI: Is there anything else you could use for me?
+[25:30 - 25:31] Zhentong Ye: Yes, you should.
+[25:31 - 25:31] Zhentong Ye: Yeah.
+[25:31 - 25:32] Zhentong Ye: You want to say.
+[25:33 - 25:44] Yuxuan Jin: I want to say something that I've sent the email last week but abruptly like I did.
+[25:44 - 25:48] Yuxuan Jin: There's something, some service going.
+[25:48 - 25:57] Yuxuan Jin: What went down while trying to send the email so I'm not sure if the, if you, if you could receive my email or not.
+[25:58 - 26:01] Yuxuan Jin: I actually sent some emails to, To, To.
+[26:01 - 26:04] Yuxuan Jin: To you and Siobhan and Harper.
+[26:04 - 26:07] Yuxuan Jin: I. I'm not sure all, all of you could receive that.
+[26:08 - 26:12] Kristian Hammond - MSAI: Could you just send it again and make sure I have it?
+[26:12 - 26:13] Kristian Hammond - MSAI: Yeah.
+[26:13 - 26:14] Kristian Hammond - MSAI: All right.
+[26:14 - 26:15] Kristian Hammond - MSAI: Thank you.
+[26:15 - 26:16] Yuxuan Jin: Thanks.
+[26:16 - 26:23] Kristian Hammond - MSAI: Yeah, the outage, most stuff went through afterwards, but there are some things that got dropped.
+[26:25 - 26:26] Kristian Hammond - MSAI: All right, so I'll, And I'll.
+[26:26 - 26:28] Kristian Hammond - MSAI: I'll take a look at it and we're, We're.
+[26:29 - 26:30] Kristian Hammond - MSAI: We'll see what we can do in terms of quest.
+[26:31 - 26:31] Kristian Hammond - MSAI: Yeah.
+[26:33 - 26:34] Kristian Hammond - MSAI: Awesome.
+[26:34 - 26:35] Kristian Hammond - MSAI: This is great.
+[26:37 - 26:43] Kristian Hammond - MSAI: This is, you know, this is, this is, this is great.
+[26:45 - 26:46] Zhentong Ye: Maybe know about.
+[26:46 - 26:48] Zhentong Ye: I mean, for the final deliverable.
+[26:48 - 26:51] Zhentong Ye: I mean, the poster and also the video or something.
+[26:51 - 26:54] Zhentong Ye: The detail requirement or say the size.
+[26:56 - 26:59] Yuxuan Jin: What required is the poster and the video.
+[27:00 - 27:03] Yuxuan Jin: But is there something else than that?
+[27:04 - 27:06] Yuxuan Jin: Because we know that we need to make.
+[27:11 - 27:15] Yuxuan Jin: Efficient poster and a video.
+[27:15 - 27:22] Yuxuan Jin: And I remember the Professor Heyman mentioned on class that we might.
+[27:23 - 27:24] Yuxuan Jin: Don't be.
+[27:27 - 27:28] Yuxuan Jin: We wouldn't be.
+[27:31 - 27:31] Yuxuan Jin: Yes.
+[27:31 - 27:35] Yuxuan Jin: If we want to show something that we just show on the stage.
+[27:35 - 27:43] Yuxuan Jin: So what's the extra things that we should prepare if we want to present something other than posters and video?
+[27:44 - 27:46] Kristian Hammond - MSAI: I mean, you want to do a demo?
+[27:48 - 27:51] Yuxuan Jin: Yes, we surely would do some demo.
+[27:52 - 27:53] Zhentong Ye: Okay.
+[27:53 - 27:53] Zhentong Ye: Yeah.
+[27:54 - 27:54] Kristian Hammond - MSAI: Okay.
+[27:55 - 27:58] Kristian Hammond - MSAI: I will actually, I'll send out a note tonight about demos.
+[27:58 - 28:04] Kristian Hammond - MSAI: I mean, you just got to let us know and we'll make sure there's power and additional screens for you.
+[28:05 - 28:18] Kristian Hammond - MSAI: But that, I mean, it'll still be a setup so that there are tables and there are tables and your, you know, you've got your poster and you're talking and, and we'll, but we'll, we'll help.
+[28:18 - 28:22] Kristian Hammond - MSAI: We'll help put together what you need to do a more effective.
+[28:23 - 28:24] Kristian Hammond - MSAI: More effective demo.
+[28:24 - 28:25] Kristian Hammond - MSAI: But I'll, I'll.
+[28:25 - 28:26] Kristian Hammond - MSAI: I'll send that out.
+[28:26 - 28:27] Kristian Hammond - MSAI: I'll send it out.
+[28:27 - 28:27] Kristian Hammond - MSAI: That's great.
+[28:31 - 28:31] Kristian Hammond - MSAI: Okay.
+[28:34 - 28:36] Yuxuan Jin: There's one more thing I would like to ask you.
+[28:37 - 28:38] Kristian Hammond - MSAI: Yeah, sure.
+[28:43 - 28:55] Yuxuan Jin: You mentioned there's a law school project informal class this quarter, and we've noticed that next quarter it would be open again.
+[28:55 - 28:58] Yuxuan Jin: So I'd like to ask the.
+[28:58 - 29:02] Yuxuan Jin: Is the location again in another campus?
+[29:02 - 29:04] Kristian Hammond - MSAI: Yeah, it's in downtown Chicago.
+[29:05 - 29:05] Yuxuan Jin: Oh,.
+[29:05 - 29:06] Zhentong Ye: 497.
+[29:06 - 29:08] Zhentong Ye: 497 In downtown Chicago.
+[29:08 - 29:08] Kristian Hammond - MSAI: Yeah.
+[29:09 - 29:10] Kristian Hammond - MSAI: No, no, no, no, no.
+[29:10 - 29:17] Kristian Hammond - MSAI: Not that, not the, not, not the final, not the final poster session, but the class.
+[29:17 - 29:17] Kristian Hammond - MSAI: The.
+[29:17 - 29:20] Kristian Hammond - MSAI: There's a, There's a class at the law school next.
+[29:20 - 29:27] Kristian Hammond - MSAI: Next in the, in the Winter quarter, as well as there's the Forge class, but there's also a class in the law school in the winter quarter.
+[29:28 - 29:30] Kristian Hammond - MSAI: That is downtown Chicago.
+[29:30 - 29:32] Kristian Hammond - MSAI: No, the presentations are in Evanston.
+[29:33 - 29:33] Yuxuan Jin: Yeah, I know.
+[29:34 - 29:36] Yuxuan Jin: So we're trying to.
+[29:40 - 29:42] Yuxuan Jin: We're having the decisions to.
+[29:45 - 29:46] Yuxuan Jin: To judge if we.
+[29:46 - 29:59] Yuxuan Jin: If we are unable to get involved in that project because my teams are especially would like to have some.
+[30:01 - 30:03] Yuxuan Jin: Some projects to do so he.
+[30:03 - 30:04] Yuxuan Jin: He could get.
+[30:05 - 30:05] Yuxuan Jin: He.
+[30:06 - 30:07] Yuxuan Jin: He need to get busy.
+[30:07 - 30:08] Yuxuan Jin: So.
+[30:09 - 30:16] Yuxuan Jin: But thinking about that this is in another campus, so it would be hard to.
+[30:18 - 30:25] Yuxuan Jin: To spend hours to get there because the only thing we could utilize is to.
+[30:25 - 30:26] Yuxuan Jin: Is through bus.
+[30:27 - 30:28] Yuxuan Jin: So is.
+[30:29 - 30:37] Yuxuan Jin: Or anything, any form of participation, like remotely get involved in that project.
+[30:39 - 30:42] Kristian Hammond - MSAI: No, I mean, that really requires that you go there, unfortunately.
+[30:42 - 30:43] Yuxuan Jin: Oh, right,.
+[30:43 - 30:44] Kristian Hammond - MSAI: Yeah.
+[30:44 - 30:44] Kristian Hammond - MSAI: It's a.
+[30:44 - 30:51] Kristian Hammond - MSAI: It's a very much a studio class where the teams are working together and it's.
+[30:51 - 30:54] Kristian Hammond - MSAI: It's hard when it's hard if you can't get there.
+[30:55 - 30:57] Kristian Hammond - MSAI: I mean, there is the bus that goes there.
+[30:57 - 31:01] Kristian Hammond - MSAI: I'm sorry, Goes to Chicago from tech.
+[31:01 - 31:03] Kristian Hammond - MSAI: It's like 45 minutes.
+[31:03 - 31:08] Kristian Hammond - MSAI: So it is annoying, but it's not horrible.
+[31:10 - 31:11] Yuxuan Jin: Okay.
+[31:13 - 31:13] Zhentong Ye: Okay.
+[31:13 - 31:14] Zhentong Ye: Yeah,.
+[31:14 - 31:15] Yuxuan Jin: That's it.
+[31:15 - 31:15] Zhentong Ye: Yeah.
+[31:15 - 31:16] Zhentong Ye: Oh, that's great.
+[31:16 - 31:17] Zhentong Ye: We are trying to.
+[31:17 - 31:18] Zhentong Ye: Management as a classes.
+[31:18 - 31:19] Kristian Hammond - MSAI: Oh, yeah, No, I understand.
+[31:19 - 31:20] Kristian Hammond - MSAI: Okay.
+[31:20 - 31:21] Kristian Hammond - MSAI: I understand.
+[31:21 - 31:22] Kristian Hammond - MSAI: Okay.
+[31:26 - 31:27] Kristian Hammond - MSAI: This is great.
+[31:29 - 31:30] Kristian Hammond - MSAI: Thank you.
+[31:30 - 31:41] Kristian Hammond - MSAI: It seems like you've really been moving forward and I know you're not finished, but this is really terrific progress.
+[31:42 - 31:43] Zhentong Ye: Oh, yeah, great.
+[31:43 - 31:43] Zhentong Ye: Yeah.
+[31:43 - 31:46] Zhentong Ye: Because I mean, both Yishen and I, we are thinking to.
+[31:46 - 31:54] Zhentong Ye: I mean, we are computer science students, the master students, and we are trying to do some extra quarter to do our project.
+[31:54 - 31:56] Zhentong Ye: So we are now trying to gain, you know, the experiments.
+[31:57 - 31:58] Zhentong Ye: Yeah.
+[31:58 - 31:59] Zhentong Ye: So.
+[31:59 - 32:01] Yuxuan Jin: The reason why we try to have.
+[32:02 - 32:09] Yuxuan Jin: Have these projects is that we might need to extend these our term of study.
+[32:09 - 32:11] Yuxuan Jin: So it will be.
+[32:13 - 32:14] Yuxuan Jin: It would be.
+[32:15 - 32:21] Yuxuan Jin: We will appreciate that if there's a chance to get involved and have our.
+[32:24 - 32:33] Yuxuan Jin: Some kind of committee that will allow us to do the project and extend our study term.
+[32:34 - 32:34] Kristian Hammond - MSAI: Okay.
+[32:34 - 32:35] Yuxuan Jin: Yeah,.
+[32:38 - 32:40] Kristian Hammond - MSAI: I think that we could.
+[32:40 - 32:41] Kristian Hammond - MSAI: I mean, we can talk.
+[32:41 - 32:45] Kristian Hammond - MSAI: We can talk more about that, but that I think.
+[32:45 - 32:46] Kristian Hammond - MSAI: No, I understand.
+[32:47 - 32:48] Kristian Hammond - MSAI: And we're.
+[32:48 - 32:56] Kristian Hammond - MSAI: I mean, part of what we're trying to do here is actually to help with that, with all the issues having to do with extending study.
+[32:56 - 32:56] Kristian Hammond - MSAI: Extending.
+[32:57 - 33:03] Kristian Hammond - MSAI: I mean, your time in school and avoiding, you know, all.
+[33:03 - 33:05] Kristian Hammond - MSAI: Everything having to do with visa issues.
+[33:07 - 33:08] Kristian Hammond - MSAI: So I. I understand.
+[33:10 - 33:10] Kristian Hammond - MSAI: All right.
+[33:13 - 33:14] Zhentong Ye: Oh, yeah, yeah, that's great.
+[33:14 - 33:15] Zhentong Ye: Oh, yeah.
+[33:15 - 33:23] Zhentong Ye: We are trying to find a way because our students must to finalize our track before, you know, say the march, maybe not.
+[33:23 - 33:26] Zhentong Ye: I mean, the spring quarter, the middle of the screen quarter.
+[33:26 - 33:30] Zhentong Ye: We have to decide which track we want to choose to choose.
+[33:30 - 33:33] Zhentong Ye: I mean, the thesis track, the project track or the course based.
+[33:33 - 33:35] Zhentong Ye: Yeah, we are now finding out.
+[33:35 - 33:35] Zhentong Ye: Yeah,.
+[33:35 - 33:36] Yuxuan Jin: Yeah,.
+[33:37 - 33:38] Kristian Hammond - MSAI: Yeah.
+[33:38 - 33:40] Kristian Hammond - MSAI: We'll figure it out well before then.
+[33:42 - 33:44] Kristian Hammond - MSAI: We'll figure that out well before then.
+[33:45 - 33:45] Kristian Hammond - MSAI: So.
+[33:46 - 33:50] Kristian Hammond - MSAI: Yeah, no, I'm dealing with the same thing with msai.
+[33:51 - 33:52] Zhentong Ye: Yeah, yeah, that's great.
+[33:52 - 33:53] Zhentong Ye: Yeah.
+[33:54 - 33:55] Kristian Hammond - MSAI: All right, cool.
+[33:56 - 33:58] Zhentong Ye: Yeah, we have no problem now.
+[33:58 - 33:58] Kristian Hammond - MSAI: All right.
+[33:59 - 34:00] Kristian Hammond - MSAI: Then I'm going to go away.
+[34:00 - 34:01] Kristian Hammond - MSAI: This is great.
+[34:01 - 34:02] Kristian Hammond - MSAI: This is great, guys.
+[34:02 - 34:02] Kristian Hammond - MSAI: This is really nice.
+[34:05 - 34:05] Kristian Hammond - MSAI: This is.
+[34:05 - 34:07] Kristian Hammond - MSAI: This was a great way to finish off my day.
+[34:09 - 34:10] Kristian Hammond - MSAI: Really, really nice work.
+[34:11 - 34:12] Kristian Hammond - MSAI: All right.
+[34:12 - 34:13] Kristian Hammond - MSAI: Okay.
+[34:14 - 34:16] Kristian Hammond - MSAI: And with that, I am going to go away.
+[34:17 - 34:18] Kristian Hammond - MSAI: Oh, go ahead.
+[34:19 - 34:19] Zhentong Ye: Oh, yeah, yeah.
+[34:19 - 34:20] Zhentong Ye: Thanks a lot.
+[34:20 - 34:20] Zhentong Ye: Yeah, yeah.
+[34:20 - 34:21] Kristian Hammond - MSAI: And no.
+[34:21 - 34:21] Zhentong Ye: Problem now.
+[34:21 - 34:33] Zhentong Ye: Yeah.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
