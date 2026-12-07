@@ -31,3 +31,24 @@ DeepSeek Harness (DSH) source is useful for hooks, subagents, skills and goals; 
 
 ## Deliverable archive and readback
 Companion archive contains local extension source snapshots, local regression suite and fixture inputs, public-evidence development receipts, customer report material and selected operating guides. No private meeting transcript, raw customer ticket or secret. SHA and split-part manifest are authoritative. Reconstruct the exact archive, verify digest and extract into a fresh project directory. Run the node test suite from the compatibility directory (not the parent directory); install only pinned reviewed package dependencies as needed. Browser and actual model acceptance require separate setup and authorization.
+
+### Restore and verify from this branch
+
+Clone or download the private handoff branch using your existing authorized GitHub account. From the repository root, run:
+
+```sh
+python handoff/2026-12-07/RESTORE.py ../zebra-handoff-restored
+cd ../zebra-handoff-restored/zebra-harness-compat-dec6
+# Install only reviewed pinned dependencies if needed, then:
+node --test *.test.mjs
+```
+
+The restore script checks all 11 part digests, the full 458,900-byte archive SHA-256, the safe file list, and each of 2,534 restored files. All parts were read back independently from GitHub and matched exactly. Local restore succeeded. The complete local 143-test suite passed before packing; no fresh installed-browser/live-model acceptance is implied.
+
+- [Customer findings](CUSTOMER_FINDINGS.md) (same final source Markdown as in archive)
+- [Customer quick start](QUICK_START.md)
+- [Manifest](ARCHIVE_MANIFEST.json) · [Restore utility](RESTORE.py)
+- [Existing public site archive](https://github.com/1235357/zebra-public-site-archive) · [Existing public method/pilot repository](https://github.com/1235357/cs496-evidence-agent)
+
+### Scope of archived and external artifacts
+The archive includes 31 extension snapshots/deltas from the control-panel rewrite through the latest isolated candidate, historical test dependencies and fixtures, the final customer report PDF/Markdown and customer quick start. It does not replicate the entire vendor website, raw forum archive, private transcripts, external customer communications, model weights, or large school recording assets. These are distinct data sources and deliverables; do not claim they were published or received by a customer. The companion artifact inventory records their exact names and checksums where available.
