@@ -1,0 +1,445 @@
+Id: 01M8JSYX49CYSKYSM43JMS4C5B
+DateString: 2026-12-04T16:30:00.000Z
+Privacy: link
+Speakers: Wei, Catherine, Yuxuan Jin, Zhentong Ye
+Sentences: [00:01 - 00:02] Wei, Catherine: Hello.
+[00:02 - 00:03] Wei, Catherine: Hello.
+[00:10 - 00:11] Wei, Catherine: Hi, Shan.
+[00:12 - 00:14] Wei, Catherine: Are we expecting anyone else?
+[00:16 - 00:17] Yuxuan Jin: Maybe.
+[00:17 - 00:18] Yuxuan Jin: Wait for Jen home.
+[00:27 - 00:43] Wei, Catherine: Raj isn't able to join, so we'll just make sure I can supply the outputs to him so that he can see the results of this project that you guys have been working on.
+[00:58 - 01:04] Wei, Catherine: Maybe we'll give another minute or two to see if Gentle will join.
+[01:09 - 01:11] Wei, Catherine: Is it just both of you working on this?
+[01:13 - 01:19] Yuxuan Jin: I guess so, because people are working on.
+[01:19 - 01:21] Yuxuan Jin: We're working on something else.
+[01:21 - 01:23] Yuxuan Jin: I guess it's just both of us.
+[01:23 - 01:30] Wei, Catherine: Ah, So how much of this is part of your grade?
+[01:35 - 01:36] Yuxuan Jin: Completely.
+[01:36 - 01:37] Yuxuan Jin: Totally.
+[01:40 - 01:42] Wei, Catherine: Wait, so this consists of 100% of your grade?
+[01:43 - 01:44] Yuxuan Jin: Yes, 100%.
+[01:47 - 01:48] Wei, Catherine: But this was just.
+[01:49 - 01:50] Wei, Catherine: No, well, I mean.
+[01:51 - 01:52] Wei, Catherine: I mean part of your.
+[01:53 - 01:54] Wei, Catherine: For the entire semester.
+[01:55 - 01:57] Yuxuan Jin: Ah, entire semester.
+[01:57 - 01:58] Yuxuan Jin: This is a quarter.
+[01:59 - 02:00] Wei, Catherine: Oh, I see.
+[02:13 - 02:15] Wei, Catherine: So did the others move on to a different project or.
+[02:17 - 02:17] Yuxuan Jin: No,.
+[02:17 - 02:19] Wei, Catherine: They essentially just don't get credit.
+[02:21 - 02:22] Yuxuan Jin: Yes, you're right.
+[02:22 - 02:24] Yuxuan Jin: They just don't get credit.
+[02:26 - 02:29] Yuxuan Jin: I don't know why people is not.
+[02:30 - 02:31] Yuxuan Jin: They're not.
+[02:31 - 02:32] Yuxuan Jin: They're not coming.
+[02:35 - 02:44] Yuxuan Jin: If they don't come, then I'm really don't really not sure what I can provide.
+[02:57 - 03:00] Wei, Catherine: In that case, how would you like to move forward?
+[03:05 - 03:10] Yuxuan Jin: Wait, maybe I could give him a call.
+[03:11 - 03:19] Yuxuan Jin: Just hold a second, let me try to call him because I wouldn't be able to deliver it.
+[03:20 - 03:24] Yuxuan Jin: There's only one beyond fear.
+[03:24 - 03:25] Yuxuan Jin: It'll be not fair.
+[03:25 - 03:28] Yuxuan Jin: So it Just hold on a couple of minutes.
+[03:29 - 03:30] Yuxuan Jin: Give Gentle a call.
+[03:31 - 03:31] Wei, Catherine: Okay.
+[06:06 - 06:07] Wei, Catherine: Hi, gentle.
+[06:08 - 06:08] Yuxuan Jin: Hi.
+[06:10 - 06:11] Yuxuan Jin: Hi gentle.
+[06:16 - 06:17] Yuxuan Jin: As you can see, he.
+[06:19 - 06:20] Yuxuan Jin: He just woke up.
+[06:24 - 06:24] Zhentong Ye: Yeah,.
+[06:26 - 06:27] Yuxuan Jin: Let me grab a file.
+[06:30 - 06:30] Zhentong Ye: The thing.
+[06:44 - 06:54] Yuxuan Jin: Oh, we could not access this comment but we would like to show you some extension.
+[07:03 - 07:03] Wei, Catherine: Okay,.
+[07:04 - 07:05] Yuxuan Jin: So.
+[07:25 - 07:26] Yuxuan Jin: How about email?
+[07:26 - 07:28] Yuxuan Jin: I could send you a.
+[07:28 - 07:29] Zhentong Ye: I'm trying to.
+[07:30 - 07:31] Yuxuan Jin: Yeah,.
+[07:36 - 07:41] Zhentong Ye: I mean there are some technical problem about the plugin here.
+[07:43 - 07:45] Zhentong Ye: There are some prototype here.
+[07:49 - 07:50] Zhentong Ye: That's interesting.
+[08:22 - 08:23] Yuxuan Jin: Okay,.
+[08:25 - 08:30] Zhentong Ye: Yeah, because we are trying to record a video to show the.
+[08:31 - 08:35] Zhentong Ye: The effect the demonstration about the progress.
+[08:39 - 08:45] Zhentong Ye: But now because I. Yeah, since our previous meeting we noticed that.
+[08:45 - 08:47] Zhentong Ye: I mean Raj wanted us to.
+[08:47 - 08:51] Zhentong Ye: Trying to find some of the common pattern behind I mean the existing document.
+[08:51 - 08:53] Zhentong Ye: And also I'm trying to.
+[08:53 - 08:58] Zhentong Ye: We are trying to develop a kind of say the harness the software a kind of the.
+[08:59 - 09:05] Zhentong Ye: A kind of say the Chrome plugin to help us to just kind of a harness.
+[09:06 - 09:11] Zhentong Ye: Just to provide the API, provide the large language models and then the software.
+[09:11 - 09:14] Zhentong Ye: The plugin can help us to automatically handle.
+[09:14 - 09:22] Zhentong Ye: To go through the website to collect the pages and then trying to do some.
+[09:22 - 09:26] Zhentong Ye: Provide some draft the revisions to find the patterns.
+[09:26 - 09:29] Zhentong Ye: That's what Our teams are thinking about a kind of deliverable.
+[09:29 - 09:33] Zhentong Ye: I mean not only the reports we provided.
+[09:35 - 09:43] Zhentong Ye: So it means that everything is based on your browser and every data is your local.
+[09:43 - 09:53] Zhentong Ye: You just need a browser and then using the plugin it will automatically handle the whole process using by agent.
+[09:53 - 09:58] Zhentong Ye: Yeah, so this I'm trying to develop but now the problem is that.
+[10:00 - 10:06] Zhentong Ye: The problem is that I find some.
+[10:08 - 10:14] Zhentong Ye: Is now some compelling problem which means that I cannot directly to install the plugin.
+[10:16 - 10:17] Zhentong Ye: Yeah, this is.
+[10:17 - 10:23] Zhentong Ye: I mean we are intending to show our demo today but now I facing some problem here.
+[10:28 - 10:32] Wei, Catherine: Okay, well.
+[10:32 - 10:35] Zhentong Ye: Yeah, just like Eisha said, if needed I can.
+[10:36 - 10:38] Zhentong Ye: Yeah I can email you the.
+[10:38 - 10:41] Zhentong Ye: I mean a few times later.
+[10:42 - 10:57] Yuxuan Jin: Yeah, I tried to email to Kathy but somehow I couldn't send either through neither through this conversation or the email.
+[10:57 - 11:13] Yuxuan Jin: So I. I don't know what's happening but it will be a little bit hard to show you if we just share the screen because it'll be some test your.
+[11:13 - 11:20] Yuxuan Jin: Your engineers would do and we're still trying to polish it up.
+[11:21 - 11:22] Zhentong Ye: Yeah, we'd like to show you.
+[11:22 - 11:33] Zhentong Ye: I mean the extension itself but now I. Yeah we intended to share and send the prototype the zip file.
+[11:33 - 11:36] Zhentong Ye: You just unzip it and then load unpack in the.
+[11:36 - 11:36] Yuxuan Jin: Prom.
+[11:37 - 11:38] Zhentong Ye: It will automatically to.
+[11:38 - 11:40] Zhentong Ye: I mean to load the extension so.
+[11:40 - 11:41] Zhentong Ye: But now.
+[11:41 - 11:42] Zhentong Ye: Yeah, I'm sure.
+[11:42 - 11:44] Zhentong Ye: Yeah there's some problem so we.
+[11:44 - 11:45] Yuxuan Jin: Just do this.
+[11:45 - 11:57] Yuxuan Jin: Yeah we'll have the instruction in the files but I. I don't know because maybe the security protection.
+[11:57 - 11:59] Yuxuan Jin: I couldn't send the.
+[12:00 - 12:02] Yuxuan Jin: The zip file to Petty.
+[12:02 - 12:04] Yuxuan Jin: I. I don't know what.
+[12:04 - 12:05] Yuxuan Jin: What's going on?
+[12:07 - 12:07] Yuxuan Jin: Yeah.
+[12:12 - 12:20] Wei, Catherine: Well, rather than spend time on this call I guess it doesn't sound like you guys have anything that you could really show at this point.
+[12:21 - 12:22] Zhentong Ye: Ah, yeah, there are some incident.
+[12:22 - 12:24] Zhentong Ye: Yeah yeah, I'm sorry about this.
+[12:24 - 12:25] Zhentong Ye: Yeah yeah that's my part.
+[12:26 - 12:28] Zhentong Ye: It compiles for some problem.
+[12:28 - 12:29] Yuxuan Jin: Oh, we're.
+[12:30 - 12:30] Yuxuan Jin: Yeah.
+[12:30 - 12:32] Yuxuan Jin: Kathy, I'd just like to.
+[12:33 - 12:34] Yuxuan Jin: We did try.
+[12:34 - 12:45] Yuxuan Jin: We did prepare something but I don't know is there any way you could receive the zip file?
+[12:46 - 12:57] Zhentong Ye: I mean say maybe on the other hand Catherine, you describe what kind of say extension or some kind of tool you wanted.
+[12:57 - 13:00] Zhentong Ye: I mean you are willing to be of help.
+[13:00 - 13:02] Zhentong Ye: I mean say or say the.
+[13:03 - 13:04] Zhentong Ye: The front end and the back end.
+[13:04 - 13:05] Zhentong Ye: Yeah, I mean it can be.
+[13:05 - 13:07] Zhentong Ye: I mean it doesn't need any kind of database.
+[13:07 - 13:11] Zhentong Ye: It can be serverless and only based on the browser.
+[13:11 - 13:12] Zhentong Ye: Yeah.
+[13:12 - 13:19] Zhentong Ye: Adjust to a kind of small tools and powered by large language models and they're working as an agent to collect.
+[13:19 - 13:27] Zhentong Ye: I mean it can go through the browser with inside and then store everything locally.
+[13:27 - 13:43] Zhentong Ye: I mean the output can be a zip file, it is some analysis kind of say the pattern defined it and then each revision draft they will all be compacted just like the live demo we showed in previous our sharing.
+[13:43 - 13:54] Zhentong Ye: I mean the demo website and it will just like something the output, the outcome, the extension.
+[13:54 - 14:14] Zhentong Ye: It can be provide a zip file that containing some, you know, the demo, the demonstration, the draft or anything or do you have any other kind of say or directions or you are trying to thinking about, I mean in the perspective of the user?
+[14:17 - 14:29] Wei, Catherine: Well, this was I guess really more of an analysis of our documentation to determine where or if improvements can be made.
+[14:30 - 14:50] Wei, Catherine: If there's any general patterns that could help us identify, you know, certain gaps in the documentation or what specific challenges we can tackle to help improve the documentation.
+[14:52 - 14:54] Wei, Catherine: So I mean this was just left up to.
+[14:55 - 15:04] Wei, Catherine: I'm not an AI expert, I don't have any AI background so I couldn't provide you any guidance there.
+[15:04 - 15:16] Wei, Catherine: We were kind of leaving it up to you guys to figure out what might be the best way to present this or tackle this problem.
+[15:18 - 15:25] Wei, Catherine: So I'm not sure what you're looking for from my perspective.
+[15:28 - 15:28] Zhentong Ye: Okay.
+[15:28 - 15:29] Zhentong Ye: Yeah,.
+[15:29 - 15:43] Wei, Catherine: We were just looking for a reporter results of what you guys have found and what kind of progress you made and how you reached certain conclusions.
+[15:46 - 15:46] Zhentong Ye: Okay.
+[15:46 - 15:48] Zhentong Ye: Yeah, for the report part it may be.
+[15:48 - 16:04] Zhentong Ye: No, I mean it's not hard yet because we are trying to finding to develop a tool that can be used in the future and then it can be easier be a kind of assessment to maintain that that's you know, that's the part we are trying to develop about.
+[16:05 - 16:12] Zhentong Ye: So yeah, for the pattern we find and then for the gap we find for the proposed revision.
+[16:14 - 16:16] Zhentong Ye: Yeah, we are also provide this.
+[16:16 - 16:23] Zhentong Ye: Okay, so you can just like as you said you can send the email to Catherine.
+[16:23 - 16:23] Zhentong Ye: Yeah.
+[16:23 - 16:24] Zhentong Ye: Or you cannot.
+[16:25 - 16:26] Yuxuan Jin: I couldn't, I try.
+[16:30 - 16:31] Yuxuan Jin: I can't.
+[16:33 - 16:34] Wei, Catherine: So why can't you send the email?
+[16:36 - 16:41] Yuxuan Jin: Yeah, somehow Kathy's email blocked my file.
+[16:41 - 16:43] Yuxuan Jin: So that's the main point.
+[16:45 - 16:47] Wei, Catherine: Maybe if you come zip the file.
+[16:47 - 16:49] Wei, Catherine: What file are you sending?
+[16:51 - 16:59] Yuxuan Jin: We're trying to figure out if we have any further problem we will reach out to you.
+[16:59 - 17:18] Yuxuan Jin: And I also I still couldn't send the file in this common zone because the main reason is it will block the outside access.
+[17:20 - 17:22] Wei, Catherine: So what kind of file are you trying to send?
+[17:22 - 17:23] Yuxuan Jin: A zip file.
+[17:24 - 17:32] Yuxuan Jin: It's a prototype of the extension and the usage instruction.
+[17:32 - 17:45] Yuxuan Jin: I was still trying to polish it up, but just for your engineer to test if you could deploy it in your environment.
+[17:47 - 17:52] Wei, Catherine: Oh, so this is something that has to be deployed in our environment in order to be able to see the report.
+[17:55 - 17:57] Yuxuan Jin: It's not the report stuff.
+[17:59 - 17:59] Yuxuan Jin: As I say.
+[17:59 - 18:12] Yuxuan Jin: On Monday we're trying to polish up a two or three minutes video, but it's just the introduction of stuff.
+[18:14 - 18:14] Yuxuan Jin: The report.
+[18:18 - 18:21] Yuxuan Jin: Actually we will do a report stuff.
+[18:23 - 18:33] Yuxuan Jin: We already had our poster and a plan of the video and we're trying to present it next Monday on campus.
+[18:33 - 18:33] Yuxuan Jin: But.
+[18:35 - 18:40] Yuxuan Jin: But I'm not sure what's the best way for you to receive this.
+[18:41 - 18:46] Yuxuan Jin: I actually made an extension, but it's not that perfect.
+[18:47 - 18:54] Yuxuan Jin: And I'm still trying to figure out what's going on to exit to.
+[18:54 - 18:54] Yuxuan Jin: To.
+[18:54 - 18:55] Yuxuan Jin: To let you access that.
+[18:56 - 18:57] Yuxuan Jin: So.
+[18:58 - 19:06] Wei, Catherine: Okay, so you're trying to send a video to me and it's not coming in through chat and you zipped it up.
+[19:06 - 19:11] Yuxuan Jin: Yes, I, we, we will find out why.
+[19:12 - 19:14] Yuxuan Jin: But for.
+[19:14 - 19:14] Wei, Catherine: What is.
+[19:15 - 19:16] Wei, Catherine: What is the reason?
+[19:16 - 19:18] Wei, Catherine: What's the error that you're receiving when you're.
+[19:19 - 19:20] Wei, Catherine: It blocked.
+[19:20 - 19:20] Yuxuan Jin: The outside.
+[19:21 - 19:22] Yuxuan Jin: Yeah, outside access.
+[19:23 - 19:26] Yuxuan Jin: It blocked because the security reason.
+[19:27 - 19:30] Wei, Catherine: So it just blocks you from sending any zip file?
+[19:30 - 19:31] Yuxuan Jin: Yeah.
+[19:31 - 19:32] Yuxuan Jin: Yes.
+[19:34 - 19:35] Wei, Catherine: That sounds odd.
+[19:35 - 19:36] Wei, Catherine: How big is the zip file.
+[19:43 - 19:43] Yuxuan Jin: Check?
+[19:47 - 19:49] Wei, Catherine: And it has a zip extension.
+[19:52 - 19:59] Yuxuan Jin: The whole zip packet is built 512kb not.
+[19:59 - 20:00] Yuxuan Jin: Not that big.
+[20:00 - 20:00] Yuxuan Jin: It's just.
+[20:02 - 20:04] Yuxuan Jin: It blocked my access because.
+[20:04 - 20:05] Yuxuan Jin: Security reason.
+[20:07 - 20:07] Yuxuan Jin: Yes.
+[20:08 - 20:10] Wei, Catherine: And how about sending it through email?
+[20:11 - 20:11] Yuxuan Jin: Yeah,.
+[20:11 - 20:12] Wei, Catherine: The email.
+[20:12 - 20:21] Yuxuan Jin: I also abrupt it to something similar so I don't.
+[20:21 - 20:23] Yuxuan Jin: Don't know how to deal with that.
+[20:24 - 20:29] Yuxuan Jin: Maybe is there security reason?
+[20:30 - 20:40] Wei, Catherine: Well, generally we would be able to accept zip files, so I don't see why that would be a blocker.
+[20:42 - 20:45] Wei, Catherine: Can you create a screenshot of the error and send that to me?
+[20:46 - 20:47] Yuxuan Jin: Okay.
+[20:49 - 20:52] Wei, Catherine: For both the teams and email.
+[21:06 - 21:12] Wei, Catherine: So at this point it doesn't sound like there's anything that you guys can show at this point.
+[21:12 - 21:13] Zhentong Ye: Yeah, at this point.
+[21:13 - 21:15] Zhentong Ye: Yeah, yeah, we are fixing it soon.
+[21:15 - 21:16] Zhentong Ye: Yeah.
+[21:16 - 21:17] Zhentong Ye: Okay.
+[21:18 - 21:18] Wei, Catherine: Okay.
+[21:18 - 21:25] Wei, Catherine: So I don't think it doesn't seem like, you know, it's necessary for us to continue on this call.
+[21:28 - 21:29] Wei, Catherine: I'm not sure how.
+[21:29 - 21:38] Wei, Catherine: What you guys would want to do moving forward considering today's the last day for this project.
+[21:41 - 21:43] Zhentong Ye: Yeah, for the deliverable, we'll send you via email.
+[21:43 - 21:46] Zhentong Ye: I mean the video, the link, the zip file or anything.
+[21:46 - 21:52] Zhentong Ye: Yeah, Okay.
+[21:52 - 21:54] Wei, Catherine: Yes, you can provide instructions.
+[21:55 - 22:03] Wei, Catherine: Here's the video and like provide information on what you're supplying and you know what we would do with the files, if anything.
+[22:03 - 22:04] Yuxuan Jin: Yes.
+[22:05 - 22:11] Yuxuan Jin: If the video will work, we'll may try to replace with the video.
+[22:12 - 22:15] Yuxuan Jin: Replace the live demonstration with the video.
+[22:16 - 22:18] Yuxuan Jin: That would be efficient.
+[22:19 - 22:20] Wei, Catherine: Okay.
+[22:20 - 22:20] Wei, Catherine: Yeah.
+[22:20 - 22:28] Wei, Catherine: Because we're not looking to implement, you know, I'm not sure what kind of implementation you guys were referring to for us to do for this project.
+[22:28 - 22:58] Wei, Catherine: We're more looking for, like, results of, you know, your findings and analysis and, you know, what, what we would do with that, We would review that and determine how to digest that and consume it and whether, you know, we can make the improvements moving forward.
+[23:00 - 23:01] Yuxuan Jin: Okay, sounds good.
+[23:06 - 23:06] Wei, Catherine: Okay.
+[23:08 - 23:09] Wei, Catherine: Okay.
+[23:09 - 23:09] Wei, Catherine: Yeah.
+[23:09 - 23:14] Wei, Catherine: If you could send that to myself and Raj and best of luck to you guys.
+[23:15 - 23:17] Wei, Catherine: I guess it sounds like this will be our last call.
+[23:19 - 23:19] Yuxuan Jin: Yeah.
+[23:21 - 23:21] Wei, Catherine: Okay.
+[23:22 - 23:22] Zhentong Ye: Yeah.
+[23:22 - 23:23] Zhentong Ye: For this.
+[23:23 - 23:23] Zhentong Ye: Good.
+[23:23 - 23:24] Zhentong Ye: Yeah.
+[23:24 - 23:30] Zhentong Ye: Because I mean, in the courses, this kind of courses, the project, it will continue each quarter they have.
+[23:30 - 23:30] Zhentong Ye: Okay.
+[23:30 - 23:31] Wei, Catherine: Oh, I see.
+[23:33 - 23:33] Wei, Catherine: Okay.
+[23:34 - 23:41] Wei, Catherine: Well, you know, hopefully this might turn out better for your next project.
+[23:42 - 23:58] Wei, Catherine: We're not sure what kind of output or results we'll be receiving from you guys, but we'll take a look and reach out if we have any questions and hopefully, you know, everything will be clear from what.
+[23:58 - 24:01] Wei, Catherine: From what you guys will send us as the deliverables.
+[24:04 - 24:05] Yuxuan Jin: Okay.
+[24:10 - 24:11] Wei, Catherine: Okay.
+[24:11 - 24:16] Wei, Catherine: Hopefully this was a good learning experience for you guys and wish you guys the best of luck.
+[24:18 - 24:18] Zhentong Ye: Oh,.
+[24:19 - 24:19] Yuxuan Jin: Thank you.
+[24:28 - 24:30] Wei, Catherine: And was there.
+[24:30 - 24:33] Wei, Catherine: Did you guys have any questions or anything to address before.
+[24:36 - 24:36] Zhentong Ye: Until now?
+[24:36 - 24:39] Zhentong Ye: We don't have because we are always thinking how kind of.
+[24:39 - 24:41] Zhentong Ye: I mean, which kind of deliverable is our client wanted?
+[24:41 - 24:43] Zhentong Ye: And we noticed that we have the report.
+[24:43 - 24:45] Zhentong Ye: I mean, actually it will be the main.
+[24:46 - 24:46] Zhentong Ye: Yeah, yeah.
+[24:46 - 24:50] Zhentong Ye: To show our analysis this whole quarter and what we find the pattern there.
+[24:50 - 24:53] Zhentong Ye: And also we are trying to develop a kind of, say, extension.
+[24:53 - 24:57] Zhentong Ye: We are trying to develop a tool that our client can use to do.
+[24:57 - 24:58] Zhentong Ye: To do the same thing.
+[24:58 - 25:00] Zhentong Ye: I mean, do the same analysis in the future.
+[25:00 - 25:01] Zhentong Ye: Yeah.
+[25:01 - 25:05] Zhentong Ye: So actually it's more, say, larger project than our team expected.
+[25:05 - 25:07] Zhentong Ye: So we meet all.
+[25:07 - 25:11] Zhentong Ye: I mean, the complexity, the difficulties, and also some technical issues.
+[25:13 - 25:13] Wei, Catherine: Okay.
+[25:14 - 25:16] Wei, Catherine: So just to understand the deliverables, what are they?
+[25:16 - 25:17] Wei, Catherine: So it's a video.
+[25:20 - 25:22] Wei, Catherine: What else would you guys be supplying?
+[25:25 - 25:35] Yuxuan Jin: I'm not sure you would accept the poster because that's what the university side will want us to do.
+[25:35 - 25:40] Yuxuan Jin: The poster and video, that's for their demonstration.
+[25:41 - 25:49] Yuxuan Jin: But I guess it will be a little bit different if we deliver to you.
+[25:53 - 26:08] Yuxuan Jin: I was thinking about if we couldn't do it in live, we might record something to do the instruction or just use the video generation stuff.
+[26:09 - 26:31] Yuxuan Jin: But eventually we're trying to figure out a way to send you the tool so that you could test it and give us feedbacks so we could try to improve and eventually you would be glad to use that.
+[26:33 - 26:50] Yuxuan Jin: That's our goal to deliver because we see previously the documentation changes are kind of.
+[26:54 - 26:57] Yuxuan Jin: Worthy or redundant.
+[26:58 - 27:10] Yuxuan Jin: So we're trying to figure out how to make that concise and perhaps some developer tools.
+[27:13 - 27:14] Yuxuan Jin: Did that make sense?
+[27:17 - 27:23] Wei, Catherine: Okay, so it sounds like you have a video and then a tool that I guess you guys might supply that.
+[27:24 - 27:25] Wei, Catherine: What does the tool do?
+[27:29 - 27:31] Wei, Catherine: Is that identifying the patterns or.
+[27:32 - 27:36] Yuxuan Jin: Yeah, identifying the pattern, I guess.
+[27:39 - 27:40] Wei, Catherine: Yeah.
+[27:40 - 27:41] Wei, Catherine: I'm not sure if.
+[27:41 - 27:43] Wei, Catherine: I mean I'll leave it up to Raj.
+[27:43 - 27:50] Wei, Catherine: I'm not sure if he has like resources to go through the tool and.
+[27:52 - 27:55] Wei, Catherine: And try it out and provide feedback.
+[27:55 - 28:17] Wei, Catherine: I think this was more of an exercise for you guys to go through this project, learn and at the same time perhaps help us out in finding ways for us to improve our documentation.
+[28:20 - 28:21] Wei, Catherine: So I think we're more interested in the results.
+[28:24 - 28:26] Yuxuan Jin: Oh yeah, I see.
+[28:31 - 28:32] Wei, Catherine: But if you're able to.
+[28:32 - 28:36] Wei, Catherine: I mean, I guess if I.
+[28:36 - 28:39] Wei, Catherine: That would be my take on this.
+[28:40 - 28:49] Wei, Catherine: I'm not sure if Raj had any other, you know, Other things in mind to.
+[28:51 - 28:52] Wei, Catherine: For this project.
+[28:52 - 28:54] Wei, Catherine: So I'll check with him.
+[28:56 - 29:05] Wei, Catherine: But it sounded like, you know, this was more something for you guys and perhaps something that we could.
+[29:06 - 29:07] Wei, Catherine: Might be able to help us out.
+[29:11 - 29:12] Wei, Catherine: So I guess provide.
+[29:12 - 29:14] Wei, Catherine: Provide what you think is best is.
+[29:16 - 29:21] Wei, Catherine: Would be my suggestion and you know, if everything.
+[29:21 - 29:26] Wei, Catherine: Make sure everything's like clear and understandable and.
+[29:29 - 29:31] Wei, Catherine: Yeah, and we'll see.
+[29:31 - 29:32] Wei, Catherine: We'll see how it goes with the results.
+[29:34 - 29:34] Yuxuan Jin: Good.
+[29:37 - 29:38] Yuxuan Jin: Chenhong, do you have any question?
+[29:39 - 29:40] Zhentong Ye: No.
+[29:40 - 29:42] Zhentong Ye: I mean if needed you can test by email.
+[29:42 - 29:43] Zhentong Ye: I mean you should.
+[29:43 - 29:49] Zhentong Ye: Yeah just a kind of provide some kind of list that our deliverable will be sending and sharing.
+[29:49 - 29:53] Zhentong Ye: I mean by email, I mean make sure you can access then it's great.
+[29:59 - 30:12] Yuxuan Jin: Well, one thing I'm not sure because Raj mentioned a broader broad view for the result.
+[30:13 - 30:40] Yuxuan Jin: So I was thinking about we could give you the tool but I guess we need do some examples so that you could have faith in us or because Raj said the result is something related with automation.
+[30:41 - 30:55] Yuxuan Jin: Automation and maybe is the examples could use for the evidence of the result or what do you think?
+[31:03 - 31:03] Wei, Catherine: No.
+[31:03 - 31:05] Wei, Catherine: Are you asking me or.
+[31:07 - 31:07] Yuxuan Jin: Yeah.
+[31:11 - 31:12] Wei, Catherine: Can you repeat that?
+[31:12 - 31:16] Wei, Catherine: What were you asking?
+[31:16 - 31:16] Wei, Catherine: For me.
+[31:21 - 31:26] Yuxuan Jin: The result would be examples or what.
+[31:26 - 31:28] Yuxuan Jin: What kind of form of the result?
+[31:29 - 31:32] Yuxuan Jin: Because it's a little bit vague.
+[31:33 - 31:39] Yuxuan Jin: When Raj mentioned the approach for that we.
+[31:39 - 31:41] Yuxuan Jin: We we know how to.
+[31:43 - 31:47] Yuxuan Jin: It's not hard to figure out the method of dealing with that.
+[31:47 - 31:53] Yuxuan Jin: But what kind of result that you would like to collect.
+[31:55 - 32:02] Yuxuan Jin: He mentioned this something then we suggest we use this extension tool.
+[32:05 - 32:05] Wei, Catherine: Yeah.
+[32:05 - 32:12] Wei, Catherine: So I guess going back to the goals that Raj had mentioned was essentially identifying.
+[32:16 - 32:44] Wei, Catherine: Room for improvement on our documentation in terms of general recommendations, perhaps based on a pattern or he referred to, you know, not necessarily improving each and every improvements based on specific questions, but more the documentation in general.
+[32:45 - 32:49] Wei, Catherine: That could apply to, you know, other perhaps other sections.
+[32:49 - 32:51] Wei, Catherine: Multiple sections of the documentation.
+[32:56 - 32:58] Wei, Catherine: The other, the other goal was to.
+[32:59 - 33:05] Wei, Catherine: Was that clear that with that main goal.
+[33:05 - 33:06] Yuxuan Jin: He said.
+[33:08 - 33:14] Yuxuan Jin: Oh, he didn't deny to alter the document.
+[33:14 - 33:14] Yuxuan Jin: No.
+[33:15 - 33:17] Yuxuan Jin: To modify the documentation.
+[33:17 - 33:20] Yuxuan Jin: He didn't denied that.
+[33:21 - 33:21] Yuxuan Jin: I see.
+[33:22 - 33:28] Yuxuan Jin: So we still need to provide some reports for the documentation.
+[33:28 - 33:29] Yuxuan Jin: Right,.
+[33:32 - 33:33] Wei, Catherine: Right.
+[33:33 - 33:33] Wei, Catherine: Like.
+[33:34 - 33:34] Yuxuan Jin: Yeah,.
+[33:35 - 33:35] Wei, Catherine: You know,.
+[33:36 - 33:37] Yuxuan Jin: That's clear.
+[33:38 - 33:41] Wei, Catherine: Suggestions on what can be improved in the documentation.
+[33:42 - 33:42] Wei, Catherine: Yes.
+[33:42 - 33:46] Wei, Catherine: In terms of, you know, general overall.
+[33:47 - 33:48] Yuxuan Jin: Overall.
+[33:48 - 33:50] Wei, Catherine: Point of view like a high level.
+[33:51 - 34:06] Yuxuan Jin: Yeah, I mean it is forbidden for us to directly make the modification in the documents.
+[34:08 - 34:09] Yuxuan Jin: We just need to provide you.
+[34:09 - 34:10] Yuxuan Jin: No,.
+[34:10 - 34:12] Wei, Catherine: No, he's not asking you to make the changes.
+[34:12 - 34:16] Wei, Catherine: No, he's just asking you to provide recommendations on what change be made.
+[34:18 - 34:18] Yuxuan Jin: Good.
+[34:18 - 34:20] Wei, Catherine: That's up to us to make the changes.
+[34:21 - 34:22] Yuxuan Jin: Oh sure.
+[34:25 - 34:29] Yuxuan Jin: And it will be the first part of the delivery.
+[34:30 - 34:31] Yuxuan Jin: The suggestion.
+[34:31 - 34:33] Wei, Catherine: Yeah, that was the main part.
+[34:33 - 34:37] Wei, Catherine: And then the other part was, you know, possibly to automate.
+[34:37 - 34:41] Wei, Catherine: Find a way to automate the ability to find answers.
+[34:42 - 34:53] Wei, Catherine: Like for example from the developer forum if someone were to pose a question, to have it automated somehow previously that he had brought up.
+[34:55 - 35:05] Yuxuan Jin: Yes, previously we have shown something similar, but it's more specific and when we try to deliver that we'll.
+[35:08 - 35:13] Yuxuan Jin: We'll shape it in a way that the suggestion would be more general.
+[35:14 - 35:25] Yuxuan Jin: And what came in my mind is that the deliverable for the automation is supposed to be some kind of tool.
+[35:26 - 35:27] Yuxuan Jin: But.
+[35:32 - 35:34] Yuxuan Jin: What do you expect for that tool?
+[35:37 - 35:42] Yuxuan Jin: Because you said you, you would review that and give us some.
+[35:43 - 35:50] Yuxuan Jin: No, no, you would review that and see if it works so.
+[35:56 - 35:56] Wei, Catherine: Well.
+[35:56 - 36:00] Wei, Catherine: I think the idea was for you guys to show us, you know, how the tool works.
+[36:00 - 36:01] Yuxuan Jin: Oh.
+[36:02 - 36:03] Zhentong Ye: Yeah, in the video.
+[36:03 - 36:04] Zhentong Ye: Yeah,.
+[36:10 - 36:21] Yuxuan Jin: Because I was thinking about how it's gonna work in your development environment and.
+[36:21 - 36:31] Yuxuan Jin: Yeah, because I'm afraid it would not sufficient if I don't tested in your environment.
+[36:32 - 36:32] Yuxuan Jin: But.
+[36:36 - 36:52] Yuxuan Jin: If we're not allowed to do that, then we would just give you this instruction and give you some proposal and tool and you, you get to review.
+[36:52 - 36:54] Yuxuan Jin: You don't have to test that or some.
+[36:54 - 36:55] Yuxuan Jin: Something like that.
+[36:55 - 37:00] Yuxuan Jin: Because the test stuff is not something we don't want to do.
+[37:01 - 37:07] Yuxuan Jin: It's something that maybe perhaps in your environment would be the real case.
+[37:12 - 37:12] Wei, Catherine: Yeah.
+[37:12 - 37:22] Wei, Catherine: So I would suggest to create a video showing what the tool can do and demonstrating how it operates.
+[37:24 - 37:37] Wei, Catherine: And then maybe from, you know, depending on how Raj feels about it or how well the tool works, we might inquire more and dig into perhaps like, okay, how did you build this tool?
+[37:37 - 37:38] Wei, Catherine: How can we implement it?
+[37:40 - 37:51] Wei, Catherine: But I think the primary goal here is for you guys to show us what you've learned and what you've done and how.
+[37:57 - 38:14] Wei, Catherine: What you've come up with and how your tool works, what it does and how well does it operate.
+[38:16 - 38:29] Yuxuan Jin: Yeah, the video will work and it'll be a little bit different in my sense than the simply introducing.
+[38:30 - 38:31] Yuxuan Jin: Actually, we.
+[38:31 - 38:36] Yuxuan Jin: It is mandatory for us to record 2 minutes video since we could do it.
+[38:37 - 38:39] Yuxuan Jin: Present the.
+[38:40 - 38:40] Yuxuan Jin: Our.
+[38:41 - 38:43] Yuxuan Jin: What will be done with you?
+[38:44 - 38:55] Yuxuan Jin: We will try to make a video for the instruction and I guess we just need to hear the feedback from the zebra team.
+[38:57 - 39:03] Yuxuan Jin: But I really don't know what's going on with the file.
+[39:04 - 39:10] Yuxuan Jin: Let me try send a complete email with.
+[39:11 - 39:15] Yuxuan Jin: With the zip file and I guess that's it.
+[39:16 - 39:29] Yuxuan Jin: We'll try to do it by next Monday because next Monday something final deadline for the delivery.
+[39:29 - 39:35] Yuxuan Jin: Because we also need to do the presentation, the poster session for that.
+[39:36 - 39:37] Yuxuan Jin: If you want, we could give.
+[39:38 - 39:45] Yuxuan Jin: Deliver some poster to you, but I don't know if you could get it from the university side.
+[39:46 - 39:46] Yuxuan Jin: That's it.
+[39:49 - 39:53] Wei, Catherine: Yeah, I don't know what the poster is that you're referring to.
+[39:55 - 40:00] Wei, Catherine: I guess if it's valuable for this project, you can send it to us.
+[40:02 - 40:13] Wei, Catherine: If not, If you don't think it's necessary, you know, I'm not sure what.
+[40:14 - 40:17] Wei, Catherine: What it's for or what's on it.
+[40:17 - 40:20] Yuxuan Jin: Okay, I'll skip the.
+[40:20 - 40:23] Yuxuan Jin: I'll skip the poster, I guess.
+[40:24 - 40:26] Yuxuan Jin: Yeah, I also wasn't sure.
+[40:26 - 40:30] Yuxuan Jin: I'm also wasn't sure, but I skipped the poster and.
+[40:31 - 40:34] Wei, Catherine: Yeah, I think we're more interested in like, you know, your result, your findings.
+[40:35 - 40:35] Yuxuan Jin: Yes.
+[40:35 - 40:36] Yuxuan Jin: Good.
+[40:42 - 40:46] Wei, Catherine: Okay, so I guess we'll expect your deliverables sometime.
+[40:46 - 40:48] Wei, Catherine: I don't know, Friday today or Monday.
+[40:50 - 40:50] Yuxuan Jin: By Monday.
+[40:52 - 40:52] Yuxuan Jin: Yes.
+[40:54 - 40:54] Wei, Catherine: Okay.
+[40:55 - 41:06] Wei, Catherine: And yeah, just send it to myself and Raj and, you know, we'll take a look and see if there's anything we can glean from there.
+[41:06 - 41:12] Wei, Catherine: And now hopefully, hopefully this was a good learning experience for you guys.
+[41:13 - 41:13] Yuxuan Jin: Definitely.
+[41:20 - 41:21] Wei, Catherine: Okay, great.
+[41:21 - 41:24] Wei, Catherine: Well, happy holidays, guys.
+[41:24 - 41:24] Wei, Catherine: And.
+[41:25 - 41:25] Yuxuan Jin: You.
+[41:25 - 41:25] Wei, Catherine: Know.
+[41:25 - 41:26] Wei, Catherine: Wish you the best.
+[41:28 - 41:28] Yuxuan Jin: Thank you.
+[41:30 - 41:31] Zhentong Ye: Yeah.
+[41:31 - 41:31] Wei, Catherine: Okay.
+[41:32 - 41:33] Wei, Catherine: Take care.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
