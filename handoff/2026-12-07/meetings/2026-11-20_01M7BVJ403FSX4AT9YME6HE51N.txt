@@ -1,0 +1,793 @@
+Id: 01M7BVJ403FSX4AT9YME6HE51N
+DateString: 2026-11-20T16:30:00.000Z
+Privacy: link
+Speakers: Wei, Catherine, Yuxuan Jin, Zhentong Ye, Chatterjee, Rajarshi
+Sentences: [00:04 - 00:04] Wei, Catherine: Everyone.
+[00:05 - 00:06] Yuxuan Jin: Hi.
+[00:10 - 00:12] Wei, Catherine: So I was just running slightly late from the previous meeting.
+[00:46 - 00:48] Wei, Catherine: We want to start.
+[00:50 - 00:50] Yuxuan Jin: Are.
+[00:50 - 00:51] Wei, Catherine: We waiting for anyone?
+[00:54 - 01:00] Yuxuan Jin: We tried to wait for Miyam but he disappeared.
+[01:01 - 01:07] Yuxuan Jin: So this is something we tried to deliver for the first stage.
+[01:10 - 01:10] Yuxuan Jin: And.
+[01:15 - 01:28] Yuxuan Jin: If you click the target or recommended tech Docs action you could see the recommendation for the.
+[01:28 - 01:30] Yuxuan Jin: For the revising not just sentence.
+[01:30 - 01:31] Yuxuan Jin: We.
+[01:31 - 01:35] Yuxuan Jin: We created the links related to the case.
+[01:41 - 01:41] Yuxuan Jin: I guess.
+[01:42 - 01:42] Yuxuan Jin: Yeah.
+[01:43 - 01:46] Yuxuan Jin: The root cause breakdown missing content is.
+[01:47 - 02:13] Yuxuan Jin: It's something we've already seen and what's new is the last column of recommended Action and as you can see you could download these this report and see.
+[02:14 - 02:18] Yuxuan Jin: See it locally but I guess it's not readable.
+[02:18 - 02:19] Yuxuan Jin: Okay.
+[02:21 - 02:33] Yuxuan Jin: Yeah just the only thing that's useful is the last column of URLs.
+[02:39 - 02:46] Yuxuan Jin: If we click this one we could see a detailed page to show you how to improve this.
+[02:48 - 02:56] Yuxuan Jin: It's kind of readable with official resource references.
+[03:06 - 03:07] Wei, Catherine: Okay.
+[03:07 - 03:08] Wei, Catherine: Yeah that's looking great.
+[03:08 - 03:14] Wei, Catherine: So it looks like the table essentially all the data from the table was provided by us.
+[03:14 - 03:17] Wei, Catherine: You guys generated the last column.
+[03:17 - 03:18] Yuxuan Jin: Yeah.
+[03:18 - 03:27] Wei, Catherine: And when you click on the link and the last column provides the details within the page suggesting where the updates can be made in the documentation.
+[03:29 - 03:29] Yuxuan Jin: Yeah.
+[03:29 - 03:35] Yuxuan Jin: So what's next direction for.
+[03:35 - 03:36] Yuxuan Jin: For that.
+[03:36 - 03:37] Yuxuan Jin: Because it's.
+[03:37 - 03:40] Yuxuan Jin: It's something that I could.
+[03:40 - 03:44] Yuxuan Jin: We could show but we want try.
+[03:44 - 03:47] Yuxuan Jin: We will try to improve that demonstration.
+[03:51 - 03:52] Wei, Catherine: With the suggestion.
+[03:52 - 03:53] Wei, Catherine: I. I see.
+[03:54 - 03:55] Wei, Catherine: I guess I couldn't tell there.
+[03:57 - 04:13] Wei, Catherine: Is there evidence gathered like or supporting statements that led to how the proposal was created for the proposed edits.
+[04:18 - 04:20] Yuxuan Jin: Specified the evidence.
+[04:31 - 04:33] Wei, Catherine: Are you saying the evidence is here in this text?
+[04:38 - 04:41] Yuxuan Jin: I. I don't know what was wrong with his microphone.
+[04:41 - 04:45] Yuxuan Jin: Yeah but is he.
+[04:45 - 04:46] Yuxuan Jin: Is he speaking?
+[04:50 - 04:50] Wei, Catherine: Yeah.
+[04:50 - 04:52] Wei, Catherine: We don't hear you gentlemen.
+[04:52 - 04:52] Wei, Catherine: We don't.
+[04:52 - 04:52] Yuxuan Jin: Hear.
+[04:52 - 04:53] Wei, Catherine: It.
+[04:53 - 04:54] Yuxuan Jin: Yeah, we don't hear you.
+[04:58 - 04:59] Yuxuan Jin: Yeah, it's.
+[04:59 - 05:02] Yuxuan Jin: It's something wrong with this microphone.
+[05:05 - 05:06] Wei, Catherine: Oh, now I can hear you.
+[05:06 - 05:07] Zhentong Ye: You.
+[05:07 - 05:07] Yuxuan Jin: Can.
+[05:07 - 05:07] Zhentong Ye: Hear.
+[05:07 - 05:08] Zhentong Ye: You can hear.
+[05:08 - 05:08] Zhentong Ye: You can hear me.
+[05:08 - 05:09] Zhentong Ye: Okay.
+[05:12 - 05:13] Wei, Catherine: And I see.
+[05:15 - 05:17] Zhentong Ye: Yeah, yeah yeah you can.
+[05:17 - 05:19] Zhentong Ye: You can see the screen I'm sharing.
+[05:23 - 05:24] Wei, Catherine: Yes.
+[05:25 - 05:26] Zhentong Ye: Oh great.
+[05:27 - 05:38] Zhentong Ye: Yeah so that's generally we trying to following the style say the format you provided with us and trying to provide us table.
+[05:39 - 05:41] Zhentong Ye: So for the deliverable one we'll be.
+[05:42 - 05:43] Zhentong Ye: Will be here.
+[05:44 - 05:45] Zhentong Ye: Let me open the things.
+[05:47 - 05:48] Zhentong Ye: Let me open it.
+[05:54 - 05:58] Wei, Catherine: As I see these are based on the data that we supply.
+[05:59 - 06:03] Wei, Catherine: Is there a separate workflow for the forum?
+[06:09 - 06:32] Zhentong Ye: Yes, We capture the themes for each details you can see for our deliverable will be the first one is we're trying to provide each revision of the designed the document pages and then how we trying to find out and then revise it.
+[06:33 - 06:34] Zhentong Ye: You can see.
+[06:35 - 06:35] Zhentong Ye: You can.
+[06:35 - 06:36] Zhentong Ye: You can see that.
+[06:36 - 06:40] Zhentong Ye: You can see the demo the link and then you can the link I already shared in the chat.
+[06:40 - 06:44] Zhentong Ye: And once you click the link you can find out for each each.
+[06:44 - 06:45] Zhentong Ye: Each.
+[06:45 - 06:45] Zhentong Ye: Each.
+[06:45 - 06:46] Zhentong Ye: Each pages.
+[06:46 - 06:58] Zhentong Ye: For example, in each one pages you can find out that I trying to say monitor and then say archive or anything duplicate our pages existing pages.
+[06:58 - 07:02] Zhentong Ye: And then some of the things is I'd like to replace or add.
+[07:03 - 07:04] Zhentong Ye: There are two kinds of revision.
+[07:05 - 07:10] Zhentong Ye: Add something, replace something or trying to remove something based on detail of the things.
+[07:12 - 07:16] Zhentong Ye: So you now can see for some revisions.
+[07:17 - 07:23] Zhentong Ye: For example, if I propose to add some text it will provide us while trying to edit the things.
+[07:24 - 07:28] Zhentong Ye: And then this addition is based on the original forum question.
+[07:28 - 07:30] Zhentong Ye: Yeah, based on the original forum question.
+[07:31 - 07:34] Zhentong Ye: So and in this part.
+[07:34 - 07:40] Zhentong Ye: Yeah, to avoid to make some relation in the document in this section.
+[07:40 - 07:43] Zhentong Ye: Yeah, based on the question in here.
+[07:45 - 07:48] Yuxuan Jin: The evidence is the link.
+[07:48 - 07:50] Yuxuan Jin: You suggest that, right?
+[07:51 - 07:51] Yuxuan Jin: Oh,.
+[07:51 - 07:52] Wei, Catherine: Why is that it Right.
+[07:52 - 07:53] Wei, Catherine: Okay.
+[07:53 - 07:54] Wei, Catherine: That's the evidence.
+[07:55 - 07:56] Zhentong Ye: There's something.
+[07:56 - 08:04] Zhentong Ye: Yeah, because this is no, you know, this is say some something inside the relation pages for besides that.
+[08:04 - 08:06] Zhentong Ye: Yeah, just like the things are here something.
+[08:08 - 08:13] Zhentong Ye: It says that there's something maybe some revision in the examples.
+[08:15 - 08:17] Zhentong Ye: But generally we were trying to also have some.
+[08:21 - 08:28] Zhentong Ye: Why does this changes comparison and this is the archive of the original document pages.
+[08:28 - 08:32] Zhentong Ye: We are providing some detailed analysis report.
+[08:33 - 08:38] Zhentong Ye: Yeah, I'm trying to develop this feature and maybe not only these small ones.
+[08:39 - 08:41] Zhentong Ye: Yeah, this is the first kind of deliverable.
+[08:42 - 08:48] Zhentong Ye: A lot of say we trying to follow the format and then provided us this kind of so demo.
+[08:48 - 08:50] Zhentong Ye: Once you click it you can find out which things.
+[08:50 - 08:53] Zhentong Ye: I mean maybe some description or anything some changes.
+[08:57 - 08:57] Zhentong Ye: Yeah.
+[08:57 - 09:00] Zhentong Ye: Based on which and then trying to make some relations.
+[09:03 - 09:05] Zhentong Ye: This is the first kind of deliverable.
+[09:05 - 09:06] Zhentong Ye: We are trying to.
+[09:06 - 09:07] Zhentong Ye: Yeah, because yeah.
+[09:07 - 09:16] Zhentong Ye: We are now figuring out is how to make it more say more accurate and make it addition is provable.
+[09:18 - 09:21] Zhentong Ye: We are working on this and then this is the first delivery.
+[09:21 - 09:37] Zhentong Ye: And for the second one we are trying to build a framework or to say some generally cases because as you can see everything now is showing in my screen it says my agent helped me to do this do the comparison, do the analysis and then trying to.
+[09:37 - 09:47] Zhentong Ye: Yeah, and then trying to capture capture the website capture the question in the forum and trying to find out the relationship the gaps inside the documentations.
+[09:47 - 09:49] Zhentong Ye: This is existing ones.
+[09:49 - 09:50] Zhentong Ye: So we are not trying to.
+[09:52 - 09:53] Zhentong Ye: We are not trying to.
+[09:54 - 09:58] Zhentong Ye: We are still Developing is a kind of agentic way, say this kind of thing.
+[09:58 - 10:14] Zhentong Ye: For example, if I click an extension in our web browser and then adding our own API keys and then these browsers, I mean in the format of the web browser can help us to do the things automatically.
+[10:15 - 10:15] Zhentong Ye: Maybe.
+[10:15 - 10:20] Zhentong Ye: And then the final deliverable of this extension will be a zip file.
+[10:20 - 10:22] Zhentong Ye: We can review it in the local.
+[10:23 - 10:27] Zhentong Ye: And then once we click the things they will show the same thing.
+[10:27 - 10:36] Zhentong Ye: Because until now this is only the demo and we deploy it, the agent helps deploy it in the website and everyone can access.
+[10:36 - 10:54] Zhentong Ye: And then finally we are trying to build the framework, say the software or something can help us to do this automatically and then export, you know, the same website, the same pages, the same logic, but with local HTML files.
+[10:56 - 10:58] Zhentong Ye: I'm trying to do the things.
+[11:00 - 11:02] Wei, Catherine: Let me interrupt you for a moment.
+[11:02 - 11:09] Wei, Catherine: I see that Raj is on, so I just wanted to give him an opportunity if he had any questions or if he had any thoughts.
+[11:09 - 11:12] Chatterjee, Rajarshi: Yeah, I mean I. I have missed few of your meetings.
+[11:12 - 11:15] Chatterjee, Rajarshi: Last time I tried to join, then I got pulled in.
+[11:15 - 11:20] Chatterjee, Rajarshi: So if you can summarize real quick, like where are we in the project?
+[11:20 - 11:29] Chatterjee, Rajarshi: Because it feels like the agent is looking at the questions and making some recommendation changes in the documentation.
+[11:29 - 11:31] Chatterjee, Rajarshi: Is that what we are trying to do.
+[11:32 - 11:33] Zhentong Ye: For the deliverable?
+[11:33 - 11:43] Zhentong Ye: Yes, we're trying to identify the gaps and then to provide a detailed revision about which sect of our documentation main needs to be revised and then proposed.
+[11:43 - 11:46] Zhentong Ye: Because now is we find.
+[11:46 - 11:47] Zhentong Ye: Already find something.
+[11:47 - 11:49] Zhentong Ye: Yeah, so you can click the link here.
+[11:49 - 11:51] Zhentong Ye: This is something we collected.
+[11:51 - 11:57] Zhentong Ye: And then for each cell, for each ones, each cases, I can click one.
+[11:57 - 11:57] Zhentong Ye: There are something.
+[11:57 - 12:00] Zhentong Ye: There are two kinds of relation that I can make.
+[12:01 - 12:18] Zhentong Ye: You can check that IV archive and then say we back up all the website and the cases and then we are provided that for example, if we want to add something, we provide some evidence about the detailed revision.
+[12:19 - 12:29] Zhentong Ye: This is a kind of preview of the addition or removable we proposed in the documentation pages.
+[12:30 - 12:36] Chatterjee, Rajarshi: Yeah, and then Kathy, you obviously have been working on this documentation for many, many years.
+[12:36 - 12:38] Chatterjee, Rajarshi: We have lot of intuition.
+[12:39 - 12:40] Chatterjee, Rajarshi: How do you see this?
+[12:41 - 12:49] Chatterjee, Rajarshi: Like in one hand, if we are kind of making a documentation change proposal based on one question one person ask.
+[12:49 - 12:51] Chatterjee, Rajarshi: My worry is then we.
+[12:51 - 13:02] Chatterjee, Rajarshi: We are we over rotating on that one question versus maybe that is the right thing because this question really couldn't have answered in the current document.
+[13:03 - 13:05] Chatterjee, Rajarshi: So that change is warranted.
+[13:05 - 13:09] Chatterjee, Rajarshi: And not only that, that change may be telling us what are we missing?
+[13:09 - 13:10] Chatterjee, Rajarshi: Like how are we.
+[13:12 - 13:17] Chatterjee, Rajarshi: How do you see this from Your documentation role point of view.
+[13:19 - 13:29] Wei, Catherine: I guess going through this process, we can review the proposals and then validate whether, you know, it's accurate.
+[13:30 - 13:31] Wei, Catherine: They would have to.
+[13:31 - 13:35] Wei, Catherine: We would need, you know, buy in from engineering for them to review and validate.
+[13:36 - 13:48] Wei, Catherine: And then I, I see this like expediting the process, having the changes proposed and reviewed rather than searching and investigating and determining what needs to be updated.
+[13:48 - 14:24] Wei, Catherine: If, if this, if this new process is able to kind of expedite that and provide a proposal that's kind of, you know, more or less accurate or accurate and that that takes up or that eliminates the extra effort and you know, going through investigating, determining what needs to be changed, perhaps that could be, you know, how we can utilize this.
+[14:26 - 14:38] Chatterjee, Rajarshi: Yeah, but then the question for Northwestern team would be if, if somebody asked the question and, and you are saying that documentation changes is needed to answer that question.
+[14:39 - 14:46] Chatterjee, Rajarshi: But you can answer the question, I'm assuming using existing document that's how you are suggesting the change.
+[14:46 - 14:48] Chatterjee, Rajarshi: Or is it not?
+[14:48 - 14:49] Chatterjee, Rajarshi: Or am I misunderstanding that.
+[14:51 - 14:58] Wei, Catherine: The table here that they were just showing, I had provided this to them based on SPRs documentation.
+[14:58 - 15:14] Wei, Catherine: SPRs, the first several columns are based on data that we've provided to them and it sounds like they are generating the last column of data or input from their analysis.
+[15:15 - 15:16] Wei, Catherine: Is that accurate?
+[15:17 - 15:27] Zhentong Ye: We are trying to provide it, I mean to following the same format and then we are collecting more similar question and then trying to extend the themes.
+[15:29 - 15:35] Zhentong Ye: This is the deliverable format and then for each pages it will show the things.
+[15:37 - 15:42] Wei, Catherine: Because previously we also discussed using the questions in the developer forum.
+[15:42 - 15:45] Wei, Catherine: So would that be placed in here as well?
+[15:50 - 15:51] Chatterjee, Rajarshi: Well, what.
+[15:51 - 15:51] Yuxuan Jin: I'm.
+[15:51 - 15:59] Chatterjee, Rajarshi: Trying to understand is why the documentation change is necessary if an agent can answer the question.
+[15:59 - 16:00] Chatterjee, Rajarshi: That's what I'm asking.
+[16:05 - 16:05] Chatterjee, Rajarshi: Or.
+[16:05 - 16:08] Chatterjee, Rajarshi: Or is the agent cannot answer the question.
+[16:16 - 16:24] Zhentong Ye: If the whether the agent can answer the question it does depends on whether the agent can access the website.
+[16:24 - 16:31] Zhentong Ye: I mean, or just based on their own knowledge and also the intelligence.
+[16:34 - 16:36] Chatterjee, Rajarshi: Dude, you have to answer my simple question.
+[16:40 - 16:47] Chatterjee, Rajarshi: Is your agent able to answer the question asked by the SPR or Tech Docs using existing documents, yes or no?
+[16:50 - 16:59] Zhentong Ye: I mean agent being able to answer is not by itself a reason to change the documentations.
+[16:59 - 17:06] Zhentong Ye: I mean if a developer can already find a clear complete answer in the relevant version.
+[17:06 - 17:19] Zhentong Ye: So we don't recommend an edit if the answer exists, but the developer has to piece it together across pages or can easily miss a prerequisite site.
+[17:19 - 17:25] Zhentong Ye: So we propose this kind of smallest changes that makes it easier to find or understand.
+[17:26 - 17:38] Zhentong Ye: And also if the official sources don't establish the answer, we reflect that for our Zebra team to validate rather than write a speculative fix.
+[17:39 - 17:42] Zhentong Ye: So the goal isn't to turn every question into an end.
+[17:42 - 17:51] Zhentong Ye: It it's to do the investigation up for upfront and then give your writers enough evidence to decide what's worth changing.
+[17:51 - 17:55] Zhentong Ye: So each, each revision will be some.
+[17:55 - 17:55] Zhentong Ye: This kind of.
+[17:55 - 17:56] Zhentong Ye: Some small revisions.
+[17:56 - 17:58] Zhentong Ye: Yeah, maybe not too much.
+[18:00 - 18:03] Chatterjee, Rajarshi: Yeah, I don't think I, I am following you at all.
+[18:05 - 18:06] Chatterjee, Rajarshi: I don't know.
+[18:09 - 18:09] Yuxuan Jin: I have a question.
+[18:10 - 18:19] Yuxuan Jin: Do we assume that we could not answer that question because you've always been mentioning the agent.
+[18:20 - 18:26] Yuxuan Jin: But what we are trying to do is kind different from the agent.
+[18:27 - 18:52] Yuxuan Jin: What zhentongye suggests is that we could, we could put in this approach into the agent skill and we have agent automatically do this file or I think Raj have a good suggestion if the agent could simply answer this.
+[18:54 - 18:55] Yuxuan Jin: But what is the approach?
+[18:57 - 19:02] Yuxuan Jin: So I, I think that, that, that, that that's probably what we could explore with the.
+[19:02 - 19:02] Chatterjee, Rajarshi: Yeah.
+[19:02 - 19:05] Chatterjee, Rajarshi: Because I tell you, here's my problem.
+[19:06 - 19:07] Chatterjee, Rajarshi: Excuse me.
+[19:08 - 19:17] Chatterjee, Rajarshi: If we get bunch of questions and Cathy, are these developer forum questions, are these SPRs out of scope SPRs?
+[19:18 - 19:24] Wei, Catherine: So we spoke that, we spoke about both of them in separate contexts and the.
+[19:25 - 19:26] Wei, Catherine: What they're.
+[19:26 - 19:29] Wei, Catherine: They've shown two different approaches.
+[19:29 - 19:41] Wei, Catherine: This one is with the, from the developer forum where they're analyzing the questions from the developer forum and investigating to find whether, you know, the answers can be found in the documentation.
+[19:42 - 19:46] Wei, Catherine: And so I was trying to understand how they would incorporate this.
+[19:46 - 19:59] Wei, Catherine: But the other what they were showing earlier with the table that was based on SPRs that are related to documentation beyond the out of scope SPRs.
+[20:00 - 20:08] Wei, Catherine: Because we were trying to create a large sample set to use for them to analyze.
+[20:08 - 20:32] Wei, Catherine: And I think the intent of that was to use that as a test set rather than, you know, to, to go through the exercise of finding whether the information can be found in the documentation knowing that there were changes needed because that's the reason why the SPRs were created and you know, the documents had to be updated.
+[20:36 - 20:41] Chatterjee, Rajarshi: Yeah, I mean I, to be honest.
+[20:41 - 20:41] Chatterjee, Rajarshi: Right.
+[20:41 - 21:00] Chatterjee, Rajarshi: I'm, I'm not sure if, if we say bunch of people ask bunch of questions and that should result in change of documentation that a, you know, question has already been asked that wasn't answered in the document.
+[21:01 - 21:06] Chatterjee, Rajarshi: So unless people ask that exact same question again, this document change is coming too late.
+[21:06 - 21:07] Chatterjee, Rajarshi: Right.
+[21:07 - 21:10] Chatterjee, Rajarshi: And so that's one way to look at it.
+[21:10 - 21:18] Chatterjee, Rajarshi: The other way to look at it is you look at all the questions and say these are the systemic things we miss in the documentation.
+[21:18 - 21:20] Chatterjee, Rajarshi: So pay attention to these things.
+[21:20 - 21:26] Chatterjee, Rajarshi: So for future documentation, include these and you will get less questions.
+[21:26 - 21:27] Chatterjee, Rajarshi: That is a valuable thing.
+[21:28 - 21:44] Chatterjee, Rajarshi: But if we go back to individual questions, be it SPR or tech forum, developer forum, and then we go change the documentation against those, it it kind of too late, right?
+[21:44 - 21:47] Chatterjee, Rajarshi: Because unless somebody exactly asked the same question.
+[21:47 - 21:48] Chatterjee, Rajarshi: So I, I'm.
+[21:49 - 21:51] Chatterjee, Rajarshi: So there are two schools of thoughts here.
+[21:52 - 22:00] Chatterjee, Rajarshi: One is yes, you can look at all those different questions that came in that people could not resolve using the documentation alone.
+[22:01 - 22:04] Chatterjee, Rajarshi: And that gives us a clue of how to create better documentation.
+[22:05 - 22:07] Chatterjee, Rajarshi: If you do that, then those questions will not come in.
+[22:08 - 22:08] Chatterjee, Rajarshi: That's valuable.
+[22:09 - 22:25] Chatterjee, Rajarshi: The other school of thought could be if I build an AI agent that will read my imperfect documentation today and then find the answer to specific question and answer it.
+[22:25 - 22:26] Chatterjee, Rajarshi: That's also valuable.
+[22:26 - 22:41] Chatterjee, Rajarshi: So I can then put a business process that reads the developer forums, then it creates the answer and post it so we don't have to wait for someone human to post it.
+[22:41 - 22:53] Chatterjee, Rajarshi: Or I can say when a SPR question come in, the level one support team who is receiving the question can ask the agent that hey, I don't know how to answer it.
+[22:53 - 22:55] Chatterjee, Rajarshi: And that's why they are creating spr.
+[22:55 - 22:56] Chatterjee, Rajarshi: Can you help me answer it?
+[22:56 - 23:00] Chatterjee, Rajarshi: And then they cut and paste the answer back to the customer.
+[23:00 - 23:02] Chatterjee, Rajarshi: That's also valuable.
+[23:02 - 23:16] Chatterjee, Rajarshi: So I'm really not clear with this conversation that which one are we proposing and which one is better use of the time that we are spending on this project.
+[23:20 - 23:22] Zhentong Ye: Okay, yeah.
+[23:22 - 23:24] Zhentong Ye: So first everything.
+[23:26 - 23:27] Zhentong Ye: You may see my screen.
+[23:28 - 23:38] Zhentong Ye: We just to take the SPR the format, the every addition, order, causes finding out is based on the forum.
+[23:38 - 23:40] Zhentong Ye: Yeah, Based on the existing forum or something.
+[23:41 - 23:42] Zhentong Ye: So.
+[23:43 - 23:44] Chatterjee, Rajarshi: You say SPR and forum.
+[23:44 - 23:45] Chatterjee, Rajarshi: There are two different things.
+[23:46 - 23:47] Zhentong Ye: Yeah.
+[23:47 - 23:50] Zhentong Ye: So everything sharing here is based on the forum.
+[23:51 - 23:52] Zhentong Ye: Based on the forum question.
+[23:52 - 23:52] Zhentong Ye: Yeah.
+[23:52 - 23:53] Zhentong Ye: Erin, here.
+[23:53 - 23:54] Zhentong Ye: Everything showing here.
+[23:54 - 23:54] Zhentong Ye: Yeah,.
+[23:54 - 23:55] Chatterjee, Rajarshi: Okay, got.
+[23:55 - 23:55] Zhentong Ye: It.
+[23:56 - 23:59] Wei, Catherine: But your table is showing SPRs.
+[23:59 - 24:01] Wei, Catherine: So that's different than the forum.
+[24:04 - 24:09] Chatterjee, Rajarshi: You have a SPR key and then you are saying it's a forum question.
+[24:10 - 24:13] Zhentong Ye: The key is linking here.
+[24:16 - 24:16] Chatterjee, Rajarshi: Linking where.
+[24:18 - 24:22] Zhentong Ye: When I click it is linking revisions here.
+[24:22 - 24:23] Zhentong Ye: Oh, let me show.
+[24:23 - 24:26] Zhentong Ye: Okay, yeah, let me try to show the thing.
+[24:27 - 24:28] Chatterjee, Rajarshi: Why are you calling it SPR key?
+[24:30 - 24:32] Zhentong Ye: Because trying to mimic.
+[24:32 - 24:35] Zhentong Ye: I'll say to make the same.
+[24:35 - 24:36] Zhentong Ye: To look.
+[24:36 - 24:39] Zhentong Ye: To make them to, you know, to look in the same.
+[24:39 - 24:39] Zhentong Ye: In the same format.
+[24:39 - 24:40] Zhentong Ye: Yeah,.
+[24:40 - 24:42] Chatterjee, Rajarshi: Same format of block.
+[24:43 - 24:45] Wei, Catherine: Oh, it's the table that I supplied.
+[24:45 - 24:45] Zhentong Ye: Table.
+[24:45 - 24:46] Zhentong Ye: Yeah, yeah, for the table.
+[24:48 - 24:54] Wei, Catherine: But that's not the intent of the table those just to provide data that we currently have.
+[24:54 - 24:56] Chatterjee, Rajarshi: Let me ask a more basic question guys.
+[24:58 - 25:01] Chatterjee, Rajarshi: Can you answer me what you mean by spr?
+[25:01 - 25:03] Chatterjee, Rajarshi: Like what do you think SPR is?
+[25:09 - 25:11] Zhentong Ye: Let me find out the spr.
+[25:12 - 25:18] Chatterjee, Rajarshi: No, no, just tell me, answer me what When I say spr, what do you think I'm saying?
+[25:18 - 25:19] Chatterjee, Rajarshi: What does SPR mean?
+[25:22 - 25:35] Zhentong Ye: When we trying to facing some question when some other client they proposed, they may propose, they may ask the things out of the scope.
+[25:35 - 25:44] Zhentong Ye: So just like say a kind of say internal our Zebra it issues a report with an actual.
+[25:46 - 25:46] Zhentong Ye: Just like another.
+[25:46 - 25:48] Chatterjee, Rajarshi: Trouble about.
+[25:48 - 25:50] Chatterjee, Rajarshi: I'm sorry, let me tell you what it is.
+[25:51 - 25:55] Chatterjee, Rajarshi: SPR is when our customer calls us, right?
+[25:55 - 26:02] Chatterjee, Rajarshi: Like you have a problem with your device, something you call the customer support of the customer, the company, right?
+[26:02 - 26:05] Chatterjee, Rajarshi: If your card doesn't start you call your customer support.
+[26:06 - 26:08] Chatterjee, Rajarshi: If your phone doesn't work, you call the customer support.
+[26:09 - 26:17] Chatterjee, Rajarshi: In our case, when our customers face problem, they cannot do something, they don't know how to do it, it doesn't work.
+[26:17 - 26:19] Chatterjee, Rajarshi: Whatever may be the case, they call us.
+[26:19 - 26:23] Chatterjee, Rajarshi: We have a 1, 800 number, okay?
+[26:23 - 26:28] Chatterjee, Rajarshi: They can call us, they can IMRs, they can send us email many different ways.
+[26:28 - 26:29] Chatterjee, Rajarshi: They can contact us.
+[26:29 - 26:31] Chatterjee, Rajarshi: When there is a service desk.
+[26:31 - 26:36] Chatterjee, Rajarshi: Just like every company, every major company in the world, we have a service desk.
+[26:36 - 26:41] Chatterjee, Rajarshi: Some human being picked up a call and says thank you for calling Zebra.
+[26:41 - 26:42] Chatterjee, Rajarshi: What can I help you?
+[26:42 - 26:48] Chatterjee, Rajarshi: And customer says hey I'm trying to do this, I don't know how to do it, but it doesn't work, blah blah blah.
+[26:48 - 26:49] Chatterjee, Rajarshi: Then we open a case.
+[26:50 - 26:55] Chatterjee, Rajarshi: We said okay I'll help you answer that question or I'll give you support.
+[26:55 - 27:02] Chatterjee, Rajarshi: They open a case and this case sometimes need more details work.
+[27:03 - 27:07] Chatterjee, Rajarshi: I'm not going to bore you with the details but this case is the spr.
+[27:08 - 27:08] Chatterjee, Rajarshi: Okay?
+[27:09 - 27:09] Zhentong Ye: Okay.
+[27:09 - 27:16] Chatterjee, Rajarshi: So if our product worked perfectly, if our documentation worked perfectly, then we would not have these cases.
+[27:16 - 27:17] Chatterjee, Rajarshi: But it doesn't.
+[27:17 - 27:20] Chatterjee, Rajarshi: Just like every other company in the world, sometimes things don't work.
+[27:21 - 27:23] Chatterjee, Rajarshi: Customer open a ticket with us.
+[27:23 - 27:28] Chatterjee, Rajarshi: Now when we say it's an out of scope spr, what do we mean?
+[27:28 - 27:34] Chatterjee, Rajarshi: We mean that the thing that you are asking about, it's not how the product should work.
+[27:35 - 27:35] Chatterjee, Rajarshi: Okay?
+[27:35 - 27:44] Chatterjee, Rajarshi: So if you call Tesla, I don't know what kind of car you drive and say hey I'm trying to drive the car on the water, but it doesn't drive on the water.
+[27:45 - 27:48] Chatterjee, Rajarshi: They will say oh that's not a feature of our car.
+[27:48 - 27:51] Chatterjee, Rajarshi: You need a board it's not a feature.
+[27:52 - 27:55] Chatterjee, Rajarshi: This is an example of an out of scope spr.
+[27:56 - 28:02] Chatterjee, Rajarshi: Somebody is calling us for something that is not the product should not even work that way.
+[28:03 - 28:12] Chatterjee, Rajarshi: And our theory is if our documentation was right, then customer would read the documentation and don't have to call us.
+[28:12 - 28:13] Chatterjee, Rajarshi: Right.
+[28:13 - 28:15] Chatterjee, Rajarshi: That's the out of scope spr.
+[28:15 - 28:19] Chatterjee, Rajarshi: We want to reduce these calls and that's what we are saying.
+[28:20 - 28:28] Chatterjee, Rajarshi: By reading these SPRs that are out of scope, can we tell what changes in documentation we should be making?
+[28:29 - 28:32] Chatterjee, Rajarshi: So they don't call that type of questions to us.
+[28:32 - 28:37] Chatterjee, Rajarshi: Or maybe there is an AI agent that can answer those questions instead of they calling us.
+[28:37 - 28:40] Chatterjee, Rajarshi: That's what the scope of this project was.
+[28:40 - 28:45] Chatterjee, Rajarshi: So if you think about there are two ways our customer contact us in the scope.
+[28:45 - 28:54] Chatterjee, Rajarshi: There may be other ways, but in the context of this project, one is they call us and some of those requests become out of scope spr.
+[28:55 - 29:00] Chatterjee, Rajarshi: Or they may come and post in developer forum if they are more technical developing people.
+[29:01 - 29:05] Chatterjee, Rajarshi: And those developer forum questions are also need to be answered.
+[29:05 - 29:10] Chatterjee, Rajarshi: And we are saying in both cases this is the type of question people are asking.
+[29:10 - 29:13] Chatterjee, Rajarshi: Either calling us or going to develop a forum.
+[29:14 - 29:19] Chatterjee, Rajarshi: Why are they not able to get the answer using documentation that we produce?
+[29:19 - 29:21] Chatterjee, Rajarshi: That's the scope of this project.
+[29:22 - 29:23] Chatterjee, Rajarshi: Is it clear?
+[29:23 - 29:24] Chatterjee, Rajarshi: I mean, I think I.
+[29:24 - 29:25] Chatterjee, Rajarshi: We talked about it few times.
+[29:27 - 29:28] Zhentong Ye: Yeah, actually.
+[29:28 - 29:28] Zhentong Ye: Yeah.
+[29:28 - 29:34] Zhentong Ye: Everything showing here, it does not the SPR theta that you give us.
+[29:34 - 29:37] Zhentong Ye: This is our public case review table.
+[29:37 - 29:40] Zhentong Ye: So the spr, this is other.
+[29:40 - 29:41] Zhentong Ye: Say auto generated something.
+[29:41 - 29:42] Zhentong Ye: Never mind.
+[29:42 - 29:42] Chatterjee, Rajarshi: Okay,.
+[29:42 - 29:43] Zhentong Ye: So this is.
+[29:43 - 29:43] Chatterjee, Rajarshi: Not.
+[29:43 - 29:44] Chatterjee, Rajarshi: This is not confusing.
+[29:44 - 29:44] Zhentong Ye: Part.
+[29:44 - 29:46] Zhentong Ye: There's no SPR just to.
+[29:47 - 29:47] Zhentong Ye: To.
+[29:48 - 29:49] Chatterjee, Rajarshi: Reference number.
+[29:49 - 29:49] Chatterjee, Rajarshi: Yeah,.
+[29:49 - 29:49] Zhentong Ye: Yeah, yeah.
+[29:49 - 29:51] Chatterjee, Rajarshi: Your internal I.D.
+[29:52 - 29:54] Chatterjee, Rajarshi: The word that used SPR.
+[29:54 - 29:54] Chatterjee, Rajarshi: Okay.
+[29:54 - 29:55] Zhentong Ye: Oh yeah.
+[29:55 - 29:55] Zhentong Ye: He.
+[29:55 - 30:02] Chatterjee, Rajarshi: Basically said somebody asked a question in tech forum that they could not.
+[30:02 - 30:10] Chatterjee, Rajarshi: The reason they asked that question is because they could not find the answer to that question by reading our documentation.
+[30:10 - 30:13] Chatterjee, Rajarshi: That's why they posted it, otherwise they wouldn't post it.
+[30:13 - 30:14] Chatterjee, Rajarshi: They got their answer.
+[30:15 - 30:20] Chatterjee, Rajarshi: And you are recommending that let's make some changes in the documentation.
+[30:20 - 30:25] Chatterjee, Rajarshi: So this question do not come in the problem that I see with this approach.
+[30:26 - 30:28] Chatterjee, Rajarshi: First of all, let me stop here and clarify.
+[30:28 - 30:29] Chatterjee, Rajarshi: That's what you are saying.
+[30:29 - 30:34] Chatterjee, Rajarshi: If you go change your documentation in this way, then this question would not have come.
+[30:34 - 30:41] Chatterjee, Rajarshi: If you go back in Time Machine somehow added this change in the documentation, nobody would have asked the question.
+[30:41 - 30:42] Chatterjee, Rajarshi: Is that what you're saying?
+[30:47 - 30:54] Zhentong Ye: Yeah, for what I'm saying, I'd like to show the things first.
+[30:54 - 30:54] Zhentong Ye: I'd like to.
+[30:54 - 30:55] Zhentong Ye: Yeah.
+[30:55 - 30:57] Zhentong Ye: I mean I see the distinction now.
+[30:57 - 31:02] Zhentong Ye: First is these are customer support cases and out of scope.
+[31:02 - 31:08] Zhentong Ye: It means as a requested behavior is outside what the product is designed to do.
+[31:08 - 31:21] Zhentong Ye: For that said, our method should start with the customer expectation and they ask who they have understood the product's limit from the tag docs available to them before contacting support.
+[31:22 - 31:51] Zhentong Ye: And we check the relevant version, separate the clear guidance from the guidance that is blurred or ambiguous and look across cases for recurring patterns say that the rise can adjust in the future documentations and therefore the public forum it is a separate source of the developer question and the website I showed is a public case review, not the SPR data set.
+[31:51 - 31:55] Zhentong Ye: And the label on our demo made that distinction is unclear.
+[31:55 - 31:55] Zhentong Ye: Yeah, yeah, yeah.
+[31:55 - 32:25] Zhentong Ye: I mean yeah, at first I understand the SPR now and then and then based on that our question will become and our project now it will and for our project direction is we are trying to find why our customer cannot find the answers from our existing the tag the tag doc documents before they contact support or they send a question in the forum.
+[32:25 - 32:34] Zhentong Ye: Yeah, I mean that's clear because the short question is why customer couldn't get the answer from the tech docs before they contact Zebra.
+[32:34 - 32:43] Zhentong Ye: So we are keep support case and public forum posts separate, different from spr but ask the same thing of both.
+[32:43 - 32:52] Zhentong Ye: What was the customer trying to do and what could they reasonably learn from the relevant documentation at a time.
+[32:52 - 33:14] Zhentong Ye: So for out of the scope, I mean SPRs we check whether the docs makes the products limits clear and for the forum questions we'll check whether the answer was easy to find, hard to piece together or not support by the docs we look across the cases for recurring gaps and I mean not assuming every question warranted.
+[33:15 - 33:17] Zhentong Ye: I mean yeah, that's for the added trust.
+[33:17 - 33:27] Zhentong Ye: I mean that tells us which problems better documentation can prevent and which an AI assistant might help answer from what's already written.
+[33:27 - 33:32] Zhentong Ye: I mean the website I show it is the public review and then.
+[33:32 - 33:35] Zhentong Ye: So now I like to answer your question.
+[33:36 - 33:38] Zhentong Ye: I mean Reggie, you ask us whether.
+[33:39 - 33:47] Zhentong Ye: Yeah, for your question I would say no, we can't say this change would have prevented that particular question.
+[33:48 - 33:53] Zhentong Ye: A forum post, it tells us what people ask, not why they ask this.
+[33:53 - 34:07] Zhentong Ye: What we can tell us is whether someone with the same question and the product version can find a correct answer more easily in the revised versions than in the original.
+[34:08 - 34:14] Zhentong Ye: If that improvement holds across related questions, it's a reason to consider the change.
+[34:14 - 34:22] Zhentong Ye: Whether it actually reduce support cases or foreign post is a separate Outcome because I know this is our goal.
+[34:22 - 34:32] Zhentong Ye: We'd like to let our customers to read our document to help them to solve their question before they trying to contact our Zebra client.
+[34:34 - 34:35] Zhentong Ye: This is the outcome.
+[34:35 - 34:38] Zhentong Ye: So we'd have to measure after adaptation.
+[34:38 - 34:44] Zhentong Ye: We understand that notary modification is say the necessary.
+[34:45 - 34:52] Zhentong Ye: It will be more, you know, some complex things about each modifications.
+[34:53 - 34:59] Zhentong Ye: Therefore generally there are differences and then we are tasked.
+[35:00 - 35:10] Wei, Catherine: One thing I wanted to clarify Raj, was that the initial data gathered regarding the out of scope SPRs, essentially digging into it more.
+[35:10 - 35:14] Wei, Catherine: It appears that they're not actually out of scope SPRs, they're actually in scope.
+[35:15 - 35:26] Wei, Catherine: The problem is gathering the correct data and we're not able to kind of track that down because SPRs are being flagged as out of scope when they're actually in scope.
+[35:26 - 35:32] Wei, Catherine: And I haven't been able to find like actual out of scope SPRs.
+[35:33 - 35:40] Wei, Catherine: So perhaps we should just focus on the developer forum and try to answer those questions.
+[35:40 - 35:43] Wei, Catherine: And it looks like that's what you guys have done with this table, right?
+[35:43 - 35:48] Wei, Catherine: Initially it sounded like you were using the data from the SPR spreadsheet that I provided.
+[35:48 - 36:01] Wei, Catherine: But now as we are discussing this, it seems like all this information is collected from the developer forum and not the SPR spreadsheet.
+[36:02 - 36:03] Wei, Catherine: Is that correct?
+[36:07 - 36:08] Zhentong Ye: Yeah.
+[36:08 - 36:10] Zhentong Ye: So for the things is.
+[36:10 - 36:13] Zhentong Ye: I know so the task, I mean for our team should do is to test.
+[36:14 - 36:20] Zhentong Ye: The test is whether to revise the documentations, make the correct answer easier to find.
+[36:20 - 36:22] Zhentong Ye: So we are not trying to, you know.
+[36:23 - 36:27] Zhentong Ye: Yeah, this is, this is our goal to reduce say our.
+[36:28 - 36:31] Zhentong Ye: To make our customer easier to find the answer in the documentations.
+[36:31 - 36:32] Zhentong Ye: And then.
+[36:32 - 36:33] Zhentong Ye: And that the changes.
+[36:34 - 36:38] Zhentong Ye: I noticed that for that maybe it is the label is out of scope.
+[36:38 - 36:42] Zhentong Ye: However, after further clarification it may be in scope.
+[36:42 - 36:44] Zhentong Ye: So that changes how we should.
+[36:44 - 36:48] Zhentong Ye: I know we should use the original samples clearly.
+[36:50 - 36:59] Wei, Catherine: But the intent is to search in the documentation prior to any revisions to the documents.
+[37:00 - 37:04] Wei, Catherine: So these are I guess sort of like cold questions.
+[37:04 - 37:08] Wei, Catherine: Like it should be questions that you know, that haven't already been answered.
+[37:10 - 37:10] Wei, Catherine: That's what.
+[37:12 - 37:13] Zhentong Ye: Yeah, yeah, that's correct.
+[37:13 - 37:13] Zhentong Ye: Yeah.
+[37:13 - 37:14] Zhentong Ye: So because.
+[37:14 - 37:14] Zhentong Ye: So that's.
+[37:14 - 37:18] Zhentong Ye: You can see I only need to take the format, say borrow the format from.
+[37:18 - 37:19] Zhentong Ye: From that.
+[37:19 - 37:23] Zhentong Ye: That associate and then trying to Maybe the two column is.
+[37:23 - 37:25] Zhentong Ye: Yeah, the demonstrating format.
+[37:25 - 37:26] Zhentong Ye: Yeah, so I mean.
+[37:26 - 37:27] Zhentong Ye: Yeah, that's correct.
+[37:28 - 37:40] Zhentong Ye: So we should based on primary on the Zebra Developer forum question, say and then we'll give that we.
+[37:41 - 37:52] Zhentong Ye: I mean we are tasked which questions the existing tech document can answer and show the evidence and the group the recurring gaps that I was addressing.
+[37:52 - 37:56] Zhentong Ye: I mean, this is our task, trying to figure out the things.
+[37:56 - 37:57] Zhentong Ye: And then we agree.
+[37:57 - 37:59] Zhentong Ye: I mean, Catherine, we agree with this.
+[37:59 - 38:00] Zhentong Ye: Yeah, yeah.
+[38:00 - 38:04] Zhentong Ye: The first test is on the original documentation before any edits.
+[38:04 - 38:09] Zhentong Ye: And we take fresh forum questions and then search the relevant.
+[38:09 - 38:17] Zhentong Ye: And search the relevant version of the Tech Doc without looking at the forum replies or our proposed revisions.
+[38:17 - 38:25] Zhentong Ye: I mean, we record whether we can find and support a complete answer and where the search breaks down.
+[38:25 - 38:30] Zhentong Ye: And only then do we decide whether a revision is warranted.
+[38:31 - 38:34] Zhentong Ye: I mean, yeah, today is already being revealed.
+[38:34 - 38:37] Zhentong Ye: Yeah, we are trying to do the things, you know.
+[38:43 - 38:43] Wei, Catherine: I see.
+[38:43 - 38:44] Wei, Catherine: Okay.
+[38:44 - 38:52] Wei, Catherine: So you are analyzing and investigating for the answers before even looking at the actual.
+[38:52 - 38:55] Wei, Catherine: If any of the questions have already been answered.
+[38:55 - 38:58] Wei, Catherine: You're not getting the answer yet.
+[38:58 - 39:06] Wei, Catherine: It's more of a check to see if you're able to find the answer and then you can compare it to the actual answer to verify if it's accurate.
+[39:09 - 39:11] Zhentong Ye: Yes, that's the test we are proposing.
+[39:11 - 39:12] Zhentong Ye: Yeah, the team running.
+[39:12 - 39:17] Zhentong Ye: The team running it will see only the question and the relevant, unedited.
+[39:17 - 39:18] Zhentong Ye: I mean, not include the answer.
+[39:18 - 39:20] Zhentong Ye: The tech documents and then.
+[39:20 - 39:23] Zhentong Ye: And also not the formal replies or our proposed.
+[39:24 - 39:29] Zhentong Ye: I mean, we record the answer and its source before looking at anything else.
+[39:31 - 39:34] Zhentong Ye: Yeah, you know.
+[39:34 - 39:34] Zhentong Ye: Yeah, we know.
+[39:34 - 39:35] Zhentong Ye: The code test.
+[39:35 - 39:36] Zhentong Ye: Yeah, the code test.
+[39:36 - 39:37] Zhentong Ye: It definitely.
+[39:45 - 39:48] Wei, Catherine: Okay, yeah, that makes more sense to me now.
+[39:49 - 39:50] Wei, Catherine: What do you think, Raj?
+[39:51 - 39:55] Chatterjee, Rajarshi: Maybe, I mean, I need to see some, like.
+[39:55 - 40:00] Chatterjee, Rajarshi: I mean, I'm still kind of trying to figure out, like, so what's the outcome?
+[40:00 - 40:09] Chatterjee, Rajarshi: Like, I mean, if it is a generalized feedback that you can take it back to documentation team saying, guys, if you.
+[40:09 - 40:12] Chatterjee, Rajarshi: You need to, like, these are the actions you take.
+[40:12 - 40:14] Chatterjee, Rajarshi: Like, how do we make it actionable?
+[40:14 - 40:23] Chatterjee, Rajarshi: Because like I said that the goal is not to add more documentation around a specific question, but just like overall improvement of quality.
+[40:23 - 40:25] Chatterjee, Rajarshi: So future questions do not come in.
+[40:26 - 40:30] Chatterjee, Rajarshi: And I agree, Developer forum, if that's the focus, then let's stay there.
+[40:31 - 40:37] Chatterjee, Rajarshi: So is there like, broadly one or two, like this recommended Tech Doc action?
+[40:38 - 40:47] Chatterjee, Rajarshi: I feel like it shouldn't be based on individual questions, but overall, like, five, recommendation of future documentation.
+[40:48 - 40:51] Chatterjee, Rajarshi: That's kind of what we would get out of that, right?
+[40:56 - 40:56] Zhentong Ye: Yeah.
+[40:56 - 41:06] Zhentong Ye: So what we would hand out, your writers is kind, say, a prioritized set of changes they can act on for, say, for each gap.
+[41:06 - 41:13] Zhentong Ye: We'd show the pattern, we find the evidence behind it, and what writers should do differently in the future.
+[41:15 - 41:17] Chatterjee, Rajarshi: And that should be more generalized.
+[41:17 - 41:18] Chatterjee, Rajarshi: That's what I mean, right.
+[41:19 - 41:31] Chatterjee, Rajarshi: If somebody says I have this one specific question and your recommendation is add that example, then that doesn't really work.
+[41:32 - 41:40] Chatterjee, Rajarshi: It works for that one scenario, but you may have to take a step back and say add more coding example.
+[41:41 - 41:42] Chatterjee, Rajarshi: I'm just making it up.
+[41:47 - 41:48] Chatterjee, Rajarshi: That's kind of how I would.
+[41:48 - 41:53] Chatterjee, Rajarshi: I would say it's a great outcome because we'll say, look, it's.
+[41:53 - 42:07] Chatterjee, Rajarshi: I am learning from people's questions and then it's making a more generic recommendation that now will help everyone versus that one person that asked the question.
+[42:08 - 42:13] Chatterjee, Rajarshi: You know, so maybe you have to read this recommendation and see if that's the case.
+[42:16 - 42:16] Zhentong Ye: Right.
+[42:16 - 42:16] Zhentong Ye: Yeah.
+[42:16 - 42:21] Zhentong Ye: The unit of the recommendation should be the recurring problem, not individual post.
+[42:21 - 42:31] Zhentong Ye: I mean, for each recommendations we are explaining why it applies what a writer should check or change and which independent questions support it.
+[42:31 - 42:32] Zhentong Ye: So the page level.
+[42:32 - 42:55] Chatterjee, Rajarshi: I mean what we have to say is if, like if we treat every time people asking a question in the forum and if we, if our goal is to say that we want to reduce the number of times people have to ask questions, like total number of questions should be very little, like really complicated ones maybe.
+[42:55 - 43:01] Chatterjee, Rajarshi: But yeah, so the question really would be that is there something we can do to achieve that?
+[43:02 - 43:02] Chatterjee, Rajarshi: Right.
+[43:03 - 43:14] Chatterjee, Rajarshi: So by looking at like if, if we see a pattern where people always suffer, always the difficulty is how to configure a software.
+[43:14 - 43:21] Chatterjee, Rajarshi: We can say you need to simplify and simplify and better articulate the steps of configuration.
+[43:21 - 43:28] Chatterjee, Rajarshi: Because a lot of questions come from that, you know, versus you see what I'm trying to get at.
+[43:28 - 43:42] Chatterjee, Rajarshi: I hope I'm able to explain because if it is a very deliberate specific recommendation against that one question, and that question is only asked one time, then it's almost like it's too late.
+[43:42 - 43:42] Chatterjee, Rajarshi: Right.
+[43:42 - 43:43] Chatterjee, Rajarshi: Why?
+[43:43 - 43:49] Chatterjee, Rajarshi: I mean we can do it, but then, then, you know, is anybody benefit from it?
+[43:52 - 43:52] Zhentong Ye: But.
+[43:52 - 43:53] Wei, Catherine: I think to be.
+[43:56 - 44:02] Wei, Catherine: I was just going to comment that to be fair, I haven't generally seen like repetitive questions.
+[44:02 - 44:12] Wei, Catherine: It's usually, you know, specific questions to a particular product with a problem they're having during a specific task.
+[44:19 - 44:20] Chatterjee, Rajarshi: Yeah.
+[44:22 - 44:25] Wei, Catherine: So it'd be difficult to be able to gather.
+[44:27 - 44:29] Chatterjee, Rajarshi: And we are hoping that's.
+[44:29 - 44:29] Wei, Catherine: What.
+[44:29 - 44:32] Chatterjee, Rajarshi: The AI can see through the patterns and say.
+[44:32 - 44:35] Chatterjee, Rajarshi: Because AI is good at identifying patterns.
+[44:35 - 44:39] Chatterjee, Rajarshi: It may say, you know, I mean, if the answer is no, there is.
+[44:39 - 44:41] Chatterjee, Rajarshi: These questions are really unique slow flake question.
+[44:41 - 45:01] Chatterjee, Rajarshi: There is nothing you could have done to avoid them barring having a specific example that these people are looking for, then maybe, maybe that's the case and then there is nothing more we can do and that that is still valuable exercise but there is no action needed on our end.
+[45:04 - 45:16] Chatterjee, Rajarshi: But if this becomes like is there a hidden pattern here that we know that these questions always come up so let's go do a better job in documentation in those specific areas.
+[45:17 - 45:20] Chatterjee, Rajarshi: That is hopefully the outcome.
+[45:27 - 45:27] Zhentong Ye: Yeah.
+[45:28 - 45:36] Zhentong Ye: Come back to the earlier question about whether developers could get the answer from the tech docs before they had to ask.
+[45:36 - 45:43] Zhentong Ye: So our goal isn't to turn every forum post into a page add ins as Katherine pointed out.
+[45:43 - 45:57] Zhentong Ye: I mean the questions can be very different via task what developers can find and use in the original docs and then look across those tasks for common barriers we can actually fix.
+[45:58 - 46:01] Zhentong Ye: So yeah, just like the other thing.
+[46:02 - 46:11] Zhentong Ye: So if an agent, if the agent can give a support answer using the today's existing tech docs that tells us the information is there.
+[46:11 - 46:17] Zhentong Ye: So it doesn't tell us whether the developer can find or apply it on their own.
+[46:18 - 46:26] Zhentong Ye: However, if the agent cannot answer, then that alone doesn't prove the evidence something missing.
+[46:26 - 46:37] Zhentong Ye: I mean we use AI to surface possible patterns across different questions and then check those patterns against the original docs before we recommend a change.
+[46:37 - 46:42] Zhentong Ye: Yeah, we are trying to find some how I mean some.
+[46:42 - 46:45] Zhentong Ye: Something higher in a more general classes.
+[46:45 - 46:57] Zhentong Ye: Yeah, because not only the page level edits, because the page level edit, it only shows how to apply that guidance.
+[46:58 - 47:05] Zhentong Ye: The guidance itself is what your writers can reuse on the next release.
+[47:09 - 47:09] Chatterjee, Rajarshi: Right.
+[47:09 - 47:19] Yuxuan Jin: So what do you expect us to make changes according to the specific individual cases?
+[47:20 - 47:28] Yuxuan Jin: Do we need to answer them or we just let it be questions not answered?
+[47:34 - 47:49] Wei, Catherine: Well, like Raj was saying, it would be even more, it would be more helpful to look for patterns in terms of like maybe certain pages of a particular product or have.
+[47:49 - 47:58] Wei, Catherine: Have multiple, you know, inquiries or multiple people are encountering problems with the.
+[47:58 - 47:59] Chatterjee, Rajarshi: Type of.
+[47:59 - 48:01] Chatterjee, Rajarshi: Type of problem questions they ask.
+[48:03 - 48:08] Chatterjee, Rajarshi: Maybe they always ask a question about certain topic across all products.
+[48:09 - 48:13] Chatterjee, Rajarshi: So you say okay, that's the where we don't do a good job.
+[48:14 - 48:14] Zhentong Ye: Okay.
+[48:15 - 48:15] Zhentong Ye: Yeah.
+[48:15 - 48:33] Zhentong Ye: So for our team, what we do next, we are not proposing one edit or one reply for every forum post because our goal is to find out what Zebra can change in tech docs so the future developers can get unstuck without having to ask.
+[48:33 - 48:39] Zhentong Ye: We'll start with a fresh set of developer forum questions and try to answer them using the original.
+[48:40 - 48:45] Zhentong Ye: The original version, it matched the documentations and without seeing the forum replies.
+[48:45 - 48:59] Zhentong Ye: Just like the contest we recalled whether the answer was missing hard to find or hard to apply and check our conclusions against the sources, then our team will look across those findings for barriers.
+[48:59 - 49:01] Zhentong Ye: I mean, that different developers ran into.
+[49:01 - 49:16] Zhentong Ye: If the evidence supports a pattern, we'll give your writers one or two, you know, some prioritized changes they can reuse, show exactly how they would look on the page, and test whether the revised document can make a difference.
+[49:16 - 49:24] Zhentong Ye: If we don't find a kind of, you know, a shared barrier, a pattern, we are saying rather than recommend a broad change.
+[49:24 - 49:25] Zhentong Ye: Okay,.
+[49:28 - 49:30] Yuxuan Jin: What would you mean rather than recommend a broad change?
+[49:32 - 49:34] Zhentong Ye: Because we need some evidence.
+[49:34 - 49:35] Zhentong Ye: To find out.
+[49:35 - 49:37] Zhentong Ye: Yeah, to find out detail.
+[49:38 - 49:43] Zhentong Ye: I mean, with some certain support, if something is uncertain, we may not propose,.
+[49:45 - 49:46] Yuxuan Jin: It's not certain.
+[49:47 - 49:54] Zhentong Ye: I mean, by a board change, I mean the guidance that writers would apply beyond the page we reviewed.
+[49:54 - 50:00] Zhentong Ye: We'll match the scope of the recommendation to the scope of the evidence.
+[50:00 - 50:05] Zhentong Ye: So if the issue is limited into one page, we can still recommend a fix for that page.
+[50:05 - 50:13] Zhentong Ye: But if some barrier shows up across several pages in one product, then we can recommend a change for that product.
+[50:13 - 50:19] Zhentong Ye: And we'd only recommend it across products if we see, I mean, the evidence across the products.
+[50:19 - 50:21] Zhentong Ye: It depends on the evidence, the results we find.
+[50:24 - 50:30] Yuxuan Jin: Yeah, these are very, these two are very different tasks.
+[50:30 - 50:48] Yuxuan Jin: Like originally we tried to modify some syntax error maybe in some cases, but now I think Raj would want us to use pattern recognition and do some higher level changes.
+[50:48 - 50:49] Yuxuan Jin: That is interesting.
+[50:50 - 50:54] Chatterjee, Rajarshi: Yeah, well, I mean I, I always said that you, you have, you guys have to.
+[50:55 - 50:56] Chatterjee, Rajarshi: First of all, look, this is a student project.
+[50:56 - 51:00] Chatterjee, Rajarshi: So if you don't achieve anything meaningful, that's okay.
+[51:01 - 51:14] Chatterjee, Rajarshi: But what you are, I mean, this is an exercise for you guys to learn what matters in a business world, in the corporate, versus me getting a solution out of you guys.
+[51:14 - 51:15] Chatterjee, Rajarshi: Right?
+[51:16 - 51:18] Chatterjee, Rajarshi: And I don't expect a solution out of you.
+[51:19 - 51:30] Chatterjee, Rajarshi: But one thing you are learning is if you don't produce, if your project doesn't have a clear outcome, that then it, it's not going to go anywhere.
+[51:30 - 51:30] Chatterjee, Rajarshi: Right.
+[51:31 - 51:44] Chatterjee, Rajarshi: So the outcome number one could have been that, hey, I looked at all your different questions people ask and I found a series of recommendation for you to create better documentation.
+[51:44 - 51:50] Chatterjee, Rajarshi: So these kind of questions come less because the goal again is I don't need to have any forum.
+[51:51 - 51:58] Chatterjee, Rajarshi: People just be able to use our product, write our code, they don't need to do anything, they don't need to ask us anything.
+[51:59 - 52:00] Chatterjee, Rajarshi: All there for you.
+[52:00 - 52:01] Chatterjee, Rajarshi: So that is one outcome.
+[52:02 - 52:07] Chatterjee, Rajarshi: The second outcome could be, and these could both be there or maybe one of them there.
+[52:07 - 52:12] Chatterjee, Rajarshi: Second outcome is well, all the questions they're asking is all there.
+[52:12 - 52:20] Chatterjee, Rajarshi: Then they may not be in one place or they may not be easy to find, but an AI agent can easily find them and answer the question.
+[52:20 - 52:30] Chatterjee, Rajarshi: So I can now either My option one the first outcome is I don't need as much forum only hardest of the hard questions coming to the forum.
+[52:30 - 52:45] Chatterjee, Rajarshi: The other option is that if I can automate answering those forum questions and maybe I don't have to change the documentation, but when people do ask the question, an AI agent will read it and say, you know, I have an answer for you.
+[52:45 - 52:49] Chatterjee, Rajarshi: But ultimately we are helping our customer with their questions.
+[52:49 - 52:55] Chatterjee, Rajarshi: Either they find it easily in the document or the AI is answering their questions.
+[52:55 - 52:57] Chatterjee, Rajarshi: Those are my two outcomes.
+[52:57 - 53:02] Chatterjee, Rajarshi: Right, because both of those would help create better customer experience.
+[53:03 - 53:09] Chatterjee, Rajarshi: Whether or not we can achieve one or both, we have to see what you guys are recommending here.
+[53:11 - 53:13] Zhentong Ye: Yeah, those are two different outcomes.
+[53:13 - 53:18] Zhentong Ye: One is helping developer solve the problem before they need to post.
+[53:18 - 53:25] Zhentong Ye: The other is helping them to get a reliable answer after their post using the documentations already has.
+[53:25 - 53:26] Zhentong Ye: Yeah, we can test on.
+[53:26 - 53:34] Zhentong Ye: We can test both on the same set of new forum question and the report say whether a documentation change is warranted.
+[53:34 - 53:42] Zhentong Ye: I mean where AI can already answer reliably and say whether neither is support by the evidence.
+[53:43 - 53:44] Zhentong Ye: Yeah, I agree.
+[53:44 - 53:47] Zhentong Ye: I focused too much on the documentation side.
+[53:47 - 53:50] Zhentong Ye: The goal is how to help the developer get unstuck.
+[53:51 - 53:56] Zhentong Ye: Better documentation can help before they post a question in the forum.
+[53:56 - 54:04] Zhentong Ye: And for the AI assistant it may be able to give a reliable answer from the documentations it already have.
+[54:04 - 54:05] Zhentong Ye: I mean both could be useful.
+[54:05 - 54:12] Zhentong Ye: So for our team, for our next to do we are tasked both with the same set of the new developer forum questions.
+[54:12 - 54:19] Zhentong Ye: We start with the original documentation for the relevant note versions and then without looking to replace it's great.
+[54:19 - 54:34] Zhentong Ye: And we also check separately whether a developer and whether a developer can find and use the answer and whether AI can give a correct answer backed by those docs.
+[54:34 - 54:50] Zhentong Ye: And where we find a shared barrier we give you writers, you know the prioritize the recommendations and show how it would look on the page and also where the existing docs they are enough for AI to answer reliably.
+[54:50 - 54:52] Zhentong Ye: I mean we report them separately.
+[54:52 - 54:57] Zhentong Ye: If neither is supported, we say no, we are testing that works.
+[54:57 - 55:00] Zhentong Ye: I mean not just committing to library platform.
+[55:02 - 55:03] Zhentong Ye: That's a direction changes.
+[55:03 - 55:05] Zhentong Ye: We know these two kinds of outcomes.
+[55:05 - 55:07] Zhentong Ye: We are trying to finding out.
+[55:08 - 55:08] Chatterjee, Rajarshi: Okay.
+[55:08 - 55:10] Chatterjee, Rajarshi: All right guys, I have to join another.
+[55:10 - 55:11] Chatterjee, Rajarshi: Oh.
+[55:11 - 55:11] Zhentong Ye: Yeah, thanks a lot.
+[55:11 - 55:12] Zhentong Ye: I Mean it's, it's meaningful.
+[55:12 - 55:13] Zhentong Ye: It's meaningful.
+[55:13 - 55:15] Zhentong Ye: It helped us to, you know, from a higher.
+[55:15 - 55:16] Chatterjee, Rajarshi: Perspective.
+[55:16 - 55:25] Chatterjee, Rajarshi: This is like I said that you guys are students and trying to learn the way corporate work and I'm just trying to help you there.
+[55:25 - 55:26] Chatterjee, Rajarshi: Right.
+[55:26 - 55:31] Chatterjee, Rajarshi: So don't worry too much about the project producing solid outcome or not.
+[55:31 - 55:43] Chatterjee, Rajarshi: If we can directionally understand even that, hey, the better, better strategies to write, better documentation and these are some of the pitfalls that we see today.
+[55:43 - 55:45] Chatterjee, Rajarshi: That's a great outcome.
+[55:45 - 55:52] Chatterjee, Rajarshi: If the other option is create an AI agent to answer your forums, that's not a bad outcome either.
+[55:52 - 55:52] Chatterjee, Rajarshi: Right.
+[55:53 - 56:00] Chatterjee, Rajarshi: I think then we can act on how to kind of make our developers life better.
+[56:01 - 56:01] Chatterjee, Rajarshi: But.
+[56:03 - 56:03] Chatterjee, Rajarshi: And maybe you're.
+[56:03 - 56:07] Chatterjee, Rajarshi: Maybe the data is not big enough for you to say I don't know what to do here.
+[56:07 - 56:08] Chatterjee, Rajarshi: That's fine too.
+[56:08 - 56:09] Chatterjee, Rajarshi: Right.
+[56:09 - 56:10] Chatterjee, Rajarshi: That happens all the time.
+[56:10 - 56:16] Chatterjee, Rajarshi: Anyway, I keep keep going on, on the project and see what you guys find out.
+[56:17 - 56:20] Chatterjee, Rajarshi: And I'll also talk to Kathy separately.
+[56:20 - 56:21] Chatterjee, Rajarshi: Okay, thanks.
+[56:22 - 56:23] Zhentong Ye: Oh yeah, thanks Rach.
+[56:23 - 56:23] Zhentong Ye: Yeah.
+[56:24 - 56:25] Zhentong Ye: Yeah, great.
+[56:25 - 56:30] Zhentong Ye: Yeah, we make the next readout about you know, the decision that our Zebra can make.
+[56:30 - 56:43] Zhentong Ye: I mean where the clear docs are worth the investment or where AI can reliable answer from the docs it already have and where we still don't have enough evidence.
+[56:43 - 56:44] Zhentong Ye: We are trying to find out.
+[56:44 - 56:50] Zhentong Ye: Yeah, I mean, yeah, so we are come back with what evidence supports maybe not a forced choice.
+[56:50 - 57:04] Zhentong Ye: I mean we are separate that your writers can act all now and what AI can reliably answer from the existing docs and what we the need to test further before recommend recommending either.
+[57:07 - 57:10] Zhentong Ye: Yeah, I know that we are trying to find a path, find a way.
+[57:10 - 57:21] Zhentong Ye: Maybe we cannot get a certain answer but after we checked we find which one is more say available or more possible to gain our outcomes.
+[57:23 - 57:24] Wei, Catherine: Okay.
+[57:29 - 57:30] Wei, Catherine: Okay.
+[57:34 - 57:35] Wei, Catherine: Okay, great.
+[57:35 - 57:37] Wei, Catherine: So I think there was a.
+[57:38 - 57:49] Wei, Catherine: There was a little slight change with the or more better guidance and direction from Raj.
+[57:49 - 57:54] Wei, Catherine: So yeah, we can move forward with the two goals that we talked about.
+[57:56 - 57:56] Yuxuan Jin: Yeah.
+[57:58 - 58:17] Yuxuan Jin: And we might try to figure out what is the competitive system to use these AI agent that we're trying to understand is AI.
+[58:17 - 58:20] Yuxuan Jin: AI agent could what.
+[58:20 - 58:30] Yuxuan Jin: What it could do and it's something we're trying to have make changes.
+[58:34 - 58:34] Wei, Catherine: Okay.
+[58:41 - 58:41] Wei, Catherine: Okay.
+[58:41 - 58:42] Wei, Catherine: I think that was a.
+[58:43 - 58:44] Wei, Catherine: That was a good discussion.
+[58:49 - 58:50] Wei, Catherine: Getting better alignment.
+[58:53 - 58:54] Wei, Catherine: And we'll meet again next week.
+[58:55 - 58:55] Zhentong Ye: Oh.
+[58:55 - 58:58] Wei, Catherine: Actually no, no, this is a Thanksgiving next week.
+[58:59 - 58:59] Yuxuan Jin: Yeah,.
+[59:01 - 59:02] Zhentong Ye: We can meet if needed.
+[59:02 - 59:03] Zhentong Ye: Never mind.
+[59:03 - 59:05] Yuxuan Jin: No, no, we need to.
+[59:06 - 59:09] Yuxuan Jin: Everybody wants to get rest.
+[59:12 - 59:14] Wei, Catherine: I guess Tuesday would be too soon.
+[59:14 - 59:15] Wei, Catherine: To meet anyway.
+[59:15 - 59:15] Wei, Catherine: Right.
+[59:15 - 59:17] Wei, Catherine: So we'll meet, I guess the following week.
+[59:18 - 59:23] Wei, Catherine: But that, that means the following week would be the final day of the project.
+[59:27 - 59:30] Yuxuan Jin: Yeah, it's a little bit awkward.
+[59:31 - 59:33] Yuxuan Jin: It would be the final day of the project.
+[59:33 - 59:34] Yuxuan Jin: So.
+[59:35 - 59:36] Yuxuan Jin: Yeah.
+[59:39 - 59:41] Yuxuan Jin: So what was the best choice?
+[59:41 - 59:42] Yuxuan Jin: What was the best choice?
+[59:42 - 59:43] Yuxuan Jin: I don't know.
+[59:44 - 59:45] Wei, Catherine: Would you.
+[59:45 - 59:48] Wei, Catherine: Would it help to meet that Monday and then meet it again that Friday.
+[59:51 - 59:53] Yuxuan Jin: Mean next Monday and next Friday?
+[59:53 - 59:55] Wei, Catherine: No, the following Monday.
+[59:55 - 59:56] Yuxuan Jin: The following Monday.
+[59:57 - 59:59] Wei, Catherine: Monday, November 30th.
+[1:00:00 - 1:00:03] Wei, Catherine: Would that, would that make any difference or would that help?
+[1:00:05 - 1:00:06] Yuxuan Jin: November 13th.
+[1:00:07 - 1:00:07] Yuxuan Jin: Okay.
+[1:00:10 - 1:00:27] Yuxuan Jin: Kathy, would you be glad to join the professor's meeting or no, I am not sure about that or no, just we meet without the professor.
+[1:00:29 - 1:00:31] Wei, Catherine: What would be the intent of that?
+[1:00:34 - 1:00:35] Yuxuan Jin: It's.
+[1:00:35 - 1:00:48] Yuxuan Jin: It's something we should report to the professor and trying to align our understanding and the requirement.
+[1:00:49 - 1:00:51] Zhentong Ye: For this, for this decision.
+[1:00:51 - 1:01:02] Zhentong Ye: You need to ask the professor first because in the first class professor says that, I mean, the client professor, students, they should not meeting on the same, I mean in the same place.
+[1:01:02 - 1:01:04] Zhentong Ye: They should be meeting separately.
+[1:01:04 - 1:01:08] Zhentong Ye: You can find, you know, send the email to chat before.
+[1:01:09 - 1:01:13] Wei, Catherine: Well, and my time is pretty limited too because I have.
+[1:01:14 - 1:01:17] Wei, Catherine: My schedule is kind of tight.
+[1:01:17 - 1:01:19] Wei, Catherine: So unless there's.
+[1:01:23 - 1:01:26] Yuxuan Jin: Yeah, we could do it on Monday without the professor.
+[1:01:27 - 1:01:30] Yuxuan Jin: I just got.
+[1:01:31 - 1:01:32] Zhentong Ye: It's not mandatory.
+[1:01:32 - 1:01:33] Zhentong Ye: Yeah.
+[1:01:33 - 1:01:35] Zhentong Ye: Based on Catherine, your available times.
+[1:01:35 - 1:01:36] Zhentong Ye: Never mind.
+[1:01:36 - 1:01:38] Zhentong Ye: If not me chatting, I.
+[1:01:38 - 1:01:39] Yuxuan Jin: Mean.
+[1:01:39 - 1:01:41] Zhentong Ye: Yeah, conversation from email is also great.
+[1:01:43 - 1:01:51] Wei, Catherine: Okay, so do we need that meeting on Monday or we'll just meet on Friday, December 4th.
+[1:01:54 - 1:01:54] Yuxuan Jin: Oh,.
+[1:02:00 - 1:02:01] Zhentong Ye: What do you think.
+[1:02:02 - 1:02:08] Yuxuan Jin: If we could find it appropriate time, it would be okay if we meet more?
+[1:02:09 - 1:02:09] Yuxuan Jin: Yeah,.
+[1:02:10 - 1:02:16] Wei, Catherine: Maybe I'll propose a quick meeting, like 30 minutes and we can touch base and just make sure that, you know, we're still aligned.
+[1:02:17 - 1:02:19] Yuxuan Jin: Great, great.
+[1:02:19 - 1:02:20] Wei, Catherine: So what?
+[1:02:21 - 1:02:22] Wei, Catherine: The same time wouldn't work for me.
+[1:02:22 - 1:02:23] Wei, Catherine: I have another meeting.
+[1:02:23 - 1:02:28] Wei, Catherine: Then what time would work for you guys?
+[1:02:33 - 1:02:35] Wei, Catherine: Maybe half hour earlier.
+[1:02:38 - 1:02:41] Yuxuan Jin: It's okay, I'm good with that.
+[1:02:44 - 1:02:45] Yuxuan Jin: I'm cool with that.
+[1:02:46 - 1:02:53] Yuxuan Jin: I don't know the rest of us would be able to join that simply.
+[1:02:54 - 1:02:59] Yuxuan Jin: Would you be able to join half hour, half an hour earlier?
+[1:02:59 - 1:03:01] Zhentong Ye: It depends on the time.
+[1:03:01 - 1:03:01] Zhentong Ye: I mean.
+[1:03:01 - 1:03:03] Zhentong Ye: Yeah, you can.
+[1:03:03 - 1:03:06] Zhentong Ye: I mean, maybe you can provide a set of available times.
+[1:03:09 - 1:03:11] Wei, Catherine: Okay, so 11 o'.
+[1:03:11 - 1:03:11] Wei, Catherine: Clock.
+[1:03:11 - 1:03:13] Wei, Catherine: Well, actually 11 o' clock Eastern Time.
+[1:03:13 - 1:03:15] Wei, Catherine: So that's 10 o' clock your time.
+[1:03:15 - 1:03:17] Yuxuan Jin: Yeah, 10 o'.
+[1:03:17 - 1:03:17] Wei, Catherine: Clock.
+[1:03:17 - 1:03:23] Yuxuan Jin: Yeah, yeah, 11 Monday.
+[1:03:24 - 1:03:24] Yuxuan Jin: Good.
+[1:03:25 - 1:03:26] Zhentong Ye: Oh, okay.
+[1:03:26 - 1:03:28] Zhentong Ye: Yeah, you mean next Monday.
+[1:03:28 - 1:03:29] Zhentong Ye: Yeah, 10:00 Central Time.
+[1:03:29 - 1:03:30] Yuxuan Jin: No, no,.
+[1:03:30 - 1:03:31] Wei, Catherine: No, no.
+[1:03:31 - 1:03:32] Wei, Catherine: Monday, November 30th.
+[1:03:34 - 1:03:35] Zhentong Ye: Oh, great.
+[1:03:35 - 1:03:35] Zhentong Ye: Yeah, no.
+[1:03:35 - 1:03:36] Zhentong Ye: Yeah.
+[1:03:36 - 1:03:36] Zhentong Ye: Okay.
+[1:03:36 - 1:03:36] Zhentong Ye: Yeah.
+[1:03:36 - 1:03:38] Zhentong Ye: Both Monday and Friday.
+[1:03:39 - 1:03:40] Yuxuan Jin: Yeah,.
+[1:03:40 - 1:03:40] Wei, Catherine: Monday.
+[1:03:40 - 1:03:42] Wei, Catherine: Just to touch base because we're not meeting next week.
+[1:03:43 - 1:03:43] Wei, Catherine: If.
+[1:03:43 - 1:03:44] Zhentong Ye: If.
+[1:03:44 - 1:03:45] Wei, Catherine: You need to touch base.
+[1:03:45 - 1:03:48] Wei, Catherine: If not, we can just meet that Friday, December.
+[1:03:48 - 1:03:49] Yuxuan Jin: Okay.
+[1:03:58 - 1:03:58] Wei, Catherine: Does that work?
+[1:03:58 - 1:03:59] Wei, Catherine: Or.
+[1:03:59 - 1:04:00] Wei, Catherine: Or would you.
+[1:04:00 - 1:04:01] Wei, Catherine: Or do you.
+[1:04:03 - 1:04:05] Yuxuan Jin: Would it work for you, zhentongye?
+[1:04:06 - 1:04:07] Zhentong Ye: It can be.
+[1:04:07 - 1:04:08] Zhentong Ye: It can be on Monday.
+[1:04:08 - 1:04:09] Zhentong Ye: Yeah.
+[1:04:09 - 1:04:10] Zhentong Ye: The.
+[1:04:10 - 1:04:12] Zhentong Ye: The week after next week.
+[1:04:12 - 1:04:13] Zhentong Ye: Yeah.
+[1:04:15 - 1:04:16] Zhentong Ye: 10.
+[1:04:16 - 1:04:16] Zhentong Ye: 10 O'.
+[1:04:16 - 1:04:16] Zhentong Ye: Clock.
+[1:04:19 - 1:04:20] Wei, Catherine: Okay.
+[1:04:20 - 1:04:21] Wei, Catherine: I'll send out the invite.
+[1:04:26 - 1:04:26] Wei, Catherine: Okay.
+[1:04:27 - 1:04:28] Wei, Catherine: Thank you, guys.
+[1:04:28 - 1:04:31] Wei, Catherine: And happy Thanksgiving since.
+[1:04:35 - 1:04:36] Wei, Catherine: Okay, bye.
+[1:04:36 - 1:04:36] Wei, Catherine: Bye.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
