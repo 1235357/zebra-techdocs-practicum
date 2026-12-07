@@ -52,3 +52,21 @@ The restore script checks all 11 part digests, the full 458,900-byte archive SHA
 
 ### Scope of archived and external artifacts
 The archive includes 31 extension snapshots/deltas from the control-panel rewrite through the latest isolated candidate, historical test dependencies and fixtures, the final customer report PDF/Markdown and customer quick start. It does not replicate the entire vendor website, raw forum archive, private transcripts, external customer communications, model weights, or large school recording assets. These are distinct data sources and deliverables; do not claim they were published or received by a customer. The companion artifact inventory records their exact names and checksums where available.
+
+## Expanded full Windows migration (owner-confirmed)
+This supersedes the initial handoff's media/transcript exclusions. It preserves the original available meeting sentence records, project evolution, the development plan, a full historical engineering archive, and the selected final deliverables in this private branch. Do not publish the private branch or merge these archival artifacts into the public site.
+
+- [Project chronology and reasoning](PROJECT_EVOLUTION.md)
+- [Windows development and acceptance plan](NEXT_WINDOWS_DEVELOPMENT.md)
+- [Meeting index](MEETING_INDEX.md) and [original available transcript records](meetings/) (six time-stamped Fireflies records, Nov 23 metadata only, October cleaned historical transcript; no invented body)
+- [227 project directory inventory](PROJECT_DIRECTORY_INDEX.json)
+- [History split manifest](ENGINEERING_ARCHIVE_PARTS.json) and [full history restore](RESTORE_HISTORY.py)
+- [Final media manifest](FINAL_MEDIA_MANIFEST.json)
+
+Run this from the cloned repository root to restore the broader archive into a fresh short Windows path:
+
+    python handoff/2026-12-07/RESTORE_HISTORY.py handoff/2026-12-07/ENGINEERING_ARCHIVE_PARTS.json C:/ZebraHistory
+
+All 17 binary parts match local Git blob identities. The reconstructed zip is 70,410,209 bytes (SHA-256 451b33519f8599340fc10190738ddabaf27fa2bf1ce7eb35f8b7ec70ed7da6bc). A full local restore actually succeeded: 29,214 original paths from 4,970 unique verified objects. Windows path check found no invalid or case-folded duplicate names, but 339 relative paths exceed 200 characters; use a short destination. Windows-native execution itself remains to be verified. The original 2,534-file latest-candidate archive remains separately available as the fastest focused development recovery.
+The meeting transcript folder was also independently read back, all 8 records and manifest exact. The final report, editable poster, Pilot/Final slide files and narration, customer actual video, and FORGE slide/video were uploaded. All media except two large FORGE files were independently blob-hash matched; those two have a confirmed browser commit and visible file entry but connector readback was too large (transport closed). Use FINAL_MEDIA_MANIFEST.json to verify their bytes after clone.
+History scope: source, authored docs, editable figure source, evidence/history data and test logs. Generated/dependency/cache/session material, credential-looking paths, opaque prepacked archives, remote-access setup and older rendered media were not indiscriminately ingested. No permission changes, production deployment or new model run. The 227-directory index records the broader inspected workspace, not the number of fully archived directories.
