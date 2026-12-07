@@ -1,0 +1,7 @@
+Id: 01M7H4Q6AX18KTMVCMY2ASXPGG
+DateString: 2026-11-23T23:00:00.000Z
+Privacy: link
+Speakers: No speakers
+Sentences: No sentences returned by Fireflies.
+
+Source note: Fireflies response reported partial metadata; sentence text is preserved as returned. Calendar and live meeting link metadata omitted.
