@@ -5,9 +5,11 @@ const historic=/\b(?:years? ago|months? ago|previously|formerly|at that time|bac
 const current=/\b(?:i(?:'m| am) testing|currently|now (?:using|testing|running)|this device|current version|installed version|we (?:are|use|have) (?:using|testing|running))\b/i;
 export function interpretReportedVersions(author){
  const mentions=author.versionMentions||[];if(mentions.length===1)return {state:'SINGLE_REPORTED_VERSION',current:mentions[0],historical:[],unresolved:[],approved:false};
- const lines=String(author.authorQuestion||'').split(/\n+/).flatMap(x=>x.split(/(?<=[.!?])\s+/));
+ const combined=(author.title?String(author.title)+'\n':'')+String(author.authorQuestion||'');
+ const lines=combined.split(/\n+/).flatMap(x=>x.split(/(?<=[.!?])\s+/));
  const rows=mentions.map(m=>{
-  const re=new RegExp(esc(m.product)+'\\s*(?:v(?:ersion)?\\s*)?'+esc(m.version)+'(?!\\.\\d|\\d)','i');
+  const prodPattern=m.product==='enterprise home screen'?'(?:enterprise\\s+home\\s+screen|ehs)':esc(m.product).replace(/\s+/g,'\\s+');
+  const re=new RegExp('\\b'+prodPattern+'\\s*[:_-]?\\s*(?:v(?:ersion)?\\s*)?'+esc(m.version)+'(?!\\.\\d|\\d)','i');
   const contexts=lines.filter(l=>re.test(l));const hasPast=contexts.some(l=>historic.test(l)),hasCurrent=contexts.some(l=>current.test(l));
   return {...m,role:hasPast&&!hasCurrent?'HISTORICAL_REPORTED':hasCurrent&&!hasPast?'CURRENT_REPORTED':'UNRESOLVED_MENTION',contexts:contexts.filter(l=>historic.test(l)||current.test(l)).map(l=>l.slice(0,500))};
  });

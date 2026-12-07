@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-12-07T04:16:59Z",
+  "extensionDir": "D:\\Desktop\\Northwestern University MSCS\\[Project]\\zebra-techdocs-practicum-handoff\\browser-harness\\extension",
+  "checks": {
+    "extensionInstall": {
+      "version": "0.54.0",
+      "name": "Zebra TechDocs \u00b7 Multi-Agent Research Harness",
+      "state": "ENABLED"
+    },
+    "classicWorkspaceCompat": "PASS (0 errors)",
+    "altHttpsDiagnostic": "TLS_OR_NETWORK_UNAVAILABLE: Failed to fetch \u2014 192.168.51.18:19443 serves a local Caddy ECC certificate untrusted by the Windows OS root store (ERR_CERT_AUTHORITY_INVALID in Chrome) and returns 404 on CORS OPTIONS preflight. Use http://c3dgx0.cs.northwestern.edu:8000/v1 on campus network or install Caddy root CA.",
+    "campusC3dgx0Probe": "Verified: nvidia/Qwen3.8-Flash-Next-FP4-Local listed at http://c3dgx0.cs.northwestern.edu:8000/v1 (5 ms).",
+    "openTabCapture": {
+      "admittedEhs28": "Captured exact-edition TechDocs: EHS Advanced Settings - Zebra Technologies TechDocs (2.8)",
+      "quarantinedStageNow54": "Quarantined https://techdocs.zebra.com/stagenow/5-4/csp/file/: version audit returned LABEL_NOT_FOUND (excluded from answer evidence)."
+    },
+    "pauseReloadRecovery": {
+      "beforeReload": "PAUSED",
+      "afterReload": "PAUSED"
+    },
+    "liveRunMetrics": "Run: 8811405bStage: DONELLM Calls: 9/16Gate Loops: 1/1",
+    "quoteInspectorHighlighted": "If true, form will be captured automatically when detected.",
+    "humanAdjudicationTested": "Needs Engineering Check",
+    "exportVerification": {
+      "casesEvaluated": 5,
+      "dispositions": {
+        "F-2d8794a3b981": {
+          "edition": "Reported emdk for xamarin 2.4",
+          "outcomeA_findApply": "INSUFFICIENT_EVIDENCE",
+          "outcomeB_answerability": "INSUFFICIENT",
+          "finalDisposition": "UNRESOLVED"
+        },
+        "F-32da8c867373": {
+          "edition": "Reported emdk 7.6.10; patch or platform family unverified",
+          "outcomeA_findApply": "APPLICABILITY_UNCLEAR",
+          "outcomeB_answerability": "PARTIAL",
+          "finalDisposition": "UNRESOLVED"
+        },
+        "F-3b7d703671e6": {
+          "edition": "Reported datawedge 11.4.122; patch or platform family unverified",
+          "outcomeA_findApply": "APPLICABILITY_UNCLEAR",
+          "outcomeB_answerability": "PARTIAL",
+          "finalDisposition": "UNRESOLVED"
+        },
+        "F-9c9f3b11bcb8": {
+          "edition": "Reported enterprise browser 1.8",
+          "outcomeA_findApply": "DIRECT_AND_COMPLETE",
+          "outcomeB_answerability": "COMPLETE",
+          "finalDisposition": "NO_CHANGE_CANDIDATE"
+        },
+        "F-9d205db051f7": {
+          "edition": "Reported enterprise browser 1.4",
+          "outcomeA_findApply": "DIRECT_AND_COMPLETE",
+          "outcomeB_answerability": "PARTIAL",
+          "finalDisposition": "NO_CHANGE_CANDIDATE"
+        }
+      },
+      "verifiedExactQuotesBackCheckedToSourceHtml": 21,
+      "csvRows": 5,
+      "xlsxSheets": [
+        "Executive_and_Patterns",
+        "Case_Review_Matrix",
+        "Evidence_and_Audit"
+      ],
+      "xlsxHyperlinkSample": "https://techdocs.zebra.com/emdk-for-xamarin/2-4/api/simulscan/simulscanconfig/#autocapture",
+      "workspaceBackupRoundTripBytes": 622069,
+      "pageErrors": 0,
+      "consoleErrors": 0
+    }
+  },
+  "extensionId": "dakonaacalicdbammcemdfdiggpiagph",
+  "status": "ALL_E2E_ACCEPTANCE_CHECKS_PASSED"
+}

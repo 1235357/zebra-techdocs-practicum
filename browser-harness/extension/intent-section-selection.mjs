@@ -21,13 +21,19 @@ const rules=[
  {id:'pre_capture_prompt',trigger:/\b(?:suppress|prompt|screen|place document|display)\b/i,terms:['autocapture','auto capture','capture','prompt','screen']},
  {id:'post_capture_confirmation',trigger:/\b(?:suppress|prompt|screen|confirmation)\b/i,terms:['userconfirmationonscan','user confirmation on scan','confirmation','confirm']},
  {id:'reader_trigger',trigger:/\b(?:hardware trigger|trigger|read)\b/i,terms:['read','trigger','hardware','readpending']},
- {id:'imager_selection',trigger:/\b(?:imager|camera|scanner selection)\b/i,terms:['internalimager1','internal imager','imager','camera','deviceidentifier']}
+ {id:'imager_selection',trigger:/\b(?:imager|camera|scanner selection)\b/i,terms:['internalimager1','internal imager','imager','camera','deviceidentifier']},
+ {id:'file_transfer_uri',trigger:/\b(?:filemgr|target\s*uri|upload\s+files?|copy\/transfer)\b/i,terms:['target uri','target-uri','source file','file action','upload file','file name pattern']},
+ {id:'ui_keyboard_control',trigger:/\b(?:virtual\s+keyboard|keyboard\s+picker|onscreen\s+keyboard|gear\s+icon)\b/i,terms:['virtual keyboard','show/hide','gear icon','navigation bar','keyboard']},
+ {id:'scanner_status_return',trigger:/\b(?:get_scanner_status|getscannerstatus|get_active_profile|getactiveprofile|scanner\s+status)\b/i,terms:['getscannerstatus','get_scanner_status','getactiveprofile','get_active_profile','extra_result','return values']},
+ {id:'config_result_contract',trigger:/\b(?:get_config|set_config|import_config|result_info|send_result)\b/i,terms:['get_config','set_config','import_config','send_result','result_info','plugin_config']},
+ {id:'profile_list_receiver',trigger:/\b(?:get_profiles_list|getprofileslist|profiles?\s+list)\b/i,terms:['getprofileslist','get_profiles_list','registerreceiver','result_get_profiles_list','broadcastreceiver']},
+ {id:'ehs_link_deployment',trigger:/\b(?:linkremoval|default\s+web\s+link|persistent\s+launcher|ehs\.xml)\b/i,terms:['link removal','linkremoval','user mode','mass deployment','default launcher','enterprisehomescreen.xml']}
 ];
 const stop=new Set(['this','that','with','from','have','does','what','when','which','using','used','device','zebra','version','need','would','could','please']);
 const norm=s=>String(s??'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
 const compact=s=>norm(s).replace(/[^a-z0-9]/g,'');
 const queryTokens=s=>[...new Set((norm(s).match(/[a-z][a-z0-9_]{3,}/g)||[]).filter(t=>!stop.has(t)))];
-function splitSections(doc){const out=[];let section={heading:'Document introduction',anchor:null,level:0,blocks:[]};for(const b of doc.blocks){if(/^H[1-4]$/.test(b.tag)){if(section.blocks.length)out.push(section);section={heading:b.text.replace(/\s+/g,' ').trim(),anchor:b.anchor,level:Number(b.tag.slice(1)),blocks:[]}}else if(b.text.trim())section.blocks.push(b.text)}if(section.blocks.length)out.push(section);return out}
+export function splitSections(doc){const out=[];let section={heading:'Document introduction',anchor:null,level:0,blocks:[],blockIndices:[]};for(let idx=0;idx<doc.blocks.length;idx++){const b=doc.blocks[idx];if(/^H[1-4]$/.test(b.tag)){if(section.blocks.length)out.push(section);section={heading:b.text.replace(/\s+/g,' ').trim(),anchor:b.anchor,level:Number(b.tag.slice(1)),blocks:[],blockIndices:[]}}else if(b.text.trim()){section.blocks.push(b.text);section.blockIndices.push(idx)}}if(section.blocks.length)out.push(section);return out}
 const matches=(text,term)=>text.includes(norm(term))||compact(text).includes(compact(term));
 export function selectIntentSections(documents,query,limit=8){
  const viewportOnly=/\bviewport\b/i.test(query)&&!/\b(?:simulscan|capture|ocr|place document|confirmation|scan prompt)\b/i.test(query);const active=rules.filter(r=>r.trigger.test(query)&&!(viewportOnly&&['pre_capture_prompt','post_capture_confirmation'].includes(r.id))),tokens=queryTokens(query);
@@ -49,9 +55,9 @@ function relevantExcerpt(section,active,tokens){
  const terms=[...new Set(applicable.flatMap(f=>f.terms))];
  const blocks=section.blocks.map((raw,index)=>({text:raw.replace(/\s+/g,' ').trim(),index})).filter(b=>b.text);
  const scored=blocks.map(b=>{const t=norm(b.text);let score=0;for(const term of terms)if(matches(t,term))score+=term==='compileonly'||term==='viewportwidth'||term==='actual physical device width'?30:term==='weinre'||term==='remote debug inspector'?12:4;for(const token of tokens)if(t.includes(token))score++;return {...b,score};}).sort((a,b)=>b.score-a.score||a.index-b.index);
- const best=scored[0];if(!best)return {text:section.text.slice(0,850),blockIndex:null};
+ const best=scored[0];if(!best){const raw0=(section.blocks[0]||section.text||'').replace(/\s+/g,' ').trim(),text0=raw0.slice(0,850);return {text:text0,blockIndex:section.blocks.length?0:null,docBlockIndex:section.blockIndices?.length?section.blockIndices[0]:null,start:0,end:text0.length,truncated:raw0.length>text0.length};}
  const position=terms.map(t=>({t,p:best.text.toLowerCase().indexOf(t.toLowerCase())})).filter(x=>x.p>=0).sort((a,b)=>(b.t==='compileonly')-(a.t==='compileonly')||b.t.length-a.t.length)[0]?.p??0;
  const start=Math.max(0,Math.min(position-220,best.text.length-850));
  const text=best.text.slice(start,start+850);
- return {text,blockIndex:best.index,start,end:start+text.length,truncated:start>0||start+text.length<best.text.length};
+ return {text,blockIndex:best.index,docBlockIndex:section.blockIndices?.[best.index]??best.index,start,end:start+text.length,truncated:start>0||start+text.length<best.text.length};
 }

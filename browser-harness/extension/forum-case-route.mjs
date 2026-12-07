@@ -11,12 +11,12 @@ export function routeAuthorCases(authors,official,generic=[]){
   const v=timeline.current,exactProduct=mapping[v.product];
   const text=a.title+' '+a.authorQuestion;
   if(v.product==='datawedge'){
-   const matches=official.filter(r=>r.evidence.edition===v.version&&new RegExp('\\b'+r.evidence.operation+'\\b','i').test(text));
+   const matches=official.filter(r=>{const op=String(r.evidence?.operation||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return op&&r.evidence.edition===v.version&&new RegExp('\\b'+op+'\\b','i').test(text)});
    if(matches.length)return {...base,state:'SOURCE_CANDIDATES_REQUIRE_APPLICABILITY_REVIEW',candidateSources:matches.map(r=>({digest:r.digest,url:r.evidence.url,edition:r.evidence.edition,operation:r.evidence.operation})),approved:false};
   }
   const exact=generic.filter(d=>d.product===exactProduct&&d.edition===v.version).map(d=>({...candidate(d),topicScore:score(a,d)})).sort((a,b)=>b.topicScore-a.topicScore);
   if(exact.length)return {...base,state:'EXACT_EDITION_DOCUMENT_CANDIDATES_REQUIRE_TOPIC_REVIEW',candidateSources:exact,approved:false};
-  const family=generic.filter(d=>(d.product===exactProduct||v.product==='emdk'&&d.product.startsWith('emdk-for-'))&&(v.version===d.edition||v.version.startsWith(d.edition+'.'))).map(d=>({...candidate(d),topicScore:score(a,d)})).sort((a,b)=>b.topicScore-a.topicScore);
+  const family=generic.filter(d=>(d.product===exactProduct||(v.product==='emdk'&&d.product.startsWith('emdk-for-'))||(v.product==='emdk for maui'&&d.product==='emdk-for-xamarin'))&&(v.version===d.edition||v.version.startsWith(d.edition+'.'))).map(d=>({...candidate(d),topicScore:score(a,d)})).sort((a,b)=>b.topicScore-a.topicScore);
   if(family.length)return {...base,state:'PRODUCT_OR_PATCH_FAMILY_CANDIDATES_UNVERIFIED',candidateSources:family,approved:false};
   return {...base,state:v.product==='datawedge'?'NEEDS_EXACT_EDITION_OPERATION_EVIDENCE':'NEEDS_MATCHING_PRODUCT_VERSION_SOURCE',candidateSources:[],approved:false};
  });

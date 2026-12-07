@@ -1,1 +1,230 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TechDocs Harness</title><link rel="stylesheet" href="guided.css"><script type="module" src="harness-ui.js"></script><script type="module" src="campus-review-ui.mjs"></script><script type="module" src="public-document-queue-ui.mjs"></script><script type="module" src="forum-author-ui.mjs"></script><script type="module" src="official-document-ui.mjs"></script><script type="module" src="workspace-capacity-ui.mjs"></script></head><body><header><div class="brand">TechDocs Guide <span>0.53.1 · Development</span></div><p>Research task control panel</p></header><main><h1>Research control panel</h1><p class="lede">Collect public questions and versioned documentation, run evidence review, then inspect writer guidance. No separate database required.</p><div class="research-quick-path" aria-label="Research workflow"><button type="button" data-open-section="research-sources"><strong>1</strong> Sources</button><button type="button" data-open-section="research-forum"><strong>2</strong> Questions</button><button type="button" data-open-section="research-model"><strong>3</strong> Review &amp; report</button></div><p class="help">Model review is optional and requires an approved provider connection. All findings remain review candidates.</p><details id="workspace-capacity"><summary>Local workspace storage</summary><p>Read only: checks browser storage usage and quota without expanding permissions or deleting evidence.</p><button id="workspace-capacity-check">Check browser storage</button><pre id="workspace-capacity-status" role="status">Not measured.</pre></details><details id="research-sources"><summary>Versioned official document workspace</summary><p>Collect exact public editions of DataWedge, Enterprise Browser, EMDK Android/Xamarin, StageNow and EHS, preserving source text and version markers. Never substitute the latest version.</p><label for="official-urls">Exact official source URLs</label><textarea id="official-urls" rows="4"></textarea><label><input id="official-consent" type="checkbox"> I approve these public official source requests.</label><button id="official-start" disabled>Collect official pages</button><details><summary>Offline archive fallback</summary><label for="official-archive">Official HTML entries JSON</label><input type="file" id="official-archive" accept=".json,application/json"></details><p id="official-status" role="status" aria-live="polite">No collection started.</p><section id="official-results" aria-label="Official evidence workspace"></section><button id="official-export" disabled>Export official evidence</button><details><summary>Version label audit</summary><p>URL and content version consistency; mismatched sources are quarantined from answer evidence.</p><section id="version-audit-results" aria-label="Version audit observations"></section><button id="version-audit-export" disabled>Export version label audit</button></details></details><details id="research-forum"><summary>Forum author intake and evidence routing</summary><p>Collect the original author question only; replies are excluded. Reported version is not a verified installed version. Evidence links remain candidates until reviewed.</p><label for="forum-urls">Exact public forum URLs</label><textarea id="forum-urls" rows="3"></textarea><label><input id="forum-consent" type="checkbox"> I approve collection of these public forum pages.</label><button id="forum-live" disabled>Collect author questions</button><details><summary>Offline archive fallback</summary><label for="forum-archive">Archive HTML entries JSON</label><input id="forum-archive" type="file" accept=".json,application/json"></details><div class="button-row"><button id="forum-refresh">Refresh local case routing</button><button id="forum-export" disabled>Export author workspace</button><details id="local-research-plan"><summary>Plan local research coverage</summary><button id="forum-plan">Plan all local cases</button><p id="forum-plan-status" role="status">No local coverage plan.</p><section id="forum-plan-results"></section></details><button id="forum-prepare-next">Prepare next unreviewed batch</button><button id="forum-prepare-model">Prepare from all local cases (may repeat)</button></div><p id="forum-status" role="status" aria-live="polite">No forum collection started.</p><section id="forum-results" aria-label="Author cases and evidence routes"></section></details><details id="research-model"><summary>Campus model · public case review</summary><p>For authorized Northwestern campus-network users only. Send only prepared public forum questions and official evidence summaries. The endpoint uses HTTP; do not send confidential information or credentials.</p><details id="campus-connection-panel"><summary>Model connection status</summary><p>Northwestern campus Qwen model. The model-list check sends no questions, evidence, or credentials. Listing the model is not proof that inference works.</p><p id="campus-connection-status" role="status" aria-live="polite">Connection not checked.</p><button id="campus-connection-probe">Check model availability</button></details><label for="campus-file">Prepared public case batch JSON</label><input id="campus-file" type="file" accept=".json,application/json"><details><summary>Preview exact data sent</summary><pre id="campus-preview"></pre></details><label><input type="checkbox" id="campus-consent"> I confirm this is public evidence and approve sending the preview to the campus model.</label><label><input type="checkbox" id="workflow-consent"> I approve automated review of this exact public batch and its derived claims using the campus model (up to five model calls). Additional sources and writer analysis still require separate review.</label><div class="button-row"><button class="primary" id="workflow-start" disabled>Run prepared research</button><button id="campus-start" disabled>Run two independent research roles</button><button id="campus-stop" disabled>Cancel local requests</button></div><p id="campus-status" role="status" aria-live="polite">Model not run.</p><div id="research-timeline" class="research-timeline" aria-label="Research workflow stages"></div><div id="campus-role-status" aria-label="Model role status"></div><label for="campus-history">Saved runs</label><select id="campus-history"></select><details id="research-portfolio-panel"><summary>Cross-run review inventory</summary><p id="research-portfolio-summary">No saved model runs.</p><section id="research-portfolio-entries" aria-label="Unique questions and repeated attempts"></section></details><section id="campus-results" aria-label="Model review candidates"></section><details id="semantic-panel" hidden><summary>Independent claim verifier</summary><p>Review the exact public claim and source payload. Model judgments are candidates, not approval.</p><pre id="semantic-preview"></pre><label><input type="checkbox" id="semantic-consent"> I approve sending this public claim and evidence preview.</label><button id="semantic-start" disabled>Verify each claim</button><p id="semantic-status" role="status" aria-live="polite"></p></details><details id="correction-panel" hidden><summary>Correction agent</summary><p>Preview correction tasks and evidence; outputs remain candidates until fresh cold review.</p><pre id="correction-preview"></pre><label><input type="checkbox" id="correction-consent"> I approve sending this exact public correction batch.</label><button id="correction-start" disabled>Run correction agent</button><p id="correction-status" role="status" aria-live="polite"></p></details><details id="fresh-panel" hidden><summary>Fresh cold review</summary><p>Review narrowed candidate text and original evidence, without earlier verdicts.</p><pre id="fresh-preview"></pre><label><input type="checkbox" id="fresh-consent"> I approve sending this exact public cold-review batch.</label><button id="fresh-start" disabled>Run fresh cold review</button><p id="fresh-status" role="status" aria-live="polite"></p></details><details id="followup-route-panel" hidden><summary>Targeted follow-up evidence</summary><p>Recheck the saved official source workspace. Same version and operation are candidate evidence only; patch family and other versions or operations remain separate diagnostics.</p><div class="button-row"><button id="followup-route-start" disabled>Route captured sources</button><button id="followup-route-export" disabled>Export follow-up routes</button></div><p id="followup-route-status" role="status" aria-live="polite">Not run.</p><section id="followup-route-results" aria-label="Scoped source candidates"></section></details><details id="writer-panel" hidden><summary>Cross-case writer review</summary><p>Candidate writer guidance and recurring observations, not a confirmed defect report. Review the exact public input first.</p><pre id="writer-preview"></pre><label><input type="checkbox" id="writer-consent"> I approve sending this exact writer review batch.</label><button id="writer-start" disabled>Generate writer guidance</button><p id="writer-status" role="status" aria-live="polite"></p><section id="writer-results" aria-label="Writer guidance and pattern status"></section><details id="writer-report-panel" hidden><summary>Readable candidate report</summary><pre id="writer-report-text"></pre><button id="writer-report-download" disabled>Download report (Markdown)</button><button id="writer-csv-download" disabled>Download case table (CSV)</button></details></details><button id="campus-export" disabled>Export model review</button></details><details id="advanced-source-tools"><summary>Advanced source collection</summary><details><summary>Public source collection</summary><p>Enter one to eight exact-version official DataWedge API pages. Read-only public requests; no cookies, redirects, or arbitrary websites. The browser retains bounded original text snapshots, not executable webpage code.</p><label for="source-queue-input">Official source URLs, one per line</label><textarea id="source-queue-input" rows="4"></textarea><label><input id="source-queue-consent" type="checkbox"> I approve the listed public source collection.</label><div class="button-row"><button id="source-queue-start" disabled>Start collection</button><button id="source-queue-pause" disabled>Pause</button><button id="source-queue-resume" disabled>Continue saved queue</button></div><p id="source-queue-status" role="status" aria-live="polite">No source collection queued.</p><section id="source-queue-jobs" aria-label="Source task status"></section><p><a href="result-contract.html">Inspect captured evidence</a></p></details></details><details id="historical-corpus"><summary>Historical 54-case inventory (separate retrospective analysis)</summary><h2>Retrospective case inventory</h2><p>Run a traceable analysis of 54 selected public forum records and check any captured official API sources. These deterministic workers are not independent LLM agents. Source observations and retrospective case labels are reported separately.</p><label for="goal">Research goal</label><textarea id="goal" rows="3" maxlength="1000">Identify recurring documentation barriers and prioritize reusable writer checks.</textarea><button id="start" class="primary">Start research run</button><div class="button-row"><button id="pause" disabled>Pause after task</button><button id="resume" disabled>Resume</button><button id="audit" disabled>Add evidence audit</button></div><p id="status" role="status" aria-live="polite">No run started.</p><h2>Task execution</h2><div id="tasks"></div><details><summary>Activity log</summary><pre id="events"></pre></details><h2>Report</h2><p><a href="result-contract.html">Check documentation return fields and examples</a></p><p><a href="review-report.html">Preview reviewed evidence and patterns</a></p><div id="report">No completed report.</div><button id="download" disabled>Export report JSON</button><p><a href="guided.html">Open case review and model tools</a></p></details></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Zebra TechDocs · Multi-Agent Research Harness (v0.54.0)</title>
+  <link rel="stylesheet" href="console.css">
+  <script type="module" src="console-ui.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-title">Zebra TechDocs · EGM Research Harness</span>
+      <span class="version-tag">v0.54.0 · Zero-DB MV3</span>
+      <span id="provider-pill" class="pill">LLM: Unchecked</span>
+      <span id="run-status-pill" class="pill">Idle</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btn-open-full-tab">Open Full Tab</button>
+      <a class="top-link" href="classic-harness.html">Classic 0.53 Workspace</a>
+    </div>
+  </header>
+
+  <main class="layout-grid">
+    <!-- Left Column: Mission, Scope, Sources & LLM Config -->
+    <div class="col-stack">
+      <section class="card" aria-labelledby="heading-mission">
+        <h2 id="heading-mission">
+          <span>1. Research Goal &amp; EMC Scope</span>
+          <span id="workspace-counts-pill" class="pill">0 Forum · 0 Docs</span>
+        </h2>
+        <label class="field-label" for="input-goal">Research Goal</label>
+        <textarea id="input-goal" rows="3" maxlength="1000">Evaluate Zebra EMC developer forum first-posts against exact-edition TechDocs: separate pre-post developer find/apply barriers (Outcome A) from post-post grounded AI answerability (Outcome B), identify negative controls where existing docs suffice, and withhold edits when version/patch applicability is unverified.</textarea>
+
+        <span class="field-label">Authorized Public EMC Product Scope</span>
+        <div id="product-chips" class="chip-grid">
+          <label class="chip-label"><input type="checkbox" value="datawedge" checked> DataWedge</label>
+          <label class="chip-label"><input type="checkbox" value="stagenow" checked> StageNow</label>
+          <label class="chip-label"><input type="checkbox" value="enterprise-browser" checked> Enterprise Browser</label>
+          <label class="chip-label"><input type="checkbox" value="emdk-for-android" checked> EMDK Android</label>
+          <label class="chip-label"><input type="checkbox" value="emdk-for-xamarin" checked> EMDK Xamarin</label>
+          <label class="chip-label"><input type="checkbox" value="ehs" checked> EHS</label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-load-public-pack" class="btn-ok">Load Verified Public Pack (5 Forum + 9 Live Docs)</button>
+          <button type="button" id="btn-capture-forum-tab">Capture Open Forum Tab</button>
+          <button type="button" id="btn-capture-techdocs-tab">Capture Open TechDocs Tab</button>
+        </div>
+
+        <label class="field-label" for="input-forum-urls">Public Forum Topic URLs (author post only; 1 per line)</label>
+        <textarea id="input-forum-urls" class="mono-input" rows="3" placeholder="https://developer.zebra.com/thread/32127"></textarea>
+
+        <label class="field-label" for="input-official-urls">Exact-Edition Official TechDocs URLs (1 per line)</label>
+        <textarea id="input-official-urls" class="mono-input" rows="4" placeholder="https://techdocs.zebra.com/enterprise-browser/1-8/guide/viewport/"></textarea>
+
+        <div class="inline-fields">
+          <div>
+            <label class="field-label" for="input-max-cases">Max Cases</label>
+            <input type="number" id="input-max-cases" min="1" max="10" value="5">
+          </div>
+          <div>
+            <label class="field-label" for="input-max-iter">Gate Loops</label>
+            <input type="number" id="input-max-iter" min="0" max="2" value="1">
+          </div>
+          <div>
+            <label class="field-label" for="input-max-calls">Max LLM Calls</label>
+            <input type="number" id="input-max-calls" min="4" max="24" value="14">
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="input-allow-repeat" checked>
+          <span>Include forum URLs even if analyzed in an earlier saved run</span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="heading-provider">
+        <h2 id="heading-provider">2. Configurable OpenAI-Compatible LLM</h2>
+        <label class="field-label" for="select-provider-preset">Endpoint Preset</label>
+        <select id="select-provider-preset">
+          <option value="campus_c3dgx0">Northwestern Campus vLLM (c3dgx0:8000 · HTTP Verified)</option>
+          <option value="campus_alt_https">Campus Alt HTTPS (192.168.51.18:19443 · Needs Caddy CA)</option>
+          <option value="custom_openai">Custom Campus / Local / OpenAI Endpoint</option>
+        </select>
+
+        <label class="field-label" for="input-base-url">API Base URL (/v1)</label>
+        <input type="text" id="input-base-url" class="mono-input" value="http://c3dgx0.cs.northwestern.edu:8000/v1">
+
+        <label class="field-label" for="input-model-id">Model Identifier</label>
+        <input type="text" id="input-model-id" class="mono-input" value="nvidia/Qwen3.8-Flash-Next-FP4-Local">
+
+        <label class="field-label" for="input-api-key">Optional Session API Key (RAM-only; HTTPS/localhost only)</label>
+        <input type="password" id="input-api-key" autocomplete="off" placeholder="Blank for campus c3dgx0 endpoint">
+
+        <div id="provider-alert" class="alert-box muted">Provider not yet probed in this session.</div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-save-provider">Save Endpoint</button>
+          <button type="button" id="btn-probe-provider">Probe /v1/models</button>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="input-public-consent">
+          <span>I confirm inputs are strictly public Zebra EMC forum/TechDocs excerpts (no internal SPRs or secrets) and authorize multi-agent model execution.</span>
+        </label>
+
+        <div class="btn-row">
+          <button type="button" id="btn-launch-run" class="btn-primary" disabled>Launch 8-Role Multi-Agent Research</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="heading-workspace-maint">
+        <h2 id="heading-workspace-maint">3. Local Storage, Cost &amp; Backup</h2>
+        <p class="muted">100% browser-local IndexedDB. Zero external database or server maintenance required.</p>
+        <div class="btn-row">
+          <button type="button" id="btn-check-storage">Measure Storage &amp; Cost</button>
+          <button type="button" id="btn-export-bundle">Backup Workspace (.json)</button>
+          <button type="button" id="btn-import-bundle">Restore Backup</button>
+          <input type="file" id="file-import-bundle" class="sr-only-input" accept=".json,application/json">
+        </div>
+        <pre id="storage-status-box" class="report-preview" hidden></pre>
+      </section>
+    </div>
+
+    <!-- Right Column: 8-Agent DAG, Controls, Evidence Cards & Client Report Exports -->
+    <div class="col-stack">
+      <section class="card" aria-labelledby="heading-pipeline">
+        <h2 id="heading-pipeline">
+          <span>Live 8-Role Multi-Agent Execution Console</span>
+          <div>
+            <label for="select-run-history" class="muted">Run:</label>
+            <select id="select-run-history" aria-label="Saved harness runs"></select>
+          </div>
+        </h2>
+
+        <div id="metrics-bar" class="metrics-bar">
+          <span>Run: none</span>
+          <span>Status: IDLE</span>
+          <span>LLM Calls: 0/0</span>
+          <span>Gate Loops: 0/0</span>
+        </div>
+
+        <div id="unknown-recovery-banner" class="alert-box alert-danger" hidden>
+          <strong>Interrupted In-Flight Request (OUTCOME_UNKNOWN):</strong> Automatic replay is blocked to prevent duplicate side effects. Inspect ledger below and click <em>Confirm Reset Unknown Stage</em> to authorize retry.
+          <div class="btn-row">
+            <button type="button" id="btn-confirm-reset-unknown" class="btn-danger">Confirm Reset Unknown Stage</button>
+          </div>
+        </div>
+
+        <div id="dag-grid" class="dag-grid" aria-label="8-agent workflow status"></div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-pause-run" disabled>Pause</button>
+          <button type="button" id="btn-resume-run" disabled>Resume</button>
+          <button type="button" id="btn-cancel-run" class="btn-danger" disabled>Cancel</button>
+          <select id="select-retry-stage" aria-label="Stage to retry">
+            <option value="COLLECTOR">Retry from COLLECTOR</option>
+            <option value="RETRIEVER">Retry from RETRIEVER</option>
+            <option value="ANALYST">Retry from ANALYST</option>
+            <option value="GOLDFISH_REVIEWER">Retry from GOLDFISH_REVIEWER</option>
+            <option value="QUALITY_GATE">Retry from QUALITY_GATE</option>
+            <option value="PATTERN_ANALYST">Retry from PATTERN_ANALYST</option>
+            <option value="WRITER">Retry from WRITER</option>
+          </select>
+          <button type="button" id="btn-retry-stage" disabled>Retry Selected Stage</button>
+          <button type="button" id="btn-append-followup" disabled>Append URLs from Left Panel to Run</button>
+        </div>
+
+        <div id="event-stream" class="event-stream" role="log" aria-live="polite">
+          <div class="event-row">Ready. Load Verified Public Pack or enter URLs, check consent, and launch.</div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="heading-patterns-export">
+        <h2 id="heading-patterns-export">Cross-Case Patterns, Negative Controls &amp; Client Deliverables</h2>
+        <div class="btn-row">
+          <button type="button" id="btn-export-md" class="btn-primary" disabled>Download Report (.md)</button>
+          <button type="button" id="btn-export-csv" disabled>Download Client Table (.csv)</button>
+          <button type="button" id="btn-export-xlsx" disabled>Download 3-Sheet Excel (.xlsx)</button>
+          <button type="button" id="btn-export-json" disabled>Download Audit Run (.json)</button>
+        </div>
+
+        <div id="pattern-summary-container">
+          <p class="muted">No completed run selected yet.</p>
+        </div>
+
+        <details>
+          <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
+          <pre id="markdown-report-preview" class="report-preview">Run multi-agent workflow to preview full client report.</pre>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="heading-cases">
+        <h2 id="heading-cases">
+          <span>Case-by-Case Evidence, Goldfish Audit &amp; Human Adjudication</span>
+          <span id="cases-pagination-info" class="muted">0 cases</span>
+        </h2>
+
+        <div class="filter-tabs" role="tablist">
+          <button type="button" class="filter-tab is-active" data-filter="ALL">All Cases</button>
+          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE">Review Candidates</button>
+          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE">Negative Controls (No Edit)</button>
+          <button type="button" class="filter-tab" data-filter="UNRESOLVED">Unresolved / Context Needed</button>
+        </div>
+
+        <div id="cases-container">
+          <p class="muted">Case cards with verbatim quote verifiers and human review controls appear here.</p>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-prev-page" disabled>Previous Page</button>
+          <button type="button" id="btn-next-page" disabled>Next Page</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Exact Source Excerpt Inspector Modal -->
+  <dialog id="quote-inspector-modal" class="inspector-modal">
+    <h2 id="inspector-title">Exact Source Excerpt Provenance Inspector</h2>
+    <p id="inspector-meta" class="muted"></p>
+    <p><a id="inspector-link" href="https://techdocs.zebra.com" target="_blank" rel="noopener noreferrer">Open Official TechDocs Page</a></p>
+    <div id="inspector-excerpt" class="excerpt-box"></div>
+    <div class="btn-row">
+      <button type="button" id="btn-close-inspector" class="btn-primary">Close Inspector</button>
+    </div>
+  </dialog>
+</body>
+</html>

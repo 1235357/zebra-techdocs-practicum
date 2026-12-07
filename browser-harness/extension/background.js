@@ -2,10 +2,51 @@ import {openSourceStore} from './source-intake-store.mjs';
 import {captureContractBlocks} from './result-source-intake.mjs';
 import {extractSelectedSection} from './section-locator.js';
 import {snapshot, review, sourceLocator, assertSameCapture, createStore, verifySnapshot} from './core.js';
+import {normalizeForumUrl} from './forum-author-intake.mjs';
+import {officialLocator} from './official-document-intake.mjs';
 
 const store = createStore(chrome.storage.local);
 const ready = chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'});
 const activeActionTabs=new Set();
+const ALLOWED_PAGES=new Set(['/panel.html','/guided.html','/result-contract.html','/harness.html','/classic-harness.html']);
+const ALLOWED_TAB_PATTERNS=new Set(['https://developer.zebra.com/*','https://techdocs.zebra.com/*']);
+
+function extractForumPageSnapshot(){
+  const cleanUrl=String(location.href||'').split('#')[0];
+  const articles=document.querySelectorAll('article.node--type-forum.forum-topic-page');
+  const html=articles.length===1?articles[0].outerHTML:document.documentElement.outerHTML;
+  return {url:cleanUrl,title:String(document.title||'').slice(0,500),html};
+}
+function extractOfficialPageSnapshot(){
+  const cleanUrl=String(location.href||'').split('#')[0];
+  return {url:cleanUrl,title:String(document.title||'').slice(0,500),html:document.documentElement.outerHTML};
+}
+async function resolveTargetTab(explicitTabId,urlPattern,kindLabel){
+  if(Number.isInteger(explicitTabId)){
+    const tab=await chrome.tabs.get(explicitTabId);
+    if(!tab?.url)throw new Error(`Grant host permission for ${kindLabel} before capturing tab #${explicitTabId}.`);
+    return tab;
+  }
+  const candidates=await chrome.tabs.query({url:[urlPattern]});
+  const withUrls=candidates.filter(t=>Number.isInteger(t?.id)&&typeof t.url==='string');
+  if(!withUrls.length)throw new Error(`No open ${kindLabel} tab found (or host permission not yet granted). Open the page in Chrome first.`);
+  withUrls.sort((a,b)=>Number(Boolean(b.active))-Number(Boolean(a.active))||(b.lastAccessed||0)-(a.lastAccessed||0));
+  return withUrls[0];
+}
+async function captureDoubleReadHtml(tab,pageFunc,validateUrl){
+  const cleanTabUrl=String(tab.url||'').split('#')[0];
+  validateUrl(cleanTabUrl);
+  const first=(await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:pageFunc}))[0];
+  if(!first?.documentId||!first.result?.html)throw new Error('Cannot read document from target tab.');
+  validateUrl(first.result.url);
+  if(first.result.html.length>1500000)throw new Error('Captured HTML exceeds 1.5 MB local safety bound.');
+  const second=(await chrome.scripting.executeScript({target:{tabId:tab.id,documentIds:[first.documentId]},func:pageFunc}))[0];
+  if(second?.documentId!==first.documentId||second.result?.url!==first.result.url||second.result?.html!==first.result.html){
+    throw new Error('Page DOM mutated during double-read capture; retry once page finishes loading.');
+  }
+  return {tabId:tab.id,url:first.result.url,title:first.result.title,html:first.result.html};
+}
+
 // A toolbar click explicitly requests capture of the current selected text; open the panel even if no selection exists.
 chrome.action.onClicked.addListener(async tab => {
   if (!Number.isInteger(tab?.id)||activeActionTabs.has(tab.id)) return;
@@ -40,6 +81,21 @@ async function capture(actionTab=null) {
 async function handle(message) {
   await ready;
   switch (message?.type) {
+    case 'LIST_CANDIDATE_TABS': {
+      const requested=Array.isArray(message.input?.urlPatterns)?message.input.urlPatterns:['https://developer.zebra.com/*','https://techdocs.zebra.com/*'];
+      const patterns=requested.filter(p=>ALLOWED_TAB_PATTERNS.has(p));
+      if(!patterns.length)throw new Error('Unsupported tab query pattern.');
+      const tabs=await chrome.tabs.query({url:patterns});
+      return {tabs:tabs.filter(t=>Number.isInteger(t?.id)&&typeof t.url==='string').map(t=>({tabId:t.id,url:t.url,title:String(t.title||'').slice(0,300),active:Boolean(t.active),lastAccessed:t.lastAccessed||0}))};
+    }
+    case 'CAPTURE_FORUM_TAB': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://developer.zebra.com/*','Zebra Developer Forum');
+      return captureDoubleReadHtml(tab,extractForumPageSnapshot,normalizeForumUrl);
+    }
+    case 'CAPTURE_TECHDOCS_TAB': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://techdocs.zebra.com/*','Zebra TechDocs');
+      return captureDoubleReadHtml(tab,extractOfficialPageSnapshot,officialLocator);
+    }
     case 'CAPTURE_RESULT_CONTRACT': {
       const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
       if(!Number.isInteger(tab?.id)||!/^https:\/\/techdocs\.zebra\.com\/datawedge\/\d+-\d+\/guide\/api\/[a-z0-9]+\/?$/.test(tab.url||''))throw Error('Open an exact-edition DataWedge API page and invoke the extension toolbar first.');
@@ -70,8 +126,15 @@ async function handle(message) {
     default: throw new Error('Unsupported action.');
   }
 }
+function isTrustedExtensionSender(sender){
+  if(sender?.id!==chrome.runtime.id||typeof sender?.url!=='string')return false;
+  try{
+    const u=new URL(sender.url),base=new URL(chrome.runtime.getURL('/'));
+    return u.origin===base.origin&&ALLOWED_PAGES.has(u.pathname);
+  }catch{return false;}
+}
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.id !== chrome.runtime.id || !['panel.html','guided.html','result-contract.html'].some(page=>sender.url===chrome.runtime.getURL(page))) {
+  if (!isTrustedExtensionSender(sender)) {
     respond({ok: false, error: 'Untrusted message source.'}); return false;
   }
   handle(message).then(data => respond({ok: true, data}), error => respond({ok: false,
