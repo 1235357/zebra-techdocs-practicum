@@ -1,0 +1,9 @@
+import {reviewedRecord} from './workspace-ledger.mjs';
+import {reportFromReviews} from './review-report-bridge.mjs';
+export function validateManifest(input){
+ if(!input||!Array.isArray(input.records)||input.records.length>1000||!Array.isArray(input.families)||input.families.length>1000||input.families.some(x=>!Array.isArray(x)||x.length!==2||typeof x[0]!=='string'||typeof x[1]!=='string'||x[0].length>128||x[1].length>128)||new Map(input.families).size!==input.families.length)throw Error('Expected review records and unique question-family bindings.');
+ const records=input.records.map(reviewedRecord),families=input.families.map(e=>[...e]);reportFromReviews(records,new Map(families));return {records,families,provenance:'IMPORTED_REVIEW_PREVIEW_NOT_INDEPENDENTLY_VERIFIED'};
+}
+function req(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function commit(t){return new Promise((res,rej)=>{t.oncomplete=res;t.onabort=()=>rej(t.error||Error('Storage transaction aborted'));t.onerror=()=>rej(t.error||Error('Storage transaction failed'))})}
+export async function openManifestStore(factory=globalThis.indexedDB){if(!factory)throw Error('Local browser storage unavailable.');const r=factory.open('zebra-reviewed-manifest-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');const db=await req(r);db.onversionchange=()=>db.close();return {async read(){const t=db.transaction('workspace','readonly');const value=await req(t.objectStore('workspace').get('active'));return value?validateManifest(value):null},async save(input){const value=validateManifest(input);const t=db.transaction('workspace','readwrite',{durability:'strict'});const done=commit(t);t.objectStore('workspace').put(value,'active');await done;return value},close(){db.close()}}}

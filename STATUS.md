@@ -1,26 +1,8 @@
-# Current delivery status
+# Project Delivery Status (`main` · December 7, 2026)
 
-Updated 2026-10-18 06:15 UTC. This is a development project, not a customer-accepted release.
-
-## Run what exists
-
-- `prototype/diagnostic/index.html`: self-contained deterministic UI scaffold. Open locally; isolated JS flow tests: `node prototype/diagnostic/test_flow.cjs`. Real browser UI acceptance remains incomplete.
-- `prototype/retrieval`: executable public FAQ lexical retrieval and v0/v1 comparison. Follow its README. Six parser/ranking tests pass. On three known development cases both methods return the expected top result for 2/3; v1 fixes NFC ranking but regresses the reboot case.
-- `experiments/source-chain/check_source_chain.py`: bounded live public link check. Recorded FAQ tutorial URL returns HTTP404; FAQ, Samples index and multi-activity page return HTTP200.
-
-## Not completed
-
-- Independent LLM answer experiments: not run; an explicitly authorized model channel is not yet verified. Do not treat retrieval results as model answer accuracy.
-- End-to-end browser UI acceptance: not run successfully. Local preview connection refused; disallowed data URL stopped without bypass.
-- Actual Zebra hardware/Android app execution: not run. No hardware connection established.
-- Customer ticket evaluation: no authorized customer dataset loaded. Public FAQ development cases contain their answers and cannot be treated as held-out cases.
-- Client approval, professor assessment, production deployment: not claimed.
-
-## Next implementation gates
-
-1. Resolve supported private preview and test actual user flow without bypassing browser restrictions.
-2. Add auditable model input/output capture only through a confirmed authorized channel.
-3. Preserve all baseline failures. Test title-aware or length-normalized retrieval without claiming generalization from tuned cases.
-4. Obtain approved real cases and expert criteria before held-out customer evaluation.
-
-No customer transcripts, private agreements, credentials or personal data are included in these development artifacts. Existing unrelated repository files are preserved.
+| Workstream | Current Release | Verification Status | Primary Entry Point |
+|---|---|---|---|
+| **Live Executive Client Report Portal (Vercel)** | Final Dec 7, 2026 Release | Auto-deployed from `origin/main`; includes 54 retrospective cases, 40+ TechDocs diffs, Dec 7 live 6-product TechDocs audit (26 pages), downloadable Final PDF + XLSX/CSV, and `/privacy-policy` | [zebra-techdocs-practicum.vercel.app](https://zebra-techdocs-practicum.vercel.app/) |
+| **Browser-Native 9-Role Multi-Agent Harness** | `v0.56.0` (Skills `v2.1.0`) | `169/169` unit & compat tests PASS; `11/11` Windows Chromium live E2E checks PASS (`32/32` verbatim quotes verified to SHA-256 live HTML; `0` page/console errors) | [`browser-harness/README.md`](browser-harness/README.md) |
+| **Chrome Web Store Submission Kit** | `v0.56.0-cws` (35 files, 148.7 KB) | Strict HTTPS-only manifest (`0` dev hosts/IPs), verified unzipped in Chrome, `16/32/48/128` icons, 5× `1280×800` RGB screenshots, promo tiles, live HTTPS Privacy Policy URL | [`browser-harness/cws-release/CWS_SUBMISSION_GUIDE.md`](browser-harness/cws-release/CWS_SUBMISSION_GUIDE.md) |
+| **Client Cost & Model Strategy Analysis** | Final Dec 7, 2026 | Zero-DB `$0/month` architecture; Google Gemini & OpenAI BYOK (`~$0.01–$0.06` / 10 cases); Tier-2 self-hosted Qwen 27B/35B Quantization + QLoRA evaluation | [`browser-harness/deliverables/Zebra_Customer_Findings_and_Cost_Report.md`](browser-harness/deliverables/Zebra_Customer_Findings_and_Cost_Report.md) |

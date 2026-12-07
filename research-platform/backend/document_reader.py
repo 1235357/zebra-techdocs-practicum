@@ -134,6 +134,13 @@ FILES += (
     ("/document-reader/integrated-findings-20261130.html", "integrated-findings-20261130.html", "text/html"),
     ("/document-reader/integrated-findings-20261130.css", "integrated-findings-20261130.css", "text/css"),
     ("/document-reader/Zebra_Integrated_Findings_20261130.pdf", "Zebra_Integrated_Findings_20261130.pdf", "application/pdf"),
+    ("/document-reader/Zebra_Final_Findings_20261207.pdf", "Zebra_Final_Findings_20261207.pdf", "application/pdf"),
+    ("/document-reader/privacy-policy.html", "privacy-policy.html", "text/html"),
+    ("/privacy-policy", "privacy-policy.html", "text/html"),
+    ("/document-reader/prospective-harness-workbook.xlsx", "prospective-harness-workbook.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    ("/document-reader/prospective-harness-matrix.csv", "prospective-harness-matrix.csv", "text/csv"),
+    ("/document-reader/harness-console-topology.png", "harness-console-topology.png", "image/png"),
+    ("/document-reader/harness-analytics-outcome-b.png", "harness-analytics-outcome-b.png", "image/png"),
 )
 
 def attach_public_reader(assets):
@@ -144,7 +151,7 @@ def attach_public_reader(assets):
     fd = None
     try:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 512 * 1024 if name == 'ehs8-settings/assets/settings-scope.png' and media == "image/png" else 512 * 1024 if name == 'index.html' and media == 'text/html' else 256 * 1024))), media)
+        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 512 * 1024 if name == 'ehs8-settings/assets/settings-scope.png' and media == "image/png" else 1024 * 1024 if name in ('Zebra_Final_Findings_20261207.pdf', 'harness-console-topology.png', 'harness-analytics-outcome-b.png') else 512 * 1024 if name == 'index.html' and media == 'text/html' else 256 * 1024))), media)
                   for route, name, media in FILES}
     except (OSError, ValueError) as exc:
         raise StartupError("Public reader assets unavailable") from exc

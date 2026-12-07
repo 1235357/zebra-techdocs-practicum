@@ -120,3 +120,20 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 #findings .agent-flow li{border-block-start:3px solid #214b3c;background:#edf4f1;padding:.85rem;border-radius:.25rem;max-inline-size:none;font-size:.9rem;line-height:1.45}
 #findings .agent-flow li span{display:block;margin-block-start:.4rem}
 #findings .agent-subhead{margin-block:1.4rem .65rem}
+
+/* Final Dec 7 Client Delivery Portal enhancements */
+#findings .kpi-hero{margin-block:1rem 1.4rem}
+#findings .audit-grid,#findings .cost-grid{margin-block:.85rem 1rem;border:1px solid var(--line);border-radius:.5rem;background:#fff;overflow:hidden}
+#findings .audit-row{display:grid;grid-template-columns:1.15fr .35fr 1.6fr 1.5fr;gap:.65rem .85rem;padding:.7rem .85rem;border-bottom:1px solid #dbe5df;font-size:.87rem;line-height:1.5;align-items:start}
+#findings .cost-row{display:grid;grid-template-columns:1fr 1.35fr 1.5fr;gap:.65rem .85rem;padding:.7rem .85rem;border-bottom:1px solid #dbe5df;font-size:.87rem;line-height:1.5;align-items:start}
+#findings .audit-head{background:#edf4f1;color:#163d30;font-weight:700;font-size:.82rem}
+#findings .audit-row:last-child,#findings .cost-row:last-child{border-bottom:0}
+@media(max-width:860px){#findings .audit-head{display:none}#findings .audit-row,#findings .cost-row{grid-template-columns:1fr}}
+#findings .state-err{color:#991b1b;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+#findings .state-warn{color:#92400e;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+#findings .state-ok{color:#166534;font-family:ui-monospace,Consolas,monospace;font-size:.78rem}
+#findings .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1rem;margin-block:1rem 1.25rem}
+#findings .shot-card{margin:0;background:#f7f9f7;border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
+#findings .shot-card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}
+#findings .shot-card figcaption{padding:.75rem .9rem;font-size:.85rem;line-height:1.5;color:#334155}
+#findings .agent-subhead{margin-block:1.4rem .6rem;color:#1e3529;font-size:1.12rem}

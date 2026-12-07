@@ -1,0 +1,176 @@
+import {openSourceStore} from './source-intake-store.mjs';
+import {captureContractBlocks} from './result-source-intake.mjs';
+import {extractSelectedSection} from './section-locator.js';
+import {snapshot, review, sourceLocator, assertSameCapture, createStore, verifySnapshot} from './core.js';
+import {normalizeForumUrl} from './forum-author-intake.mjs';
+import {officialLocator} from './official-document-intake.mjs';
+
+const store = createStore(chrome.storage.local);
+const ready = chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'});
+const activeActionTabs=new Set();
+const ALLOWED_PAGES=new Set(['/panel.html','/guided.html','/result-contract.html','/harness.html','/classic-harness.html']);
+const ALLOWED_TAB_PATTERNS=new Set(['https://developer.zebra.com/*','https://techdocs.zebra.com/*']);
+
+function extractForumPageSnapshot(){
+  const cleanUrl=String(location.href||'').split('#')[0];
+  const articles=document.querySelectorAll('article.node--type-forum.forum-topic-page');
+  const html=articles.length===1?articles[0].outerHTML:document.documentElement.outerHTML;
+  return {url:cleanUrl,title:String(document.title||'').slice(0,500),html};
+}
+function extractOfficialPageSnapshot(){
+  const cleanUrl=String(location.href||'').split('#')[0];
+  return {url:cleanUrl,title:String(document.title||'').slice(0,500),html:document.documentElement.outerHTML};
+}
+function extractForumListingCandidateLinks(){
+  const seen=new Set();
+  const topicPath=/^\/(?:content\/[a-z0-9][a-z0-9-]{0,200}|thread\/\d{1,12})\/?$/;
+  const add=raw=>{
+    if(!raw)return;
+    try{
+      const u=new URL(raw,location.href);
+      if(u.protocol==='https:'&&u.hostname==='developer.zebra.com'&&topicPath.test(u.pathname)){
+        u.hash='';u.search='';
+        seen.add(u.toString().replace(/\/$/,''));
+      }
+    }catch{}
+  };
+  add(location.href);
+  for(const a of document.querySelectorAll('a[href]')){
+    add(a.getAttribute('href'));
+    if(seen.size>=120)break;
+  }
+  return {pageUrl:String(location.href||'').split('#')[0],candidates:[...seen]};
+}
+async function resolveTargetTab(explicitTabId,urlPattern,kindLabel){
+  if(Number.isInteger(explicitTabId)){
+    const tab=await chrome.tabs.get(explicitTabId);
+    if(!tab?.url)throw new Error(`Grant host permission for ${kindLabel} before capturing tab #${explicitTabId}.`);
+    return tab;
+  }
+  const candidates=await chrome.tabs.query({url:[urlPattern]});
+  const withUrls=candidates.filter(t=>Number.isInteger(t?.id)&&typeof t.url==='string');
+  if(!withUrls.length)throw new Error(`No open ${kindLabel} tab found (or host permission not yet granted). Open the page in Chrome first.`);
+  withUrls.sort((a,b)=>Number(Boolean(b.active))-Number(Boolean(a.active))||(b.lastAccessed||0)-(a.lastAccessed||0));
+  return withUrls[0];
+}
+async function captureDoubleReadHtml(tab,pageFunc,validateUrl){
+  const cleanTabUrl=String(tab.url||'').split('#')[0];
+  validateUrl(cleanTabUrl);
+  const first=(await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:pageFunc}))[0];
+  if(!first?.documentId||!first.result?.html)throw new Error('Cannot read document from target tab.');
+  validateUrl(first.result.url);
+  if(first.result.html.length>1500000)throw new Error('Captured HTML exceeds 1.5 MB local safety bound.');
+  const second=(await chrome.scripting.executeScript({target:{tabId:tab.id,documentIds:[first.documentId]},func:pageFunc}))[0];
+  if(second?.documentId!==first.documentId||second.result?.url!==first.result.url||second.result?.html!==first.result.html){
+    throw new Error('Page DOM mutated during double-read capture; retry once page finishes loading.');
+  }
+  return {tabId:tab.id,url:first.result.url,title:first.result.title,html:first.result.html};
+}
+
+// A toolbar click explicitly requests capture of the current selected text; open the panel even if no selection exists.
+chrome.action.onClicked.addListener(async tab => {
+  if (!Number.isInteger(tab?.id)||activeActionTabs.has(tab.id)) return;
+  activeActionTabs.add(tab.id);
+  const pendingCapture=Promise.all([ready,capture(tab)]);
+  chrome.sidePanel.open({tabId:tab.id}).catch(()=>{});
+  try {
+    const badge=chrome.action.setBadgeText({tabId:tab.id,text:'…'}).catch(()=>{});
+    const [,captured]=await pendingCapture;
+    await badge;
+    await store.append('snapshots',captured);
+    await chrome.action.setBadgeText({tabId:tab.id,text:'OK'});
+  } catch {
+    await chrome.action.setBadgeText({tabId:tab.id,text:'!'}).catch(()=>{});
+  } finally {activeActionTabs.delete(tab.id);}
+});
+async function capture(actionTab=null) {
+  const [tab] = actionTab?[actionTab]:await chrome.tabs.query({active: true, lastFocusedWindow: true});
+  if (!Number.isInteger(tab?.id)) throw new Error('No active document tab.');
+  sourceLocator(tab.url);
+  const result = await chrome.scripting.executeScript({target: {tabId: tab.id, frameIds: [0]},
+    func: extractSelectedSection});
+  const extracted = result[0];
+  if (!extracted?.documentId) throw new Error('Cannot bind capture to the active document.');
+  const confirmation = await chrome.scripting.executeScript({target: {tabId: tab.id, documentIds: [extracted.documentId]},
+    func: extractSelectedSection});
+  assertSameCapture(tab.url, extracted, confirmation[0]);
+  if(JSON.stringify(extracted.result)!==JSON.stringify(confirmation[0].result))throw new Error('Selection or chapter changed during capture. Nothing was saved.');
+  return snapshot({captureMethod: 'browser-selection', sourceUrl: extracted.result.url,
+    sourceTitle: extracted.result.title, excerpt: extracted.result.excerpt,sectionLocator:extracted.result.sectionLocator});
+}
+async function handle(message) {
+  await ready;
+  switch (message?.type) {
+    case 'LIST_CANDIDATE_TABS': {
+      const requested=Array.isArray(message.input?.urlPatterns)?message.input.urlPatterns:['https://developer.zebra.com/*','https://techdocs.zebra.com/*'];
+      const patterns=requested.filter(p=>ALLOWED_TAB_PATTERNS.has(p));
+      if(!patterns.length)throw new Error('Unsupported tab query pattern.');
+      const tabs=await chrome.tabs.query({url:patterns});
+      return {tabs:tabs.filter(t=>Number.isInteger(t?.id)&&typeof t.url==='string').map(t=>({tabId:t.id,url:t.url,title:String(t.title||'').slice(0,300),active:Boolean(t.active),lastAccessed:t.lastAccessed||0}))};
+    }
+    case 'CAPTURE_FORUM_TAB': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://developer.zebra.com/*','Zebra Developer Forum');
+      return captureDoubleReadHtml(tab,extractForumPageSnapshot,normalizeForumUrl);
+    }
+    case 'DISCOVER_OPEN_FORUM_LINKS': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://developer.zebra.com/*','Zebra Developer Forum');
+      const res=(await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:extractForumListingCandidateLinks}))[0];
+      const candidates=Array.isArray(res?.result?.candidates)?res.result.candidates:[];
+      const discoveredForumUrls=[];
+      for(const c of candidates){
+        try{
+          const norm=normalizeForumUrl(c);
+          if(!discoveredForumUrls.includes(norm))discoveredForumUrls.push(norm);
+        }catch{}
+      }
+      return {tabId:tab.id,pageUrl:String(res?.result?.pageUrl||tab.url||'').slice(0,300),discoveredForumUrls:discoveredForumUrls.slice(0,40)};
+    }
+    case 'CAPTURE_TECHDOCS_TAB': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://techdocs.zebra.com/*','Zebra TechDocs');
+      return captureDoubleReadHtml(tab,extractOfficialPageSnapshot,officialLocator);
+    }
+    case 'CAPTURE_RESULT_CONTRACT': {
+      const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
+      if(!Number.isInteger(tab?.id)||!/^https:\/\/techdocs\.zebra\.com\/datawedge\/\d+-\d+\/guide\/api\/[a-z0-9]+\/?$/.test(tab.url||''))throw Error('Open an exact-edition DataWedge API page and invoke the extension toolbar first.');
+      const a=(await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:captureContractBlocks}))[0];
+      if(!a?.documentId||a.result?.url!==tab.url)throw Error('Source changed before capture');
+      const b=(await chrome.scripting.executeScript({target:{tabId:tab.id,documentIds:[a.documentId]},func:captureContractBlocks}))[0];
+      if(b?.documentId!==a.documentId||JSON.stringify(a.result)!==JSON.stringify(b.result))throw Error('Document changed during capture');
+      const sourceStore=await openSourceStore();try{const receipt=await sourceStore.append(a.result);return {digest:receipt.digest,evidence:receipt.evidence};}finally{sourceStore.close();}
+    }
+    case 'LIST': return store.read();
+    case 'CLEAR_SAVED': return store.clearSaved(message.input?.expectedDigest,message.input?.phrase);
+    case 'CAPTURE': return store.append('snapshots', await capture());
+    case 'PASTE': return store.append('snapshots', await snapshot({sourceUrl:message.input?.sourceUrl,sourceTitle:message.input?.sourceTitle,excerpt:message.input?.excerpt,captureMethod:'manual-paste'}));
+    case 'REVIEW': {
+      const packet = await store.read();
+      const evidence = packet.snapshots.find(s => s.id === message.input?.snapshotId);
+      if (!evidence || !await verifySnapshot(evidence)) throw new Error('Snapshot integrity check failed.');
+      return store.append('reviews', review(message.input, evidence));
+    }
+    case 'EXPORT': {
+      const packet = await store.read();
+      for (const evidence of packet.snapshots) if (!await verifySnapshot(evidence)) throw new Error('Snapshot integrity check failed; export stopped.');
+      return {...packet, exportedAt: new Date().toISOString(), limitations: [
+        'No model receipt is included in this evidence packet; connected result review is separate.', 'Digests identify content, not authenticity or correctness.',
+        'Reviewer labels are self-entered, not authenticated signoff.', 'Source locators omit query and fragment and may not reproduce dynamic content.'
+      ]};
+    }
+    default: throw new Error('Unsupported action.');
+  }
+}
+function isTrustedExtensionSender(sender){
+  if(sender?.id!==chrome.runtime.id||typeof sender?.url!=='string')return false;
+  try{
+    const u=new URL(sender.url),base=new URL(chrome.runtime.getURL('/'));
+    return u.origin===base.origin&&ALLOWED_PAGES.has(u.pathname);
+  }catch{return false;}
+}
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (!isTrustedExtensionSender(sender)) {
+    respond({ok: false, error: 'Untrusted message source.'}); return false;
+  }
+  handle(message).then(data => respond({ok: true, data}), error => respond({ok: false,
+    error: error?.message || 'Operation failed. No successful save is confirmed.'}));
+  return true;
+});

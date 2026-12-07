@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy Policy — TechDocs Research Harness · Multi-Agent Audit</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 820px; margin: 36px auto; padding: 0 20px; line-height: 1.65; color: #142433; background: #f8fafc; }
+    main { background: #ffffff; border: 1px solid #d5dde6; border-radius: 10px; padding: 32px 36px; box-shadow: 0 2px 8px rgba(16,37,54,0.05); }
+    h1 { margin-top: 0; color: #0c4a6e; font-size: 26px; }
+    h2 { color: #0f2940; font-size: 18px; margin-top: 26px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+    code { background: #eef2f6; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+    .meta { color: #526577; font-size: 13.5px; margin-bottom: 20px; }
+    .notice { background: #e8f2fc; border-left: 4px solid #0c4a6e; padding: 12px 14px; border-radius: 4px; margin: 16px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy — TechDocs Research Harness · Multi-Agent Audit</h1>
+    <p class="meta"><strong>Effective Date:</strong> December 7, 2026 &nbsp;|&nbsp; <strong>Contact:</strong> zye1235357@gmail.com</p>
+    <div class="notice">
+      <strong>Non-Affiliation Notice:</strong> TechDocs Research Harness is an independent research and technical documentation auditing extension. It is not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any third-party AI provider.
+    </div>
+
+    <h2>1. Zero-Backend Local Architecture</h2>
+    <p>This extension runs 100% locally inside your Google Chrome browser using browser-native <code>IndexedDB</code> and <code>chrome.storage</code>. The publisher operates <strong>no backend servers, no analytics endpoints, no telemetry trackers, and no external databases</strong>.</p>
+
+    <h2>2. Data Processed &amp; Stored Locally</h2>
+    <ul>
+      <li><strong>Public Technical Documentation</strong> (<code>https://techdocs.zebra.com/*</code>): Fetched only when initiated by the user and cached locally in <code>IndexedDB</code> with SHA-256 digests for verbatim quote verification.</li>
+      <li><strong>Public Forum Author First Posts</strong> (<code>https://developer.zebra.com/*</code>): Only the author's initial question post is extracted and stored locally; community replies are excluded.</li>
+      <li><strong>Research Runs &amp; Exports</strong>: Saved locally in <code>IndexedDB</code> so runs can pause, resume, and export directly to Markdown, CSV, Excel (<code>.xlsx</code>), or JSON on your machine.</li>
+      <li><strong>Session-Only API Keys (BYOK)</strong>: Optional Google Gemini, OpenAI, or Enterprise HTTPS API keys are stored exclusively in volatile memory (<code>chrome.storage.session</code>), transmitted directly from your browser over HTTPS to your chosen provider, never written to disk or exports, and automatically wiped when Chrome closes.</li>
+    </ul>
+
+    <h2>3. User-Initiated LLM Requests &amp; PII Redaction</h2>
+    <p>No data is sent to any external AI provider unless you enter an HTTPS endpoint/key, check the explicit public-data consent box, and click Launch. Before transmission, the extension applies client-side redaction for emails, IPv4 addresses, MAC addresses, phone numbers, Bearer/API tokens, and XML passphrase/password fields.</p>
+
+    <h2>4. Permissions &amp; Chrome Web Store Limited Use Compliance</h2>
+    <ul>
+      <li><code>activeTab</code> &amp; <code>scripting</code>: Used strictly on user click to capture public HTML from an open documentation or forum tab.</li>
+      <li><code>storage</code>: Stores endpoint preferences (<code>chrome.storage.local</code>) and volatile session API keys (<code>chrome.storage.session</code>).</li>
+      <li><code>sidePanel</code>: Displays the research console in Chrome's native Side Panel.</li>
+      <li><code>optional_host_permissions</code>: Dynamically requested at runtime only for the HTTPS domains you choose to access.</li>
+    </ul>
+    <p>The extension complies strictly with the Chrome Web Store User Data Policy and Limited Use requirements. We never sell user data, never run ads or user profiling, and never collect browsing history outside user-initiated URLs.</p>
+
+    <h2>5. Deletion &amp; Contact</h2>
+    <p>All data lives solely in your local Chrome profile. Uninstalling the extension or clearing extension storage deletes all local records permanently. Questions: <code>zye1235357@gmail.com</code>.</p>
+  </main>
+</body>
+</html>
