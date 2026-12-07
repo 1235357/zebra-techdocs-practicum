@@ -28,13 +28,17 @@ import { createMinimalDomDocument } from './test-helpers.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.55.0 adheres to strict MV3 CSP, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v0.56.0 adheres to strict MV3 CSP, required CWS icons, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '0.55.0');
+  assert.equal(manifest.version, '0.56.0');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
   assert.ok(!manifest.host_permissions, 'Zero install-time host_permissions');
+  for (const sz of ['16', '32', '48', '128']) {
+    assert.ok(manifest.icons?.[sz], `Missing icon size ${sz} in manifest.json`);
+    await fs.access(path.join(extDir, manifest.icons[sz]));
+  }
 
   for (const pat of manifest.optional_host_permissions) {
     assert.match(

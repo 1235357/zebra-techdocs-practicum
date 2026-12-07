@@ -80,7 +80,7 @@ def run_e2e():
     DELIVERABLES_DIR.mkdir(parents=True, exist_ok=True)
     receipt = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "version": "0.55.0",
+        "version": "0.56.0",
         "extensionDir": str(EXT_DIR),
         "checks": {},
     }
@@ -131,7 +131,7 @@ def run_e2e():
                     ext_id,
                 )
                 mgmt.close()
-                assert grant_res["version"] == "0.55.0", f"Expected 0.55.0, got {grant_res}"
+                assert grant_res["version"] == "0.56.0", f"Expected 0.56.0, got {grant_res}"
                 assert grant_res["state"] == "ENABLED"
                 receipt["checks"]["extensionInstall"] = grant_res
 
