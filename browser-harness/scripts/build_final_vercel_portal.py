@@ -448,8 +448,10 @@ def main():
     generate_pdf(pdf_path)
     print(f"[1/6] Generated Final Executive PDF: {pdf_path.name} ({pdf_path.stat().st_size / 1024:.1f} KB)")
 
-    # 2. Copy privacy policy, prospective workbook/CSV, and optimized extension screenshots
-    shutil.copy2(BH_DIR / "cws-release" / "privacy-policy.html", DR_DIR / "privacy-policy.html")
+    # 2. Preserve CSP-compliant portal privacy-policy.html if present; stage workbook/CSV and optimized PNGs
+    portal_privacy = DR_DIR / "privacy-policy.html"
+    if not portal_privacy.exists() or "/document-reader/style.css" not in portal_privacy.read_text(encoding="utf-8"):
+        shutil.copy2(BH_DIR / "cws-release" / "privacy-policy.html", portal_privacy)
     shutil.copy2(BH_DIR / "deliverables" / "Zebra_EMC_Client_Workbook.xlsx", DR_DIR / "prospective-harness-workbook.xlsx")
     shutil.copy2(BH_DIR / "deliverables" / "Zebra_EMC_Client_Matrix.csv", DR_DIR / "prospective-harness-matrix.csv")
     optimize_screenshot(
