@@ -1,0 +1,10 @@
+// Evidence-only documentation check. Does not execute example code or decide runtime truth.
+export function auditResultIdentifier(input){
+ const {edition,url,operation,returnValueStatement,receiverExample}=input||{};let u;try{u=new URL(url)}catch{throw Error('Invalid official URL')};if(u.protocol!=='https:'||u.hostname!=='techdocs.zebra.com'||u.username||u.password||u.port||typeof edition!=='string'||u.pathname.split('/')[2]!==edition.replaceAll('.','-')||typeof operation!=='string'||!operation.match(/^[A-Z0-9_]+$/))throw Error('Invalid version-bound evidence');
+ if(typeof returnValueStatement!=='string'||typeof receiverExample!=='string'||returnValueStatement.length>65536||receiverExample.length>65536)throw Error('Invalid excerpt');
+ const declared=[...new Set([...returnValueStatement.matchAll(/EXTRA NAME\s*:\s*["“]?([a-z][a-z0-9_.]*\.[A-Z][A-Z0-9_]+)/g)].map(m=>m[1]))];
+ const used=[...new Set([...receiverExample.matchAll(/\b(?:hasExtra|containsKey|getBundleExtra|getStringExtra|getBundle|getString)\(\s*["“]([a-z][a-z0-9_.]*\.[A-Z][A-Z0-9_]+)["”]\s*\)/g)].map(m=>m[1]))];
+ const exact=declared.length===1&&used.length===1;const state=!exact?'REVIEW_REQUIRED_AMBIGUOUS':declared[0]===used[0]?'DOCUMENT_IDENTIFIERS_AGREE':'DOCUMENT_IDENTIFIERS_DIFFER';
+ return {edition,url,operation,declared,receiver:used,state,runtimeContract:'NOT_VERIFIED',limitation:'Only selected return declaration and receiver examples were compared. This is not proof of API behavior or developer causation.'};
+}
+export function auditFamily(inputs){if(!Array.isArray(inputs)||inputs.length<1||inputs.length>100)throw Error('Invalid audit batch');const seen=new Set();const checks=inputs.map(i=>{const r=auditResultIdentifier(i);const key=`${r.operation}|${r.edition}|${r.url}`;if(seen.has(key))throw Error('Duplicate edition observation');seen.add(key);return r});return {checks,distinctOperations:new Set(checks.map(c=>c.operation)).size,documentMismatchCount:checks.filter(c=>c.state==='DOCUMENT_IDENTIFIERS_DIFFER').length,independentDeveloperCases:0};}
