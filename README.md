@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg" />
-    <img alt="TechDocs Research Harness — Zebra EMC Empirical Study & 9-Role Multi-Agent Audit Console" src="docs/assets/hero-banner-dark.svg" width="100%" />
+    <img alt="Zebra TechDocs Study &amp; Harness — Plain-English Executive Report, 9 Live Quick-Win Findings &amp; Optional Zero-Database Chrome Tool" src="docs/assets/hero-banner-dark.svg" width="100%" />
   </picture>
 </a>
 
@@ -92,17 +92,17 @@ Enterprise documentation teams face two distinct, recurring questions whenever d
   <tr>
     <td width="50%" align="center">
       <a href="https://zebra-techdocs-practicum.vercel.app/">
-        <img src="docs/assets/vercel-portal-hero.png" alt="Live Vercel Executive Report Portal Hero & Decision Summary" width="100%" />
+        <img src="docs/assets/vercel-portal-hero.png" alt="Live Vercel Plain-English 4-Tab Executive Report Portal" width="100%" />
       </a>
       <br />
-      <sub><strong>Executive Report Portal &amp; Outcome A/B Summary</strong> · Zero mandatory <code>.zip</code>, direct PDF/XLSX/CSV downloads, and 57 canonical case rows with 40+ side-by-side TechDocs diffs.</sub>
+      <sub><strong>1 · Plain-English 4-Tab Executive Report &amp; Writer Checklist</strong> · 60-second summary, 4 pre-release writer checks with real Zebra positive/negative examples, concrete Outcome 2 reply cards, and direct 4-page PDF &amp; Excel downloads.</sub>
     </td>
     <td width="50%" align="center">
       <a href="https://zebra-techdocs-practicum.vercel.app/#live-techdocs-audit">
-        <img src="docs/assets/vercel-live-audit.png" alt="December 7, 2026 Live 6-Product 26-Page TechDocs Hygiene Audit" width="100%" />
+        <img src="docs/assets/vercel-live-audit.png" alt="Nine Live TechDocs Quick-Win Findings Verified on techdocs.zebra.com" width="100%" />
       </a>
       <br />
-      <sub><strong>Live Dec 7, 2026 6-Product TechDocs Hygiene Audit</strong> · Real crawl of 26 official pages catching <code>8 / 26</code> (31%) version-label &amp; cross-edition link defects.</sub>
+      <sub><strong>2 · Nine Live TechDocs Quick-Win Findings (Dec 7, 2026)</strong> · Verbatim live quotes across <code>StageNow 5.4–5.14</code>, <code>Enterprise Browser Latest</code> (incl. 50 <code>ButtonBar</code> pages), <code>DataWedge 15.0</code> API tables, and <code>EHS 8.0</code> cross-links.</sub>
     </td>
   </tr>
 </table>
@@ -176,41 +176,45 @@ flowchart LR
 | Deliverable | Format | Direct Access |
 |---|---|---|
 | **Interactive Final Executive Portal** | Web (Vercel) | [https://zebra-techdocs-practicum.vercel.app/](https://zebra-techdocs-practicum.vercel.app/) |
-| **Final Executive Report (Dec 7, 2026)** | PDF (`138 KB`) | [Download Live PDF](https://zebra-techdocs-practicum.vercel.app/document-reader/Zebra_Final_Findings_20261207.pdf) · [Local Copy](research-platform/frontend/document-reader/Zebra_Final_Findings_20261207.pdf) |
-| **Detailed Findings, Cost & Qwen QLoRA Strategy** | Markdown | [Zebra_Customer_Findings_and_Cost_Report.md](browser-harness/deliverables/Zebra_Customer_Findings_and_Cost_Report.md) |
+| **4-Page Plain-English Executive Report (Dec 7, 2026)** | PDF (`213 KB`) | [Download Live PDF](https://zebra-techdocs-practicum.vercel.app/document-reader/Zebra_Final_Findings_20261207.pdf) · [Local Copy](research-platform/frontend/document-reader/Zebra_Final_Findings_20261207.pdf) |
+| **Plain-English Findings, Writer Checks & Cost Guide** | Markdown | [Zebra_Customer_Findings_and_Cost_Report.md](browser-harness/deliverables/Zebra_Customer_Findings_and_Cost_Report.md) |
 | **Prospective Multi-Agent Audit Workbook** | 3-Sheet `.xlsx` / `.csv` | [Live `.xlsx`](https://zebra-techdocs-practicum.vercel.app/document-reader/prospective-harness-workbook.xlsx) · [Live `.csv`](https://zebra-techdocs-practicum.vercel.app/document-reader/prospective-harness-matrix.csv) |
 | **54-Case Retrospective Inventory & 40+ Diffs** | `.xlsx` / `.csv` / Web | [zebra-cases.xlsx](research-platform/frontend/document-reader/zebra-cases.xlsx) · [zebra-cases.csv](research-platform/frontend/document-reader/zebra-cases.csv) |
 | **Forge Exhibition Poster & Presentation Slides** | PDF (Public Mirror) | [Submitted Poster (PDF)](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_TechDocs_Guide_FINAL_POSTER.pdf) · [Dec 6 Slides (PDF)](https://github.com/1235357/zebra-public-site-archive/blob/main/FORGE_Final_Slides_Preview.pdf) |
 | **Screened Historical Operating Demo (56s, Silent)** | MP4 (Prototype) | [Watch on Portal (`#forge-demo`)](https://zebra-techdocs-practicum.vercel.app/#forge-demo) · [Public GitHub Archive](https://github.com/1235357/zebra-public-site-archive) |
 
 <details>
-<summary><strong>📋 Pillar 1A · Five Reusable Pre-Publication Writer Rules (54 Retrospective Forum Cases)</strong></summary>
+<summary><strong>📋 Pillar 1A · Four Reusable Pre-Release Writer Checks (54 Public Forum Cases)</strong></summary>
 <br />
 
-Screened from **2,852** public `developer.zebra.com` author first posts (`962` within EMC software scope → `54` deep-audited public records + `3` excluded historical Stack Overflow refs; `14` retained unchanged as Negative Controls):
+Screened from **2,852** public `developer.zebra.com` opening posts (`54` deep-reviewed public Mobile Computing forum cases: `31` editorial candidates [`3` priority quick wins + `28` candidates], `14` already-clear negative controls kept unchanged, `8` requiring runtime/log verification first, and `1` internal draft-action note correction; plus `3` excluded historical Stack Overflow references = `57` catalogue rows):
 
-| # | Reusable Writer Release Check | Confirmed Anchor Evidence |
+| # | Reusable Pre-Release Writer Check | Paired Positive &amp; Negative Zebra Examples |
 |---:|---|---|
-| **1** | **Define success at each lifecycle stage** | Separate command acceptance, config readback, runtime readiness, and delivered data (`DataWedge Notify`, `Get Profiles List`, `OEMConfig Display Power`; negative control: `DW 7.3 Scanner Suspend`). |
-| **2** | **Verify title, prose, schema, identifiers, and runnable code agree** | 3 confirmed in-page wording/syntax conflicts: `StageNow 5.4 FileMgr Target URI`, `StageNow 3.2 UIMgr`, `Enterprise Browser 3.3 FeatureDemo`, plus `ButtonBar1` case sensitivity & `DataWedge 15.0` return-schema checks. |
-| **3** | **Place prerequisites & readiness signals adjacent to the code step** | `EMDK Xamarin 7.0` scanner enable readiness, `EMDK Android 11` lifecycle reference, `DataWedge 15.0` broadcast receiver registration scope. |
-| **4** | **Make product edition, patch, NuGet, OS & license bounds first-class** | `EMDK Setup 9` NuGet vs. edition confusion, `DW 11.2 Workflow Input`, `StageNow 5.11 Wi-Fi Proxy`, `EB 5.6` runtime boundary (negative control: `DW 8.1` licensing). |
-| **5** | **Cross-link exact same-edition subsections instead of duplicating guides** | `EB 3.0` DataWedge callback, `OEMinfo` snapshot semantics, `EMDK 7.0` dependency repo (negative controls: `EHS 2.8 Link Removal`, `EB 1.4 Chrome Debugging`). |
+| **1** | **Make descriptions, parameter tables, and code samples agree on the same page** | *Fix:* `DataWedge 15.0 Get Config` (`GET_CONFIG_RESULT` vs `RESULT_GET_CONFIG`) &amp; `StageNow 5.4–5.14 FileMgr` (`Target URI`). *Keep unchanged:* `DataWedge 15.0 Get Active Profile`. |
+| **2** | **Link mandatory setup steps right next to copy-paste code** | *Fix:* `DataWedge 15.0 Get Profiles List` (receiver registration on `APIs Overview`) &amp; `EMDK 11.0 Basic Scanning` (lifecycle rules). *Keep unchanged:* `EHS 2.8 #linkremoval`. |
+| **3** | **State doc edition, package version, patch minimum, and hardware scope at point of use** | *Fix:* `EMDK for Xamarin 9.0 NuGet Setup` (`8.0.0.9` package vs `9.0` guide), `DW 15.0.14`, &amp; `TC21 Notify` (Bluetooth scanners vs host beeps). *Keep unchanged:* `DW 8.1 Licensing`. |
+| **4** | **Separate "command sent" from "change took effect" (show one way to verify)** | *Fix:* `DataWedge 15.0 Notify` (`SEND_RESULT` mode check) &amp; `StageNow 5.11 Wi-Fi Proxy` verification. *Keep unchanged:* `DW 7.3 Scanner Input Plug-in`. |
 
 </details>
 
 <details>
-<summary><strong>🔍 Pillar 1B · Live December 7, 2026 Audit Across All 6 EMC Products (26 Official TechDocs Pages)</strong></summary>
+<summary><strong>🔍 Pillar 1B · Nine Live TechDocs Quick-Win Findings Verified on December 7, 2026</strong></summary>
 <br />
 
-Executed live against `https://techdocs.zebra.com/` via `browser-harness/extension/version-label-audit.mjs` on December 7, 2026 (**18 / 26** clean parity; **8 / 26 (31%)** actionable edition-label hygiene gaps):
+Personally verified against live `https://techdocs.zebra.com/` on December 7, 2026 (Items **1–8** confirmed live in **current latest releases** today):
 
-| Live Audit State | Count | Official Production URLs Observed (Dec 7, 2026) | Maintainer Action |
-|---|---:|---|---|
-| 🔴 `PATH_CONTENT_VERSION_MISMATCH` | **2** | `emdk-for-xamarin/9-0/guide/about/` (renders `6.0`)<br />`emdk-for-android/3-1/guide/setup/` (renders `2.3`) | Align visible page header with URL edition slug; fix `xamarin/9-0` outbound links to legacy `4-0`. |
-| 🔴 `MULTIPLE_CONTENT_LABELS` | **1** | `emdk-for-xamarin/8-0/guide/about/` (renders `8.0` & `6.0`) | Remove conflicting version label (automatically quarantined by our harness); fix outbound `4-0` links. |
-| 🟡 `LABEL_NOT_FOUND` | **5** | `stagenow/5-4/csp/file/`, `stagenow/3-2/csp/ui/`, `emdk-for-xamarin/9-0/guide/nuget/`, `emdk-for-xamarin/8-0/guide/gettingstarted/`, `ehs/4-0/guide/settings/` | Render an explicit edition banner on leaf CSP/guide templates so humans and AI never guess from slugs alone. |
-| 🟢 `PATH_CONTENT_VERSION_AGREE` | **18** | DataWedge `15.0`/`11.0` (`6/6`), Enterprise Browser `3.7`/`3.3`/`1.8`/`1.4` (`5/5`), EMDK Android `14.0`/`7.6` (`3/3`), StageNow `5.14`, EMDK Xamarin `2.4`, EHS `8.0`/`2.8` | Clean parity; audit cross-edition link drift in `eb/3-3/featuredemo/` (`→ datawedge/5-0`) and `ehs/8-0/about/` (`→ emdk-for-android/latest`). |
+| # | Live TechDocs Guide | Verbatim Discrepancy Observed Live Today | Recommended Action |
+|---:|---|---|---|
+| **1** | `stagenow/5-14/csp/file/` &amp; `mx/filemgr/` | Under `Target URI` (remote upload destination), input rule states `"String containing the URI of the source file"`. | Confirm upload URI syntax with engineering and update rule text to remote destination. |
+| **2** | `enterprise-browser/latest/guide/featuredemo/` | Controls separate `Enable` vs `Start`, yet Test Step 4 says *"click Enable. This will start the chosen scanner"* before Step 5 *"Press start"* (`3.3` also links to `datawedge/5-0`). | Clarify Step 4 vs Step 5 on active branches and pin DataWedge link. |
+| **3** | `enterprise-browser/latest/api/re2x/buttonbar/buttonbar1/`–`50/` | All 50 generated pages show uppercase `ButtonBar1.method()` while JavaScript requires lowercase `buttonBar1`. | Fix casing once in the shared ButtonBar generator template. |
+| **4** | `datawedge/15-0/guide/api/getconfig/` *(7.3–15.0)* | Spec defines `GET_CONFIG_RESULT`, while sample code checks `RESULT_GET_CONFIG`. | Confirm runtime extra key with engineering and align across 7.3–15.0. |
+| **5** | `datawedge/15-0/guide/api/getscannerstatus/` | Return Values opens with copied sentence `"Returns a String of the name of the active DataWedge Profile"`. | Replace copied active-profile sentence with scanner-status wording. |
+| **6** | `datawedge/15-0/guide/api/getdatawedgestatus/` *(8.0–15.0)* | Prose &amp; `getStringExtra(...)` use `String`, while spec line states `EXTRA TYPE: Bundle`. | Confirm runtime extra type (`String`) with engineering and update `EXTRA TYPE`. |
+| **7** | `datawedge/15-0/guide/api/enumeratescanners/` *(8.0–15.0)* | Prose says `"string array"` &amp; `[String]` fields, while sample reads `ArrayList<Bundle>` via `getInt` / `getBoolean`. | Confirm runtime bundle property types with engineering and reconcile prose. |
+| **8** | `datawedge/15-0/.../registerfornotification/` &amp; `getversioninfo/` | Sample code reads `PROFILE_ENABLED` and `SCANNER_FIRMWARE`, both omitted from Return Values lists. | Confirm conditional return rules with engineering and list all sample fields. |
+| **9** | `ehs/8-0/guide/about/` + Indexed Legacy (`stagenow/3-2`, `emdk-for-android/3-1`) | Active `ehs/8-0` links to unpinned `emdk-for-android/latest`; indexed `stagenow/3-2` has copied Gear-icon text (fixed in `5.14`), and `emdk-for-android/3-1` renders a `2.3` top banner. | Pin active cross-links; add lightweight archive banners on retired indexed releases. |
 
 </details>
 
@@ -224,7 +228,7 @@ A zero-build, zero-external-database **Chrome Manifest V3 Extension** (`TechDocs
 |---|---|---|
 | **9-Role Multi-Agent Engine** | `Planner → Collector → TechDocs Scout → Retriever → Analyst → Goldfish Reviewer → Quality Gate → Pattern Analyst → Writer` | **170 / 170** automated unit & legacy compat tests (`27` harness + `143` compat) + **11 / 11** live Windows Chromium E2E checks (`0` errors) |
 | **Zero-URL TechDocs Scout** | `techdocs-scout.mjs` discovers exact-edition hubs (`/guide/`, `/api/`, `/csp/`, `/mx/`, `/faq/`, `/samples/`) and quarantines edition mismatches | **Scenario A:** `0` manual TechDocs URLs → **15** version-verified pages admitted across **4** hubs + 1 verified draft |
-| **Stateless Goldfish Cold Review** | Cold reviewer physically isolated from Analyst verdicts (`0` Analyst context) + neutral Claim Critic + raw-offset verbatim verifier | **Scenario B:** **32 / 32** surviving claims verified verbatim back to SHA-256 live HTML; `0` fabricated patterns; live-caught `emdk-for-xamarin/8-0` defect |
+| **Stateless Goldfish Cold Review** | Cold reviewer physically isolated from Analyst verdicts (`0` Analyst context) + neutral Claim Critic + raw-offset verbatim verifier | **Scenario B:** **32 / 32** surviving claims verified verbatim back to SHA-256 live HTML; `0` fabricated patterns; live version-banner mismatch detection (`emdk-for-android/3-1` → `2.3`) |
 | **Client BYOK & Privacy Guard** | Built-in **Google Gemini API** & **OpenAI API** HTTPS presets, RAM-only `chrome.storage.session` keys, client-side PII redaction, crash-safe IndexedDB checkpoints | **0** install-time host permissions, **0** wildcards, **0** dev IPs/HTTP in deterministic `--cws-pure` zip (`SHA256SUMS` CI-verified) |
 | **Responsive Dual-Surface UI** | Native Chrome Side Panel (`380px`) + Full-Tab Console (`1280px+`) with interactive SVG topology, Outcome B copyable reply drafts & Quote Inspector | Verified **0 px** horizontal overflow at both `380×700` and `1280×800` in real Windows Chromium |
 

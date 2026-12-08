@@ -1,100 +1,113 @@
-# Zebra Enterprise Mobile Computing TechDocs — Cross-Case Documentation Findings, Autonomous Multi-Agent Harness & Operating Cost Report (`v0.55.0`)
+# Zebra Mobile Computing TechDocs — Plain-English Findings, Writer Recommendations & Optional Tool Cost Guide
 
-**Prepared for:** Zebra Technologies EMC Documentation & Developer Experience Stakeholders (Catherine Wei & Rajarshi Chatterjee)  
-**System Version:** `v0.55.0` (`Zebra TechDocs · EGM Agent Legion Harness`, Chrome Manifest V3 — 9-Role Autonomous Architecture)  
-**Live Verification Endpoint:** Northwestern Campus vLLM (`http://c3dgx0.cs.northwestern.edu:8000/v1`, `nvidia/Qwen3.8-Flash-Next-FP4-Local`) simulating client API-key execution (extension also supports first-class **Google Gemini OpenAI-compatible API** and **OpenAI API** presets for Zebra production use)  
-**Data Governance:** Strictly public Zebra Developer Portal (`developer.zebra.com`) author first-posts and exact-edition official Zebra TechDocs (`techdocs.zebra.com`) across `DataWedge`, `StageNow`, `Enterprise Browser`, `EMDK for Android`, `EMDK for Xamarin`, and `Enterprise Home Screen (EHS)`. Zero internal SPR records, zero forum reply threads, and zero Stack Overflow statistics are mixed into public counts.
-
----
-
-## 1. Executive Alignment Across All Client Reviews
-
-Across the Fall 2026 practicum client meetings (`10/14`, `11/13`, `11/20`, `11/30`, and `12/04`; note that `11/23` faculty meeting source audio/transcript is genuinely absent from Fireflies and is not fabricated), two stakeholder priorities and strict operational boundaries shaped every design decision:
-
-1. **Raj's Dual Independent Outcomes (10/14 Kickoff & 11/20 Primary Alignment)**:
-   - **Outcome A — Pre-Post Developer Find & Apply (Generalizable Writer Patterns)**: Look *across* multiple independent forum questions to surface systemic, reusable documentation guidelines—not reactive one-off edits to isolated "snowflake" questions. When existing documentation is already sufficient, explicitly label it as a **Negative Control (No Edit Needed)**.
-   - **Outcome B — Post-Post Grounded AI Forum / L1 Support Assistant**: When the answer already exists in today's TechDocs (even spread across multiple pages), test whether an AI grounded strictly in exact-edition TechDocs can produce a verifiable, copy-ready forum reply draft (or honestly ask for missing OS/patch/build context instead of hallucinating).
-   - **Cold-Test & Naming Discipline (11/20)**: Evaluate cold against original unedited TechDocs without peeking at forum replies; never mislabel public forum posts as internal `SPR Key` records (Export Column A is explicitly labeled `Case Ref ID (Public Forum)` and Column G stamps `Public forum — not an SPR`).
-2. **Catherine's Deliverable Priority & Operational Constraints (11/13, 11/30, 12/04)**:
-   - **Findings Report First (Directly Readable, Zero Mandatory `.zip`)**: Deliver an executive-readable report, spreadsheet matrix (`.csv` / 3-sheet `.xlsx`), and supporting evidence first—without requiring Zebra IT to install software or unpack blocked `.zip` archives simply to read findings.
-   - **Zero External Database & Minimal Maintenance Cost**: Operate 100% inside standard Chrome (`IndexedDB` + `chrome.storage`) with zero backend servers or vector databases to deploy, monitor, or patch.
+**Audience:** Zebra Mobile Computing Documentation & Developer Experience Teams  
+**Date:** December 7, 2026  
+**Interactive Report & 40+ Side-by-Side Diffs:** https://zebra-techdocs-practicum.vercel.app  
+**4-Page Executive Report (PDF):** https://zebra-techdocs-practicum.vercel.app/document-reader/Zebra_Final_Findings_20261207.pdf  
+**Scope:** Strictly public `developer.zebra.com` author opening posts and public versioned `techdocs.zebra.com` guides across `DataWedge`, `StageNow`, `Enterprise Browser`, `EMDK for Android`, `EMDK for Xamarin`, and `Enterprise Home Screen (EHS)`. Public forum case IDs are not internal Zebra SPR support tickets.
 
 ---
 
-## 2. Live Prospective Multi-Agent Evaluation Results (`v0.55.0`)
+## 1. The Bottom Line (60-Second Summary)
 
-Both acceptance scenarios executed end-to-end inside real Windows Chromium against live `techdocs.zebra.com` pages and Northwestern's `nvidia/Qwen3.8-Flash-Next-FP4-Local` endpoint (`0` page errors, `0` console errors):
+**Do not rewrite a documentation page every time one developer posts a forum question**—by then it is too late for that developer, and reactive edits clutter pages that are already clear. Across **54 deep-reviewed public forum questions** (screened from 2,852 opening posts on `developer.zebra.com`) and live inspections of `techdocs.zebra.com`, two practical actions stand out:
 
-### 2.1 Scenario A — True Zero-URL Autonomous TechDocs Scout (`Run b5cc2fea`)
+1. **Before developers post (Outcome 1 — 4 Pre-Release Writer Checks):** Catch recurring table-vs-code mismatches, unlinked setup steps, and version/hardware scope gaps once per shared page template before publishing.
+2. **After developers post (Outcome 2 — Keep Clear Pages As-Is + Doc-Cited Replies):** In **14 of 54 cases (26%)**, TechDocs *already* answered the question clearly; in another **8 of 54 cases (15%)**, answering or editing responsibly first required missing runtime facts, device logs, or engineering verification. Leave clear pages unchanged and use a doc-cited AI helper to draft cited forum or L1 support replies.
 
-Starting from **4 exact-edition public forum posts and ZERO manually entered TechDocs URLs**:
-- **`TECHDOCS_SCOUT`** derived all 4 exact-edition TechDocs hubs (`enterprise-browser/1-4`, `enterprise-browser/1-8`, `datawedge/11-0`, `emdk-for-xamarin/2-4`), executed `25` live fetches across hub and index pages (`/guide/`, `/api/`, `/samples/`), quarantined `2` non-agreeing pages, and admitted **15 version-verified (`PATH_CONTENT_VERSION_AGREE`) official TechDocs pages** automatically.
-- All 9 agent roles completed in **`9 / 18` LLM calls** (including Gate Loop `1/1`, `6A_CLAIM_CORRECTOR`, `6B_FRESH_CORRECTION`, and `8_WRITER_SYNTHESIS`), producing **`1` provenance-verified candidate revision draft (`0` quarantined)** and **`3` conservative `UNRESOLVED` abstentions** where cross-agent consensus or missing device context prevented forcing a defect claim.
+### Verifiable 54-Case Review Breakdown
 
-### 2.2 Scenario B — 10-Case Multi-Product EMC Corpus with Crash-Recovery Continuity (`Run 09507147`)
+| Review Outcome Bucket | Count | Recommended Action |
+|---|---:|---|
+| **Editorial Candidates** (`3` priority quick wins + `28` candidates) | **31 / 54** (57%) | Apply the 4 Pre-Release Writer Checks below during scheduled release updates. |
+| **Existing Docs Already Clear** *(Negative controls)* | **14 / 54** (26%) | **Keep current TechDocs unchanged.** Answer threads by citing the existing section. |
+| **Need Runtime, Log, or Engineering Facts First** | **8 / 54** (15%) | **Hold — do not guess doc edits.** Ask for missing runtime/query logs or confirm with engineering. |
+| **Internal Draft-Action Note Correction** (`ZF-87cd0654309e19d4`) | **1 / 54** (2%) | Audit-transparency record correcting an earlier student draft note on Enterprise Browser 5.6 `RhoFile`. |
 
-Loading **10 SHA-256-verified public forum first posts** (`4` exact 2-part editions + `6` patch-family / bare-EMDK / MAUI controls) with mid-run `Pause -> Full Page Reload -> Consent Guard -> Resume`:
-
-| Case ID | Public Forum First Post | Reported Version / Family | Outcome A (Find & Apply) | Outcome B (AI Answerability) | Final Gate Disposition | Key Evidence & Restraint Verification |
-|---|---|---|---|---|---|---|
-| `F-9d205db051f7` | [Debugging EB 1.4 on TC8000 with Chrome](https://developer.zebra.com/thread/32127) | `Enterprise Browser 1.4` (Exact) | `DIRECT_AND_COMPLETE` | `PARTIAL` | **`NO_CHANGE_CANDIDATE`** *(Negative Control)* | Live TechDocs (`debuggingjs`, `configreference`) explicitly cover Remote Debugging & `DebugButtonsEnabled`; existing docs suffice, do not edit. |
-| `F-9c9f3b11bcb8` | [EB 1.8 Windows Mobile & ViewPort](https://developer.zebra.com/content/enterprise-browser-18-windows-mobile-and-viewport-question) | `Enterprise Browser 1.8` (Exact) | `DIRECT_AND_COMPLETE` | `PARTIAL` | **`UNRESOLVED`** *(Role Divergence Guard)* | `viewport/` documents `ViewportEnabled`/`ViewportWidth`, while Analyst & stateless Goldfish diverged on dynamic dual-resolution CSS sample sufficiency; honestly queued for human review. |
-| `F-ef2c9ab175b8` | [DataWedge 11.0 Fast Pause/Resume](https://developer.zebra.com/content/datawedge-control-when-fast-pauseresume-power-button) | `DataWedge 11.0` (Exact) | `INSUFFICIENT_EVIDENCE` | `PARTIAL` | **`UNRESOLVED`** *(Hardware Timing Boundary)* | `scannerinputplugin` & `switchscannerparams` document `SUSPEND_PLUGIN`/`RESUME_PLUGIN`, but fast power-button race behavior on Japan-only `TC20*` requires engineering verification. |
-| `F-2d8794a3b981` | [EMDK for Xamarin 2.4 SimulScan Imager](https://developer.zebra.com/thread/34497) | `EMDK for Xamarin 2.4` (Exact) | `INSUFFICIENT_EVIDENCE` | `INSUFFICIENT` | **`UNRESOLVED`** *(Honest Abstention)* | `simulscanconfig` verifies `AutoCapture` & `UserConfirmationOnScan` (post-scan), without confirming pre-scan UI suppression or hardware trigger binding for Imager mode. |
-| `F-feb775660261` | [EB 3.7.1.7 Crashes Multiple Times/Day](https://developer.zebra.com/content/enterprise-browser-crashes-multiple-times-day) | `EB 3.7.1.7` *(Patch unverified)* | `APPLICABILITY_UNCLEAR` | `INSUFFICIENT` | **`UNRESOLVED`** *(Patch-Family Cap)* | Matched `3.7` family logging docs only; crash diagnostics & patch `3.7.1.7` runtime state cannot justify a doc defect. |
-| `F-3b7d703671e6` | [MC3300x Android 11, DataWedge 11.4.122](https://developer.zebra.com/content/failing-testing-zebra-mc3300x-android-11-datawedge-114122) | `DataWedge 11.4.122` *(vs `7.6`)* | `APPLICABILITY_UNCLEAR` | `INSUFFICIENT` | **`UNRESOLVED`** *(Patch-Family Cap)* | Timeline parser separated current `11.4.122` from historical `7.6`; third-party Cordova sample & patch runtime state unverified. |
-| `F-32da8c867373` | [Looking for `emdk-7.6.10.jar`](https://developer.zebra.com/content/i-am-looking-emdk-7610jar-file) | `EMDK 7.6.10` *(Bare product + patch)* | `APPLICABILITY_UNCLEAR` | `PARTIAL` | **`UNRESOLVED`** *(Platform/Patch Cap)* | Bare `EMDK` family + patch `7.6.10` capped deterministically; `emdk-for-android/7-6/guide/setup/` does not prove Maven retention of removed patch artifacts. |
-| `F-356ae5652c72` | [EMDK 4.2 Integration in Android Studio](https://developer.zebra.com/content/emdk-integration-android-studio-212) | `EMDK 4.2` *(Bare product)* | `APPLICABILITY_UNCLEAR` | `PARTIAL` | **`UNRESOLVED`** *(Platform Cap)* | Bare `EMDK` family lacks explicit platform confirmation; capped at `PARTIAL`/`UNRESOLVED`. |
-| `F-d06fb8f4bcc0` | [EMDK 4.0 Tutorials Build Errors](https://developer.zebra.com/thread/31553) | `EMDK 4.0` *(Bare product)* | `APPLICABILITY_UNCLEAR` | `INSUFFICIENT` | **`UNRESOLVED`** *(Platform Cap)* | Bare `EMDK` family + omitted build error screenshot/log; capped at `UNRESOLVED`. |
-| *(Quarantined #10)* | [MC3300x Android 11 `.NET 7.0` Crash](https://developer.zebra.com/content/mc3300x-android-11-device-crashes-net70-app) | `EMDK for Xamarin 8.0.0.8` | *(Withheld)* | *(Withheld)* | **`SKIPPED (LIVE DOC QUARANTINE)`** | **Real Live Zebra TechDocs Defect Caught:** `techdocs.zebra.com/emdk-for-xamarin/8-0/guide/about/` simultaneously renders `"EMDK For Xamarin 8.0"` and `"EMDK for Xamarin 6.0"` (`MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED`), while sibling `8-0` guides lack edition markers (`LABEL_NOT_FOUND`). |
-
-- **100% Verbatim Quote Back-Check**: Every single one of the **32 surviving model citations** across all 9 evaluated cases was programmatically verified back to exact verbatim substrings inside the SHA-256-hashed live `techdocs.zebra.com` HTML snapshots.
-- **Zero Manufactured Patterns**: `PATTERN_ANALYST` reported **`0` established cross-case patterns** (`< 2` converged exact-edition review candidates) — honoring Raj's explicit instruction on 11/20 not to invent patterns where evidence supports retention or requires engineering/runtime context.
-- **Concrete Live Publishing Finding for Catherine's Team**: In addition to `stagenow/5-4/csp/file/` (`LABEL_NOT_FOUND` on live Open-Tab capture), the harness caught `https://techdocs.zebra.com/emdk-for-xamarin/8-0/guide/about/` displaying conflicting visible edition headers (`8.0` alongside `6.0`) and missing visible version banners across `8-0/guide/gettingstarted/`, `programming-guides/`, and `profile-manager-guides/`. Standardizing edition headers across TechDocs templates improves both human version confidence and AI grounding reliability.
+*(Note: The companion Excel/CSV case catalogue includes all **54** public Zebra forum cases above plus **3** clearly labeled historical Stack Overflow references = **57 rows total**, excluded from Zebra forum totals.)*
 
 ---
 
-## 3. Four Recurring EMC Documentation Guidelines (Retrospective + Prospective Synthesis)
+## 2. Four Reusable Pre-Release Checks for Technical Writers
 
-Combining our broader retrospective inventory (`54` public EMC forum cases analyzed separately) with the prospective multi-agent evidence framework yields four high-level, platform-compatible recommendations for TechDocs writers:
+Each check pairs a **real Zebra example where developers got stuck** with a **"Leave Unchanged" counterexample**:
 
-1. **Task-Path & Same-Edition Prerequisite Cross-Links (`TASK_PATH_FINDABILITY`)**: Whenever an API reference or tutorial snippet relies on foreground profile association, broadcast receiver registration, or Android target-SDK receiver flags defined elsewhere, place a direct **same-edition prerequisite link** next to the code snippet.
-2. **In-Page Contract, Directionality & Case Consistency (`CONTRACT_TERMINOLOGY_CONSISTENCY`)**: Audit prose summaries, parameter tables, and sample snippets together for exact identifier casing, type (`String` vs integer), and source/destination directionality (e.g., `StageNow FileMgr` URI direction, `DataWedge SET_CONFIG` vs UI field labels).
-3. **Uniform Edition, Platform & License Applicability Headers (`VERSION_APPLICABILITY_BOUNDARY`)**: Standardize one unambiguous visible edition banner per TechDocs page (resolving mixed labels like `emdk-for-xamarin/8-0` showing `6.0`, or missing labels on `stagenow/5-4/csp/file/`) and pin internal links to the same edition slug rather than `/latest/` or legacy versions.
-4. **Separate Command Acceptance from Effective Runtime State (`STATE_TROUBLESHOOTING_VERIFICATION`)**: On asynchronous scanner/profile APIs (`SUSPEND_PLUGIN`, `SWITCH_SCANNER_PARAMS`, `SetConfig`, `Enable`), document the concrete readback/status notification (`RESULT_INFO`, `SCANNER_STATUS`, or trace log) developers should check instead of assuming synchronous completion.
+### Check 1 · Make Descriptions, Parameter Tables, and Code Samples Agree on the Same Page
+- **Real Zebra Problem Today:**
+  - **DataWedge 15.0 · Get Config:** Return Values tells developers to read extra `"com.symbol.datawedge.api.GET_CONFIG_RESULT"`, while the Java receiver sample code right below checks `"com.symbol.datawedge.api.RESULT_GET_CONFIG"`.
+  - **StageNow 5.4–5.14 & MX File Manager:** Under `Target URI` (the remote upload destination), the input rule still says `"String containing the URI of the source file"`.
+- **When NOT to Edit (Already Clear):** On `DataWedge 15.0 · Get Active Profile`, the overview, `RESULT_ACTIVE_PROFILE` key, `String` type, and receiver code all agree cleanly. **Keep unchanged.**
+- **10-Second Release Habit:** Compare every key name, option description, and return type in the table against the runnable code sample—and confirm actual product behavior with engineering whenever they disagree.
+
+### Check 2 · Link Mandatory Setup Steps Right Next to Copy-Paste Code
+- **Real Zebra Problem Today:**
+  - **DataWedge 15.0 · Get Profiles List:** Developers arrive from search, copy `onReceive()`, and receive zero callback—because registering the BroadcastReceiver for `RESULT_ACTION` + `CATEGORY_DEFAULT` is only explained on the separate `APIs Overview` page.
+  - **EMDK for Android 11.0 · Basic Scanning Tutorial:** Lacks a direct link beside its tutorial-only warning pointing to scanner release/re-acquire lifecycle rules.
+- **When NOT to Edit (Already Clear):** `Enterprise Home Screen 2.8 · Advanced Settings (#linkremoval)` already gives the complete XML steps for removing default User Mode web links in one self-contained section. **Keep unchanged.**
+- **10-Second Release Habit:** Add one short *"Before running this code"* line above copy-paste snippets linking required receiver registration, permissions, or lifecycle steps in the **same** version.
+
+### Check 3 · State Doc Edition, Package Version, Patch Minimum, and Hardware Scope at Point of Use
+- **Real Zebra Problem Today:**
+  - **EMDK for Xamarin 9.0 · NuGet Setup:** A .NET/MAUI developer searched for a `9.x` NuGet package because the guide edition is `9.0` (while the valid package version is `8.0.0.9`).
+  - **DataWedge 15.0.14 & TC21 Notify:** `Export Config` was restored in patch `15.0.14`. On `DataWedge Notify`, a TC21 developer tried playing programmatic beeps on the handheld itself, missing that `Notify` drives connected external Bluetooth scanners (`DS3678`, `RS5100`, `RS6000`, `RS6100`), not the host mobile computer.
+- **When NOT to Edit (Already Clear):** `DataWedge 8.1 · Licensing` already states clearly which Professional-series features require a Mobility DNA Enterprise license. **Keep unchanged.**
+- **10-Second Release Habit:** State doc edition, NuGet/package version, minimum patch build, and hardware limits in an explicit *"Applies to"* note—and verify the page's top version banner matches its URL.
+
+### Check 4 · Separate "Command Sent" From "Change Took Effect" (Show One Way to Verify)
+- **Real Zebra Problem Today:**
+  - **DataWedge 15.0 · Notify Sample:** Calling `sendBroadcast()` without an Android exception only proves the broadcast was sent; omitting `SEND_RESULT` result-request extras (confirm supported mode for `NOTIFY` with engineering) causes rejected calls to fail silently.
+  - **StageNow 5.11 · Wi-Fi Proxy Scope:** Staging completion alone does not show where on-device to verify that proxy settings applied to the intended network scope.
+- **When NOT to Edit (Already Clear):** `DataWedge 7.3 · Scanner Input Plug-in` already documents both command result codes and `SCANNER_STATUS` callbacks for `SUSPEND_PLUGIN` / `RESUME_PLUGIN`. **Keep unchanged.**
+- **10-Second Release Habit:** Include one concrete verification step per task (reading `RESULT_INFO`, checking `GET_CONFIG`, or inspecting the target device status screen).
 
 ---
 
-## 4. Client Usage Cost & Maintenance Cost Guide
+## 3. Nine Live TechDocs Findings Verified on `techdocs.zebra.com` (December 7, 2026)
 
-Directly answering Catherine's 11/30 & 12/04 operational questions:
+Items **1–8** are confirmed live in **current latest releases** today; Item **9** covers active cross-link pinning and search-indexed legacy banner hygiene:
 
-| Cost Dimension | Architecture / Option | Actual Client Cost |
+| # | Live TechDocs Guide | Verbatim Text Observed Live Today | Recommended Action |
+|---:|---|---|---|
+| **1** | **[StageNow 5.4–5.14 & MX FileMgr](https://techdocs.zebra.com/stagenow/5-14/csp/file/)** (`Target URI`) | Still live in `StageNow 5.14` and `mx/filemgr/`: under **Target URI** (remote upload destination), input rule states `"String containing the URI of the source file"`. | Confirm accepted upload URI syntax with engineering and update rule text to remote destination URI. |
+| **2** | **[Enterprise Browser 3.3–Latest · Feature Demo](https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/#barcodescanning)** | Still live in `enterprise-browser/latest/`: controls separate `Enable` (hardware button) vs. `Start` (soft trigger), yet Step 4 says *"click Enable. This will start the chosen scanner"* before Step 5 *"Press start"*. (`3.3` also links to `datawedge/5-0`.) | Clarify Step 4 vs. Step 5 on active branches and pin the DataWedge link to a supported edition. |
+| **3** | **[Enterprise Browser Latest · ButtonBar1–50](https://techdocs.zebra.com/enterprise-browser/latest/api/re2x/buttonbar/buttonbar1/#syntax)** *(50 Live Pages)* | Still live across all 50 generated module pages (`buttonbar1`–`buttonbar50`): syntax shows uppercase `ButtonBar1.method()` while JavaScript requires lowercase `buttonBar1`. | Fix casing once in the shared ButtonBar generator template to resolve all 50 pages together. |
+| **4** | **[DataWedge 15.0 · Get Config](https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/)** *(7.3–15.0)* | Return Values defines `EXTRA NAME: "com.symbol.datawedge.api.GET_CONFIG_RESULT"`, while sample code checks `"com.symbol.datawedge.api.RESULT_GET_CONFIG"`. | Confirm runtime extra string with engineering and align Return Values + sample across 7.3–15.0. |
+| **5** | **[DataWedge 15.0 · Get Scanner Status](https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/#returnvalues)** | Return Values opens with `"Returns a String of the name of the active DataWedge Profile"` right above `RESULT_SCANNER_STATUS` (`WAITING`, `SCANNING`...). | Replace copied active-profile sentence under Return Values with scanner-status wording. |
+| **6** | **[DataWedge 15.0 · Get DataWedge Status](https://techdocs.zebra.com/datawedge/15-0/guide/api/getdatawedgestatus/)** *(8.0–15.0)* | Prose states *"as 'enabled' or 'disabled' as a string extra"* and sample calls `getStringExtra(...)`, yet spec line states `EXTRA TYPE: Bundle`. | Confirm runtime extra type (`String`) with engineering and update `EXTRA TYPE`. |
+| **7** | **[DataWedge 15.0 · Enumerate Scanners](https://techdocs.zebra.com/datawedge/15-0/guide/api/enumeratescanners/)** *(8.0–15.0)* | Prose says *"returned as a string array"* and lists `SCANNER_INDEX [String]` / `SCANNER_CONNECTION_STATE [String]`, while sample code reads `ArrayList<Bundle>` via `getInt("SCANNER_INDEX")` and `getBoolean("SCANNER_CONNECTION_STATE")`. | Confirm runtime container/property types with engineering and reconcile Return Values prose. |
+| **8** | **[DataWedge 15.0 · Register for Notification](https://techdocs.zebra.com/datawedge/15-0/guide/api/registerfornotification/) & [Get Version Info](https://techdocs.zebra.com/datawedge/15-0/guide/api/getversioninfo/)** | Sample code reads `b.getBoolean("PROFILE_ENABLED")` (on `PROFILE_SWITCH`) and `SCANNER_FIRMWARE`—both omitted from Return Values lists above the code. | Confirm conditional return rules with engineering and list all fields read in official samples. |
+| **9** | **[EHS 8.0 About](https://techdocs.zebra.com/ehs/8-0/guide/about/)** + Search-Indexed Legacy (**[SN 3.2](https://techdocs.zebra.com/stagenow/3-2/csp/ui/#virtual-keyboard-showhide)**, **[EMDK 3.1](https://techdocs.zebra.com/emdk-for-android/3-1/guide/setup/)**) | Active `ehs/8-0/guide/about/` links to unpinned `emdk-for-android/latest`. Older search-indexed `stagenow/3-2/csp/ui/` shows copied Gear-icon text (fixed in `5.14`), and `emdk-for-android/3-1/` displays a `2.3` top banner. | Pin active cross-links to explicit editions; add lightweight archive banners (not full rewrites) on retired indexed releases. |
+
+---
+
+## 4. How Outcome 2 (Doc-Cited Forum Replies) Works in Practice — Zero Doc Edits
+
+- **Example A — Docs Already Answer Clearly (`14 / 54` Clear Bucket):**
+  - *Forum Post (`ZF-00924fd080651624`):* *"How can I remove the default Zebra web link icon from Enterprise Home Screen User Mode?"*
+  - *Doc-Cited Draft Reply:* Links directly to `EHS 2.8 Advanced Settings (#linkremoval)` and quotes the `<links>` XML section in `enterprisehomescreen.xml` that removes default User Mode shortcuts.
+  - *Editorial Action:* **Leave TechDocs unchanged.**
+- **Example B — Missing Runtime Facts (`8 / 54` Hold Bucket):**
+  - *Forum Post (`ZF-2197faef96fad785`):* *"TC21 Android 10 OEMinfo returns serial/build, why can't my app read Wi-Fi MAC?"*
+  - *Triage Draft Reply:* Confirms from `OEMinfo Consume Data` that the poster's snippet grants both service URIs, and asks for the missing retrieval helper code, cursor query result, and installed OEMinfo/LifeGuard build instead of guessing.
+  - *Editorial Action:* **Hold — do not edit TechDocs** without runtime query evidence.
+
+---
+
+## 5. Optional Chrome Extension — Cost, Privacy & Maintenance Guide
+
+You do **not** need to install any software to use this report, the interactive diffs, or the Excel workbooks. If Zebra wants to check *new* public forum posts or draft doc-cited replies using the same safeguards, our optional Chrome extension (`TechDocs Research Harness v0.56.0`) operates with the following cost and maintenance profile:
+
+| Operational Question | Delivered Design | Cost, Privacy & Upkeep for Zebra |
 |---|---|---|
-| **Database & Vector Store** | 100% browser-local `IndexedDB` (`strict` durability) + `chrome.storage` | **\$0 / month** — Zero PostgreSQL, SQLite, Redis, or cloud vector DB to deploy, host, or back up. |
-| **Backend Application Server** | Pure Chrome Manifest V3 unpacked extension (`browser-harness/extension/`) | **\$0 / month** — Runs locally in standard Google Chrome (`v120+`), zero servers to patch. |
-| **LLM Inference (Option A: Zebra Cloud API Key)** | Built-in **Google Gemini** (`generativelanguage.googleapis.com/v1beta/openai`) or **OpenAI** (`api.openai.com/v1`) preset; API key kept RAM-only in `chrome.storage.session` | **~\$0.01 – \$0.06 per 10-case run** (`~75K` total tokens at flash/mini pricing; `15` calls in `Run 09507147`). |
-| **LLM Inference (Option B: Self-Hosted Enterprise/Campus vLLM)** | Point directly to an OpenAI-compatible vLLM endpoint (verified live on `c3dgx0:8000` `nvidia/Qwen3.8-Flash-Next-FP4-Local`) | **\$0 API fee** (uses existing internal GPU server; zero external data egress). |
-| **Third-Party Package Maintenance** | **0 runtime npm dependencies** inside `browser-harness/extension/` | **0 hrs / quarter** on Webpack/React bundler breaks or transitive npm CVE churn. |
-
-**Only 3 Low-Frequency Maintenance Triggers**: (1) Adding a brand-new EMC product slug to `official-document-intake.mjs` / `techdocs-scout.mjs`; (2) Updating the positive author-only DOM selector if `developer.zebra.com` redesigns its Drupal forum markup; (3) Adding a new corporate API host to `manifest.json` `connect-src` if Zebra routes through a private gateway.
+| **Do we need a database or server?** | 100% browser-local Chrome storage (`IndexedDB` + `chrome.storage`) | **\$0 / month** — zero SQL/vector databases, cloud servers, or IT deployments to maintain. |
+| **What AI model & data does it use?** | Connects over HTTPS to Zebra's own **Google Gemini** or **OpenAI** API key (kept in temporary browser memory only; wiped when Chrome closes) | **~\$0.01–\$0.05 per 10 forum questions** (or \$0 API fee against an internal model server). Processes **strictly public** forum & TechDocs pages—zero internal Zebra data or SPRs. |
+| **How does it prevent hallucinated doc bugs?** | Pulls the exact matching version of TechDocs, verifies every quote character-for-character, and runs an independent second check for existing answers | Protects clear pages from unnecessary edits, holds back pages with version-banner mismatches, and asks for missing runtime/log details instead of guessing. |
+| **What maintenance is required?** | Plain browser-standard JavaScript with **zero third-party runtime packages**; exports Excel (`.xlsx`), CSV, and Markdown directly | **Near-zero routine upkeep** (only needs a page-layout update if Zebra redesigns site HTML). Can be loaded locally as an unpacked Chrome folder today while Chrome Web Store review is pending. |
 
 ---
 
-## 5. Technical Evaluation: Quantized Qwen (27B Dense / 35B-A3B MoE) + Vertical Domain QLoRA Fine-Tuning
+## 6. Optional Engineering Appendix: Future Self-Hosted Model Path (Only If Expanding to Internal Private Tickets)
 
-To evaluate whether fine-tuning a modern quantized open-weights model (such as `Qwen3.5/3.8/4` 27B Dense or 35B-A3B MoE) is the right investment when privacy or compliance requires a private self-hosted LLM, we separate **capability boundaries** from **architecture realities**:
-
-### 5.1 Where Vertical Domain QLoRA + Post-Training Quantization **IS** Valuable
-1. **Strict Schema & Citation-Protocol Compliance**: Multi-role EGM workflows require strict JSON adherence, exact verbatim substring quoting (`>= 16` chars), and zero-hallucination abstention. A compact domain-adapted LoRA (`1k–3k` verified Zebra EGM traces) can substantially reduce JSON formatting retries and premature defect claims on a 27B–35B model.
-2. **Zebra EMC Technical Vocabulary & Query Disambiguation**: Fine-tuning improves domain fluency across Zebra-specific tokens (`StageNow CSPs`, `MXMF`, `DataWedge Intent extras`, `Enterprise Browser Config.xml`, `EMDK ProfileManager`, `SimulScan`), sharpening `TECHDOCS_SCOUT` term expansion and `ANALYST` / `GOLDFISH` technical nuance.
-3. **Private / Zero-Egress Compliance Economics**: If Zebra expands this harness beyond public `developer.zebra.com` posts to **internal confidential SPRs, customer crash logs, or pre-release unreleased TechDocs**, a self-hosted 27B/35B model quantized to **FP8 or AWQ/FP4** runs comfortably on a single `24–48 GB` enterprise GPU with zero cloud data egress.
-
-### 5.2 Three Critical Pitfalls Where Fine-Tuning **MUST NOT** Replace the Harness
-1. **Never Store Perishable Version-Specific TechDocs in Model Weights**: Zebra updates `DataWedge` (`11.x`–`14.x`), `Enterprise Browser`, `StageNow`, and `MX` continuously. Baking API documentation into weights causes silent cross-version hallucination and expensive retraining cycles. **Exact-edition live TechDocs retrieval (`TECHDOCS_SCOUT` + `PATH_CONTENT_VERSION_AGREE`) must remain the sole factual knowledge source.**
-2. **Never Fine-Tune Directly on Pre-Quantized INT4/FP4 Serving Weights**: Follow the proven **Train-Merge-Quantize** pipeline — fine-tune QLoRA (NF4 base + BF16 LoRA adapters) against the unquantized base checkpoint, merge adapters cleanly into BF16, and *then* apply post-training quantization (`FP8` / `AWQ-INT4` / `NVFP4`) for vLLM serving.
-3. **Never Let a Fine-Tuned Model Self-Grade**: Even a Zebra-tuned 27B/35B model exhibits confirmation bias if allowed to grade its own answers. Keep the **stateless Goldfish cold reviewer (`5A`/`5B`)** and **deterministic verbatim-quote & version-quarantine gates** mandatory regardless of model size or fine-tuning.
-
-### 5.3 Recommended Two-Tier Deployment Strategy for Zebra
-- **Tier 1 — Public Forum & Public TechDocs (Ready Today)**: Use this **Zero-DB Browser Harness (`v0.55.0`)** connected via **Zebra's existing Google Gemini API key or OpenAI API key** (zero GPU ops, `~$0.01–$0.06` per 10-case batch, instant rollout).
-- **Tier 2 — Confidential Internal SPRs & Unreleased Docs (Future Phase)**: Point the *exact same* Browser Harness UI (`Custom Enterprise Endpoint`) to an internal **vLLM server running a Zebra-domain QLoRA-tuned, FP8/FP4-quantized Qwen 27B/35B model**, preserving 100% of the EGM 9-role isolation, exact-edition provenance verification, and zero-database client experience.
+If Zebra's engineering team ever decides in a future phase to run this workflow on **internal confidential support tickets or unreleased documentation** where cloud APIs are not permitted:
+1. **Use an Internal Self-Hosted Model Endpoint:** Point the extension's custom HTTPS endpoint setting to an internal vLLM server running an open-weights model (such as quantized 27B–35B Qwen) inside Zebra's network so zero text leaves Zebra.
+2. **Never Bake Versioned Docs Into Model Weights:** Zebra updates `DataWedge`, `StageNow`, `MX`, and `Enterprise Browser` continuously. Fine-tuning (e.g., lightweight LoRA on unquantized base weights followed by post-training quantization) should **only** be used to enforce JSON citation formatting and Zebra terminology—never to memorize documentation facts. Live retrieval of the exact matching TechDocs version and independent quote verification must remain mandatory.

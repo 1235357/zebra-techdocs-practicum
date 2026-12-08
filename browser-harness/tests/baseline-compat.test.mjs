@@ -126,6 +126,22 @@ test('baseline forum routing, version timeline, and intent section selection rem
   assert.equal(captured.product, 'ehs');
   assert.equal(captured.edition, '2.8');
 
+  const xam9Html = `<html><body><header><button class="dropdown-toggle">EMDK For MAUI/Xamarin 9.0</button><ul class="dropdown-menu"><li>8.0</li></ul></header><h1>About EMDK</h1><h2>Version History</h2><h4>New in EMDK for Xamarin 6.0</h4></body></html>`;
+  assert.equal(
+    auditVersionLabelHtml(xam9Html, 'https://techdocs.zebra.com/emdk-for-xamarin/9-0/guide/about/', doc).state,
+    'PATH_CONTENT_VERSION_AGREE'
+  );
+  const sn54Html = `<html><body><header><button class="dropdown-toggle">StageNow 5.4</button><ul class="dropdown-menu"><li>5.14</li></ul></header><h1>File Manager</h1></body></html>`;
+  assert.equal(
+    auditVersionLabelHtml(sn54Html, 'https://techdocs.zebra.com/stagenow/5-4/csp/file/', doc).state,
+    'PATH_CONTENT_VERSION_AGREE'
+  );
+  const emdk31Html = `<html><body><header><div>EMDK For Android 2.3</div></header><h1>Setup</h1></body></html>`;
+  assert.equal(
+    auditVersionLabelHtml(emdk31Html, 'https://techdocs.zebra.com/emdk-for-android/3-1/guide/setup/', doc).state,
+    'PATH_CONTENT_VERSION_MISMATCH'
+  );
+
   const gate = adjudicateClaimLedger(
     { evidence: [{ id: 'E1', facts: 'ViewportEnabled in config.xml controls viewport.' }] },
     [{ id: 'C1', claim: 'ViewportEnabled controls viewport.', verdict: 'SUPPORTED', citations: [{ evidenceId: 'E1', quote: 'ViewportEnabled in config.xml' }] }]
