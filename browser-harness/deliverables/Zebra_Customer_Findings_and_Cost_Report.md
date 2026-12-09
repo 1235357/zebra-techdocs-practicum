@@ -1,4 +1,6 @@
-# Zebra Mobile Computing TechDocs — Plain-English Findings, Writer Recommendations & Optional Tool Cost Guide
+# Zebra Mobile Computing TechDocs — December 7 detailed research snapshot (corrected December 8)
+
+Start with the [current customer decision brief](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf). The counts below are retrospective editorial review decisions, not validated recurring defects or measured user outcomes.
 
 **Audience:** Zebra Mobile Computing Documentation & Developer Experience Teams  
 **Date:** December 7, 2026  
@@ -8,19 +10,19 @@
 
 ---
 
-## 1. The Bottom Line (60-Second Summary)
+## 1. What Zebra can do next
 
 **Do not rewrite a documentation page every time one developer posts a forum question**—by then it is too late for that developer, and reactive edits clutter pages that are already clear. Across **54 deep-reviewed public forum questions** (screened from 2,852 opening posts on `developer.zebra.com`) and live inspections of `techdocs.zebra.com`, two practical actions stand out:
 
 1. **Before developers post (Outcome 1 — 4 Pre-Release Writer Checks):** Catch recurring table-vs-code mismatches, unlinked setup steps, and version/hardware scope gaps once per shared page template before publishing.
-2. **After developers post (Outcome 2 — Keep Clear Pages As-Is + Doc-Cited Replies):** In **14 of 54 cases (26%)**, TechDocs *already* answered the question clearly; in another **8 of 54 cases (15%)**, answering or editing responsibly first required missing runtime facts, device logs, or engineering verification. Leave clear pages unchanged and use a doc-cited AI helper to draft cited forum or L1 support replies.
+2. **After developers post (Outcome 2 — Keep Clear Pages As-Is + Doc-Cited Replies):** In **14 of 54 cases (26%)**, the project made a provisional keep-existing-guidance decision; in another **8 of 54 cases (15%)**, answering or editing responsibly first required missing runtime facts, device logs, or engineering verification. Leave clear pages unchanged and use a doc-cited AI helper to draft cited forum or L1 support replies.
 
 ### Verifiable 54-Case Review Breakdown
 
 | Review Outcome Bucket | Count | Recommended Action |
 |---|---:|---|
-| **Editorial Candidates** (`3` priority quick wins + `28` candidates) | **31 / 54** (57%) | Apply the 4 Pre-Release Writer Checks below during scheduled release updates. |
-| **Existing Docs Already Clear** *(Negative controls)* | **14 / 54** (26%) | **Keep current TechDocs unchanged.** Answer threads by citing the existing section. |
+| **Editorial Candidates** (`3` priority quick wins + `28` candidates) | **31 / 54** (57%) | Review the four candidate checks; validate cross-case recurrence before adopting. |
+| **Provisional retain decisions** | **14 / 54** (26%) | Retain pending source applicability; cite an applicable existing section. |
 | **Need Runtime, Log, or Engineering Facts First** | **8 / 54** (15%) | **Hold — do not guess doc edits.** Ask for missing runtime/query logs or confirm with engineering. |
 | **Internal Draft-Action Note Correction** (`ZF-87cd0654309e19d4`) | **1 / 54** (2%) | Audit-transparency record correcting an earlier student draft note on Enterprise Browser 5.6 `RhoFile`. |
 
@@ -28,7 +30,7 @@
 
 ---
 
-## 2. Four Reusable Pre-Release Checks for Technical Writers
+## 2. Four Candidate Pre-Release Checks for Technical Writers
 
 Each check pairs a **real Zebra example where developers got stuck** with a **"Leave Unchanged" counterexample**:
 
@@ -36,12 +38,12 @@ Each check pairs a **real Zebra example where developers got stuck** with a **"L
 - **Real Zebra Problem Today:**
   - **DataWedge 15.0 · Get Config:** Return Values tells developers to read extra `"com.symbol.datawedge.api.GET_CONFIG_RESULT"`, while the Java receiver sample code right below checks `"com.symbol.datawedge.api.RESULT_GET_CONFIG"`.
   - **StageNow 5.4–5.14 & MX File Manager:** Under `Target URI` (the remote upload destination), the input rule still says `"String containing the URI of the source file"`.
-- **When NOT to Edit (Already Clear):** On `DataWedge 15.0 · Get Active Profile`, the overview, `RESULT_ACTIVE_PROFILE` key, `String` type, and receiver code all agree cleanly. **Keep unchanged.**
+- **When NOT to Edit (Already Clear):** On `DataWedge 15.0 · Get Active Profile`, the overview, `RESULT_GET_ACTIVE_PROFILE` key, `String` type, and receiver code all agree cleanly. **Keep unchanged.**
 - **10-Second Release Habit:** Compare every key name, option description, and return type in the table against the runnable code sample—and confirm actual product behavior with engineering whenever they disagree.
 
 ### Check 2 · Link Mandatory Setup Steps Right Next to Copy-Paste Code
 - **Real Zebra Problem Today:**
-  - **DataWedge 15.0 · Get Profiles List:** Developers arrive from search, copy `onReceive()`, and receive zero callback—because registering the BroadcastReceiver for `RESULT_ACTION` + `CATEGORY_DEFAULT` is only explained on the separate `APIs Overview` page.
+  - **DataWedge 15.0 · Get Profiles List:** Developers may arrive from search and copy `onReceive()`; the reported missing callback was not reproduced. The documentation gap is that registering the BroadcastReceiver for `RESULT_ACTION` + `CATEGORY_DEFAULT` is only explained on the separate `APIs Overview` page.
   - **EMDK for Android 11.0 · Basic Scanning Tutorial:** Lacks a direct link beside its tutorial-only warning pointing to scanner release/re-acquire lifecycle rules.
 - **When NOT to Edit (Already Clear):** `Enterprise Home Screen 2.8 · Advanced Settings (#linkremoval)` already gives the complete XML steps for removing default User Mode web links in one self-contained section. **Keep unchanged.**
 - **10-Second Release Habit:** Add one short *"Before running this code"* line above copy-paste snippets linking required receiver registration, permissions, or lifecycle steps in the **same** version.
@@ -84,7 +86,7 @@ Items **1–8** are confirmed live in **current latest releases** today; Item **
 
 - **Example A — Docs Already Answer Clearly (`14 / 54` Clear Bucket):**
   - *Forum Post (`ZF-00924fd080651624`):* *"How can I remove the default Zebra web link icon from Enterprise Home Screen User Mode?"*
-  - *Doc-Cited Draft Reply:* Links directly to `EHS 2.8 Advanced Settings (#linkremoval)` and quotes the `<links>` XML section in `enterprisehomescreen.xml` that removes default User Mode shortcuts.
+  - *Doc-Cited Draft Reply:* Links directly to `EHS 2.8 Advanced Settings (#linkremoval)` and points to the selected `<link>` tag inside the `<applications>` node of `enterprisehomescreen.xml`; confirm the installed EHS edition first.
   - *Editorial Action:* **Leave TechDocs unchanged.**
 - **Example B — Missing Runtime Facts (`8 / 54` Hold Bucket):**
   - *Forum Post (`ZF-2197faef96fad785`):* *"TC21 Android 10 OEMinfo returns serial/build, why can't my app read Wi-Fi MAC?"*
