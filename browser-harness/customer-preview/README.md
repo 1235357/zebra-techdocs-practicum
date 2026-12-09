@@ -11,3 +11,7 @@ The isolated customer-summary adapter consumes the existing run ledger and human
 
 ## Acceptance
 Replay exact archived nine-case ledger (not a new run), assert 9/0/1/8 and separate 0 complete/5 partial/4 insufficient. Unknown enum, empty and incomplete run, duplicate, non-public URL, private query fields and absence of evidence must not create false results. Use independent actual native browser acceptance only when supported; 380px side panel and full-tab, keyboard, download and actual model run remain NOT_RUN until verified. Product UI implementation and approved release remain separate.
+
+## Result view prototype
+
+The same adapter now renders a dependency-free standalone HTML result view: decision first, distinct documentation and answerability summaries, per-case next action, and collapsible official evidence. It has no network calls, model invocation or runtime permission changes. This original CSS follows the reviewed Guizang Swiss hierarchy without incorporating upstream implementation code. Native extension integration is explicitly not included. The archived replay produces nine case cards; browser visual and keyboard acceptance remain NOT_RUN.

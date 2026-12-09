@@ -35,3 +35,22 @@ test('URLs with arbitrary query fields never appear in the compact export',()=>{
  const d={...archived.caseLedger[0],verifiedClaims:[{citations:[{valid:true,url:'https://techdocs.zebra.com/datawedge/15-0/guide/?token=private'}]}]};
  assert.equal(customerSummary({caseLedger:[d],humanReviews:[]}).rows[0].officialLinks.length,0);
 });
+
+test('standalone HTML gives action before cases; preserves classifications and source links',async()=>{
+ const {renderCustomerHtml}=await import('../customer-preview/customer-summary.mjs');
+ const html=renderCustomerHtml(archived);
+ assert.ok(html.indexOf('What should we do?')<html.indexOf('Review each case'));
+ assert.equal((html.match(/<article class="case">/g)||[]).length,9);
+ assert.match(html,/Retain is not proof of a complete answer/);
+ assert.match(html,/Official evidence \(3\)/);
+ assert.match(html,/https:\/\/developer\.zebra\.com\/thread\/32127/);
+ assert.doesNotMatch(html,/northwestern\.edu:|apiKey|<script\b|http:\/\//i);
+});
+test('HTML escapes display identity and marks incomplete and empty runs',async()=>{
+ const {renderCustomerHtml}=await import('../customer-preview/customer-summary.mjs');
+ const c={...archived.caseLedger[0],id:'<script>test</script>'};
+ const html=renderCustomerHtml({caseLedger:[c],humanReviews:[],status:'RUNNING'});
+ assert.doesNotMatch(html,/<script\b/);assert.match(html,/Unrecognized identifier/);assert.doesNotMatch(html,/test&lt;/);
+ assert.match(html,/Wait for the run/);
+ assert.match(renderCustomerHtml({caseLedger:[],humanReviews:[],status:'RUNNING'}),/No cases reviewed/);
+});
