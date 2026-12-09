@@ -96,3 +96,5 @@ test('the table to inline-comment route still opens and focuses its comment summ
 });
 
 test('direct report anchor opens any enclosing collapsed sections before scrolling',()=>{const {revealReportAnchor}=require('./document-reader/page.js');const outer={open:false,parentElement:null},inner={open:false,parentElement:{closest:()=>outer}};const target={closest:()=>inner};revealReportAnchor(target);assert.equal(inner.open,true);assert.equal(outer.open,true);assert.doesNotThrow(()=>revealReportAnchor({}));});
+
+test('direct patterns and scope links target their disclosure rather than its collapsed parent',()=>{const {revealReportAnchor}=require('./document-reader/page.js');const html=fs.readFileSync(__dirname+'/document-reader/index.html','utf8');for(const id of ['patterns','scope']){assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);assert.match(html,new RegExp('<details id="'+id+'" class="research-detail">'));const d={open:false,parentElement:null,closest:()=>d};revealReportAnchor(d);assert.equal(d.open,true);}});
