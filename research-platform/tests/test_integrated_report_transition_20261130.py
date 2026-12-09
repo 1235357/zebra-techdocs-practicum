@@ -58,3 +58,15 @@ class IntegratedReportTransitionTests(unittest.TestCase):
      invalid=dict(before);invalid[path]='0'*40
      with self.assertRaisesRegex(ValueError,'Transition after mismatch: '+path):
       mod.apply_preview_report_transition(invalid)
+
+ def test_customer_readme_transition_is_exact_and_rejects_invalid_predecessors(self):
+  for mod in MODULES:
+   rows=mod.CUSTOMER_README_TRANSITIONS_20261209
+   before={path:b for path,b,a in rows}; expected={path:a for path,b,a in rows}
+   self.assertEqual(mod.apply_customer_readme_transition(before),expected)
+   self.assertEqual(before,{path:b for path,b,a in rows})
+   for path in before:
+    with self.subTest(module=mod.__name__,path=path):
+     invalid=dict(before);invalid[path]='0'*40
+     with self.assertRaisesRegex(ValueError,'Transition after mismatch: '+path):
+      mod.apply_customer_readme_transition(invalid)
