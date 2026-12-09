@@ -1630,8 +1630,11 @@ async function initConsole() {
 
   for (const btn of document.querySelectorAll('.filter-tab')) {
     btn.addEventListener('click', () => {
-      for (const b of document.querySelectorAll('.filter-tab')) b.classList.remove('is-active');
-      btn.classList.add('is-active');
+      for (const b of document.querySelectorAll('.filter-tab')) {
+        const selected = b === btn;
+        b.classList.toggle('is-active', selected);
+        b.setAttribute('aria-pressed', String(selected));
+      }
       state.caseFilter = btn.dataset.filter;
       state.casePage = 0;
       renderCaseCards(state.activeRun);

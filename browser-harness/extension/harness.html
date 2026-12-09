@@ -235,11 +235,11 @@
           <span id="cases-pagination-info" class="muted">0 cases</span>
         </h2>
 
-        <div class="filter-tabs" role="tablist">
-          <button type="button" class="filter-tab is-active" data-filter="ALL">All Cases</button>
-          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE">Review Candidates</button>
-          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE">Negative Controls (No Edit)</button>
-          <button type="button" class="filter-tab" data-filter="UNRESOLVED">Unresolved / Context Needed</button>
+        <div class="filter-tabs" role="group" aria-label="Filter cases">
+          <button type="button" class="filter-tab is-active" data-filter="ALL" aria-pressed="true" aria-controls="cases-container">All Cases</button>
+          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE" aria-pressed="false" aria-controls="cases-container">Review Candidates</button>
+          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE" aria-pressed="false" aria-controls="cases-container">Negative Controls (No Edit)</button>
+          <button type="button" class="filter-tab" data-filter="UNRESOLVED" aria-pressed="false" aria-controls="cases-container">Unresolved / Context Needed</button>
         </div>
 
         <div id="cases-container">
@@ -255,13 +255,13 @@
   </main>
 
   <!-- Exact Source Excerpt Inspector Modal -->
-  <dialog id="quote-inspector-modal" class="inspector-modal">
+  <dialog id="quote-inspector-modal" class="inspector-modal" aria-labelledby="inspector-title">
     <h2 id="inspector-title">Exact Source Excerpt Provenance Inspector</h2>
     <p id="inspector-meta" class="muted"></p>
     <p><a id="inspector-link" href="https://techdocs.zebra.com" target="_blank" rel="noopener noreferrer">Open Official TechDocs Page</a></p>
     <div id="inspector-excerpt" class="excerpt-box"></div>
     <div class="btn-row">
-      <button type="button" id="btn-close-inspector" class="btn-primary">Close Inspector</button>
+      <button type="button" id="btn-close-inspector" class="btn-primary" autofocus>Close Inspector</button>
     </div>
   </dialog>
 </body>

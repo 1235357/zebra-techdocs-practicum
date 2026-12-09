@@ -60,3 +60,18 @@ test('stage selector preserves focus and toggles selection with a deterministic 
  f(run); assert.equal(doc.activeElement.dataset.stage,'QUALITY_GATE');
  doc.activeElement.handlers.click(); assert.equal(state.selectedStage,null);
 });
+
+test('evidence filters expose the selected state and citation dialog has a native accessible name',()=>{
+ const html=fs.readFileSync(new URL('../extension/harness.html',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ assert.match(html,/class="filter-tabs" role="group" aria-label="Filter cases"/);
+ assert.doesNotMatch(html,/class="filter-tabs" role="tablist"/);
+ const filters=html.match(/data-filter="[^"]+" aria-pressed="(?:true|false)" aria-controls="cases-container"/g);
+ assert.equal(filters.length,4);
+ assert.equal(filters.filter(x=>x.includes('aria-pressed="true"')).length,1);
+ assert.match(js,/b\.classList\.toggle\('is-active', selected\)/);
+ assert.match(js,/b\.setAttribute\('aria-pressed', String\(selected\)\)/);
+ assert.match(html,/id="quote-inspector-modal" class="inspector-modal" aria-labelledby="inspector-title"/);
+ assert.match(html,/id="btn-close-inspector" class="btn-primary" autofocus/);
+ assert.match(js,/modal\.showModal\(\)/);
+});
