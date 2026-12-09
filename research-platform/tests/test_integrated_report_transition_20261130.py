@@ -47,3 +47,14 @@ class IntegratedReportTransitionTests(unittest.TestCase):
    response=c.get('/privacy-policy')
    self.assertEqual(response.status_code,200)
    self.assertEqual(response.content,(d/'privacy-policy.html').read_bytes())
+ def test_swiss_preview_preservation_transition_is_pure_and_exact(self):
+  for mod in MODULES:
+   rows=mod.PREVIEW_REPORT_TRANSITIONS_20261209
+   before={path:b for path,b,a in rows}; expected={path:a for path,b,a in rows}
+   self.assertEqual(mod.apply_preview_report_transition(before),expected)
+   self.assertEqual(before,{path:b for path,b,a in rows})
+   for path in before:
+    with self.subTest(module=mod.__name__,path=path):
+     invalid=dict(before);invalid[path]='0'*40
+     with self.assertRaisesRegex(ValueError,'Transition after mismatch: '+path):
+      mod.apply_preview_report_transition(invalid)
