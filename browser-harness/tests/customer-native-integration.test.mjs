@@ -108,3 +108,22 @@ test('reopening a persisted workspace distinguishes local checkpoint from unknow
     assert.equal((await store.recoverInterruptedRuns({locks})).recovered.length,0);
   } finally {store.close();}
 });
+
+test('customer decision UI renders distinct documentation and support metric groups with readable labels',()=>{
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const start=js.indexOf('function renderCustomerDecision(run) {'),end=js.indexOf('function renderPatternsAndExports',start);
+ const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],appendChild(c){this.children.push(c)}});
+ const summary=el('div','summary'),button={disabled:true};
+ const f=new Function('$','clearChildren','makeEl','customerSummary',js.slice(start,end)+';return renderCustomerDecision;')(
+   id=>id==='customer-result-summary'?summary:button,e=>{e.children=[]},el,customerSummary);
+ f(run);
+ assert.equal(button.disabled,false);
+ const grid=summary.children.find(c=>c.cls==='customer-outcome-grid');
+ assert.deepEqual(grid.children.map(c=>c.dataset.outcome),['documentation','support']);
+ const rows=grid.children.map(c=>c.children[1].children.map(r=>r.children.map(v=>v.text)));
+ assert.deepEqual(rows[0],[['Review candidates','0'],['Provisionally retain','1'],['Need more evidence','8']]);
+ assert.deepEqual(rows[1],[['Complete according to run','0'],['Partially supported','5'],['Insufficient evidence','4'],['Unknown','0']]);
+ assert.equal(grid.children[0].children[1].children[2].cls,'needs-review');
+ assert.ok(summary.children.some(c=>c.text==='No recurring pattern established in this run.'));
+ f(null);assert.equal(button.disabled,true);assert.equal(summary.children.length,1);
+});
