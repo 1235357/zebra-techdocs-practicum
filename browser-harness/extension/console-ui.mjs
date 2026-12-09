@@ -77,6 +77,9 @@ const STAGE_BADGES = Object.freeze({
 const state = {
   providerConfig: validateProviderConfig({}),
   apiKey: '',
+  modelListed: false,
+  modelProbeEpoch: 0,
+  launchPending: false,
   activeRun: null,
   runsList: [],
   pendingPublicSnapshots: [],
@@ -88,6 +91,30 @@ const state = {
 
 const $ = id => document.getElementById(id);
 
+function syncLaunchAvailability() {
+  const consent = $('input-public-consent').checked;
+  const busy = state.launchPending || state.activeRun?.status === 'RUNNING';
+  const message = busy ? 'Research task is running or starting.'
+    : !state.modelListed ? 'First connect a model and verify that it is listed.'
+    : !consent ? 'Model listed. Confirm public-data consent to start.'
+    : 'Ready to launch. The model is listed; inference has not yet been tested.';
+  $('btn-launch-run').disabled = busy || !state.modelListed || !consent;
+  const status = $('launch-readiness');
+  if (status) status.textContent = message;
+}
+function invalidateProviderProbe() {
+  state.modelProbeEpoch++;
+  state.modelListed = false;
+  setStatusPill($('provider-pill'), 'LLM: Unchecked', 'neutral');
+  syncLaunchAvailability();
+  return state.modelProbeEpoch;
+}
+function acceptProviderProbe(epoch, result) {
+  if (epoch !== state.modelProbeEpoch) return false;
+  state.modelListed = result.state === 'EXPECTED_MODEL_LISTED';
+  syncLaunchAvailability();
+  return true;
+}
 function clearChildren(el) {
   if (!el) return;
   while (el.firstChild) el.removeChild(el.firstChild);
@@ -1098,14 +1125,14 @@ async function applyRunToUi(run) {
     renderEventStream(null);
     renderPatternsAndExports(null);
     renderCaseCards(null);
-    $('btn-launch-run').disabled = !$('input-public-consent').checked;
+    syncLaunchAvailability();
     return;
   }
 
   const isRunning = run.status === 'RUNNING';
   const isUnknown = run.status === 'INTERRUPTED_NEEDS_DECISION';
   const isPaused = run.status === 'PAUSED';
-  $('btn-launch-run').disabled = isRunning || !$('input-public-consent').checked;
+  syncLaunchAvailability();
 
   const statusTone = isRunning
     ? 'info'
@@ -1245,7 +1272,13 @@ async function initConsole() {
     }
   });
 
+  syncLaunchAvailability();
+  for (const id of ['input-base-url', 'input-model-id', 'input-api-key']) {
+    $(id).addEventListener('input', invalidateProviderProbe);
+  }
+
   $('select-provider-preset').addEventListener('change', () => {
+    invalidateProviderProbe();
     const preset = PROVIDER_PRESETS[$('select-provider-preset').value];
     if (preset) {
       $('input-base-url').value = preset.baseUrl;
@@ -1266,10 +1299,7 @@ async function initConsole() {
     }
   });
 
-  $('input-public-consent').addEventListener('change', () => {
-    $('btn-launch-run').disabled =
-      state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
-  });
+  $('input-public-consent').addEventListener('change', syncLaunchAvailability);
 
   $('btn-save-provider').addEventListener('click', async () => {
     try {
@@ -1290,9 +1320,11 @@ async function initConsole() {
   });
 
   $('btn-probe-provider').addEventListener('click', async () => {
+    const epoch = invalidateProviderProbe();
     try {
       const cfg = readProviderFormSync();
       const granted = await requestOriginsFromGesture([cfg.originPattern]);
+      if (epoch !== state.modelProbeEpoch) return;
       if (!granted) {
         setProviderAlert('Host permission declined for model endpoint.', 'warn');
         return;
@@ -1304,8 +1336,9 @@ async function initConsole() {
         apiKey: key,
         consent: true,
       });
+      if (!acceptProviderProbe(epoch, res)) return;
       if (res.state === 'EXPECTED_MODEL_LISTED') {
-        setStatusPill($('provider-pill'), `LLM Ready (${res.elapsedMs}ms)`, 'ok');
+        setStatusPill($('provider-pill'), `Model listed (${res.elapsedMs}ms)`, 'ok');
         setProviderAlert(
           `Verified: ${cfg.model} listed at ${cfg.baseUrl} (${res.elapsedMs} ms).`,
           'ok'
@@ -1324,6 +1357,7 @@ async function initConsole() {
         );
       }
     } catch (err) {
+      if (epoch !== state.modelProbeEpoch) return;
       setProviderAlert(err.message, 'danger');
     }
   });
@@ -1467,6 +1501,10 @@ async function initConsole() {
   });
 
   $('btn-launch-run').addEventListener('click', async () => {
+    if (state.launchPending || state.activeRun?.status === 'RUNNING' || !state.modelListed || !$('input-public-consent').checked) return;
+    const launchEpoch = state.modelProbeEpoch;
+    state.launchPending = true;
+    syncLaunchAvailability();
     try {
       const cfg = readProviderFormSync();
       const forumUrls = parseUrlLinesSync('input-forum-urls');
@@ -1486,6 +1524,10 @@ async function initConsole() {
       }
       // Single user-gesture permission request as first await!
       const granted = await requestOriginsFromGesture(neededOrigins);
+      if (launchEpoch !== state.modelProbeEpoch || !$('input-public-consent').checked) {
+        setProviderAlert('Model settings or consent changed; verify the model before starting again.', 'warn');
+        return;
+      }
       if (!granted) {
         setProviderAlert('Required host permissions were declined.', 'warn');
         return;
@@ -1493,10 +1535,14 @@ async function initConsole() {
 
       const key = $('input-api-key').value.trim();
       await saveProviderConfig(cfg, key);
+      if (launchEpoch !== state.modelProbeEpoch || !$('input-public-consent').checked) {
+        setProviderAlert('Model settings or consent changed; verify the model before starting again.', 'warn');
+        return;
+      }
       state.providerConfig = cfg;
       state.apiKey = key;
 
-      $('btn-launch-run').disabled = true;
+      syncLaunchAvailability();
       setProviderAlert(`Running 9-role research pipeline via ${cfg.model}...`, 'ok');
       await orchestrator.startRun({
         goal: $('input-goal').value,
@@ -1521,8 +1567,8 @@ async function initConsole() {
     } catch (err) {
       setProviderAlert(`Launch error: ${err.message}`, 'danger');
     } finally {
-      $('btn-launch-run').disabled =
-        state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
+      state.launchPending = false;
+      syncLaunchAvailability();
     }
   });
 
