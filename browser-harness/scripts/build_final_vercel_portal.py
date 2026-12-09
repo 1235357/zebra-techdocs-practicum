@@ -410,7 +410,7 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '</section>'
 
-        '<section id="patterns" aria-labelledby="playbook-heading" class="report-block"><details class="research-detail"><summary>Four candidate writer checks with evidence and counterexamples</summary>'
+        '<section aria-labelledby="playbook-heading" class="report-block"><details id="patterns" class="research-detail"><summary>Four candidate writer checks with evidence and counterexamples</summary>'
         '<h2 id="playbook-heading">Four reusable pre-release checks for technical writers</h2>'
         '<p class="section-intro">These four candidate checks combine document observations and case review examples. Review edition applicability and confirm outcomes before adopting them across templates.</p>'
 
@@ -506,7 +506,7 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '</details></section>'
 
-        '<section id="scope" aria-labelledby="breakdown-heading" class="report-block"><details class="research-detail"><summary>Full editorial decision breakdown (54 forum cases)</summary>'
+        '<section aria-labelledby="breakdown-heading" class="report-block"><details id="scope" class="research-detail"><summary>Full editorial decision breakdown (54 forum cases)</summary>'
         '<h2 id="breakdown-heading">How all 54 reviewed public forum questions broke down</h2>'
         '<div class="metrics" aria-label="54-case review breakdown">'
         '<div class="metric"><p class="number">31</p><p>Editorial candidates (3 priority quick wins + 28 candidates)</p></div>'
