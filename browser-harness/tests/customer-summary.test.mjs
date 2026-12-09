@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {customerSummary,renderCustomerMarkdown} from '../customer-preview/customer-summary.mjs';
+const archived=JSON.parse(fs.readFileSync(new URL('../deliverables/Zebra_EMC_Run_Audit.json',import.meta.url)));
+test('archived real ledger preserves exact separate populations and does not leak endpoint',()=>{
+ const x=customerSummary(archived);
+ assert.equal(x.total,9);assert.deepEqual(x.doc,{DOCUMENTATION_REVIEW_CANDIDATE:0,NO_CHANGE_CANDIDATE:1,UNRESOLVED:8});
+ assert.deepEqual(x.answers,{COMPLETE:0,PARTIAL:5,INSUFFICIENT:4,UNKNOWN:0});
+ assert.equal(x.patterns,0);assert.equal(x.verifiedDrafts,0);
+ const md=renderCustomerMarkdown(x);assert.match(md,/not proof that a generated answer is complete/);
+ assert.doesNotMatch(md,/c3dgx0|northwestern\.edu:|apiKey|http:\/\//i);
+});
+test('no cases, incomplete and unknown state do not claim results',()=>{
+ const x=customerSummary({caseLedger:[],humanReviews:[],status:'RUNNING'});
+ assert.equal(x.total,0);assert.match(x.decision,/No cases reviewed/);assert.equal(x.verifiedDrafts,null);
+ const c={...archived.caseLedger[0],answerability:'UNSUPPORTED_ENUM'};
+ const y=customerSummary({caseLedger:[c],humanReviews:[],status:'RUNNING'});
+ assert.equal(y.answers.UNKNOWN,1); assert.match(y.decision,/Wait for the run/);
+});
+test('duplicates count once even across answerability values',()=>{
+ const c=archived.caseLedger[0]; const x=customerSummary({caseLedger:[c,{...c,id:'duplicate',answerability:'COMPLETE'}],humanReviews:[],status:'COMPLETED_PENDING_HUMAN_REVIEW'});
+ assert.equal(x.total,1);assert.equal(x.answers.COMPLETE,0);
+});
+test('private URLs are rejected and nonofficial citations omitted',()=>{
+ const c={...archived.caseLedger[0],forum_url:'https://private.example/secret'};
+ assert.throws(()=>customerSummary({caseLedger:[c],humanReviews:[]}),/Invalid public case/);
+ const d={...archived.caseLedger[0],verifiedClaims:[{citations:[{valid:true,url:'https://private.example/secret'}]}]};
+ const x=customerSummary({caseLedger:[d],humanReviews:[]});assert.equal(x.rows[0].officialLinks.length,0);
+});
+
+test('URLs with arbitrary query fields never appear in the compact export',()=>{
+ const c={...archived.caseLedger[0],forum_url:'https://developer.zebra.com/thread/123?token=private'};
+ assert.throws(()=>customerSummary({caseLedger:[c],humanReviews:[]}),/Invalid public case/);
+ const d={...archived.caseLedger[0],verifiedClaims:[{citations:[{valid:true,url:'https://techdocs.zebra.com/datawedge/15-0/guide/?token=private'}]}]};
+ assert.equal(customerSummary({caseLedger:[d],humanReviews:[]}).rows[0].officialLinks.length,0);
+});
