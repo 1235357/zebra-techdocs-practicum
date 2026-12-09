@@ -8,8 +8,8 @@
   <img src="https://img.shields.io/badge/Chrome-Manifest_V3-0284C7?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome MV3" />
   <img src="https://img.shields.io/badge/EGM_Skills-v2.1.0-047857?style=flat-square" alt="EGM Skills v2.1.0" />
   <img src="https://img.shields.io/badge/CWS_Item-fkjggallnfglobmgnmcjhhpbabpcdnbp-0F766E?style=flat-square" alt="CWS Item ID" />
-  <img src="https://img.shields.io/badge/Unit_%2B_CWS_Tests-27%2F27_PASS-16A34A?style=flat-square" alt="27/27 Tests Pass" />
-  <img src="https://img.shields.io/badge/Database_Cost-%240%2Fmonth-334155?style=flat-square" alt="$0/month DB Cost" />
+  <img src="https://img.shields.io/badge/Native_acceptance-not_verified-B45309?style=flat-square" alt="Native browser acceptance not verified" />
+  <img src="https://img.shields.io/badge/External_database-not_required-334155?style=flat-square" alt="No external database required" />
 </p>
 
 <p>
@@ -19,6 +19,14 @@
 </div>
 
 ---
+
+## Start with the customer decision
+
+This extension is a research control console, not a chatbot. Its intended result is a reviewable recommendation: can a developer find and apply existing documentation, can an AI answer from that documentation, and which recurring documentation gaps merit a writer’s attention?
+
+**See an existing report first:** [Customer research report](https://zebra-techdocs-practicum.vercel.app/#patterns). No extension, account or API key is required to read the published evidence. A new run is a separate task; it requires an authorized, working model connection. A completed run is not proof of a documentation defect or a successful device test.
+
+**Release boundary:** This development branch includes source-only console improvements. The committed v0.56.0 store archive is frozen; source tests are not native Chrome acceptance or a new store release.
 
 ## 1. Quick Start
 
@@ -53,10 +61,16 @@
 
 ---
 
+## Research quality and stopping criteria
+
+Keep the existing nine-role workflow and review outcome separate from execution progress. A recurring pattern needs independent cases, version-matched citations, and counterexamples. If evidence does not support a pattern, the correct report is “not established,” not a manufactured revision. Suggested changes are drafts for a Zebra writer to review.
+
+For future harness refinements, compare durable checkpoints and explicit pause/resume ([LangGraph](https://langchain-ai.github.io/langgraph/)), trace visibility and guardrails ([OpenAI Agents SDK](https://openai.github.io/openai-agents-python/guardrails/)), and bounded iterations ([AI SDK loop control](https://ai-sdk.dev/docs/agents/loop-control)). These are design references, not runtime dependencies or claims of integration. Browser-local execution must respect [Chrome extension service worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle/) and persist progress instead of relying on continuous uptime.
+
 ## 3. Build, Package & Test
 
 ```bash
-# Run all 27 unit + deterministic CWS Pure compliance tests
+# Run the source tests and deterministic CWS Pure compliance tests
 node --test browser-harness/tests/*.test.mjs
 
 # Build & validate byte-deterministic zero-wildcard CWS Pure ZIP + SHA256SUMS
@@ -70,7 +84,7 @@ python browser-harness/scripts/build_cws_release.py
 
 ## 4. Client Usage Cost, Privacy & Architecture Details
 
-- **Database & Backend Server Cost:** **$0 / month** — 100% browser-local `IndexedDB` + `chrome.storage` (zero PostgreSQL, SQLite, vector DB, or backend server).
-- **LLM API Cost:** **~$0.01–$0.06** per 10-case run on Google Gemini / OpenAI flash/mini endpoints (`$0` API fee on enterprise self-hosted vLLM).
+- **Database & Backend Server:** No dedicated external database is required by the browser-local design (`IndexedDB` and `chrome.storage`). This does not establish zero total operating cost; model hosting, maintenance, browser storage and human review still matter.
+- **LLM API Cost:** The earlier $0.01–$0.06 per ten-case run figure is an estimate, not a measured customer cost. Actual expenses depend on provider, model, token usage and retries. Self-hosting substitutes compute and operational costs for provider fees.
 - **RAM-Only Key Safety & PII Redaction:** Optional BYOK API keys reside strictly in `chrome.storage.session` (wiped on browser close, never persisted to IndexedDB or exports); emails, IPs, MACs, phone numbers, Bearer tokens, and XML passwords are redacted client-side before outbound model requests.
 - **Full Technical Design:** [`DESIGN.md`](DESIGN.md) · **Submission Kit & Receipt:** [`cws-release/CWS_SUBMISSION_GUIDE.md`](cws-release/CWS_SUBMISSION_GUIDE.md) · **Live Privacy Policy:** [https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
