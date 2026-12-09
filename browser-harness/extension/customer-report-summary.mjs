@@ -5,6 +5,11 @@ export const docLabels = Object.freeze({
   UNRESOLVED:'More evidence needed'
 });
 export const answerLabels = Object.freeze({COMPLETE:'Complete according to run',PARTIAL:'Partially supported',INSUFFICIENT:'Evidence insufficient'});
+// Display public forum titles as data only; never turn title text into markup or links.
+function publicTitle(value){
+  if(typeof value!=='string'||/https?:|www\.|@|api[ _-]?key|token\s*[:=]|password\s*[:=]/i.test(value))return 'Open original developer question';
+  return value.replace(/[^\p{L}\p{N} .,:!?()\/-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,140)||'Open original developer question';
+}
 function publicUrl(value,host){
   try{const u=new URL(value);if(u.protocol!=='https:'||u.hostname!==host||u.username||u.password||u.port)return null; if(u.search)return null; return u.href.replace(/\(/g,'%28').replace(/\)/g,'%29');}catch{return null;}
 }
@@ -22,7 +27,7 @@ export function customerSummary(run){
     const disposition=docLabels[e.effectiveDisposition]?e.effectiveDisposition:'UNRESOLVED';
     const answer=ANSWERABILITY_VALUES.includes(c.answerability)?c.answerability:'UNKNOWN';
     const docs=[...new Set((c.verifiedClaims||[]).flatMap(x=>x.citations||[]).filter(x=>x.valid===true).map(x=>publicUrl(x.url,'techdocs.zebra.com')).filter(Boolean))];
-    rows.push({id:c.id,forumUrl:url,disposition,answer,humanReviewed:e.humanReviewed,officialLinks:docs});
+    rows.push({id:c.id,title:publicTitle(c.title),forumUrl:url,disposition,answer,humanReviewed:e.humanReviewed,officialLinks:docs});
   }
   const engine=synthesizeCrossCasePatterns(run.caseLedger,run.humanReviews);
   const doc={DOCUMENTATION_REVIEW_CANDIDATE:0,NO_CHANGE_CANDIDATE:0,UNRESOLVED:0},answers={COMPLETE:0,PARTIAL:0,INSUFFICIENT:0,UNKNOWN:0};
@@ -33,6 +38,6 @@ export function customerSummary(run){
 }
 export function renderCustomerMarkdown(summary){
   const safeId=id=>String(id).replace(/[^a-zA-Z0-9_-]/g,'');
-  return ['# Customer review summary','','## Decision','',summary.decision,'',summary.status,'',`Cases reviewed: ${summary.total}.`,'','## Document improvement decisions','',...Object.entries(summary.doc).map(([k,v])=>`- ${docLabels[k]}: ${v}`),`- Candidate patterns: ${summary.patterns}; human-confirmed patterns: ${summary.confirmedPatterns}.`,`- Verified revision drafts: ${summary.verifiedDrafts??'Not established'}.`,'','## Support answerability','',...Object.entries(summary.answers).map(([k,v])=>`- ${answerLabels[k]||'Unknown or not assessed'}: ${v}`),'','A decision to retain existing documentation is not proof that a generated answer is complete.','', '## Case evidence','',...summary.rows.map(r=>`- [${safeId(r.id)}](${r.forumUrl}) — ${docLabels[r.disposition]}; ${answerLabels[r.answer]||'Unknown'}; ${r.humanReviewed?'human decision recorded':'review pending'}.${r.officialLinks.length?' Archived cited sources: '+r.officialLinks.map((u,i)=>`[Source ${i+1}](${u})`).join(', ')+'.':' No accepted official citation recorded in the archived ledger.'}`),'','Internal audit retains full traces. This summary does not establish accuracy, device fixes, customer approval, or costs.'].join('\n');
+  return ['# Customer review summary','','## Decision','',summary.decision,'',summary.status,'',`Cases reviewed: ${summary.total}.`,'','## Document improvement decisions','',...Object.entries(summary.doc).map(([k,v])=>`- ${docLabels[k]}: ${v}`),`- Candidate patterns: ${summary.patterns}; human-confirmed patterns: ${summary.confirmedPatterns}.`,`- Verified revision drafts: ${summary.verifiedDrafts??'Not established'}.`,'','## Support answerability','',...Object.entries(summary.answers).map(([k,v])=>`- ${answerLabels[k]||'Unknown or not assessed'}: ${v}`),'','A decision to retain existing documentation is not proof that a generated answer is complete.','', '## Case evidence','',...summary.rows.map(r=>`- [${r.title}](${r.forumUrl}) (${safeId(r.id)}) — ${docLabels[r.disposition]}; ${answerLabels[r.answer]||'Unknown'}; ${r.humanReviewed?'human decision recorded':'review pending'}.${r.officialLinks.length?' Archived cited sources: '+r.officialLinks.map((u,i)=>`[Source ${i+1}](${u})`).join(', ')+'.':' No accepted official citation recorded in the archived ledger.'}`),'','Internal audit retains full traces. This summary does not establish accuracy, device fixes, customer approval, or costs.'].join('\n');
 }
 
