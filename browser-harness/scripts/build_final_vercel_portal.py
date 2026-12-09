@@ -138,7 +138,7 @@ def build_final_pdf_html() -> str:
     <div class="kpi"><strong>54 Cases</strong><span>Public Mobile Computing forum posts deep-reviewed (screened from 2,852 opening posts)</span></div>
     <div class="kpi"><strong>4 Checks</strong><span>Reusable pre-release habits for writers across all Mobile Computing guides</span></div>
     <div class="kpi"><strong>9 Live Findings</strong><span>Verified on live <code>techdocs.zebra.com</code> today (spanning 50+ active &amp; indexed pages)</span></div>
-    <div class="kpi"><strong>14 / 54 Clear</strong><span>Questions where existing TechDocs already answer clearly—leave pages unchanged</span></div>
+    <div class="kpi"><strong>14 / 54 Retain</strong><span>Questions where existing TechDocs already answer clearly—leave pages unchanged</span></div>
   </div>
 
   <h2>1. Two Complementary Ways to Help Developers Get Unstuck</h2>
@@ -194,7 +194,7 @@ def build_final_pdf_html() -> str:
         <strong>Real Confusion Today:</strong> On <code>DataWedge 15.0 · Get Config</code>, the Return Values table tells developers to read extra <code>GET_CONFIG_RESULT</code>, while the Java sample code right below checks <code>RESULT_GET_CONFIG</code>. On <code>StageNow 5.4–5.14 · File Manager</code>, <code>Target URI</code> (remote upload destination) says <em>"String containing the URI of the source file"</em>.
       </div>
       <div class="ex-keep">
-        <strong>When NOT to Edit:</strong> On <code>DataWedge 15.0 · Get Active Profile</code>, the overview, <code>RESULT_ACTIVE_PROFILE</code> key, String type, and receiver sample code all match cleanly. Leave untouched.
+        <strong>When NOT to Edit:</strong> On <code>DataWedge 15.0 · Get Active Profile</code>, the overview, <code>RESULT_GET_ACTIVE_PROFILE</code> key, String type, and receiver sample code all match cleanly. Leave untouched.
       </div>
     </div>
     <p style="margin-top:4px;font-size:8.4pt;"><strong>Writer Habit:</strong> Before publishing any API or StageNow CSP page, compare every key name, option description, and data type in the table against the sample code—and confirm actual product behavior with engineering whenever they disagree.</p>
@@ -301,8 +301,8 @@ def build_final_pdf_html() -> str:
     <div class="box" style="background:#F3FAF6;border-color:#B8DEC9;">
       <h3>Example A · Docs Already Answer Clearly (14 / 54 Bucket)</h3>
       <p><strong>Public Forum Question:</strong> <em>"How can I remove the default Zebra web link icon from Enterprise Home Screen User Mode?"</em></p>
-      <p><strong>Doc-Cited Draft Reply:</strong> Points directly to <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">EHS 2.8 Advanced Settings (#linkremoval)</a>, quoting the exact <code>&lt;links&gt;</code> section in <code>enterprisehomescreen.xml</code> used to remove default User Mode shortcuts.</p>
-      <p style="margin:0;color:#14532D;"><strong>Editorial Decision:</strong> <strong>Leave TechDocs unchanged</strong> — page is already self-contained.</p>
+      <p><strong>Doc-Cited Draft Reply:</strong> Points directly to <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">EHS 2.8 Advanced Settings (#linkremoval)</a>, pointing to the selected link tag within the <code>&lt;applications&gt;</code> node in <code>enterprisehomescreen.xml</code> used to remove default User Mode shortcuts.</p>
+      <p style="margin:0;color:#14532D;"><strong>Editorial Decision:</strong> <strong>Retain pending version confirmation.</strong> The 2.8 guide gives the procedure.</p>
     </div>
     <div class="box" style="background:#FFF9F5;border-color:#EED4B7;">
       <h3>Example B · Missing Runtime Facts — Triage Instead of Guessing (8 / 54 Bucket)</h3>
@@ -361,37 +361,37 @@ def build_upgraded_findings_section() -> str:
         '<section id="findings" aria-labelledby="findings-title">'
         '<header class="findings-header">'
         '<p class="eyebrow-tag">Independent Documentation Study · Zebra Mobile Computing Software · December 7, 2026</p>'
-        '<h1 id="findings-title">How to reduce developer confusion without rewriting every page</h1>'
-        '<p class="hero-lead">We analyzed <strong>54 public developer forum questions</strong> (screened from 2,852 opening posts on <code>developer.zebra.com</code>) against official <code>techdocs.zebra.com</code> guides across DataWedge, StageNow, Enterprise Browser, EMDK, and Enterprise Home Screen—identifying <strong>4 reusable pre-release writer checks</strong>, <strong>9 live findings ready for quick cleanup today</strong>, and <strong>14 cases where existing docs are already clear</strong>.</p>'
+        '<h1 id="findings-title">Make the docs clearer. Answer from what already exists.</h1>'
+        '<p class="hero-lead">Start with three independently rechecked documentation contradictions, a practical writer check, and a conditional reply from official sources. No software installation is needed to read the findings.</p>'
         '<div class="hero-actions">'
-        '<a class="btn-primary download" href="/document-reader/Zebra_Final_Findings_20261207.pdf" download>Download 4-Page Executive Report (PDF)</a>'
+        '<a class="btn-primary download" href="https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf">Read customer decision brief (2-page PDF)</a><a class="btn-secondary" href="/document-reader/Zebra_Final_Findings_20261207.pdf" download>Dec 7 report snapshot</a>'
         '<a class="btn-secondary" href="/document-reader/zebra-cases.xlsx" download="public-table-20261120-r62.xlsx">Case Review Workbook (.xlsx)</a>'
         '<a class="btn-secondary" href="/document-reader/zebra-cases.csv" download="public-table-20261120-r62.csv">Case Review Table (.csv)</a>'
         '</div>'
         '<nav id="portal-tabs" class="portal-tabs" aria-label="Report sections">'
-        '<a class="portal-tab is-active" data-portal-tab="findings" href="#findings" aria-current="page"><span class="tab-num">1</span>Executive Findings &amp; Writer Checklist</a>'
-        '<a class="portal-tab" data-portal-tab="fixes" href="#live-techdocs-audit"><span class="tab-num">2</span>9 Quick-Win Live Findings <span class="tab-badge">Live Today</span></a>'
-        '<a class="portal-tab" data-portal-tab="cases" href="#cases"><span class="tab-num">3</span>Case Catalogue &amp; Diffs (54 + 3)</a>'
-        '<a class="portal-tab" data-portal-tab="tool" href="#agent-progress"><span class="tab-num">4</span>Optional Browser Tool, Cost &amp; Demo</a>'
+        '<a class="portal-tab is-active" data-portal-tab="findings" href="#findings" aria-current="page"><span class="tab-num">1</span>Customer Findings</a>'
+        '<a class="portal-tab" data-portal-tab="fixes" href="#live-techdocs-audit"><span class="tab-num">2</span>Document Review </a>'
+        '<a class="portal-tab" data-portal-tab="cases" href="#cases"><span class="tab-num">3</span>Case Evidence (54 + 3)</a>'
+        '<a class="portal-tab" data-portal-tab="tool" href="#agent-progress"><span class="tab-num">4</span>Optional Tool &amp; Demo</a>'
         '</nav>'
         '</header>'
 
         # ================= TAB 1: EXECUTIVE REPORT & WRITER PLAYBOOK =================
         '<div id="tab-panel-findings" class="portal-panel">'
         '<div class="bottom-line-box" id="decision">'
-        '<p class="box-kicker">The Bottom Line (60-Second Summary)</p>'
-        '<p><strong>Do not rewrite a documentation page every time one developer asks a forum question</strong>—by then it is too late to prevent that post, and reactive edits bloat pages that are already clear. Instead, our evidence supports two practical habits:</p>'
+        '<p class="box-kicker">What Zebra can do next</p>'
+        '<p><strong>Start with documentation consistency, then pilot cited support replies.</strong> These are two different goals, with different measures of success.</p>'
         '<ol class="clean-steps">'
-        '<li><strong>Before developers post (4 Pre-Release Writer Checks):</strong> Catch recurring table-vs-code mismatches, unlinked setup steps, and missing version/hardware notes once per template before publishing.</li>'
-        '<li><strong>After developers post (Keep Clear Pages As-Is + Doc-Cited AI Replies):</strong> In <strong>14 of 54</strong> reviewed cases, TechDocs <em>already</em> answered the question clearly—and in another <strong>8 of 54</strong>, answering or editing responsibly first required missing runtime facts, device logs, or engineering verification. Leave clear pages unchanged and use a doc-cited AI helper to draft replies.</li>'
+        '<li><strong>Before developers post:</strong> fix verified contradictions and check related templates. Start with StageNow Target URI and DataWedge return-value wording.</li>'
+        '<li><strong>After developers post:</strong> cite existing guidance when applicable and ask for missing version or runtime facts. Review every draft before use.</li>'
         '</ol>'
         '</div>'
 
         '<div class="metrics kpi-hero" aria-label="Study summary numbers">'
-        '<div class="metric"><p class="number">54 Cases</p><p>Public Mobile Computing forum questions deep-reviewed (screened from 2,852 opening posts)</p></div>'
-        '<div class="metric"><p class="number">4 Writer Checks</p><p>Reusable pre-publication habits that prevent recurring developer confusion</p></div>'
+        '<div class="metric"><p class="number">54 Cases</p><p>Public Zebra forum review cases; not a representative defect-rate sample</p></div>'
+        '<div class="metric"><p class="number">4 Writer Checks</p><p>Candidate pre-publication checks; effectiveness not measured</p></div>'
         '<div class="metric"><p class="number">9 Live Findings</p><p>Verified on live <code>techdocs.zebra.com</code> today (spanning 50+ active &amp; indexed pages)</p></div>'
-        '<div class="metric"><p class="number">14 / 54 Clear</p><p>Questions already answered by current TechDocs—keep pages unchanged</p></div>'
+        '<div class="metric"><p class="number">14 / 54 Retain</p><p>Provisional keep-existing-guidance decisions; recheck version applicability</p></div>'
         '</div>'
 
         '<section aria-labelledby="outcomes-heading" class="report-block">'
@@ -400,19 +400,19 @@ def build_upgraded_findings_section() -> str:
         '<article class="card outcome-card">'
         '<p class="card-tag">Outcome 1 · Improve Docs Before Questions Arise</p>'
         '<h3>Focus writer time on recurring template patterns, not isolated one-off threads</h3>'
-        '<p>Across our 54 reviewed forum questions, <strong>31 cases (57%)</strong> pointed to generalizable documentation friction—most often where a parameter table disagreed with the sample code right below it, or where mandatory setup steps lived on a separate page. Checking those patterns at release time helps every reader.</p>'
+        '<p>The 54-case register contains 31 candidate editorial actions, not 31 proven recurring defects. Inspect related templates and confirm product behavior before applying changes.</p>'
         '</article>'
         '<article class="card outcome-card">'
         '<p class="card-tag">Outcome 2 · Answer Questions Faster From Today\'s Docs</p>'
         '<h3>Use doc-cited AI replies when the answer is already in TechDocs</h3>'
-        '<p>In <strong>14 of 54 cases (26%)</strong>, the answer was already documented clearly—developers either missed the subsection or needed two pages connected. In another <strong>8 cases (15%)</strong>, responsible troubleshooting required missing runtime facts, device logs, or engineering checks. A doc-cited AI assistant can draft cited replies (or ask for missing facts) without editing good pages.</p>'
+        '<p>The register records <strong>14 provisional retain</strong> and <strong>8 more-evidence</strong> decisions. A cited support draft may help; the answer still needs version and runtime checks.</p>'
         '</article>'
         '</div>'
         '</section>'
 
         '<section id="patterns" aria-labelledby="playbook-heading" class="report-block">'
         '<h2 id="playbook-heading">Four reusable pre-release checks for technical writers</h2>'
-        '<p class="section-intro">Every check below pairs a <strong>real Zebra example where developers got stuck</strong> with a <strong>"Leave Unchanged" counterexample</strong> so writers can see immediately when to edit and when to leave a clear page alone.</p>'
+        '<p class="section-intro">These four candidate checks combine document observations and case review examples. Review edition applicability and confirm outcomes before adopting them across templates.</p>'
 
         # CHECK 1
         '<article class="playbook-card">'
@@ -426,7 +426,7 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '<div class="example-box is-keep">'
         '<p class="ex-label">When NOT to Edit (Already Clear)</p>'
-        '<p><strong>DataWedge 15.0 · Get Active Profile:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/">live Get Active Profile page</a>, the prose, <code>RESULT_ACTIVE_PROFILE</code> key, String type, and receiver example all match cleanly. <strong>Keep unchanged.</strong></p>'
+        '<p><strong>DataWedge 15.0 · Get Active Profile:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/">live Get Active Profile page</a>, the prose, <code>RESULT_GET_ACTIVE_PROFILE</code> key, String type, and receiver example all match cleanly. <strong>Keep unchanged.</strong></p>'
         '<p class="writer-do"><strong>10-Second Release Check:</strong> Compare every parameter key, option description, and return type in the table against the runnable code sample—and confirm actual product behavior with engineering whenever they disagree.</p>'
         '</div>'
         '</div>'
@@ -435,7 +435,7 @@ def build_upgraded_findings_section() -> str:
         # CHECK 2
         '<article class="playbook-card">'
         '<div class="playbook-head"><span class="check-pill">Writer Check 2 · Navigation &amp; Setup</span><h3>Link mandatory setup steps right next to the code snippet developers copy</h3></div>'
-        '<p>Developers rarely read a guide from page 1. They arrive from search engines directly onto an API method page, copy the code snippet, and get no response because required registration steps live on a separate overview page.</p>'
+        '<p>Developers rarely read a guide from page 1. They arrive from search engines directly onto an API method page, copy the code snippet, and may miss required registration guidance on a separate overview page.</p>'
         '<div class="example-pair">'
         '<div class="example-box is-problem">'
         '<p class="ex-label">Real Zebra Problem Today</p>'
@@ -444,7 +444,7 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '<div class="example-box is-keep">'
         '<p class="ex-label">When NOT to Edit (Already Clear)</p>'
-        '<p><strong>Enterprise Home Screen 2.8 · Removing a Web Link:</strong> In the version cited by the forum post, <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">EHS 2.8 Advanced Settings</a> (<a href="/document-reader/ehs28-revised.html#linkremoval">case review</a>) already had the complete XML steps in one self-contained section. <strong>Keep unchanged.</strong></p>'
+        '<p><strong>Enterprise Home Screen 2.8 · Removing a Web Link:</strong> For the EHS 2.8 edition (the forum opening post does not establish the installed edition), <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">EHS 2.8 Advanced Settings</a> (<a href="/document-reader/ehs28-revised.html#linkremoval">case review</a>) already had the complete XML steps in one self-contained section. <strong>Keep unchanged.</strong></p>'
         '<p class="writer-do"><strong>10-Second Release Check:</strong> Add one short <em>"Before running this code"</em> line above copy-paste snippets linking required receiver registration, permissions, or lifecycle steps in the <strong>same</strong> version.</p>'
         '</div>'
         '</div>'
@@ -495,8 +495,8 @@ def build_upgraded_findings_section() -> str:
         '<div class="example-box is-keep">'
         '<p class="ex-label">Real Example A · Answer Already in TechDocs (14 / 54 Bucket)</p>'
         '<p><strong>Developer Forum Question:</strong> <em>"How do I remove the default Zebra web link icon from Enterprise Home Screen User Mode?"</em> (<a href="/document-reader/ehs28-revised.html#linkremoval">case review</a>)</p>'
-        '<p><strong>Doc-Cited Draft Reply:</strong> Links directly to <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">EHS 2.8 Advanced Settings (#linkremoval)</a> and cites the exact <code>&lt;links&gt;</code> block in <code>enterprisehomescreen.xml</code> that removes default User Mode shortcuts.</p>'
-        '<p class="writer-do"><strong>Editorial Decision:</strong> <strong>Leave TechDocs unchanged</strong> — the existing guide already answers completely.</p>'
+        '<p><strong>Doc-Cited Draft Reply:</strong> Links directly to <a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval">EHS 2.8 Advanced Settings (#linkremoval)</a> and cites the selected link tag within the <code>&lt;applications&gt;</code> node in <code>enterprisehomescreen.xml</code> that removes default User Mode shortcuts.</p>'
+        '<p class="writer-do"><strong>Editorial Decision:</strong> <strong>Leave TechDocs unchanged</strong> — the EHS 2.8 guide provides the procedure; confirm the installed edition.</p>'
         '</div>'
         '<div class="example-box is-problem">'
         '<p class="ex-label">Real Example B · Missing Runtime Facts — Triage First (8 / 54 Bucket)</p>'
