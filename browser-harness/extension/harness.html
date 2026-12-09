@@ -10,8 +10,8 @@
 <body>
   <header class="topbar">
     <div class="brand-group">
-      <span class="brand-title">TechDocs Research Harness · EGM Agent Legion</span>
-      <span class="version-tag">v0.56.0 · 9-Role Autonomous MV3</span>
+      <span class="brand-title">TechDocs Guide · Research Console</span>
+      <span class="version-tag">Development candidate · 9 roles</span>
       <span id="provider-pill" class="pill">LLM: Unchecked</span>
       <span id="run-status-pill" class="pill">Idle</span>
     </div>
@@ -148,7 +148,7 @@
     <div class="col-stack">
       <section class="card" aria-labelledby="heading-pipeline">
         <h2 id="heading-pipeline">
-          <span>Live 9-Role Agent Legion Execution Console</span>
+          <span>Agent activity &amp; controls</span>
           <div class="run-history-picker">
             <label for="select-run-history" class="muted">Run:</label>
             <select id="select-run-history" aria-label="Saved harness runs"></select>
@@ -170,10 +170,13 @@
           </div>
         </div>
 
-        <div id="legion-topology-svg-wrap" class="topology-svg-wrap" aria-label="9-role multi-agent SVG topology"></div>
-        <p class="topology-hint">Click any agent node above to inspect its live skill contract &amp; telemetry.</p>
-
+        <p class="topology-hint">Select a stage to inspect its skill, evidence progress and recorded status. Completed stages do not imply approved findings.</p>
+        <div id="dag-grid" class="dag-grid" aria-label="Nine research stages"></div>
         <pre id="stage-telemetry-box" class="stage-telemetry-box" hidden></pre>
+        <details id="details-stage-cards" class="compact-details">
+          <summary>Workflow diagram</summary>
+          <div id="legion-topology-svg-wrap" class="topology-svg-wrap" aria-label="9-role multi-agent SVG topology"></div>
+        </details>
 
         <div class="btn-row control-toolbar">
           <button type="button" id="btn-pause-run" disabled>Pause</button>
@@ -192,11 +195,6 @@
           <button type="button" id="btn-retry-stage" disabled>Retry Stage</button>
           <button type="button" id="btn-append-followup" disabled>Append URLs</button>
         </div>
-
-        <details id="details-stage-cards" class="compact-details">
-          <summary>Detailed Per-Agent Stage Cards (9 Roles)</summary>
-          <div id="dag-grid" class="dag-grid" aria-label="9-agent workflow cards"></div>
-        </details>
 
         <div id="event-stream" class="event-stream" role="log" aria-live="polite">
           <div class="event-row">Ready. Click "Load 10-Case EMC Corpus" or "Zero-URL Scout (4 Cases)", confirm consent, and launch.</div>

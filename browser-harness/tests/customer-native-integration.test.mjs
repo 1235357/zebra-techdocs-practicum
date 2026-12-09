@@ -23,3 +23,40 @@ test('controller has explicit default decision, compact download and existing au
  assert.match(js,/renderCustomerMarkdown\(customerSummary\(state.activeRun\)\)/);
  assert.doesNotMatch(js,/\.innerHTML\b|setAttribute\(\s*['"]style/);
 });
+
+test('stage list is visible before optional diagram and exposes native keyboard controls',()=>{
+ const html=fs.readFileSync(new URL('../extension/harness.html',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../extension/console.css',import.meta.url),'utf8');
+ assert.ok(html.indexOf('id="dag-grid"')<html.indexOf('id="details-stage-cards"'));
+ assert.match(js,/makeEl\('button', `stage-node/);
+ assert.match(js,/setAttribute\('aria-pressed', String\(selected\)\)/);
+ assert.match(js,/focusedStage === stName\) card\.focus/);
+ assert.match(css,/stage-node:focus-visible/);
+ for(const phase of ['intake','review','synthesis']) assert.ok(css.includes('data-phase="'+phase+'"'));
+ assert.match(js,/Prior run: \$\{completedLlmCount\}/);
+ assert.doesNotMatch(js,/LLM Active \(/);
+ assert.match(js,/COMPLETED_PENDING_HUMAN_REVIEW'\s*\? 'warn'/);
+});
+
+test('stage selector preserves focus and toggles selection with a deterministic DOM fixture',()=>{
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const start=js.indexOf('function renderDag(run) {'); const end=js.indexOf('function renderHorizontalBarSvg',start);
+ const doc={activeElement:null};
+ const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},attrs:{},children:[],handlers:{},
+   appendChild(c){this.children.push(c)},setAttribute(k,v){this.attrs[k]=v},
+   addEventListener(k,fn){this.handlers[k]=fn},focus(){doc.activeElement=this}});
+ const grid=el('div','grid'); grid.contains=x=>grid.children.includes(x);
+ const stageOrder=Object.keys(run.stages), state={selectedStage:null,activeRun:run};
+ const f=new Function('$','document','STAGE_ORDER','STAGE_TITLES','state','clearChildren','makeEl','renderLegionTopologySvg','renderStageTelemetry',js.slice(start,end)+';return renderDag;')(
+   ()=>grid,doc,stageOrder,{},state,e=>{e.children=[]},el,()=>{},()=>{});
+ f(run); assert.equal(grid.children.length,9);
+ assert.ok(grid.children.every(x=>x.tag==='button'&&x.type==='button'&&x.attrs['aria-pressed']==='false'));
+ const target=grid.children.find(x=>x.dataset.stage==='QUALITY_GATE'); target.focus();
+ target.handlers.click();
+ const current=grid.children.find(x=>x.dataset.stage==='QUALITY_GATE');
+ assert.equal(state.selectedStage,'QUALITY_GATE'); assert.equal(current.attrs['aria-pressed'],'true');
+ assert.equal(doc.activeElement,current); assert.equal(current.dataset.phase,'review');
+ f(run); assert.equal(doc.activeElement.dataset.stage,'QUALITY_GATE');
+ doc.activeElement.handlers.click(); assert.equal(state.selectedStage,null);
+});

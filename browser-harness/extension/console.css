@@ -778,3 +778,29 @@ mark.quote-highlight {
 .customer-result-summary h3 { font-size: 16px; line-height: 1.35; margin: 0 0 10px; }
 .customer-result-summary p { margin: 6px 0; line-height: 1.45; }
 #btn-export-customer-md:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+
+/* Research phases have distinct hues, independent of textual execution states. */
+:root {
+  --intake-accent: #17618d;
+  --review-accent: #6951a4;
+  --synthesis-accent: #23765f;
+}
+.dag-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+button.stage-node {
+  text-align: start;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  border-inline-start-width: .3rem;
+  color: var(--text);
+  font-size: .875rem;
+}
+.stage-node[data-phase="intake"] { border-inline-start-color: var(--intake-accent); }
+.stage-node[data-phase="review"] { border-inline-start-color: var(--review-accent); }
+.stage-node[data-phase="synthesis"] { border-inline-start-color: var(--synthesis-accent); }
+.stage-header { inline-size:100%; gap:.5rem; flex-wrap:wrap; font-size:.875rem; }
+.stage-status { font-size:.72rem; overflow-wrap:anywhere; }
+.stage-node:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.stage-node[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brand); }
+@media (prefers-reduced-motion: reduce) { .stage-node { transition:none; } }

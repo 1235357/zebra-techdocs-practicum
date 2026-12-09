@@ -477,33 +477,34 @@ function renderLegionTopologySvg(run) {
 
 function renderDag(run) {
   const grid = $('dag-grid');
+  const active = document.activeElement;
+  const focusedStage = grid.contains(active) ? active.dataset.stage : null;
+  const groupNames = {PLANNER:'intake', COLLECTOR:'intake', TECHDOCS_SCOUT:'intake',
+    RETRIEVER:'review', ANALYST:'review', GOLDFISH_REVIEWER:'review', QUALITY_GATE:'review',
+    PATTERN_ANALYST:'synthesis', WRITER:'synthesis'};
   clearChildren(grid);
   for (const stName of STAGE_ORDER) {
     const st = run?.stages?.[stName] || { status: 'PENDING', summary: 'Waiting' };
-    const card = makeEl(
-      'div',
-      `stage-node${state.selectedStage === stName ? ' is-selected' : ''}`
-    );
+    const selected = state.selectedStage === stName;
+    const card = makeEl('button', `stage-node${selected ? ' is-selected' : ''}`);
+    card.type = 'button';
     card.dataset.status = st.status;
     card.dataset.stage = stName;
+    card.dataset.phase = groupNames[stName] || 'review';
+    card.setAttribute('aria-pressed', String(selected));
+    card.setAttribute('aria-controls', 'stage-telemetry-box');
     card.addEventListener('click', () => {
-      state.selectedStage = state.selectedStage === stName ? null : stName;
+      state.selectedStage = selected ? null : stName;
       renderLegionTopologySvg(state.activeRun);
       renderDag(state.activeRun);
       renderStageTelemetry(state.activeRun);
     });
-    const hdr = makeEl('div', 'stage-header');
+    const hdr = makeEl('span', 'stage-header');
     hdr.appendChild(makeEl('span', '', STAGE_TITLES[stName] || stName));
     hdr.appendChild(makeEl('span', 'stage-status', st.status));
     card.appendChild(hdr);
-    card.appendChild(
-      makeEl(
-        'div',
-        'stage-summary',
-        st.error ? `Error: ${st.error}` : st.summary || 'Pending'
-      )
-    );
     grid.appendChild(card);
+    if (focusedStage === stName) card.focus({preventScroll:true});
   }
 }
 
@@ -1083,7 +1084,7 @@ async function applyRunToUi(run) {
   const statusTone = isRunning
     ? 'info'
     : run.status === 'COMPLETED_PENDING_HUMAN_REVIEW'
-    ? 'ok'
+    ? 'warn'
     : isPaused
     ? 'warn'
     : isUnknown || run.status === 'FAILED'
@@ -1091,18 +1092,18 @@ async function applyRunToUi(run) {
     : 'neutral';
   setStatusPill($('run-status-pill'), run.status, statusTone);
 
-  // Reflect live verified LLM activity cleanly even after page reload
+  // Historical call counts are not a current connectivity check.
   const completedLlmCount = (run.llmLedger || []).filter(x => x.status === 'COMPLETED').length;
   const provPill = $('provider-pill');
   if (
     completedLlmCount > 0 &&
     provPill &&
-    (provPill.textContent === 'LLM: Unchecked' || provPill.textContent.startsWith('LLM Active'))
+    (provPill.textContent === 'LLM: Unchecked' || provPill.textContent.startsWith('Prior run:'))
   ) {
     setStatusPill(
       provPill,
-      `LLM Active (${completedLlmCount} ${completedLlmCount === 1 ? 'call' : 'calls'})`,
-      'ok'
+      `Prior run: ${completedLlmCount} ${completedLlmCount === 1 ? 'call' : 'calls'}`,
+      'neutral'
     );
   }
   const provAlert = $('provider-alert');
