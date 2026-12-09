@@ -94,3 +94,5 @@ test('the table to inline-comment route still opens and focuses its comment summ
  assert.equal(els['comment-i3'].focused,true);
  assert.equal(els['comment-i3'].scrolled,true);
 });
+
+test('direct report anchor opens any enclosing collapsed sections before scrolling',()=>{const {revealReportAnchor}=require('./document-reader/page.js');const outer={open:false,parentElement:null},inner={open:false,parentElement:{closest:()=>outer}};const target={closest:()=>inner};revealReportAnchor(target);assert.equal(inner.open,true);assert.equal(outer.open,true);assert.doesNotThrow(()=>revealReportAnchor({}));});
