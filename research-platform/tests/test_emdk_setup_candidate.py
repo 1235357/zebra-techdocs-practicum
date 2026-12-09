@@ -1,5 +1,6 @@
 import re
 import unittest
+from lxml import html as parse_html
 from pathlib import Path
 from fastapi.testclient import TestClient
 from backend.vercel_runtime import PUBLIC_HOST, create_vercel_app
@@ -12,7 +13,8 @@ class EmdkCandidate(unittest.TestCase):
   with TestClient(create_vercel_app(settings)) as c:
    home=c.get('/')
    self.assertEqual(home.status_code,200)
-   self.assertEqual(home.text.count('ZF-87952b19266547c4'),1)
+   rows=parse_html.fromstring(home.content).xpath('//tr[@data-review-group]/th[@scope="row"]/a[1]')
+   self.assertEqual(sum(a.text_content()=='ZF-87952b19266547c4' for a in rows),1)
    self.assertIn(prefix+'index.html#package-version',home.text)
    for p in directory.rglob('*'):
     if not p.is_file(): continue

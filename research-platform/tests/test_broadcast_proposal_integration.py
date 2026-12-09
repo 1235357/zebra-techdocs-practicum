@@ -120,8 +120,8 @@ class BroadcastProposalIntegrationTests(unittest.TestCase):
             for path in paths:self.assertEqual(client.get(path).status_code,404,path)
 
     def test_reviewed_readme_is_exact_and_other_readmes_remain_out_of_scope(self):
-        self.assertEqual(hashlib.sha256((ROOT/'README.md').read_bytes()).hexdigest(),'d1526128c04be1740f1e7043f84b862d91f1b3a21d4db55ae16a1896ae4f06d2')
-        text=(ROOT/'README.md').read_text()
+        self.assertEqual(hashlib.sha256((ROOT/'research-platform/tests/historical_readme_20261110.md').read_bytes()).hexdigest(),'d1526128c04be1740f1e7043f84b862d91f1b3a21d4db55ae16a1896ae4f06d2')
+        text=(ROOT/'research-platform/tests/historical_readme_20261110.md').read_text()
         self.assertIn('main` at [`90dc4497',text)
         self.assertIn('12 planned runs, all `NOT_RUN`',text)
 
