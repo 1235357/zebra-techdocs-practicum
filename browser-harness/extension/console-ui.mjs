@@ -676,8 +676,34 @@ function renderCustomerDecision(run) {
     const s = customerSummary(run);
     target.appendChild(makeEl('h3', '', s.decision));
     msg(s.status + ' · ' + s.total + ' unique cases.');
-    msg('Documentation: ' + s.doc.DOCUMENTATION_REVIEW_CANDIDATE + ' review candidates, ' + s.doc.NO_CHANGE_CANDIDATE + ' provisional retain, ' + s.doc.UNRESOLVED + ' need more evidence.');
-    msg('Support answers: ' + s.answers.COMPLETE + ' complete according to run, ' + s.answers.PARTIAL + ' partial, ' + s.answers.INSUFFICIENT + ' insufficient, ' + s.answers.UNKNOWN + ' unknown.');
+    const outcomes = makeEl('div', 'customer-outcome-grid');
+    const card = (title, kind, items) => {
+      const block = makeEl('section', 'customer-outcome-card');
+      block.dataset.outcome = kind;
+      block.appendChild(makeEl('h4', '', title));
+      const list = makeEl('ul', 'customer-outcome-values');
+      for (const [label, value, needsReview] of items) {
+        const row = makeEl('li', needsReview ? 'needs-review' : '');
+        row.appendChild(makeEl('span', '', label));
+        row.appendChild(makeEl('strong', '', String(value)));
+        list.appendChild(row);
+      }
+      block.appendChild(list);
+      outcomes.appendChild(block);
+    };
+    card('Improve existing documentation', 'documentation', [
+      ['Review candidates', s.doc.DOCUMENTATION_REVIEW_CANDIDATE, false],
+      ['Provisionally retain', s.doc.NO_CHANGE_CANDIDATE, false],
+      ['Need more evidence', s.doc.UNRESOLVED, true],
+    ]);
+    card('Answer from existing documentation', 'support', [
+      ['Complete according to run', s.answers.COMPLETE, false],
+      ['Partially supported', s.answers.PARTIAL, false],
+      ['Insufficient evidence', s.answers.INSUFFICIENT, true],
+      ['Unknown', s.answers.UNKNOWN, true],
+    ]);
+    target.appendChild(outcomes);
+    msg(s.patterns ? `${s.patterns} candidate patterns; ${s.confirmedPatterns} human-confirmed candidates. Review supporting cases below.` : 'No recurring pattern established in this run.');
     msg('A retain decision does not prove that the answer is complete. Review source links and case evidence before approving any change.');
     button.disabled = false;
   } catch {
