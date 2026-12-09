@@ -729,7 +729,7 @@
   "tests/test_ehs40_settings_access.py": "617775d3da4607808b58106784556dc470709677ef3c3b3408cfb8565aa2903b",
   "tests/test_ehs40_wireless_release.py": "dbfb07ee7edb41a028641739f827e9e3f3b7adc08c4bc611c2b93915694e62e7",
   "tests/test_ehs8_revision.py": "a478db9d5d0ee27a5198cebc50d381d0085c8986570848e54368f283150c8628",
-  "tests/test_ehs_lifecycle.py": "ab134a7bfb0e2262f4411ae20ca628a170744bf1a01ff00200dabb6945b3475c",
+  "tests/test_ehs_lifecycle.py": "6b1ed815da225b6b488e68c6a06c4fd17604cdc4df694dff1cd8239a4d1683a4",
   "tests/test_ehs_proposal_integration.py": "7e596001f50addc2225dcc3d94e888d98d5547416bbc0d10d2ba942a3a85fe9a",
   "tests/test_emdk13_et51ce_release.py": "e6c01d176e77d96db7c02b2ce7360888b4fba824e249fa5ac2d69235ee3afa85",
   "tests/test_emdk73_barcode_release.py": "e0cd4d8ca6a48feeadd5616ec3aa3cd18d9b18a8316b2f318447e9b105430d93",

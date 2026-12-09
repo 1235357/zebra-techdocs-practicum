@@ -204,9 +204,15 @@
       </section>
 
       <section class="card" aria-labelledby="heading-patterns-export">
-        <h2 id="heading-patterns-export">Cross-Case Patterns, Outcome A/B Analytics &amp; Client Deliverables</h2>
+        <h2 id="heading-patterns-export">What should we do next?</h2>
+        <div id="customer-result-summary" class="customer-result-summary" aria-live="polite"><p class="muted">No run selected.</p></div>
         <div class="btn-row">
-          <button type="button" id="btn-export-md" class="btn-primary" disabled>Download Report (.md)</button>
+          <button type="button" id="btn-export-customer-md" class="btn-primary" disabled>Download customer summary (.md)</button>
+        </div>
+        <details class="compact-details">
+          <summary>Detailed analysis, charts and audit exports</summary>
+          <div class="btn-row">
+          <button type="button" id="btn-export-md" disabled>Download detailed audit report (.md)</button>
           <button type="button" id="btn-export-csv" disabled>Download Client Table (.csv)</button>
           <button type="button" id="btn-export-xlsx" disabled>Download 3-Sheet Excel (.xlsx)</button>
           <button type="button" id="btn-export-json" disabled>Download Audit Run (.json)</button>
@@ -221,6 +227,7 @@
         <details>
           <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
           <pre id="markdown-report-preview" class="report-preview">Run multi-agent workflow to preview full client report.</pre>
+        </details>
         </details>
       </section>
 

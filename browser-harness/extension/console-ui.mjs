@@ -31,6 +31,7 @@ import {
   importWorkspaceBundle,
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
+import { customerSummary, renderCustomerMarkdown } from './customer-report-summary.mjs';
 import {
   buildHarnessMarkdownReport,
   buildHarnessCsv,
@@ -662,7 +663,29 @@ function renderEventStream(run) {
   box.scrollTop = box.scrollHeight;
 }
 
+function renderCustomerDecision(run) {
+  const target = $('customer-result-summary');
+  const button = $('btn-export-customer-md');
+  if (!target || !button) return;
+  clearChildren(target);
+  button.disabled = true;
+  const msg = (text) => target.appendChild(makeEl('p', '', text));
+  if (!run || !Array.isArray(run.caseLedger)) { msg('No run selected. Choose a public question to start.'); return; }
+  try {
+    const s = customerSummary(run);
+    target.appendChild(makeEl('h3', '', s.decision));
+    msg(s.status + ' · ' + s.total + ' unique cases.');
+    msg('Documentation: ' + s.doc.DOCUMENTATION_REVIEW_CANDIDATE + ' review candidates, ' + s.doc.NO_CHANGE_CANDIDATE + ' provisional retain, ' + s.doc.UNRESOLVED + ' need more evidence.');
+    msg('Support answers: ' + s.answers.COMPLETE + ' complete according to run, ' + s.answers.PARTIAL + ' partial, ' + s.answers.INSUFFICIENT + ' insufficient, ' + s.answers.UNKNOWN + ' unknown.');
+    msg('A retain decision does not prove that the answer is complete. Review source links and case evidence before approving any change.');
+    button.disabled = false;
+  } catch {
+    msg('The compact report cannot be established from this run. Review the detailed audit and public source identities.');
+  }
+}
+
 function renderPatternsAndExports(run) {
+  renderCustomerDecision(run);
   const container = $('pattern-summary-container');
   clearChildren(container);
   clearChildren($('analytics-charts-wrap'));
@@ -1633,6 +1656,16 @@ async function initConsole() {
   });
 
   // Export buttons
+  $('btn-export-customer-md').addEventListener('click', () => {
+    if (!state.activeRun) return;
+    try {
+      const md = renderCustomerMarkdown(customerSummary(state.activeRun));
+      downloadBlob(md, 'zebra-customer-summary.md', 'text/markdown;charset=utf-8');
+    } catch {
+      renderCustomerDecision(state.activeRun);
+    }
+  });
+
   $('btn-export-md').addEventListener('click', () => {
     if (!state.activeRun) return;
     const md = buildHarnessMarkdownReport(state.activeRun);
