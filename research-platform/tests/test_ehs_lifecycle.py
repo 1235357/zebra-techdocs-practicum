@@ -1051,6 +1051,41 @@ def apply_editorial_review_transition(expected):
         result[path] = after
     return result
 
+# Nov 30, 2026: fb8405da2039a7b8021700968c903de394a05e09 adds only three
+# fixed integrated-report routes. Earlier pins remain immutable.
+INTEGRATED_REPORT_TRANSITIONS_20261130 = (('research-platform/backend/app.py', '3d1fc69db49b9ebb5b567aa14c735d1b608ffcb6', '192e04575911f6a1b7467df44768496d89ad3067'), ('research-platform/tests/test_android_integration.py', '174a470921802840035f44fe5e6048d71bdf0593', '795c3133c8e7a76c5d9330a7a86abaccd9bf7032'), ('research-platform/tests/test_device_readiness.py', 'ca9030539e0b450822c940aaf767192b535df6e9', 'f6e24f53702ecdd15a43981dedfcda017c994f89'))
+
+def apply_integrated_report_transition(expected):
+    result = dict(expected)
+    for path, before, after in INTEGRATED_REPORT_TRANSITIONS_20261130:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
+# Dec 9, 2026: reviewed exact main 25c1fec routes and root release documentation;
+# original receipts and all earlier transitions remain unchanged.
+FINAL_REPORT_TRANSITIONS_20261209 = (('README.md', 'a56c692aabc442e3d87ae4549ee8ac726a5871af', 'a6802617cf0ecdad024a37fff0196749f6238f7d'), ('STATUS.md', '390bafdcbb28e4f3382f58b947b7f4f602c41397', '9748278c8eb1c67bbabd4a3b84334c3f169dba63'), ('research-platform/backend/app.py', '192e04575911f6a1b7467df44768496d89ad3067', 'bfad7c8f502004d20102253dd0a20893903d8c73'), ('research-platform/tests/test_android_integration.py', '795c3133c8e7a76c5d9330a7a86abaccd9bf7032', 'b3f754edea52fa1a29d0007d0fd5890318776881'), ('research-platform/tests/test_device_readiness.py', 'f6e24f53702ecdd15a43981dedfcda017c994f89', '0bba8f4e437a874ce573f1e9512b6289cf040c7f'), ('research-platform/tests/test_broadcast_proposal_integration.py', '1156abe801178ad320f58f922c851283a2c633ce', '15a6a71bfd569dcbde2733fdebc539887cf2fbf2'), ('research-platform/tests/test_method_analysis.py', '6b07805e3d57331f500726d6f7c099883fdb83f7', '5edddbbf71d5ee02aa8437ade4bc5a0e2b7db9fb'))
+
+def apply_final_report_transition(expected):
+    result = dict(expected)
+    for path, before, after in FINAL_REPORT_TRANSITIONS_20261209:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
+# Prospective integration of private PR #60; separate from PR #61 receipt.
+PREVIEW_REPORT_TRANSITIONS_20261209 = (('research-platform/backend/vercel_runtime.py', '1973507a1b837b2b23d621ab6b6223ec3900d75b', '9fe0de0f79ec2e7f007181698402b0d84f70fde8'), ('research-platform/tests/test_android_integration.py', 'b3f754edea52fa1a29d0007d0fd5890318776881', '868ce073411264504f5cbf61cce9e0036a088f39'), ('research-platform/tests/test_device_readiness.py', '0bba8f4e437a874ce573f1e9512b6289cf040c7f', 'e6c6a6e1d5fb9e92c2c7588d9de0d983558173e0'))
+
+def apply_preview_report_transition(expected):
+    result = dict(expected)
+    for path, before, after in PREVIEW_REPORT_TRANSITIONS_20261209:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
@@ -1059,7 +1094,10 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(expected))))))))))))))))))))))))))))))))))))))))))))))))))))
     expected = apply_priority_web_transition(expected)
     expected = apply_editorial_review_transition(expected)
-    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS}
+    expected = apply_integrated_report_transition(expected)
+    expected = apply_final_report_transition(expected)
+    expected = apply_preview_report_transition(expected)
+    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
         actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
@@ -1597,8 +1635,8 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {str(p.relative_to(PLATFORM)): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES))
-        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES} <= set(manifest))
+        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_PLATFORM_ADDITIONS_20261209))
+        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES | INTEGRATED_REPORT_FILES_20261130 | EXPORT_RECONCILIATION_FILES_20261203 | FINAL_REPORT_PLATFORM_ADDITIONS_20261209} <= set(manifest))
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -1613,8 +1651,12 @@ class EHSLifecycleTests(unittest.TestCase):
         self.assertTrue(PROJECT_SHIFT_FILES <= files)
         self.assertTrue(PRIORITY_EXPORT_FILES <= files)
         self.assertTrue(EDITORIAL_REVIEW_FILES <= files)
-        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES)
-        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES))
+        self.assertTrue(INTEGRATED_REPORT_FILES_20261130 <= files)
+        self.assertTrue(EXPORT_RECONCILIATION_FILES_20261203 <= files)
+        self.assertTrue(FINAL_REPORT_ADDITIONS_20261209 <= files)
+        self.assertTrue(RECONCILIATION_ADDITIONS_20261209 <= files)
+        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES - INTEGRATED_REPORT_FILES_20261130 - EXPORT_RECONCILIATION_FILES_20261203 - FINAL_REPORT_ADDITIONS_20261209 - RECONCILIATION_ADDITIONS_20261209)
+        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_ADDITIONS_20261209) + len(RECONCILIATION_ADDITIONS_20261209))
 
 
 CHANGE_SCOPE = {
@@ -2114,7 +2156,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_preview_report_transition(apply_final_report_transition(apply_integrated_report_transition(apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2130,7 +2172,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
         self.assertEqual(BASELINE_BLOBS, original)
         self.assertEqual(set(current), set(original))
         self.assertEqual({p for p in original if current[p] != original[p]},
-                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'})
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209})
 
     def test_second_layer_metadata_and_chain_mutations(self):
         changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},
@@ -2801,6 +2843,180 @@ PROJECT_SHIFT_FILES = frozenset(
 
 PRIORITY_EXPORT_FILES = frozenset("research-platform/frontend/document-reader/" + f for f in ("priority-cases.csv", "priority-cases.xlsx"))
 EDITORIAL_REVIEW_FILES = frozenset("research-platform/frontend/document-reader/" + f for f in ("coverage-review.html", "coverage-review.css", "review-queue.html", "review-queue.js"))
+INTEGRATED_REPORT_FILES_20261130 = frozenset("research-platform/frontend/document-reader/" + f for f in ("integrated-findings-20261130.html", "integrated-findings-20261130.css", "Zebra_Integrated_Findings_20261130.pdf"))
+EXPORT_RECONCILIATION_FILES_20261203 = frozenset(("research-platform/scripts/review-decisions.json", "research-platform/tests/test_integrated_report_transition_20261130.py", "research-platform/tests/test_reviewed_export_candidate.py"))
+
+FINAL_REPORT_ADDITIONS_20261209 = frozenset((
+    '.editorconfig',
+    '.github/ISSUE_TEMPLATE/bug_report.yml',
+    '.github/ISSUE_TEMPLATE/config.yml',
+    '.github/ISSUE_TEMPLATE/feature_request.yml',
+    '.github/PULL_REQUEST_TEMPLATE.md',
+    '.github/workflows/browser-harness-tests.yml',
+    'CHANGELOG.md',
+    'CONTRIBUTING.md',
+    'LICENSE',
+    'PRIVACY.md',
+    'SECURITY.md',
+    'browser-harness/DESIGN.md',
+    'browser-harness/README.md',
+    'browser-harness/cws-release/CWS_SUBMISSION_GUIDE.md',
+    'browser-harness/cws-release/PRIVACY_POLICY.md',
+    'browser-harness/cws-release/SHA256SUMS',
+    'browser-harness/cws-release/privacy-policy.html',
+    'browser-harness/cws-release/store-assets/icon-128.png',
+    'browser-harness/cws-release/store-assets/promo-marquee-1400x560.png',
+    'browser-harness/cws-release/store-assets/promo-small-440x280.png',
+    'browser-harness/cws-release/store-assets/screenshot-1-console-topology-1280x800.png',
+    'browser-harness/cws-release/store-assets/screenshot-2-zero-url-scout-1280x800.png',
+    'browser-harness/cws-release/store-assets/screenshot-3-analytics-charts-1280x800.png',
+    'browser-harness/cws-release/store-assets/screenshot-4-outcome-b-cases-1280x800.png',
+    'browser-harness/cws-release/store-assets/screenshot-5-quote-provenance-1280x800.png',
+    'browser-harness/cws-release/techdocs-research-harness-v0.56.0-cws.zip',
+    'browser-harness/deliverables/Zebra_Customer_Findings_and_Cost_Report.md',
+    'browser-harness/deliverables/Zebra_EMC_Client_Matrix.csv',
+    'browser-harness/deliverables/Zebra_EMC_Client_Workbook.xlsx',
+    'browser-harness/deliverables/Zebra_EMC_MultiAgent_Report.md',
+    'browser-harness/deliverables/Zebra_EMC_Run_Audit.json',
+    'browser-harness/deliverables/e2e_acceptance_receipt.json',
+    'browser-harness/extension/agent-handoff.js',
+    'browser-harness/extension/agent-orchestrator.mjs',
+    'browser-harness/extension/agent-response.js',
+    'browser-harness/extension/background.js',
+    'browser-harness/extension/backup-verify.js',
+    'browser-harness/extension/batch-export.js',
+    'browser-harness/extension/batch-plan.js',
+    'browser-harness/extension/batch-xlsx.js',
+    'browser-harness/extension/browser-review.js',
+    'browser-harness/extension/campus-connection.mjs',
+    'browser-harness/extension/campus-model-provider.mjs',
+    'browser-harness/extension/campus-review-ui.mjs',
+    'browser-harness/extension/capture-discovery.js',
+    'browser-harness/extension/case-restore.js',
+    'browser-harness/extension/case-review-gate.mjs',
+    'browser-harness/extension/claim-evidence-gate.mjs',
+    'browser-harness/extension/claim-scope-skills.mjs',
+    'browser-harness/extension/classic-harness.html',
+    'browser-harness/extension/client-export.js',
+    'browser-harness/extension/connected-agent.js',
+    'browser-harness/extension/console-ui.mjs',
+    'browser-harness/extension/console.css',
+    'browser-harness/extension/contract-fields.js',
+    'browser-harness/extension/core.js',
+    'browser-harness/extension/corpus-import.js',
+    'browser-harness/extension/correction-review.mjs',
+    'browser-harness/extension/domain-skills.mjs',
+    'browser-harness/extension/evidence-followup.mjs',
+    'browser-harness/extension/evidence-label.js',
+    'browser-harness/extension/example-attachment.js',
+    'browser-harness/extension/followup-section-selection.mjs',
+    'browser-harness/extension/followup-source-routing.mjs',
+    'browser-harness/extension/forum-author-intake.mjs',
+    'browser-harness/extension/forum-author-store.mjs',
+    'browser-harness/extension/forum-author-ui.mjs',
+    'browser-harness/extension/forum-case-route.mjs',
+    'browser-harness/extension/fresh-correction-review.mjs',
+    'browser-harness/extension/guided-agent.js',
+    'browser-harness/extension/guided-corpus.js',
+    'browser-harness/extension/guided-inventory.js',
+    'browser-harness/extension/guided-workflow.js',
+    'browser-harness/extension/guided.css',
+    'browser-harness/extension/guided.html',
+    'browser-harness/extension/guided.js',
+    'browser-harness/extension/harness-exporter.mjs',
+    'browser-harness/extension/harness-run-store.mjs',
+    'browser-harness/extension/harness-ui.js',
+    'browser-harness/extension/harness.html',
+    'browser-harness/extension/harness.js',
+    'browser-harness/extension/human-trial-page.js',
+    'browser-harness/extension/human-trial.html',
+    'browser-harness/extension/human-trial.js',
+    'browser-harness/extension/icons/icon-128.png',
+    'browser-harness/extension/icons/icon-16.png',
+    'browser-harness/extension/icons/icon-32.png',
+    'browser-harness/extension/icons/icon-48.png',
+    'browser-harness/extension/intent-section-selection.mjs',
+    'browser-harness/extension/json-equivalence.mjs',
+    'browser-harness/extension/lifecycle-review.js',
+    'browser-harness/extension/llm-provider.mjs',
+    'browser-harness/extension/local-research-plan.mjs',
+    'browser-harness/extension/local-retrieval.js',
+    'browser-harness/extension/manifest.json',
+    'browser-harness/extension/model-run-store.mjs',
+    'browser-harness/extension/official-document-intake.mjs',
+    'browser-harness/extension/official-document-store.mjs',
+    'browser-harness/extension/official-document-ui.mjs',
+    'browser-harness/extension/panel-ui.js',
+    'browser-harness/extension/panel.css',
+    'browser-harness/extension/panel.html',
+    'browser-harness/extension/panel.js',
+    'browser-harness/extension/pattern-report.mjs',
+    'browser-harness/extension/pattern-review.js',
+    'browser-harness/extension/public-capture-corpus.js',
+    'browser-harness/extension/public-document-queue-ui.mjs',
+    'browser-harness/extension/public-document-queue.mjs',
+    'browser-harness/extension/quote-review-page.js',
+    'browser-harness/extension/quote-review.html',
+    'browser-harness/extension/quote-review.js',
+    'browser-harness/extension/reported-version-timeline.mjs',
+    'browser-harness/extension/research-portfolio.mjs',
+    'browser-harness/extension/research-timeline.mjs',
+    'browser-harness/extension/research-workflow-plan.mjs',
+    'browser-harness/extension/research-workflow-runner.mjs',
+    'browser-harness/extension/result-contract-review.mjs',
+    'browser-harness/extension/result-contract-samples.json',
+    'browser-harness/extension/result-contract-ui.mjs',
+    'browser-harness/extension/result-contract.html',
+    'browser-harness/extension/result-source-intake.mjs',
+    'browser-harness/extension/review-archive.js',
+    'browser-harness/extension/review-disposition.js',
+    'browser-harness/extension/review-html.js',
+    'browser-harness/extension/review-manifest-store.mjs',
+    'browser-harness/extension/review-report-bridge.mjs',
+    'browser-harness/extension/review-report-ui.mjs',
+    'browser-harness/extension/review-report.html',
+    'browser-harness/extension/sample-public-pack.mjs',
+    'browser-harness/extension/section-locator.js',
+    'browser-harness/extension/semantic-review.mjs',
+    'browser-harness/extension/source-batch-admission.mjs',
+    'browser-harness/extension/source-intake-store.mjs',
+    'browser-harness/extension/techdocs-scout.mjs',
+    'browser-harness/extension/unknown-review.js',
+    'browser-harness/extension/version-audit-store.mjs',
+    'browser-harness/extension/version-label-audit.mjs',
+    'browser-harness/extension/version-lifecycle.js',
+    'browser-harness/extension/workspace-capacity-ui.mjs',
+    'browser-harness/extension/workspace-capacity.mjs',
+    'browser-harness/extension/workspace-case-builder.mjs',
+    'browser-harness/extension/workspace-ledger.mjs',
+    'browser-harness/extension/writer-cross-case.mjs',
+    'browser-harness/extension/writer-report-csv.mjs',
+    'browser-harness/extension/writer-report-export.mjs',
+    'browser-harness/extension/writer-starter.js',
+    'browser-harness/scripts/build_cws_release.py',
+    'browser-harness/scripts/build_final_vercel_portal.py',
+    'browser-harness/tests/agent-orchestrator.test.mjs',
+    'browser-harness/tests/baseline-compat.test.mjs',
+    'browser-harness/tests/cws-pure.test.mjs',
+    'browser-harness/tests/domain-skills.test.mjs',
+    'browser-harness/tests/e2e_chrome_campus.py',
+    'browser-harness/tests/harness-exporter.test.mjs',
+    'browser-harness/tests/llm-provider.test.mjs',
+    'browser-harness/tests/techdocs-scout.test.mjs',
+    'browser-harness/tests/test-helpers.mjs',
+    'docs/assets/hero-banner-dark.svg',
+    'docs/assets/hero-banner-light.svg',
+    'docs/assets/vercel-live-audit.png',
+    'docs/assets/vercel-portal-hero.png',
+    'research-platform/frontend/document-reader/Zebra_Final_Findings_20261207.pdf',
+    'research-platform/frontend/document-reader/harness-analytics-outcome-b.png',
+    'research-platform/frontend/document-reader/harness-console-topology.png',
+    'research-platform/frontend/document-reader/privacy-policy.html',
+    'research-platform/frontend/document-reader/prospective-harness-matrix.csv',
+    'research-platform/frontend/document-reader/prospective-harness-workbook.xlsx',
+))
+RECONCILIATION_ADDITIONS_20261209 = frozenset(("research-platform/tests/historical_readme_20261110.md",))
+FINAL_REPORT_PLATFORM_ADDITIONS_20261209 = frozenset(p for p in FINAL_REPORT_ADDITIONS_20261209 | RECONCILIATION_ADDITIONS_20261209 if p.startswith("research-platform/"))
 
 R62_FILES=frozenset(['research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_1.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_2.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_3.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_admin_menu.png', 'research-platform/frontend/document-reader/ehs40-settings-access/clean.html', 'research-platform/frontend/document-reader/ehs40-settings-access/index.html', 'research-platform/frontend/document-reader/ehs40-settings-access/original.html', 'research-platform/frontend/document-reader/ehs40-settings-access/provenance.html', 'research-platform/frontend/document-reader/ehs40-settings-access/review.css', 'research-platform/tests/test_ehs40_settings_access.py'])
 

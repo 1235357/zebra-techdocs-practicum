@@ -855,7 +855,8 @@ class HistoricalLayerPreservationTests(unittest.TestCase):
         # Only evidence directly referenced by this integration is pinned here.
         # The independent external release diff owns whole-repository scope.
         expected = {
-            'README.md': 'd1526128c04be1740f1e7043f84b862d91f1b3a21d4db55ae16a1896ae4f06d2',
+            # Exact historical root README, preserved after the live release overview evolved.
+            'research-platform/tests/historical_readme_20261110.md': 'd1526128c04be1740f1e7043f84b862d91f1b3a21d4db55ae16a1896ae4f06d2',
             'research-platform/README.md': '4602ed98e8030357cc38e4e723964e5c6d0ea47aa8a57eb81f2c0c9954caeb8a',
             'research-platform/frontend/mobile-evidence/method-analysis.json': '71733c39d07d76135a0134814f6974f31bb29ca768a1d476f967894795fbbf55',
             'research/mobile-software-evidence-20261106/MANIFEST.json': 'd8645bc0cd6a49c2c4b8ddc201bc7fb8bc72ee8f313c4f9f202b9a431e8a46e8',
