@@ -65,3 +65,23 @@ test('customer reports identify questions by public title and keep unsafe title 
  assert.doesNotMatch(renderCustomerMarkdown(customerSummary(run)),/private\.example|token=123/);
  assert.doesNotMatch(renderCustomerHtml(run),/private\.example|token=123/);
 });
+
+test('plain report links pattern supporting questions and keeps isolated cases from being called patterns',async()=>{
+ const {renderCustomerHtml}=await import('../customer-preview/customer-summary.mjs');
+ const actual=customerSummary(archived);
+ assert.equal(actual.patternDetails.length,0);
+ assert.equal(actual.retained.length,1);
+ assert.match(renderCustomerMarkdown(actual),/No candidate pattern is established/);
+ const first={...archived.caseLedger[0],finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',primaryTheme:'CONTRACT_TERMINOLOGY_CONSISTENCY'};
+ const second={...archived.caseLedger[1],finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',primaryTheme:'CONTRACT_TERMINOLOGY_CONSISTENCY'};
+ const fixture=cases=>({caseLedger:cases,humanReviews:[],status:'COMPLETED_PENDING_HUMAN_REVIEW'});
+ const isolated=customerSummary(fixture([first]));
+ assert.equal(isolated.patterns,0);
+ assert.match(isolated.patternDetails[0].scope,/not a recurring pattern/);
+ const paired=customerSummary(fixture([first,second]));
+ assert.equal(paired.patterns,1);
+ assert.equal(paired.confirmedPatterns,0);
+ assert.equal(paired.patternDetails[0].supporting.length,2);
+ assert.match(renderCustomerMarkdown(paired),/Consistent API and parameter wording/);
+ assert.match(renderCustomerHtml(fixture([first,second])),/Patterns and counterexamples/);
+});
