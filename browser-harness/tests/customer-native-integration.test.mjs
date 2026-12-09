@@ -127,3 +127,22 @@ test('customer decision UI renders distinct documentation and support metric gro
  assert.ok(summary.children.some(c=>c.text==='No recurring pattern established in this run.'));
  f(null);assert.equal(button.disabled,true);assert.equal(summary.children.length,1);
 });
+
+test('launch readiness requires a current listed model and consent; stale probes do not reenable it',()=>{
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const start=js.indexOf('function syncLaunchAvailability()'),end=js.indexOf('function clearChildren',start);
+ const button={disabled:false},consent={checked:false},status={textContent:''},pill={};
+ const state={modelListed:false,modelProbeEpoch:0,launchPending:false,activeRun:null};
+ const f=new Function('$','state','setStatusPill',js.slice(start,end)+';return {syncLaunchAvailability,invalidateProviderProbe,acceptProviderProbe};')(
+   id=>({'input-public-consent':consent,'btn-launch-run':button,'launch-readiness':status,'provider-pill':pill}[id]),state,()=>{});
+ f.syncLaunchAvailability();assert.equal(button.disabled,true);
+ consent.checked=true;f.syncLaunchAvailability();assert.equal(button.disabled,true);
+ const epoch=f.invalidateProviderProbe();f.acceptProviderProbe(epoch,{state:'EXPECTED_MODEL_LISTED'});
+ assert.equal(button.disabled,false);assert.match(status.textContent,/inference has not yet been tested/);
+ const next=f.invalidateProviderProbe();assert.equal(button.disabled,true);
+ assert.equal(f.acceptProviderProbe(epoch,{state:'EXPECTED_MODEL_LISTED'}),false);
+ assert.equal(button.disabled,true);f.acceptProviderProbe(next,{state:'EXPECTED_MODEL_NOT_LISTED'});assert.equal(button.disabled,true);
+ f.acceptProviderProbe(next,{state:'EXPECTED_MODEL_LISTED'});consent.checked=false;f.syncLaunchAvailability();assert.equal(button.disabled,true);
+ consent.checked=true;state.launchPending=true;f.syncLaunchAvailability();assert.equal(button.disabled,true);
+ assert.match(js,/launchEpoch !== state.modelProbeEpoch/);
+});
