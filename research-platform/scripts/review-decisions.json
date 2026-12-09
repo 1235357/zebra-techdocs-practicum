@@ -1,0 +1,349 @@
+{
+  "schema": "public-editorial-overlay/v1",
+  "source_commit": "fa69f89143168bc01e9ce7719e116088bb9259ea",
+  "records": [
+    {
+      "case_id": "ZF-1307bb38010b04a6",
+      "group": "candidate",
+      "disposition": "Priority correction candidate; approval pending",
+      "decision": "Review priority correction; approval pending"
+    },
+    {
+      "case_id": "ZF-9e956c2e5922f219",
+      "group": "candidate",
+      "disposition": "Priority correction candidate; approval pending",
+      "decision": "Review priority correction; approval pending"
+    },
+    {
+      "case_id": "ZF-d3fe7791128cec41",
+      "group": "candidate",
+      "disposition": "Priority correction candidate; approval pending",
+      "decision": "Review priority correction; approval pending"
+    },
+    {
+      "case_id": "ZF-d19627eb162c4aee",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-9654d98532d21b1d",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-152088f63120d0f2",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-00924fd080651624",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-fbf5a630bfcb9f4f",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-2197faef96fad785",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-309748b7f64d03ca",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-87952b19266547c4",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "DW-SO-76280041",
+      "group": "historical",
+      "disposition": "Historical reference",
+      "decision": "Historical only; excluded from formal evaluation"
+    },
+    {
+      "case_id": "ZF-5197f094a8e9da62",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-d5d2e4ffa3039059",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-45f9e198389d8613",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-a597789314ce9ff8",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-da94f7a1a1234027",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-9dd6c5f6ceed75ff",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-f88b249a64e3860e",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-1e2c193d04ab75cb",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "DW-SO-62862519",
+      "group": "historical",
+      "disposition": "Historical reference",
+      "decision": "Historical only; excluded from formal evaluation"
+    },
+    {
+      "case_id": "DW-SO-76959165",
+      "group": "historical",
+      "disposition": "Historical reference",
+      "decision": "Historical only; excluded from formal evaluation"
+    },
+    {
+      "case_id": "ZF-24c525b3af05b146",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-9fe30e9f30f923e6",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-1abf2c254e87a197",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-1b034c8f202807a0",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-fe677d51f1b66bab",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-4009379678418b01",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-a5bafc4259ba6a5e",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-2dd3a3d61dccff00",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-679c2e28308240c6",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-a23c848aff75ced3",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-518ea39222ae3e12",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-9c261a518e8eee8e",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-a66938f00b7d3d57",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-5965f7a7e1cb97d0",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-7e32105dc98575db",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-87cd0654309e19d4",
+      "group": "correction",
+      "disposition": "Action text requires correction",
+      "decision": "Review corrected action text; approval pending"
+    },
+    {
+      "case_id": "ZF-b10b34b76b4276b9",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-b0ecae85e7c986ea",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-13bfdb2fe504ac65",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-945d14c065e4c7d8",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-8b041d8405cdf023",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-c2d1cc81b9768388",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-dea1fcea2b5ca4c2",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-1c73a6736f146b60",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-3770a80e0022497f",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-945bde5ce6f81e9d",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-aed80ec0a8b24d09",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-a8878d4f279abf53",
+      "group": "existing",
+      "disposition": "Existing documentation; defer edit",
+      "decision": "Retain existing guidance; defer edit"
+    },
+    {
+      "case_id": "ZF-73c9a4ec9ed02888",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-60c662336a299db8",
+      "group": "hold",
+      "disposition": "Additional evidence needed",
+      "decision": "Verify missing evidence before editing"
+    },
+    {
+      "case_id": "ZF-d9208525fc3832b8",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-658907fdc73f4d4b",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-154b70722e6a1fe4",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-2d4d077ffd880919",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    },
+    {
+      "case_id": "ZF-482d8537ce2474d1",
+      "group": "candidate",
+      "disposition": "Editorial candidate; independent approval pending",
+      "decision": "Editorial candidate — not approved"
+    }
+  ],
+  "source_projection_sha256": "d10d04998b6c79fe033338fde6de4aefc8b62b05262b8ffe1a12d189b4aa2eac"
+}
