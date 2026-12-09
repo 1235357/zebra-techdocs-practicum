@@ -54,3 +54,14 @@ test('HTML escapes display identity and marks incomplete and empty runs',async()
  assert.match(html,/Wait for the run/);
  assert.match(renderCustomerHtml({caseLedger:[],humanReviews:[],status:'RUNNING'}),/No cases reviewed/);
 });
+
+test('customer reports identify questions by public title and keep unsafe title text out of exports',async()=>{
+ const {renderCustomerHtml}=await import('../customer-preview/customer-summary.mjs');
+ const md=renderCustomerMarkdown(customerSummary(archived));
+ assert.match(md,/Debugging Enterprise Browser 1.4 on TC8000 with Chrome/);
+ assert.match(renderCustomerHtml(archived),/Debugging Enterprise Browser 1.4 on TC8000 with Chrome/);
+ const c={...archived.caseLedger[0],title:'Visit http://private.example/secret?token=123'};
+ const run={caseLedger:[c],humanReviews:[],status:'RUNNING'};
+ assert.doesNotMatch(renderCustomerMarkdown(customerSummary(run)),/private\.example|token=123/);
+ assert.doesNotMatch(renderCustomerHtml(run),/private\.example|token=123/);
+});
