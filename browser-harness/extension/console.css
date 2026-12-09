@@ -777,6 +777,17 @@ mark.quote-highlight {
 .customer-result-summary { border-left: 3px solid var(--brand); padding: 8px 12px; margin: 10px 0 14px; overflow-wrap: anywhere; }
 .customer-result-summary h3 { font-size: 16px; line-height: 1.35; margin: 0 0 10px; }
 .customer-result-summary p { margin: 6px 0; line-height: 1.45; }
+.customer-outcome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin: 12px 0; }
+.customer-outcome-card { min-width: 0; border: 1px solid var(--border); border-top: 4px solid; padding: 10px 12px; border-radius: 6px; }
+.customer-outcome-card[data-outcome="documentation"] { background: #eff8f5; border-top-color: #0f766e; }
+.customer-outcome-card[data-outcome="support"] { background: #eff4fc; border-top-color: #1d4ed8; }
+.customer-outcome-card h4 { margin: 0 0 9px; color: var(--text); font-size: 13px; line-height: 1.4; }
+.customer-outcome-values { list-style: none; padding: 0; margin: 0; }
+.customer-outcome-values li { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 5px 0; }
+.customer-outcome-values li + li { border-top: 1px solid var(--border); }
+.customer-outcome-values strong { font-size: 17px; line-height: 1.15; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.customer-outcome-values .needs-review { color: #854d0e; }
+
 #btn-export-customer-md:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
 /* Research phases have distinct hues, independent of textual execution states. */
