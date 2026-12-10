@@ -228,7 +228,9 @@ export function createHarnessOrchestrator({
         x.subStage === subStage &&
         x.iteration === iteration &&
         x.batchIndex === batchIndex &&
-        x.status === 'COMPLETED'
+        x.status === 'COMPLETED' &&
+        x.finishReason === 'stop' &&
+        typeof x.rawContent === 'string' && x.rawContent.trim().length > 0
     );
     if (existingCompleted) {
       return {
@@ -273,6 +275,21 @@ export function createHarnessOrchestrator({
       fetchFn,
       signal,
     });
+
+    if (response.ok && (response.finishReason !== 'stop' || typeof response.content !== 'string' || !response.content.trim())) {
+      const message = `Model returned no complete final answer (${response.finishReason || 'unknown'}); review the token budget or provider settings before retrying.`;
+      const updated = await runStore.finalizeLlmCall(runId, callId, {
+        status: 'INCOMPLETE_OUTPUT',
+        content: response.content,
+        finishReason: response.finishReason,
+        elapsedMs: response.elapsedMs,
+        usage: response.usage,
+        errorCode: 'INCOMPLETE_MODEL_OUTPUT',
+        errorMessage: message,
+      });
+      await notifyCheckpoint(updated);
+      return { ok: false, outputIncomplete: true, errorMessage: message };
+    }
 
     if (response.ok) {
       const updated = await runStore.finalizeLlmCall(runId, callId, {
