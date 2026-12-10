@@ -186,3 +186,21 @@ test('customer evidence navigation selects exact current-run case page and rejec
  assert.equal(f('active','c'),true);assert.equal(state.casePage,1);assert.equal(state.caseFilter,'ALL');
  assert.equal(filter['aria-pressed'],'true');assert.equal(rendered,1);assert.equal(focused,true);assert.equal(scrolled,true);
 });
+
+test('native progress distinguishes completed, skipped, failed and unknown work',()=>{
+ const html=fs.readFileSync(new URL('../extension/harness.html',import.meta.url),'utf8');
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ assert.match(html,/<label for="run-stage-progress">Research stages finished<\/label>/);
+ assert.match(html,/<progress id="run-stage-progress"[^>]*aria-describedby="run-progress-status"/);
+ assert.match(html,/id="run-progress-status" role="status" aria-atomic="true"/);
+ assert.doesNotMatch(html,/Zero external database or server maintenance required/);
+ const start=js.indexOf('function renderRunProgress('),end=js.indexOf('async function applyRunToUi(',start);
+ let updates=0;let current='';const status={get textContent(){return current},set textContent(v){current=v;updates++}};
+ const progress={}; const f=new Function('$','STAGE_ORDER','STAGE_TITLES',js.slice(start,end)+';return renderRunProgress;')(id=>id==='run-stage-progress'?progress:status,['A','B','C'],{B:'Collector'});
+ const r={status:'RUNNING',currentStage:'B',stages:{A:{status:'COMPLETED'},B:{status:'RUNNING'},C:{status:'SKIPPED'}}};
+ f(r);assert.equal(progress.max,3);assert.equal(progress.value,2);assert.match(current,/1 completed, 1 skipped, out of 3/);assert.match(current,/Collector/);
+ f(r);assert.equal(updates,1);
+ f({...r,status:'INTERRUPTED_NEEDS_DECISION'});assert.match(current,/review before retrying/);
+ f({...r,status:'COMPLETED_PENDING_HUMAN_REVIEW'});assert.match(current,/human review pending/);assert.match(current,/not evidence approval/);
+ f(null);assert.equal(progress.value,0);assert.equal(current,'No run selected.');
+});
