@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TechDocs Research Harness · Multi-Agent Audit (v0.56.0)</title>
+  <title>TechDocs Research Console · source preview</title>
   <link rel="stylesheet" href="console.css">
   <script type="module" src="console-ui.mjs"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand-group">
-      <span class="brand-title">TechDocs Research Harness · EGM Agent Legion</span>
-      <span class="version-tag">v0.56.0 · 9-Role Autonomous MV3</span>
+      <span class="brand-title">TechDocs Guide · Research Console</span>
+      <span class="version-tag">Development candidate · 9 roles</span>
       <span id="provider-pill" class="pill">LLM: Unchecked</span>
       <span id="run-status-pill" class="pill">Idle</span>
     </div>
@@ -21,19 +21,44 @@
     </div>
   </header>
 
+  <nav class="task-flow" aria-label="Research task steps">
+    <a href="#heading-mission"><span class="step-index">1</span><span><strong>Choose questions</strong><small>Public Zebra sources</small></span></a>
+    <a href="#heading-provider"><span class="step-index">2</span><span><strong>Start research</strong><small>Model and consent</small></span></a>
+    <a href="#heading-pipeline"><span class="step-index">3</span><span><strong>Track progress</strong><small>Pause, resume, inspect</small></span></a>
+    <a href="#heading-patterns-export"><span class="step-index">4</span><span><strong>Read results</strong><small>Decisions and evidence</small></span></a>
+  </nav>
   <main class="layout-grid">
     <!-- Left Column: Quick-Start Sources, API Key / Campus LLM & Launch Above-the-Fold -->
     <div class="col-stack">
       <section class="card" aria-labelledby="heading-mission">
         <h2 id="heading-mission">
-          <span>1. Quick Start &amp; Public EMC Sources</span>
+          <span>1. Choose the questions</span>
           <span id="workspace-counts-pill" class="pill">0 Forum · 0 Docs</span>
         </h2>
-        <p class="muted">Zero-database browser workspace. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
+        <p class="muted">Browser-local workspace; no separate database to install. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
+        <details id="first-use-example" class="compact-details first-use-example">
+          <summary>See what a research report looks like (no model needed)</summary>
+          <p class="example-caption">Illustrative evidence and archived evaluation, not a new run. Your results below remain empty until you launch or select a saved task.</p>
+          <div class="example-outcomes">
+            <article data-example="documentation">
+              <h3>Improve documentation</h3>
+              <p>A notification example reads PROFILE_ENABLED, but the documented return-value list does not name that field.</p>
+              <p><a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/registerfornotification/" target="_blank" rel="noopener noreferrer">See official evidence · DataWedge 15.0</a></p>
+              <p><strong>Next action:</strong> review the return-value list and verify it with engineering; do not infer a device fault.</p>
+            </article>
+            <article data-example="support">
+              <h3>Answer from existing guidance</h3>
+              <p>Enterprise Home Screen 2.8 already explains removal of a link from its configuration. Ask for the installed edition before applying this guidance.</p>
+              <p><a href="https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval" target="_blank" rel="noopener noreferrer">See official evidence · EHS 2.8</a></p>
+              <p><strong>Next action:</strong> draft a cited answer only for the applicable edition; no edit needed on this evidence alone.</p>
+            </article>
+          </div>
+          <p class="example-caption"><strong>Archived nine-case report replay:</strong> 0 complete, 5 partial, 4 insufficient. No fresh inference or native browser test. These two manually reviewed illustrations are separate from that replay.</p>
+        </details>
 
         <div class="btn-row">
-          <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10-Case EMC Corpus</button>
-          <button type="button" id="btn-load-zero-url-scout" class="btn-info">Zero-URL Scout (4 Cases)</button>
+          <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10 example questions</button>
+          <button type="button" id="btn-load-zero-url-scout" class="btn-info">Find related docs for 4 examples</button>
         </div>
         <div class="btn-row">
           <button type="button" id="btn-capture-forum-tab">Capture Forum Tab</button>
@@ -90,7 +115,7 @@
       </section>
 
       <section class="card" aria-labelledby="heading-provider">
-        <h2 id="heading-provider">2. LLM API Key / Campus Endpoint &amp; Launch</h2>
+        <h2 id="heading-provider">2. Connect a model and start</h2>
         <label class="field-label" for="select-provider-preset">Provider Preset (Campus vLLM / Gemini / OpenAI)</label>
         <select id="select-provider-preset">
           <option value="campus_c3dgx0">Northwestern Campus vLLM (c3dgx0:8000 · Live Simulation)</option>
@@ -127,13 +152,14 @@
         </label>
 
         <div class="btn-row">
-          <button type="button" id="btn-launch-run" class="btn-primary btn-launch-wide" disabled>Launch 9-Role Multi-Agent Research</button>
+          <button type="button" id="btn-launch-run" class="btn-primary btn-launch-wide" aria-describedby="launch-readiness" disabled>Start research</button>
         </div>
+        <p id="launch-readiness" class="muted" role="status">First connect a model and verify that it is listed.</p>
       </section>
 
       <section class="card" aria-labelledby="heading-workspace-maint">
-        <h2 id="heading-workspace-maint">3. Local Storage, Cost &amp; Backup</h2>
-        <p class="muted">100% browser-local IndexedDB. Zero external database or server maintenance required.</p>
+        <h2 id="heading-workspace-maint">Local workspace, cost &amp; backup</h2>
+        <p class="muted">Evidence and run records are stored in this browser. Model access, distribution, updates and review may still require time or cost.</p>
         <div class="btn-row">
           <button type="button" id="btn-check-storage">Measure Storage &amp; Cost</button>
           <button type="button" id="btn-export-bundle">Backup Workspace (.json)</button>
@@ -148,13 +174,18 @@
     <div class="col-stack">
       <section class="card" aria-labelledby="heading-pipeline">
         <h2 id="heading-pipeline">
-          <span>Live 9-Role Agent Legion Execution Console</span>
+          <span>Agent activity &amp; controls</span>
           <div class="run-history-picker">
             <label for="select-run-history" class="muted">Run:</label>
             <select id="select-run-history" aria-label="Saved harness runs"></select>
           </div>
         </h2>
 
+        <div class="run-progress">
+          <label for="run-stage-progress">Research stages finished</label>
+          <progress id="run-stage-progress" max="9" value="0" aria-describedby="run-progress-status"></progress>
+          <p id="run-progress-status" role="status" aria-atomic="true">No run selected.</p>
+        </div>
         <div id="metrics-bar" class="metrics-bar">
           <span>Run: none</span>
           <span>Status: IDLE</span>
@@ -170,10 +201,13 @@
           </div>
         </div>
 
-        <div id="legion-topology-svg-wrap" class="topology-svg-wrap" aria-label="9-role multi-agent SVG topology"></div>
-        <p class="topology-hint">Click any agent node above to inspect its live skill contract &amp; telemetry.</p>
-
+        <p class="topology-hint">Select a stage to inspect its skill, evidence progress and recorded status. Completed stages do not imply approved findings.</p>
+        <div id="dag-grid" class="dag-grid" aria-label="Nine research stages"></div>
         <pre id="stage-telemetry-box" class="stage-telemetry-box" hidden></pre>
+        <details id="details-stage-cards" class="compact-details">
+          <summary>Workflow diagram</summary>
+          <div id="legion-topology-svg-wrap" class="topology-svg-wrap" aria-label="9-role multi-agent SVG topology"></div>
+        </details>
 
         <div class="btn-row control-toolbar">
           <button type="button" id="btn-pause-run" disabled>Pause</button>
@@ -190,23 +224,24 @@
             <option value="WRITER">Retry from WRITER</option>
           </select>
           <button type="button" id="btn-retry-stage" disabled>Retry Stage</button>
-          <button type="button" id="btn-append-followup" disabled>Append URLs</button>
+          <button type="button" id="btn-append-followup" disabled>Add follow-up sources</button>
         </div>
 
-        <details id="details-stage-cards" class="compact-details">
-          <summary>Detailed Per-Agent Stage Cards (9 Roles)</summary>
-          <div id="dag-grid" class="dag-grid" aria-label="9-agent workflow cards"></div>
-        </details>
-
         <div id="event-stream" class="event-stream" role="log" aria-live="polite">
-          <div class="event-row">Ready. Click "Load 10-Case EMC Corpus" or "Zero-URL Scout (4 Cases)", confirm consent, and launch.</div>
+          <div class="event-row">Ready. Choose example questions or capture a public forum page, connect a model, confirm the scope, and start research.</div>
         </div>
       </section>
 
       <section class="card" aria-labelledby="heading-patterns-export">
-        <h2 id="heading-patterns-export">Cross-Case Patterns, Outcome A/B Analytics &amp; Client Deliverables</h2>
+        <h2 id="heading-patterns-export">What should we do next?</h2>
+        <div id="customer-result-summary" class="customer-result-summary" aria-live="polite"><p class="muted">No run selected.</p></div>
         <div class="btn-row">
-          <button type="button" id="btn-export-md" class="btn-primary" disabled>Download Report (.md)</button>
+          <button type="button" id="btn-export-customer-md" class="btn-primary" disabled>Download customer summary (.md)</button>
+        </div>
+        <details class="compact-details">
+          <summary>Detailed analysis, charts and audit exports</summary>
+          <div class="btn-row">
+          <button type="button" id="btn-export-md" disabled>Download detailed audit report (.md)</button>
           <button type="button" id="btn-export-csv" disabled>Download Client Table (.csv)</button>
           <button type="button" id="btn-export-xlsx" disabled>Download 3-Sheet Excel (.xlsx)</button>
           <button type="button" id="btn-export-json" disabled>Download Audit Run (.json)</button>
@@ -219,22 +254,23 @@
         </div>
 
         <details>
-          <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
+          <summary><strong>Read the full report and cost details</strong></summary>
           <pre id="markdown-report-preview" class="report-preview">Run multi-agent workflow to preview full client report.</pre>
+        </details>
         </details>
       </section>
 
       <section class="card" aria-labelledby="heading-cases">
         <h2 id="heading-cases">
-          <span>Case-by-Case Evidence, Goldfish Audit &amp; Human Adjudication</span>
+          <span>Review individual cases and evidence</span>
           <span id="cases-pagination-info" class="muted">0 cases</span>
         </h2>
 
-        <div class="filter-tabs" role="tablist">
-          <button type="button" class="filter-tab is-active" data-filter="ALL">All Cases</button>
-          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE">Review Candidates</button>
-          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE">Negative Controls (No Edit)</button>
-          <button type="button" class="filter-tab" data-filter="UNRESOLVED">Unresolved / Context Needed</button>
+        <div class="filter-tabs" role="group" aria-label="Filter cases">
+          <button type="button" class="filter-tab is-active" data-filter="ALL" aria-pressed="true" aria-controls="cases-container">All Cases</button>
+          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE" aria-pressed="false" aria-controls="cases-container">Review Candidates</button>
+          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE" aria-pressed="false" aria-controls="cases-container">Negative Controls (No Edit)</button>
+          <button type="button" class="filter-tab" data-filter="UNRESOLVED" aria-pressed="false" aria-controls="cases-container">Unresolved / Context Needed</button>
         </div>
 
         <div id="cases-container">
@@ -250,13 +286,13 @@
   </main>
 
   <!-- Exact Source Excerpt Inspector Modal -->
-  <dialog id="quote-inspector-modal" class="inspector-modal">
+  <dialog id="quote-inspector-modal" class="inspector-modal" aria-labelledby="inspector-title">
     <h2 id="inspector-title">Exact Source Excerpt Provenance Inspector</h2>
     <p id="inspector-meta" class="muted"></p>
     <p><a id="inspector-link" href="https://techdocs.zebra.com" target="_blank" rel="noopener noreferrer">Open Official TechDocs Page</a></p>
     <div id="inspector-excerpt" class="excerpt-box"></div>
     <div class="btn-row">
-      <button type="button" id="btn-close-inspector" class="btn-primary">Close Inspector</button>
+      <button type="button" id="btn-close-inspector" class="btn-primary" autofocus>Close Inspector</button>
     </div>
   </dialog>
 </body>

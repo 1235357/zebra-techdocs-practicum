@@ -484,6 +484,21 @@ test('Pause -> Resume checkpoint continuity, Quality Gate Iteration 0->1 counter
   assert.equal(pausedRun.status, 'PAUSED');
   assert.equal(pausedRun.currentStage, 'ANALYST');
 
+  // Simulate an archived run created by a prior skill catalog without changing any actual user data.
+  const priorSkill = await openHarnessRunStore(idb);
+  await priorSkill.mutateRun(pausedRun.runId, d => { d.skillCatalogSha256 = 'prior-catalog-fixture'; });
+  priorSkill.close();
+  const options = {runId:pausedRun.runId,providerConfig:{presetId:'campus_c3dgx0'},explicitConsent:true};
+  await assert.rejects(orchestratorRef.resumeRun(options), /Research skills changed/);
+  await assert.rejects(orchestratorRef.retryStage({...options,stageName:'ANALYST'}), /Research skills changed/);
+  await assert.rejects(orchestratorRef.appendFollowupCases({...options,forumUrls:[],officialUrls:[]}), /Research skills changed/);
+  const restoreSkill = await openHarnessRunStore(idb);
+  const stillPaused = await restoreSkill.getRun(pausedRun.runId);
+  assert.equal(stillPaused.status,'PAUSED');
+  assert.equal(stillPaused.budget.modelCallsUsed,pausedRun.budget.modelCallsUsed);
+  await restoreSkill.mutateRun(pausedRun.runId,d=>{d.skillCatalogSha256=pausedRun.skillCatalogSha256});
+  restoreSkill.close();
+
   const resumedRun = await orchestratorRef.resumeRun({
     runId: pausedRun.runId,
     providerConfig: { presetId: 'campus_c3dgx0' },
@@ -675,4 +690,22 @@ test('Per-role claim provenance prevents unverified Goldfish counterexample from
 
   // Goldfish claimed NO_CHANGE + counterexampleFound=true, but its quote was fabricated -> MUST NOT become NO_CHANGE_CANDIDATE!
   assert.equal(res.caseLedger[0].finalDisposition, 'UNRESOLVED');
+});
+
+test('HTTP 200 reasoning-only and length-truncated responses never complete an evidence stage', async () => {
+ for (const content of [null, '{"unfinished":true}', '   ']) {
+  const indexedDB = createMemoryIndexedDB();
+  let calls = 0;
+  const orchestrator = createHarnessOrchestrator({indexedDB,doc:createMinimalDomDocument(),locks:createMemoryLocks(),fetchFn:async()=>{
+   calls++;
+   return new Response(JSON.stringify({model:DEFAULT_CAMPUS_MODEL,choices:[{finish_reason:content==='   '?'stop':'length',message:{content}}],usage:{prompt_tokens:218,completion_tokens:700,total_tokens:918}}),{status:200});
+  }});
+  const run=await orchestrator.startRun({goal:'Bounded incomplete-response replay fixture',providerConfig:{presetId:'campus_c3dgx0'},explicitConsent:true,snapshotInputs:{forumSnapshots:[{url:'https://developer.zebra.com/thread/32937',html:FORUM_NEG_HTML}],officialSnapshots:[{url:'https://techdocs.zebra.com/ehs/2-8/guide/settings/',html:DOC_EHS28_HTML}]}});
+  assert.equal(calls,1);assert.equal(run.status,'FAILED');assert.equal(run.stages.ANALYST.status,'FAILED');
+  assert.equal(run.llmLedger.length,1);assert.equal(run.llmLedger[0].status,'INCOMPLETE_OUTPUT');
+  assert.equal(run.llmLedger[0].errorCode,'INCOMPLETE_MODEL_OUTPUT');assert.equal(run.llmLedger[0].usage.totalTokens,918);
+  assert.equal(run.budget.modelCallsUsed,1); assert.equal(run.llmLedger[0].rawContent,content);
+  assert.match(run.stages.ANALYST.error,/no complete final answer/);
+  assert.ok(run.events.some(e=>e.type==='LLM_INCOMPLETE_OUTPUT'));assert.ok(!run.events.some(e=>e.type==='LLM_COMPLETED'));
+ }
 });

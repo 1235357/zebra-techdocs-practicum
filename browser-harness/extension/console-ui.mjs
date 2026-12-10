@@ -31,6 +31,7 @@ import {
   importWorkspaceBundle,
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
+import { customerSummary, renderCustomerMarkdown } from './customer-report-summary.mjs';
 import {
   buildHarnessMarkdownReport,
   buildHarnessCsv,
@@ -50,15 +51,15 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const inertParserDoc = createInertHtmlDocument(document);
 
 const STAGE_TITLES = Object.freeze({
-  PLANNER: '1. Planner',
-  COLLECTOR: '2. Collector',
-  TECHDOCS_SCOUT: '3. TechDocs Scout',
-  RETRIEVER: '4. Retriever',
-  ANALYST: '5. Analyst',
-  GOLDFISH_REVIEWER: '6. Goldfish',
-  QUALITY_GATE: '7. Quality Gate',
-  PATTERN_ANALYST: '8. Pattern Analyst',
-  WRITER: '9. Writer',
+  PLANNER: '1. Plan research',
+  COLLECTOR: '2. Collect questions',
+  TECHDOCS_SCOUT: '3. Find guides',
+  RETRIEVER: '4. Retrieve evidence',
+  ANALYST: '5. Assess answers',
+  GOLDFISH_REVIEWER: '6. Check conclusions',
+  QUALITY_GATE: '7. Verify evidence',
+  PATTERN_ANALYST: '8. Find patterns',
+  WRITER: '9. Draft report',
 });
 
 const STAGE_BADGES = Object.freeze({
@@ -76,6 +77,9 @@ const STAGE_BADGES = Object.freeze({
 const state = {
   providerConfig: validateProviderConfig({}),
   apiKey: '',
+  modelListed: false,
+  modelProbeEpoch: 0,
+  launchPending: false,
   activeRun: null,
   runsList: [],
   pendingPublicSnapshots: [],
@@ -87,6 +91,30 @@ const state = {
 
 const $ = id => document.getElementById(id);
 
+function syncLaunchAvailability() {
+  const consent = $('input-public-consent').checked;
+  const busy = state.launchPending || state.activeRun?.status === 'RUNNING';
+  const message = busy ? 'Research task is running or starting.'
+    : !state.modelListed ? 'First connect a model and verify that it is listed.'
+    : !consent ? 'Model listed. Confirm public-data consent to start.'
+    : 'Ready to launch. The model is listed; inference has not yet been tested.';
+  $('btn-launch-run').disabled = busy || !state.modelListed || !consent;
+  const status = $('launch-readiness');
+  if (status) status.textContent = message;
+}
+function invalidateProviderProbe() {
+  state.modelProbeEpoch++;
+  state.modelListed = false;
+  setStatusPill($('provider-pill'), 'LLM: Unchecked', 'neutral');
+  syncLaunchAvailability();
+  return state.modelProbeEpoch;
+}
+function acceptProviderProbe(epoch, result) {
+  if (epoch !== state.modelProbeEpoch) return false;
+  state.modelListed = result.state === 'EXPECTED_MODEL_LISTED';
+  syncLaunchAvailability();
+  return true;
+}
 function clearChildren(el) {
   if (!el) return;
   while (el.firstChild) el.removeChild(el.firstChild);
@@ -476,33 +504,34 @@ function renderLegionTopologySvg(run) {
 
 function renderDag(run) {
   const grid = $('dag-grid');
+  const active = document.activeElement;
+  const focusedStage = grid.contains(active) ? active.dataset.stage : null;
+  const groupNames = {PLANNER:'intake', COLLECTOR:'intake', TECHDOCS_SCOUT:'intake',
+    RETRIEVER:'review', ANALYST:'review', GOLDFISH_REVIEWER:'review', QUALITY_GATE:'review',
+    PATTERN_ANALYST:'synthesis', WRITER:'synthesis'};
   clearChildren(grid);
   for (const stName of STAGE_ORDER) {
     const st = run?.stages?.[stName] || { status: 'PENDING', summary: 'Waiting' };
-    const card = makeEl(
-      'div',
-      `stage-node${state.selectedStage === stName ? ' is-selected' : ''}`
-    );
+    const selected = state.selectedStage === stName;
+    const card = makeEl('button', `stage-node${selected ? ' is-selected' : ''}`);
+    card.type = 'button';
     card.dataset.status = st.status;
     card.dataset.stage = stName;
+    card.dataset.phase = groupNames[stName] || 'review';
+    card.setAttribute('aria-pressed', String(selected));
+    card.setAttribute('aria-controls', 'stage-telemetry-box');
     card.addEventListener('click', () => {
-      state.selectedStage = state.selectedStage === stName ? null : stName;
+      state.selectedStage = selected ? null : stName;
       renderLegionTopologySvg(state.activeRun);
       renderDag(state.activeRun);
       renderStageTelemetry(state.activeRun);
     });
-    const hdr = makeEl('div', 'stage-header');
+    const hdr = makeEl('span', 'stage-header');
     hdr.appendChild(makeEl('span', '', STAGE_TITLES[stName] || stName));
     hdr.appendChild(makeEl('span', 'stage-status', st.status));
     card.appendChild(hdr);
-    card.appendChild(
-      makeEl(
-        'div',
-        'stage-summary',
-        st.error ? `Error: ${st.error}` : st.summary || 'Pending'
-      )
-    );
     grid.appendChild(card);
+    if (focusedStage === stName) card.focus({preventScroll:true});
   }
 }
 
@@ -594,12 +623,11 @@ function renderAnalyticsChartsSvg(run, patterns) {
 
   // Chart 1: Catherine's Editorial Actionability Breakdown
   const dispCard = renderHorizontalBarSvg(
-    'Catherine Goal: Editorial Disposition & Restraint',
+    'Case decisions (unique forum cases)',
     [
       { label: 'Review Candidates', count: patterns.reviewCandidateCount, color: '#d97706' },
       { label: 'Negative Controls', count: patterns.noChangeCount, color: '#16a34a' },
       { label: 'Unresolved / Capped', count: patterns.unresolvedCount, color: '#64748b' },
-      { label: 'Patterns (>=2 Cases)', count: patterns.establishedCandidatePatterns, color: '#0284c7' },
     ],
     total
   );
@@ -662,7 +690,135 @@ function renderEventStream(run) {
   box.scrollTop = box.scrollHeight;
 }
 
+function revealCustomerCase(runId, caseId) {
+  const active = state.activeRun;
+  if (!active || active.runId !== runId || !Array.isArray(active.caseLedger)) return false;
+  const index = active.caseLedger.findIndex(c => c.id === caseId);
+  if (index < 0) return false;
+  state.caseFilter = 'ALL';
+  state.casePage = Math.floor(index / PAGE_SIZE);
+  for (const filter of document.querySelectorAll('.filter-tab')) {
+    const selected = filter.dataset.filter === 'ALL';
+    filter.classList.toggle('is-active', selected);
+    filter.setAttribute('aria-pressed', String(selected));
+  }
+  renderCaseCards(active);
+  const card = Array.from($('cases-container').querySelectorAll('.case-card')).find(c => c.dataset.caseId === caseId);
+  if (!card) return false;
+  card.focus();
+  card.scrollIntoView({block: 'start'});
+  return true;
+}
+
+function renderCustomerDecision(run) {
+  const target = $('customer-result-summary');
+  const button = $('btn-export-customer-md');
+  if (!target || !button) return;
+  clearChildren(target);
+  button.disabled = true;
+  const msg = (text) => target.appendChild(makeEl('p', '', text));
+  if (!run || !Array.isArray(run.caseLedger)) { msg('No run selected. Choose a public question to start.'); return; }
+  try {
+    const s = customerSummary(run);
+    target.appendChild(makeEl('h3', '', s.decision));
+    msg(s.status + ' · ' + s.total + ' unique cases.');
+    const outcomes = makeEl('div', 'customer-outcome-grid');
+    const card = (title, kind, items) => {
+      const block = makeEl('section', 'customer-outcome-card');
+      block.dataset.outcome = kind;
+      block.appendChild(makeEl('h4', '', title));
+      const list = makeEl('ul', 'customer-outcome-values');
+      for (const [label, value, needsReview] of items) {
+        const row = makeEl('li', needsReview ? 'needs-review' : '');
+        row.appendChild(makeEl('span', '', label));
+        row.appendChild(makeEl('strong', '', String(value)));
+        list.appendChild(row);
+      }
+      block.appendChild(list);
+      outcomes.appendChild(block);
+    };
+    card('Improve existing documentation', 'documentation', [
+      ['Review candidates', s.doc.DOCUMENTATION_REVIEW_CANDIDATE, false],
+      ['Provisionally retain', s.doc.NO_CHANGE_CANDIDATE, false],
+      ['Need more evidence', s.doc.UNRESOLVED, true],
+    ]);
+    card('Answer from existing documentation', 'support', [
+      ['Complete according to run', s.answers.COMPLETE, false],
+      ['Partially supported', s.answers.PARTIAL, false],
+      ['Insufficient evidence', s.answers.INSUFFICIENT, true],
+      ['Unknown', s.answers.UNKNOWN, true],
+    ]);
+    target.appendChild(outcomes);
+    msg(s.patterns ? `${s.patterns} candidate patterns; ${s.confirmedPatterns} human-confirmed candidates. Review supporting cases below.` : 'No recurring pattern established in this run.');
+    for (const pattern of s.patternDetails) {
+      const detail = makeEl('details', 'customer-outcome-card');
+      detail.appendChild(makeEl('summary', '', `${pattern.title} · ${pattern.independentCases} independent cases`));
+      detail.appendChild(makeEl('p', '', `${pattern.scope}. ${pattern.status}.`));
+      detail.appendChild(makeEl('p', '', `Next step: ${pattern.action}`));
+      const evidence = makeEl('ul', '');
+      const link = (url, label) => {
+        const a = makeEl('a', '', label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+      };
+      for (const row of pattern.supporting) {
+        const item = makeEl('li', '');
+        item.appendChild(link(row.forumUrl, row.title));
+        const review = makeEl('button', '', 'Review evidence and draft');
+        review.type = 'button';
+        review.addEventListener('click', () => {
+          if (!revealCustomerCase(run.runId, row.id)) review.textContent = 'Case not available in the selected run';
+        });
+        item.appendChild(review);
+        if (row.officialLinks.length) {
+          const sources = makeEl('ul', '');
+          for (const [i, url] of row.officialLinks.entries()) {
+            const source = makeEl('li', ''); source.appendChild(link(url, `Official source ${i+1}`)); sources.appendChild(source);
+          }
+          item.appendChild(sources);
+        } else item.appendChild(makeEl('p', '', 'No accepted official citation recorded.'));
+        evidence.appendChild(item);
+      }
+      detail.appendChild(evidence); target.appendChild(detail);
+    }
+    // The summary remains useful when no recurring pattern passes the gate.
+    // Every listed case is from this run's deduplicated public ledger.
+    const nextGroups = [
+      ['DOCUMENTATION_REVIEW_CANDIDATE', 'Review possible documentation changes'],
+      ['UNRESOLVED', 'Resolve missing evidence'],
+      ['NO_CHANGE_CANDIDATE', 'Consider keeping current guidance'],
+    ];
+    for (const [disposition, label] of nextGroups) {
+      const rows = s.rows.filter(row => row.disposition === disposition);
+      if (!rows.length) continue;
+      const detail = makeEl('details', 'customer-case-group');
+      detail.appendChild(makeEl('summary', '', label + ' · ' + rows.length));
+      const list = makeEl('ul', 'customer-case-actions');
+      for (const row of rows) {
+        const item = makeEl('li', 'customer-case-action');
+        const question = makeEl('a', '', row.title);
+        question.href = row.forumUrl; question.target = '_blank'; question.rel = 'noopener noreferrer';
+        item.appendChild(question);
+        const evidenceCount = row.officialLinks.length;
+        item.appendChild(makeEl('p', 'muted', (evidenceCount ? evidenceCount + ' accepted official source(s)' : 'No accepted official citation') + ' · ' + (row.humanReviewed ? 'human decision recorded' : 'human review pending')));
+        const action = makeEl('button', '', 'Open case evidence');
+        action.type = 'button';
+        action.addEventListener('click', () => {
+          if (!revealCustomerCase(run.runId, row.id)) action.textContent = 'Case unavailable in the selected run';
+        });
+        item.appendChild(action);
+        list.appendChild(item);
+      }
+      detail.appendChild(list);
+      target.appendChild(detail);
+    }
+    msg('A retain decision does not prove that the answer is complete. Review source links and case evidence before approving any change.');
+    button.disabled = false;
+  } catch {
+    msg('The compact report cannot be established from this run. Review the detailed audit and public source identities.');
+  }
+}
+
 function renderPatternsAndExports(run) {
+  renderCustomerDecision(run);
   const container = $('pattern-summary-container');
   clearChildren(container);
   clearChildren($('analytics-charts-wrap'));
@@ -689,7 +845,7 @@ function renderPatternsAndExports(run) {
   summaryBar.appendChild(makeEl('span', 'pill pill-warn', `Review Candidates: ${patterns.reviewCandidateCount}`));
   summaryBar.appendChild(makeEl('span', 'pill pill-ok', `Negative Controls (No Edit): ${patterns.noChangeCount}`));
   summaryBar.appendChild(makeEl('span', 'pill', `Unresolved: ${patterns.unresolvedCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Patterns (>=2): ${patterns.establishedCandidatePatterns}`));
+  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Candidate patterns (separate count): ${patterns.establishedCandidatePatterns}`));
   container.appendChild(summaryBar);
 
   if (patterns.patterns.length > 0) {
@@ -719,7 +875,9 @@ function renderPatternsAndExports(run) {
       makeEl(
         'p',
         'muted',
-        'Zero documentation review candidates in this run — existing TechDocs sufficed or cases lacked exact-edition evidence.'
+        patterns.reviewCandidateCount > 0
+          ? 'Documentation review candidates exist, but no cross-case pattern has met the evidence threshold yet. Review individual cases below.'
+          : 'No documentation review candidates have been identified in this run so far. Review no-change and unresolved cases before drawing conclusions.'
       )
     );
   }
@@ -809,6 +967,8 @@ function renderCaseCards(run) {
 
   for (const c of slice) {
     const card = makeEl('article', 'case-card');
+    card.dataset.caseId = c.id;
+    card.tabIndex = -1;
     const hdr = makeEl('div', 'case-card-header');
     hdr.appendChild(makeEl('span', 'case-title', `${c.id}: ${c.title || c.forum_url}`));
 
@@ -1034,8 +1194,28 @@ async function refreshRunHistorySelector(selectedRunId = null) {
   }
 }
 
+function renderRunProgress(run) {
+  const progress = $('run-stage-progress');
+  const status = $('run-progress-status');
+  if (!progress || !status) return;
+  const completed = STAGE_ORDER.filter(name => run?.stages?.[name]?.status === 'COMPLETED').length;
+  const skipped = STAGE_ORDER.filter(name => run?.stages?.[name]?.status === 'SKIPPED').length;
+  progress.max = STAGE_ORDER.length;
+  progress.value = completed + skipped;
+  const current = STAGE_TITLES[run?.currentStage] || 'No active stage';
+  const stateLabel = {
+    RUNNING: 'Running', PAUSED: 'Paused',
+    INTERRUPTED_NEEDS_DECISION: 'Interrupted; review before retrying',
+    COMPLETED_PENDING_HUMAN_REVIEW: 'Finished; human review pending',
+    FAILED: 'Failed', CANCELLED: 'Cancelled',
+  }[run?.status] || 'Status unavailable';
+  const message = run ? `${stateLabel}. ${completed} completed, ${skipped} skipped, out of ${STAGE_ORDER.length} stages. ${run.status === 'RUNNING' ? current : 'Stage completion is not evidence approval.'}` : 'No run selected.';
+  if (status.textContent !== message) status.textContent = message;
+}
+
 async function applyRunToUi(run) {
   state.activeRun = run;
+  renderRunProgress(run);
   await refreshWorkspaceCounts();
 
   if (!run) {
@@ -1048,19 +1228,19 @@ async function applyRunToUi(run) {
     renderEventStream(null);
     renderPatternsAndExports(null);
     renderCaseCards(null);
-    $('btn-launch-run').disabled = !$('input-public-consent').checked;
+    syncLaunchAvailability();
     return;
   }
 
   const isRunning = run.status === 'RUNNING';
   const isUnknown = run.status === 'INTERRUPTED_NEEDS_DECISION';
   const isPaused = run.status === 'PAUSED';
-  $('btn-launch-run').disabled = isRunning || !$('input-public-consent').checked;
+  syncLaunchAvailability();
 
   const statusTone = isRunning
     ? 'info'
     : run.status === 'COMPLETED_PENDING_HUMAN_REVIEW'
-    ? 'ok'
+    ? 'warn'
     : isPaused
     ? 'warn'
     : isUnknown || run.status === 'FAILED'
@@ -1068,18 +1248,18 @@ async function applyRunToUi(run) {
     : 'neutral';
   setStatusPill($('run-status-pill'), run.status, statusTone);
 
-  // Reflect live verified LLM activity cleanly even after page reload
+  // Historical call counts are not a current connectivity check.
   const completedLlmCount = (run.llmLedger || []).filter(x => x.status === 'COMPLETED').length;
   const provPill = $('provider-pill');
   if (
     completedLlmCount > 0 &&
     provPill &&
-    (provPill.textContent === 'LLM: Unchecked' || provPill.textContent.startsWith('LLM Active'))
+    (provPill.textContent === 'LLM: Unchecked' || provPill.textContent.startsWith('Prior run:'))
   ) {
     setStatusPill(
       provPill,
-      `LLM Active (${completedLlmCount} ${completedLlmCount === 1 ? 'call' : 'calls'})`,
-      'ok'
+      `Prior run: ${completedLlmCount} ${completedLlmCount === 1 ? 'call' : 'calls'}`,
+      'neutral'
     );
   }
   const provAlert = $('provider-alert');
@@ -1195,7 +1375,13 @@ async function initConsole() {
     }
   });
 
+  syncLaunchAvailability();
+  for (const id of ['input-base-url', 'input-model-id', 'input-api-key']) {
+    $(id).addEventListener('input', invalidateProviderProbe);
+  }
+
   $('select-provider-preset').addEventListener('change', () => {
+    invalidateProviderProbe();
     const preset = PROVIDER_PRESETS[$('select-provider-preset').value];
     if (preset) {
       $('input-base-url').value = preset.baseUrl;
@@ -1216,10 +1402,7 @@ async function initConsole() {
     }
   });
 
-  $('input-public-consent').addEventListener('change', () => {
-    $('btn-launch-run').disabled =
-      state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
-  });
+  $('input-public-consent').addEventListener('change', syncLaunchAvailability);
 
   $('btn-save-provider').addEventListener('click', async () => {
     try {
@@ -1240,9 +1423,11 @@ async function initConsole() {
   });
 
   $('btn-probe-provider').addEventListener('click', async () => {
+    const epoch = invalidateProviderProbe();
     try {
       const cfg = readProviderFormSync();
       const granted = await requestOriginsFromGesture([cfg.originPattern]);
+      if (epoch !== state.modelProbeEpoch) return;
       if (!granted) {
         setProviderAlert('Host permission declined for model endpoint.', 'warn');
         return;
@@ -1254,8 +1439,9 @@ async function initConsole() {
         apiKey: key,
         consent: true,
       });
+      if (!acceptProviderProbe(epoch, res)) return;
       if (res.state === 'EXPECTED_MODEL_LISTED') {
-        setStatusPill($('provider-pill'), `LLM Ready (${res.elapsedMs}ms)`, 'ok');
+        setStatusPill($('provider-pill'), `Model listed (${res.elapsedMs}ms)`, 'ok');
         setProviderAlert(
           `Verified: ${cfg.model} listed at ${cfg.baseUrl} (${res.elapsedMs} ms).`,
           'ok'
@@ -1274,6 +1460,7 @@ async function initConsole() {
         );
       }
     } catch (err) {
+      if (epoch !== state.modelProbeEpoch) return;
       setProviderAlert(err.message, 'danger');
     }
   });
@@ -1417,6 +1604,10 @@ async function initConsole() {
   });
 
   $('btn-launch-run').addEventListener('click', async () => {
+    if (state.launchPending || state.activeRun?.status === 'RUNNING' || !state.modelListed || !$('input-public-consent').checked) return;
+    const launchEpoch = state.modelProbeEpoch;
+    state.launchPending = true;
+    syncLaunchAvailability();
     try {
       const cfg = readProviderFormSync();
       const forumUrls = parseUrlLinesSync('input-forum-urls');
@@ -1436,6 +1627,10 @@ async function initConsole() {
       }
       // Single user-gesture permission request as first await!
       const granted = await requestOriginsFromGesture(neededOrigins);
+      if (launchEpoch !== state.modelProbeEpoch || !$('input-public-consent').checked) {
+        setProviderAlert('Model settings or consent changed; verify the model before starting again.', 'warn');
+        return;
+      }
       if (!granted) {
         setProviderAlert('Required host permissions were declined.', 'warn');
         return;
@@ -1443,10 +1638,14 @@ async function initConsole() {
 
       const key = $('input-api-key').value.trim();
       await saveProviderConfig(cfg, key);
+      if (launchEpoch !== state.modelProbeEpoch || !$('input-public-consent').checked) {
+        setProviderAlert('Model settings or consent changed; verify the model before starting again.', 'warn');
+        return;
+      }
       state.providerConfig = cfg;
       state.apiKey = key;
 
-      $('btn-launch-run').disabled = true;
+      syncLaunchAvailability();
       setProviderAlert(`Running 9-role research pipeline via ${cfg.model}...`, 'ok');
       await orchestrator.startRun({
         goal: $('input-goal').value,
@@ -1471,8 +1670,8 @@ async function initConsole() {
     } catch (err) {
       setProviderAlert(`Launch error: ${err.message}`, 'danger');
     } finally {
-      $('btn-launch-run').disabled =
-        state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
+      state.launchPending = false;
+      syncLaunchAvailability();
     }
   });
 
@@ -1606,8 +1805,11 @@ async function initConsole() {
 
   for (const btn of document.querySelectorAll('.filter-tab')) {
     btn.addEventListener('click', () => {
-      for (const b of document.querySelectorAll('.filter-tab')) b.classList.remove('is-active');
-      btn.classList.add('is-active');
+      for (const b of document.querySelectorAll('.filter-tab')) {
+        const selected = b === btn;
+        b.classList.toggle('is-active', selected);
+        b.setAttribute('aria-pressed', String(selected));
+      }
       state.caseFilter = btn.dataset.filter;
       state.casePage = 0;
       renderCaseCards(state.activeRun);
@@ -1633,6 +1835,16 @@ async function initConsole() {
   });
 
   // Export buttons
+  $('btn-export-customer-md').addEventListener('click', () => {
+    if (!state.activeRun) return;
+    try {
+      const md = renderCustomerMarkdown(customerSummary(state.activeRun));
+      downloadBlob(md, 'zebra-customer-summary.md', 'text/markdown;charset=utf-8');
+    } catch {
+      renderCustomerDecision(state.activeRun);
+    }
+  });
+
   $('btn-export-md').addEventListener('click', () => {
     if (!state.activeRun) return;
     const md = buildHarnessMarkdownReport(state.activeRun);

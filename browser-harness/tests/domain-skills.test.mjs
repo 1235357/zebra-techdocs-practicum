@@ -273,3 +273,29 @@ test('Uninspected-block counterexample scanner & edition-stripped pattern synthe
   assert.ok(!redacted.includes('MyTopSecretWifi'));
   assert.ok(redacted.includes('12345678'));
 });
+
+test('EGM role skills distinguish runtime evidence from documentation navigation and a literal no-op cannot become a draft', async () => {
+  const {DOMAIN_SKILLS,DOMAIN_SKILL_CATALOG_VERSION,computeSkillCatalogDigest}=await import('../extension/domain-skills.mjs');
+  assert.equal(DOMAIN_SKILL_CATALOG_VERSION,'2.2.0');
+  for(const role of ['ANALYST','GOLDFISH_REVIEWER','WRITER']){
+    const prompt=DOMAIN_SKILLS[role].systemInstruction;
+    assert.match(prompt,/author-reported installed release separately from the guide edition/);
+    assert.match(prompt,/native implementation, configuration, or runtime logs are unavailable/);
+    assert.match(prompt,/Do not repeat guidance already present/);
+    assert.match(prompt,/cite both pages/);
+    assert.match(prompt,/never force a revision/);
+  }
+  assert.match(DOMAIN_SKILLS.GOLDFISH_REVIEWER.systemInstruction,/zero access to any other agent/);
+  assert.match(DOMAIN_SKILLS.CLAIM_CRITIC.systemInstruction,/do not infer a global documentation gap/);
+  assert.match(await computeSkillCatalogDigest(),/^[a-f0-9]{64}$/);
+  const url='https://techdocs.zebra.com/datawedge/15-0/guide/api/getprofileslist/';
+  const original='Returns a String array of Datawedge Profiles';
+  const caseRow={finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',hasExactEditionEvidence:true,evidence:[{url,sourceScope:'EXACT_EDITION_CANDIDATE',sourceEdition:'15.0',sourceDigest:'fixture',facts:original}]};
+  const draft={targetUrl:url,originalExcerpt:original,engineeringVerificationQuestion:'Confirm applicability.'};
+  for(const proposedWording of [original,'  Returns  a String array of Datawedge Profiles  ','[DRAFT — REQUIRES MAINTAINER & ENGINEERING VERIFICATION] '+original]){
+    const r=verifyProposedRevisionDraft(caseRow,{...draft,proposedWording});
+    assert.equal(r.valid,false);assert.equal(r.reason,'NO_CHANGE_TO_ORIGINAL_EXCERPT');
+  }
+  const changed=verifyProposedRevisionDraft(caseRow,{...draft,proposedWording:original+'. See Receiving Results for registration.'});
+  assert.equal(changed.valid,true);
+});

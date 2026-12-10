@@ -287,6 +287,14 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
             'LLM_COMPLETED',
             `${entry.subStage} completed in ${entry.elapsedMs} ms`
           );
+        } else if (result.status === 'INCOMPLETE_OUTPUT') {
+          entry.status = 'INCOMPLETE_OUTPUT';
+          entry.rawContent = result.content ?? null;
+          draft.stages[entry.stageName].error = result.errorMessage || 'No complete final model answer.';
+          appendEventSync(
+            draft, entry.stageName, 'LLM_INCOMPLETE_OUTPUT',
+            `${entry.subStage}: ${entry.errorMessage}`
+          );
         } else if (result.status === 'CANCELLED_PRE_SEND') {
           entry.status = 'CANCELLED';
           draft.budget.modelCallsUsed = Math.max(0, draft.budget.modelCallsUsed - 1);

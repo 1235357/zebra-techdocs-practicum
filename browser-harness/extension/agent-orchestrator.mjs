@@ -228,7 +228,9 @@ export function createHarnessOrchestrator({
         x.subStage === subStage &&
         x.iteration === iteration &&
         x.batchIndex === batchIndex &&
-        x.status === 'COMPLETED'
+        x.status === 'COMPLETED' &&
+        x.finishReason === 'stop' &&
+        typeof x.rawContent === 'string' && x.rawContent.trim().length > 0
     );
     if (existingCompleted) {
       return {
@@ -273,6 +275,21 @@ export function createHarnessOrchestrator({
       fetchFn,
       signal,
     });
+
+    if (response.ok && (response.finishReason !== 'stop' || typeof response.content !== 'string' || !response.content.trim())) {
+      const message = `Model returned no complete final answer (${response.finishReason || 'unknown'}); review the token budget or provider settings before retrying.`;
+      const updated = await runStore.finalizeLlmCall(runId, callId, {
+        status: 'INCOMPLETE_OUTPUT',
+        content: response.content,
+        finishReason: response.finishReason,
+        elapsedMs: response.elapsedMs,
+        usage: response.usage,
+        errorCode: 'INCOMPLETE_MODEL_OUTPUT',
+        errorMessage: message,
+      });
+      await notifyCheckpoint(updated);
+      return { ok: false, outputIncomplete: true, errorMessage: message };
+    }
 
     if (response.ok) {
       const updated = await runStore.finalizeLlmCall(runId, callId, {
@@ -1944,6 +1961,9 @@ export function createHarnessOrchestrator({
             );
           }
           if (existing.currentStage === 'DONE') return existing;
+          if (existing.skillCatalogSha256 !== await computeSkillCatalogDigest()) {
+            throw new Error('Research skills changed since this run was created. Keep the saved report and start a new run to use current skills.');
+          }
           activeRunId = runId;
           return await executePipelineLocked({
             stores,
@@ -1983,6 +2003,9 @@ export function createHarnessOrchestrator({
         try {
           const existing = await stores.runStore.getRun(runId);
           if (!existing) throw new Error(`Run ${runId} not found.`);
+          if (existing.skillCatalogSha256 !== await computeSkillCatalogDigest()) {
+            throw new Error('Research skills changed since this run was created. Keep the saved report and start a new run to use current skills.');
+          }
           const downstreamSet = new Set(STAGE_ORDER.slice(idx));
           const hasUnknown =
             existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
@@ -2078,6 +2101,9 @@ export function createHarnessOrchestrator({
         try {
           const existing = await stores.runStore.getRun(runId);
           if (!existing) throw new Error(`Run ${runId} not found.`);
+          if (existing.skillCatalogSha256 !== await computeSkillCatalogDigest()) {
+            throw new Error('Research skills changed since this run was created. Keep the saved report and start a new run to use current skills.');
+          }
           if (
             existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
             existing.llmLedger.some(x => x.status === 'OUTCOME_UNKNOWN')

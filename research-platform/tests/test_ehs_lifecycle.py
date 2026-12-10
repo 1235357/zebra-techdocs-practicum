@@ -1679,8 +1679,10 @@ class EHSLifecycleTests(unittest.TestCase):
         self.assertTrue(EXPORT_RECONCILIATION_FILES_20261203 <= files)
         self.assertTrue(FINAL_REPORT_ADDITIONS_20261209 <= files)
         self.assertTrue(RECONCILIATION_ADDITIONS_20261209 <= files)
-        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES - INTEGRATED_REPORT_FILES_20261130 - EXPORT_RECONCILIATION_FILES_20261203 - FINAL_REPORT_ADDITIONS_20261209 - RECONCILIATION_ADDITIONS_20261209)
-        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_ADDITIONS_20261209) + len(RECONCILIATION_ADDITIONS_20261209))
+        self.assertTrue(CUSTOMER_OUTPUT_PROTOTYPE_ADDITIONS_20261209 <= files)
+        self.assertTrue(NATIVE_CUSTOMER_REVIEW_ADDITIONS_20261209 <= files)
+        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES - INTEGRATED_REPORT_FILES_20261130 - EXPORT_RECONCILIATION_FILES_20261203 - FINAL_REPORT_ADDITIONS_20261209 - RECONCILIATION_ADDITIONS_20261209 - CUSTOMER_OUTPUT_PROTOTYPE_ADDITIONS_20261209 - NATIVE_CUSTOMER_REVIEW_ADDITIONS_20261209)
+        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_ADDITIONS_20261209) + len(RECONCILIATION_ADDITIONS_20261209) + len(CUSTOMER_OUTPUT_PROTOTYPE_ADDITIONS_20261209) + len(NATIVE_CUSTOMER_REVIEW_ADDITIONS_20261209))
 
 
 CHANGE_SCOPE = {
@@ -3040,6 +3042,8 @@ FINAL_REPORT_ADDITIONS_20261209 = frozenset((
     'research-platform/frontend/document-reader/prospective-harness-workbook.xlsx',
 ))
 RECONCILIATION_ADDITIONS_20261209 = frozenset(("research-platform/tests/historical_readme_20261110.md",))
+CUSTOMER_OUTPUT_PROTOTYPE_ADDITIONS_20261209 = frozenset(('browser-harness/customer-preview/README.md', 'browser-harness/customer-preview/customer-summary.mjs', 'browser-harness/tests/customer-summary.test.mjs'))
+NATIVE_CUSTOMER_REVIEW_ADDITIONS_20261209 = frozenset(('browser-harness/extension/customer-report-summary.mjs', 'browser-harness/tests/customer-native-integration.test.mjs'))
 FINAL_REPORT_PLATFORM_ADDITIONS_20261209 = frozenset(p for p in FINAL_REPORT_ADDITIONS_20261209 | RECONCILIATION_ADDITIONS_20261209 if p.startswith("research-platform/"))
 
 R62_FILES=frozenset(['research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_1.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_2.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_3.png', 'research-platform/frontend/document-reader/ehs40-settings-access/assets/prefs_admin_menu.png', 'research-platform/frontend/document-reader/ehs40-settings-access/clean.html', 'research-platform/frontend/document-reader/ehs40-settings-access/index.html', 'research-platform/frontend/document-reader/ehs40-settings-access/original.html', 'research-platform/frontend/document-reader/ehs40-settings-access/provenance.html', 'research-platform/frontend/document-reader/ehs40-settings-access/review.css', 'research-platform/tests/test_ehs40_settings_access.py'])
