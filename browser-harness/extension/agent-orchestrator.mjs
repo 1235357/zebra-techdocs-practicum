@@ -1961,6 +1961,9 @@ export function createHarnessOrchestrator({
             );
           }
           if (existing.currentStage === 'DONE') return existing;
+          if (existing.skillCatalogSha256 !== await computeSkillCatalogDigest()) {
+            throw new Error('Research skills changed since this run was created. Keep the saved report and start a new run to use current skills.');
+          }
           activeRunId = runId;
           return await executePipelineLocked({
             stores,
@@ -2000,6 +2003,9 @@ export function createHarnessOrchestrator({
         try {
           const existing = await stores.runStore.getRun(runId);
           if (!existing) throw new Error(`Run ${runId} not found.`);
+          if (existing.skillCatalogSha256 !== await computeSkillCatalogDigest()) {
+            throw new Error('Research skills changed since this run was created. Keep the saved report and start a new run to use current skills.');
+          }
           const downstreamSet = new Set(STAGE_ORDER.slice(idx));
           const hasUnknown =
             existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
@@ -2095,6 +2101,9 @@ export function createHarnessOrchestrator({
         try {
           const existing = await stores.runStore.getRun(runId);
           if (!existing) throw new Error(`Run ${runId} not found.`);
+          if (existing.skillCatalogSha256 !== await computeSkillCatalogDigest()) {
+            throw new Error('Research skills changed since this run was created. Keep the saved report and start a new run to use current skills.');
+          }
           if (
             existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
             existing.llmLedger.some(x => x.status === 'OUTCOME_UNKNOWN')

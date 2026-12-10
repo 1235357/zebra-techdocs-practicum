@@ -484,6 +484,21 @@ test('Pause -> Resume checkpoint continuity, Quality Gate Iteration 0->1 counter
   assert.equal(pausedRun.status, 'PAUSED');
   assert.equal(pausedRun.currentStage, 'ANALYST');
 
+  // Simulate an archived run created by a prior skill catalog without changing any actual user data.
+  const priorSkill = await openHarnessRunStore(idb);
+  await priorSkill.mutateRun(pausedRun.runId, d => { d.skillCatalogSha256 = 'prior-catalog-fixture'; });
+  priorSkill.close();
+  const options = {runId:pausedRun.runId,providerConfig:{presetId:'campus_c3dgx0'},explicitConsent:true};
+  await assert.rejects(orchestratorRef.resumeRun(options), /Research skills changed/);
+  await assert.rejects(orchestratorRef.retryStage({...options,stageName:'ANALYST'}), /Research skills changed/);
+  await assert.rejects(orchestratorRef.appendFollowupCases({...options,forumUrls:[],officialUrls:[]}), /Research skills changed/);
+  const restoreSkill = await openHarnessRunStore(idb);
+  const stillPaused = await restoreSkill.getRun(pausedRun.runId);
+  assert.equal(stillPaused.status,'PAUSED');
+  assert.equal(stillPaused.budget.modelCallsUsed,pausedRun.budget.modelCallsUsed);
+  await restoreSkill.mutateRun(pausedRun.runId,d=>{d.skillCatalogSha256=pausedRun.skillCatalogSha256});
+  restoreSkill.close();
+
   const resumedRun = await orchestratorRef.resumeRun({
     runId: pausedRun.runId,
     providerConfig: { presetId: 'campus_c3dgx0' },
