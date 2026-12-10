@@ -194,7 +194,7 @@ def build_final_pdf_html() -> str:
         <strong>Real Confusion Today:</strong> On <code>DataWedge 15.0 · Get Config</code>, the Return Values table tells developers to read extra <code>GET_CONFIG_RESULT</code>, while the Java sample code right below checks <code>RESULT_GET_CONFIG</code>. On <code>StageNow 5.4–5.14 · File Manager</code>, <code>Target URI</code> (remote upload destination) says <em>"String containing the URI of the source file"</em>.
       </div>
       <div class="ex-keep">
-        <strong>When NOT to Edit:</strong> On <code>DataWedge 15.0 · Get Active Profile</code>, the overview, <code>RESULT_GET_ACTIVE_PROFILE</code> key, String type, and receiver sample code all match cleanly. Leave untouched.
+        <strong>Counterexample, limited to the return key:</strong> On <code>DataWedge 15.0 · Get Active Profile</code>, the return key and String type agree with the sample. Keep the key guidance, but review the sample: it checks the received intent and obtains extras through the Activity intent. Confirm the corrected example with engineering.
       </div>
     </div>
     <p style="margin-top:4px;font-size:8.4pt;"><strong>Writer Habit:</strong> Before publishing any API or StageNow CSP page, compare every key name, option description, and data type in the table against the sample code—and confirm actual product behavior with engineering whenever they disagree.</p>
@@ -427,7 +427,7 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '<div class="example-box is-keep">'
         '<p class="ex-label">When NOT to Edit (Already Clear)</p>'
-        '<p><strong>DataWedge 15.0 · Get Active Profile:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/">live Get Active Profile page</a>, the return-key name and the receiver example agree, and the prose describes a single string. <strong>Keep the aligned key guidance.</strong> This is a counterexample to a universal key-name problem, not a full device or page validation.</p>'
+        '<p><strong>DataWedge 15.0 · Get Active Profile:</strong> The <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/">live page</a> agrees on the result key and String type. <strong>Keep the key guidance, not necessarily the entire example.</strong> The example checks the received intent but reads extras through the Activity intent; <a href="https://developer.android.com/reference/android/app/Activity#getIntent()">Android distinguishes the Activity intent</a> from the broadcast. Ask engineering to verify the example; no device test is claimed.</p>'
         '<p class="writer-do"><strong>10-Second Release Check:</strong> Compare every parameter key, option description, and return type in the table against the runnable code sample—and confirm actual product behavior with engineering whenever they disagree.</p>'
         '</div>'
         '</div>'
