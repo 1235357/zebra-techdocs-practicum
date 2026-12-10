@@ -821,3 +821,14 @@ button.stage-node {
 .run-progress label { font-weight: 600; }
 .run-progress progress { inline-size: 100%; block-size: 1rem; accent-color: #176a58; }
 .run-progress p { margin: 0; color: var(--text-muted); }
+
+/* First-use example remains separate from live run state. */
+.first-use-example { margin-block: .75rem; }
+.example-caption { color: var(--text-muted); font-size: .85rem; line-height: 1.5; }
+.example-outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .6rem; }
+.example-outcomes article { border: 1px solid var(--border); border-inline-start: 4px solid; padding: .65rem; border-radius: 6px; }
+.example-outcomes article[data-example="documentation"] { border-inline-start-color: #0f766e; background: #eff8f5; }
+.example-outcomes article[data-example="support"] { border-inline-start-color: #1d4ed8; background: #eff4fc; }
+.example-outcomes h3 { font-size: 1rem; margin: 0 0 .4rem; }
+.example-outcomes p { margin: .4rem 0; line-height: 1.45; }
+.example-outcomes a { overflow-wrap: anywhere; }
