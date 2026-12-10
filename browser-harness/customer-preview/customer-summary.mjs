@@ -13,7 +13,7 @@ export function renderCustomerHtml(run) {
   const h = escapeHtml;
   const source = (url,label) => '<a href="'+h(url)+'" rel="noreferrer">'+h(label)+'</a>';
   const heading = 'Customer review — result preview';
-  const patternHtml = s.patternDetails.length?s.patternDetails.map(p=>'<div class="case"><h3>'+h(p.title)+'</h3><p>'+p.independentCases+' independent cases · '+h(p.scope)+' · '+h(p.status)+'</p><p><strong>Next step:</strong> '+h(p.action)+'</p><ul>'+p.supporting.map(r=>'<li>'+source(r.forumUrl,r.title)+'</li>').join('')+'</ul></div>').join(''):'<p>No candidate pattern is established in this run.</p>';
+  const patternHtml = s.patternDetails.length?s.patternDetails.map(p=>'<div class="case"><h3>'+h(p.title)+'</h3><p>'+p.independentCases+' independent cases · '+h(p.scope)+' · '+h(p.status)+'</p><p><strong>Next step:</strong> '+h(p.action)+'</p><ul>'+p.supporting.map(r=>'<li>'+source(r.forumUrl,r.title)+(r.officialLinks.length?'<ul>'+r.officialLinks.map((u,i)=>'<li>'+source(u,'Official source '+(i+1))+'</li>').join('')+'</ul>':'<p>No accepted official citation recorded.</p>')+'</li>').join('')+'</ul></div>').join(''):'<p>No candidate pattern is established in this run.</p>';
   const retainedHtml=s.retained.map(r=>'<li>'+source(r.forumUrl,r.title)+' — provisional retain.</li>').join('');
 
   const cards = s.rows.map((row,i) => {
