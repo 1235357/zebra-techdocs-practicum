@@ -10,7 +10,9 @@
 > - **Privacy Policy URL:** `https://zebra-techdocs-practicum.vercel.app/privacy-policy`
 > - **Note:** Submission does not establish review approval or public availability until Google completes review. Existing `Agent Continue` listings (`v3.0.22` and `v3.0.20`) were left untouched.
 
-Everything below is pre-verified against Chrome Web Store Manifest V3 policies (Zero Remotely Hosted Code, zero-wildcard HTTPS-only `optional_host_permissions`, Zero Private IPs/Localhost, Zero Leading Trademark Impersonation, Exact Pixel Dimensions for Icons/Screenshots/Promos, and Limited Use Privacy Disclosures).
+> **December 10 repository verification (not a replacement submission receipt):** The current tracked `techdocs-research-harness-v0.56.0-cws.zip` (152,254 bytes) and `SHA256SUMS` agree on `0ed0c035bc8d5d121b82c2dba104f3d5773bdf97aafbb3536653574a3e683cd5`, which differs from the historical reported upload digest above. This establishes a record discrepancy, not which bytes Google received. Do not modify the frozen archive, resubmit, or claim that the current archive is the uploaded package until an authorized maintainer reconciles the actual submission artifact. The historical record is preserved below.
+
+The original submission checklist below recorded checks against Chrome Web Store Manifest V3 policies (Zero Remotely Hosted Code, zero-wildcard HTTPS-only `optional_host_permissions`, Zero Private IPs/Localhost, Zero Leading Trademark Impersonation, Exact Pixel Dimensions for Icons/Screenshots/Promos, and Limited Use Privacy Disclosures).
 
 ---
 
