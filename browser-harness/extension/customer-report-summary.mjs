@@ -51,7 +51,7 @@ export function customerSummary(run){
     return {title,scope:patternScopes[p.patternScope]||'Scope not established',
       status:p.approvalStatus==='HUMAN_CONFIRMED_PATTERN'?'Human-confirmed candidate; not an approved change':'Review pending',
       action,independentCases:p.independentCaseCount,
-      supporting:rows.filter(r=>p.supportingCaseIds.includes(r.id)&&r.disposition==='DOCUMENTATION_REVIEW_CANDIDATE').map(r=>({title:r.title,forumUrl:r.forumUrl,officialLinks:r.officialLinks}))};
+      supporting:rows.filter(r=>p.supportingCaseIds.includes(r.id)&&r.disposition==='DOCUMENTATION_REVIEW_CANDIDATE').map(r=>({id:r.id,title:r.title,forumUrl:r.forumUrl,officialLinks:r.officialLinks}))};
   });
   const retained=rows.filter(r=>r.disposition==='NO_CHANGE_CANDIDATE').map(r=>({title:r.title,forumUrl:r.forumUrl}));
 
