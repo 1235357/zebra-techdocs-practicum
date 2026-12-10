@@ -623,12 +623,11 @@ function renderAnalyticsChartsSvg(run, patterns) {
 
   // Chart 1: Catherine's Editorial Actionability Breakdown
   const dispCard = renderHorizontalBarSvg(
-    'Catherine Goal: Editorial Disposition & Restraint',
+    'Case decisions (unique forum cases)',
     [
       { label: 'Review Candidates', count: patterns.reviewCandidateCount, color: '#d97706' },
       { label: 'Negative Controls', count: patterns.noChangeCount, color: '#16a34a' },
       { label: 'Unresolved / Capped', count: patterns.unresolvedCount, color: '#64748b' },
-      { label: 'Patterns (>=2 Cases)', count: patterns.establishedCandidatePatterns, color: '#0284c7' },
     ],
     total
   );
@@ -789,7 +788,7 @@ function renderPatternsAndExports(run) {
   summaryBar.appendChild(makeEl('span', 'pill pill-warn', `Review Candidates: ${patterns.reviewCandidateCount}`));
   summaryBar.appendChild(makeEl('span', 'pill pill-ok', `Negative Controls (No Edit): ${patterns.noChangeCount}`));
   summaryBar.appendChild(makeEl('span', 'pill', `Unresolved: ${patterns.unresolvedCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Patterns (>=2): ${patterns.establishedCandidatePatterns}`));
+  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Candidate patterns (separate count): ${patterns.establishedCandidatePatterns}`));
   container.appendChild(summaryBar);
 
   if (patterns.patterns.length > 0) {
@@ -819,7 +818,9 @@ function renderPatternsAndExports(run) {
       makeEl(
         'p',
         'muted',
-        'Zero documentation review candidates in this run — existing TechDocs sufficed or cases lacked exact-edition evidence.'
+        patterns.reviewCandidateCount > 0
+          ? 'Documentation review candidates exist, but no cross-case pattern has met the evidence threshold yet. Review individual cases below.'
+          : 'No documentation review candidates have been identified in this run so far. Review no-change and unresolved cases before drawing conclusions.'
       )
     );
   }
