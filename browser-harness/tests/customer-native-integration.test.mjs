@@ -204,3 +204,17 @@ test('native progress distinguishes completed, skipped, failed and unknown work'
  f({...r,status:'COMPLETED_PENDING_HUMAN_REVIEW'});assert.match(current,/human review pending/);assert.match(current,/not evidence approval/);
  f(null);assert.equal(progress.value,0);assert.equal(current,'No run selected.');
 });
+
+test('first-use report preview is separate from the launch and from current-run findings',()=>{
+ const html=fs.readFileSync(new URL('../extension/harness.html',import.meta.url),'utf8');
+ const example=html.match(/<details id="first-use-example"[\s\S]*?<\/details>/)?.[0];
+ assert.ok(example); assert.ok(html.indexOf(example)<html.indexOf('id="btn-launch-run"'));
+ assert.match(example,/no model needed/);assert.match(example,/not a new run/);
+ assert.match(example,/0 complete, 5 partial, 4 insufficient/);
+ assert.match(example,/separate from that replay/);
+ assert.equal((example.match(/data-example=/g)||[]).length,2);
+ const links=[...example.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(links.length,2);assert.ok(links.every(x=>new URL(x).hostname==='techdocs.zebra.com'));
+ assert.doesNotMatch(example,/<button|<input|<script|api.?key|campus/i);
+ assert.equal((example.match(/rel="noopener noreferrer"/g)||[]).length,2);
+});
