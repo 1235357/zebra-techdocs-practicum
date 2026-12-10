@@ -616,7 +616,7 @@ def build_upgraded_findings_section() -> str:
         '<h2 id="agent-progress-title">Optional Chrome extension for future forum reviews &amp; draft replies</h2>'
         '<p class="section-intro"><strong>Explore the workflow now, without installing the extension or connecting a model.</strong> The examples below are existing review artifacts, not new AI analyses. The extension is an optional future pilot, not a prerequisite for using the report.</p>'
         '<div class="bottom-line-box">'
-        '<p class="box-kicker">Try two contrasting decisions without installing anything</p>'
+        '<p class="box-kicker">Try the review in three steps</p><p>Compare two contrasting decisions without installing anything.</p>'
         '<div class="example-pair"><article class="example-box is-problem"><h3>Possible documentation change</h3>'
         '<ol class="clean-steps">'
         '<li><strong>Read the question.</strong> A developer asks how to transfer files from a device to a computer. <a href="https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer">Open the original forum question.</a></li>'
