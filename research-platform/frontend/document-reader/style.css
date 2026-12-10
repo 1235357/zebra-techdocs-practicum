@@ -231,3 +231,22 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 #findings .research-detail[open]{padding-bottom:1rem}
 #findings a:focus-visible,#findings summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(max-width:640px){#findings .portal-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}#findings .hero-actions{display:block}#findings .hero-actions .btn-primary{width:100%}#findings .archive-links{display:block}#findings .archive-links a{display:block}#findings .bottom-line-box{padding:1rem}#findings .portal-tab{min-height:44px}}
+
+
+/* Decision-first: three distinct pathways, accessible and responsive. */
+#findings h1{max-inline-size:35ch;font-size:clamp(2.1rem,3.4vw,3.3rem);line-height:1.1}
+#findings .hero-lead{max-inline-size:80ch}
+#findings .bottom-line-box.decision-first{border:0;background:transparent;padding:0;margin-block:.6rem 1.7rem}
+#findings .decision-first h2{font-size:clamp(1.5rem,2.4vw,2.05rem);font-weight:650;margin:.35rem 0}
+#findings .decision-intro{max-inline-size:85ch;margin-block:.45rem .9rem;color:var(--muted)}
+#findings .decision-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+#findings .decision-path{display:flex;flex-direction:column;min-width:0;padding:1.05rem;border-top:4px solid var(--path-accent);border-radius:.65rem;background:var(--path-bg)}
+#findings .path-before{--path-accent:#17685b;--path-bg:#eaf6f0}
+#findings .path-after{--path-accent:#184e91;--path-bg:#edf3fc}
+#findings .path-unknown{--path-accent:#80540f;--path-bg:#fff4df}
+#findings .path-label{font-size:.78rem;font-weight:750;color:var(--path-accent);margin:0 0 .45rem}
+#findings .decision-path h3{font-size:1.15rem;line-height:1.3;margin:0 0 .5rem;color:var(--ink)}
+#findings .decision-path p:not(.path-label){font-size:.93rem;line-height:1.5;margin:0 0 .6rem}
+#findings .decision-path a{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;color:var(--path-accent);font-weight:650;text-underline-offset:.18em}
+#findings .decision-limits{font-size:.89rem;color:var(--muted);margin:.9rem 0 0}
+@media(max-width:800px){#findings .decision-paths{grid-template-columns:1fr}#findings .decision-path{padding:.9rem}}
