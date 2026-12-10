@@ -690,6 +690,26 @@ function renderEventStream(run) {
   box.scrollTop = box.scrollHeight;
 }
 
+function revealCustomerCase(runId, caseId) {
+  const active = state.activeRun;
+  if (!active || active.runId !== runId || !Array.isArray(active.caseLedger)) return false;
+  const index = active.caseLedger.findIndex(c => c.id === caseId);
+  if (index < 0) return false;
+  state.caseFilter = 'ALL';
+  state.casePage = Math.floor(index / PAGE_SIZE);
+  for (const filter of document.querySelectorAll('.filter-tab')) {
+    const selected = filter.dataset.filter === 'ALL';
+    filter.classList.toggle('is-active', selected);
+    filter.setAttribute('aria-pressed', String(selected));
+  }
+  renderCaseCards(active);
+  const card = Array.from($('cases-container').querySelectorAll('.case-card')).find(c => c.dataset.caseId === caseId);
+  if (!card) return false;
+  card.focus();
+  card.scrollIntoView({block: 'start'});
+  return true;
+}
+
 function renderCustomerDecision(run) {
   const target = $('customer-result-summary');
   const button = $('btn-export-customer-md');
@@ -742,6 +762,12 @@ function renderCustomerDecision(run) {
       for (const row of pattern.supporting) {
         const item = makeEl('li', '');
         item.appendChild(link(row.forumUrl, row.title));
+        const review = makeEl('button', '', 'Review evidence and draft');
+        review.type = 'button';
+        review.addEventListener('click', () => {
+          if (!revealCustomerCase(run.runId, row.id)) review.textContent = 'Case not available in the selected run';
+        });
+        item.appendChild(review);
         if (row.officialLinks.length) {
           const sources = makeEl('ul', '');
           for (const [i, url] of row.officialLinks.entries()) {
@@ -910,6 +936,8 @@ function renderCaseCards(run) {
 
   for (const c of slice) {
     const card = makeEl('article', 'case-card');
+    card.dataset.caseId = c.id;
+    card.tabIndex = -1;
     const hdr = makeEl('div', 'case-card-header');
     hdr.appendChild(makeEl('span', 'case-title', `${c.id}: ${c.title || c.forum_url}`));
 
