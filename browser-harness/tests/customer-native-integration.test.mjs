@@ -146,3 +146,27 @@ test('launch readiness requires a current listed model and consent; stale probes
  consent.checked=true;state.launchPending=true;f.syncLaunchAvailability();assert.equal(button.disabled,true);
  assert.match(js,/launchEpoch !== state.modelProbeEpoch/);
 });
+
+test('pattern card shows public question and accepted official links together',()=>{
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const start=js.indexOf('function renderCustomerDecision(run) {'),end=js.indexOf('function renderPatternsAndExports',start);
+ const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],appendChild(c){this.children.push(c)}});
+ const summary=el('div','summary'),button={disabled:true};
+ const a={...run.caseLedger[0],finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',primaryTheme:'CONTRACT_TERMINOLOGY_CONSISTENCY'};
+ const b={...run.caseLedger[1],finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',primaryTheme:'CONTRACT_TERMINOLOGY_CONSISTENCY',verifiedClaims:[]};
+ const fixture={caseLedger:[a,b],humanReviews:[],status:'COMPLETED_PENDING_HUMAN_REVIEW'};
+ const expected=customerSummary(fixture);
+ const f=new Function('$','clearChildren','makeEl','customerSummary',js.slice(start,end)+';return renderCustomerDecision;')(id=>id==='customer-result-summary'?summary:button,e=>{e.children=[]},el,customerSummary);
+ f(fixture);
+ const flat=n=>[n,...n.children.flatMap(flat)];
+ const card=summary.children.find(c=>c.tag==='details');
+ assert.ok(card); assert.equal(card.children[0].tag,'summary');
+ const links=flat(card).filter(n=>n.tag==='a');
+ for(const row of expected.patternDetails[0].supporting){
+   assert.ok(links.some(l=>l.href===row.forumUrl&&l.text===row.title));
+   for(const u of row.officialLinks) assert.ok(links.some(l=>l.href===u));
+ }
+ assert.ok(links.every(a=>a.rel==='noopener noreferrer'));
+ assert.ok(flat(card).some(n=>n.text==='No accepted official citation recorded.'));
+ const md=renderCustomerMarkdown(expected); assert.match(md,/No accepted official citation recorded/);
+});
