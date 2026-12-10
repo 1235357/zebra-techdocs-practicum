@@ -1097,6 +1097,17 @@ def apply_customer_readme_transition(expected):
         result[path] = after
     return result
 
+# Exact read-only customer preview route and verification; prior layers remain immutable.
+CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209 = (('research-platform/backend/vercel_runtime.py', '9fe0de0f79ec2e7f007181698402b0d84f70fde8', '915440fea2473dc21691bafcebbf37b2501e6173'), ('research-platform/tests/test_android_integration.py', 'b64418bdedfb0c7c01d45c4647dbf006f262852f', 'e6c4286115fea0527136a587d8dbb62c28dfc9d5'), ('research-platform/tests/test_device_readiness.py', '657f27c30e3395113fd0d4c2c92e1330047cb2b0', '7aca7efaae40f4b7f4de774d47a26fe9edfba015'))
+
+def apply_customer_walkthrough_routing_transition(expected):
+    result = dict(expected)
+    for path, before, after in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
 def preservation_expectations_public_reader_20261113(historical, tc21, public_reader, root=ROOT):
     """Apply all three exact layers, then check every original-map file once."""
     expected = apply_public_reader_transitions_20261113(
@@ -1109,7 +1120,8 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_final_report_transition(expected)
     expected = apply_preview_report_transition(expected)
     expected = apply_customer_readme_transition(expected)
-    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209}
+    expected = apply_customer_walkthrough_routing_transition(expected)
+    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
         actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
@@ -2168,7 +2180,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_customer_readme_transition(apply_preview_report_transition(apply_final_report_transition(apply_integrated_report_transition(apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_customer_walkthrough_routing_transition(apply_customer_readme_transition(apply_preview_report_transition(apply_final_report_transition(apply_integrated_report_transition(apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2184,7 +2196,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
         self.assertEqual(BASELINE_BLOBS, original)
         self.assertEqual(set(current), set(original))
         self.assertEqual({p for p in original if current[p] != original[p]},
-                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209})
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209})
 
     def test_second_layer_metadata_and_chain_mutations(self):
         changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},

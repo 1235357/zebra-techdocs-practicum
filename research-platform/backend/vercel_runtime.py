@@ -64,7 +64,7 @@ def create_vercel_app(values=None):
         except (StartupError, OSError):
             return create_unavailable_preview_app(ROOT / "frontend")
     if (environment == "preview" and
-            values.get("VERCEL_GIT_COMMIT_REF") in ("dev/zebra-inline-figure-20261124", "dev/customer-report-swiss-preview-20261209")):
+            values.get("VERCEL_GIT_COMMIT_REF") in ("dev/zebra-inline-figure-20261124", "dev/customer-report-swiss-preview-20261209", "dev/customer-no-install-walkthrough-20261209")):
         # This existing presentation branch is a public, read-only review only.
         # Never initialize persistent Preview storage on this branch.
         if values.get("VERCEL_PROJECT_PRODUCTION_URL") != PUBLIC_HOST:

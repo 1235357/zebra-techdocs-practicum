@@ -194,7 +194,7 @@ def build_final_pdf_html() -> str:
         <strong>Real Confusion Today:</strong> On <code>DataWedge 15.0 · Get Config</code>, the Return Values table tells developers to read extra <code>GET_CONFIG_RESULT</code>, while the Java sample code right below checks <code>RESULT_GET_CONFIG</code>. On <code>StageNow 5.4–5.14 · File Manager</code>, <code>Target URI</code> (remote upload destination) says <em>"String containing the URI of the source file"</em>.
       </div>
       <div class="ex-keep">
-        <strong>When NOT to Edit:</strong> On <code>DataWedge 15.0 · Get Active Profile</code>, the overview, <code>RESULT_GET_ACTIVE_PROFILE</code> key, String type, and receiver sample code all match cleanly. Leave untouched.
+        <strong>Counterexample, limited to the return key:</strong> On <code>DataWedge 15.0 · Get Active Profile</code>, the return key and String type agree with the sample. Keep the key guidance, but review the sample: it checks the received intent and obtains extras through the Activity intent. Confirm the corrected example with engineering.
       </div>
     </div>
     <p style="margin-top:4px;font-size:8.4pt;"><strong>Writer Habit:</strong> Before publishing any API or StageNow CSP page, compare every key name, option description, and data type in the table against the sample code—and confirm actual product behavior with engineering whenever they disagree.</p>
@@ -410,6 +410,7 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '</section>'
 
+        '<details class="research-detail"><summary>How we reached these recommendations</summary><p><strong>What we compared:</strong> Editing one page per forum question is straightforward, but it can turn one-off requests into unnecessary documentation changes. A cited answer can help when information already exists, but cannot fill an evidence gap. Our review therefore separates these decisions and looks for repeated documentation conditions across cases.</p><ol class="clean-steps"><li>Start with public developer questions and identify the relevant product and version.</li><li>Compare the question with the official guide. Check whether the answer is available, the wording conflicts, or needed facts are missing.</li><li>Compare cases and counterexamples before suggesting a writer check. Preserve the source and edition so a reviewer can verify the result.</li></ol><p>This is a qualitative review, not a controlled comparison of model accuracy or support-volume reduction. <a href="/document-reader/methods.html">Read the evidence methodology</a> or <a href="#cases">inspect the case register</a>.</p></details>'
         '<section aria-labelledby="playbook-heading" class="report-block"><details id="patterns" class="research-detail"><summary>Four candidate writer checks with evidence and counterexamples</summary>'
         '<h2 id="playbook-heading">Four reusable pre-release checks for technical writers</h2>'
         '<p class="section-intro">These four candidate checks combine document observations and case review examples. Review edition applicability and confirm outcomes before adopting them across templates.</p>'
@@ -421,12 +422,12 @@ def build_upgraded_findings_section() -> str:
         '<div class="example-pair">'
         '<div class="example-box is-problem">'
         '<p class="ex-label">Evidence to review</p>'
-        '<p><strong>DataWedge 15.0 · Get Config:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/">live Get Config page</a>, the Return Values spec tells developers to read extra <code>"com.symbol.datawedge.api.GET_CONFIG_RESULT"</code>, while the Java receiver code right below checks <code>"com.symbol.datawedge.api.RESULT_GET_CONFIG"</code> (words reversed).</p>'
+        '<p><strong>DataWedge 15.0 · Get Config:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/">live Get Config page</a>, the Return Values spec tells developers to read extra <code>"com.symbol.datawedge.api.GET_CONFIG_RESULT"</code>, while the Java receiver code right below checks <code>"com.symbol.datawedge.api.RESULT_GET_CONFIG"</code> (words reversed). The same prose/example disagreement is visible in <a href="https://techdocs.zebra.com/datawedge/7-2/guide/api/getconfig/">7.2</a> and <a href="https://techdocs.zebra.com/datawedge/8-0/guide/api/getconfig/">8.0</a>. This suggests a lasting template issue, not three independent developer failures; engineering must verify the actual return key for each supported release.</p>'
         '<p><strong>StageNow 5.4–5.14 · File Manager:</strong> Even in current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/">StageNow 5.14 File Manager</a> (<a href="/document-reader/stagenow-filemgr54/index.html#target-uri">side-by-side edit preview</a>), <code>Target URI</code> (remote upload destination) states verbatim: <em>"String containing the URI of the source file"</em>.</p>'
         '</div>'
         '<div class="example-box is-keep">'
         '<p class="ex-label">When NOT to Edit (Already Clear)</p>'
-        '<p><strong>DataWedge 15.0 · Get Active Profile:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/">live Get Active Profile page</a>, the prose, <code>RESULT_GET_ACTIVE_PROFILE</code> key, String type, and receiver example all match cleanly. <strong>Keep unchanged.</strong></p>'
+        '<p><strong>DataWedge 15.0 · Get Active Profile:</strong> The <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/">live page</a> agrees on the result key and String type. <strong>Keep the key guidance, not necessarily the entire example.</strong> The example checks the received intent but reads extras through the Activity intent; <a href="https://developer.android.com/reference/android/app/Activity#getIntent()">Android distinguishes the Activity intent</a> from the broadcast. Ask engineering to verify the example; no device test is claimed.</p>'
         '<p class="writer-do"><strong>10-Second Release Check:</strong> Compare every parameter key, option description, and return type in the table against the runnable code sample—and confirm actual product behavior with engineering whenever they disagree.</p>'
         '</div>'
         '</div>'
@@ -608,7 +609,16 @@ def build_upgraded_findings_section() -> str:
         '<section id="agent-progress" aria-labelledby="agent-progress-title" class="report-block">'
         '<p class="eyebrow-tag">Optional pilot · Chrome Web Store review pending</p>'
         '<h2 id="agent-progress-title">Optional Chrome extension for future forum reviews &amp; draft replies</h2>'
-        '<p class="section-intro"><strong>You do not need to install anything to read or use our report.</strong> Every finding, side-by-side TechDocs preview, PDF, and Excel file is directly available on this site. For future releases, we also packaged our review workflow into an optional Chrome extension (<code>TechDocs Research Harness v0.56.0</code>) in case Zebra\'s documentation or engineering teams want to triage new public forum questions with the same safeguards.</p>'
+        '<p class="section-intro"><strong>Explore the workflow now, without installing the extension or connecting a model.</strong> The examples below are existing review artifacts, not new AI analyses. The extension is an optional future pilot, not a prerequisite for using the report.</p>'
+        '<div class="bottom-line-box">'
+        '<p class="box-kicker">Try the review in three steps</p>'
+        '<ol class="clean-steps">'
+        '<li><strong>Read the question.</strong> A developer asks how to transfer files from a device to a computer. <a href="https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer">Open the original forum question.</a></li>'
+        '<li><strong>Check the document.</strong> The current Target URI wording refers to the source instead of the destination. <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Inspect the proposed edit.</a> This is a document observation, not a reproduced device failure.</li>'
+        '<li><strong>Review the evidence and export.</strong> <a href="/document-reader/zebra-cases.xlsx" download>Download the case register</a> and find this example by ID <code>ZF-1307bb38010b04a6</code>. The register is a research artifact, not a new run or an approved change.</li>'
+        '</ol>'
+        '<p><strong>For a new live analysis:</strong> v0.56.0 is a submitted candidate; independent installation and external-customer operation are not verified. A model connection, explicit authorization, and human review are needed. Do not assume campus infrastructure is available.</p>'
+        '</div>'
 
         '<h3 class="subhead-clean">Answers to Zebra\'s practical cost, privacy &amp; maintenance questions</h3>'
         '<div class="cost-grid" role="list">'
@@ -619,19 +629,21 @@ def build_upgraded_findings_section() -> str:
         '<div class="cost-row" role="listitem"><span><strong>How much maintenance is involved, and how can we pilot it?</strong></span><span>Plain browser-standard JavaScript with <strong>zero third-party runtime packages</strong>; exports Excel (<code>.xlsx</code>), CSV, and Markdown directly</span><span>Maintenance includes site changes, provider changes, version coverage and review quality. Store publication and end-to-end acceptance are pending; the historical demo below is not an installation link.</span></div>'
         '</div>'
 
-        '<h3 class="subhead-clean">Historical prototype screenshots</h3>'
+        '<details class="research-detail">'
+        '<summary>Historical prototype screenshots (not the current installed experience)</summary>'
         '<div class="gallery-grid">'
         '<figure class="shot-card"><img src="/document-reader/harness-console-topology.png" alt="Chrome extension workspace showing automatic TechDocs page discovery and step-by-step quote verification"><figcaption><strong>Step-by-step workspace in Chrome:</strong> Paste public forum URLs (or capture an open tab), connect a Google Gemini or OpenAI API key, and review suggested version-specific evidence. The screenshot is from a prototype.</figcaption></figure>'
         '<figure class="shot-card"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Chrome extension showing Outcome 1 and Outcome 2 summary charts, copyable doc-cited forum reply draft, and exact source quote highlight"><figcaption><strong>Copy-ready forum replies &amp; quote verification:</strong> Highlights cases where existing docs already answer clearly, provides a one-click doc-cited forum reply draft, and presents source excerpts for reviewer verification.</figcaption></figure>'
         '</div>'
+        '</details>'
 
         '<section id="forge-demo" aria-labelledby="forge-demo-title" class="demo-box">'
         '<h3 id="forge-demo-title">56-second silent browser walkthrough &amp; project archives</h3>'
-        '<p>Recorded on December 6 from an earlier browser prototype (56 seconds, silent). Walks through a real public forum post, the official TechDocs guide, a draft review, cross-case comparison, and an opened Excel workbook export (no live model call or client-approved edit is implied).</p>'
+        '<p>Recorded on December 6 from an earlier browser prototype (56 seconds, silent). Walks through a real public forum post, the official TechDocs guide, a draft review, cross-case comparison, and an opened Excel workbook export (no live model call or client-approved edit is implied). The archived workbook records one provisional keep and eight unresolved cases, not nine verified fixes. Its historical campus-run fee statements do not estimate Zebra production cost.</p>'
         '<p class="demo-links">'
         '<a class="btn-secondary" href="https://github.com/1235357/zebra-public-site-archive/raw/refs/heads/main/FORGE_Actual_Browser_Demo_56s.mp4">Watch or download 56-second MP4</a>'
-        '<a class="btn-secondary" href="/document-reader/prospective-harness-workbook.xlsx" download>Sample Extension Output (.xlsx)</a>'
-        '<a class="btn-secondary" href="/document-reader/prospective-harness-matrix.csv" download>Sample Extension Output (.csv)</a>'
+        '<a class="btn-secondary" href="/document-reader/prospective-harness-workbook.xlsx" download>Historical nine-case run (.xlsx)</a>'
+        '<a class="btn-secondary" href="/document-reader/prospective-harness-matrix.csv" download>Historical nine-case matrix (.csv)</a>'
         '<a class="btn-secondary" href="/document-reader/privacy-policy.html">Extension Privacy Policy</a>'
         '</p>'
         '<p class="supporting"><strong>Additional reference archives:</strong> '
