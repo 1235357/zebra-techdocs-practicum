@@ -29,7 +29,7 @@
           <span>1. Quick Start &amp; Public EMC Sources</span>
           <span id="workspace-counts-pill" class="pill">0 Forum · 0 Docs</span>
         </h2>
-        <p class="muted">Zero-database browser workspace. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
+        <p class="muted">Browser-local workspace; no separate database to install. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
 
         <div class="btn-row">
           <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10-Case EMC Corpus</button>
@@ -134,7 +134,7 @@
 
       <section class="card" aria-labelledby="heading-workspace-maint">
         <h2 id="heading-workspace-maint">3. Local Storage, Cost &amp; Backup</h2>
-        <p class="muted">100% browser-local IndexedDB. Zero external database or server maintenance required.</p>
+        <p class="muted">Evidence and run records are stored in this browser. Model access, distribution, updates and review may still require time or cost.</p>
         <div class="btn-row">
           <button type="button" id="btn-check-storage">Measure Storage &amp; Cost</button>
           <button type="button" id="btn-export-bundle">Backup Workspace (.json)</button>
@@ -156,6 +156,11 @@
           </div>
         </h2>
 
+        <div class="run-progress">
+          <label for="run-stage-progress">Research stages finished</label>
+          <progress id="run-stage-progress" max="9" value="0" aria-describedby="run-progress-status"></progress>
+          <p id="run-progress-status" role="status" aria-atomic="true">No run selected.</p>
+        </div>
         <div id="metrics-bar" class="metrics-bar">
           <span>Run: none</span>
           <span>Status: IDLE</span>
