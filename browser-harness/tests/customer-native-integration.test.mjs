@@ -150,7 +150,7 @@ test('launch readiness requires a current listed model and consent; stale probes
 test('pattern card shows public question and accepted official links together',()=>{
  const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
  const start=js.indexOf('function renderCustomerDecision(run) {'),end=js.indexOf('function renderPatternsAndExports',start);
- const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],appendChild(c){this.children.push(c)}});
+ const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],handlers:{},appendChild(c){this.children.push(c)},addEventListener(k,fn){this.handlers[k]=fn}});
  const summary=el('div','summary'),button={disabled:true};
  const a={...run.caseLedger[0],finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',primaryTheme:'CONTRACT_TERMINOLOGY_CONSISTENCY'};
  const b={...run.caseLedger[1],finalDisposition:'DOCUMENTATION_REVIEW_CANDIDATE',primaryTheme:'CONTRACT_TERMINOLOGY_CONSISTENCY',verifiedClaims:[]};
@@ -167,6 +167,22 @@ test('pattern card shows public question and accepted official links together',(
    for(const u of row.officialLinks) assert.ok(links.some(l=>l.href===u));
  }
  assert.ok(links.every(a=>a.rel==='noopener noreferrer'));
+ assert.equal(flat(card).filter(n=>n.tag==='button'&&n.text==='Review evidence and draft').length,expected.patternDetails[0].supporting.length);
  assert.ok(flat(card).some(n=>n.text==='No accepted official citation recorded.'));
  const md=renderCustomerMarkdown(expected); assert.match(md,/No accepted official citation recorded/);
+});
+
+test('customer evidence navigation selects exact current-run case page and rejects stale runs',()=>{
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const start=js.indexOf('function revealCustomerCase('),end=js.indexOf('function renderCustomerDecision(',start);
+ const state={activeRun:{runId:'active',caseLedger:[{id:'a'},{id:'b'},{id:'c'}]},caseFilter:'UNRESOLVED',casePage:0};
+ let focused=false,scrolled=false,rendered=0;
+ const card={dataset:{caseId:'c'},focus(){focused=true},scrollIntoView(){scrolled=true}};
+ const filter={dataset:{filter:'ALL'},classList:{toggle(){}},setAttribute(k,v){this[k]=v}};
+ const doc={querySelectorAll:()=>[filter]};
+ const f=new Function('state','PAGE_SIZE','document','renderCaseCards','$',js.slice(start,end)+';return revealCustomerCase;')(state,2,doc,()=>rendered++,()=>({querySelectorAll:()=>[card]}));
+ assert.equal(f('previous','c'),false);assert.equal(rendered,0);assert.equal(state.caseFilter,'UNRESOLVED');
+ assert.equal(f('active','missing'),false);assert.equal(rendered,0);
+ assert.equal(f('active','c'),true);assert.equal(state.casePage,1);assert.equal(state.caseFilter,'ALL');
+ assert.equal(filter['aria-pressed'],'true');assert.equal(rendered,1);assert.equal(focused,true);assert.equal(scrolled,true);
 });
