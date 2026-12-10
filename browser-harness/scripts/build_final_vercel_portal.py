@@ -385,6 +385,7 @@ def build_upgraded_findings_section() -> str:
         '<li><strong>Fix the words.</strong> Start with StageNow Target URI and DataWedge Scanner Status. Their current text contradicts the purpose of the field. <a href="#live-techdocs-audit">Inspect the sources.</a></li><li><strong>Check the examples.</strong> Ask engineering to reconcile conflicting return keys and types, then reuse the check on related templates.</li>'
         '<li><strong>Trial cited support replies.</strong> When existing version-specific documentation is enough, draft a reply. When facts are missing, ask for them. Review every draft before use.</li>'
         '</ol>'
+        '<p><strong>Why start here?</strong> Four documentation page families across two product families show inconsistencies in three inspected editions each. <a href="#patterns">See the recurring pattern, evidence, and when not to edit.</a> These 12 page observations are not 12 independent forum questions.</p>'
         '</div>'
 
         '<details class="research-detail"><summary>Review scope and numbers</summary><div class="metrics kpi-hero" aria-label="Study summary numbers">'
@@ -422,8 +423,10 @@ def build_upgraded_findings_section() -> str:
         '<div class="example-pair">'
         '<div class="example-box is-problem">'
         '<p class="ex-label">Evidence to review</p>'
+        '<p><strong>DataWedge · Get DataWedge Status:</strong> In <a href="https://techdocs.zebra.com/datawedge/8-0/guide/api/getdatawedgestatus/">8.0</a>, <a href="https://techdocs.zebra.com/datawedge/11-3/guide/api/getdatawedgestatus/">11.3</a>, and <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getdatawedgestatus/">15.0</a>, the declared type is Bundle, but the description and example indicate a string. Confirm the actual return type with engineering.</p>'
+        '<p><strong>DataWedge · Get Scanner Status:</strong> In <a href="https://techdocs.zebra.com/datawedge/8-0/guide/api/getscannerstatus/">8.0</a>, <a href="https://techdocs.zebra.com/datawedge/11-3/guide/api/getscannerstatus/">11.3</a>, and <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/">15.0</a>, the return description refers to an active Profile rather than scanner status. Correct the description without replacing older editions\' documented state lists.</p>'
         '<p><strong>DataWedge 15.0 · Get Config:</strong> On the <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/">live Get Config page</a>, the Return Values spec tells developers to read extra <code>"com.symbol.datawedge.api.GET_CONFIG_RESULT"</code>, while the Java receiver code right below checks <code>"com.symbol.datawedge.api.RESULT_GET_CONFIG"</code> (words reversed). The same prose/example disagreement is visible in <a href="https://techdocs.zebra.com/datawedge/7-2/guide/api/getconfig/">7.2</a> and <a href="https://techdocs.zebra.com/datawedge/8-0/guide/api/getconfig/">8.0</a>. This suggests a lasting template issue, not three independent developer failures; engineering must verify the actual return key for each supported release.</p>'
-        '<p><strong>StageNow 5.4–5.14 · File Manager:</strong> Even in current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/">StageNow 5.14 File Manager</a> (<a href="/document-reader/stagenow-filemgr54/index.html#target-uri">side-by-side edit preview</a>), <code>Target URI</code> (remote upload destination) states verbatim: <em>"String containing the URI of the source file"</em>.</p>'
+        '<p><strong>StageNow 5.4–5.14 · File Manager:</strong> Even in current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">StageNow 5.14 File Manager</a> (<a href="/document-reader/stagenow-filemgr54/index.html#target-uri">side-by-side edit preview</a>), <code>Target URI</code> (remote upload destination) states verbatim: <em>"String containing the URI of the source file"</em>. The same mismatch appears in <a href="https://techdocs.zebra.com/stagenow/5-8/csp/file/#target-uri">5.8</a> and <a href="https://techdocs.zebra.com/stagenow/5-10/csp/file/#target-uri">5.10</a>. Confirm the accepted URI syntax and file-name interaction with engineering.</p>'
         '</div>'
         '<div class="example-box is-keep">'
         '<p class="ex-label">When NOT to Edit (Already Clear)</p>'
@@ -432,6 +435,8 @@ def build_upgraded_findings_section() -> str:
         '</div>'
         '</div>'
         '</article>'
+
+        '<p class="supporting"><strong>Evidence boundary:</strong> We inspected official documentation; we did not test devices or run a new model. We selected the sample because of known documentation concerns, so it does not estimate prevalence, establish why a forum post was created, or show a reduction in support tickets. Engineering and writer review remain necessary.</p>'
 
         # CHECK 2
         '<article class="playbook-card">'
