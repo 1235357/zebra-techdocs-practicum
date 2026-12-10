@@ -731,6 +731,29 @@ function renderCustomerDecision(run) {
     ]);
     target.appendChild(outcomes);
     msg(s.patterns ? `${s.patterns} candidate patterns; ${s.confirmedPatterns} human-confirmed candidates. Review supporting cases below.` : 'No recurring pattern established in this run.');
+    for (const pattern of s.patternDetails) {
+      const detail = makeEl('details', 'customer-outcome-card');
+      detail.appendChild(makeEl('summary', '', `${pattern.title} · ${pattern.independentCases} independent cases`));
+      detail.appendChild(makeEl('p', '', `${pattern.scope}. ${pattern.status}.`));
+      detail.appendChild(makeEl('p', '', `Next step: ${pattern.action}`));
+      const evidence = makeEl('ul', '');
+      const link = (url, label) => {
+        const a = makeEl('a', '', label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+      };
+      for (const row of pattern.supporting) {
+        const item = makeEl('li', '');
+        item.appendChild(link(row.forumUrl, row.title));
+        if (row.officialLinks.length) {
+          const sources = makeEl('ul', '');
+          for (const [i, url] of row.officialLinks.entries()) {
+            const source = makeEl('li', ''); source.appendChild(link(url, `Official source ${i+1}`)); sources.appendChild(source);
+          }
+          item.appendChild(sources);
+        } else item.appendChild(makeEl('p', '', 'No accepted official citation recorded.'));
+        evidence.appendChild(item);
+      }
+      detail.appendChild(evidence); target.appendChild(detail);
+    }
     msg('A retain decision does not prove that the answer is complete. Review source links and case evidence before approving any change.');
     button.disabled = false;
   } catch {
