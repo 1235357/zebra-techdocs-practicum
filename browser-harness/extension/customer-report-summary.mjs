@@ -51,7 +51,7 @@ export function customerSummary(run){
     return {title,scope:patternScopes[p.patternScope]||'Scope not established',
       status:p.approvalStatus==='HUMAN_CONFIRMED_PATTERN'?'Human-confirmed candidate; not an approved change':'Review pending',
       action,independentCases:p.independentCaseCount,
-      supporting:rows.filter(r=>p.supportingCaseIds.includes(r.id)&&r.disposition==='DOCUMENTATION_REVIEW_CANDIDATE').map(r=>({title:r.title,forumUrl:r.forumUrl}))};
+      supporting:rows.filter(r=>p.supportingCaseIds.includes(r.id)&&r.disposition==='DOCUMENTATION_REVIEW_CANDIDATE').map(r=>({title:r.title,forumUrl:r.forumUrl,officialLinks:r.officialLinks}))};
   });
   const retained=rows.filter(r=>r.disposition==='NO_CHANGE_CANDIDATE').map(r=>({title:r.title,forumUrl:r.forumUrl}));
 
@@ -60,7 +60,7 @@ export function customerSummary(run){
 export function renderCustomerMarkdown(summary){
   const safeId=id=>String(id).replace(/[^a-zA-Z0-9_-]/g,'');
   return ['# Customer review summary','','## Decision','',summary.decision,'',summary.status,'',`Cases reviewed: ${summary.total}.`,'','## Document improvement decisions','',...Object.entries(summary.doc).map(([k,v])=>`- ${docLabels[k]}: ${v}`),`- Candidate patterns: ${summary.patterns}; human-confirmed patterns: ${summary.confirmedPatterns}.`,`- Verified revision drafts: ${summary.verifiedDrafts??'Not established'}.`,'','## Patterns and counterexamples','',
-    ...(summary.patternDetails.length?summary.patternDetails.flatMap(p=>[`- **${p.title}** — ${p.independentCases} independent cases; ${p.scope}. ${p.status}.`,`  - Next step: ${p.action}`,...p.supporting.map(r=>`  - [${r.title}](${r.forumUrl})`)]):['No candidate pattern is established in this run.']),
+    ...(summary.patternDetails.length?summary.patternDetails.flatMap(p=>[`- **${p.title}** — ${p.independentCases} independent cases; ${p.scope}. ${p.status}.`,`  - Next step: ${p.action}`,...p.supporting.flatMap(r=>[`  - [${r.title}](${r.forumUrl})`,...(r.officialLinks.length?r.officialLinks.map((u,i)=>`    - [Official source ${i+1}](${u})`):['    - No accepted official citation recorded.'])])]):['No candidate pattern is established in this run.']),
     `Across this run: ${summary.retained.length} provisional retain case(s) and ${summary.doc.UNRESOLVED} unresolved case(s). These are not pattern-specific counterexamples.`,
     ...summary.retained.map(r=>`- [${r.title}](${r.forumUrl}) — provisional retain.`),'','## Support answerability','',...Object.entries(summary.answers).map(([k,v])=>`- ${answerLabels[k]||'Unknown or not assessed'}: ${v}`),'','A decision to retain existing documentation is not proof that a generated answer is complete.','', '## Case evidence','',...summary.rows.map(r=>`- [${r.title}](${r.forumUrl}) (${safeId(r.id)}) — ${docLabels[r.disposition]}; ${answerLabels[r.answer]||'Unknown'}; ${r.humanReviewed?'human decision recorded':'review pending'}.${r.officialLinks.length?' Archived cited sources: '+r.officialLinks.map((u,i)=>`[Source ${i+1}](${u})`).join(', ')+'.':' No accepted official citation recorded in the archived ledger.'}`),'','Internal audit retains full traces. This summary does not establish accuracy, device fixes, customer approval, or costs.'].join('\n');
 }
