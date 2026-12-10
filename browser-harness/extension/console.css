@@ -815,3 +815,9 @@ button.stage-node {
 .stage-node:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .stage-node[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--brand); }
 @media (prefers-reduced-motion: reduce) { .stage-node { transition:none; } }
+
+/* Native research progress: no fabricated percent or approval state. */
+.run-progress { display: grid; gap: .4rem; margin-block: .65rem; }
+.run-progress label { font-weight: 600; }
+.run-progress progress { inline-size: 100%; block-size: 1rem; accent-color: #176a58; }
+.run-progress p { margin: 0; color: var(--text-muted); }
