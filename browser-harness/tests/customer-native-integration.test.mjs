@@ -112,7 +112,7 @@ test('reopening a persisted workspace distinguishes local checkpoint from unknow
 test('customer decision UI renders distinct documentation and support metric groups with readable labels',()=>{
  const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
  const start=js.indexOf('function renderCustomerDecision(run) {'),end=js.indexOf('function renderPatternsAndExports',start);
- const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],appendChild(c){this.children.push(c)}});
+ const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],appendChild(c){this.children.push(c)},addEventListener(){}});
  const summary=el('div','summary'),button={disabled:true};
  const f=new Function('$','clearChildren','makeEl','customerSummary',js.slice(start,end)+';return renderCustomerDecision;')(
    id=>id==='customer-result-summary'?summary:button,e=>{e.children=[]},el,customerSummary);
@@ -217,4 +217,37 @@ test('first-use report preview is separate from the launch and from current-run 
  assert.equal(links.length,2);assert.ok(links.every(x=>new URL(x).hostname==='techdocs.zebra.com'));
  assert.doesNotMatch(example,/<button|<input|<script|api.?key|campus/i);
  assert.equal((example.match(/rel="noopener noreferrer"/g)||[]).length,2);
+});
+
+test('four plain-language workflow links lead to unique local sections without a model',()=>{
+ const h=fs.readFileSync(new URL('../extension/harness.html',import.meta.url),'utf8');
+ const nav=h.match(/<nav class="task-flow"[^>]*>([\s\S]*?)<\/nav>/)[1];
+ const links=[...nav.matchAll(/href="#([^"]+)"/g)].map(x=>x[1]);
+ assert.deepEqual(links,['heading-mission','heading-provider','heading-pipeline','heading-patterns-export']);
+ for(const id of links)assert.equal((h.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+ assert.match(h,/<title>TechDocs Research Console · source preview<\/title>/);
+ assert.match(h,/id="btn-launch-run"[^>]*disabled>Start research/);
+});
+
+test('archived zero-pattern run still exposes all nine public cases with true disposition and exact navigation',()=>{
+ const js=fs.readFileSync(new URL('../extension/console-ui.mjs',import.meta.url),'utf8');
+ const start=js.indexOf('function renderCustomerDecision(run) {'),end=js.indexOf('function renderPatternsAndExports',start);
+ const el=(tag,cls,text='')=>({tag,cls,text,dataset:{},children:[],handlers:{},appendChild(c){this.children.push(c)},addEventListener(k,fn){this.handlers[k]=fn}});
+ const summary=el('div','summary'),button={disabled:true},calls=[];
+ const f=new Function('$','clearChildren','makeEl','customerSummary','revealCustomerCase',js.slice(start,end)+';return renderCustomerDecision;')(
+ id=>id==='customer-result-summary'?summary:button,e=>{e.children=[]},el,customerSummary,(runId,caseId)=>{calls.push([runId,caseId]);return true;});
+ f(run);
+ const groups=summary.children.filter(c=>c.cls==='customer-case-group');
+ assert.equal(groups.length,2);
+ assert.deepEqual(groups.map(g=>g.children[0].text),['Resolve missing evidence · 8','Consider keeping current guidance · 1']);
+ const rows=groups.flatMap(g=>g.children[1].children);
+ assert.equal(rows.length,9);
+ for(const row of rows) {
+   assert.ok(row.children[0].href.startsWith('https://developer.zebra.com/'));
+   assert.equal(row.children[0].rel,'noopener noreferrer');
+   assert.equal(row.children[2].text,'Open case evidence');
+   row.children[2].handlers.click();
+ }
+ assert.deepEqual(new Set(calls.map(x=>x[1])),new Set(run.caseLedger.map(x=>x.id)));
+ assert.ok(calls.every(x=>x[0]===run.runId)); assert.equal(button.disabled,false);
 });

@@ -51,15 +51,15 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const inertParserDoc = createInertHtmlDocument(document);
 
 const STAGE_TITLES = Object.freeze({
-  PLANNER: '1. Planner',
-  COLLECTOR: '2. Collector',
-  TECHDOCS_SCOUT: '3. TechDocs Scout',
-  RETRIEVER: '4. Retriever',
-  ANALYST: '5. Analyst',
-  GOLDFISH_REVIEWER: '6. Goldfish',
-  QUALITY_GATE: '7. Quality Gate',
-  PATTERN_ANALYST: '8. Pattern Analyst',
-  WRITER: '9. Writer',
+  PLANNER: '1. Plan research',
+  COLLECTOR: '2. Collect questions',
+  TECHDOCS_SCOUT: '3. Find guides',
+  RETRIEVER: '4. Retrieve evidence',
+  ANALYST: '5. Assess answers',
+  GOLDFISH_REVIEWER: '6. Check conclusions',
+  QUALITY_GATE: '7. Verify evidence',
+  PATTERN_ANALYST: '8. Find patterns',
+  WRITER: '9. Draft report',
 });
 
 const STAGE_BADGES = Object.freeze({
@@ -778,6 +778,37 @@ function renderCustomerDecision(run) {
         evidence.appendChild(item);
       }
       detail.appendChild(evidence); target.appendChild(detail);
+    }
+    // The summary remains useful when no recurring pattern passes the gate.
+    // Every listed case is from this run's deduplicated public ledger.
+    const nextGroups = [
+      ['DOCUMENTATION_REVIEW_CANDIDATE', 'Review possible documentation changes'],
+      ['UNRESOLVED', 'Resolve missing evidence'],
+      ['NO_CHANGE_CANDIDATE', 'Consider keeping current guidance'],
+    ];
+    for (const [disposition, label] of nextGroups) {
+      const rows = s.rows.filter(row => row.disposition === disposition);
+      if (!rows.length) continue;
+      const detail = makeEl('details', 'customer-case-group');
+      detail.appendChild(makeEl('summary', '', label + ' · ' + rows.length));
+      const list = makeEl('ul', 'customer-case-actions');
+      for (const row of rows) {
+        const item = makeEl('li', 'customer-case-action');
+        const question = makeEl('a', '', row.title);
+        question.href = row.forumUrl; question.target = '_blank'; question.rel = 'noopener noreferrer';
+        item.appendChild(question);
+        const evidenceCount = row.officialLinks.length;
+        item.appendChild(makeEl('p', 'muted', (evidenceCount ? evidenceCount + ' accepted official source(s)' : 'No accepted official citation') + ' · ' + (row.humanReviewed ? 'human decision recorded' : 'human review pending')));
+        const action = makeEl('button', '', 'Open case evidence');
+        action.type = 'button';
+        action.addEventListener('click', () => {
+          if (!revealCustomerCase(run.runId, row.id)) action.textContent = 'Case unavailable in the selected run';
+        });
+        item.appendChild(action);
+        list.appendChild(item);
+      }
+      detail.appendChild(list);
+      target.appendChild(detail);
     }
     msg('A retain decision does not prove that the answer is complete. Review source links and case evidence before approving any change.');
     button.disabled = false;

@@ -832,3 +832,26 @@ button.stage-node {
 .example-outcomes h3 { font-size: 1rem; margin: 0 0 .4rem; }
 .example-outcomes p { margin: .4rem 0; line-height: 1.45; }
 .example-outcomes a { overflow-wrap: anywhere; }
+
+
+/* Explicit task navigation for both side panel and full-width workspace. */
+.task-flow{max-width:1520px;margin:0 auto;padding:12px 12px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.task-flow a{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;min-height:44px;border:1px solid #d5dde6;border-radius:8px;background:#fff;color:#142433;text-decoration:none;min-width:0}
+.task-flow a:hover{border-color:#0c4a6e;background:#f5f7fa}
+.task-flow a:focus-visible{outline:3px solid #0c4a6e;outline-offset:2px}
+.task-flow strong,.task-flow small{display:block;overflow-wrap:anywhere}
+.task-flow small{color:#526577;font-size:11px}
+.task-flow .step-index{width:24px;height:24px;display:grid;place-items:center;flex:0 0 24px;border-radius:6px;font-weight:700;background:#e8f2fc;color:#0c4a6e}
+.task-flow a:nth-child(2) .step-index{background:#eee7fa;color:#513388}
+.task-flow a:nth-child(3) .step-index{background:#fef6e4;color:#824d05}
+.task-flow a:nth-child(4) .step-index{background:#e6f6ee;color:#0b5d3b}
+#heading-mission,#heading-provider,#heading-pipeline,#heading-patterns-export{scroll-margin-top:8rem}
+@media(max-width:720px){.task-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.task-flow a{padding:8px}}
+
+.customer-case-group{margin-block:8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 12px}
+.customer-case-group summary{cursor:pointer;font-weight:650;min-height:32px;padding-block:4px;color:var(--brand)}
+.customer-case-group summary:focus-visible,.customer-case-action a:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.customer-case-actions{padding:0;list-style:none;margin:6px 0}
+.customer-case-action{padding-block:9px;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.customer-case-action button{min-height:40px}
+.case-card{scroll-margin-top:8rem}

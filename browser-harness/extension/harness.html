@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TechDocs Research Harness · Multi-Agent Audit (v0.56.0)</title>
+  <title>TechDocs Research Console · source preview</title>
   <link rel="stylesheet" href="console.css">
   <script type="module" src="console-ui.mjs"></script>
 </head>
@@ -21,12 +21,18 @@
     </div>
   </header>
 
+  <nav class="task-flow" aria-label="Research task steps">
+    <a href="#heading-mission"><span class="step-index">1</span><span><strong>Choose questions</strong><small>Public Zebra sources</small></span></a>
+    <a href="#heading-provider"><span class="step-index">2</span><span><strong>Start research</strong><small>Model and consent</small></span></a>
+    <a href="#heading-pipeline"><span class="step-index">3</span><span><strong>Track progress</strong><small>Pause, resume, inspect</small></span></a>
+    <a href="#heading-patterns-export"><span class="step-index">4</span><span><strong>Read results</strong><small>Decisions and evidence</small></span></a>
+  </nav>
   <main class="layout-grid">
     <!-- Left Column: Quick-Start Sources, API Key / Campus LLM & Launch Above-the-Fold -->
     <div class="col-stack">
       <section class="card" aria-labelledby="heading-mission">
         <h2 id="heading-mission">
-          <span>1. Quick Start &amp; Public EMC Sources</span>
+          <span>1. Choose the questions</span>
           <span id="workspace-counts-pill" class="pill">0 Forum · 0 Docs</span>
         </h2>
         <p class="muted">Browser-local workspace; no separate database to install. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
@@ -51,8 +57,8 @@
         </details>
 
         <div class="btn-row">
-          <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10-Case EMC Corpus</button>
-          <button type="button" id="btn-load-zero-url-scout" class="btn-info">Zero-URL Scout (4 Cases)</button>
+          <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10 example questions</button>
+          <button type="button" id="btn-load-zero-url-scout" class="btn-info">Find related docs for 4 examples</button>
         </div>
         <div class="btn-row">
           <button type="button" id="btn-capture-forum-tab">Capture Forum Tab</button>
@@ -109,7 +115,7 @@
       </section>
 
       <section class="card" aria-labelledby="heading-provider">
-        <h2 id="heading-provider">2. LLM API Key / Campus Endpoint &amp; Launch</h2>
+        <h2 id="heading-provider">2. Connect a model and start</h2>
         <label class="field-label" for="select-provider-preset">Provider Preset (Campus vLLM / Gemini / OpenAI)</label>
         <select id="select-provider-preset">
           <option value="campus_c3dgx0">Northwestern Campus vLLM (c3dgx0:8000 · Live Simulation)</option>
@@ -146,13 +152,13 @@
         </label>
 
         <div class="btn-row">
-          <button type="button" id="btn-launch-run" class="btn-primary btn-launch-wide" aria-describedby="launch-readiness" disabled>Launch 9-Role Multi-Agent Research</button>
+          <button type="button" id="btn-launch-run" class="btn-primary btn-launch-wide" aria-describedby="launch-readiness" disabled>Start research</button>
         </div>
         <p id="launch-readiness" class="muted" role="status">First connect a model and verify that it is listed.</p>
       </section>
 
       <section class="card" aria-labelledby="heading-workspace-maint">
-        <h2 id="heading-workspace-maint">3. Local Storage, Cost &amp; Backup</h2>
+        <h2 id="heading-workspace-maint">Local workspace, cost &amp; backup</h2>
         <p class="muted">Evidence and run records are stored in this browser. Model access, distribution, updates and review may still require time or cost.</p>
         <div class="btn-row">
           <button type="button" id="btn-check-storage">Measure Storage &amp; Cost</button>
@@ -218,11 +224,11 @@
             <option value="WRITER">Retry from WRITER</option>
           </select>
           <button type="button" id="btn-retry-stage" disabled>Retry Stage</button>
-          <button type="button" id="btn-append-followup" disabled>Append URLs</button>
+          <button type="button" id="btn-append-followup" disabled>Add follow-up sources</button>
         </div>
 
         <div id="event-stream" class="event-stream" role="log" aria-live="polite">
-          <div class="event-row">Ready. Click "Load 10-Case EMC Corpus" or "Zero-URL Scout (4 Cases)", confirm consent, and launch.</div>
+          <div class="event-row">Ready. Choose example questions or capture a public forum page, connect a model, confirm the scope, and start research.</div>
         </div>
       </section>
 
@@ -248,7 +254,7 @@
         </div>
 
         <details>
-          <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
+          <summary><strong>Read the full report and cost details</strong></summary>
           <pre id="markdown-report-preview" class="report-preview">Run multi-agent workflow to preview full client report.</pre>
         </details>
         </details>
@@ -256,7 +262,7 @@
 
       <section class="card" aria-labelledby="heading-cases">
         <h2 id="heading-cases">
-          <span>Case-by-Case Evidence, Goldfish Audit &amp; Human Adjudication</span>
+          <span>Review individual cases and evidence</span>
           <span id="cases-pagination-info" class="muted">0 cases</span>
         </h2>
 
