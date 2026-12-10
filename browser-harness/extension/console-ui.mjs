@@ -1163,8 +1163,28 @@ async function refreshRunHistorySelector(selectedRunId = null) {
   }
 }
 
+function renderRunProgress(run) {
+  const progress = $('run-stage-progress');
+  const status = $('run-progress-status');
+  if (!progress || !status) return;
+  const completed = STAGE_ORDER.filter(name => run?.stages?.[name]?.status === 'COMPLETED').length;
+  const skipped = STAGE_ORDER.filter(name => run?.stages?.[name]?.status === 'SKIPPED').length;
+  progress.max = STAGE_ORDER.length;
+  progress.value = completed + skipped;
+  const current = STAGE_TITLES[run?.currentStage] || 'No active stage';
+  const stateLabel = {
+    RUNNING: 'Running', PAUSED: 'Paused',
+    INTERRUPTED_NEEDS_DECISION: 'Interrupted; review before retrying',
+    COMPLETED_PENDING_HUMAN_REVIEW: 'Finished; human review pending',
+    FAILED: 'Failed', CANCELLED: 'Cancelled',
+  }[run?.status] || 'Status unavailable';
+  const message = run ? `${stateLabel}. ${completed} completed, ${skipped} skipped, out of ${STAGE_ORDER.length} stages. ${run.status === 'RUNNING' ? current : 'Stage completion is not evidence approval.'}` : 'No run selected.';
+  if (status.textContent !== message) status.textContent = message;
+}
+
 async function applyRunToUi(run) {
   state.activeRun = run;
+  renderRunProgress(run);
   await refreshWorkspaceCounts();
 
   if (!run) {
