@@ -14,14 +14,17 @@ import {
   ANSWERABILITY_VALUES,
   CLAIM_VERDICT_VALUES,
   DOMAIN_SKILLS,
+  EVIDENCE_ANSWER_PROVENANCE,
   HUMAN_FIND_APPLY_VALUES,
   PRIMARY_THEMES,
   WRITER_ACTION_VALUES,
+  buildEvidenceAnswer,
   buildHarnessCaseBatch,
   computeSkillCatalogDigest,
   createInertHtmlDocument,
   extractJsonPayload,
   prepareColdCasePromptPayload,
+  readEvidenceAnswer,
   scanUninspectedBlocksForCounterexamples,
   synthesizeCrossCasePatterns,
   verifyCaseClaimsAgainstEvidence,
@@ -766,7 +769,7 @@ export function createHarnessOrchestrator({
           draft.stages.TECHDOCS_SCOUT.finishedAt = new Date().toISOString();
           draft.stages.TECHDOCS_SCOUT.summary =
             scoutRes.totalNetworkFetches === 0
-              ? `All ${scoutRes.skippedCoveredAuthors} case(s) covered by local version-verified TechDocs (0 live hub crawls needed).`
+              ? `No live requests. ${scoutRes.skippedCoveredAuthors} case(s) had local version-matched TechDocs; ${scoutRes.perAuthorScout.filter(row => row.action === 'SKIPPED_NO_ROUTABLE_TARGET').length} had no routable version.`
               : `Auto-discovered ${scoutRes.admittedDocs.length} version-agreed TechDocs page(s) across ${scoutRes.hubsCrawled.length} edition hub(s) (${scoutRes.quarantinedDocs.length} quarantined).`;
           draft.currentStage = 'RETRIEVER';
           draft.events.push({
@@ -1479,16 +1482,17 @@ export function createHarnessOrchestrator({
             x => x.originRole === 'GOLDFISH' && x.hasExactEditionCitation
           );
 
-          const combinedVerified = [];
-          const seenQuoteText = new Set();
+          const verifiedByText = new Map();
           for (const vc of survivingWithRole) {
             const k = vc.text.toLowerCase();
-            if (seenQuoteText.has(k)) continue;
-            seenQuoteText.add(k);
-            combinedVerified.push(vc);
+            const existing = verifiedByText.get(k);
+            if (!existing || (!existing.hasExactEditionCitation && vc.hasExactEditionCitation)) {
+              verifiedByText.set(k, vc);
+            }
           }
+          const combinedVerified = [...verifiedByText.values()];
 
-          const hasSurvivingExactClaim = combinedVerified.some(x => x.hasExactEditionCitation);
+          const hasSurvivingExactClaim = analystHasSurvivingExact || goldfishHasSurvivingExact;
 
           let finalDisposition = 'UNRESOLVED';
           let finalHumanFindApply = 'INSUFFICIENT_EVIDENCE';
@@ -1532,7 +1536,7 @@ export function createHarnessOrchestrator({
                 : 'PARTIAL';
             primaryTheme = 'NO_DOCUMENTATION_CHANGE_NEEDED';
             gateReason = goldfish.counterexampleFound
-              ? `Goldfish counterexample verified existing documentation suffices: ${goldfish.counterexampleNote || 'explicitly covered in exact-edition excerpt.'}`
+              ? 'Goldfish proposed a counterexample with a surviving exact-edition citation.'
               : 'Both Analyst and Goldfish independently verified that existing exact-edition TechDocs suffice.';
           } else if (
             analyst.writerAction === 'REVIEW_CANDIDATE' &&
@@ -1571,6 +1575,17 @@ export function createHarnessOrchestrator({
             gateReason = `Conservative abstention: Analyst (${analyst.writerAction}) and stateless Goldfish (${goldfish.writerAction}) diverged; queued for human adjudication without forcing a defect label.`;
           }
 
+          // A verbatim quote establishes provenance. Free-form model replies can add
+          // uncited claims, so the case reply contains only the admitted source excerpts.
+          const canPrepareAnswer = finalAnswerability !== 'INSUFFICIENT' &&
+            caseItem.hasExactEditionEvidence && !caseItem.ambiguousPlatform;
+          const answerExcerpts = buildEvidenceAnswer({
+            ...caseItem,
+            answerability: finalAnswerability,
+            verifiedClaims: combinedVerified,
+          });
+          if (canPrepareAnswer && !answerExcerpts.size) finalAnswerability = 'INSUFFICIENT';
+
           return {
             id: caseItem.id,
             title: caseItem.title,
@@ -1597,10 +1612,9 @@ export function createHarnessOrchestrator({
             humanFindApply: finalHumanFindApply,
             answerability: finalAnswerability,
             primaryTheme,
-            cautiousAnswer:
-              goldfish.schemaValid && goldfish.cautiousAnswer
-                ? goldfish.cautiousAnswer
-                : analyst.cautiousAnswer,
+            cautiousAnswer: [...answerExcerpts.keys()].join('\n\n'),
+            cautiousAnswerProvenance: answerExcerpts.size ? EVIDENCE_ANSWER_PROVENANCE : null,
+            cautiousAnswerSources: [...new Set(answerExcerpts.values())],
             missingContext: goldfish.missingContext || analyst.missingContext,
             gateReason,
             writerGuidance: '',
@@ -1688,7 +1702,7 @@ export function createHarnessOrchestrator({
               humanFindApply: c.humanFindApply,
               answerability: c.answerability,
               primaryTheme: c.primaryTheme,
-              cautiousAnswer: c.cautiousAnswer,
+              cautiousAnswer: readEvidenceAnswer(c),
               missingContext: c.missingContext,
               exactEvidence: c.evidence
                 .filter(e => e.sourceScope === 'EXACT_EDITION_CANDIDATE')

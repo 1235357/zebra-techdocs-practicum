@@ -5,6 +5,7 @@ import {
   CLIENT_CSV_COLUMNS,
   excelColName,
   sanitizeExcelCellString,
+  buildHarnessAuditReport,
   buildHarnessMarkdownReport,
   buildHarnessCsv,
   buildHarnessXlsx,
@@ -18,6 +19,9 @@ import {
   importWorkspaceBundle,
 } from '../extension/harness-run-store.mjs';
 import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.mjs';
+
+const SOURCE_URL = 'https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/#weinre';
+const SOURCE_EXCERPT = 'Enterprise Browser 1.4 supports Weinre inspector';
 
 const SAMPLE_RUN = {
   schema: 'zebra-egm-harness-run/v1',
@@ -52,14 +56,16 @@ const SAMPLE_RUN = {
       answerability: 'PARTIAL',
       finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
       primaryTheme: 'TASK_PATH_FINDABILITY',
-      cautiousAnswer: 'Use Weinre in EB 1.4; GS1 group separator _x001d_ is preserved.',
+      cautiousAnswer: `“${SOURCE_EXCERPT}”\n${SOURCE_URL}`,
+      cautiousAnswerProvenance: 'QUALITY_GATE_VERIFIED_CLAIMS',
+      cautiousAnswerSources: [SOURCE_URL],
       missingContext: 'Android build.',
       gateReason: 'Analyst and Goldfish converged.',
       writerGuidance: 'Clarify DebugButtonsEnabled scope.',
       evidence: [
         {
           id: 'E1',
-          url: 'https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/#weinre',
+          url: SOURCE_URL,
           sourceScope: 'EXACT_EDITION_CANDIDATE',
           sourceEdition: '1.4',
           product: 'enterprise-browser',
@@ -73,23 +79,26 @@ const SAMPLE_RUN = {
         {
           id: 'C1',
           text: 'Enterprise Browser 1.4 supports Weinre inspector.',
+          quotesValid: true,
+          criticVerdict: 'SUPPORTED',
           citations: [
             {
               evidenceId: 'E1',
               valid: true,
-              url: 'https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/#weinre',
+              url: SOURCE_URL,
+              sourceScope: 'EXACT_EDITION_CANDIDATE',
               sourceDigest: 'd'.repeat(64),
               factsRawStart: 0,
-              factsRawEnd: 49,
-              quote: 'Enterprise Browser 1.4 supports Weinre inspector',
+              factsRawEnd: SOURCE_EXCERPT.length,
+              quote: SOURCE_EXCERPT,
             },
           ],
         },
       ],
       proposedRevisionDraft: {
-        targetUrl: 'https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/#weinre',
+        targetUrl: SOURCE_URL,
         sectionHeading: 'Debugging with Weinre',
-        originalExcerpt: 'Enterprise Browser 1.4 supports Weinre inspector',
+        originalExcerpt: SOURCE_EXCERPT,
         proposedWording: '[DRAFT — REQUIRES MAINTAINER & ENGINEERING VERIFICATION] Add note.',
         engineeringVerificationQuestion: 'Confirm WebView flag?',
       },
@@ -116,6 +125,7 @@ test('excelColName supports >26 columns and sanitizeExcelCellString handles form
 test('Markdown, 12-column UTF-8 BOM CSV, and 3-sheet OOXML .xlsx export cleanly with #anchor hyperlinks and zero empty <hyperlinks> (HC-09)', () => {
   const md = buildHarnessMarkdownReport(SAMPLE_RUN);
   assert.match(md, /Outcome A \(Pre-post Developer Find & Apply\)/);
+  assert.ok(md.includes(`  > “${SOURCE_EXCERPT}”\n  > <${SOURCE_URL}>`));
   assert.match(md, /Client Usage Cost & Maintenance Cost Guide/);
   assert.match(md, /\$0 \/ month/);
 
@@ -125,6 +135,7 @@ test('Markdown, 12-column UTF-8 BOM CSV, and 3-sheet OOXML .xlsx export cleanly 
   assert.equal(CLIENT_CSV_COLUMNS[0], 'Case Ref ID (Public Forum)');
   assert.match(csv, /Public forum — not an SPR/);
   assert.match(csv, /'=SUM\(1,2\)/);
+  assert.ok(csv.includes(`Evidence for review: ${SAMPLE_RUN.caseLedger[0].cautiousAnswer}`));
 
   const xlsx = buildHarnessXlsx(SAMPLE_RUN);
   assert.ok(xlsx.bytes instanceof Uint8Array);
@@ -142,13 +153,54 @@ test('Markdown, 12-column UTF-8 BOM CSV, and 3-sheet OOXML .xlsx export cleanly 
   assert.ok(!sheet1Part.includes('<hyperlinks>'), 'Empty <hyperlinks> omitted on sheet1');
   // Sheet 2 has 12-col autoFilter A1:L2 and #weinre external hyperlink
   assert.ok(rawZipText.includes('autoFilter ref="A1:L2"'));
-  assert.ok(rawZipText.includes('https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/#weinre'));
+  assert.ok(rawZipText.includes(SOURCE_URL));
+  assert.ok(rawZipText.includes(`Evidence for review: ${SAMPLE_RUN.caseLedger[0].cautiousAnswer}`));
   assert.ok(rawZipText.includes('Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"'));
 
   // Empty run with 0 links on all sheets also produces valid XLSX with zero <hyperlinks> tags
   const emptyXlsx = buildHarnessXlsx({ ...SAMPLE_RUN, caseLedger: [] });
   const emptyText = new TextDecoder().decode(emptyXlsx.bytes);
   assert.ok(!emptyText.includes('<hyperlinks>'));
+});
+
+test('Legacy model prose remains in role audit and is withheld from answer evidence exports', () => {
+  const original = SAMPLE_RUN.caseLedger[0];
+  const legacyText = 'Use Weinre in EB 1.4; GS1 group separator _x001d_ is preserved.';
+  const olderCase = {
+    ...original,
+    finalDisposition: 'NO_CHANGE_CANDIDATE',
+    cautiousAnswer: legacyText,
+    cautiousAnswerProvenance: undefined,
+    cautiousAnswerSources: undefined,
+    goldfishAssessment: { cautiousAnswer: legacyText },
+  };
+  const legacy = {
+    ...SAMPLE_RUN,
+    caseLedger: [olderCase],
+    patterns: { negativeControls: [{ caseId: olderCase.id, summary: legacyText }] },
+  };
+
+  const markdown = buildHarnessMarkdownReport(legacy);
+  const csv = buildHarnessCsv(legacy);
+  const xlsx = new TextDecoder().decode(buildHarnessXlsx(legacy).bytes);
+  for (const report of [markdown, csv, xlsx]) {
+    assert.ok(report.includes('This run has no answer excerpts that passed the evidence checks.'));
+    assert.doesNotMatch(report, /GS1 group separator/);
+  }
+
+  const audit = buildHarnessAuditReport(legacy);
+  assert.equal(audit.caseLedger[0].cautiousAnswer, null);
+  assert.deepEqual(audit.caseLedger[0].cautiousAnswerSources, []);
+  assert.equal(audit.caseLedger[0].goldfishAssessment.cautiousAnswer, legacyText);
+  assert.doesNotMatch(audit.patterns.negativeControls[0].summary, /GS1 group separator/);
+  assert.deepEqual(buildHarnessAuditReport(SAMPLE_RUN).caseLedger[0].cautiousAnswerSources, [SOURCE_URL]);
+
+  const mismatched = {
+    ...SAMPLE_RUN,
+    caseLedger: [{ ...original, cautiousAnswer: legacyText }],
+  };
+  assert.doesNotMatch(buildHarnessMarkdownReport(mismatched), /GS1 group separator/);
+  assert.equal(buildHarnessAuditReport(mismatched).caseLedger[0].cautiousAnswer, null);
 });
 
 test('Workspace Backup & Restore round-trips Official Docs, Forum Posts, Version Audits, and Runs with SHA-256 verification', async () => {

@@ -97,6 +97,42 @@ export const HUMAN_FIND_APPLY_VALUES = Object.freeze([
 ]);
 
 export const ANSWERABILITY_VALUES = Object.freeze(['COMPLETE', 'PARTIAL', 'INSUFFICIENT']);
+export const EVIDENCE_ANSWER_PROVENANCE = 'QUALITY_GATE_VERIFIED_CLAIMS';
+
+export function buildEvidenceAnswer(caseEntry) {
+  const excerpts = new Map();
+  if (!caseEntry?.hasExactEditionEvidence || caseEntry.ambiguousPlatform ||
+    !['COMPLETE', 'PARTIAL'].includes(caseEntry.answerability) ||
+    !Array.isArray(caseEntry.evidence) || !Array.isArray(caseEntry.verifiedClaims)) return excerpts;
+
+  const evidenceById = new Map(caseEntry.evidence.filter(Boolean).map(item => [item.id, item]));
+  for (const claim of caseEntry.verifiedClaims) {
+    if (!claim?.quotesValid || !Array.isArray(claim.citations) ||
+      ['UNKNOWN', 'CONTRADICTED'].includes(claim.criticVerdict)) continue;
+    for (const citation of claim.citations) {
+      if (!citation?.valid || citation.sourceScope !== 'EXACT_EDITION_CANDIDATE') continue;
+      const item = evidenceById.get(citation.evidenceId);
+      if (item?.sourceScope !== 'EXACT_EDITION_CANDIDATE' || typeof item.facts !== 'string' ||
+        typeof citation.quote !== 'string' || !isSubstantiveQuote(citation.quote) ||
+        !/^https:\/\/techdocs\.zebra\.com\/[a-z0-9/-]+(?:#[a-z0-9_.:-]+)?$/i.test(item.url)) continue;
+      const { factsRawStart: start, factsRawEnd: end } = citation;
+      if (!Number.isInteger(start) || !Number.isInteger(end) ||
+        start < 0 || end <= start || end > item.facts.length) continue;
+      const quote = item.facts.slice(start, end);
+      if (quote.replace(/\s+/g, ' ') !== citation.quote.replace(/\s+/g, ' ')) continue;
+      excerpts.set(`“${quote}”\n${item.url}`, item.url);
+      if (excerpts.size === 3) return excerpts;
+    }
+  }
+  return excerpts;
+}
+
+export function readEvidenceAnswer(caseEntry) {
+  if (caseEntry?.cautiousAnswerProvenance !== EVIDENCE_ANSWER_PROVENANCE) return '';
+  const reconstructed = [...buildEvidenceAnswer(caseEntry).keys()].join('\n\n');
+  return reconstructed === caseEntry.cautiousAnswer ? reconstructed : '';
+}
+
 export const WRITER_ACTION_VALUES = Object.freeze(['REVIEW_CANDIDATE', 'NO_CHANGE', 'INSUFFICIENT']);
 export const CLAIM_VERDICT_VALUES = Object.freeze(['SUPPORTED', 'CONTRADICTED', 'UNKNOWN']);
 export const HUMAN_DECISION_VALUES = Object.freeze([
@@ -607,6 +643,14 @@ export async function buildHarnessCaseBatch(
       r.candidateSources.length > 0 ? r.state : gr?.candidateSources?.length ? gr.state : r.state;
 
     if (!mergedCandidates.length) {
+      if (!r.currentMention && r.timeline.upgradeTargets.length) {
+        skipped.push({
+          forumUrl: r.forumUrl,
+          reason: 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN',
+          upgradeTargets: r.timeline.upgradeTargets.map(({ product, version }) => ({ product, version })),
+        });
+        continue;
+      }
       skipped.push({ forumUrl: r.forumUrl, reason: effectiveState || 'NO_MATCHING_SOURCE' });
       continue;
     }
@@ -1051,7 +1095,7 @@ export function synthesizeCrossCasePatterns(caseLedger = [], humanReviews = []) 
       forumUrl: c.forum_url,
       edition: c.edition,
       humanReviewed: c.humanReviewed,
-      summary: c.cautiousAnswer || 'Existing versioned documentation directly answers the question.',
+      summary: readEvidenceAnswer(c) || 'No version-matched answer excerpts recorded by the quality gate.',
     }));
 
   const unresolvedCounterCases = uniqueCases

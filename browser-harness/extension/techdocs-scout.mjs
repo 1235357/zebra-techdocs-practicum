@@ -55,8 +55,11 @@ export function buildEditionHubUrl(product, editionSlug) {
 export function deriveCandidateScoutTargets(authorReceipt, productScope = []) {
   const scopeSet = new Set(productScope);
   const timeline = interpretReportedVersions(authorReceipt);
-  if (!timeline?.current) {
-    return { timeline, targets: [], skipReason: 'NO_UNAMBIGUOUS_CURRENT_VERSION' };
+  if (!timeline.current) {
+    const skipReason = timeline.upgradeTargets.length
+      ? 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN'
+      : 'NO_UNAMBIGUOUS_CURRENT_VERSION';
+    return { timeline, targets: [], skipReason };
   }
 
   const { product: rawProduct, version: rawVersion } = timeline.current;
@@ -535,13 +538,17 @@ export async function scoutOfficialDocsForForumAuthors({
   for (const author of authors) {
     if (shouldStop() || totalNetworkFetches >= maxTotalFetches) break;
 
-    const { targets, skipReason } = deriveCandidateScoutTargets(author, productScope);
+    const { timeline, targets, skipReason } = deriveCandidateScoutTargets(author, productScope);
     if (targets.length === 0) {
-      perAuthorScout.push({
+      const auditRow = {
         forumUrl: author.sourceUrl,
         action: 'SKIPPED_NO_ROUTABLE_TARGET',
         reason: skipReason,
-      });
+      };
+      if (skipReason === 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN') {
+        auditRow.upgradeTargets = timeline.upgradeTargets.map(({ product, version }) => ({ product, version }));
+      }
+      perAuthorScout.push(auditRow);
       continue;
     }
 
