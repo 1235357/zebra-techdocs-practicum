@@ -30,6 +30,12 @@ test('Agent Continue hands off checked excerpts from the recorded public case an
   assert.equal(packet.installed_version_verified, false);
   assert.equal(packet.reported_version, entry.edition);
   assert.match(packet.reported_version, /enterprise browser 1\.4/i);
+  assert.equal(packet.reported_product, 'enterprise browser');
+  assert.equal(packet.reported_version_number, '1.4');
+  assert.equal(packet.route_state, entry.routeState);
+  assert.equal(packet.answerability, 'PARTIAL');
+  assert.equal(packet.question_truncated, false);
+  assert.match(config.queue[0].text, /PARTIAL is not a complete answer/);
   assert.deepEqual(packet.evidence, handoff.evidence);
   assert.ok(!config.queue[0].text.includes(audit.providerSnapshot.baseUrl));
   for (const excerpt of packet.evidence) {
@@ -48,4 +54,21 @@ test('Agent Continue hands off checked excerpts from the recorded public case an
   const anotherRun = await prepareAgentContinueHandoff(`${audit.runId}-another-run`, entry);
   assert.throws(() => parse(response, anotherRun), /different case or evidence handoff/);
   assert.throws(() => parse({ ...response, evidence_assessment: [{ evidence_id: excerpt.id, quote: `${excerpt.quote}!` }] }), /does not match/);
+
+  // A question may already have been clipped upstream, or exceed the handoff's own cap.
+  const packetOf = task => JSON.parse(task.settings.config.queue[0].text.split('\n').at(-1));
+  const upstreamClip = await prepareAgentContinueHandoff(audit.runId, { ...entry, questionTruncated: true });
+  assert.equal(packetOf(upstreamClip).question_truncated, true);
+  assert.notEqual(upstreamClip.handoffId, handoff.handoffId);
+  assert.throws(() => parse(response, upstreamClip), /different case or evidence handoff/);
+  const localClip = await prepareAgentContinueHandoff(audit.runId, { ...entry, question: 'x'.repeat(4001) });
+  assert.equal(packetOf(localClip).question.length, 4000);
+  assert.equal(packetOf(localClip).question_truncated, true);
+  const legacy = await prepareAgentContinueHandoff(audit.runId, { ...entry, questionTruncated: undefined });
+  assert.equal(packetOf(legacy).question_truncated, null);
+  assert.notEqual(legacy.handoffId, handoff.handoffId);
+  const complete = await prepareAgentContinueHandoff(audit.runId, { ...entry, answerability: 'COMPLETE' });
+  assert.equal(packetOf(complete).answerability, 'COMPLETE');
+  assert.notEqual(complete.handoffId, handoff.handoffId);
+  await assert.rejects(prepareAgentContinueHandoff(audit.runId, { ...entry, question: '   ' }), /nonempty public forum question/);
 });
