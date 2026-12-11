@@ -31,6 +31,7 @@ import {
   importWorkspaceBundle,
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
+import { prepareAgentContinueHandoff, readAgentContinueResult } from './agent-continue-handoff.mjs';
 import {
   buildHarnessAuditReport,
   buildHarnessMarkdownReport,
@@ -785,6 +786,47 @@ function openQuoteInspectorModal(caseEntry, citation) {
   }
 }
 
+function renderAgentContinueHandoff(runId, caseEntry) {
+  const panel = makeEl('details', 'outcome-b-text');
+  panel.appendChild(makeEl('summary', '', 'Agent Continue handoff'));
+  panel.appendChild(makeEl('p', 'muted', 'Export this public question and its checked excerpts. Import the file in Agent Continue Settings, review the task, then start it manually. Paste the resulting JSON here for review.'));
+  const download = makeEl('button', '', 'Export Agent Continue task');
+  download.type = 'button';
+  const input = makeEl('textarea', '');
+  input.rows = 4;
+  input.maxLength = 16000;
+  input.setAttribute('aria-label', 'Agent Continue result JSON');
+  const preview = makeEl('button', '', 'Review pasted result');
+  preview.type = 'button';
+  const status = makeEl('p', 'muted');
+  status.setAttribute('role', 'status');
+  const output = makeEl('p', 'outcome-b-text');
+  const clear = () => { status.textContent = ''; output.textContent = ''; };
+  input.addEventListener('input', clear);
+  download.addEventListener('click', async () => {
+    clear();
+    try {
+      const { settings } = await prepareAgentContinueHandoff(runId, caseEntry);
+      downloadBlob(JSON.stringify(settings, null, 2), 'zebra-agent-continue-task.json', 'application/json');
+      status.textContent = 'Task exported. Import it in Agent Continue to review before starting.';
+    } catch (error) { status.textContent = error.message; }
+  });
+  preview.addEventListener('click', async () => {
+    clear();
+    const pasted = input.value;
+    try {
+      const handoff = await prepareAgentContinueHandoff(runId, caseEntry);
+      if (input.value !== pasted) return;
+      const result = readAgentContinueResult(pasted, handoff);
+      status.textContent = 'Manual draft · unverified · preview only';
+      output.textContent = [result.answer, ...result.evidence.map(e => `“${e.quote}”\n${e.url}`),
+        ...result.unknowns.map(value => `Unknown: ${value}`), ...result.nextChecks.map(value => `Next check: ${value}`)].join('\n\n');
+    } catch (error) { if (input.value === pasted) status.textContent = error.message; }
+  });
+  panel.append(download, input, preview, status, output);
+  return panel;
+}
+
 function renderCaseCards(run) {
   const container = $('cases-container');
   clearChildren(container);
@@ -917,6 +959,7 @@ function renderCaseCards(run) {
         }
       }
       outBBox.appendChild(excerpts);
+      outBBox.appendChild(renderAgentContinueHandoff(run.runId, c));
     } else {
       outBBox.appendChild(makeEl('p', 'outcome-b-text', answerEvidence.description));
     }

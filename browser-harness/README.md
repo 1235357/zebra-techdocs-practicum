@@ -37,6 +37,12 @@
 
 ---
 
+## Agent Continue evidence handoff
+
+In a case card with verified answer excerpts, expand **Agent Continue handoff** and select **Export Agent Continue task**. The JSON contains the public forum question, its reported version context and the checked TechDocs excerpts with source URLs. Review the file before sharing it.
+
+In [Agent Continue](https://github.com/Spartina-Technology/agent-continue), open **Settings → Import JSON**, select the file, and review the destination conversation before starting the one-send task. Copy the response JSON back into the same case card and select **Review pasted result**. The card checks the case, the evidence handoff ID and quoted text. A matched response appears as an unverified local preview. It clears when the case view reloads and does not enter the answer ledger or reports.
+
 ## 2. Nine Agent Roles (`EGM Skills v2.1.0`)
 
 | # | Role | Responsibility |
