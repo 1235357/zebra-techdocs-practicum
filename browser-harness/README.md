@@ -37,6 +37,10 @@
 
 ---
 
+## Shareable customer review
+
+Select a saved run or complete a new review. **Review results** separates documentation decisions from recorded support answerability and shows how many cases have excerpts the current gate can reproduce. **Download shareable report (.html)** lets recipients review the decision, original forum links, version checks, and checked official excerpts without installing the extension or configuring a model. Review the file before sharing. This source candidate is not a published store update or a verified customer deployment. Detailed audit exports remain available separately.
+
 ## Agent Continue evidence handoff
 
 In a case card with verified answer excerpts, expand **Agent Continue handoff** and select **Export Agent Continue task**. The JSON contains the public forum question (up to 4,000 characters, with an explicit truncation or unknown-completeness flag), the reported product/version and routing context, the existing COMPLETE/PARTIAL answerability assessment, and checked TechDocs excerpts with source URLs. Installed version is not independently verified. A PARTIAL case must not be treated as a complete answer. Review the file before sharing it.
