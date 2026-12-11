@@ -4,8 +4,10 @@
 // ECMA-376 _x005F_xHHHH_ escaping, <=32K cell safe bound, and formula-prefix protection.
 
 import { csvCell } from './client-export.js';
+import { normalizeForumUrl } from './forum-author-intake.mjs';
 import {
   computeEffectiveCaseDisposition,
+  readEvidenceAnswer,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
 
@@ -28,6 +30,64 @@ const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const NS_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const NS_OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const utf8Enc = new TextEncoder();
+
+export function versionReviewRows(skippedCases = []) {
+  const rows = [];
+  if (!Array.isArray(skippedCases)) return rows;
+  for (const skipped of skippedCases) {
+    const { reason, forumUrl } = skipped || {};
+    const context = reason === 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN' ? ['Upgrade target', skipped.upgradeTargets]
+      : reason === 'BUILD_ARTIFACT_REPORTED_CURRENT_UNKNOWN' ? ['Build artifact', skipped.artifactVersions]
+      : reason === 'HISTORICAL_VERSION_REPORTED_CURRENT_UNKNOWN' ? ['Previously used version', skipped.historical]
+      : null;
+    if (!context || !Array.isArray(context[1])) continue;
+    const versions = context[1].filter(entry => /^[a-z ]+$/i.test(entry?.product) && /^\d+(?:\.\d+){1,3}$/.test(entry?.version))
+      .map(({ product, version }) => `${product} ${version}`);
+    if (!versions.length) continue;
+    try {
+      rows.push({ forumUrl: normalizeForumUrl(forumUrl), message: `${context[0]} (${versions.join(', ')}). Confirm the installed version before matching TechDocs.` });
+    } catch {
+      // A restored audit may contain an invalid forum URL.
+    }
+  }
+  return rows;
+}
+
+export function describeAnswerEvidence(caseEntry) {
+  const excerpts = readEvidenceAnswer(caseEntry);
+  if (excerpts) {
+    const sourceUrls = new Set(Array.isArray(caseEntry.cautiousAnswerSources) ? caseEntry.cautiousAnswerSources : []);
+    const excerptLines = excerpts.split('\n').map(text => ({
+      text,
+      sourceHref: sourceUrls.has(text) ? validateSafeTechDocsHyperlink(text) : null,
+    }));
+    return { excerpts, description: excerpts, excerptLines };
+  }
+  if (!caseEntry.hasExactEditionEvidence || caseEntry.ambiguousPlatform) {
+    return { excerpts, description: 'Version or platform applicability remains unresolved.' };
+  }
+  if (caseEntry.answerability === 'INSUFFICIENT') {
+    return { excerpts, description: 'The available evidence is insufficient for a candidate response.' };
+  }
+  return { excerpts, description: 'This run has no answer excerpts that passed the evidence checks.' };
+}
+
+export function buildHarnessAuditReport(run) {
+  const caseLedger = (run.caseLedger || []).map(c => {
+    const excerpts = readEvidenceAnswer(c);
+    return {
+      ...c,
+      cautiousAnswer: excerpts || null,
+      cautiousAnswerProvenance: excerpts ? c.cautiousAnswerProvenance : null,
+      cautiousAnswerSources: excerpts && Array.isArray(c.cautiousAnswerSources) ? c.cautiousAnswerSources : [],
+    };
+  });
+  const patterns = run.patterns && {
+    ...run.patterns,
+    negativeControls: synthesizeCrossCasePatterns(caseLedger, run.humanReviews).negativeControls,
+  };
+  return { ...run, caseLedger, patterns };
+}
 
 export function excelColName(zeroBasedIndex) {
   if (!Number.isInteger(zeroBasedIndex) || zeroBasedIndex < 0) {
@@ -244,8 +304,8 @@ function buildClientMatrixRows(run) {
 
     const breakdown = [
       `Outcome A (Pre-post Find/Apply): ${c.humanFindApply}.`,
-      `Outcome B (Grounded AI Answerability): ${c.answerability}.`,
-      `Summary: ${c.cautiousAnswer}`,
+      `Outcome B (Answerability): ${c.answerability}.`,
+      `Evidence for review: ${describeAnswerEvidence(c).description}`,
       `Missing/Unverified Context: ${c.missingContext}`,
       `Gate Audit: ${c.gateReason}`,
     ].join(' ');
@@ -344,6 +404,13 @@ export function buildHarnessMarkdownReport(run) {
   lines.push(`| Human-Confirmed Patterns | ${patterns.humanConfirmedPatterns} | Requires \`>= 2\` human \`APPROVE_CANDIDATE\` signoffs |`);
   lines.push('');
 
+  const versionReviews = versionReviewRows(run.skippedCases);
+  if (versionReviews.length) {
+    lines.push('### Cases needing installed version confirmation', '');
+    for (const { forumUrl, message } of versionReviews) lines.push(`- ${message} <${forumUrl}>`);
+    lines.push('');
+  }
+
   lines.push('## 2. Cross-Case Recurring Barrier Analysis & Proportionality');
   lines.push('');
   if (!patterns.patterns.length) {
@@ -364,7 +431,8 @@ export function buildHarnessMarkdownReport(run) {
   lines.push('');
   if (patterns.negativeControls.length) {
     for (const nc of patterns.negativeControls) {
-      lines.push(`- **Negative Control \`${nc.caseId}\` (${nc.edition}):** \`NO_CHANGE_CANDIDATE\` — ${nc.summary} (<${nc.forumUrl}>)`);
+      const summary = nc.summary.replace(/\s*\n\s*/g, ' ');
+      lines.push(`- **Negative Control \`${nc.caseId}\` (${nc.edition}):** \`NO_CHANGE_CANDIDATE\` — ${summary} (<${nc.forumUrl}>)`);
     }
   } else {
     lines.push('- *No `NO_CHANGE_CANDIDATE` cases in this batch.*');
@@ -386,7 +454,15 @@ export function buildHarnessMarkdownReport(run) {
     lines.push(`- **Outcome A (Pre-post Developer Find & Apply):** \`${c.humanFindApply}\``);
     lines.push(`- **Outcome B (Post-post AI Answerability):** \`${c.answerability}\``);
     lines.push(`- **Effective Disposition:** \`${eff.effectiveDisposition}\`${eff.humanReviewed ? ` *(Human Adjudicated: \`${eff.humanDecision}\`)*` : ' *(Model Candidate — Pending Human Review)*'}`);
-    lines.push(`- **Grounded Cautious Answer:** ${c.cautiousAnswer}`);
+    const answerEvidence = describeAnswerEvidence(c);
+    if (answerEvidence.excerpts) {
+      lines.push('- **Answer evidence for review** (confirm installed version and applicability before use)');
+      for (const { text, sourceHref } of answerEvidence.excerptLines) {
+        lines.push(sourceHref ? `  > <${sourceHref}>` : `  > ${text}`.trimEnd());
+      }
+    } else {
+      lines.push(`- **Answer evidence:** ${answerEvidence.description}`);
+    }
     lines.push(`- **Missing / Unverified Context:** ${c.missingContext}`);
     lines.push(`- **Quality Gate Rationale:** ${c.gateReason}`);
     if (c.writerGuidance) {

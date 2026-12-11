@@ -11,13 +11,18 @@ import {
 } from '../extension/techdocs-scout.mjs';
 import {
   ALLOWED_PRODUCTS,
+  buildHarnessCaseBatch,
   sanitizeHtmlForCspSafeParsing,
 } from '../extension/domain-skills.mjs';
 import { openOfficialDocumentStore } from '../extension/official-document-store.mjs';
+import { extractForumAuthorOnly } from '../extension/forum-author-intake.mjs';
+import { routeAuthorCases } from '../extension/forum-case-route.mjs';
 import { openForumAuthorStore } from '../extension/forum-author-store.mjs';
+import { VERIFIED_PUBLIC_FORUM_SNAPSHOTS } from '../extension/sample-public-pack.mjs';
 import { openVersionAuditStore } from '../extension/version-audit-store.mjs';
 import { openHarnessRunStore } from '../extension/harness-run-store.mjs';
 import { createHarnessOrchestrator } from '../extension/agent-orchestrator.mjs';
+import { buildHarnessMarkdownReport } from '../extension/harness-exporter.mjs';
 import { DEFAULT_CAMPUS_MODEL } from '../extension/llm-provider.mjs';
 import {
   createMemoryIndexedDB,
@@ -58,6 +63,89 @@ test('deriveCandidateScoutTargets handles exact 2-part, 3-part patch, StageNow h
   const outOfScope = deriveCandidateScoutTargets(exactAuthor, ['stagenow']);
   assert.equal(outOfScope.targets.length, 0);
   assert.equal(outOfScope.skipReason, 'PRODUCT_EXCLUDED_BY_SCOPE');
+});
+
+test('public forum upgrade target and build artifact remain separate from the installed version', async () => {
+  const doc = createMinimalDomDocument();
+  const loadAuthor = id => {
+    const snapshot = VERIFIED_PUBLIC_FORUM_SNAPSHOTS.find(entry => entry.id === id);
+    assert.ok(snapshot);
+    return extractForumAuthorOnly(snapshot.html, snapshot.url, doc);
+  };
+
+  const upgrade = loadAuthor('ZF-f7ca74dbf18efbf9');
+  const scout = deriveCandidateScoutTargets(upgrade, ALLOWED_PRODUCTS);
+  assert.equal(scout.skipReason, 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN');
+  assert.deepEqual(scout.targets, []);
+  assert.equal(scout.timeline.current, null);
+  assert.equal(scout.timeline.upgradeTargets.length, 1);
+  const [target] = scout.timeline.upgradeTargets;
+  assert.equal(target.product, 'enterprise browser');
+  assert.equal(target.version, '1.8');
+  assert.match(target.contexts[0], /my customer is just moving to EB 1\.8/i);
+  const [route] = routeAuthorCases([upgrade], []);
+  assert.equal(route.state, 'CLARIFY_VERSION');
+  assert.equal(route.currentMention, null);
+  assert.deepEqual(route.timeline.upgradeTargets, scout.timeline.upgradeTargets);
+  assert.deepEqual(await buildHarnessCaseBatch([upgrade]), {
+    batch: [],
+    skipped: [{
+      forumUrl: upgrade.sourceUrl,
+      reason: 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN',
+      upgradeTargets: [{ product: 'enterprise browser', version: '1.8' }],
+    }],
+  });
+
+  const idb = createMemoryIndexedDB();
+  const officialStore = await openOfficialDocumentStore(idb);
+  const auditStore = await openVersionAuditStore(idb);
+  const audit = await scoutOfficialDocsForForumAuthors({
+    authors: [upgrade],
+    productScope: ALLOWED_PRODUCTS,
+    officialStore,
+    auditStore,
+    doc,
+    fetchFn: url => assert.fail(`Unexpected TechDocs fetch for upgrade target: ${url}`),
+  });
+  assert.equal(audit.totalNetworkFetches, 0);
+  assert.deepEqual(audit.perAuthorScout, [{
+    forumUrl: upgrade.sourceUrl,
+    action: 'SKIPPED_NO_ROUTABLE_TARGET',
+    reason: 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN',
+    upgradeTargets: [{ product: 'enterprise browser', version: '1.8' }],
+  }]);
+  const artifact = loadAuthor('ZF-914ef9bfba2fa832');
+  const artifactRoute = deriveCandidateScoutTargets(artifact, ALLOWED_PRODUCTS);
+  assert.equal(artifactRoute.timeline.current, null);
+  assert.deepEqual(artifactRoute.targets, []);
+  assert.match(artifactRoute.timeline.artifactVersions[0].contexts[0], /looking for emdk-7\.6\.10\.jar/i);
+  const artifactGap = {
+    forumUrl: artifact.sourceUrl,
+    reason: 'BUILD_ARTIFACT_REPORTED_CURRENT_UNKNOWN',
+    artifactVersions: [{ product: 'emdk', version: '7.6.10' }],
+  };
+  assert.deepEqual(await buildHarnessCaseBatch([artifact]), { batch: [], skipped: [artifactGap] });
+  const artifactAudit = await scoutOfficialDocsForForumAuthors({
+    authors: [artifact], productScope: ALLOWED_PRODUCTS, officialStore, auditStore, doc,
+    fetchFn: url => assert.fail(`Unexpected TechDocs fetch for build artifact: ${url}`),
+  });
+  assert.equal(artifactAudit.totalNetworkFetches, 0);
+  assert.deepEqual(artifactAudit.perAuthorScout, [{ ...artifactGap, action: 'SKIPPED_NO_ROUTABLE_TARGET' }]);
+  const report = buildHarnessMarkdownReport({ skippedCases: [artifactGap, ...(await buildHarnessCaseBatch([upgrade])).skipped] });
+  assert.ok(report.includes(`Build artifact (emdk 7.6.10). Confirm the installed version before matching TechDocs. <${artifact.sourceUrl}>`));
+  assert.ok(report.includes(`Upgrade target (enterprise browser 1.8). Confirm the installed version before matching TechDocs. <${upgrade.sourceUrl}>`));
+  officialStore.close();
+  auditStore.close();
+
+  const existing = deriveCandidateScoutTargets(loadAuthor('ZF-bbb6d2a4311aaed3'), ALLOWED_PRODUCTS);
+  assert.equal(existing.timeline.current.version, '1.4');
+  assert.equal(existing.targets[0].editionDot, '1.4');
+  const installedSdk = deriveCandidateScoutTargets(loadAuthor('ZF-6784026965e8cbd0'), ALLOWED_PRODUCTS);
+  assert.equal(installedSdk.timeline.current.version, '4.0');
+  const reportedHistory = deriveCandidateScoutTargets(loadAuthor('ZF-57e81a42a1c440ca'), ALLOWED_PRODUCTS);
+  assert.equal(reportedHistory.timeline.current.version, '11.4.122');
+  assert.equal(reportedHistory.timeline.historical[0].version, '7.6');
+  assert.equal(reportedHistory.targets[0].isExactTwoPartProductAndVersion, false);
 });
 
 test('extractSameEditionTechDocsLinks and scoreTechDocsCandidateUrls enforce same-edition boundaries and technical specificity', () => {

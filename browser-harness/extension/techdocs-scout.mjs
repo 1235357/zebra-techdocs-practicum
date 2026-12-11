@@ -6,7 +6,7 @@
 
 import { officialLocator, fetchOfficialHtml } from './official-document-intake.mjs';
 import { auditVersionLabelHtml } from './version-label-audit.mjs';
-import { interpretReportedVersions } from './reported-version-timeline.mjs';
+import { interpretReportedVersions, versionRoutingGap } from './reported-version-timeline.mjs';
 
 const PRODUCT_SLUG_MAP = Object.freeze({
   'datawedge': ['datawedge'],
@@ -55,8 +55,9 @@ export function buildEditionHubUrl(product, editionSlug) {
 export function deriveCandidateScoutTargets(authorReceipt, productScope = []) {
   const scopeSet = new Set(productScope);
   const timeline = interpretReportedVersions(authorReceipt);
-  if (!timeline?.current) {
-    return { timeline, targets: [], skipReason: 'NO_UNAMBIGUOUS_CURRENT_VERSION' };
+  if (!timeline.current) {
+    const skipReason = versionRoutingGap(timeline)?.reason || 'NO_UNAMBIGUOUS_CURRENT_VERSION';
+    return { timeline, targets: [], skipReason };
   }
 
   const { product: rawProduct, version: rawVersion } = timeline.current;
@@ -535,13 +536,15 @@ export async function scoutOfficialDocsForForumAuthors({
   for (const author of authors) {
     if (shouldStop() || totalNetworkFetches >= maxTotalFetches) break;
 
-    const { targets, skipReason } = deriveCandidateScoutTargets(author, productScope);
+    const { timeline, targets, skipReason } = deriveCandidateScoutTargets(author, productScope);
     if (targets.length === 0) {
-      perAuthorScout.push({
+      const auditRow = {
         forumUrl: author.sourceUrl,
         action: 'SKIPPED_NO_ROUTABLE_TARGET',
         reason: skipReason,
-      });
+      };
+      Object.assign(auditRow, versionRoutingGap(timeline));
+      perAuthorScout.push(auditRow);
       continue;
     }
 

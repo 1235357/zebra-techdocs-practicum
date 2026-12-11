@@ -301,10 +301,19 @@ test('8-Role Orchestrator executes end-to-end with strict Goldfish cold isolatio
 
   assert.equal(ehs.finalDisposition, 'NO_CHANGE_CANDIDATE');
   assert.equal(ehs.proposedRevisionDraft, null);
+  const linkRemovalUrl = 'https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval';
+  assert.equal(ehs.cautiousAnswerProvenance, 'QUALITY_GATE_VERIFIED_CLAIMS');
+  assert.deepEqual(ehs.cautiousAnswerSources, [linkRemovalUrl]);
+  assert.equal(ehs.cautiousAnswer,
+    `“delete the corresponding link entries inside the links section of enterprisehomescreen.xml”\n${linkRemovalUrl}`);
+  assert.equal(ehs.goldfishAssessment.cautiousAnswer, 'Delete the link entries in enterprisehomescreen.xml.');
 
   // Bare EMDK 7.6.10 must be capped at UNRESOLVED even though mock model returned REVIEW_CANDIDATE!
   assert.equal(emdk.finalDisposition, 'UNRESOLVED');
   assert.equal(emdk.proposedRevisionDraft, null);
+  assert.equal(emdk.cautiousAnswer, '');
+  assert.equal(emdk.cautiousAnswerProvenance, null);
+  assert.deepEqual(emdk.cautiousAnswerSources, []);
 
   // Only 1 review candidate -> NO_PATTERN_ESTABLISHED (prevents fake pattern!)
   assert.equal(finishedRun.patterns.establishedCandidatePatterns, 0);
@@ -639,6 +648,7 @@ test('Per-role claim provenance prevents unverified Goldfish counterexample from
         );
       }
       const wIn = JSON.parse(usr.match(/JSON:\s*(\{[\s\S]*?\})\n\nReturn ONLY/)[1]);
+      assert.ok(!wIn.cases[0].cautiousAnswer.includes('Fabricated.'));
       return new Response(
         JSON.stringify({
           model: DEFAULT_CAMPUS_MODEL,
@@ -674,5 +684,11 @@ test('Per-role claim provenance prevents unverified Goldfish counterexample from
   });
 
   // Goldfish claimed NO_CHANGE + counterexampleFound=true, but its quote was fabricated -> MUST NOT become NO_CHANGE_CANDIDATE!
-  assert.equal(res.caseLedger[0].finalDisposition, 'UNRESOLVED');
+  const entry = res.caseLedger[0];
+  assert.equal(entry.finalDisposition, 'UNRESOLVED');
+  assert.equal(entry.answerability, 'PARTIAL');
+  assert.equal(entry.cautiousAnswerProvenance, 'QUALITY_GATE_VERIFIED_CLAIMS');
+  assert.match(entry.cautiousAnswer, /delete the corresponding link entries inside the links section/);
+  assert.doesNotMatch(entry.cautiousAnswer, /Fabricated|Hallucinated/);
+  assert.equal(entry.goldfishAssessment.cautiousAnswer, 'Fabricated.');
 });

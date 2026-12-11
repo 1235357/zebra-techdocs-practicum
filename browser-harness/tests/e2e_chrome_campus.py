@@ -232,7 +232,7 @@ def run_e2e():
                 page.fill("#input-max-calls", "18")
                 page.evaluate("() => { document.getElementById('details-advanced-scope').open = false; }")
                 page.check("#input-public-consent")
-                print("[4/11] Launching Scenario A: Zero-URL Autonomous TechDocs Scout (4 exact-edition forum posts, 0 manual TechDocs URLs)...", flush=True)
+                print("[4/11] Launching Scenario A: Zero-URL Autonomous TechDocs Scout (4 forum posts, 0 manual TechDocs URLs)...", flush=True)
                 page.click("#btn-launch-run")
                 page.wait_for_timeout(1500)
                 wait_for_run_completion(page, "Scenario A", timeout_s=240)
@@ -247,8 +247,8 @@ def run_e2e():
                 assert "Scout Telemetry:" in telemetry_txt and "https://techdocs.zebra.com/" in telemetry_txt, (
                     f"Expected scout telemetry with live discovered URLs, got: {telemetry_txt}"
                 )
-                assert "across 4 edition hub(s)" in telemetry_txt, (
-                    f"Expected all 4 exact-edition hubs to be crawled without budget starvation, got: {telemetry_txt}"
+                assert "across 3 edition hub(s)" in telemetry_txt, (
+                    f"Expected the 3 routable editions to be crawled, got: {telemetry_txt}"
                 )
                 page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_03_zero_url_scout_completed.png"), full_page=False)
                 receipt["checks"]["zeroUrlAutonomousScoutRun"] = {
@@ -256,6 +256,8 @@ def run_e2e():
                     "workspaceCountsAfterScout": workspace_after_scout,
                     "telemetrySample": telemetry_txt[:450],
                 }
+                page.locator('#legion-topology-svg-wrap g.svg-agent-group[data-stage="RETRIEVER"]').click()
+                assert "Upgrade target (enterprise browser 1.8)" in page.locator("#stage-telemetry-box").text_content()
                 print("[5/11] Verified interactive SVG TECHDOCS_SCOUT telemetry drawer.")
 
                 # [6/11] Test Open-Tab DOM Capture in Full-Tab mode (positive EHS 2.8 + quarantined StageNow 5.4)
@@ -411,9 +413,15 @@ def run_e2e():
                 csv_bytes = (DELIVERABLES_DIR / "Zebra_EMC_Client_Matrix.csv").read_bytes()
 
                 assert audit_data["status"] == "COMPLETED_PENDING_HUMAN_REVIEW"
-                # 9 cases evaluated + 1 honestly skipped/quarantined on live MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED (emdk-for-xamarin/8-0/guide/about/)!
-                assert len(audit_data["caseLedger"]) == 9, f"Expected 9 evaluated cases, got {len(audit_data['caseLedger'])}"
-                assert len(audit_data.get("skippedCases", [])) == 1, f"Expected 1 honestly skipped/quarantined case, got {audit_data.get('skippedCases')}"
+                evaluated = {entry["forum_url"] for entry in audit_data["caseLedger"]}
+                skipped = {entry["forumUrl"]: entry for entry in audit_data["skippedCases"]}
+                assert not evaluated.intersection(skipped)
+                assert len(evaluated) + len(skipped) == 10, (evaluated, skipped)
+                for topic, reason in [
+                    ("i-am-looking-emdk-7610jar-file", "BUILD_ARTIFACT_REPORTED_CURRENT_UNKNOWN"),
+                    ("enterprise-browser-18-windows-mobile-and-viewport-question", "UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN"),
+                ]:
+                    assert skipped[f"https://developer.zebra.com/content/{topic}"]["reason"] == reason
                 quarantined_list = audit_data.get("collectorSummary", {}).get("quarantinedOfficial", [])
                 assert any(
                     "emdk-for-xamarin/8-0/guide/about/" in q.get("url", "")
@@ -423,7 +431,6 @@ def run_e2e():
 
                 # Verify patch-family / bare-EMDK cases were capped at UNRESOLVED (anti-fake-pattern proof!)
                 for needle, label in [
-                    ("7.6.10", "Bare EMDK 7.6.10"),
                     ("11.4.122", "Patch-unverified DataWedge 11.4.122"),
                     ("3.7.1.7", "Patch-unverified Enterprise Browser 3.7.1.7"),
                     ("4.2", "Bare EMDK 4.2"),
@@ -455,10 +462,10 @@ def run_e2e():
                             )
                             verified_quote_count += 1
 
-                # Verify CSV UTF-8 BOM + header + 9 evaluated case rows + 12 columns
+                # Verify CSV UTF-8 BOM, one row per evaluated case, and 12 columns.
                 assert csv_bytes.startswith(b"\xef\xbb\xbf"), "CSV must start with UTF-8 BOM"
                 csv_rows = list(csv.reader(io.StringIO(csv_bytes.decode("utf-8-sig"))))
-                assert len(csv_rows) == 10, f"Expected header + 9 case rows, got {len(csv_rows)}"
+                assert len(csv_rows) == 1 + len(evaluated)
                 assert len(csv_rows[0]) == 12
                 assert csv_rows[0][0] == "Case Ref ID (Public Forum)"
                 for row in csv_rows[1:]:
@@ -472,7 +479,7 @@ def run_e2e():
                     "Evidence_and_Audit",
                 ]
                 ws_matrix = wb["Case_Review_Matrix"]
-                assert ws_matrix.max_row == 10
+                assert ws_matrix.max_row == 1 + len(evaluated)
                 assert ws_matrix.max_column == 12
                 assert ws_matrix["A1"].value == "Case Ref ID (Public Forum)"
                 assert ws_matrix["G2"].value == "Public forum — not an SPR"

@@ -32,10 +32,13 @@ import {
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
 import {
+  buildHarnessAuditReport,
   buildHarnessMarkdownReport,
   buildHarnessCsv,
   buildHarnessXlsx,
   buildUsageAndMaintenanceCostSummary,
+  describeAnswerEvidence,
+  versionReviewRows,
 } from './harness-exporter.mjs';
 import {
   VERIFIED_PUBLIC_FORUM_SNAPSHOTS,
@@ -228,6 +231,11 @@ function renderStageTelemetry(run) {
     );
     for (const ad of (ss.admittedDocs || []).slice(0, 6)) {
       lines.push(`  + [${ad.edition}] ${ad.url}`);
+    }
+  }
+  if (stName === 'RETRIEVER') {
+    for (const { forumUrl, message } of versionReviewRows(run?.skippedCases)) {
+      lines.push(`${message} ${forumUrl}`);
     }
   }
 
@@ -833,7 +841,7 @@ function renderCaseCards(run) {
     const kv = makeEl('div', 'kv-grid');
     kv.appendChild(makeEl('div', '', `Edition: ${c.edition}`));
     kv.appendChild(makeEl('div', '', `Outcome A (Find/Apply): ${c.humanFindApply}`));
-    kv.appendChild(makeEl('div', '', `Outcome B (AI Answer): ${c.answerability}`));
+    kv.appendChild(makeEl('div', '', `Recorded Answerability: ${c.answerability}`));
     kv.appendChild(
       makeEl(
         'div',
@@ -856,51 +864,62 @@ function renderCaseCards(run) {
     forumLinkP.appendChild(aForum);
     card.appendChild(forumLinkP);
 
-    // Outcome B (Raj Goal): Highlighted Grounded Forum Reply Draft with 1-click copy
+    const answerEvidence = describeAnswerEvidence(c);
     const outBBox = makeEl('div', 'outcome-b-box');
     const outBHdr = makeEl('div', 'outcome-b-header');
-    const outBTitle = makeEl('span', 'outcome-b-label', 'Outcome B · Grounded Forum Reply Draft');
+    const outBTitle = makeEl('span', 'outcome-b-label', 'Outcome B · Answer Evidence');
     outBHdr.appendChild(outBTitle);
 
     const outBActions = makeEl('div', 'btn-row');
-    const ansTone =
-      c.answerability === 'COMPLETE' ? 'ok' : c.answerability === 'PARTIAL' ? 'warn' : 'neutral';
+    let label = 'Excerpts Unavailable';
+    let tone = 'neutral';
+    if (answerEvidence.excerpts) {
+      label = c.answerability === 'COMPLETE' ? 'Complete (Review Required)' : 'Partial (Review Required)';
+      tone = c.answerability === 'COMPLETE' ? 'ok' : 'warn';
+    }
     const ansPill = makeEl('span', '');
-    setStatusPill(
-      ansPill,
-      c.answerability === 'COMPLETE'
-        ? 'AI Complete (Review Ready)'
-        : c.answerability === 'PARTIAL'
-        ? 'AI Partial / Capped'
-        : 'AI Insufficient',
-      ansTone
-    );
+    setStatusPill(ansPill, label, tone);
     outBActions.appendChild(ansPill);
 
-    const copyBtn = makeEl('button', '', 'Copy Draft');
-    copyBtn.type = 'button';
-    copyBtn.addEventListener('click', async () => {
-      const citedUrls = [...new Set((c.evidence || []).map(e => e.url).filter(Boolean))].slice(0, 3);
-      const draftPayload = [
-        c.cautiousAnswer || '',
-        citedUrls.length ? `\nOfficial TechDocs References:\n- ${citedUrls.join('\n- ')}` : '',
-      ]
-        .join('')
-        .trim();
-      try {
-        await navigator.clipboard.writeText(draftPayload);
-        copyBtn.textContent = 'Copied!';
-        setTimeout(() => {
-          copyBtn.textContent = 'Copy Draft';
-        }, 1600);
-      } catch {
-        copyBtn.textContent = 'Copy Blocked';
-      }
-    });
-    outBActions.appendChild(copyBtn);
+    if (answerEvidence.excerpts) {
+      const copyBtn = makeEl('button', '', 'Copy Excerpts');
+      copyBtn.type = 'button';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(
+            `Evidence for review. Confirm installed version and applicability before use.\n\n${answerEvidence.excerpts}`
+          );
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy Excerpts';
+          }, 1600);
+        } catch {
+          copyBtn.textContent = 'Copy Blocked';
+        }
+      });
+      outBActions.appendChild(copyBtn);
+    }
     outBHdr.appendChild(outBActions);
     outBBox.appendChild(outBHdr);
-    outBBox.appendChild(makeEl('p', 'outcome-b-text', c.cautiousAnswer || 'No grounded answer synthesized.'));
+    if (answerEvidence.excerpts) {
+      outBBox.appendChild(makeEl('p', 'muted', 'Confirm installed version and applicability before using these excerpts.'));
+      const excerpts = makeEl('p', 'outcome-b-text');
+      for (const { text, sourceHref } of answerEvidence.excerptLines) {
+        if (excerpts.hasChildNodes()) excerpts.appendChild(document.createTextNode('\n'));
+        if (sourceHref) {
+          const link = makeEl('a', '', text);
+          link.href = sourceHref;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          excerpts.appendChild(link);
+        } else {
+          excerpts.appendChild(document.createTextNode(text));
+        }
+      }
+      outBBox.appendChild(excerpts);
+    } else {
+      outBBox.appendChild(makeEl('p', 'outcome-b-text', answerEvidence.description));
+    }
     card.appendChild(outBBox);
 
     card.appendChild(makeEl('p', 'muted', `Missing / Unverified Context: ${c.missingContext}`));
@@ -1658,7 +1677,7 @@ async function initConsole() {
   $('btn-export-json').addEventListener('click', () => {
     if (!state.activeRun) return;
     downloadBlob(
-      JSON.stringify(state.activeRun, null, 2),
+      JSON.stringify(buildHarnessAuditReport(state.activeRun), null, 2),
       `zebra-harness-audit-${state.activeRun.runId.slice(0, 8)}.json`,
       'application/json;charset=utf-8'
     );

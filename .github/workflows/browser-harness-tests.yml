@@ -19,8 +19,19 @@ jobs:
           node-version: '22'
       - name: Run 9-role Browser Harness & CWS Pure compliance test suite
         run: node --test browser-harness/tests/*.test.mjs
-      - name: Verify committed CWS Pure release archive & SHA256SUMS
+      # The suite above builds the current source twice in scratch directories.
+      # Use the source snapshot that reproduced the frozen release for its byte check.
+      - name: Check out the verified v0.56.0 source snapshot
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3eaff6c9b7bc7526e2e1ef7c39352b1966a29074
+          path: cws-release-baseline
+          sparse-checkout: browser-harness
+          persist-credentials: false
+      - name: Verify frozen v0.56.0 archive and SHA256SUMS
         run: |
-          python3 browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-check
-          cmp -s /tmp/cws-ci-check/techdocs-research-harness-v0.56.0-cws.zip browser-harness/cws-release/techdocs-research-harness-v0.56.0-cws.zip
+          archive=techdocs-research-harness-v0.56.0-cws.zip
+          output_dir="$RUNNER_TEMP/cws-release-baseline"
+          python3 cws-release-baseline/browser-harness/scripts/build_cws_release.py --cws-pure --output-dir "$output_dir"
+          cmp "$output_dir/$archive" "browser-harness/cws-release/$archive"
           (cd browser-harness/cws-release && sha256sum --check SHA256SUMS)
