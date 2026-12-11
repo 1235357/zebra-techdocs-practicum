@@ -33,6 +33,7 @@ import {
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
 import { prepareAgentContinueHandoff, readAgentContinueResult } from './agent-continue-handoff.mjs';
 import { customerSummary, renderCustomerHtml } from './customer-report-summary.mjs';
+import { makeRecordedExample } from './recorded-example.mjs';
 import {
   buildHarnessAuditReport,
   buildHarnessMarkdownReport,
@@ -1242,7 +1243,47 @@ async function sendBackgroundMessage(type, input = {}) {
   });
 }
 
+function wireRecordedExample() {
+  const box = $('recorded-example-content');
+  const download = $('btn-download-example');
+  clearChildren(box);
+  try {
+    const example = makeRecordedExample();
+    const row = customerSummary(example).rows[0];
+    box.appendChild(makeEl('p', 'muted', 'Recorded public case replay. No new analysis or model call. The installed version and device behavior have not been independently verified.'));
+    const forum = makeEl('a', '', row.title);
+    forum.href = row.forumUrl;
+    forum.target = '_blank';
+    forum.rel = 'noopener noreferrer';
+    box.appendChild(forum);
+    box.appendChild(makeEl('p', '', 'Documentation: provisionally retain existing guidance. Support answer: partially supported.'));
+    box.appendChild(makeEl('p', '', 'Next check: confirm the installed release and actual Android debugging configuration. The excerpts do not establish a complete repair.'));
+    for (const item of row.checkedExcerpts) {
+      const block = makeEl('div', 'outcome-b-text');
+      block.appendChild(makeEl('p', '', item.text.slice(1, -(item.url.length + 2))));
+      const source = makeEl('a', '', 'Official TechDocs excerpt');
+      source.href = item.url;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      block.appendChild(source);
+      box.appendChild(block);
+    }
+    download.disabled = false;
+    download.addEventListener('click', () => {
+      try {
+        downloadBlob(renderCustomerHtml(example, {recordedExample:true}), 'zebra-techdocs-recorded-example.html', 'text/html;charset=utf-8');
+        $('example-status').textContent = 'Recorded example prepared for review.';
+      } catch {
+        $('example-status').textContent = 'Could not prepare the example report.';
+      }
+    });
+  } catch {
+    box.appendChild(makeEl('p', 'muted', 'The recorded example could not be reconstructed.'));
+  }
+}
+
 async function initConsole() {
+  wireRecordedExample();
   renderLegionTopologySvg(null);
   renderDag(null);
 
