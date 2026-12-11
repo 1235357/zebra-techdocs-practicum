@@ -38,6 +38,7 @@ import {
   buildHarnessXlsx,
   buildUsageAndMaintenanceCostSummary,
   describeAnswerEvidence,
+  versionReviewRows,
 } from './harness-exporter.mjs';
 import {
   VERIFIED_PUBLIC_FORUM_SNAPSHOTS,
@@ -230,6 +231,11 @@ function renderStageTelemetry(run) {
     );
     for (const ad of (ss.admittedDocs || []).slice(0, 6)) {
       lines.push(`  + [${ad.edition}] ${ad.url}`);
+    }
+  }
+  if (stName === 'RETRIEVER') {
+    for (const { forumUrl, message } of versionReviewRows(run?.skippedCases)) {
+      lines.push(`${message} ${forumUrl}`);
     }
   }
 

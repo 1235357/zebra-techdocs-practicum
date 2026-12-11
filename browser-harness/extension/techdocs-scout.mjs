@@ -6,7 +6,7 @@
 
 import { officialLocator, fetchOfficialHtml } from './official-document-intake.mjs';
 import { auditVersionLabelHtml } from './version-label-audit.mjs';
-import { interpretReportedVersions } from './reported-version-timeline.mjs';
+import { interpretReportedVersions, versionRoutingGap } from './reported-version-timeline.mjs';
 
 const PRODUCT_SLUG_MAP = Object.freeze({
   'datawedge': ['datawedge'],
@@ -56,9 +56,7 @@ export function deriveCandidateScoutTargets(authorReceipt, productScope = []) {
   const scopeSet = new Set(productScope);
   const timeline = interpretReportedVersions(authorReceipt);
   if (!timeline.current) {
-    const skipReason = timeline.upgradeTargets.length
-      ? 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN'
-      : 'NO_UNAMBIGUOUS_CURRENT_VERSION';
+    const skipReason = versionRoutingGap(timeline)?.reason || 'NO_UNAMBIGUOUS_CURRENT_VERSION';
     return { timeline, targets: [], skipReason };
   }
 
@@ -545,9 +543,7 @@ export async function scoutOfficialDocsForForumAuthors({
         action: 'SKIPPED_NO_ROUTABLE_TARGET',
         reason: skipReason,
       };
-      if (skipReason === 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN') {
-        auditRow.upgradeTargets = timeline.upgradeTargets.map(({ product, version }) => ({ product, version }));
-      }
+      Object.assign(auditRow, versionRoutingGap(timeline));
       perAuthorScout.push(auditRow);
       continue;
     }

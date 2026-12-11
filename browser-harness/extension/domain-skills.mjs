@@ -4,6 +4,7 @@
 
 import { selectIntentSections, splitSections } from './intent-section-selection.mjs';
 import { routeAuthorCases } from './forum-case-route.mjs';
+import { versionRoutingGap } from './reported-version-timeline.mjs';
 import { reviewClaimScope } from './claim-scope-skills.mjs';
 
 export const DOMAIN_SKILL_CATALOG_VERSION = '2.1.0';
@@ -643,15 +644,8 @@ export async function buildHarnessCaseBatch(
       r.candidateSources.length > 0 ? r.state : gr?.candidateSources?.length ? gr.state : r.state;
 
     if (!mergedCandidates.length) {
-      if (!r.currentMention && r.timeline.upgradeTargets.length) {
-        skipped.push({
-          forumUrl: r.forumUrl,
-          reason: 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN',
-          upgradeTargets: r.timeline.upgradeTargets.map(({ product, version }) => ({ product, version })),
-        });
-        continue;
-      }
-      skipped.push({ forumUrl: r.forumUrl, reason: effectiveState || 'NO_MATCHING_SOURCE' });
+      const gap = versionRoutingGap(r.timeline) || { reason: effectiveState || 'NO_MATCHING_SOURCE' };
+      skipped.push({ forumUrl: r.forumUrl, ...gap });
       continue;
     }
     if (batch.length >= maxCases) {

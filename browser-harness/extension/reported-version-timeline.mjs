@@ -19,7 +19,12 @@ export function interpretReportedVersions(author) {
     const upgradeMention = new RegExp(upgradeCue.source + versionMention.source, 'i');
     // Match an upgrade verb directly to this version in the original author body.
     const upgradeContexts = authorLines.filter(line => upgradeMention.test(line));
-    const otherContexts = lines.filter(line => versionMention.test(line) && !upgradeContexts.includes(line));
+    const artifactMention = new RegExp(`${versionMention.source}(?:\\.jar|@jar|\\.aar|@aar)\\b`, 'gi');
+    const artifactContexts = mention.product.startsWith('emdk')
+      ? authorLines.filter(line => line.search(artifactMention) >= 0)
+      : [];
+    const otherContexts = lines.filter(line => !upgradeContexts.includes(line) &&
+      versionMention.test(artifactContexts.includes(line) ? line.replace(artifactMention, '') : line));
     const hasPast = otherContexts.some(line => historicalCue.test(line));
     const hasCurrent = otherContexts.some(line => currentCue.test(line));
     let role = 'UNRESOLVED_MENTION';
@@ -27,30 +32,46 @@ export function interpretReportedVersions(author) {
       role = hasCurrent || hasPast ? 'CONFLICTING_UPGRADE_MENTION' : 'UPGRADE_TARGET_REPORTED';
     } else if (hasCurrent !== hasPast) {
       role = hasCurrent ? 'CURRENT_REPORTED' : 'HISTORICAL_REPORTED';
+    } else if (artifactContexts.length && !hasCurrent) {
+      role = 'ARTIFACT_VERSION_REPORTED';
     }
     const relevantContexts = otherContexts.filter(line => historicalCue.test(line) || currentCue.test(line));
-    return { ...mention, role, contexts: [...upgradeContexts, ...relevantContexts].map(line => line.slice(0, 500)) };
+    return { ...mention, role, contexts: [...upgradeContexts, ...artifactContexts, ...relevantContexts].map(line => line.slice(0, 500)) };
   });
-  if (rows.length === 1 && !['UPGRADE_TARGET_REPORTED', 'CONFLICTING_UPGRADE_MENTION'].includes(rows[0].role)) {
-    return { state: 'SINGLE_REPORTED_VERSION', current: mentions[0], historical: [], upgradeTargets: [], unresolved: [], approved: false };
+  if (rows.length === 1 && ['CURRENT_REPORTED', 'UNRESOLVED_MENTION'].includes(rows[0].role)) {
+    return { state: 'SINGLE_REPORTED_VERSION', current: mentions[0], historical: [], upgradeTargets: [], artifactVersions: [], unresolved: [], approved: false };
   }
 
   const active = rows.filter(row => row.role === 'CURRENT_REPORTED');
   const historical = rows.filter(row => row.role === 'HISTORICAL_REPORTED');
   const upgradeTargets = rows.filter(row => row.role === 'UPGRADE_TARGET_REPORTED');
+  const artifactVersions = rows.filter(row => row.role === 'ARTIFACT_VERSION_REPORTED');
   const unresolved = rows.filter(row => ['UNRESOLVED_MENTION', 'CONFLICTING_UPGRADE_MENTION'].includes(row.role));
   const canRoute = active.length === 1 && !unresolved.length;
   let state = 'CLARIFY_VERSION_TIMELINE';
   if (canRoute) {
-    state = upgradeTargets.length ? 'EXPLICIT_CURRENT_AND_UPGRADE_TARGET_REPORTED_VERSIONS' : 'EXPLICIT_CURRENT_AND_HISTORICAL_REPORTED_VERSIONS';
+    if (upgradeTargets.length) state = 'EXPLICIT_CURRENT_AND_UPGRADE_TARGET_REPORTED_VERSIONS';
+    else if (artifactVersions.length) state = 'EXPLICIT_CURRENT_AND_BUILD_ARTIFACT_REPORTED_VERSIONS';
+    else state = 'EXPLICIT_CURRENT_AND_HISTORICAL_REPORTED_VERSIONS';
   }
   return {
     state,
     current: canRoute ? { product: active[0].product, version: active[0].version } : null,
     historical,
     upgradeTargets,
+    artifactVersions,
     unresolved,
     rows,
     approved: false,
   };
+}
+
+export function versionRoutingGap(timeline) {
+  if (timeline.current) return null;
+  const { upgradeTargets, artifactVersions, historical } = timeline;
+  const versions = entries => entries.map(({ product, version }) => ({ product, version }));
+  if (upgradeTargets.length) return { reason: 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN', upgradeTargets: versions(upgradeTargets) };
+  if (artifactVersions.length) return { reason: 'BUILD_ARTIFACT_REPORTED_CURRENT_UNKNOWN', artifactVersions: versions(artifactVersions) };
+  if (historical.length && !timeline.unresolved.length) return { reason: 'HISTORICAL_VERSION_REPORTED_CURRENT_UNKNOWN', historical: versions(historical) };
+  return null;
 }

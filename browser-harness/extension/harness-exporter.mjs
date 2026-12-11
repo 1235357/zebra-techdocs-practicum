@@ -4,6 +4,7 @@
 // ECMA-376 _x005F_xHHHH_ escaping, <=32K cell safe bound, and formula-prefix protection.
 
 import { csvCell } from './client-export.js';
+import { normalizeForumUrl } from './forum-author-intake.mjs';
 import {
   computeEffectiveCaseDisposition,
   readEvidenceAnswer,
@@ -29,6 +30,28 @@ const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const NS_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const NS_OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const utf8Enc = new TextEncoder();
+
+export function versionReviewRows(skippedCases = []) {
+  const rows = [];
+  if (!Array.isArray(skippedCases)) return rows;
+  for (const skipped of skippedCases) {
+    const { reason, forumUrl } = skipped || {};
+    const context = reason === 'UPGRADE_TARGET_REPORTED_CURRENT_UNKNOWN' ? ['Upgrade target', skipped.upgradeTargets]
+      : reason === 'BUILD_ARTIFACT_REPORTED_CURRENT_UNKNOWN' ? ['Build artifact', skipped.artifactVersions]
+      : reason === 'HISTORICAL_VERSION_REPORTED_CURRENT_UNKNOWN' ? ['Previously used version', skipped.historical]
+      : null;
+    if (!context || !Array.isArray(context[1])) continue;
+    const versions = context[1].filter(entry => /^[a-z ]+$/i.test(entry?.product) && /^\d+(?:\.\d+){1,3}$/.test(entry?.version))
+      .map(({ product, version }) => `${product} ${version}`);
+    if (!versions.length) continue;
+    try {
+      rows.push({ forumUrl: normalizeForumUrl(forumUrl), message: `${context[0]} (${versions.join(', ')}). Confirm the installed version before matching TechDocs.` });
+    } catch {
+      // A restored audit may contain an invalid forum URL.
+    }
+  }
+  return rows;
+}
 
 export function describeAnswerEvidence(caseEntry) {
   const excerpts = readEvidenceAnswer(caseEntry);
@@ -380,6 +403,13 @@ export function buildHarnessMarkdownReport(run) {
   lines.push(`| Candidate Cross-Case Patterns (\`>= 2\` cases) | ${patterns.establishedCandidatePatterns} | Edition-stripped page-lineage & product proportionality enforced |`);
   lines.push(`| Human-Confirmed Patterns | ${patterns.humanConfirmedPatterns} | Requires \`>= 2\` human \`APPROVE_CANDIDATE\` signoffs |`);
   lines.push('');
+
+  const versionReviews = versionReviewRows(run.skippedCases);
+  if (versionReviews.length) {
+    lines.push('### Cases needing installed version confirmation', '');
+    for (const { forumUrl, message } of versionReviews) lines.push(`- ${message} <${forumUrl}>`);
+    lines.push('');
+  }
 
   lines.push('## 2. Cross-Case Recurring Barrier Analysis & Proportionality');
   lines.push('');
