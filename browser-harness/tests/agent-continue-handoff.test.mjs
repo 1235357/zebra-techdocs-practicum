@@ -7,7 +7,7 @@ import { buildEvidenceAnswer, EVIDENCE_ANSWER_PROVENANCE } from '../extension/do
 const audit = JSON.parse(readFileSync(new URL('../deliverables/Zebra_EMC_Run_Audit.json', import.meta.url), 'utf8'));
 
 test('Agent Continue hands off checked excerpts from the recorded public case and binds the returned draft', async () => {
-  const recorded = audit.caseLedger.find(entry => buildEvidenceAnswer(entry).size);
+  const recorded = audit.caseLedger.find(entry => entry.forum_url === 'https://developer.zebra.com/thread/32127');
   assert.ok(recorded, 'The committed public audit must contain eligible evidence');
   await assert.rejects(prepareAgentContinueHandoff(audit.runId, recorded), /Reviewable answer evidence/);
   const entry = { ...recorded,
@@ -29,6 +29,7 @@ test('Agent Continue hands off checked excerpts from the recorded public case an
   assert.equal(packet.forum_url, entry.forum_url);
   assert.equal(packet.installed_version_verified, false);
   assert.equal(packet.reported_version, entry.edition);
+  assert.match(packet.reported_version, /enterprise browser 1\.4/i);
   assert.deepEqual(packet.evidence, handoff.evidence);
   assert.ok(!config.queue[0].text.includes(audit.providerSnapshot.baseUrl));
   for (const excerpt of packet.evidence) {
