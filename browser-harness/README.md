@@ -37,6 +37,10 @@
 
 ---
 
+## Try a recorded example without a model key
+
+Open **See a real recorded example — no API key needed** in the Quick Start panel. The example reconstructs three exact excerpts from the recorded Enterprise Browser 1.4 public case. It is a partial answer with a provisional retain decision, not a new model run or a device-verified fix. The example is read-only and does not alter a saved run. Its separately labelled HTML report can be downloaded and reviewed offline.
+
 ## Shareable customer review
 
 Select a saved run or complete a new review. **Review results** separates documentation decisions from recorded support answerability and shows how many cases have excerpts the current gate can reproduce. **Download shareable report (.html)** lets recipients review the decision, original forum links, version checks, and checked official excerpts without installing the extension or configuring a model. Review the file before sharing. This source candidate is not a published store update or a verified customer deployment. Detailed audit exports remain available separately.
