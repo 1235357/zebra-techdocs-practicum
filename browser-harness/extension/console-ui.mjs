@@ -32,6 +32,8 @@ import {
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
 import { prepareAgentContinueHandoff, readAgentContinueResult } from './agent-continue-handoff.mjs';
+import { customerSummary, renderCustomerHtml } from './customer-report-summary.mjs';
+import { makeRecordedExample } from './recorded-example.mjs';
 import {
   buildHarnessAuditReport,
   buildHarnessMarkdownReport,
@@ -608,7 +610,6 @@ function renderAnalyticsChartsSvg(run, patterns) {
       { label: 'Review Candidates', count: patterns.reviewCandidateCount, color: '#d97706' },
       { label: 'Negative Controls', count: patterns.noChangeCount, color: '#16a34a' },
       { label: 'Unresolved / Capped', count: patterns.unresolvedCount, color: '#64748b' },
-      { label: 'Patterns (>=2 Cases)', count: patterns.establishedCandidatePatterns, color: '#0284c7' },
     ],
     total
   );
@@ -671,7 +672,32 @@ function renderEventStream(run) {
   box.scrollTop = box.scrollHeight;
 }
 
+function renderCustomerDecision(run) {
+  const box = $('customer-result-summary');
+  const button = $('btn-export-customer-html');
+  clearChildren(box);
+  button.disabled = true;
+  if (!run || !Array.isArray(run.caseLedger)) {
+    box.appendChild(makeEl('p', 'muted', 'Select a saved run or review a new case to see the results.'));
+    return;
+  }
+  try {
+    const s = customerSummary(run);
+    box.appendChild(makeEl('p', 'outcome-b-text', s.decision));
+    box.appendChild(makeEl('p', 'muted', `${s.status} · ${s.total} unique reviewed cases.`));
+    box.appendChild(makeEl('p', '', `Documentation: ${s.doc.DOCUMENTATION_REVIEW_CANDIDATE} review candidates · ${s.doc.NO_CHANGE_CANDIDATE} provisional retain · ${s.doc.UNRESOLVED} need more evidence.`));
+    box.appendChild(makeEl('p', '', `Recorded support answerability: ${s.answers.COMPLETE} complete · ${s.answers.PARTIAL} partial · ${s.answers.INSUFFICIENT} insufficient · ${s.answers.UNKNOWN} unknown.`));
+    box.appendChild(makeEl('p', '', `Cases with reproducible answer excerpts: ${s.checkedCaseCount} of ${s.total}.`));
+    if (s.versionChecks.length) box.appendChild(makeEl('p', 'muted', `${s.versionChecks.length} additional question(s) need installed version confirmation; not counted as reviewed cases.`));
+    box.appendChild(makeEl('p', 'muted', `Recurring candidate patterns: ${s.patterns}. Human-confirmed: ${s.confirmedPatterns}.`));
+    button.disabled = s.total === 0 && s.versionChecks.length === 0;
+  } catch {
+    box.appendChild(makeEl('p', 'muted', 'Cannot prepare a shareable report from this run. Inspect the detailed audit.'));
+  }
+}
+
 function renderPatternsAndExports(run) {
+  renderCustomerDecision(run);
   const container = $('pattern-summary-container');
   clearChildren(container);
   clearChildren($('analytics-charts-wrap'));
@@ -728,7 +754,7 @@ function renderPatternsAndExports(run) {
       makeEl(
         'p',
         'muted',
-        'Zero documentation review candidates in this run — existing TechDocs sufficed or cases lacked exact-edition evidence.'
+        'No recurring documentation pattern is established in this run. Individual review candidates may still exist.'
       )
     );
   }
@@ -736,7 +762,7 @@ function renderPatternsAndExports(run) {
   const costNote = makeEl(
     'div',
     'alert-box',
-    `Operating Cost: ${cost.databaseServerCost} | ${cost.llmInferenceCost}`
+    `Historical cost estimates (not measured customer operating cost): ${cost.databaseServerCost} | ${cost.llmInferenceCost}`
   );
   container.appendChild(costNote);
 
@@ -1217,7 +1243,47 @@ async function sendBackgroundMessage(type, input = {}) {
   });
 }
 
+function wireRecordedExample() {
+  const box = $('recorded-example-content');
+  const download = $('btn-download-example');
+  clearChildren(box);
+  try {
+    const example = makeRecordedExample();
+    const row = customerSummary(example).rows[0];
+    box.appendChild(makeEl('p', 'muted', 'Recorded public case replay. No new analysis or model call. The installed version and device behavior have not been independently verified.'));
+    const forum = makeEl('a', '', row.title);
+    forum.href = row.forumUrl;
+    forum.target = '_blank';
+    forum.rel = 'noopener noreferrer';
+    box.appendChild(forum);
+    box.appendChild(makeEl('p', '', 'Documentation: provisionally retain existing guidance. Support answer: partially supported.'));
+    box.appendChild(makeEl('p', '', 'Next check: confirm the installed release and actual Android debugging configuration. The excerpts do not establish a complete repair.'));
+    for (const item of row.checkedExcerpts) {
+      const block = makeEl('div', 'outcome-b-text');
+      block.appendChild(makeEl('p', '', item.text.slice(1, -(item.url.length + 2))));
+      const source = makeEl('a', '', 'Official TechDocs excerpt');
+      source.href = item.url;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      block.appendChild(source);
+      box.appendChild(block);
+    }
+    download.disabled = false;
+    download.addEventListener('click', () => {
+      try {
+        downloadBlob(renderCustomerHtml(example, {recordedExample:true}), 'zebra-techdocs-recorded-example.html', 'text/html;charset=utf-8');
+        $('example-status').textContent = 'Recorded example prepared for review.';
+      } catch {
+        $('example-status').textContent = 'Could not prepare the example report.';
+      }
+    });
+  } catch {
+    box.appendChild(makeEl('p', 'muted', 'The recorded example could not be reconstructed.'));
+  }
+}
+
 async function initConsole() {
+  wireRecordedExample();
   renderLegionTopologySvg(null);
   renderDag(null);
 
@@ -1695,6 +1761,18 @@ async function initConsole() {
   });
 
   // Export buttons
+  $('btn-export-customer-html').addEventListener('click', () => {
+    if (!state.activeRun) return;
+    const status = $('customer-export-status');
+    status.textContent = '';
+    try {
+      const html = renderCustomerHtml(state.activeRun);
+      downloadBlob(html, 'zebra-techdocs-review.html', 'text/html;charset=utf-8');
+      status.textContent = 'Shareable report prepared. Open the downloaded HTML file to review before sharing.';
+    } catch {
+      status.textContent = 'Could not prepare the report. Review the detailed audit.';
+    }
+  });
   $('btn-export-md').addEventListener('click', () => {
     if (!state.activeRun) return;
     const md = buildHarnessMarkdownReport(state.activeRun);

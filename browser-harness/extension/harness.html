@@ -29,7 +29,13 @@
           <span>1. Quick Start &amp; Public EMC Sources</span>
           <span id="workspace-counts-pill" class="pill">0 Forum · 0 Docs</span>
         </h2>
-        <p class="muted">Zero-database browser workspace. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
+        <p class="muted">Review a public Zebra developer question against the official documentation.</p>
+        <details id="recorded-example" class="compact-details">
+          <summary>See a real recorded example — no API key needed</summary>
+          <div id="recorded-example-content"><p class="muted">Preparing recorded evidence…</p></div>
+          <div class="btn-row"><button type="button" id="btn-download-example" disabled>Download example report (.html)</button></div>
+          <p id="example-status" role="status" class="muted"></p>
+        </details>
 
         <div class="btn-row">
           <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10-Case EMC Corpus</button>
@@ -204,9 +210,14 @@
       </section>
 
       <section class="card" aria-labelledby="heading-patterns-export">
-        <h2 id="heading-patterns-export">Cross-Case Patterns, Outcome A/B Analytics &amp; Client Deliverables</h2>
+        <h2 id="heading-patterns-export">Review results</h2>
+        <div id="customer-result-summary"><p class="muted">Select a saved run or review a new case to see the results.</p></div>
+        <div class="btn-row"><button type="button" id="btn-export-customer-html" class="btn-primary" disabled>Download shareable report (.html)</button></div>
+        <p class="muted">Recipients can open the report in a browser without the extension or an API key.</p>
+        <p id="customer-export-status" role="status" class="muted"></p>
+        <details><summary><strong>Detailed analytics and audit exports</strong></summary>
         <div class="btn-row">
-          <button type="button" id="btn-export-md" class="btn-primary" disabled>Download Report (.md)</button>
+          <button type="button" id="btn-export-md" disabled>Download full audit report (.md)</button>
           <button type="button" id="btn-export-csv" disabled>Download Client Table (.csv)</button>
           <button type="button" id="btn-export-xlsx" disabled>Download 3-Sheet Excel (.xlsx)</button>
           <button type="button" id="btn-export-json" disabled>Download Audit Run (.json)</button>
@@ -221,6 +232,7 @@
         <details>
           <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
           <pre id="markdown-report-preview" class="report-preview">Run multi-agent workflow to preview full client report.</pre>
+        </details>
         </details>
       </section>
 
