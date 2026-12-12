@@ -38,7 +38,8 @@ jobs:
 
   customer-browser-smoke:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    # Playwright 1.56 does not support the Ubuntu 26.04 ubuntu-latest runner.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
