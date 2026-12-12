@@ -54,3 +54,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Check the packaged customer example in a fresh browser
         run: xvfb-run -a python browser-harness/tests/e2e_customer_example.py
+        env:
+          CUSTOMER_CANDIDATE_OUTPUT: ${{ runner.temp }}/zebra-customer-review-candidate
+      - name: Retain exactly the browser-tested package and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: zebra-customer-review-candidate
+          path: ${{ runner.temp }}/zebra-customer-review-candidate/
+          if-no-files-found: error
+          retention-days: 30

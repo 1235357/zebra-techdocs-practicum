@@ -3,8 +3,11 @@
 Builds the current source in a temporary directory, not the committed store archive.
 No live forum, model, campus endpoint or device call. No optional host grants.
 """
+import hashlib
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -81,23 +84,65 @@ def run():
                 expect(page.locator("#example-status")).to_contain_text("Recorded example prepared")
                 expect(page.locator("#run-status-pill")).to_have_text("Idle")
                 expect(page.locator("#provider-alert")).not_to_contain_text("Initialization error")
-                # The recipient can open the exact downloaded file with no extension API.
-                report = ctx.new_page()
-                report.on("pageerror", lambda err: errors.append(str(err)))
-                report.goto(saved.as_uri())
-                expect(report.get_by_role("heading", name="Recorded example — TechDocs review")).to_be_visible()
-                expect(report.locator("main")).to_contain_text("No new model call, device test, or live document check")
-                links = report.get_by_role("link", name="Official TechDocs excerpt")
-                expect(links).to_have_count(3)
-                assert [links.nth(i).get_attribute("href") for i in range(3)] == urls
-                expect(report.get_by_role("link", name="Open original developer question")).to_have_attribute("href", FORUM)
-                assert report.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-                report.set_viewport_size({"width": 1200, "height": 900})
-                expect(report.get_by_role("heading", name="Recorded example — TechDocs review")).to_be_visible()
-                assert report.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                # Open the exact download in a separate browser with no extension.
+                recipient = p.chromium.launch(headless=True)
+                try:
+                    recipient_ctx = recipient.new_context(
+                        viewport={"width": 380, "height": 820})
+                    recipient_ctx.route(re.compile(r"^https?://"), block_external)
+                    report = recipient_ctx.new_page()
+                    report.on("pageerror", lambda err: errors.append(str(err)))
+                    report.goto(saved.as_uri())
+                    expect(report.get_by_role("heading", name="Recorded example — TechDocs review")).to_be_visible()
+                    expect(report.locator("main")).to_contain_text("No new model call, device test, or live document check")
+                    links = report.get_by_role("link", name="Official TechDocs excerpt")
+                    expect(links).to_have_count(3)
+                    assert [links.nth(i).get_attribute("href") for i in range(3)] == urls
+                    expect(report.get_by_role("link", name="Open original developer question")).to_have_attribute("href", FORUM)
+                    assert report.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                    report.set_viewport_size({"width": 1200, "height": 900})
+                    expect(report.get_by_role("heading", name="Recorded example — TechDocs review")).to_be_visible()
+                    assert report.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                    assert report.locator("script").count() == 0
+                finally:
+                    recipient.close()
                 assert not errors, errors
                 assert not external_attempts, external_attempts
-                print("PASS: packaged extension, credential-free example, three actionable citation links, downloaded HTML readback at 380px and 1200px; no page errors or external requests.")
+                # Publish only the exact bytes that passed acceptance, if requested by CI.
+                output = os.environ.get("CUSTOMER_CANDIDATE_OUTPUT")
+                if output:
+                    out = pathlib.Path(output)
+                    out.mkdir(parents=True, exist_ok=False)
+                    package = out / "techdocs-customer-review-candidate.zip"
+                    example = out / "recorded-example.html"
+                    shutil.copyfile(archive, package)
+                    shutil.copyfile(saved, example)
+                    source_sha = subprocess.check_output(
+                        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+                    guide = out / "START-HERE.txt"
+                    guide.write_text(
+                        "TechDocs Guide — independent FORGE review candidate\n"
+                        "Start by opening recorded-example.html in Chrome or Edge. "
+                        "No extension, account or model key is required.\n"
+                        "Optional: extract techdocs-customer-review-candidate.zip, "
+                        "open chrome://extensions, enable Developer mode if your "
+                        "organization permits it, and choose Load unpacked. "
+                        "Select the extracted folder containing manifest.json. "
+                        "Open the extension and expand the recorded example in Quick Start.\n"
+                        "This package is an unpacked review candidate, not a signed "
+                        "Chrome Web Store release or a production deployment. "
+                        "The recorded example is not live inference or device validation. "
+                        "Do not enter confidential cases or use an unapproved model endpoint.\n"
+                        f"Tested source checkout: {source_sha}\n"
+                        f"CI run: {os.environ.get('GITHUB_RUN_ID', 'local')}\n",
+                        encoding="utf-8")
+                    files = [package, example, guide]
+                    (out / "SHA256SUMS").write_text(
+                        "".join(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\\n"
+                                for path in files).replace("\\n", "\n"), encoding="ascii")
+                    assert package.read_bytes() == archive.read_bytes()
+                    assert example.read_bytes() == saved.read_bytes()
+                print("PASS: packaged extension, credential-free example, three actionable citation links, independent no-extension HTML readback at 380px and 1200px; no page errors or external requests.")
             finally:
                 ctx.close()
 
