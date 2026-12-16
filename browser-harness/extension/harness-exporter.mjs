@@ -310,6 +310,31 @@ export function buildUsageAndMaintenanceCostSummary(run) {
   };
 }
 
+export function summarizeCustomerOutcome(c) {
+  const validCitation = (c.verifiedClaims || [])
+    .flatMap(claim => claim.citations || [])
+    .find(citation => citation.valid && validateSafeTechDocsHyperlink(citation.url));
+  const sourceUrl = validateSafeTechDocsHyperlink(validCitation?.url);
+  const answerText = String(c.cautiousAnswer || '').trim();
+  const missing = String(c.missingContext || '').trim();
+  const status = c.answerability === 'COMPLETE' && sourceUrl && answerText
+    ? 'REVIEW_READY'
+    : c.answerability === 'PARTIAL' && sourceUrl && answerText
+      ? 'PARTIAL_GUIDANCE'
+      : 'FOLLOW_UP_NEEDED';
+  return {
+    title: c.title || c.forum_url || c.id,
+    status,
+    answer: status === 'FOLLOW_UP_NEEDED' ? '' : answerText,
+    nextAction: status === 'REVIEW_READY'
+      ? 'Check the cited passage and installed edition before using this draft in a reply.'
+      : missing
+        ? `Before replying, obtain or verify: ${missing}`
+        : 'Ask for the installed edition, device configuration, and observed result before replying.',
+    sourceUrl,
+  };
+}
+
 export function buildHarnessMarkdownReport(run) {
   if (!run || typeof run !== 'object') {
     throw new Error('Valid HarnessRun object required to build Markdown report.');
@@ -327,6 +352,22 @@ export function buildHarnessMarkdownReport(run) {
   lines.push(`- **EGM Skill Catalog:** \`v${run.skillCatalogVersion}\` (\`sha256:${String(run.skillCatalogSha256 || '').slice(0, 16)}…\`)`);
   lines.push(`- **Data Scope:** Public Zebra Enterprise Mobile Computing forum author first-posts + exact-edition official TechDocs only (**zero internal SPRs, zero forum replies, zero Stack Overflow stats**).`);
   lines.push('');
+
+  lines.push('## Start here: answer or next action for each question');
+  lines.push('');
+  const customerOutcomes = (run.caseLedger || []).map(summarizeCustomerOutcome);
+  if (!customerOutcomes.length) {
+    lines.push('No evidence-backed case result was produced. Check the input question and versioned sources before retrying.');
+    lines.push('');
+  }
+  for (const outcome of customerOutcomes) {
+    lines.push(`### ${outcome.title}`);
+    lines.push(`- **Status:** ${outcome.status === 'REVIEW_READY' ? 'Cited draft for human review' : outcome.status === 'PARTIAL_GUIDANCE' ? 'Partial guidance; do not send as a final answer' : 'Follow-up needed; no answer ready'}`);
+    if (outcome.answer) lines.push(`- **What the guide supports:** ${outcome.answer}`);
+    lines.push(`- **Next action:** ${outcome.nextAction}`);
+    if (outcome.sourceUrl) lines.push(`- **Official source to check:** <${outcome.sourceUrl}>`);
+    lines.push('');
+  }
 
   lines.push('## 1. Executive Summary (Outcome A vs. Outcome B)');
   lines.push('');
