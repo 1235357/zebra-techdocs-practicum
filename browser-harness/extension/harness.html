@@ -32,7 +32,8 @@
         <p class="muted">Zero-database browser workspace. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
 
         <div class="btn-row">
-          <button type="button" id="btn-load-public-pack" class="btn-ok">Load 10-Case EMC Corpus</button>
+          <button type="button" id="btn-try-one-case" class="btn-ok">Try 1 Public Case</button>
+          <button type="button" id="btn-load-public-pack">Load 10-Case EMC Corpus</button>
           <button type="button" id="btn-load-zero-url-scout" class="btn-info">Zero-URL Scout (4 Cases)</button>
         </div>
         <div class="btn-row">
@@ -70,7 +71,7 @@
           <div class="inline-fields">
             <div>
               <label class="field-label" for="input-max-cases">Max Cases</label>
-              <input type="number" id="input-max-cases" min="1" max="25" value="10">
+              <input type="number" id="input-max-cases" min="1" max="25" value="1">
             </div>
             <div>
               <label class="field-label" for="input-max-iter">Gate Loops</label>
@@ -126,6 +127,7 @@
           <span>I confirm inputs are strictly public Zebra EMC forum/TechDocs excerpts (no internal SPRs or secrets) and authorize multi-agent execution.</span>
         </label>
 
+        <p id="launch-readiness" class="muted" role="status" aria-live="polite">To start: choose a forum question, add a provider API key, and confirm public-data consent.</p>
         <div class="btn-row">
           <button type="button" id="btn-launch-run" class="btn-primary btn-launch-wide" disabled>Launch 9-Role Multi-Agent Research</button>
         </div>
