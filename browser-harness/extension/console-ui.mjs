@@ -33,6 +33,7 @@ import {
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
 import {
   buildHarnessMarkdownReport,
+  summarizeCustomerOutcome,
   buildHarnessCsv,
   buildHarnessXlsx,
   buildUsageAndMaintenanceCostSummary,
@@ -791,6 +792,39 @@ function openQuoteInspectorModal(caseEntry, citation) {
   }
 }
 
+function renderCustomerOutcome(run) {
+  const box = $('customer-outcome-list');
+  clearChildren(box);
+  const outcomes = (run?.caseLedger || []).map(summarizeCustomerOutcome);
+  if (!outcomes.length) {
+    box.appendChild(makeEl('p', 'muted', 'No case result yet. Run one public question to see an answer or a specific next action.'));
+    return;
+  }
+  for (const outcome of outcomes.slice(0, 5)) {
+    const card = makeEl('article', 'case-card');
+    card.appendChild(makeEl('h3', '', outcome.title));
+    const label = outcome.status === 'REVIEW_READY'
+      ? 'Cited draft · human review needed'
+      : outcome.status === 'PARTIAL_GUIDANCE'
+        ? 'Partial guidance · not a final answer'
+        : 'Follow-up needed · no answer ready';
+    card.appendChild(makeEl('p', 'muted', label));
+    if (outcome.answer) card.appendChild(makeEl('p', '', outcome.answer));
+    card.appendChild(makeEl('p', '', `Next: ${outcome.nextAction}`));
+    if (outcome.sourceUrl) {
+      const link = makeEl('a', '', 'Check the official source');
+      link.href = outcome.sourceUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      card.appendChild(link);
+    }
+    box.appendChild(card);
+  }
+  if (outcomes.length > 5) {
+    box.appendChild(makeEl('p', 'muted', `Showing the first 5 of ${outcomes.length} results. See the case cards below for all results.`));
+  }
+}
+
 function renderCaseCards(run) {
   const container = $('cases-container');
   clearChildren(container);
@@ -1071,6 +1105,7 @@ async function applyRunToUi(run) {
     renderStageTelemetry(null);
     renderEventStream(null);
     renderPatternsAndExports(null);
+    renderCustomerOutcome(null);
     renderCaseCards(null);
     updateLaunchReadiness();
     return;
@@ -1147,6 +1182,7 @@ async function applyRunToUi(run) {
   renderStageTelemetry(run);
   renderEventStream(run);
   renderPatternsAndExports(run);
+  renderCustomerOutcome(run);
   renderCaseCards(run);
   await refreshRunHistorySelector(run.runId);
 }
