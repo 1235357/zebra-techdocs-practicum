@@ -159,6 +159,20 @@ function setProviderAlert(message, tone = 'muted') {
   box.textContent = message;
 }
 
+function updateLaunchReadiness() {
+  const missing = [];
+  if (!parseUrlLinesSync('input-forum-urls').length) missing.push('choose a public forum question');
+  if (!$('input-api-key').value.trim()) missing.push('add a provider API key');
+  if (!$('input-public-consent').checked) missing.push('confirm public-data consent');
+  const running = state.activeRun?.status === 'RUNNING';
+  $('btn-launch-run').disabled = running || missing.length > 0;
+  $('launch-readiness').textContent = running
+    ? 'A run is in progress.'
+    : missing.length
+      ? `To start: ${missing.join('; ')}.`
+      : 'Ready to start. Review the selected question and budget before launching.';
+}
+
 function setStatusPill(el, text, tone = 'neutral') {
   el.className = `pill ${tone === 'ok' ? 'pill-ok' : tone === 'warn' ? 'pill-warn' : tone === 'danger' ? 'pill-danger' : tone === 'info' ? 'pill-info' : ''}`;
   el.textContent = text;
@@ -877,8 +891,15 @@ function renderCaseCards(run) {
     );
     outBActions.appendChild(ansPill);
 
-    const copyBtn = makeEl('button', '', 'Copy Draft');
+    const canCopyDraft = c.answerability === 'COMPLETE'
+      && Boolean(String(c.cautiousAnswer || '').trim())
+      && (c.verifiedClaims || []).length > 0;
+    const copyBtn = makeEl('button', '', canCopyDraft ? 'Copy for Review' : 'Copy Unavailable');
     copyBtn.type = 'button';
+    copyBtn.disabled = !canCopyDraft;
+    copyBtn.title = canCopyDraft
+      ? 'Copy a cited draft for human review, not direct publication.'
+      : 'A complete, cited answer is required before a draft can be copied.';
     copyBtn.addEventListener('click', async () => {
       const citedUrls = [...new Set((c.evidence || []).map(e => e.url).filter(Boolean))].slice(0, 3);
       const draftPayload = [
@@ -891,7 +912,7 @@ function renderCaseCards(run) {
         await navigator.clipboard.writeText(draftPayload);
         copyBtn.textContent = 'Copied!';
         setTimeout(() => {
-          copyBtn.textContent = 'Copy Draft';
+          copyBtn.textContent = 'Copy for Review';
         }, 1600);
       } catch {
         copyBtn.textContent = 'Copy Blocked';
@@ -901,6 +922,9 @@ function renderCaseCards(run) {
     outBHdr.appendChild(outBActions);
     outBBox.appendChild(outBHdr);
     outBBox.appendChild(makeEl('p', 'outcome-b-text', c.cautiousAnswer || 'No grounded answer synthesized.'));
+    if (!canCopyDraft) {
+      outBBox.appendChild(makeEl('p', 'muted', 'Draft copying is withheld until the answer is complete and backed by verified quotes. Review the missing context below.'));
+    }
     card.appendChild(outBBox);
 
     card.appendChild(makeEl('p', 'muted', `Missing / Unverified Context: ${c.missingContext}`));
@@ -1048,14 +1072,14 @@ async function applyRunToUi(run) {
     renderEventStream(null);
     renderPatternsAndExports(null);
     renderCaseCards(null);
-    $('btn-launch-run').disabled = !$('input-public-consent').checked;
+    updateLaunchReadiness();
     return;
   }
 
   const isRunning = run.status === 'RUNNING';
   const isUnknown = run.status === 'INTERRUPTED_NEEDS_DECISION';
   const isPaused = run.status === 'PAUSED';
-  $('btn-launch-run').disabled = isRunning || !$('input-public-consent').checked;
+  updateLaunchReadiness();
 
   const statusTone = isRunning
     ? 'info'
@@ -1182,6 +1206,7 @@ async function initConsole() {
   } finally {
     runStore.close();
   }
+  updateLaunchReadiness();
 
   // Wire UI Events
   $('btn-open-full-tab').addEventListener('click', () => {
@@ -1216,10 +1241,9 @@ async function initConsole() {
     }
   });
 
-  $('input-public-consent').addEventListener('change', () => {
-    $('btn-launch-run').disabled =
-      state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
-  });
+  $('input-public-consent').addEventListener('change', updateLaunchReadiness);
+  $('input-api-key').addEventListener('input', updateLaunchReadiness);
+  $('input-forum-urls').addEventListener('input', updateLaunchReadiness);
 
   $('btn-save-provider').addEventListener('click', async () => {
     try {
@@ -1278,6 +1302,29 @@ async function initConsole() {
     }
   });
 
+  $('btn-try-one-case').addEventListener('click', async () => {
+    try {
+      const sample = VERIFIED_PUBLIC_FORUM_SNAPSHOTS[0];
+      $('input-goal').value = 'Review one public Enterprise Browser 1.4 question against the exact-edition guide. Cite supported claims and state what is still unknown.';
+      $('input-forum-urls').value = sample.url;
+      $('input-official-urls').value = VERIFIED_PUBLIC_TECHDOCS_URLS.slice(0, 2).join('\n');
+      $('input-max-cases').value = '1';
+      $('input-max-calls').value = '12';
+      state.pendingPublicSnapshots = [sample];
+      const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
+      try {
+        await forumStore.append(sample.html, sample.url, inertParserDoc);
+      } finally {
+        forumStore.close();
+      }
+      await refreshWorkspaceCounts();
+      updateLaunchReadiness();
+      setProviderAlert('One public Enterprise Browser question and two version-matched guide URLs are ready. Add an approved provider key, confirm consent, then start the review.', 'ok');
+    } catch (err) {
+      setProviderAlert(`Single-case setup error: ${err.message}`, 'danger');
+    }
+  });
+
   $('btn-load-public-pack').addEventListener('click', async () => {
     try {
       $('input-goal').value = DEFAULT_PUBLIC_PACK_GOAL;
@@ -1285,6 +1332,7 @@ async function initConsole() {
       $('input-official-urls').value = VERIFIED_PUBLIC_TECHDOCS_URLS.join('\n');
       $('input-max-cases').value = String(VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length);
       $('input-max-calls').value = '28';
+      updateLaunchReadiness();
       state.pendingPublicSnapshots = [...VERIFIED_PUBLIC_FORUM_SNAPSHOTS];
 
       const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
@@ -1316,6 +1364,7 @@ async function initConsole() {
       $('input-max-cases').value = String(selectedSnaps.length);
       $('input-max-calls').value = '16';
       state.pendingPublicSnapshots = [...selectedSnaps];
+      updateLaunchReadiness();
 
       const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
       try {
@@ -1471,8 +1520,7 @@ async function initConsole() {
     } catch (err) {
       setProviderAlert(`Launch error: ${err.message}`, 'danger');
     } finally {
-      $('btn-launch-run').disabled =
-        state.activeRun?.status === 'RUNNING' || !$('input-public-consent').checked;
+      updateLaunchReadiness();
     }
   });
 
