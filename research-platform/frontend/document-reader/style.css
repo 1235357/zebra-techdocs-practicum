@@ -383,7 +383,7 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 .zux-diff-cell{min-width:0}
 .zux-diff-kicker{display:block;font-size:.71rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#515759;margin-bottom:.18rem}
 .zux-diff-cell.is-before code{display:block;font-size:.8rem;color:#8a2c0f;background:#fff4ee;padding:.2rem .35rem;overflow-wrap:anywhere}
-.zux-diff-val{display:block;font-size:.84rem;font-weight:600;color:#145235;overflow-wrap:anywhere}
+.zux-diff-val{display:block;font-size:.8rem;font-weight:600;color:#145235;overflow-wrap:break-word}
 .zux-diff-arrow{font-size:1.1rem;font-weight:700;color:#515759}
 @media(max-width:680px){.zux-diff-strip{grid-template-columns:1fr}.zux-diff-arrow{display:none}}
 .zux-card-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.55rem;margin-top:.8rem;padding-top:.7rem;border-top:1px solid #d4dad6}

@@ -55,7 +55,24 @@
   }
 
   function wrapSvgLines(text, maxChars, maxLines) {
-    const words = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+    const rawWords = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+    const words = [];
+    rawWords.forEach((w) => {
+      if (w.length <= maxChars) {
+        words.push(w);
+        return;
+      }
+      let rem = w;
+      while (rem.length > maxChars) {
+        const slice = rem.slice(0, maxChars);
+        const primary = Math.max(slice.lastIndexOf("."), slice.lastIndexOf("/"));
+        const sep = primary >= 8 ? primary : slice.lastIndexOf("_");
+        const cut = sep >= 8 ? sep + 1 : maxChars;
+        words.push(rem.slice(0, cut));
+        rem = rem.slice(cut);
+      }
+      if (rem) words.push(rem);
+    });
     const lines = [];
     let current = "";
     let truncated = false;
@@ -296,7 +313,7 @@
 
     svg.appendChild(svgEl("rect", { x: 20, y: 46, width: 276, height: 120, fill: leftFill, stroke: leftStroke, "stroke-width": 1.5 }));
     svg.appendChild(svgEl("text", { x: 32, y: 65, fill: leftStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.leftKicker || "CURRENT LIVE PAGE").toUpperCase() }));
-    svg.appendChild(svgTextBlock(32, 85, spec.leftText, { maxChars: 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.leftMono) }));
+    svg.appendChild(svgTextBlock(32, 85, spec.leftText, { maxChars: spec.leftMono ? 34 : 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.leftMono) }));
 
     const relText = spec.relation || "DISAGREES";
     const pillW = Math.max(96, Math.min(118, Math.round(relText.length * 6.8 + 18)));
@@ -309,7 +326,7 @@
 
     svg.appendChild(svgEl("rect", { x: 424, y: 46, width: 276, height: 120, fill: rightFill, stroke: rightStroke, "stroke-width": 1.5 }));
     svg.appendChild(svgEl("text", { x: 436, y: 65, fill: rightStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.rightKicker || "EXPECTED / CHECK").toUpperCase() }));
-    svg.appendChild(svgTextBlock(436, 85, spec.rightText, { maxChars: 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.rightMono) }));
+    svg.appendChild(svgTextBlock(436, 85, spec.rightText, { maxChars: spec.rightMono ? 34 : 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.rightMono) }));
 
     svg.appendChild(svgEl("rect", { x: 20, y: 180, width: 680, height: 28, fill: "#ffffff", stroke: "#d4dcd8", "stroke-width": 1 }));
     svg.appendChild(svgEl("text", { x: 32, y: 198, fill: "#202324", "font-family": "Arial, Helvetica, sans-serif", "font-size": 11.5, "font-weight": "600", text: wrapSvgLines(spec.footer || "", 102, 1)[0] || "" }));
