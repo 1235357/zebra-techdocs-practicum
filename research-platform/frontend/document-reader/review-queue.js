@@ -318,9 +318,26 @@
 
   function buildContractMapSvg(analysis) {
     const entries = [];
+    let extraFlags = 0;
     analysis.mismatches.slice(0, 3).forEach((m) =>
       entries.push({ left: m.proseKey, right: m.codeKey, status: m.reason || "MISMATCH", color: "#b42318", bg: "#fff5f5" })
     );
+    (analysis.checks || []).forEach((c) => {
+      if (c.status !== "flag") return;
+      if (c.check.indexOf("Check 2") === 0) {
+        extraFlags++;
+        if (c.title.includes("Target URI")) {
+          entries.push({ left: 'Target URI: "source file"', right: "Remote upload destination", status: "REVERSED", color: "#b42318", bg: "#fff5f5" });
+        } else if (c.detail.includes("Bundle")) {
+          entries.push({ left: "EXTRA TYPE: Bundle", right: "intent.getStringExtra(...)", status: "TYPE DIFF", color: "#b42318", bg: "#fff5f5" });
+        } else if (c.detail.includes("ArrayList")) {
+          entries.push({ left: "EXTRA TYPE: string array", right: "ArrayList<Bundle>", status: "TYPE DIFF", color: "#b42318", bg: "#fff5f5" });
+        }
+      } else if (c.check.indexOf("Check 3") === 0 && entries.length < 4) {
+        extraFlags++;
+        entries.push({ left: "techdocs.zebra.com/.../latest/", right: "Pin explicit /X-Y/ edition", status: "UNPINNED", color: "#b42318", bg: "#fff5f5" });
+      }
+    });
     analysis.matched.slice(0, 3).forEach((k) =>
       entries.push({ left: k, right: k, status: "MATCHED", color: "#146c43", bg: "#eff8f3" })
     );
@@ -331,6 +348,7 @@
       entries.push({ left: "(not in prose)", right: k, status: "CODE ONLY", color: "#9a4d00", bg: "#fffaf0" })
     );
 
+    const totalConflicts = analysis.mismatches.length + extraFlags;
     const rowCount = Math.max(1, Math.min(5, entries.length));
     const height = Math.max(124, 86 + rowCount * 28);
     const svg = svgEl("svg", {
@@ -344,7 +362,7 @@
     svg.appendChild(svgEl("rect", { x: 1, y: 1, width: 718, height: height - 2, fill: "none", stroke: "#d4dcd8", "stroke-width": 1 }));
     svg.appendChild(svgEl("rect", { x: 1, y: 1, width: 718, height: 32, fill: "#ecece9" }));
     svg.appendChild(svgEl("text", { x: 16, y: 21, fill: "#202324", "font-family": "Arial, Helvetica, sans-serif", "font-size": 12, "font-weight": "700", text: "Live Prose \u2194 Code Contract Map" }));
-    svg.appendChild(svgEl("text", { x: 704, y: 21, fill: "#515759", "font-family": "Arial, Helvetica, sans-serif", "font-size": 11, "text-anchor": "end", text: analysis.matched.length + " matched \u00b7 " + analysis.mismatches.length + " conflict" }));
+    svg.appendChild(svgEl("text", { x: 704, y: 21, fill: "#515759", "font-family": "Arial, Helvetica, sans-serif", "font-size": 11, "text-anchor": "end", text: analysis.matched.length + " matched \u00b7 " + totalConflicts + (totalConflicts === 1 ? " conflict" : " conflicts") }));
 
     svg.appendChild(svgEl("text", { x: 22, y: 52, fill: "#515759", "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: "PROSE IDENTIFIERS" }));
     svg.appendChild(svgEl("text", { x: 360, y: 52, fill: "#515759", "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", "text-anchor": "middle", text: "CONTRACT STATUS" }));
