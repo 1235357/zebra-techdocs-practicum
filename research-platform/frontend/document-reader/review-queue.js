@@ -594,23 +594,26 @@
       correction: { label: "Internal Draft Note Fix", tone: "hold", relation: "NOTE FIX" },
     };
 
-    const rowRecords = rows.map((row) => {
+    const rowRecords = rows.map((row, origIdx) => {
       const idLink = row.cells[0]?.querySelector("a");
       const forumLink = row.cells[0]?.querySelector("a.forum-source");
       const officialLink = row.cells[3]?.querySelector('a[href^="https://"]');
       const actionCell = row.cells[row.cells.length - 1];
       const officialHref = officialLink?.href || "";
       const previewHref = idLink?.getAttribute("href") || "";
-      const urlVersions = (officialHref + " " + previewHref).replace(/\/(\d+)-(\d+)\//g, " $1.$2 $1-$2 ");
+      const forumHref = forumLink?.href || "";
+      const forumSlug = forumHref.replace(/wifimac/gi, "wi-fi mac").replace(/sdcard/gi, "sd card").replace(/onscreen/gi, "on screen");
+      const urlVersions = (officialHref + " " + previewHref + " " + forumSlug).replace(/\/(\d+)-(\d+)\//g, " $1.$2 $1-$2 ");
       const rawText = Array.from(row.cells, (c) => c.textContent).join(" ");
       return {
         row,
+        origIdx,
         rawText,
-        normText: normalize(rawText + " " + officialHref + " " + urlVersions),
+        normText: normalize(rawText + " " + officialHref + " " + forumHref + " " + urlVersions),
         group: row.dataset.reviewGroup || "candidate",
         caseId: idLink?.textContent?.trim() || "",
         previewHref,
-        forumHref: forumLink?.href || "",
+        forumHref,
         officialHref,
         component: row.cells[1]?.textContent?.trim() || "",
         finding: row.cells[2]?.textContent?.trim() || "",
@@ -618,6 +621,13 @@
         decision: actionCell?.querySelector(".current-action")?.textContent?.trim() || "",
       };
     });
+    const tbody = rows[0]?.parentElement || null;
+    const tableScroll = document.querySelector("#cases .table-scroll");
+    const emptyState = el("div", { className: "zux-empty-state", hidden: true }, [
+      el("p", { text: "No reviewed cases match your current search or filter." }),
+      el("button", { type: "button", className: "zux-btn-subtle", text: "Reset all filters", onClick: () => reset.click() }),
+    ]);
+    if (tableScroll) tableScroll.after(emptyState);
 
     const browseLink = document.querySelector('#agent-progress a[href="#case-review-title"]');
     if (browseLink) {
@@ -746,10 +756,11 @@
               : "escalate";
           const verMatch = (rec.officialHref || "").match(/\/(\d+-\d+)\//) || (rec.component || "").match(/\b(\d+\.\d+)\b/);
           const ver = verMatch ? verMatch[1].replace("-", ".") : "";
-          const cleanProduct = (rec.component || "Zebra TechDocs")
+          const rawProd = (rec.component || "Zebra TechDocs")
             .split("\u00b7")[0]
             .replace(/\s+(?:consuming data|configuration|complete archived page|complete page|setup|scanner input plug-in)$/i, "")
-            .trim() || "Zebra TechDocs";
+            .trim();
+          const cleanProduct = (ver ? rawProd.replace(new RegExp("\\s+" + ver.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i"), "") : rawProd).trim() || "Zebra TechDocs";
           const cleanEvidence = (rec.evidence || "")
             .replace(/\s*Installed versions remain unverified\.?/gi, "")
             .replace(/\s*No runtime cause is established\.?/gi, "")
@@ -920,7 +931,14 @@
 
       let minHits = terms.length;
       if (isLongQuestion) {
-        minHits = maxHits >= 3 ? Math.max(2, maxHits - 1) : maxHits >= 2 ? 2 : 1;
+        minHits = maxHits >= 3 ? Math.max(2, maxHits - 1) : 2;
+      }
+
+      if (tbody) {
+        const ordered = terms.length
+          ? candidates.slice().sort((a, b) => (b.hits - a.hits) || (a.rec.origIdx - b.rec.origIdx))
+          : candidates.slice().sort((a, b) => a.rec.origIdx - b.rec.origIdx);
+        ordered.forEach((c) => tbody.appendChild(c.rec.row));
       }
 
       let visible = 0;
@@ -937,6 +955,9 @@
           }
         }
       });
+
+      if (tableScroll) tableScroll.hidden = visible === 0;
+      emptyState.hidden = visible > 0;
 
       if (activeSpotRec && activeSpotRec.row.hidden) {
         spotlight.hidden = true;
@@ -1673,10 +1694,14 @@
         className: "zux-mini-copy",
         text: "Copy ticket",
         onClick: () => {
+          const isProposed = /^Proposed/i.test(snap.rightLabel || "");
+          const observedLine = isProposed
+            ? "Observed (" + snap.leftLabel + "): " + snap.leftVal
+            : "Observed conflict: [" + snap.leftLabel + "] " + snap.leftVal + " vs. [" + snap.rightLabel + "] " + snap.rightVal;
           const ticket = [
             "[TechDocs Review] " + meta.title,
             meta.primaryUrl ? "Live Page: " + meta.primaryUrl : "",
-            "Observed: " + snap.leftVal + " vs. " + snap.rightVal,
+            observedLine,
             meta.action,
           ]
             .filter(Boolean)
@@ -2131,12 +2156,14 @@
       const mode = compTemplate.value;
       const prod = compProduct.value.trim() || "[Zebra Product]";
       const ver = compVersion.value.trim();
+      const prodHasVer = Boolean(ver) && new RegExp("\\b" + ver.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(prod);
+      const prodWithVer = ver && !prodHasVer ? prod + " " + ver : prod;
       const url = compUrl.value.trim() || "https://techdocs.zebra.com/...";
       const detail = compDetail.value.trim() || "[Add verified step or missing fact]";
       compPreview.textContent =
         mode === "cited"
           ? [
-              "Hi \u2014 " + (ver ? "please confirm your device is running " + prod + " " + ver + "." : "please confirm which " + prod + " version is installed."),
+              "Hi \u2014 " + (ver ? "please confirm your device is running " + prodWithVer + "." : "please confirm which " + prod + " version is installed."),
               "",
               "Official guide: " + url,
               "",
@@ -2144,12 +2171,12 @@
             ].join("\n")
           : mode === "triage"
           ? [
-              "Hi \u2014 referencing " + prod + (ver ? " (" + ver + ")" : "") + " (" + url + "), could you share these runtime details so we don't guess?",
+              "Hi \u2014 referencing " + prod + (ver && !prodHasVer ? " (" + ver + ")" : "") + " (" + url + "), could you share these runtime details so we don't guess?",
               "",
               detail,
             ].join("\n")
           : [
-              "[TechDocs Candidate Review] " + prod + (ver ? " " + ver : ""),
+              "[TechDocs Candidate Review] " + prodWithVer,
               "Live TechDocs URL: " + url,
               "Observed Issue: " + detail,
               "Next Step: Confirm actual behavior with engineering before editing.",
