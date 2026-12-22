@@ -836,7 +836,7 @@ def append_new_css(css_path: pathlib.Path):
         ".zux-diagram-head .zux-wb-label{margin:0}\n"
         ".zux-live-svg{display:block;width:100%;height:auto;max-width:100%}\n"
         ".zux-reader-media{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:0 0 1rem}\n"
-        "#document:focus:not(:focus-visible),#case-table:focus:not(:focus-visible){outline:none}\n"
+        "#document:focus,#case-table:focus{outline:none}\n"
         "#findings .bottom-line-box.zux-decision-quiet{margin-block:.2rem 1.4rem;padding:1rem 1.25rem}\n"
         ".zux-expand-all-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin:.4rem 0 .25rem;padding:.45rem 0;border-bottom:1px solid #d8deda}\n"
         ".zux-mini-read{display:inline-flex;align-items:center;justify-content:center;min-height:2.1rem;padding:.28rem .72rem;background:#fff;color:#164ea4;border:1px solid #96b4d9;border-radius:0;font-size:.8rem;font-weight:650;cursor:pointer;transition:background .12s,color .12s,border-color .12s}\n"

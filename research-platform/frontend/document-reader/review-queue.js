@@ -55,22 +55,34 @@
   }
 
   function wrapSvgLines(text, maxChars, maxLines) {
-    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    const words = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
     const lines = [];
     let current = "";
-    words.forEach((w) => {
+    let truncated = false;
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
       const candidate = current ? current + " " + w : w;
-      if (candidate.length <= maxChars || !current) current = candidate;
-      else {
+      if (candidate.length <= maxChars || !current) {
+        current = candidate;
+      } else {
+        if (lines.length >= maxLines - 1) {
+          truncated = true;
+          break;
+        }
         lines.push(current);
         current = w;
       }
-    });
-    if (current) lines.push(current);
-    if (lines.length > maxLines) {
-      const trimmed = lines.slice(0, maxLines);
-      trimmed[maxLines - 1] = trimmed[maxLines - 1].slice(0, Math.max(4, maxChars - 1)) + "\u2026";
-      return trimmed;
+    }
+    if (current && lines.length < maxLines) lines.push(current);
+    if (truncated && lines.length) {
+      let last = lines[lines.length - 1];
+      if (last.length > maxChars - 1) {
+        const cut = last.slice(0, maxChars - 1);
+        const sp = cut.lastIndexOf(" ");
+        last = sp > 8 ? cut.slice(0, sp) : cut;
+      }
+      last = last.replace(/[\s,.;:\-]+$/, "").replace(/\s+\b(?:the|a|an|of|to|for|with|and|or|in|on|at|by|is|are|that|this)$/i, "");
+      lines[lines.length - 1] = last + "\u2026";
     }
     return lines;
   }
@@ -264,13 +276,13 @@
    * ========================================================================= */
   function buildComparisonSvg(spec) {
     const svg = svgEl("svg", {
-      viewBox: "0 0 720 206",
+      viewBox: "0 0 720 222",
       class: "zux-live-svg",
       role: "img",
       "aria-label": spec.ariaLabel || spec.title,
     });
-    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 720, height: 206, fill: "#faf9f7" }));
-    svg.appendChild(svgEl("rect", { x: 1, y: 1, width: 718, height: 204, fill: "none", stroke: "#d4dcd8", "stroke-width": 1 }));
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 720, height: 222, fill: "#faf9f7" }));
+    svg.appendChild(svgEl("rect", { x: 1, y: 1, width: 718, height: 220, fill: "none", stroke: "#d4dcd8", "stroke-width": 1 }));
     svg.appendChild(svgEl("rect", { x: 1, y: 1, width: 718, height: 32, fill: "#ecece9" }));
     svg.appendChild(svgEl("text", { x: 16, y: 21, fill: "#202324", "font-family": "Arial, Helvetica, sans-serif", "font-size": 12, "font-weight": "700", text: spec.title }));
     svg.appendChild(svgEl("text", { x: 704, y: 21, fill: "#515759", "font-family": "Arial, Helvetica, sans-serif", "font-size": 11, "text-anchor": "end", text: spec.badge || "Live SVG" }));
@@ -282,25 +294,25 @@
     const rightFill = tone === "hold" ? "#fffaf0" : "#eef4fc";
     const midColor = tone === "keep" ? "#146c43" : tone === "hold" ? "#9a4d00" : "#b42318";
 
-    svg.appendChild(svgEl("rect", { x: 20, y: 48, width: 276, height: 102, fill: leftFill, stroke: leftStroke, "stroke-width": 1.5 }));
-    svg.appendChild(svgEl("text", { x: 32, y: 67, fill: leftStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.leftKicker || "CURRENT LIVE PAGE").toUpperCase() }));
-    svg.appendChild(svgTextBlock(32, 88, spec.leftText, { maxChars: 34, maxLines: 3, size: 12, mono: Boolean(spec.leftMono) }));
+    svg.appendChild(svgEl("rect", { x: 20, y: 46, width: 276, height: 120, fill: leftFill, stroke: leftStroke, "stroke-width": 1.5 }));
+    svg.appendChild(svgEl("text", { x: 32, y: 65, fill: leftStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.leftKicker || "CURRENT LIVE PAGE").toUpperCase() }));
+    svg.appendChild(svgTextBlock(32, 85, spec.leftText, { maxChars: 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.leftMono) }));
 
     const relText = spec.relation || "DISAGREES";
     const pillW = Math.max(96, Math.min(118, Math.round(relText.length * 6.8 + 18)));
-    const lineAttrs = { x1: 298, y1: 99, x2: 422, y2: 99, stroke: midColor, "stroke-width": 2 };
+    const lineAttrs = { x1: 298, y1: 106, x2: 422, y2: 106, stroke: midColor, "stroke-width": 2 };
     if (tone !== "keep") lineAttrs["stroke-dasharray"] = "5 4";
     svg.appendChild(svgEl("line", lineAttrs));
-    svg.appendChild(svgEl("polygon", { points: "422,99 413,94 413,104", fill: midColor }));
-    svg.appendChild(svgEl("rect", { x: Math.round(360 - pillW / 2), y: 82, width: pillW, height: 22, fill: "#ffffff", stroke: midColor, "stroke-width": 1.2 }));
-    svg.appendChild(svgEl("text", { x: 360, y: 97, fill: midColor, "font-family": "Arial, Helvetica, sans-serif", "font-size": 9.5, "font-weight": "700", "text-anchor": "middle", text: relText }));
+    svg.appendChild(svgEl("polygon", { points: "422,106 413,101 413,111", fill: midColor }));
+    svg.appendChild(svgEl("rect", { x: Math.round(360 - pillW / 2), y: 95, width: pillW, height: 22, fill: "#ffffff", stroke: midColor, "stroke-width": 1.2 }));
+    svg.appendChild(svgEl("text", { x: 360, y: 110, fill: midColor, "font-family": "Arial, Helvetica, sans-serif", "font-size": 9.5, "font-weight": "700", "text-anchor": "middle", text: relText }));
 
-    svg.appendChild(svgEl("rect", { x: 424, y: 48, width: 276, height: 102, fill: rightFill, stroke: rightStroke, "stroke-width": 1.5 }));
-    svg.appendChild(svgEl("text", { x: 436, y: 67, fill: rightStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.rightKicker || "EXPECTED / CHECK").toUpperCase() }));
-    svg.appendChild(svgTextBlock(436, 88, spec.rightText, { maxChars: 34, maxLines: 3, size: 12, mono: Boolean(spec.rightMono) }));
+    svg.appendChild(svgEl("rect", { x: 424, y: 46, width: 276, height: 120, fill: rightFill, stroke: rightStroke, "stroke-width": 1.5 }));
+    svg.appendChild(svgEl("text", { x: 436, y: 65, fill: rightStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.rightKicker || "EXPECTED / CHECK").toUpperCase() }));
+    svg.appendChild(svgTextBlock(436, 85, spec.rightText, { maxChars: 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.rightMono) }));
 
-    svg.appendChild(svgEl("rect", { x: 20, y: 164, width: 680, height: 28, fill: "#ffffff", stroke: "#d4dcd8", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x: 32, y: 182, fill: "#202324", "font-family": "Arial, Helvetica, sans-serif", "font-size": 11.5, "font-weight": "600", text: wrapSvgLines(spec.footer || "", 102, 1)[0] || "" }));
+    svg.appendChild(svgEl("rect", { x: 20, y: 180, width: 680, height: 28, fill: "#ffffff", stroke: "#d4dcd8", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x: 32, y: 198, fill: "#202324", "font-family": "Arial, Helvetica, sans-serif", "font-size": 11.5, "font-weight": "600", text: wrapSvgLines(spec.footer || "", 102, 1)[0] || "" }));
     return svg;
   }
 
@@ -363,9 +375,11 @@
 
   const openWorkbenchTab = (tabName, extra) => {
     window.dispatchEvent(new CustomEvent("zebra:open-wb", { detail: Object.assign({ tab: tabName }, extra || {}) }));
-    window.location.hash = "#agent-progress";
-    const wb = document.getElementById("guided-workbench");
-    if (wb) window.requestAnimationFrame(() => wb.scrollIntoView({ block: "nearest" }));
+    if (window.location.hash !== "#agent-progress") window.location.hash = "#agent-progress";
+    window.setTimeout(() => {
+      const wb = document.getElementById("guided-workbench");
+      if (wb) wb.scrollIntoView({ block: "start" });
+    }, 65);
   };
 
   /* =========================================================================
@@ -651,20 +665,36 @@
           const tpl = rec.group === "existing" ? "cited" : rec.group === "hold" ? "triage" : "escalate";
           const verMatch = (rec.officialHref || "").match(/\/(\d+-\d+)\//) || (rec.component || "").match(/\b(\d+\.\d+)\b/);
           const ver = verMatch ? verMatch[1].replace("-", ".") : "";
-          const detailLines = [
-            rec.finding ? "Finding: " + rec.finding : "",
-            rec.evidence ? "Source evidence: " + rec.evidence : "",
-            rec.decision ? "Recommended next step: " + rec.decision : "",
-          ]
-            .filter(Boolean)
-            .join("\n");
+          const cleanProduct = (rec.component || "Zebra TechDocs")
+            .split("\u00b7")[0]
+            .replace(/\s+(?:configuration|complete archived page|complete page|setup)$/i, "")
+            .trim() || "Zebra TechDocs";
+          const cleanEvidence = (rec.evidence || "")
+            .replace(/\s*Installed versions remain unverified\.?/gi, "")
+            .replace(/\s*No runtime cause is established\.?/gi, "")
+            .trim();
+          const detailText =
+            tpl === "cited"
+              ? "Please follow the version-matched procedure in the guide linked above" +
+                (cleanEvidence ? " (" + cleanEvidence + ")" : "") +
+                " If your device is on a different edition, share the exact installed version and we can point you to the matching page."
+              : tpl === "triage"
+              ? "1. Your exact installed " + cleanProduct + " and OS / LifeGuard build.\n2. The specific code snippet, configuration, or parameters you are sending.\n3. The exact runtime response, logcat error, or observed device output" +
+                (cleanEvidence ? " (context: " + cleanEvidence + ")." : ".")
+              : [
+                  "Case Ref: " + rec.caseId + " (" + rec.component + ")",
+                  rec.finding ? "Observed documentation issue: " + rec.finding : "",
+                  rec.evidence ? "Evidence: " + rec.evidence : "",
+                ]
+                  .filter(Boolean)
+                  .join("\n");
           openWorkbenchTab("composer", {
             reply: {
               template: tpl,
-              product: rec.component || "Zebra TechDocs",
+              product: cleanProduct,
               version: ver,
               url: rec.officialHref || "https://techdocs.zebra.com/",
-              detail: detailLines,
+              detail: detailText,
               caseId: rec.caseId,
             },
           });
