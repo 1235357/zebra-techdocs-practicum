@@ -778,6 +778,7 @@
         ])
       );
       spotlight.hidden = false;
+      if (document.activeElement === query) query.blur();
       syncUrlParams();
       spotlight.scrollIntoView({ block: "nearest" });
     }
@@ -828,6 +829,8 @@
       });
     }
 
+    let bestMatchRec = null;
+
     function update() {
       const terms = extractQueryTerms(query.value);
       const isLongQuestion = terms.length >= 4;
@@ -839,17 +842,29 @@
         return { rec, dispOk, prodOk, hits };
       });
 
+      let maxHits = 0;
+      candidates.forEach((c) => {
+        if (c.dispOk && c.prodOk && c.hits > maxHits) maxHits = c.hits;
+      });
+
       let minHits = terms.length;
       if (isLongQuestion) {
-        const has2 = candidates.some((c) => c.dispOk && c.prodOk && c.hits >= 2);
-        minHits = has2 ? 2 : 1;
+        minHits = maxHits >= 3 ? Math.max(2, maxHits - 1) : maxHits >= 2 ? 2 : 1;
       }
 
       let visible = 0;
+      let topHits = -1;
+      bestMatchRec = null;
       candidates.forEach((c) => {
         const queryOk = !terms.length || c.hits >= minHits;
         c.rec.row.hidden = !(c.dispOk && c.prodOk && queryOk);
-        if (!c.rec.row.hidden) visible++;
+        if (!c.rec.row.hidden) {
+          visible++;
+          if (c.rec.caseId && c.hits > topHits) {
+            topHits = c.hits;
+            bestMatchRec = c.rec;
+          }
+        }
       });
 
       if (activeSpotRec && activeSpotRec.row.hidden) {
@@ -886,13 +901,13 @@
       document.querySelector("#cases .table-scroll")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
     });
 
-    // Desktop speed: Enter opens Quick Read on top matching case; '/' focuses search
+    // Desktop speed: Enter opens Quick Read on highest-scoring matching case; '/' focuses search
     query.addEventListener("keydown", (evt) => {
       if (evt.key === "Enter") {
-        const firstVisible = rowRecords.find((r) => !r.row.hidden && r.caseId);
-        if (firstVisible) {
+        const targetRec = (bestMatchRec && !bestMatchRec.row.hidden) ? bestMatchRec : rowRecords.find((r) => !r.row.hidden && r.caseId);
+        if (targetRec) {
           evt.preventDefault();
-          openSpotlight(firstVisible);
+          openSpotlight(targetRec);
         }
       }
     });
