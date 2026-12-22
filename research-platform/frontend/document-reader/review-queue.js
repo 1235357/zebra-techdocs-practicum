@@ -667,24 +667,30 @@
           const ver = verMatch ? verMatch[1].replace("-", ".") : "";
           const cleanProduct = (rec.component || "Zebra TechDocs")
             .split("\u00b7")[0]
-            .replace(/\s+(?:configuration|complete archived page|complete page|setup)$/i, "")
+            .replace(/\s+(?:consuming data|configuration|complete archived page|complete page|setup|scanner input plug-in)$/i, "")
             .trim() || "Zebra TechDocs";
           const cleanEvidence = (rec.evidence || "")
             .replace(/\s*Installed versions remain unverified\.?/gi, "")
             .replace(/\s*No runtime cause is established\.?/gi, "")
+            .replace(/\.+$/, "")
             .trim();
           const detailText =
             tpl === "cited"
-              ? "Please follow the version-matched procedure in the guide linked above" +
-                (cleanEvidence ? " (" + cleanEvidence + ")" : "") +
-                " If your device is on a different edition, share the exact installed version and we can point you to the matching page."
+              ? "Please follow the version-matched steps in the guide linked above." +
+                (cleanEvidence ? " Key note: " + cleanEvidence + "." : "") +
+                " If your device is on a different edition, share the exact installed version so we can point you to the matching page."
               : tpl === "triage"
-              ? "1. Your exact installed " + cleanProduct + " and OS / LifeGuard build.\n2. The specific code snippet, configuration, or parameters you are sending.\n3. The exact runtime response, logcat error, or observed device output" +
-                (cleanEvidence ? " (context: " + cleanEvidence + ")." : ".")
+              ? [
+                  "1. Your exact installed " + cleanProduct + " version and OS / LifeGuard build.",
+                  "2. The exact code snippet, configuration, or parameters you are sending.",
+                  "3. The exact runtime response, logcat error, or observed device output.",
+                  cleanEvidence ? "\nContext from your post: " + cleanEvidence + "." : "",
+                ]
+                  .filter(Boolean)
+                  .join("\n")
               : [
-                  "Case Ref: " + rec.caseId + " (" + rec.component + ")",
-                  rec.finding ? "Observed documentation issue: " + rec.finding : "",
-                  rec.evidence ? "Evidence: " + rec.evidence : "",
+                  (rec.finding ? rec.finding + " (" + rec.caseId + ", " + rec.component + ")." : rec.caseId + " (" + rec.component + ")."),
+                  cleanEvidence ? "Evidence: " + cleanEvidence + "." : "",
                 ]
                   .filter(Boolean)
                   .join("\n");
