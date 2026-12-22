@@ -32,6 +32,9 @@ import {
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
 import {
+  STUDY_REFERENCE_PATTERNS,
+  summarizeCustomerOutcome,
+  buildWriterPreventionPlaybook,
   buildHarnessMarkdownReport,
   buildHarnessCsv,
   buildHarnessXlsx,
@@ -48,6 +51,295 @@ const WORKSPACE_LIMIT = 250;
 const PAGE_SIZE = 15;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const inertParserDoc = createInertHtmlDocument(document);
+
+const DISPOSITION_LABELS = Object.freeze({
+  DOCUMENTATION_REVIEW_CANDIDATE: 'Doc Edit Candidate',
+  NO_CHANGE_CANDIDATE: 'Existing Doc Sufficient',
+  UNRESOLVED: 'More Evidence Needed',
+});
+
+const FIND_APPLY_LABELS = Object.freeze({
+  DIRECT_AND_COMPLETE: 'Direct & complete in docs',
+  FRAGMENTED_MULTI_PAGE: 'Split across multiple pages',
+  TERMINOLOGY_OR_CONTRACT_CONFLICT: 'Wording / contract conflict',
+  APPLICABILITY_UNCLEAR: 'Version or scope unclear',
+  INSUFFICIENT_EVIDENCE: 'Missing runtime context',
+});
+
+const SCOPE_LABELS = Object.freeze({
+  CROSS_PRODUCT_PATTERN_CANDIDATE: 'Cross-product pattern',
+  SINGLE_PRODUCT_PATTERN_CANDIDATE: 'Product-level pattern',
+  SINGLE_PAGE_LINEAGE_CANDIDATE: 'Shared page template',
+  NO_PATTERN_ESTABLISHED: 'Single isolated case',
+});
+
+function humanDisposition(code) {
+  return DISPOSITION_LABELS[code] || String(code || 'Pending');
+}
+
+function humanFindApply(code) {
+  return FIND_APPLY_LABELS[code] || String(code || 'Unclassified');
+}
+
+function humanScope(code) {
+  return SCOPE_LABELS[code] || String(code || 'Candidate');
+}
+
+function wrapSvgText(text, maxChars = 34, maxLines = 3) {
+  const raw = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!raw) return [''];
+  const chunks = [];
+  for (const word of raw.split(' ')) {
+    if (word.length <= maxChars) {
+      chunks.push(word);
+    } else {
+      const parts = word.split(/(?<=[./_-])/);
+      let piece = '';
+      for (const p of parts) {
+        if (piece && (piece + p).length > maxChars) {
+          chunks.push(piece);
+          piece = p;
+        } else {
+          piece += p;
+        }
+      }
+      if (piece) chunks.push(piece);
+    }
+  }
+  const lines = [];
+  let cur = '';
+  for (const tok of chunks) {
+    const next = cur ? `${cur} ${tok}` : tok;
+    if (next.length <= maxChars) {
+      cur = next;
+    } else {
+      if (cur) lines.push(cur);
+      if (lines.length >= maxLines) {
+        cur = '';
+        break;
+      }
+      cur = tok.length > maxChars ? `${tok.slice(0, maxChars - 1)}…` : tok;
+    }
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines && raw.length > lines.join(' ').length + 2) {
+    const last = lines[maxLines - 1];
+    lines[maxLines - 1] = last.length >= maxChars ? `${last.slice(0, maxChars - 1)}…` : `${last}…`;
+  }
+  return lines;
+}
+
+function serializeSvgWithSize(svgNode) {
+  const clone = svgNode.cloneNode(true);
+  clone.setAttribute('xmlns', SVG_NS);
+  const vb = String(clone.getAttribute('viewBox') || '').trim().split(/\s+/);
+  if (vb.length === 4 && !clone.hasAttribute('width')) {
+    clone.setAttribute('width', vb[2]);
+    clone.setAttribute('height', vb[3]);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`;
+}
+
+function downloadSvgFile(svgNode, filename) {
+  const blob = new Blob([serializeSvgWithSize(svgNode)], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const LocalAudioBrief = (() => {
+  const supported =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance === 'function';
+  let activeId = null;
+  let activeBtn = null;
+  let activeLabel = '';
+
+  function stop() {
+    if (supported) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
+    if (activeBtn) {
+      activeBtn.textContent = activeLabel || '\uD83D\uDD0A Listen';
+      activeBtn.classList.remove('is-speaking');
+      activeBtn.setAttribute('aria-pressed', 'false');
+    }
+    activeId = null;
+    activeBtn = null;
+    activeLabel = '';
+  }
+
+  function toggle(id, spokenText, btn, defaultLabel) {
+    if (!supported || !btn) return;
+    const same = activeId === id;
+    stop();
+    if (same) return;
+    try {
+      const utter = new window.SpeechSynthesisUtterance(spokenText);
+      utter.rate = 1.0;
+      activeId = id;
+      activeBtn = btn;
+      activeLabel = defaultLabel;
+      btn.textContent = '\u23F9 Stop';
+      btn.classList.add('is-speaking');
+      btn.setAttribute('aria-pressed', 'true');
+      utter.onend = () => {
+        if (activeId === id) stop();
+      };
+      utter.onerror = () => {
+        if (activeId === id) stop();
+      };
+      window.speechSynthesis.speak(utter);
+    } catch {
+      stop();
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('beforeunload', stop);
+  }
+  return { supported, toggle, stop };
+})();
+
+function renderPatternVisualSvg(detectedPatterns, hasRun) {
+  const isDetected = detectedPatterns.length > 0;
+  const items = isDetected
+    ? detectedPatterns.slice(0, 4).map(p => ({
+        title: p.themeLabel,
+        badge: `${p.independentCaseCount} case${p.independentCaseCount === 1 ? '' : 's'}`,
+        rule: p.writerGuidance,
+      }))
+    : STUDY_REFERENCE_PATTERNS.map(p => ({
+        title: p.themeLabel,
+        badge: 'Study rule',
+        rule: p.preventionRule,
+      }));
+
+  const rowH = 54;
+  const topY = 58;
+  const h = topY + items.length * rowH + 34;
+  const svg = makeSvgEl('svg', {
+    class: 'pattern-visual-svg',
+    viewBox: `0 0 740 ${h}`,
+    role: 'img',
+    'aria-label': isDetected
+      ? 'Detected cross-case documentation patterns and prevention rules'
+      : 'Reference TechDocs recurring patterns and prevention rules',
+  });
+
+  svg.appendChild(makeSvgEl('rect', { x: 0, y: 0, width: 740, height: h, rx: 6, fill: '#f8fafc', stroke: '#d5dde6' }));
+  svg.appendChild(makeSvgEl('rect', { x: 1, y: 1, width: 738, height: 32, rx: 5, fill: '#102536' }));
+  svg.appendChild(
+    makeSvgEl(
+      'text',
+      { x: 14, y: 21, fill: '#ffffff', 'font-size': '11.5', 'font-weight': '700' },
+      isDetected
+        ? 'Detected Cross-Case Pattern Map · Fix Once to Prevent Future Cases'
+        : 'Recurring TechDocs Pattern Map · 4 Template Rules to Prevent Future Cases'
+    )
+  );
+  svg.appendChild(
+    makeSvgEl(
+      'text',
+      { x: 726, y: 21, fill: '#bae6fd', 'font-size': '10.5', 'text-anchor': 'end' },
+      isDetected
+        ? `${items.length} Pattern Group(s)`
+        : hasRun
+          ? 'Study Reference (0 Edit Patterns in Run)'
+          : 'Study Reference (Pre-Run)'
+    )
+  );
+
+  svg.appendChild(makeSvgEl('text', { x: 16, y: 49, fill: '#526577', 'font-size': '9.5', 'font-weight': '700' }, '1. RECURRING DOC PATTERN'));
+  svg.appendChild(makeSvgEl('text', { x: 282, y: 49, fill: '#526577', 'font-size': '9.5', 'font-weight': '700', 'text-anchor': 'middle' }, 'SIGNAL'));
+  svg.appendChild(makeSvgEl('text', { x: 344, y: 49, fill: '#526577', 'font-size': '9.5', 'font-weight': '700' }, '2. WRITER PREVENTION RULE (FEWER FUTURE CASES)'));
+
+  items.forEach((item, idx) => {
+    const y = topY + idx * rowH;
+    svg.appendChild(makeSvgEl('rect', { x: 14, y, width: 220, height: 44, rx: 5, fill: '#fff8eb', stroke: '#e6b86a' }));
+    wrapSvgText(item.title, 28, 2).forEach((ln, li) => {
+      svg.appendChild(makeSvgEl('text', { x: 24, y: y + 18 + li * 15, fill: '#142433', 'font-size': '11', 'font-weight': '700' }, ln));
+    });
+
+    svg.appendChild(makeSvgEl('line', { x1: 234, y1: y + 22, x2: 336, y2: y + 22, stroke: '#0c4a6e', 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }));
+    svg.appendChild(makeSvgEl('rect', { x: 244, y: y + 12, width: 76, height: 20, rx: 10, fill: '#e8f2fc', stroke: '#9bc7ef' }));
+    svg.appendChild(makeSvgEl('text', { x: 282, y: y + 25, fill: '#0c4a6e', 'font-size': '9.5', 'font-weight': '700', 'text-anchor': 'middle' }, item.badge));
+
+    svg.appendChild(makeSvgEl('rect', { x: 336, y, width: 390, height: 44, rx: 5, fill: '#e6f6ee', stroke: '#8ad4b0' }));
+    wrapSvgText(item.rule, 68, 2).forEach((ln, li) => {
+      svg.appendChild(makeSvgEl('text', { x: 346, y: y + 18 + li * 15, fill: '#0b5d3b', 'font-size': '10.2' }, ln));
+    });
+  });
+
+  svg.appendChild(
+    makeSvgEl(
+      'text',
+      { x: 16, y: h - 11, fill: '#526577', 'font-size': '10' },
+      isDetected
+        ? 'Generated locally from verified case evidence. Confirm product behavior with engineering before editing TechDocs.'
+        : hasRun
+          ? 'No doc edit patterns triggered in this run (restraint applied). Reference rules shown above for writer checklists.'
+          : 'Generated locally from study rules (not a live AI run). Run an analysis on the left to map new forum questions.'
+    )
+  );
+  return svg;
+}
+
+function renderCaseUnderstandingSvg(c) {
+  const disp = c._eff?.effectiveDisposition || c.finalDisposition || 'UNRESOLVED';
+  const tone = disp === 'DOCUMENTATION_REVIEW_CANDIDATE'
+    ? { fill: '#fff8eb', stroke: '#d97706', tag: 'DOC REVIEW' }
+    : disp === 'NO_CHANGE_CANDIDATE'
+      ? { fill: '#e6f6ee', stroke: '#16a34a', tag: 'KEEP DOC' }
+      : { fill: '#eef2f6', stroke: '#64748b', tag: 'HOLD / TRIAGE' };
+
+  const svg = makeSvgEl('svg', {
+    class: 'case-visual-svg',
+    viewBox: '0 0 720 198',
+    role: 'img',
+    'aria-label': `Visual understanding diagram for ${c.id}`,
+  });
+
+  svg.appendChild(makeSvgEl('rect', { x: 0, y: 0, width: 720, height: 198, rx: 6, fill: '#fafbfc', stroke: '#d5dde6' }));
+  svg.appendChild(makeSvgEl('rect', { x: 1, y: 1, width: 718, height: 30, rx: 5, fill: '#eef2f6' }));
+  const headerTitle = `${c.id} · ${String(c.title || c.forum_url || '').slice(0, 64)}`;
+  svg.appendChild(makeSvgEl('text', { x: 14, y: 20, fill: '#142433', 'font-size': '11', 'font-weight': '700' }, headerTitle));
+  svg.appendChild(makeSvgEl('text', { x: 706, y: 20, fill: tone.stroke, 'font-size': '10.5', 'font-weight': '700', 'text-anchor': 'end' }, humanDisposition(disp)));
+
+  // Box 1: Developer Question & Friction
+  svg.appendChild(makeSvgEl('rect', { x: 14, y: 44, width: 286, height: 112, rx: 5, fill: '#ffffff', stroke: '#b4c2d1' }));
+  svg.appendChild(makeSvgEl('text', { x: 24, y: 61, fill: '#0c4a6e', 'font-size': '9.5', 'font-weight': '700' }, '1. DEVELOPER QUESTION & DOC FRICTION'));
+  const leftSummary = `${c.edition || 'Edition unverified'} — ${humanFindApply(c.humanFindApply)}. ${c.cautiousAnswer || c.missingContext || ''}`;
+  wrapSvgText(leftSummary, 42, 5).forEach((ln, i) => {
+    svg.appendChild(makeSvgEl('text', { x: 24, y: 78 + i * 15, fill: '#142433', 'font-size': '10.5' }, ln));
+  });
+
+  // Connector
+  svg.appendChild(makeSvgEl('line', { x1: 300, y1: 100, x2: 416, y2: 100, stroke: tone.stroke, 'stroke-width': '1.6', 'stroke-dasharray': '4 3' }));
+  svg.appendChild(makeSvgEl('rect', { x: 316, y: 89, width: 84, height: 22, rx: 11, fill: tone.fill, stroke: tone.stroke }));
+  svg.appendChild(makeSvgEl('text', { x: 358, y: 103, fill: tone.stroke, 'font-size': '9.5', 'font-weight': '700', 'text-anchor': 'middle' }, tone.tag));
+
+  // Box 2: Prevention Rule / Next Action
+  svg.appendChild(makeSvgEl('rect', { x: 416, y: 44, width: 290, height: 112, rx: 5, fill: tone.fill, stroke: tone.stroke }));
+  svg.appendChild(makeSvgEl('text', { x: 426, y: 61, fill: tone.stroke, 'font-size': '9.5', 'font-weight': '700' }, '2. RECOMMENDED NEXT STEP / PREVENTION'));
+  const rightSummary = c.writerGuidance || (c.missingContext ? `Ask for: ${c.missingContext}` : c.gateReason || 'Verify cited TechDocs passage with engineering.');
+  wrapSvgText(rightSummary, 42, 5).forEach((ln, i) => {
+    svg.appendChild(makeSvgEl('text', { x: 426, y: 78 + i * 15, fill: '#142433', 'font-size': '10.5' }, ln));
+  });
+
+  // Footer
+  svg.appendChild(makeSvgEl('rect', { x: 14, y: 164, width: 692, height: 24, rx: 4, fill: '#ffffff', stroke: '#d5dde6' }));
+  svg.appendChild(makeSvgEl('text', { x: 24, y: 180, fill: '#526577', 'font-size': '10' }, `Generated locally for ${c.id} · Verified quotes: ${(c.verifiedClaims || []).length} · Human & engineering review required.`));
+  return svg;
+}
 
 const STAGE_TITLES = Object.freeze({
   PLANNER: '1. Planner',
@@ -606,23 +898,23 @@ function renderAnalyticsChartsSvg(run, patterns) {
 
   const total = patterns.totalUniqueCases || ledger.length;
 
-  // Chart 1: Catherine's Editorial Actionability Breakdown
+  // Chart 1: Editorial Actionability & Restraint
   const dispCard = renderHorizontalBarSvg(
-    'Catherine Goal: Editorial Disposition & Restraint',
+    'Documentation Action & Restraint (Where Edits Help)',
     [
-      { label: 'Review Candidates', count: patterns.reviewCandidateCount, color: '#d97706' },
-      { label: 'Negative Controls', count: patterns.noChangeCount, color: '#16a34a' },
-      { label: 'Unresolved / Capped', count: patterns.unresolvedCount, color: '#64748b' },
-      { label: 'Patterns (>=2 Cases)', count: patterns.establishedCandidatePatterns, color: '#0284c7' },
+      { label: 'Doc Edit Candidates', count: patterns.reviewCandidateCount, color: '#d97706' },
+      { label: 'Existing Doc Sufficient', count: patterns.noChangeCount, color: '#16a34a' },
+      { label: 'More Evidence Needed', count: patterns.unresolvedCount, color: '#64748b' },
+      { label: 'Recurring Patterns (>=2)', count: patterns.establishedCandidatePatterns, color: '#0284c7' },
     ],
     total
   );
   wrap.appendChild(dispCard);
 
-  // Chart 2: Raj's Pre-Post Find/Apply (Outcome A) vs Post-Post AI Answerability (Outcome B)
+  // Chart 2: Pre-Post Self-Service (Outcome A) vs Post-Post Cited Support Reply (Outcome B)
   const countBy = fn => ledger.filter(fn).length;
   const rajCard = renderHorizontalBarSvg(
-    'Raj Goal: Outcome A (Find/Apply) & Outcome B (AI Answer)',
+    'Developer Self-Service (A) vs. Cited Support Reply (B)',
     [
       {
         label: 'A: Direct & Complete',
@@ -678,8 +970,10 @@ function renderEventStream(run) {
 
 function renderPatternsAndExports(run) {
   const container = $('pattern-summary-container');
+  const mapWrap = $('pattern-visual-map');
   clearChildren(container);
   clearChildren($('analytics-charts-wrap'));
+  if (mapWrap) clearChildren(mapWrap);
 
   const hasRun = Boolean(run && Array.isArray(run.caseLedger));
   $('btn-export-md').disabled = !hasRun;
@@ -688,52 +982,70 @@ function renderPatternsAndExports(run) {
   $('btn-export-json').disabled = !hasRun;
 
   if (!hasRun) {
-    container.appendChild(makeEl('p', 'muted', 'No completed or partial run selected yet.'));
-    $('markdown-report-preview').textContent = 'Run multi-agent workflow to preview full client report.';
+    if (mapWrap) mapWrap.appendChild(renderPatternVisualSvg([], false));
+    container.appendChild(
+      makeEl(
+        'div',
+        'alert-box ref-notice',
+        'Study Reference Patterns (pre-run guide — not a live AI run). These 4 recurring TechDocs patterns explain why developer forum questions repeat. Run a live analysis on the left to detect patterns in new cases.'
+      )
+    );
+    const grid = makeEl('div', 'pattern-card-grid');
+    for (const rp of STUDY_REFERENCE_PATTERNS) {
+      const card = makeEl('article', 'pattern-card');
+      const hdr = makeEl('div', 'pattern-card-head');
+      hdr.appendChild(makeEl('strong', '', rp.themeLabel));
+      hdr.appendChild(makeEl('span', 'pill pill-info', 'Prevention Rule'));
+      card.appendChild(hdr);
+      card.appendChild(makeEl('p', 'pattern-why', `Why developers get stuck: ${rp.whyStuck}`));
+      card.appendChild(makeEl('p', 'pattern-rule', `Prevent future cases: ${rp.preventionRule}`));
+      card.appendChild(makeEl('p', 'muted', rp.exampleNote));
+      grid.appendChild(card);
+    }
+    container.appendChild(grid);
+    $('markdown-report-preview').textContent = buildWriterPreventionPlaybook(null, null);
     return;
   }
 
   const patterns = synthesizeCrossCasePatterns(run.caseLedger, run.humanReviews);
   const cost = buildUsageAndMaintenanceCostSummary(run);
 
+  if (mapWrap) mapWrap.appendChild(renderPatternVisualSvg(patterns.patterns, true));
   renderAnalyticsChartsSvg(run, patterns);
 
   const summaryBar = makeEl('div', 'btn-row');
   summaryBar.appendChild(makeEl('span', 'pill pill-info', `Unique Cases: ${patterns.totalUniqueCases}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-warn', `Review Candidates: ${patterns.reviewCandidateCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-ok', `Negative Controls (No Edit): ${patterns.noChangeCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill', `Unresolved: ${patterns.unresolvedCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Patterns (>=2): ${patterns.establishedCandidatePatterns}`));
+  summaryBar.appendChild(makeEl('span', 'pill pill-warn', `Doc Edit Candidates: ${patterns.reviewCandidateCount}`));
+  summaryBar.appendChild(makeEl('span', 'pill pill-ok', `Existing Doc Sufficient: ${patterns.noChangeCount}`));
+  summaryBar.appendChild(makeEl('span', 'pill', `More Evidence Needed: ${patterns.unresolvedCount}`));
+  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Recurring Patterns (>=2): ${patterns.establishedCandidatePatterns}`));
   container.appendChild(summaryBar);
 
   if (patterns.patterns.length > 0) {
-    const tbl = makeEl('table', 'pattern-table');
-    const thead = makeEl('thead');
-    const hr = makeEl('tr');
-    for (const col of ['Theme', 'Cases', 'Proportional Scope', 'Approval', 'Maintainer Guidance']) {
-      hr.appendChild(makeEl('th', '', col));
-    }
-    thead.appendChild(hr);
-    tbl.appendChild(thead);
-
-    const tbody = makeEl('tbody');
+    const grid = makeEl('div', 'pattern-card-grid');
     for (const p of patterns.patterns) {
-      const tr = makeEl('tr');
-      tr.appendChild(makeEl('td', '', p.themeLabel));
-      tr.appendChild(makeEl('td', '', `${p.independentCaseCount} (${p.supportingCaseIds.join(', ')})`));
-      tr.appendChild(makeEl('td', '', p.patternScope));
-      tr.appendChild(makeEl('td', '', p.approvalStatus));
-      tr.appendChild(makeEl('td', '', p.writerGuidance));
-      tbody.appendChild(tr);
+      const card = makeEl('article', 'pattern-card');
+      const hdr = makeEl('div', 'pattern-card-head');
+      hdr.appendChild(makeEl('strong', '', p.themeLabel));
+      hdr.appendChild(
+        makeEl(
+          'span',
+          p.patternScope === 'NO_PATTERN_ESTABLISHED' ? 'pill' : 'pill pill-warn',
+          `${p.independentCaseCount} case${p.independentCaseCount === 1 ? '' : 's'} · ${humanScope(p.patternScope)}`
+        )
+      );
+      card.appendChild(hdr);
+      card.appendChild(makeEl('p', 'pattern-rule', `Prevention recommendation: ${p.writerGuidance}`));
+      card.appendChild(makeEl('p', 'muted', `Supporting cases: ${p.supportingCaseIds.join(', ')} · Status: ${p.approvalStatus}`));
+      grid.appendChild(card);
     }
-    tbl.appendChild(tbody);
-    container.appendChild(tbl);
+    container.appendChild(grid);
   } else {
     container.appendChild(
       makeEl(
-        'p',
-        'muted',
-        'Zero documentation review candidates in this run — existing TechDocs sufficed or cases lacked exact-edition evidence.'
+        'div',
+        'alert-box alert-ok',
+        'Zero documentation edit candidates in this run — existing TechDocs already answered the question or exact-edition evidence is still needed. Restraint prevents unnecessary doc churn.'
       )
     );
   }
@@ -746,6 +1058,43 @@ function renderPatternsAndExports(run) {
   container.appendChild(costNote);
 
   $('markdown-report-preview').textContent = buildHarnessMarkdownReport(run);
+}
+
+function renderCustomerOutcome(run) {
+  const box = $('customer-outcome-list');
+  if (!box) return;
+  clearChildren(box);
+  const outcomes = (run?.caseLedger || []).map(summarizeCustomerOutcome);
+  if (!outcomes.length) {
+    box.appendChild(makeEl('p', 'muted', 'No case result yet. Run one public question on the left to see an answer or a specific next action.'));
+    return;
+  }
+  const grid = makeEl('div', 'outcome-grid');
+  for (const outcome of outcomes.slice(0, 5)) {
+    const card = makeEl('article', 'case-card outcome-card');
+    const hdr = makeEl('div', 'case-card-header');
+    hdr.appendChild(makeEl('strong', 'case-title', outcome.title));
+    const pill = makeEl('span', '');
+    if (outcome.status === 'REVIEW_READY') setStatusPill(pill, 'Cited draft · review needed', 'ok');
+    else if (outcome.status === 'PARTIAL_GUIDANCE') setStatusPill(pill, 'Partial guidance', 'warn');
+    else setStatusPill(pill, 'Ask customer for facts', 'neutral');
+    hdr.appendChild(pill);
+    card.appendChild(hdr);
+    if (outcome.answer) card.appendChild(makeEl('p', 'outcome-answer', outcome.answer));
+    card.appendChild(makeEl('p', 'pattern-rule', `Next step: ${outcome.nextAction}`));
+    if (outcome.sourceUrl) {
+      const link = makeEl('a', 'outcome-source-link', 'Verify official TechDocs passage ↗');
+      link.href = outcome.sourceUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      card.appendChild(link);
+    }
+    grid.appendChild(card);
+  }
+  box.appendChild(grid);
+  if (outcomes.length > 5) {
+    box.appendChild(makeEl('p', 'muted', `Showing the first 5 of ${outcomes.length} results. Inspect all cases in the section below.`));
+  }
 }
 
 function openQuoteInspectorModal(caseEntry, citation) {
@@ -834,7 +1183,7 @@ function renderCaseCards(run) {
         ? 'ok'
         : 'neutral';
     const dispPill = makeEl('span', '');
-    setStatusPill(dispPill, c._eff.effectiveDisposition, dispTone);
+    setStatusPill(dispPill, humanDisposition(c._eff.effectiveDisposition), dispTone);
     badges.appendChild(dispPill);
     if (c._eff.humanReviewed) {
       const hPill = makeEl('span', '');
@@ -845,17 +1194,54 @@ function renderCaseCards(run) {
     card.appendChild(hdr);
 
     const kv = makeEl('div', 'kv-grid');
-    kv.appendChild(makeEl('div', '', `Edition: ${c.edition}`));
-    kv.appendChild(makeEl('div', '', `Outcome A (Find/Apply): ${c.humanFindApply}`));
-    kv.appendChild(makeEl('div', '', `Outcome B (AI Answer): ${c.answerability}`));
-    kv.appendChild(
-      makeEl(
-        'div',
-        '',
-        `Analyst vs Goldfish: ${c.analystAssessment?.writerAction || '-'} / ${c.goldfishAssessment?.writerAction || '-'}`
-      )
-    );
+    kv.appendChild(makeEl('div', '', `Edition: ${c.edition || 'Not specified'}`));
+    kv.appendChild(makeEl('div', '', `Doc Clarity (A): ${humanFindApply(c.humanFindApply)}`));
+    kv.appendChild(makeEl('div', '', `Cited Reply (B): ${c.answerability || 'Pending'}`));
     card.appendChild(kv);
+    if (c.writerGuidance) {
+      card.appendChild(makeEl('p', 'case-prevention-note', `Prevention note: ${c.writerGuidance}`));
+    }
+
+    // Multimodal doc understanding controls: Live Visual Diagram + Local Voice Brief
+    const mmBar = makeEl('div', 'btn-row case-mm-bar');
+    const diagBtn = makeEl('button', '', 'Visual Diagram');
+    diagBtn.type = 'button';
+    diagBtn.setAttribute('aria-expanded', 'false');
+    const diagDrawer = makeEl('div', 'case-diagram-drawer');
+    diagDrawer.hidden = true;
+    let diagBuilt = false;
+    diagBtn.addEventListener('click', () => {
+      if (!diagBuilt) {
+        const svg = renderCaseUnderstandingSvg(c);
+        const dHead = makeEl('div', 'case-diagram-head');
+        dHead.appendChild(makeEl('strong', '', 'Live Case Understanding Diagram'));
+        const dlBtn = makeEl('button', '', 'Download SVG');
+        dlBtn.type = 'button';
+        dlBtn.addEventListener('click', () => downloadSvgFile(svg, `${String(c.id || 'case').toLowerCase()}-diagram.svg`));
+        dHead.appendChild(dlBtn);
+        diagDrawer.appendChild(dHead);
+        diagDrawer.appendChild(svg);
+        diagBuilt = true;
+      }
+      const nextOpen = diagDrawer.hidden;
+      diagDrawer.hidden = !nextOpen;
+      diagBtn.setAttribute('aria-expanded', String(nextOpen));
+      diagBtn.textContent = nextOpen ? 'Hide Diagram' : 'Visual Diagram';
+    });
+    mmBar.appendChild(diagBtn);
+
+    if (LocalAudioBrief.supported) {
+      const listenCaseBtn = makeEl('button', 'btn-audio', '\uD83D\uDD0A Listen');
+      listenCaseBtn.type = 'button';
+      listenCaseBtn.setAttribute('aria-pressed', 'false');
+      listenCaseBtn.addEventListener('click', () => {
+        const spoken = `${c.title || c.id}. Decision: ${humanDisposition(c._eff.effectiveDisposition)}. ${c.cautiousAnswer || ''} ${c.writerGuidance ? `Prevention guidance: ${c.writerGuidance}` : c.missingContext ? `Missing facts to ask: ${c.missingContext}` : ''}`;
+        LocalAudioBrief.toggle(`case-${c.id}`, spoken, listenCaseBtn, '\uD83D\uDD0A Listen');
+      });
+      mmBar.appendChild(listenCaseBtn);
+    }
+    card.appendChild(mmBar);
+    card.appendChild(diagDrawer);
 
     const forumLinkP = makeEl('p', 'muted', 'Forum First Post: ');
     let safeForumHref = 'https://developer.zebra.com/';
@@ -1071,6 +1457,7 @@ async function applyRunToUi(run) {
     renderStageTelemetry(null);
     renderEventStream(null);
     renderPatternsAndExports(null);
+    renderCustomerOutcome(null);
     renderCaseCards(null);
     updateLaunchReadiness();
     return;
@@ -1147,6 +1534,7 @@ async function applyRunToUi(run) {
   renderStageTelemetry(run);
   renderEventStream(run);
   renderPatternsAndExports(run);
+  renderCustomerOutcome(run);
   renderCaseCards(run);
   await refreshRunHistorySelector(run.runId);
 }
@@ -1201,6 +1589,8 @@ async function initConsole() {
     if (runs.length) {
       await applyRunToUi(runs[0]);
     } else {
+      renderPatternsAndExports(null);
+      renderCustomerOutcome(null);
       await refreshWorkspaceCounts();
     }
   } finally {
@@ -1632,6 +2022,51 @@ async function initConsole() {
       setProviderAlert(`Append error: ${err.message}`, 'danger');
     }
   });
+
+  // Wire Pattern Playbook, Audio Brief & Pattern SVG Download
+  const copyPlaybookBtn = $('btn-copy-playbook');
+  if (copyPlaybookBtn) {
+    copyPlaybookBtn.addEventListener('click', async () => {
+      const patterns = state.activeRun?.caseLedger
+        ? synthesizeCrossCasePatterns(state.activeRun.caseLedger, state.activeRun.humanReviews)
+        : null;
+      const md = buildWriterPreventionPlaybook(state.activeRun, patterns);
+      try {
+        await navigator.clipboard.writeText(md);
+        copyPlaybookBtn.textContent = 'Copied Playbook \u2713';
+        setTimeout(() => {
+          copyPlaybookBtn.textContent = 'Copy Writer Playbook';
+        }, 1700);
+      } catch {
+        copyPlaybookBtn.textContent = 'Copy Blocked';
+      }
+    });
+  }
+
+  const listenPatternsBtn = $('btn-listen-patterns');
+  if (listenPatternsBtn) {
+    if (!LocalAudioBrief.supported) {
+      listenPatternsBtn.hidden = true;
+    } else {
+      listenPatternsBtn.addEventListener('click', () => {
+        const patterns = state.activeRun?.caseLedger
+          ? synthesizeCrossCasePatterns(state.activeRun.caseLedger, state.activeRun.humanReviews)
+          : null;
+        const spoken = patterns && patterns.patterns.length
+          ? `Detected ${patterns.patterns.length} documentation pattern groups across ${patterns.totalUniqueCases} cases. Top recommendation: ${patterns.patterns[0].themeLabel}. ${patterns.patterns[0].writerGuidance}`
+          : 'Four recurring Zebra TechDocs patterns explain why developer forum questions repeat: prose versus code mismatches, missing inline setup prerequisites, unpinned version links or scope drift, and missing command verification signals. Fix shared templates once to prevent future cases.';
+        LocalAudioBrief.toggle('patterns-brief', spoken, listenPatternsBtn, '\uD83D\uDD0A Listen (Brief)');
+      });
+    }
+  }
+
+  const dlPatternSvgBtn = $('btn-download-pattern-svg');
+  if (dlPatternSvgBtn) {
+    dlPatternSvgBtn.addEventListener('click', () => {
+      const svg = $('pattern-visual-map')?.querySelector('svg');
+      if (svg) downloadSvgFile(svg, 'zebra-techdocs-pattern-map.svg');
+    });
+  }
 
   $('select-run-history').addEventListener('change', async () => {
     const id = $('select-run-history').value;

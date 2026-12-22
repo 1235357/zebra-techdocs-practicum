@@ -310,6 +310,86 @@ export function buildUsageAndMaintenanceCostSummary(run) {
   };
 }
 
+export const STUDY_REFERENCE_PATTERNS = Object.freeze([
+  {
+    theme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+    themeLabel: 'Prose vs. Code Contract Mismatch',
+    whyStuck: 'Parameter names, return-bundle keys, types, or upload directions disagree between reference prose/tables and sample code.',
+    preventionRule: 'Reconcile parameter keys, data types, casing, and source/target wording once in the shared page template before publishing.',
+    exampleNote: 'e.g. StageNow Target URI wording; DataWedge GET_CONFIG_RESULT vs. RESULT_GET_CONFIG; ButtonBar1..50 casing.',
+  },
+  {
+    theme: 'TASK_PATH_FINDABILITY',
+    themeLabel: 'Missing Setup Path & Prerequisites',
+    whyStuck: 'Copyable code snippets omit required same-version setup, receiver registration, or permission steps located on another page.',
+    preventionRule: 'Place a short "Before running this code" link to same-version setup and permissions right next to every runnable snippet.',
+    exampleNote: 'e.g. DataWedge broadcast receiver setup; Enterprise Browser debugging prerequisites.',
+  },
+  {
+    theme: 'VERSION_APPLICABILITY_BOUNDARY',
+    themeLabel: 'Version & Scope Boundary Drift',
+    whyStuck: 'Unpinned /latest/ cross-links, mismatched release banners, or unstated OS/SDK/hardware limits send developers to the wrong guide.',
+    preventionRule: 'Pin active cross-links to explicit editions (/X-Y/), check release banners when cloning templates, and state OS/hardware limits upfront.',
+    exampleNote: 'e.g. EHS 8.0 unpinned /latest link; retired EMDK 3.1 banner showing 2.3; OEMinfo OS/LifeGuard prerequisites.',
+  },
+  {
+    theme: 'STATE_TROUBLESHOOTING_VERIFICATION',
+    themeLabel: 'Missing Verification Signal',
+    whyStuck: 'Guides show how to dispatch a command (such as sendBroadcast) but not how to confirm the device actually applied the change.',
+    preventionRule: 'Pair every command snippet with one observable verification step (RESULT_INFO, GET_CONFIG readback, or on-device status check).',
+    exampleNote: 'e.g. DataWedge SET_CONFIG / Notify result visibility vs. command dispatch.',
+  },
+]);
+
+export function summarizeCustomerOutcome(c) {
+  const validCitation = (c.verifiedClaims || [])
+    .flatMap(claim => claim.citations || [])
+    .find(citation => citation.valid && validateSafeTechDocsHyperlink(citation.url));
+  const sourceUrl = validateSafeTechDocsHyperlink(validCitation?.url);
+  const answerText = String(c.cautiousAnswer || '').trim();
+  const missing = String(c.missingContext || '').trim();
+  const status = c.answerability === 'COMPLETE' && sourceUrl && answerText
+    ? 'REVIEW_READY'
+    : c.answerability === 'PARTIAL' && sourceUrl && answerText
+      ? 'PARTIAL_GUIDANCE'
+      : 'FOLLOW_UP_NEEDED';
+  return {
+    title: c.title || c.forum_url || c.id,
+    status,
+    answer: status === 'FOLLOW_UP_NEEDED' ? '' : answerText,
+    nextAction: status === 'REVIEW_READY'
+      ? 'Check the cited passage and installed edition before using this draft in a reply.'
+      : missing
+        ? `Before replying, obtain or verify: ${missing}`
+        : 'Ask for the installed edition, device configuration, and observed result before replying.',
+    sourceUrl,
+  };
+}
+
+export function buildWriterPreventionPlaybook(run, patternsSummary) {
+  const detected = patternsSummary?.patterns || [];
+  const lines = [
+    '# Zebra TechDocs Writer Prevention Playbook',
+    '',
+    detected.length
+      ? `Generated from run \`${String(run?.runId || '').slice(0, 8)}\` (${patternsSummary.totalUniqueCases} unique cases analyzed). Apply these checks to shared templates so recurring developer questions stop repeating:`
+      : 'Reference pre-release prevention checks from the Zebra TechDocs study (apply before publishing shared templates to prevent recurring forum cases):',
+    '',
+  ];
+  if (detected.length) {
+    detected.forEach((p, idx) => {
+      lines.push(`- [ ] **${idx + 1}. ${p.themeLabel}** (${p.independentCaseCount} case${p.independentCaseCount === 1 ? '' : 's'}: ${p.supportingCaseIds.join(', ')}) — ${p.writerGuidance}`);
+    });
+  } else {
+    STUDY_REFERENCE_PATTERNS.forEach((p, idx) => {
+      lines.push(`- [ ] **${idx + 1}. ${p.themeLabel}:** ${p.preventionRule}`);
+    });
+  }
+  lines.push('');
+  lines.push('> Evidence boundary: Candidate editorial checks only — confirm actual product behavior with engineering before modifying live TechDocs.');
+  return lines.join('\n');
+}
+
 export function buildHarnessMarkdownReport(run) {
   if (!run || typeof run !== 'object') {
     throw new Error('Valid HarnessRun object required to build Markdown report.');
@@ -327,6 +407,22 @@ export function buildHarnessMarkdownReport(run) {
   lines.push(`- **EGM Skill Catalog:** \`v${run.skillCatalogVersion}\` (\`sha256:${String(run.skillCatalogSha256 || '').slice(0, 16)}…\`)`);
   lines.push(`- **Data Scope:** Public Zebra Enterprise Mobile Computing forum author first-posts + exact-edition official TechDocs only (**zero internal SPRs, zero forum replies, zero Stack Overflow stats**).`);
   lines.push('');
+
+  lines.push('## Start here: answer or next action for each question');
+  lines.push('');
+  const customerOutcomes = (run.caseLedger || []).map(summarizeCustomerOutcome);
+  if (!customerOutcomes.length) {
+    lines.push('No evidence-backed case result was produced. Check the input question and versioned sources before retrying.');
+    lines.push('');
+  }
+  for (const outcome of customerOutcomes) {
+    lines.push(`### ${outcome.title}`);
+    lines.push(`- **Status:** ${outcome.status === 'REVIEW_READY' ? 'Cited draft for human review' : outcome.status === 'PARTIAL_GUIDANCE' ? 'Partial guidance; do not send as a final answer' : 'Follow-up needed; no answer ready'}`);
+    if (outcome.answer) lines.push(`- **What the guide supports:** ${outcome.answer}`);
+    lines.push(`- **Next action:** ${outcome.nextAction}`);
+    if (outcome.sourceUrl) lines.push(`- **Official source to check:** <${outcome.sourceUrl}>`);
+    lines.push('');
+  }
 
   lines.push('## 1. Executive Summary (Outcome A vs. Outcome B)');
   lines.push('');

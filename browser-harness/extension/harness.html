@@ -10,8 +10,8 @@
 <body>
   <header class="topbar">
     <div class="brand-group">
-      <span class="brand-title">TechDocs Research Harness · EGM Agent Legion</span>
-      <span class="version-tag">v0.56.0 · 9-Role Autonomous MV3</span>
+      <span class="brand-title">Zebra TechDocs · Pattern &amp; Evidence Assistant</span>
+      <span class="version-tag">v0.56.0 · MV3 Local</span>
       <span id="provider-pill" class="pill">LLM: Unchecked</span>
       <span id="run-status-pill" class="pill">Idle</span>
     </div>
@@ -146,15 +146,77 @@
       </section>
     </div>
 
-    <!-- Right Column: 9-Agent SVG Legion Topology, Controls, Visual Charts, Evidence Cards & Exports -->
+    <!-- Right Column: Customer-First Order -> Patterns & Prevention, Outcomes, Case Understanding, then Pipeline Console -->
     <div class="col-stack">
-      <section class="card" aria-labelledby="heading-pipeline">
-        <h2 id="heading-pipeline">
-          <span>Live 9-Role Agent Legion Execution Console</span>
+      <section class="card card-priority" aria-labelledby="heading-patterns-export">
+        <h2 id="heading-patterns-export">
+          <span>Patterns, Doc Understanding &amp; Prevention Playbook</span>
           <div class="run-history-picker">
             <label for="select-run-history" class="muted">Run:</label>
             <select id="select-run-history" aria-label="Saved harness runs"></select>
           </div>
+        </h2>
+        <p class="muted">Spot recurring documentation patterns across forum cases, see visually where developers get stuck, and copy concrete writer rules to prevent future cases.</p>
+
+        <div class="btn-row">
+          <button type="button" id="btn-copy-playbook" class="btn-primary">Copy Writer Playbook</button>
+          <button type="button" id="btn-listen-patterns" class="btn-audio" aria-pressed="false">&#128266; Listen (Brief)</button>
+          <button type="button" id="btn-download-pattern-svg">Download Pattern SVG</button>
+        </div>
+
+        <div id="pattern-visual-map" class="pattern-svg-wrap" aria-label="Live pattern and prevention visual map"></div>
+
+        <div id="pattern-summary-container">
+          <p class="muted">Loading pattern guide...</p>
+        </div>
+
+        <div id="analytics-charts-wrap" class="analytics-charts-wrap"></div>
+
+        <div class="btn-row export-bar">
+          <button type="button" id="btn-export-md" disabled>Download Report (.md)</button>
+          <button type="button" id="btn-export-csv" disabled>Download Table (.csv)</button>
+          <button type="button" id="btn-export-xlsx" disabled>Download Excel (.xlsx)</button>
+          <button type="button" id="btn-export-json" disabled>Download Run (.json)</button>
+        </div>
+
+        <details class="compact-details">
+          <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
+          <pre id="markdown-report-preview" class="report-preview">Run an analysis on the left to preview the full client report.</pre>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="heading-customer-outcome">
+        <h2 id="heading-customer-outcome">Answer or Next Action (Start Here After a Run)</h2>
+        <p class="muted">Plain-English outcome for each analyzed question. Always verify the cited TechDocs passage and installed edition before replying.</p>
+        <div id="customer-outcome-list"><p class="muted">Run one public question on the left to see whether existing TechDocs already answer it or what facts to ask next.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="heading-cases">
+        <h2 id="heading-cases">
+          <span>Case-by-Case Document Understanding &amp; Evidence</span>
+          <span id="cases-pagination-info" class="muted">0 cases</span>
+        </h2>
+
+        <div class="filter-tabs" role="tablist">
+          <button type="button" class="filter-tab is-active" data-filter="ALL">All Cases</button>
+          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE">Doc Edit Candidates</button>
+          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE">Existing Doc Sufficient</button>
+          <button type="button" class="filter-tab" data-filter="UNRESOLVED">More Evidence Needed</button>
+        </div>
+
+        <div id="cases-container">
+          <p class="muted">Case cards with live visual understanding diagrams, audio briefs, exact-quote verifiers, side-by-side diffs, and review controls appear here after a run.</p>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-prev-page" disabled>Previous Page</button>
+          <button type="button" id="btn-next-page" disabled>Next Page</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="heading-pipeline">
+        <h2 id="heading-pipeline">
+          <span>Live Analysis Pipeline &amp; Agent Console (9 Roles)</span>
         </h2>
 
         <div id="metrics-bar" class="metrics-bar">
@@ -201,51 +263,7 @@
         </details>
 
         <div id="event-stream" class="event-stream" role="log" aria-live="polite">
-          <div class="event-row">Ready. Click "Load 10-Case EMC Corpus" or "Zero-URL Scout (4 Cases)", confirm consent, and launch.</div>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="heading-patterns-export">
-        <h2 id="heading-patterns-export">Cross-Case Patterns, Outcome A/B Analytics &amp; Client Deliverables</h2>
-        <div class="btn-row">
-          <button type="button" id="btn-export-md" class="btn-primary" disabled>Download Report (.md)</button>
-          <button type="button" id="btn-export-csv" disabled>Download Client Table (.csv)</button>
-          <button type="button" id="btn-export-xlsx" disabled>Download 3-Sheet Excel (.xlsx)</button>
-          <button type="button" id="btn-export-json" disabled>Download Audit Run (.json)</button>
-        </div>
-
-        <div id="analytics-charts-wrap" class="analytics-charts-wrap"></div>
-
-        <div id="pattern-summary-container">
-          <p class="muted">No completed run selected yet.</p>
-        </div>
-
-        <details>
-          <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
-          <pre id="markdown-report-preview" class="report-preview">Run multi-agent workflow to preview full client report.</pre>
-        </details>
-      </section>
-
-      <section class="card" aria-labelledby="heading-cases">
-        <h2 id="heading-cases">
-          <span>Case-by-Case Evidence, Goldfish Audit &amp; Human Adjudication</span>
-          <span id="cases-pagination-info" class="muted">0 cases</span>
-        </h2>
-
-        <div class="filter-tabs" role="tablist">
-          <button type="button" class="filter-tab is-active" data-filter="ALL">All Cases</button>
-          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE">Review Candidates</button>
-          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE">Negative Controls (No Edit)</button>
-          <button type="button" class="filter-tab" data-filter="UNRESOLVED">Unresolved / Context Needed</button>
-        </div>
-
-        <div id="cases-container">
-          <p class="muted">Case cards with verbatim quote verifiers, side-by-side revision diffs, and human review controls appear here.</p>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" id="btn-prev-page" disabled>Previous Page</button>
-          <button type="button" id="btn-next-page" disabled>Next Page</button>
+          <div class="event-row">Ready. Choose a public case on the left, confirm consent, and launch a live run.</div>
         </div>
       </section>
     </div>
