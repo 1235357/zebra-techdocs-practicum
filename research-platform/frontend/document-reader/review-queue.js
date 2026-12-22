@@ -443,9 +443,12 @@
       ehs: "enterprise home screen",
       eb: "enterprise browser",
       dw: "datawedge",
-      delete: "remove",
-      deleted: "remove",
-      removing: "remove",
+      delete: "remov",
+      deleted: "remov",
+      remove: "remov",
+      removal: "remov",
+      removing: "remov",
+      removed: "remov",
       shortcut: "link",
       shortcuts: "link",
       wifi: "wi-fi",
@@ -563,16 +566,19 @@
       const forumLink = row.cells[0]?.querySelector("a.forum-source");
       const officialLink = row.cells[3]?.querySelector('a[href^="https://"]');
       const actionCell = row.cells[row.cells.length - 1];
+      const officialHref = officialLink?.href || "";
+      const previewHref = idLink?.getAttribute("href") || "";
+      const urlVersions = (officialHref + " " + previewHref).replace(/\/(\d+)-(\d+)\//g, " $1.$2 $1-$2 ");
       const rawText = Array.from(row.cells, (c) => c.textContent).join(" ");
       return {
         row,
         rawText,
-        normText: normalize(rawText),
+        normText: normalize(rawText + " " + officialHref + " " + urlVersions),
         group: row.dataset.reviewGroup || "candidate",
         caseId: idLink?.textContent?.trim() || "",
-        previewHref: idLink?.getAttribute("href") || "",
+        previewHref,
         forumHref: forumLink?.href || "",
-        officialHref: officialLink?.href || "",
+        officialHref,
         component: row.cells[1]?.textContent?.trim() || "",
         finding: row.cells[2]?.textContent?.trim() || "",
         evidence: row.cells[4]?.textContent?.trim() || "",
