@@ -579,10 +579,18 @@
       return chip;
     });
 
+    // Quick Read Multimodal Spotlight Card (plain-English breakdown + live SVG + audio for ALL 57 cases!)
+    const spotlight = el("section", {
+      id: "zux-case-spotlight",
+      className: "zux-spotlight",
+      hidden: true,
+      "aria-label": "Case Quick Read",
+    });
+
     const reviewControls = select.closest(".review-controls");
     if (reviewControls) {
       const toolbarShell = el("div", { className: "zux-cases-toolbar" }, [controls, productRow, chipRow]);
-      reviewControls.before(toolbarShell);
+      reviewControls.before(toolbarShell, spotlight);
       reviewControls.classList.add("zux-controls-compact");
     }
 
@@ -590,6 +598,184 @@
     const rawTexts = rows.map((row) => Array.from(row.cells, (c) => c.textContent).join(" "));
     const texts = rawTexts.map((t) => searchText(t));
     const browseLink = document.querySelector('#agent-progress a[href="#case-review-title"]');
+
+    const groupMeta = {
+      candidate: { label: "Editorial Candidate", tone: "conflict", relation: "REVIEW EDIT" },
+      existing: { label: "Existing Guidance Sufficient", tone: "keep", relation: "KEEP DOC" },
+      hold: { label: "More Evidence Needed", tone: "hold", relation: "HOLD / TRIAGE" },
+      historical: { label: "Historical Reference", tone: "hold", relation: "ARCHIVED" },
+      correction: { label: "Internal Draft Note Fix", tone: "hold", relation: "NOTE FIX" },
+    };
+
+    const rowRecords = rows.map((row) => {
+      const idLink = row.cells[0]?.querySelector("a");
+      const forumLink = row.cells[0]?.querySelector("a.forum-source");
+      const officialLink = row.cells[3]?.querySelector('a[href^="https://"]');
+      const actionCell = row.cells[row.cells.length - 1];
+      return {
+        row,
+        group: row.dataset.reviewGroup || "candidate",
+        caseId: idLink?.textContent?.trim() || "",
+        previewHref: idLink?.getAttribute("href") || "",
+        forumHref: forumLink?.href || "",
+        officialHref: officialLink?.href || "",
+        component: row.cells[1]?.textContent?.trim() || "",
+        finding: row.cells[2]?.textContent?.trim() || "",
+        evidence: row.cells[4]?.textContent?.trim() || "",
+        decision: actionCell?.querySelector(".current-action")?.textContent?.trim() || "",
+        fullAction: actionCell?.textContent?.trim() || "",
+      };
+    });
+
+    let activeSpotlightRow = null;
+
+    function openSpotlight(rec) {
+      activeSpotlightRow = rec.row;
+      rows.forEach((r) => r.classList.toggle("is-spotlight-active", r === rec.row));
+      const visibleRecs = rowRecords.filter((r) => !r.row.hidden);
+      const pos = visibleRecs.indexOf(rec);
+      const gm = groupMeta[rec.group] || groupMeta.candidate;
+
+      const svgNode = buildComparisonSvg({
+        title: rec.caseId + " \u00b7 " + rec.component,
+        badge: gm.label,
+        tone: gm.tone,
+        leftKicker: "EVIDENCE & FINDING",
+        leftText: rec.finding + (rec.evidence ? " \u2014 " + rec.evidence : ""),
+        relation: gm.relation,
+        rightKicker: "RECOMMENDED NEXT STEP",
+        rightText: rec.decision || rec.fullAction,
+        footer: "Quick-read visual summary generated locally from case " + rec.caseId + ".",
+      });
+
+      const listenBtn = AudioBrief.supported
+        ? el("button", {
+            type: "button",
+            className: "zux-mini-util",
+            text: "\uD83D\uDD0A Listen (15s)",
+            "aria-pressed": "false",
+            onClick: () => {
+              const spoken =
+                rec.component +
+                ". Status: " +
+                gm.label +
+                ". Finding: " +
+                rec.finding +
+                ". Evidence: " +
+                rec.evidence +
+                ". Next step: " +
+                rec.decision;
+              AudioBrief.toggle("spot-" + rec.caseId, spoken, listenBtn, "\uD83D\uDD0A Listen (15s)");
+            },
+          })
+        : null;
+
+      const dlSvgBtn = el("button", {
+        type: "button",
+        className: "zux-mini-util",
+        text: "Download SVG",
+        onClick: () => downloadTextFile(rec.caseId.toLowerCase() + "-summary.svg", serializeSvg(svgNode), "image/svg+xml;charset=utf-8"),
+      });
+
+      const copyBtn = el("button", {
+        type: "button",
+        className: "zux-mini-copy",
+        text: "Copy case note",
+        onClick: () => {
+          const summary = [
+            "Case Ref: " + rec.caseId + (rec.component ? " \u2014 " + rec.component : ""),
+            "Status: " + gm.label,
+            rec.finding ? "Finding: " + rec.finding : "",
+            rec.evidence ? "Evidence: " + rec.evidence : "",
+            rec.decision ? "Decision: " + rec.decision : "",
+            rec.officialHref ? "Official TechDocs: " + rec.officialHref : "",
+          ]
+            .filter(Boolean)
+            .join("\n");
+          copyWithFeedback(summary, copyBtn, "Copy case note", "Copied note for " + rec.caseId);
+        },
+      });
+
+      const prevBtn = el("button", {
+        type: "button",
+        className: "zux-mini-util",
+        text: "\u2190 Prev",
+        disabled: pos <= 0,
+        onClick: () => {
+          if (pos > 0) openSpotlight(visibleRecs[pos - 1]);
+        },
+      });
+      const nextBtn = el("button", {
+        type: "button",
+        className: "zux-mini-util",
+        text: "Next \u2192",
+        disabled: pos < 0 || pos >= visibleRecs.length - 1,
+        onClick: () => {
+          if (pos >= 0 && pos < visibleRecs.length - 1) openSpotlight(visibleRecs[pos + 1]);
+        },
+      });
+      const closeBtn = el("button", {
+        type: "button",
+        className: "zux-mini-util",
+        text: "Close \u00d7",
+        "aria-label": "Close Quick Read",
+        onClick: () => {
+          spotlight.hidden = true;
+          activeSpotlightRow = null;
+          rows.forEach((r) => r.classList.remove("is-spotlight-active"));
+          AudioBrief.stop();
+        },
+      });
+
+      const headerBar = el("div", { className: "zux-spot-head" }, [
+        el("div", { className: "zux-spot-title-wrap" }, [
+          el("span", { className: "zux-wb-tag is-" + (gm.tone === "conflict" ? "edit" : gm.tone), text: gm.label }),
+          el("strong", { className: "zux-spot-title", text: rec.component + " (" + rec.caseId + ")" }),
+          pos >= 0 ? el("span", { className: "zux-spot-pos", text: pos + 1 + " / " + visibleRecs.length }) : null,
+        ]),
+        el("div", { className: "zux-util-btns" }, [prevBtn, nextBtn, closeBtn]),
+      ]);
+
+      const grid = el("div", { className: "zux-spot-grid" }, [
+        el("div", { className: "zux-spot-col" }, [
+          el("p", { className: "zux-wb-label", text: "1. What is the documentation finding?" }),
+          el("p", { className: "zux-spot-text", text: rec.finding }),
+          el("p", { className: "zux-wb-label", text: "2. What we observed in the sources" }),
+          el("p", { className: "zux-spot-text", text: rec.evidence }),
+          el("p", { className: "zux-wb-label", text: "3. Recommended next step" }),
+          el("p", { className: "zux-spot-text is-strong", text: rec.decision }),
+        ]),
+        el("div", { className: "zux-spot-visual" }, [svgNode]),
+      ]);
+
+      const linkRow = el("div", { className: "zux-spot-actions" }, [
+        rec.previewHref
+          ? el("a", { className: "zux-btn-primary-sm", href: rec.previewHref, text: "Open full side-by-side view \u2192" })
+          : null,
+        rec.officialHref
+          ? el("a", { className: "zux-btn-subtle", href: rec.officialHref, target: "_blank", rel: "noopener noreferrer", text: "Official TechDocs \u2197" })
+          : null,
+        rec.forumHref
+          ? el("a", { className: "zux-btn-subtle", href: rec.forumHref, target: "_blank", rel: "noopener noreferrer", text: "Forum post \u2197" })
+          : null,
+        listenBtn,
+        dlSvgBtn,
+        copyBtn,
+      ]);
+
+      spotlight.replaceChildren(headerBar, grid, linkRow);
+      spotlight.hidden = false;
+      spotlight.scrollIntoView({ block: "nearest" });
+    }
+
+    document.addEventListener("keydown", (evt) => {
+      if (evt.key === "Escape" && !spotlight.hidden) {
+        spotlight.hidden = true;
+        activeSpotlightRow = null;
+        rows.forEach((r) => r.classList.remove("is-spotlight-active"));
+        AudioBrief.stop();
+      }
+    });
 
     if (browseLink) {
       browseLink.addEventListener("click", (event) => {
@@ -610,34 +796,33 @@
       });
     }
 
-    rows.forEach((row) => {
-      const actionCell = row.cells[row.cells.length - 1];
-      const idLink = row.cells[0]?.querySelector("a");
-      if (!actionCell || !idLink) return;
-      const caseId = idLink.textContent.trim();
-      const component = row.cells[1]?.textContent?.trim() || "";
-      const finding = row.cells[2]?.textContent?.trim() || "";
-      const decision = actionCell.querySelector(".current-action")?.textContent?.trim() || "";
-      const officialHref = row.cells[3]?.querySelector('a[href^="https://"]')?.href || "";
-      const previewHref = idLink.href || "";
+    rowRecords.forEach((rec) => {
+      const actionCell = rec.row.cells[rec.row.cells.length - 1];
+      if (!actionCell || !rec.caseId) return;
+      const quickReadBtn = el("button", {
+        type: "button",
+        className: "zux-mini-read",
+        text: "Quick Read",
+        onClick: () => openSpotlight(rec),
+      });
       const copyBtn = el("button", {
         type: "button",
         className: "zux-mini-copy",
-        text: "Copy case note",
+        text: "Copy note",
         onClick: () => {
           const summary = [
-            "Case Ref: " + caseId + (component ? " \u2014 " + component : ""),
-            finding ? "Finding: " + finding : "",
-            decision ? "Review Status: " + decision : "",
-            officialHref ? "Official TechDocs: " + officialHref : "",
-            previewHref ? "Evidence View: " + previewHref : "",
+            "Case Ref: " + rec.caseId + (rec.component ? " \u2014 " + rec.component : ""),
+            rec.finding ? "Finding: " + rec.finding : "",
+            rec.decision ? "Review Status: " + rec.decision : "",
+            rec.officialHref ? "Official TechDocs: " + rec.officialHref : "",
+            rec.previewHref ? "Evidence View: " + new URL(rec.previewHref, window.location.href).href : "",
           ]
             .filter(Boolean)
             .join("\n");
-          copyWithFeedback(summary, copyBtn, "Copy case note", "Copied note for " + caseId);
+          copyWithFeedback(summary, copyBtn, "Copy note", "Copied note for " + rec.caseId);
         },
       });
-      actionCell.appendChild(el("div", { className: "zux-row-actions" }, copyBtn));
+      actionCell.appendChild(el("div", { className: "zux-row-actions" }, [quickReadBtn, copyBtn]));
     });
 
     function syncChips() {
@@ -879,6 +1064,37 @@
       // Place Role Lens cleanly ABOVE #decision, and keep #decision quiet without duplicate CTA buttons
       decisionBox.before(lensCard);
       decisionBox.classList.add("zux-decision-quiet");
+
+      // Add a single calm "Expand all report sections" toggle above Tab 1's collapsed <details>
+      const tab1Panel = document.getElementById("tab-panel-findings");
+      const tab1Details = tab1Panel ? Array.from(tab1Panel.querySelectorAll("details.research-detail")) : [];
+      if (tab1Details.length >= 2) {
+        const expandAllBtn = el("button", {
+          type: "button",
+          className: "zux-btn-subtle",
+          text: "Expand all report sections (" + tab1Details.length + ")",
+          onClick: () => {
+            const allOpen = tab1Details.every((d) => d.open);
+            tab1Details.forEach((d) => {
+              d.open = !allOpen;
+            });
+            syncExpandAll();
+          },
+        });
+        function syncExpandAll() {
+          const allOpen = tab1Details.every((d) => d.open);
+          expandAllBtn.textContent = allOpen
+            ? "Collapse all report sections"
+            : "Expand all report sections (" + tab1Details.length + ")";
+        }
+        tab1Details.forEach((d) => d.addEventListener("toggle", syncExpandAll));
+        const firstDet = tab1Details[0];
+        const bar = el("div", { className: "zux-expand-all-bar" }, [
+          el("span", { className: "zux-filter-eyebrow", text: "Deep-dive evidence sections" }),
+          expandAllBtn,
+        ]);
+        firstDet.before(bar);
+      }
     }
 
     // Interactive 4-Check Writer Pre-Release Checklist inside #patterns
