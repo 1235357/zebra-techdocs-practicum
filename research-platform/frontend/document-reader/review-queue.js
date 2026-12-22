@@ -1766,7 +1766,8 @@
       return Array.from(set);
     };
 
-    const tailTokens = (key) => key.split(".").pop().split("_").filter(Boolean).sort().join("_");
+    const tailOf = (key) => key.split(".").pop();
+    const tailTokens = (key) => tailOf(key).split("_").filter(Boolean).sort().join("_");
     const proseIds = extractIdentifiers(prose);
     const codeIds = extractIdentifiers(code);
     const matched = [];
@@ -1779,6 +1780,13 @@
         matchedCodeSet.add(pk);
         return;
       }
+      const pkTail = tailOf(pk);
+      const qualifiedMatch = codeIds.find((ck) => ck !== pk && tailOf(ck) === pkTail);
+      if (qualifiedMatch) {
+        matched.push(pk);
+        matchedCodeSet.add(qualifiedMatch);
+        return;
+      }
       const caseMatch = codeIds.find((ck) => ck.toLowerCase() === pk.toLowerCase() && ck !== pk);
       if (caseMatch) {
         mismatches.push({ proseKey: pk, codeKey: caseMatch, reason: "CASE DIFF" });
@@ -1787,7 +1795,7 @@
       }
       if (pk.includes("_")) {
         const norm = tailTokens(pk);
-        const swapped = codeIds.find((ck) => ck.includes("_") && ck !== pk && tailTokens(ck) === norm);
+        const swapped = codeIds.find((ck) => ck.includes("_") && tailOf(ck) !== pkTail && tailTokens(ck) === norm);
         if (swapped) {
           mismatches.push({ proseKey: pk, codeKey: swapped, reason: "REVERSED" });
           matchedCodeSet.add(swapped);
@@ -2187,11 +2195,18 @@
               "Next Step: Confirm actual behavior with engineering before editing.",
             ].join("\n");
 
-      const isPinned = /^https:\/\/techdocs\.zebra\.com\//.test(url) && !/\/latest\//.test(url);
+      const isTechDocs = /^https:\/\/techdocs\.zebra\.com\//.test(url);
+      const hasLatest = /\/latest\//.test(url);
+      const isPinned = isTechDocs && !hasLatest;
+      const urlGuardLabel = isPinned
+        ? "Version-pinned URL"
+        : hasLatest
+        ? "Pin URL (avoid /latest/)"
+        : "Use a versioned techdocs.zebra.com URL";
       compGuardrails.replaceChildren(
         ...[
           { ok: Boolean(ver), label: ver ? "Edition named (" + ver + ")" : "Asks version conditionally" },
-          { ok: isPinned, label: isPinned ? "Version-pinned URL" : "Pin URL (avoid /latest/)" },
+          { ok: isPinned, label: urlGuardLabel },
           { ok: compDetail.value.trim().length >= 12, label: "Specific evidence included" },
         ].map((c) => el("span", { className: "zux-guard-pill " + (c.ok ? "is-ok" : "is-warn"), text: (c.ok ? "\u2713 " : "! ") + c.label }))
       );
