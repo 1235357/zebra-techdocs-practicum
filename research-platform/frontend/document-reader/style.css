@@ -446,6 +446,10 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 .zux-try-label{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.72rem;color:#627069}
 .zux-try-link{border:0;background:transparent;padding:.15rem .35rem;color:#164ea4;font-size:.82rem;font-weight:600;text-decoration:underline;text-underline-offset:.16em;cursor:pointer}
 .zux-try-link:hover{background:#eef4fc;color:#0e3a80}
+#findings .archive-downloads{border:0;margin:0;padding:0}
+#findings .next-tab-bar{margin-top:1.35rem}
+.zux-outcome-link{display:inline-block;margin-top:.65rem;padding:0;border:0;background:transparent;color:#164ea4;font-size:.88rem;font-weight:600;text-decoration:underline;text-underline-offset:.16em;cursor:pointer}
+.zux-outcome-link:hover{color:#0e3a80}
 #case-table .table-scroll tbody th>a{color:#52625a;font-size:.75rem;font-weight:500}
 #case-table .table-scroll tbody td:nth-child(2){font-weight:700;color:#16241d}
 @media(max-width:640px){.zux-workbench{padding:.9rem}.zux-triage-bar{padding:.85rem}}

@@ -1137,6 +1137,22 @@
       );
     }
 
+    // Make the two lower-fold Outcome cards directly actionable (1 quiet link each, zero extra boxes)
+    const outcomeCards = document.querySelectorAll("#findings .outcome-card");
+    if (outcomeCards.length >= 2) {
+      outcomeCards[0].appendChild(
+        el("a", { className: "zux-outcome-link", href: "#live-techdocs-audit", text: "See the 9 live template findings \u2192" })
+      );
+      outcomeCards[1].appendChild(
+        el("button", {
+          type: "button",
+          className: "zux-outcome-link",
+          text: "Try drafting a cited reply \u2192",
+          onClick: () => openWorkbenchTab("composer"),
+        })
+      );
+    }
+
     // Single clean "Copy 4-check PR template" button on #patterns (zero per-card checkbox bloat)
     const patternsDetails = document.getElementById("patterns");
     const intro = patternsDetails?.querySelector(".section-intro");
