@@ -852,6 +852,12 @@
         if (!c.rec.row.hidden) visible++;
       });
 
+      if (activeSpotRec && activeSpotRec.row.hidden) {
+        spotlight.hidden = true;
+        activeSpotRec = null;
+        rows.forEach((r) => r.classList.remove("is-spotlight-active"));
+        AudioBrief.stop();
+      }
       status.textContent = visible
         ? visible + (visible === 1 ? " case shown" : " cases shown") + (isLongQuestion ? " (matched to your pasted question)" : "")
         : "No matching cases. Try a product name or reset filters.";
