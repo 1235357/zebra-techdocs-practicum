@@ -286,12 +286,14 @@
     svg.appendChild(svgEl("text", { x: 32, y: 67, fill: leftStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.leftKicker || "CURRENT LIVE PAGE").toUpperCase() }));
     svg.appendChild(svgTextBlock(32, 88, spec.leftText, { maxChars: 34, maxLines: 3, size: 12, mono: Boolean(spec.leftMono) }));
 
+    const relText = spec.relation || "DISAGREES";
+    const pillW = Math.max(96, Math.min(118, Math.round(relText.length * 6.8 + 18)));
     const lineAttrs = { x1: 298, y1: 99, x2: 422, y2: 99, stroke: midColor, "stroke-width": 2 };
     if (tone !== "keep") lineAttrs["stroke-dasharray"] = "5 4";
     svg.appendChild(svgEl("line", lineAttrs));
     svg.appendChild(svgEl("polygon", { points: "422,99 413,94 413,104", fill: midColor }));
-    svg.appendChild(svgEl("rect", { x: 312, y: 82, width: 96, height: 22, fill: "#ffffff", stroke: midColor, "stroke-width": 1.2 }));
-    svg.appendChild(svgEl("text", { x: 360, y: 97, fill: midColor, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", "text-anchor": "middle", text: spec.relation || "DISAGREES" }));
+    svg.appendChild(svgEl("rect", { x: Math.round(360 - pillW / 2), y: 82, width: pillW, height: 22, fill: "#ffffff", stroke: midColor, "stroke-width": 1.2 }));
+    svg.appendChild(svgEl("text", { x: 360, y: 97, fill: midColor, "font-family": "Arial, Helvetica, sans-serif", "font-size": 9.5, "font-weight": "700", "text-anchor": "middle", text: relText }));
 
     svg.appendChild(svgEl("rect", { x: 424, y: 48, width: 276, height: 102, fill: rightFill, stroke: rightStroke, "stroke-width": 1.5 }));
     svg.appendChild(svgEl("text", { x: 436, y: 67, fill: rightStroke, "font-family": "Arial, Helvetica, sans-serif", "font-size": 10, "font-weight": "700", text: (spec.rightKicker || "EXPECTED / CHECK").toUpperCase() }));
@@ -318,7 +320,7 @@
     );
 
     const rowCount = Math.max(1, Math.min(5, entries.length));
-    const height = Math.max(185, 86 + rowCount * 28);
+    const height = Math.max(124, 86 + rowCount * 28);
     const svg = svgEl("svg", {
       viewBox: "0 0 720 " + height,
       class: "zux-live-svg",
@@ -1544,8 +1546,13 @@
 
     const extractIdentifiers = (str) => {
       const set = new Set();
-      const re = /(?:com\.symbol\.[a-z0-9_.]+|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){1,}|\b[A-Za-z][a-z]+[A-Z][A-Za-z0-9]*\b)/g;
-      const ignore = new Set(["DataWedge", "StageNow", "JavaScript", "ArrayList", "BroadcastReceiver", "ContentProvider", "FileMgr", "LifeGuard", "TechDocs", "Android"]);
+      const re = /(?:com\.symbol\.[A-Za-z0-9_.]*[A-Za-z0-9_]|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+){1,}|\b[A-Za-z][a-z]+[A-Z][A-Za-z0-9]*\b)/g;
+      const ignore = new Set([
+        "DataWedge", "StageNow", "JavaScript", "ArrayList", "BroadcastReceiver", "ContentProvider",
+        "FileMgr", "LifeGuard", "TechDocs", "Android", "hasExtra", "getBundleExtra", "getStringExtra",
+        "getInt", "getBoolean", "getString", "getParcelableArrayListExtra", "getSerializableExtra",
+        "sendBroadcast", "putExtra", "onReceive", "getAction", "getIntent", "setAction",
+      ]);
       let m;
       while ((m = re.exec(str)) !== null) {
         if (m[0].length >= 5 && !ignore.has(m[0])) set.add(m[0]);
@@ -1592,14 +1599,14 @@
         status: "flag",
         check: "Check 1 \u00b7 Prose vs. Code",
         title: mismatches.length + " mismatched key or casing pair(s)",
-        detail: mismatches.map((m) => "`" + m.proseKey + "` vs. `" + m.codeKey + "` (" + m.reason.toLowerCase() + "). Confirm runtime value with engineering.").join(" "),
+        detail: mismatches.map((m) => '"' + m.proseKey + '" vs. "' + m.codeKey + '" (' + m.reason.toLowerCase() + "). Confirm runtime value with engineering.").join(" "),
       });
     } else if (proseOnly.length && code) {
       checks.push({
         status: "warn",
         check: "Check 1 \u00b7 Prose vs. Code",
         title: proseOnly.length + " prose identifier(s) absent from code",
-        detail: "Prose-only: " + proseOnly.slice(0, 4).map((k) => "`" + k + "`").join(", ") + ".",
+        detail: "Prose-only: " + proseOnly.slice(0, 4).map((k) => '"' + k + '"').join(", ") + ".",
       });
     } else {
       checks.push({
@@ -1617,7 +1624,7 @@
     if (hasUploadTarget && callsItSource) {
       checks.push({ status: "flag", check: "Check 2 \u00b7 Direction & Types", title: "Target URI upload direction contradiction", detail: "Describes remote upload destination but rule calls it 'source file'." });
     } else if (hasBundleSpec || hasStringArraySpec) {
-      checks.push({ status: "flag", check: "Check 2 \u00b7 Direction & Types", title: "Return type in prose disagrees with code", detail: hasBundleSpec ? "`EXTRA TYPE: Bundle` vs. `getStringExtra(...)`." : "`string array` vs. `ArrayList<Bundle>`." });
+      checks.push({ status: "flag", check: "Check 2 \u00b7 Direction & Types", title: "Return type in prose disagrees with code", detail: hasBundleSpec ? 'EXTRA TYPE: Bundle vs. getStringExtra(...).' : 'string array vs. ArrayList<Bundle>.' });
     } else {
       checks.push({ status: "pass", check: "Check 2 \u00b7 Direction & Types", title: "No direction or Bundle/String type conflict flagged", detail: "Checked upload wording and Bundle/String/ArrayList pairs." });
     }
