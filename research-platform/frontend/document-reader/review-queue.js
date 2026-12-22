@@ -824,6 +824,28 @@
       document.querySelector("#cases .table-scroll")?.scrollTo({ top: 0, left: 0, behavior: "instant" });
     });
 
+    // Desktop speed: Enter opens Quick Read on top matching case; '/' focuses search
+    query.addEventListener("keydown", (evt) => {
+      if (evt.key === "Enter") {
+        const firstVisible = rowRecords.find((r) => !r.row.hidden && r.caseId);
+        if (firstVisible) {
+          evt.preventDefault();
+          openSpotlight(firstVisible);
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (evt) => {
+      if (evt.key !== "/" || evt.ctrlKey || evt.metaKey || evt.altKey) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const casesSec = document.getElementById("cases");
+      if (!casesSec || casesSec.hidden || casesSec.offsetParent === null) return;
+      evt.preventDefault();
+      query.focus();
+      query.select();
+    });
+
     reset.addEventListener("click", () => {
       query.value = "";
       activeProduct = "all";
@@ -1383,12 +1405,33 @@
         },
       });
 
-      const checkerMap = {
-        "fix-1-stagenow-target-uri": 1,
-        "fix-3-eb-buttonbar-50": 2,
-        "fix-4-dw-get-config": 0,
+      const checkerPresets = {
+        "fix-1-stagenow-target-uri": { sampleIdx: 1 },
+        "fix-3-eb-buttonbar-50": { sampleIdx: 2 },
+        "fix-4-dw-getconfig": { sampleIdx: 0 },
+        "fix-6-dw-status-type": {
+          checker: {
+            label: "DataWedge Get Status",
+            prose: 'Return Values\nEXTRA NAME: "com.symbol.datawedge.api.RESULT_GET_DATAWEDGE_STATUS"\nEXTRA TYPE: Bundle\nReturns "enabled" or "disabled" as a String.',
+            code: 'if (intent.hasExtra("com.symbol.datawedge.api.RESULT_GET_DATAWEDGE_STATUS")) {\n  String status = intent.getStringExtra("com.symbol.datawedge.api.RESULT_GET_DATAWEDGE_STATUS");\n}',
+          },
+        },
+        "fix-7-dw-enumerate": {
+          checker: {
+            label: "DataWedge Enumerate Scanners",
+            prose: 'Return Values\nEXTRA NAME: "com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS"\nEXTRA TYPE: string array\nSCANNER_INDEX [String], CONNECTION_STATE [String]',
+            code: 'ArrayList<Bundle> list = intent.getParcelableArrayListExtra("com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS");\nint idx = b.getInt("SCANNER_INDEX");\nboolean conn = b.getBoolean("CONNECTION_STATE");',
+          },
+        },
+        "fix-9-ehs-legacy-hygiene": {
+          checker: {
+            label: "EHS 8.0 Unpinned Link",
+            prose: "EHS 8.0 Enterprise Home Screen guide links to https://techdocs.zebra.com/emdk-for-android/latest/guide/about/ instead of a pinned version.",
+            code: "// Active guides should link to a version-pinned TechDocs URL rather than /latest/.",
+          },
+        },
       };
-      const mappedSampleIdx = Object.prototype.hasOwnProperty.call(checkerMap, snap.id) ? checkerMap[snap.id] : -1;
+      const checkerPayload = checkerPresets[snap.id] || null;
 
       const diagramBtn = el("button", {
         type: "button",
@@ -1399,12 +1442,12 @@
           if (!diagramBuilt) {
             const svgNode = buildComparisonSvg(snap.diagram);
             const headBtns = [
-              mappedSampleIdx >= 0
+              checkerPayload
                 ? el("button", {
                     type: "button",
                     className: "zux-mini-util",
                     text: "Test in Doc Checker \u2192",
-                    onClick: () => openWorkbenchTab("checker", { sampleIdx: mappedSampleIdx }),
+                    onClick: () => openWorkbenchTab("checker", checkerPayload),
                   })
                 : null,
               el("button", {
@@ -2019,6 +2062,11 @@
         codeArea.value = s.code;
         renderCheckerResults();
         showToast("Loaded " + s.label + " into Doc Checker.");
+      } else if (detail.checker) {
+        proseArea.value = detail.checker.prose || "";
+        codeArea.value = detail.checker.code || "";
+        renderCheckerResults();
+        showToast("Loaded " + (detail.checker.label || "live finding") + " into Doc Checker.");
       }
       if (detail.reply) {
         const r = detail.reply;
