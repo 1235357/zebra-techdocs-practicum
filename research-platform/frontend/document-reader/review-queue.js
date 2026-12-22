@@ -680,7 +680,12 @@
         className: "zux-btn-subtle",
         text: "Draft reply \u2192",
         onClick: () => {
-          const tpl = rec.group === "existing" ? "cited" : rec.group === "hold" ? "triage" : "escalate";
+          const tpl =
+            rec.group === "existing"
+              ? "cited"
+              : rec.group === "hold" || rec.group === "historical"
+              ? "triage"
+              : "escalate";
           const verMatch = (rec.officialHref || "").match(/\/(\d+-\d+)\//) || (rec.component || "").match(/\b(\d+\.\d+)\b/);
           const ver = verMatch ? verMatch[1].replace("-", ".") : "";
           const cleanProduct = (rec.component || "Zebra TechDocs")
@@ -697,6 +702,13 @@
               ? "Please follow the version-matched steps in the guide linked above." +
                 (cleanEvidence ? " Key note: " + cleanEvidence + "." : "") +
                 " If your device is on a different edition, share the exact installed version so we can point you to the matching page."
+              : rec.group === "historical"
+              ? [
+                  "1. Your exact installed " + cleanProduct + " version and Android OS / LifeGuard build.",
+                  "2. Whether this still reproduces on the current versioned guide linked above.",
+                  "3. Your exact code snippet and observed runtime response or logcat output.",
+                  "\nNote: " + rec.caseId + " is a historical external reference (excluded from formal evaluation); confirm against your current edition before making changes.",
+                ].join("\n")
               : tpl === "triage"
               ? [
                   "1. Your exact installed " + cleanProduct + " version and OS / LifeGuard build.",
@@ -707,7 +719,8 @@
                   .filter(Boolean)
                   .join("\n")
               : [
-                  (rec.finding ? rec.finding + " (" + rec.caseId + ", " + rec.component + ")." : rec.caseId + " (" + rec.component + ")."),
+                  (rec.group === "correction" ? "Draft action correction pending approval \u2014 " : "") +
+                    (rec.finding ? rec.finding + " (" + rec.caseId + ", " + rec.component + ")." : rec.caseId + " (" + rec.component + ")."),
                   cleanEvidence ? "Evidence: " + cleanEvidence + "." : "",
                 ]
                   .filter(Boolean)
