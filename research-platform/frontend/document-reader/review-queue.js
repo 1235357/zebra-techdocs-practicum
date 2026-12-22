@@ -2263,14 +2263,20 @@
         diagramHost.hidden = !nextOpen;
         diagramBtn.setAttribute("aria-expanded", String(nextOpen));
         diagramBtn.textContent = nextOpen ? "Hide evidence diagram" : "Show live evidence diagram";
+        if (nextOpen) diagramHost.scrollIntoView({ block: "nearest" });
       },
     });
 
     docScope.after(el("div", { id: "zux-reader-media", className: "zux-reader-media" }, [diagramBtn, listenBtn]), diagramHost);
-    window.addEventListener("hashchange", () => {
+    const resetReaderView = () => {
       diagramHost.hidden = true;
       diagramBtn.setAttribute("aria-expanded", "false");
       diagramBtn.textContent = "Show live evidence diagram";
-    });
+      if (/^#doc=[a-z-]{1,40}$/.test(window.location.hash || "")) {
+        window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      }
+    };
+    window.addEventListener("hashchange", resetReaderView);
+    resetReaderView();
   })();
 })();
