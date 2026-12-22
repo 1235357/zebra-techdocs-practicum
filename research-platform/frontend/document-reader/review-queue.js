@@ -1942,10 +1942,19 @@
     const checkerResults = el("div", { className: "zux-checker-results", role: "region", "aria-live": "polite" });
 
     function renderCheckerResults() {
+      const hasInput = Boolean(proseArea.value.trim() || codeArea.value.trim());
       const analysis = analyzeDocSnippet(proseArea.value, codeArea.value);
       const flags = analysis.checks.filter((r) => r.status === "flag").length;
       const warns = analysis.checks.filter((r) => r.status === "warn").length;
       const liveSvg = buildContractMapSvg(analysis);
+
+      if (!hasInput) {
+        const emptyBanner = el("div", { className: "zux-check-summary has-warns" }, [
+          el("strong", { text: "Ready \u2014 paste TechDocs prose and/or sample code above (or pick a sample) to run the 4 checks." }),
+        ]);
+        checkerResults.replaceChildren(emptyBanner, el("div", { className: "zux-diagram-drawer" }, [liveSvg]));
+        return;
+      }
 
       const spokenSummary =
         flags > 0
