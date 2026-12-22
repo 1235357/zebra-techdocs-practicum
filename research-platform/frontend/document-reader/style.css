@@ -442,5 +442,11 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 .zux-wb-actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
 .zux-wb-complete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:.95rem;padding:.85rem 1rem;background:#e7f5ee;border:1px solid #238756;color:#145235;font-size:.9rem}
 .zux-fallback-details{margin-bottom:1.25rem}
+.zux-try-row{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .55rem;margin:-.2rem 0 .45rem;font-size:.82rem;color:#515759}
+.zux-try-label{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.72rem;color:#627069}
+.zux-try-link{border:0;background:transparent;padding:.15rem .35rem;color:#164ea4;font-size:.82rem;font-weight:600;text-decoration:underline;text-underline-offset:.16em;cursor:pointer}
+.zux-try-link:hover{background:#eef4fc;color:#0e3a80}
+#case-table .table-scroll tbody th>a{color:#52625a;font-size:.75rem;font-weight:500}
+#case-table .table-scroll tbody td:nth-child(2){font-weight:700;color:#16241d}
 @media(max-width:640px){.zux-workbench{padding:.9rem}.zux-triage-bar{padding:.85rem}}
-@media print{.zux-toast,.zux-quick-actions,.zux-checklist-bar,.zux-triage-bar,.zux-card-toolbar,.zux-search-bar,.zux-chip-row,.zux-col-scroll-bar,.zux-box-actions,.zux-row-actions,.zux-workbench{display:none!important}}
+@media print{.zux-toast,.zux-quick-actions,.zux-checklist-bar,.zux-triage-bar,.zux-card-toolbar,.zux-search-bar,.zux-try-row,.zux-chip-row,.zux-col-scroll-bar,.zux-box-actions,.zux-row-actions,.zux-workbench{display:none!important}}

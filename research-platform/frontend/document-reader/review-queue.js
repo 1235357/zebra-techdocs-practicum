@@ -545,12 +545,45 @@
       "aria-label": "Case Quick Read",
     });
 
+    const tryExamples = [
+      { label: "Target URI upload", q: "Target URI upload" },
+      { label: "EHS 2.8 remove link", q: "EHS 2.8 link removal" },
+      { label: "TC21 Wi-Fi MAC", q: "TC21 Android 10 OEMinfo serial works wifi mac" },
+    ];
+    const tryRow = el("div", { className: "zux-try-row" }, [
+      el("span", { className: "zux-try-label", text: "Try:" }),
+      ...tryExamples.map((ex) =>
+        el("button", {
+          type: "button",
+          className: "zux-try-link",
+          text: ex.label,
+          onClick: () => {
+            activeProduct = "all";
+            select.value = "all";
+            query.value = ex.q;
+            update();
+            const top = bestMatchRec && !bestMatchRec.row.hidden ? bestMatchRec : rowRecords.find((r) => !r.row.hidden && r.caseId);
+            if (top) openSpotlight(top);
+          },
+        })
+      ),
+    ]);
+
     const reviewControls = select.closest(".review-controls");
     if (reviewControls) {
-      const toolbarShell = el("div", { className: "zux-cases-toolbar" }, [controls, productRow, chipRow]);
+      const toolbarShell = el("div", { className: "zux-cases-toolbar" }, [controls, tryRow, productRow, chipRow]);
       reviewControls.before(toolbarShell, spotlight);
       // Hide redundant native dropdown visually (still synced for screen readers & tests)
       reviewControls.classList.add("zux-controls-slim");
+    }
+
+    function humanNextStep(rec) {
+      if (rec.group === "existing") return "Answer from the existing guide (no doc edit needed)";
+      if (rec.group === "hold") return "Ask customer for installed version & runtime logs before editing";
+      if (rec.group === "historical") return "Archived external reference — verify against current TechDocs";
+      if (rec.group === "correction") return "Review corrected draft note, then confirm with engineering";
+      if (/priority/i.test(rec.decision || "")) return "Priority doc fix — confirm with engineering, then edit";
+      return "Candidate doc edit — confirm with engineering before editing";
     }
 
     const groupMeta = {
@@ -646,6 +679,8 @@
       const pos = visibleRecs.indexOf(rec);
       const gm = groupMeta[rec.group] || groupMeta.candidate;
 
+      const plainNext = humanNextStep(rec);
+
       const svgNode = buildComparisonSvg({
         title: rec.caseId + " \u00b7 " + rec.component,
         badge: gm.label,
@@ -654,7 +689,7 @@
         leftText: rec.finding + (rec.evidence ? " \u2014 " + rec.evidence : ""),
         relation: gm.relation,
         rightKicker: "RECOMMENDED NEXT STEP",
-        rightText: rec.decision,
+        rightText: plainNext,
         footer: "Quick-read diagram generated locally for " + rec.caseId + ".",
       });
 
@@ -666,7 +701,7 @@
             "aria-pressed": "false",
             onClick: () => {
               const spoken =
-                rec.component + ". " + gm.label + ". Finding: " + rec.finding + ". Evidence: " + rec.evidence + ". Next step: " + rec.decision;
+                rec.component + ". " + gm.label + ". Finding: " + rec.finding + ". Evidence: " + rec.evidence + ". Next step: " + plainNext;
               AudioBrief.toggle("spot-" + rec.caseId, spoken, listenBtn, "\uD83D\uDD0A Listen (15s)");
             },
           })
@@ -799,7 +834,7 @@
             el("p", { className: "zux-wb-label", text: "2. Source evidence" }),
             el("p", { className: "zux-spot-text", text: rec.evidence }),
             el("p", { className: "zux-wb-label", text: "3. Next step" }),
-            el("p", { className: "zux-spot-text is-strong", text: rec.decision }),
+            el("p", { className: "zux-spot-text is-strong", text: plainNext }),
           ]),
           el("div", { className: "zux-spot-visual" }, [svgNode]),
         ]),
@@ -1075,14 +1110,28 @@
 
       decisionBox.appendChild(
         el("div", { className: "zux-quick-actions" }, [
-          el("a", { className: "zux-action-cta", href: "#live-techdocs-audit", text: "Review 9 live TechDocs fixes \u2192" }),
+          el("a", { className: "zux-action-cta", href: "#live-techdocs-audit", text: "Fix 9 live TechDocs bugs \u2192" }),
           el("button", {
             type: "button",
             className: "zux-action-link",
-            text: "Open Doc Checker & Live Diagram \u2192",
+            text: "Search a customer question \u2192",
+            onClick: () => {
+              if (window.location.hash !== "#cases") window.location.hash = "#cases";
+              window.setTimeout(() => {
+                const qInput = document.getElementById("case-query");
+                if (qInput) {
+                  qInput.scrollIntoView({ block: "center" });
+                  qInput.focus();
+                }
+              }, 80);
+            },
+          }),
+          el("button", {
+            type: "button",
+            className: "zux-action-link",
+            text: "Check a draft doc \u2192",
             onClick: () => openWorkbenchTab("checker"),
           }),
-          el("a", { className: "zux-action-link", href: "#agent-progress", text: "30-sec guided tour" }),
           audioBtn,
         ])
       );
@@ -2057,7 +2106,7 @@
     const compProduct = el("input", { id: "zux-comp-product", type: "text", className: "zux-input", placeholder: "e.g. DataWedge, StageNow, EHS" });
     const compVersion = el("input", { id: "zux-comp-version", type: "text", className: "zux-input", placeholder: "e.g. 15.0, 2.8, or leave blank" });
     const compUrl = el("input", { id: "zux-comp-url", type: "url", className: "zux-input", placeholder: "https://techdocs.zebra.com/..." });
-    const compDetail = el("textarea", { id: "zux-comp-detail", className: "zux-textarea", rows: "2", placeholder: "Verified step, missing facts, or observed conflict..." });
+    const compDetail = el("textarea", { id: "zux-comp-detail", className: "zux-textarea", rows: "4", placeholder: "Verified step, missing facts, or observed conflict..." });
     const compGuardrails = el("div", { className: "zux-guardrail-row" });
     const compPreview = el("pre", { className: "zux-draft-pre" });
     const compCopyBtn = el("button", { type: "button", className: "zux-btn-primary-sm", text: "Copy draft", onClick: () => copyWithFeedback(compPreview.textContent, compCopyBtn, "Copy draft", "Copied guardrailed draft.") });
