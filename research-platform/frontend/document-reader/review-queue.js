@@ -359,9 +359,11 @@
     return svg;
   }
 
-  const openWorkbenchTab = (tabName) => {
-    window.dispatchEvent(new CustomEvent("zebra:open-wb", { detail: { tab: tabName } }));
+  const openWorkbenchTab = (tabName, extra) => {
+    window.dispatchEvent(new CustomEvent("zebra:open-wb", { detail: Object.assign({ tab: tabName }, extra || {}) }));
     window.location.hash = "#agent-progress";
+    const wb = document.getElementById("guided-workbench");
+    if (wb) window.requestAnimationFrame(() => wb.scrollIntoView({ block: "nearest" }));
   };
 
   /* =========================================================================
@@ -419,7 +421,16 @@
       placeholder: "Type a keyword (Target URI) or paste a full Zebra question...",
     });
     const reset = el("button", { type: "button", className: "zux-btn-subtle", text: "Reset" });
-    controls.append(label, query, reset);
+    const shareViewBtn = el("button", {
+      type: "button",
+      className: "zux-btn-subtle",
+      text: "Copy view link",
+      onClick: () => {
+        const shareUrl = buildShareUrl();
+        copyWithFeedback(shareUrl, shareViewBtn, "Copy view link", "Copied shareable link to this view.");
+      },
+    });
+    controls.append(label, query, reset, shareViewBtn);
 
     const productDefs = [
       { key: "all", label: "All products", match: null },
@@ -540,11 +551,35 @@
 
     let activeSpotRec = null;
 
+    function buildShareUrl(explicitCaseId) {
+      const url = new URL(window.location.href);
+      const qVal = query.value.trim();
+      if (qVal) url.searchParams.set("q", qVal);
+      else url.searchParams.delete("q");
+      if (activeProduct && activeProduct !== "all") url.searchParams.set("product", activeProduct);
+      else url.searchParams.delete("product");
+      if (select.value && select.value !== "all") url.searchParams.set("group", select.value);
+      else url.searchParams.delete("group");
+      const cid = explicitCaseId || (activeSpotRec ? activeSpotRec.caseId : "");
+      if (cid) url.searchParams.set("case", cid);
+      else url.searchParams.delete("case");
+      url.hash = "#cases";
+      return url.toString();
+    }
+
+    function syncUrlParams() {
+      try {
+        if (window.location.hash !== "#cases" && window.location.hash !== "#case-review-title") return;
+        window.history.replaceState(null, "", buildShareUrl());
+      } catch {}
+    }
+
     function closeSpotlight() {
       spotlight.hidden = true;
       activeSpotRec = null;
       rows.forEach((r) => r.classList.remove("is-spotlight-active"));
       AudioBrief.stop();
+      syncUrlParams();
     }
 
     function openSpotlight(rec) {
@@ -606,6 +641,34 @@
         },
       });
 
+      const draftReplyBtn = el("button", {
+        type: "button",
+        className: "zux-btn-subtle",
+        text: "Draft reply \u2192",
+        onClick: () => {
+          const tpl = rec.group === "existing" ? "cited" : rec.group === "hold" ? "triage" : "escalate";
+          const verMatch = (rec.officialHref || "").match(/\/(\d+-\d+)\//) || (rec.component || "").match(/\b(\d+\.\d+)\b/);
+          const ver = verMatch ? verMatch[1].replace("-", ".") : "";
+          const detailLines = [
+            rec.finding ? "Finding: " + rec.finding : "",
+            rec.evidence ? "Source evidence: " + rec.evidence : "",
+            rec.decision ? "Recommended next step: " + rec.decision : "",
+          ]
+            .filter(Boolean)
+            .join("\n");
+          openWorkbenchTab("composer", {
+            reply: {
+              template: tpl,
+              product: rec.component || "Zebra TechDocs",
+              version: ver,
+              url: rec.officialHref || "https://techdocs.zebra.com/",
+              detail: detailLines,
+              caseId: rec.caseId,
+            },
+          });
+        },
+      });
+
       const prevBtn = el("button", {
         type: "button",
         className: "zux-mini-util",
@@ -650,6 +713,7 @@
         ]),
         el("div", { className: "zux-spot-actions" }, [
           rec.previewHref ? el("a", { className: "zux-btn-primary-sm", href: rec.previewHref, text: "Open full side-by-side view \u2192" }) : null,
+          draftReplyBtn,
           rec.officialHref ? el("a", { className: "zux-btn-subtle", href: rec.officialHref, target: "_blank", rel: "noopener noreferrer", text: "Official TechDocs \u2197" }) : null,
           rec.forumHref ? el("a", { className: "zux-btn-subtle", href: rec.forumHref, target: "_blank", rel: "noopener noreferrer", text: "Forum post \u2197" }) : null,
           listenBtn,
@@ -658,6 +722,7 @@
         ])
       );
       spotlight.hidden = false;
+      syncUrlParams();
       spotlight.scrollIntoView({ block: "nearest" });
     }
 
@@ -743,6 +808,7 @@
             ? "adjust your case filters (no matches)"
             : "return to your filtered list (" + visible + " of " + rows.length + ")";
       }
+      syncUrlParams();
     }
 
     function rememberQuery() {
@@ -770,12 +836,19 @@
       query.focus();
     });
 
+    let initialCaseId = "";
     try {
-      query.value = sessionStorage.getItem(queryKey) || "";
-      const saved = sessionStorage.getItem(key);
-      if (Array.from(select.options).some((option) => option.value === saved)) select.value = saved;
-      const savedProd = sessionStorage.getItem(productKey);
-      if (productDefs.some((d) => d.key === savedProd)) activeProduct = savedProd;
+      const sp = new URLSearchParams(window.location.search);
+      const urlQ = sp.get("q");
+      const urlGroup = sp.get("group");
+      const urlProd = sp.get("product");
+      initialCaseId = sp.get("case") || "";
+
+      query.value = urlQ !== null ? urlQ : sessionStorage.getItem(queryKey) || "";
+      const chosenGroup = urlGroup || sessionStorage.getItem(key);
+      if (Array.from(select.options).some((option) => option.value === chosenGroup)) select.value = chosenGroup;
+      const chosenProd = urlProd || sessionStorage.getItem(productKey);
+      if (productDefs.some((d) => d.key === chosenProd)) activeProduct = chosenProd;
     } catch {}
 
     select.addEventListener("change", () => {
@@ -789,6 +862,18 @@
     });
 
     update();
+    if (initialCaseId) {
+      const targetRec = rowRecords.find((r) => r.caseId.toLowerCase() === initialCaseId.toLowerCase());
+      if (targetRec) {
+        if (targetRec.row.hidden) {
+          query.value = "";
+          activeProduct = "all";
+          select.value = "all";
+          update();
+        }
+        openSpotlight(targetRec);
+      }
+    }
   })();
 
   /* Horizontal table scroll controls */
@@ -1298,6 +1383,13 @@
         },
       });
 
+      const checkerMap = {
+        "fix-1-stagenow-target-uri": 1,
+        "fix-3-eb-buttonbar-50": 2,
+        "fix-4-dw-get-config": 0,
+      };
+      const mappedSampleIdx = Object.prototype.hasOwnProperty.call(checkerMap, snap.id) ? checkerMap[snap.id] : -1;
+
       const diagramBtn = el("button", {
         type: "button",
         className: "zux-mini-util",
@@ -1306,15 +1398,26 @@
         onClick: () => {
           if (!diagramBuilt) {
             const svgNode = buildComparisonSvg(snap.diagram);
+            const headBtns = [
+              mappedSampleIdx >= 0
+                ? el("button", {
+                    type: "button",
+                    className: "zux-mini-util",
+                    text: "Test in Doc Checker \u2192",
+                    onClick: () => openWorkbenchTab("checker", { sampleIdx: mappedSampleIdx }),
+                  })
+                : null,
+              el("button", {
+                type: "button",
+                className: "zux-mini-copy",
+                text: "Download SVG",
+                onClick: () => downloadTextFile(snap.id + "-diagram.svg", serializeSvg(svgNode), "image/svg+xml;charset=utf-8"),
+              }),
+            ];
             diagramDrawer.append(
               el("div", { className: "zux-diagram-head" }, [
                 el("span", { className: "zux-wb-label", text: "Live generated diagram" }),
-                el("button", {
-                  type: "button",
-                  className: "zux-mini-copy",
-                  text: "Download SVG",
-                  onClick: () => downloadTextFile(snap.id + "-diagram.svg", serializeSvg(svgNode), "image/svg+xml;charset=utf-8"),
-                }),
+                el("div", { className: "zux-util-btns" }, headBtns),
               ]),
               svgNode
             );
@@ -1904,10 +2007,28 @@
     }
 
     window.addEventListener("zebra:open-wb", (evt) => {
-      const t = evt.detail?.tab;
+      const detail = evt.detail || {};
+      const t = detail.tab;
       if (t === "tour" || t === "checker" || t === "composer") {
         activeWbTab = t;
         renderTopTabs();
+      }
+      if (typeof detail.sampleIdx === "number" && checkerSamples[detail.sampleIdx]) {
+        const s = checkerSamples[detail.sampleIdx];
+        proseArea.value = s.prose;
+        codeArea.value = s.code;
+        renderCheckerResults();
+        showToast("Loaded " + s.label + " into Doc Checker.");
+      }
+      if (detail.reply) {
+        const r = detail.reply;
+        if (r.template) compTemplate.value = r.template;
+        compProduct.value = r.product || "";
+        compVersion.value = r.version || "";
+        compUrl.value = r.url || "";
+        compDetail.value = r.detail || "";
+        buildComposedDraft();
+        showToast("Loaded " + (r.caseId || r.product || "case") + " into Reply Composer.");
       }
     });
 

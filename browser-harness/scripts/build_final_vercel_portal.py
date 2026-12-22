@@ -915,7 +915,7 @@ def append_new_css(css_path: pathlib.Path):
         "#findings .fix-item[data-triage-status=\"defer\"]{border-left:4px solid #74828c;opacity:.88}\n"
         ".zux-search-bar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.6rem 0 .4rem}\n"
         ".zux-search-label{font-size:.88rem;font-weight:650;color:#202324}\n"
-        ".zux-search-input{font:inherit;font-size:1rem;padding:.5rem .65rem;min-width:0;width:22rem;max-width:100%;box-sizing:border-box;border:1px solid #80948c;border-radius:0;background:#fff}\n"
+        ".zux-search-input{font:inherit;font-size:1rem;padding:.5rem .65rem;flex:1 1 22rem;min-width:16rem;max-width:34rem;box-sizing:border-box;border:1px solid #80948c;border-radius:0;background:#fff}\n"
         ".zux-col-scroll-bar{display:flex;gap:.5rem;margin:0 0 .6rem;flex-wrap:wrap}\n"
         ".zux-workbench{background:#fff;border:1px solid #c9d2cd;border-top:4px solid #164ea4;padding:1.2rem 1.35rem;margin:0 0 1.35rem}\n"
         ".zux-wb-header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem 1rem;margin-bottom:.95rem}\n"
