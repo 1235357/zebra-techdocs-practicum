@@ -128,6 +128,11 @@
   function serializeSvg(svgNode) {
     const clone = svgNode.cloneNode(true);
     clone.setAttribute("xmlns", SVG_NS);
+    const vb = (clone.getAttribute("viewBox") || "").trim().split(/\s+/);
+    if (vb.length === 4 && !clone.hasAttribute("width")) {
+      clone.setAttribute("width", vb[2]);
+      clone.setAttribute("height", vb[3]);
+    }
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
   }
 
