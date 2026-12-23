@@ -6,8 +6,15 @@
 import { csvCell } from './client-export.js';
 import {
   computeEffectiveCaseDisposition,
+  isAdHocSourceUrl,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
+import {
+  formatHumanDisposition,
+  formatHumanPatternRow,
+  formatHumanRunStatus,
+  sanitizeVisibleDisplayText,
+} from './universe-model.mjs';
 
 export const CLIENT_CSV_COLUMNS = Object.freeze([
   'Case Ref ID (Public Forum)',
@@ -267,18 +274,20 @@ function buildClientMatrixRows(run) {
       ? 'EXACT_EDITION_VERIFIED'
       : 'PATCH_OR_PLATFORM_UNVERIFIED';
 
+    const isAdHoc = isAdHocSourceUrl(c.forum_url);
+
     return {
       caseId: c.id,
       safeLink,
       cells: [
-        `PUBLIC-FORUM/${c.id}`,
+        isAdHoc ? `L1-TRIAGE/${c.id}` : `PUBLIC-FORUM/${c.id}`,
         feature,
         category,
         targetDisplay,
         breakdown,
         actionText,
-        'Public forum — not an SPR',
-        c.forum_url || '',
+        isAdHoc ? 'Ad-Hoc L1 / Developer Question — not an SPR' : 'Public forum — not an SPR',
+        isAdHoc ? '' : c.forum_url || '',
         c.edition || '',
         reviewStatus,
         scopeText,
@@ -286,6 +295,122 @@ function buildClientMatrixRows(run) {
       ],
     };
   });
+}
+
+export function buildExecutiveBriefViewModel(run) {
+  if (!run || typeof run !== 'object') return null;
+  const ledger = Array.isArray(run.caseLedger) ? run.caseLedger : [];
+  const humanReviews = Array.isArray(run.humanReviews) ? run.humanReviews : [];
+  const patterns = synthesizeCrossCasePatterns(ledger, humanReviews);
+
+  const seenUrls = new Set();
+  const seenFingerprints = new Set();
+  let answerableCount = 0;
+
+  const caseRows = ledger.map((c) => {
+    const eff = computeEffectiveCaseDisposition(c, humanReviews);
+    const disp = formatHumanDisposition(eff.effectiveDisposition);
+    const isAdHoc = isAdHocSourceUrl(c.forum_url);
+    const validCitations = (c.verifiedClaims || []).flatMap((vc) =>
+      (vc.citations || []).filter((cit) => cit.valid)
+    );
+    const hasVerifiedCitations = validCitations.length > 0 && c.answerability !== 'INSUFFICIENT';
+    const uniqueValidCitations = [
+      ...new Map(validCitations.map((cit) => [`${cit.url}|${cit.quote}`, cit])).values(),
+    ];
+    const cleanAnswer = sanitizeVisibleDisplayText(c.cautiousAnswer || '');
+    const copyableCitedReply = hasVerifiedCitations
+      ? `${cleanAnswer}\n\nVerified Zebra TechDocs References:\n` +
+        uniqueValidCitations
+          .slice(0, 3)
+          .map((cit) => `- ${cit.url} — "${cit.quote}"`)
+          .join('\n')
+      : null;
+
+    const canonUrl = String(c.forum_url || '').replace(/\/$/, '').toLowerCase();
+    const fp = c.questionSha256 || canonUrl;
+    if (!seenUrls.has(canonUrl) && !seenFingerprints.has(fp)) {
+      seenUrls.add(canonUrl);
+      seenFingerprints.add(fp);
+      if (hasVerifiedCitations) answerableCount += 1;
+    }
+
+    const targetUrl =
+      c.proposedRevisionDraft?.targetUrl ||
+      uniqueValidCitations[0]?.url ||
+      (c.evidence || []).find((e) => e.sourceScope === 'EXACT_EDITION_CANDIDATE')?.url ||
+      c.evidence?.[0]?.url ||
+      null;
+    const matchedEv = targetUrl
+      ? (c.evidence || []).find(
+          (e) => e.url === targetUrl || String(e.url || '').split('#')[0] === String(targetUrl).split('#')[0]
+        )
+      : null;
+    const targetSection =
+      sanitizeVisibleDisplayText(
+        c.proposedRevisionDraft?.sectionHeading ||
+          matchedEv?.sectionHeading ||
+          c.evidence?.[0]?.sectionHeading ||
+          ''
+      ) || null;
+
+    return {
+      caseId: c.id,
+      title: sanitizeVisibleDisplayText(
+        c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question')
+      ),
+      isAdHoc,
+      sourceBadge: isAdHoc ? 'Single Question' : 'Public Developer Forum',
+      sourceUrl: isAdHoc ? null : c.forum_url || null,
+      edition: sanitizeVisibleDisplayText(c.edition || 'Official TechDocs Check'),
+      plainVerdictLabel: disp.label,
+      verdictTone: disp.tone,
+      plainTakeaway: sanitizeVisibleDisplayText(
+        c.cautiousAnswer || c.writerGuidance || disp.shortAction
+      ),
+      targetUrl,
+      targetSection,
+      hasVerifiedCitations,
+      copyableCitedReply,
+    };
+  });
+
+  return {
+    runIdShort: String(run.runId || '').slice(0, 8),
+    modelLabel: String(run.providerSnapshot?.model || 'Configured AI Model'),
+    operatingCostBadge: '$0/mo Local Browser Storage',
+    cards: [
+      {
+        id: 'outcome-2-ready',
+        eyebrow: 'READY REPLIES',
+        value: `${answerableCount} / ${patterns.totalUniqueCases}`,
+        title: 'Questions Answerable Today',
+        detail: 'Grounded in exact-version official quotes with ready-to-copy replies.',
+      },
+      {
+        id: 'outcome-1-action',
+        eyebrow: 'DOC CLARIFICATIONS',
+        value: String(patterns.reviewCandidateCount),
+        title: 'Pages Needing Clarification',
+        detail: 'Specific TechDocs sections where developers hit missing or fragmented steps.',
+      },
+      {
+        id: 'negative-controls',
+        eyebrow: 'ALREADY CLEAR',
+        value: String(patterns.noChangeCount),
+        title: 'Docs Already Clear',
+        detail: 'Published guidance already answers the question — leave current page unchanged.',
+      },
+      {
+        id: 'patterns-and-cost',
+        eyebrow: 'PATTERNS & COST',
+        value: `${patterns.establishedCandidatePatterns} · $0/mo`,
+        title: 'Recurring Patterns & Zero Storage Cost',
+        detail: `${patterns.unresolvedCount} question(s) need device or version confirmation.`,
+      },
+    ],
+    caseRows,
+  };
 }
 
 export function buildUsageAndMaintenanceCostSummary(run) {
@@ -310,86 +435,6 @@ export function buildUsageAndMaintenanceCostSummary(run) {
   };
 }
 
-export const STUDY_REFERENCE_PATTERNS = Object.freeze([
-  {
-    theme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
-    themeLabel: 'Prose vs. Code Contract Mismatch',
-    whyStuck: 'Parameter names, return-bundle keys, types, or upload directions disagree between reference prose/tables and sample code.',
-    preventionRule: 'Reconcile parameter keys, data types, casing, and source/target wording once in the shared page template before publishing.',
-    exampleNote: 'e.g. StageNow Target URI wording; DataWedge GET_CONFIG_RESULT vs. RESULT_GET_CONFIG; ButtonBar1..50 casing.',
-  },
-  {
-    theme: 'TASK_PATH_FINDABILITY',
-    themeLabel: 'Missing Setup Path & Prerequisites',
-    whyStuck: 'Copyable code snippets omit required same-version setup, receiver registration, or permission steps located on another page.',
-    preventionRule: 'Place a short "Before running this code" link to same-version setup and permissions right next to every runnable snippet.',
-    exampleNote: 'e.g. DataWedge broadcast receiver setup; Enterprise Browser debugging prerequisites.',
-  },
-  {
-    theme: 'VERSION_APPLICABILITY_BOUNDARY',
-    themeLabel: 'Version & Scope Boundary Drift',
-    whyStuck: 'Unpinned /latest/ cross-links, mismatched release banners, or unstated OS/SDK/hardware limits send developers to the wrong guide.',
-    preventionRule: 'Pin active cross-links to explicit editions (/X-Y/), check release banners when cloning templates, and state OS/hardware limits upfront.',
-    exampleNote: 'e.g. EHS 8.0 unpinned /latest link; retired EMDK 3.1 banner showing 2.3; OEMinfo OS/LifeGuard prerequisites.',
-  },
-  {
-    theme: 'STATE_TROUBLESHOOTING_VERIFICATION',
-    themeLabel: 'Missing Verification Signal',
-    whyStuck: 'Guides show how to dispatch a command (such as sendBroadcast) but not how to confirm the device actually applied the change.',
-    preventionRule: 'Pair every command snippet with one observable verification step (RESULT_INFO, GET_CONFIG readback, or on-device status check).',
-    exampleNote: 'e.g. DataWedge SET_CONFIG / Notify result visibility vs. command dispatch.',
-  },
-]);
-
-export function summarizeCustomerOutcome(c) {
-  const validCitation = (c.verifiedClaims || [])
-    .flatMap(claim => claim.citations || [])
-    .find(citation => citation.valid && validateSafeTechDocsHyperlink(citation.url));
-  const sourceUrl = validateSafeTechDocsHyperlink(validCitation?.url);
-  const answerText = String(c.cautiousAnswer || '').trim();
-  const missing = String(c.missingContext || '').trim();
-  const status = c.answerability === 'COMPLETE' && sourceUrl && answerText
-    ? 'REVIEW_READY'
-    : c.answerability === 'PARTIAL' && sourceUrl && answerText
-      ? 'PARTIAL_GUIDANCE'
-      : 'FOLLOW_UP_NEEDED';
-  return {
-    title: c.title || c.forum_url || c.id,
-    status,
-    answer: status === 'FOLLOW_UP_NEEDED' ? '' : answerText,
-    nextAction: status === 'REVIEW_READY'
-      ? 'Check the cited passage and installed edition before using this draft in a reply.'
-      : missing
-        ? `Before replying, obtain or verify: ${missing}`
-        : 'Ask for the installed edition, device configuration, and observed result before replying.',
-    sourceUrl,
-  };
-}
-
-export function buildWriterPreventionPlaybook(run, patternsSummary) {
-  const detected = patternsSummary?.patterns || [];
-  const lines = [
-    '# Zebra TechDocs Writer Prevention Playbook',
-    '',
-    detected.length
-      ? `Generated from run \`${String(run?.runId || '').slice(0, 8)}\` (${patternsSummary.totalUniqueCases} unique cases analyzed). Apply these checks to shared templates so recurring developer questions stop repeating:`
-      : 'Reference pre-release prevention checks from the Zebra TechDocs study (apply before publishing shared templates to prevent recurring forum cases):',
-    '',
-  ];
-  if (detected.length) {
-    detected.forEach((p, idx) => {
-      lines.push(`- [ ] **${idx + 1}. ${p.themeLabel}** (${p.independentCaseCount} case${p.independentCaseCount === 1 ? '' : 's'}: ${p.supportingCaseIds.join(', ')}) — ${p.writerGuidance}`);
-    });
-  } else {
-    STUDY_REFERENCE_PATTERNS.forEach((p, idx) => {
-      lines.push(`- [ ] **${idx + 1}. ${p.themeLabel}:** ${p.preventionRule}`);
-    });
-  }
-  lines.push('');
-  lines.push('> Evidence boundary: Candidate editorial checks only — confirm actual product behavior with engineering before modifying live TechDocs.');
-  return lines.join('\n');
-}
-
 export function buildHarnessMarkdownReport(run) {
   if (!run || typeof run !== 'object') {
     throw new Error('Valid HarnessRun object required to build Markdown report.');
@@ -407,22 +452,6 @@ export function buildHarnessMarkdownReport(run) {
   lines.push(`- **EGM Skill Catalog:** \`v${run.skillCatalogVersion}\` (\`sha256:${String(run.skillCatalogSha256 || '').slice(0, 16)}…\`)`);
   lines.push(`- **Data Scope:** Public Zebra Enterprise Mobile Computing forum author first-posts + exact-edition official TechDocs only (**zero internal SPRs, zero forum replies, zero Stack Overflow stats**).`);
   lines.push('');
-
-  lines.push('## Start here: answer or next action for each question');
-  lines.push('');
-  const customerOutcomes = (run.caseLedger || []).map(summarizeCustomerOutcome);
-  if (!customerOutcomes.length) {
-    lines.push('No evidence-backed case result was produced. Check the input question and versioned sources before retrying.');
-    lines.push('');
-  }
-  for (const outcome of customerOutcomes) {
-    lines.push(`### ${outcome.title}`);
-    lines.push(`- **Status:** ${outcome.status === 'REVIEW_READY' ? 'Cited draft for human review' : outcome.status === 'PARTIAL_GUIDANCE' ? 'Partial guidance; do not send as a final answer' : 'Follow-up needed; no answer ready'}`);
-    if (outcome.answer) lines.push(`- **What the guide supports:** ${outcome.answer}`);
-    lines.push(`- **Next action:** ${outcome.nextAction}`);
-    if (outcome.sourceUrl) lines.push(`- **Official source to check:** <${outcome.sourceUrl}>`);
-    lines.push('');
-  }
 
   lines.push('## 1. Executive Summary (Outcome A vs. Outcome B)');
   lines.push('');
@@ -460,14 +489,20 @@ export function buildHarnessMarkdownReport(run) {
   lines.push('');
   if (patterns.negativeControls.length) {
     for (const nc of patterns.negativeControls) {
-      lines.push(`- **Negative Control \`${nc.caseId}\` (${nc.edition}):** \`NO_CHANGE_CANDIDATE\` — ${nc.summary} (<${nc.forumUrl}>)`);
+      const ncSrc = isAdHocSourceUrl(nc.forumUrl)
+        ? '[Ad-Hoc L1 / Developer Question]'
+        : `<${nc.forumUrl}>`;
+      lines.push(`- **Negative Control \`${nc.caseId}\` (${nc.edition}):** \`NO_CHANGE_CANDIDATE\` — ${nc.summary} (${ncSrc})`);
     }
   } else {
     lines.push('- *No `NO_CHANGE_CANDIDATE` cases in this batch.*');
   }
   if (patterns.unresolvedCounterCases.length) {
     for (const uc of patterns.unresolvedCounterCases) {
-      lines.push(`- **Unresolved Boundary \`${uc.caseId}\` (${uc.edition}):** \`UNRESOLVED\` — ${uc.reason} (<${uc.forumUrl}>)`);
+      const ucSrc = isAdHocSourceUrl(uc.forumUrl)
+        ? '[Ad-Hoc L1 / Developer Question]'
+        : `<${uc.forumUrl}>`;
+      lines.push(`- **Unresolved Boundary \`${uc.caseId}\` (${uc.edition}):** \`UNRESOLVED\` — ${uc.reason} (${ucSrc})`);
     }
   }
   lines.push('');
@@ -476,8 +511,13 @@ export function buildHarnessMarkdownReport(run) {
   lines.push('');
   for (const c of run.caseLedger || []) {
     const eff = computeEffectiveCaseDisposition(c, run.humanReviews || []);
-    lines.push(`### ${c.id}: ${c.title || c.forum_url}`);
-    lines.push(`- **Forum First Post:** <${c.forum_url}>`);
+    const isAdHoc = isAdHocSourceUrl(c.forum_url);
+    lines.push(`### ${c.id}: ${c.title || (isAdHoc ? 'Ad-Hoc L1 / Developer Question' : c.forum_url)}`);
+    if (isAdHoc) {
+      lines.push('- **Source:** [Ad-Hoc L1 / Developer Question]');
+    } else {
+      lines.push(`- **Forum First Post:** <${c.forum_url}>`);
+    }
     lines.push(`- **Reported Edition:** ${c.edition}`);
     lines.push(`- **Outcome A (Pre-post Developer Find & Apply):** \`${c.humanFindApply}\``);
     lines.push(`- **Outcome B (Post-post AI Answerability):** \`${c.answerability}\``);
@@ -631,21 +671,23 @@ export function buildHarnessXlsx(run) {
     ]);
   }
   for (const nc of patterns.negativeControls) {
+    const ncSrc = isAdHocSourceUrl(nc.forumUrl) ? 'Ad-Hoc L1 / Developer Question' : nc.forumUrl;
     sheet1Rows.push([
       'Negative Control (No Edit)',
       nc.edition,
       'NO_CHANGE_CANDIDATE',
       nc.summary,
-      `${nc.caseId} (${nc.forumUrl})`,
+      `${nc.caseId} (${ncSrc})`,
     ]);
   }
   for (const uc of patterns.unresolvedCounterCases) {
+    const ucSrc = isAdHocSourceUrl(uc.forumUrl) ? 'Ad-Hoc L1 / Developer Question' : uc.forumUrl;
     sheet1Rows.push([
       'Unresolved Counter-Case',
       uc.edition,
       'UNRESOLVED',
       uc.reason,
-      `${uc.caseId} (${uc.forumUrl})`,
+      `${uc.caseId} (${ucSrc})`,
     ]);
   }
 
@@ -828,3 +870,245 @@ export function buildHarnessXlsx(run) {
     caseCount: matrixRows.length,
   };
 }
+
+function htmlEscape(rawValue) {
+  return String(rawValue ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function buildHarnessEditorialHtmlReport(
+  run,
+  { theme = 'klein', colorScheme = 'light' } = {}
+) {
+  if (!run || typeof run !== 'object') {
+    throw new Error('Valid HarnessRun object required to build HTML report.');
+  }
+  const patterns = synthesizeCrossCasePatterns(run.caseLedger || [], run.humanReviews || []);
+  const brief = buildExecutiveBriefViewModel(run);
+  const ledger = run.caseLedger || [];
+  const humanReviews = run.humanReviews || [];
+  const statusInfo = formatHumanRunStatus(run.status);
+  const completedCalls = (run.llmLedger || []).filter((x) => x.status === 'COMPLETED').length;
+  const isDark = colorScheme === 'dark';
+
+  const answerableCount = (brief?.caseRows || []).filter((r) => r.hasVerifiedCitations).length;
+
+  const patternRowsHtml = patterns.patterns.length
+    ? patterns.patterns
+        .map((p) => {
+          const hp = formatHumanPatternRow(p);
+          return `<tr>
+            <td><strong>${htmlEscape(hp.themeLabel)}</strong></td>
+            <td class="num">${hp.caseCount}</td>
+            <td>${htmlEscape(hp.scopeLabel)}</td>
+            <td><span class="tag tag-${p.approvalStatus === 'HUMAN_CONFIRMED_PATTERN' ? 'ok' : 'warn'}">${htmlEscape(hp.statusLabel)}</span></td>
+            <td>${htmlEscape(hp.caseIdsText)}</td>
+            <td>${htmlEscape(hp.recommendation)}</td>
+          </tr>`;
+        })
+        .join('\n')
+    : `<tr><td colspan="6" class="muted">No multi-question documentation patterns established in this run (existing official guides were clear or questions needed more device details).</td></tr>`;
+
+  const negControlsHtml = [
+    ...patterns.negativeControls.map((nc) => {
+      const srcHtml = isAdHocSourceUrl(nc.forumUrl)
+        ? '<span class="tag tag-muted">Single Question</span>'
+        : `<a href="${htmlEscape(nc.forumUrl)}" target="_blank" rel="noopener noreferrer">View Forum Post ↗</a>`;
+      return `<li><span class="tag tag-ok">Docs Already Clear</span> <strong>${htmlEscape(nc.caseId)} (${htmlEscape(sanitizeVisibleDisplayText(nc.edition))})</strong> — ${htmlEscape(sanitizeVisibleDisplayText(nc.summary))} ${srcHtml}</li>`;
+    }),
+    ...patterns.unresolvedCounterCases.map((uc) => {
+      const srcHtml = isAdHocSourceUrl(uc.forumUrl)
+        ? '<span class="tag tag-muted">Single Question</span>'
+        : `<a href="${htmlEscape(uc.forumUrl)}" target="_blank" rel="noopener noreferrer">View Forum Post ↗</a>`;
+      return `<li><span class="tag tag-muted">Needs Device Info</span> <strong>${htmlEscape(uc.caseId)} (${htmlEscape(sanitizeVisibleDisplayText(uc.edition))})</strong> — ${htmlEscape(sanitizeVisibleDisplayText(uc.reason))} ${srcHtml}</li>`;
+    }),
+  ].join('\n');
+
+  const casesHtml = ledger
+    .map((c) => {
+      const eff = computeEffectiveCaseDisposition(c, humanReviews);
+      const disp = formatHumanDisposition(eff.effectiveDisposition);
+      const isAdHoc = isAdHocSourceUrl(c.forum_url);
+      const dispTag = disp.tone === 'warn' ? 'warn' : disp.tone === 'ok' ? 'ok' : 'muted';
+      const verifiedQuotes = (c.verifiedClaims || [])
+        .flatMap((vc) => (vc.citations || []).filter((cit) => cit.valid))
+        .slice(0, 4)
+        .map(
+          (cit) =>
+            `<li><a href="${htmlEscape(cit.url)}" target="_blank" rel="noopener noreferrer">Open Official Guide ↗</a> — <blockquote>“${htmlEscape(sanitizeVisibleDisplayText(cit.quote))}”</blockquote></li>`
+        )
+        .join('\n');
+
+      const draftBlock =
+        c.proposedRevisionDraft && eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
+          ? `<div class="diff-grid">
+              <div class="diff-col diff-orig">
+                <div class="eyebrow">WHAT TECHDOCS SAYS TODAY · ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.sectionHeading || 'Official Section'))}</div>
+                <p>${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt))}</p>
+              </div>
+              <div class="diff-col diff-prop">
+                <div class="eyebrow">SUGGESTED CLEARER WORDING · <a href="${htmlEscape(c.proposedRevisionDraft.targetUrl || '')}" target="_blank" rel="noopener noreferrer">Open Official Guide ↗</a></div>
+                <p>${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.proposedWording))}</p>
+                <p class="verify-q"><strong>Confirm with Engineering:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion))}</p>
+              </div>
+            </div>`
+          : '';
+
+      const sourceBadgeHtml = isAdHoc
+        ? '<span class="tag tag-muted">Single Question</span>'
+        : c.forum_url
+        ? `<a href="${htmlEscape(c.forum_url)}" target="_blank" rel="noopener noreferrer">View Forum Post ↗</a>`
+        : '';
+
+      const clearDocBanner =
+        eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE'
+          ? '<p><span class="tag tag-ok">Leave current TechDocs page unchanged</span></p>'
+          : '';
+
+      return `<article class="case-card">
+        <header class="case-head">
+          <div>
+            <span class="eyebrow">[ ${htmlEscape(c.id)} · ${htmlEscape(sanitizeVisibleDisplayText(c.edition || 'Official TechDocs Check'))} ]</span>
+            <h3>${htmlEscape(sanitizeVisibleDisplayText(c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question')))}</h3>
+          </div>
+          <span class="tag tag-${dispTag}">${htmlEscape(disp.label)}</span>
+        </header>
+        <div class="case-meta">
+          ${sourceBadgeHtml ? `<span><strong>Source:</strong> ${sourceBadgeHtml}</span>` : ''}
+          <span><strong>Recommended Action:</strong> ${htmlEscape(disp.shortAction)}</span>
+        </div>
+        ${clearDocBanner}
+        <p class="answer-box"><strong>Ready Reply:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.cautiousAnswer || disp.shortAction))}</p>
+        ${c.missingContext ? `<p><strong>Details to Confirm:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.missingContext))}</p>` : ''}
+        ${verifiedQuotes ? `<ul class="quote-list">${verifiedQuotes}</ul>` : ''}
+        ${draftBlock}
+      </article>`;
+    })
+    .join('\n');
+
+  const safeThemeAttr = htmlEscape(theme);
+  const bg = isDark ? '#111110' : '#f0f0ee';
+  const paper = isDark ? '#1b1b1a' : '#fafaf8';
+  const ink = isDark ? '#f2f2f0' : '#0a0a0a';
+  const muted = isDark ? '#b4b4b1' : '#525252';
+  const line = isDark ? '#3a3a38' : '#d4d4d2';
+  const accent = isDark ? '#5B7BFF' : '#002FA7';
+  const orange = isDark ? '#FF8759' : '#c74814';
+  const green = isDark ? '#52E096' : '#136B37';
+
+  const heroTitle =
+    sanitizeVisibleDisplayText(run.goal) || 'Zebra TechDocs Question & Guide Review';
+  const heroSummary = `Checked ${patterns.totalUniqueCases} public question${patterns.totalUniqueCases === 1 ? '' : 's'} against exact-version official Zebra TechDocs: ${patterns.reviewCandidateCount} suggested doc fix${patterns.reviewCandidateCount === 1 ? '' : 'es'}, ${patterns.noChangeCount} already clear, and ${patterns.unresolvedCount} needing device or version confirmation.`;
+
+  return `<!doctype html>
+<html lang="en" data-theme="${safeThemeAttr}" data-scheme="${isDark ? 'dark' : 'light'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zebra TechDocs Assistant Report — ${htmlEscape(String(run.runId || '').slice(0, 8))}</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:${bg};color:${ink};font-family:"Inter",system-ui,-apple-system,sans-serif;line-height:1.58;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 64px}
+  .hero{background:${paper};border:1px solid ${line};border-top:4px solid ${accent};padding:28px 32px;margin-bottom:24px}
+  .eyebrow{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${muted};margin-bottom:8px;display:block}
+  h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;margin:0 0 10px;line-height:1.2}
+  h1{font-size:28px;font-weight:700}
+  h2{font-size:20px;margin-top:0}
+  .meta-line{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:${muted};margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid ${line};background:${paper};margin-bottom:24px}
+  .stat{padding:16px 20px;border-right:1px solid ${line}}
+  .stat:last-child{border-right:0}
+  .stat-val{font-size:28px;font-weight:300;font-variant-numeric:tabular-nums;color:${ink}}
+  .stat-lbl{font-size:12px;color:${muted};margin-top:4px}
+  section.panel{background:${paper};border:1px solid ${line};padding:24px 28px;margin-bottom:22px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid ${line};padding-bottom:10px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid ${line};padding:10px 12px;text-align:left;vertical-align:top}
+  th{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:${muted}}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:2px 8px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;font-weight:700;border:1px solid ${line}}
+  .tag-ok{color:${green};border-color:${green}}
+  .tag-warn{color:${orange};border-color:${orange}}
+  .tag-muted{color:${muted}}
+  .case-card{border:1px solid ${line};padding:18px 20px;margin-bottom:16px}
+  .case-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+  .case-meta{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:${muted};margin:10px 0}
+  .answer-box{border-left:3px solid ${accent};padding:8px 14px;background:${bg};margin:10px 0}
+  .quote-list{padding-left:18px;margin:10px 0}
+  .quote-list blockquote{margin:4px 0 8px;padding-left:10px;border-left:2px solid ${line};color:${muted};font-style:italic}
+  .diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+  .diff-col{border:1px solid ${line};padding:12px}
+  .diff-orig{border-top:3px solid ${orange}}
+  .diff-prop{border-top:3px solid ${green}}
+  .verify-q{font-size:12.5px;color:${muted};margin-top:8px}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+  a{color:${accent}}
+  .muted{color:${muted}}
+  @media (max-width:720px){.diff-grid{grid-template-columns:1fr}.stat{border-right:0;border-bottom:1px solid ${line}}}
+  @media print{body{background:#fff;color:#000}.wrap{padding:0}.panel,.hero,.case-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <span class="eyebrow">[ ZEBRA TECHDOCS ASSISTANT · PLAIN-ENGLISH REPORT ]</span>
+    <h1>${htmlEscape(heroTitle)}</h1>
+    <p>${htmlEscape(heroSummary)}</p>
+    <div class="meta-line">
+      <span><strong>Run:</strong> <code>${htmlEscape(String(run.runId || '').slice(0, 8))}</code></span>
+      <span><strong>Status:</strong> ${htmlEscape(statusInfo.label)}</span>
+      <span><strong>AI Model:</strong> <code>${htmlEscape(run.providerSnapshot?.model || 'Configured AI Model')}</code></span>
+      <span><strong>Storage:</strong> $0/mo Local Browser Storage</span>
+      <span><strong>Scope:</strong> Public Zebra developer questions &amp; official TechDocs only</span>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Key Run Metrics">
+    <div class="stat"><div class="stat-val">${patterns.totalUniqueCases}</div><div class="stat-lbl">Questions Reviewed</div></div>
+    <div class="stat"><div class="stat-val">${patterns.reviewCandidateCount}</div><div class="stat-lbl">Suggested Doc Fixes</div></div>
+    <div class="stat"><div class="stat-val">${patterns.noChangeCount}</div><div class="stat-lbl">Docs Already Clear</div></div>
+    <div class="stat"><div class="stat-val">${patterns.unresolvedCount}</div><div class="stat-lbl">Needs Device Info</div></div>
+    <div class="stat"><div class="stat-val">${answerableCount} / ${patterns.totalUniqueCases}</div><div class="stat-lbl">Answerable Today</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="sec-head">
+      <h2>01 · Recurring Writing Patterns</h2>
+      <span class="eyebrow">[ ACROSS REVIEWED QUESTIONS ]</span>
+    </div>
+    <table>
+      <thead><tr><th>Writing Pattern</th><th>Questions</th><th>Scope</th><th>Review Status</th><th>Questions Included</th><th>Recommendation</th></tr></thead>
+      <tbody>${patternRowsHtml}</tbody>
+    </table>
+    ${negControlsHtml ? `<h3>Already-Clear Guides &amp; Questions Needing Device Details</h3><ul>${negControlsHtml}</ul>` : ''}
+  </section>
+
+  <section class="panel">
+    <div class="sec-head">
+      <h2>02 · Questions, Ready Replies &amp; Suggested Doc Fixes</h2>
+      <span class="eyebrow">[ VERIFIED OFFICIAL QUOTES ]</span>
+    </div>
+    ${casesHtml || '<p class="muted">No questions recorded yet.</p>'}
+  </section>
+
+  <section class="panel">
+    <div class="sec-head">
+      <h2>03 · Storage &amp; Privacy Profile</h2>
+      <span class="eyebrow">[ $0/MO LOCAL BROWSER STORAGE ]</span>
+    </div>
+    <ul>
+      <li><strong>Storage Cost:</strong> $0/mo Local Browser Storage — everything stays privately inside your browser with zero external database servers.</li>
+      <li><strong>AI Requests:</strong> ${completedCalls} completed request(s) via <code>${htmlEscape(run.providerSnapshot?.model || 'Configured AI Model')}</code>.</li>
+      <li><strong>Privacy &amp; Footprint:</strong> Zero third-party libraries or tracking scripts; only public Zebra questions and official TechDocs pages are analyzed.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>`;
+}
+

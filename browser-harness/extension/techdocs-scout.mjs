@@ -4,9 +4,14 @@
 // ranks candidate pages against question API/feature tokens, and version-audits every fetched page
 // (requiring PATH_CONTENT_VERSION_AGREE) before admitting into OfficialDocumentStore.
 
-import { officialLocator, fetchOfficialHtml } from './official-document-intake.mjs';
+import {
+  officialLocator,
+  fetchOfficialHtml,
+  admitOrQuarantineOfficialHtml,
+} from './official-document-intake.mjs';
 import { auditVersionLabelHtml } from './version-label-audit.mjs';
 import { interpretReportedVersions } from './reported-version-timeline.mjs';
+import { ALLOWED_PRODUCTS, SLUG_TO_CANONICAL_PRODUCT } from './domain-skills.mjs';
 
 const PRODUCT_SLUG_MAP = Object.freeze({
   'datawedge': ['datawedge'],
@@ -50,6 +55,89 @@ export function buildEditionHubUrl(product, editionSlug) {
     return `https://techdocs.zebra.com/stagenow/${editionSlug}/about/`;
   }
   return `https://techdocs.zebra.com/${product}/${editionSlug}/guide/about/`;
+}
+
+export async function fetchProductRootIndexHtml(
+  productSlug,
+  { fetchFn = globalThis.fetch, signal } = {}
+) {
+  const slug = String(productSlug || '').trim().toLowerCase();
+  if (!ALLOWED_PRODUCTS.includes(slug)) {
+    throw new Error(`Unsupported EMC product slug for product-root discovery: ${slug || '(empty)'}`);
+  }
+  const url = `https://techdocs.zebra.com/${slug}/`;
+  const timeout = AbortSignal.timeout(15000);
+  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+  const r = await fetchFn(url, {
+    method: 'GET',
+    credentials: 'omit',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
+    signal: combined,
+  });
+  if (!r.ok || (r.url && r.url !== url)) {
+    throw new Error('Official product-root index unavailable');
+  }
+  if (!/^text\/html\b/i.test(r.headers.get('content-type') || '')) {
+    throw new Error('Product-root index response is not HTML');
+  }
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let n = 0;
+  let html = '';
+  try {
+    while (true) {
+      const x = await reader.read();
+      if (x.done) break;
+      n += x.value.byteLength;
+      if (n > 1500000) {
+        await reader.cancel();
+        throw new Error('Product-root index HTML too large');
+      }
+      html += dec.decode(x.value, { stream: true });
+    }
+    html += dec.decode();
+  } finally {
+    reader.releaseLock();
+  }
+  return { url, html };
+}
+
+export function discoverLatestEditionFromProductRootHtml(html, productSlug, doc) {
+  const slug = String(productSlug || '').trim().toLowerCase();
+  if (typeof html !== 'string' || !html || !doc || !ALLOWED_PRODUCTS.includes(slug)) {
+    return null;
+  }
+  const baseUrl = `https://techdocs.zebra.com/${slug}/`;
+  const pattern = new RegExp(`^/${slug}/(\\d+)-(\\d+)(?:/|$)`);
+  const tpl = doc.createElement('template');
+  tpl.innerHTML = html;
+  const seen = new Map();
+  for (const a of tpl.content.querySelectorAll('a[href]')) {
+    const rawHref = String(
+      (typeof a.getAttribute === 'function' ? a.getAttribute('href') : a.attrs?.href) || ''
+    ).trim();
+    if (!rawHref || rawHref.startsWith('#') || /^(?:javascript|mailto|tel):/i.test(rawHref)) {
+      continue;
+    }
+    try {
+      const resolved = new URL(rawHref, baseUrl);
+      if (resolved.protocol !== 'https:' || resolved.hostname !== 'techdocs.zebra.com') continue;
+      const m = pattern.exec(resolved.pathname);
+      if (!m) continue;
+      const maj = Number(m[1]);
+      const min = Number(m[2]);
+      if (!Number.isFinite(maj) || !Number.isFinite(min)) continue;
+      const key = `${maj}.${min}`;
+      if (!seen.has(key)) seen.set(key, [maj, min]);
+    } catch {
+      // ignore malformed href
+    }
+  }
+  if (seen.size === 0) return null;
+  const sorted = [...seen.values()].sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  return `${sorted[0][0]}.${sorted[0][1]}`;
 }
 
 export function deriveCandidateScoutTargets(authorReceipt, productScope = []) {
@@ -375,6 +463,8 @@ export async function scoutOfficialDocsForForumAuthors({
   const quarantinedDocs = [];
   const failedFetches = [];
   const perAuthorScout = [];
+  const resolvedAdHocEditions = {};
+  const discoveredEditionByProduct = new Map();
   let totalNetworkFetches = 0;
   let skippedCoveredAuthors = 0;
   let workspaceLimitReached = false;
@@ -459,52 +549,39 @@ export async function scoutOfficialDocsForForumAuthors({
         }
         return { status: 'NAV_INDEX_READ', url: fetched.url, html: fetched.html };
       }
-      const audit = await auditStore.append(fetched.html, fetched.url, doc);
-      const priorAuditSet = priorAuditDigestsByUrl.get(audit.url) || new Set();
-      priorAuditSet.add(audit.sourceDigest);
-      priorAuditDigestsByUrl.set(audit.url, priorAuditSet);
-      if (priorAuditSet.size > 1) {
-        conflictUrls.add(audit.url);
-        readyDocsByUrl.delete(audit.url);
-        agreedUrls.delete(audit.url);
+      const intake = await admitOrQuarantineOfficialHtml({
+        html: fetched.html,
+        url: fetched.url,
+        doc,
+        auditStore,
+        officialStore,
+      });
+      if (!intake.admitted) {
+        if (intake.state === 'CHANGED_SOURCE_REVIEW_REQUIRED') {
+          conflictUrls.add(intake.url);
+          readyDocsByUrl.delete(intake.url);
+          agreedUrls.delete(intake.url);
+        }
         quarantinedDocs.push({
-          url: audit.url,
-          state: 'CHANGED_SOURCE_REVIEW_REQUIRED',
-          visibleEditions: audit.visibleEditions,
-          channel,
-        });
-        return { status: 'QUARANTINED', url: audit.url, state: 'CHANGED_SOURCE_REVIEW_REQUIRED', html: null };
-      }
-      if (audit.state !== 'PATH_CONTENT_VERSION_AGREE') {
-        quarantinedDocs.push({
-          url: audit.url,
-          state: audit.state,
-          visibleEditions: audit.visibleEditions,
+          url: intake.url,
+          state: intake.state,
+          visibleEditions: intake.audit?.visibleEditions || [],
           channel,
         });
         return {
           status: 'QUARANTINED',
-          url: audit.url,
-          state: audit.state,
-          html: audit.state === 'LABEL_NOT_FOUND' ? fetched.html : null,
+          url: intake.url,
+          state: intake.state,
+          html: intake.state === 'LABEL_NOT_FOUND' ? fetched.html : null,
         };
       }
-      const rec = await officialStore.append(fetched.html, fetched.url, doc);
+      const rec = intake.receipt;
+      const priorAuditSet = priorAuditDigestsByUrl.get(rec.url) || new Set();
+      if (intake.audit?.sourceDigest) priorAuditSet.add(intake.audit.sourceDigest);
+      priorAuditDigestsByUrl.set(rec.url, priorAuditSet);
       const priorOffSet = priorOfficialDigestsByUrl.get(rec.url) || new Set();
       priorOffSet.add(rec.digest);
       priorOfficialDigestsByUrl.set(rec.url, priorOffSet);
-      if (priorOffSet.size > 1) {
-        conflictUrls.add(rec.url);
-        readyDocsByUrl.delete(rec.url);
-        agreedUrls.delete(rec.url);
-        quarantinedDocs.push({
-          url: rec.url,
-          state: 'CHANGED_SOURCE_REVIEW_REQUIRED',
-          visibleEditions: [rec.edition],
-          channel,
-        });
-        return { status: 'QUARANTINED', url: rec.url, state: 'CHANGED_SOURCE_REVIEW_REQUIRED', html: null };
-      }
       readyDocsByUrl.set(rec.url, rec);
       agreedUrls.add(rec.url);
       admittedDocs.push({
@@ -535,7 +612,59 @@ export async function scoutOfficialDocsForForumAuthors({
   for (const author of authors) {
     if (shouldStop() || totalNetworkFetches >= maxTotalFetches) break;
 
-    const { targets, skipReason } = deriveCandidateScoutTargets(author, productScope);
+    let { targets, skipReason } = deriveCandidateScoutTargets(author, productScope);
+    if (
+      targets.length === 0 &&
+      author?.isAdHocQuestion &&
+      author?.versionInferredUnverified &&
+      author?.productSlug &&
+      productScope.includes(author.productSlug)
+    ) {
+      if (!discoveredEditionByProduct.has(author.productSlug)) {
+        if (!shouldStop() && totalNetworkFetches < maxTotalFetches) {
+          totalNetworkFetches += 1;
+          try {
+            const rootRes = await fetchProductRootIndexHtml(author.productSlug, { fetchFn, signal });
+            const latestDot = discoverLatestEditionFromProductRootHtml(
+              rootRes.html,
+              author.productSlug,
+              doc
+            );
+            discoveredEditionByProduct.set(author.productSlug, latestDot);
+          } catch (err) {
+            if (!signal?.aborted) {
+              failedFetches.push({
+                url: `https://techdocs.zebra.com/${author.productSlug}/`,
+                channel: 'scout-product-root',
+                error: String(err?.message || 'Product-root discovery failed').slice(0, 160),
+              });
+            }
+            discoveredEditionByProduct.set(author.productSlug, null);
+          }
+        }
+      }
+      const discoveredEdition = discoveredEditionByProduct.get(author.productSlug);
+      if (discoveredEdition) {
+        resolvedAdHocEditions[author.sourceUrl] = discoveredEdition;
+        const editionSlug = deriveEditionSlug(discoveredEdition);
+        if (editionSlug) {
+          const canonicalProd = SLUG_TO_CANONICAL_PRODUCT[author.productSlug] || author.productSlug;
+          targets = [
+            {
+              product: author.productSlug,
+              editionSlug,
+              editionDot: discoveredEdition,
+              reportedProduct: canonicalProd,
+              reportedVersion: discoveredEdition,
+              isExactTwoPartProductAndVersion: false,
+              hubUrl: buildEditionHubUrl(author.productSlug, editionSlug),
+            },
+          ];
+          skipReason = null;
+        }
+      }
+    }
+
     if (targets.length === 0) {
       perAuthorScout.push({
         forumUrl: author.sourceUrl,
@@ -727,5 +856,6 @@ export async function scoutOfficialDocsForForumAuthors({
     quarantinedDocs,
     failedFetches,
     perAuthorScout,
+    resolvedAdHocEditions,
   };
 }

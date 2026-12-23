@@ -6,7 +6,7 @@ import { selectIntentSections, splitSections } from './intent-section-selection.
 import { routeAuthorCases } from './forum-case-route.mjs';
 import { reviewClaimScope } from './claim-scope-skills.mjs';
 
-export const DOMAIN_SKILL_CATALOG_VERSION = '2.1.0';
+export const DOMAIN_SKILL_CATALOG_VERSION = '2.2.0';
 
 export function sanitizeHtmlForCspSafeParsing(rawHtml) {
   const withoutStyleTags = String(rawHtml || '').replace(
@@ -78,6 +78,220 @@ export const ALLOWED_PRODUCTS = Object.freeze([
   'emdk-for-xamarin',
   'ehs',
 ]);
+
+export const ADHOC_URN_PREFIX = 'urn:zebra-adhoc:';
+
+export const ADHOC_PRODUCT_LABELS = Object.freeze({
+  'datawedge': 'DataWedge',
+  'enterprise-browser': 'Enterprise Browser',
+  'emdk-for-android': 'EMDK for Android',
+  'emdk-for-xamarin': 'EMDK for Xamarin / MAUI',
+  'stagenow': 'StageNow',
+  'ehs': 'Enterprise Home Screen (EHS)',
+});
+
+export const SLUG_TO_CANONICAL_PRODUCT = Object.freeze({
+  'datawedge': 'datawedge',
+  'enterprise-browser': 'enterprise browser',
+  'emdk-for-android': 'emdk for android',
+  'emdk-for-xamarin': 'emdk for xamarin',
+  'stagenow': 'stagenow',
+  'ehs': 'enterprise home screen',
+});
+
+export const ADHOC_VERSION_STATUS_VALUES = Object.freeze([
+  'EXPLICIT_ADHOC_VERSION_PROVIDED',
+  'REPORTED_MENTION_REQUIRES_REVIEW',
+  'DISCOVERED_LATEST_UNVERIFIED',
+  'VERSION_OMITTED_UNVERIFIED',
+]);
+
+export function fnv1a32Hex(input) {
+  const bytes = new TextEncoder().encode(String(input ?? ''));
+  let hash = 0x811c9dc5;
+  for (const b of bytes) {
+    hash ^= b;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+export function isAdHocSourceUrl(url) {
+  return typeof url === 'string' && /^urn:zebra-adhoc:ADHOC-[A-Za-z0-9_-]{4,40}$/.test(url);
+}
+
+export const SAMPLE_L1_TRIAGE_QUESTIONS = Object.freeze([
+  Object.freeze({
+    id: 'ADHOC-sample-dw-intent',
+    label: 'DataWedge 14.0 · Intent Output Receiver',
+    title: 'DataWedge 14.0 broadcast intent scan data not reaching Android activity',
+    product: 'datawedge',
+    version: '14.0',
+    question:
+      'On Zebra Android 13 devices running DataWedge 14.0, our custom Android app configured Intent Output with Broadcast intent and action com.symbol.datawedge.api.RESULT_ACTION, but scanned barcode payloads never arrive in onReceive. Which Intent Output category, action, and profile association fields are required in DataWedge 14.0?',
+  }),
+  Object.freeze({
+    id: 'ADHOC-sample-ehs-admin',
+    label: 'EHS 5.0 · Admin Mode & USB Debugging',
+    title: 'Enterprise Home Screen 5.0 USB debugging state when entering Admin Mode',
+    product: 'ehs',
+    version: '5.0',
+    question:
+      'In Enterprise Home Screen 5.0, how is USB debugging controlled between User Mode and Admin Mode in enterprisehomescreen.xml, and does logging into Admin Mode automatically change USB debugging behavior unless configured?',
+  }),
+  Object.freeze({
+    id: 'ADHOC-sample-sn-filemgr',
+    label: 'StageNow 5.10 · FileMgr Deploying XML',
+    title: 'StageNow 5.10 FileMgr target path rules for deploying Enterprise Home Screen config',
+    product: 'stagenow',
+    version: '5.10',
+    question:
+      'Using StageNow 5.10 FileMgr CSP to push enterprisehomescreen.xml onto an Android 11 Zebra device, which target path and file permission persistence constraints apply under scoped storage?',
+  }),
+]);
+
+export function normalizeAdHocVersion(rawVersion) {
+  const v = String(rawVersion ?? '').trim().replace(/^v(?:ersion)?\s*/i, '');
+  if (!v) return '';
+  if (!/^\d+(?:\.\d+){0,3}$/.test(v)) {
+    throw new Error(`Invalid ad-hoc product version "${v}"; use digits like "14.0" or leave blank.`);
+  }
+  return /^\d+$/.test(v) ? `${v}.0` : v;
+}
+
+export function normalizeAdHocQuestions(rawList = []) {
+  if (rawList === undefined || rawList === null) return [];
+  if (!Array.isArray(rawList)) {
+    throw new Error('adHocQuestions must be an array.');
+  }
+  if (rawList.length > 25) {
+    throw new Error('adHocQuestions supports at most 25 questions per run.');
+  }
+  return rawList.map((item, idx) => {
+    const product = String(item?.product ?? '').trim().toLowerCase();
+    if (!ALLOWED_PRODUCTS.includes(product)) {
+      throw new Error(`Unsupported EMC product in ad-hoc question: ${product || '(empty)'}`);
+    }
+    const version = normalizeAdHocVersion(item?.version ?? '');
+    const question = String(item?.question ?? '').trim();
+    if (!question) {
+      throw new Error('Ad-hoc question text is required.');
+    }
+    if (question.length > 12000) {
+      throw new Error('Ad-hoc question text exceeds 12000 character limit.');
+    }
+    let title = String(item?.title ?? '').trim();
+    if (!title) {
+      const firstSentence = question.split(/(?<=[.!?])\s+|\r?\n+/)[0].trim();
+      title = firstSentence.slice(0, 96).trim();
+    }
+    if (title.length > 200) {
+      title = title.slice(0, 200).trim();
+    }
+    let id;
+    const rawId = item?.id !== undefined && item?.id !== null ? String(item.id).trim() : '';
+    if (rawId) {
+      if (!/^ADHOC-[A-Za-z0-9_-]{4,40}$/.test(rawId)) {
+        throw new Error(`Invalid ad-hoc question id "${rawId}".`);
+      }
+      id = rawId;
+    } else {
+      id = `ADHOC-${idx + 1}-${fnv1a32Hex(`${product}|${version}|${question}`)}`;
+    }
+    return { id, title, question, product, version };
+  });
+}
+
+const ADHOC_INLINE_VERSION_RE =
+  /\b(Enterprise\s+Home\s+Screen|Enterprise\s+Browser|EMDK\s+for\s+(?:Xamarin|Android|MAUI)|DataWedge|StageNow|EMDK|EHS)\s*[:_-]?\s*(?:v(?:ersion)?\s*)?(\d+(?:\.\d+){0,3})\b/gi;
+
+export async function buildAdHocAuthorRecords(
+  adHocQuestions = [],
+  { scrubFn = null, resolvedAdHocEditions = {} } = {}
+) {
+  const normalized = normalizeAdHocQuestions(adHocQuestions);
+  const resolvedMap =
+    resolvedAdHocEditions && typeof resolvedAdHocEditions === 'object' ? resolvedAdHocEditions : {};
+  const records = [];
+
+  for (const item of normalized) {
+    let scrubbedTitle = item.title;
+    let scrubbedQuestion = item.question;
+    let redactions = 0;
+    if (typeof scrubFn === 'function') {
+      const tRes = scrubFn(item.title);
+      const qRes = scrubFn(item.question);
+      scrubbedTitle = typeof tRes === 'string' ? tRes : String(tRes?.cleaned ?? item.title);
+      scrubbedQuestion = typeof qRes === 'string' ? qRes : String(qRes?.cleaned ?? item.question);
+      redactions = Number(tRes?.redactions || 0) + Number(qRes?.redactions || 0);
+    }
+
+    const sourceUrl = `${ADHOC_URN_PREFIX}${item.id}`;
+    const canonicalProduct = SLUG_TO_CANONICAL_PRODUCT[item.product];
+    let versionMentions = [];
+    let versionStatus = 'VERSION_OMITTED_UNVERIFIED';
+    let versionInferredUnverified = true;
+
+    if (item.version !== '') {
+      versionMentions = [{ product: canonicalProduct, version: item.version }];
+      versionStatus = 'EXPLICIT_ADHOC_VERSION_PROVIDED';
+      versionInferredUnverified = false;
+    } else {
+      const mentionsMap = new Map();
+      const combined = `${scrubbedTitle}\n${scrubbedQuestion}`;
+      for (const m of combined.matchAll(ADHOC_INLINE_VERSION_RE)) {
+        const rawProd = m[1].toLowerCase().replace(/\s+/g, ' ');
+        const product = rawProd === 'ehs' ? 'enterprise home screen' : rawProd;
+        const normVer = /^\d+$/.test(m[2]) ? `${m[2]}.0` : m[2];
+        const key = `${product}|${normVer}`;
+        if (!mentionsMap.has(key)) {
+          mentionsMap.set(key, { product, version: normVer });
+        }
+      }
+      const allMentions = [...mentionsMap.values()];
+      const matchingMentions = allMentions.filter(
+        (m) =>
+          m.product === canonicalProduct ||
+          (item.product.startsWith('emdk-') &&
+            (m.product === 'emdk' ||
+              (item.product === 'emdk-for-xamarin' && m.product === 'emdk for maui')))
+      );
+      const effectiveMentions = matchingMentions.length > 0 ? matchingMentions : allMentions;
+      if (effectiveMentions.length === 1) {
+        versionMentions = [effectiveMentions[0]];
+        versionStatus = 'REPORTED_MENTION_REQUIRES_REVIEW';
+        versionInferredUnverified = false;
+      } else if (resolvedMap[sourceUrl]) {
+        versionMentions = [
+          { product: canonicalProduct, version: String(resolvedMap[sourceUrl]).trim() },
+        ];
+        versionStatus = 'DISCOVERED_LATEST_UNVERIFIED';
+        versionInferredUnverified = true;
+      } else {
+        versionMentions = [];
+        versionStatus = 'VERSION_OMITTED_UNVERIFIED';
+        versionInferredUnverified = true;
+      }
+    }
+
+    const coreRec = {
+      sourceUrl,
+      adHocId: item.id,
+      isAdHocQuestion: true,
+      productSlug: item.product,
+      title: scrubbedTitle,
+      authorQuestion: scrubbedQuestion,
+      versionMentions,
+      versionStatus,
+      versionInferredUnverified,
+      provenance: 'USER_ADHOC_L1_QUESTION_LOCAL_ONLY',
+    };
+    const digest = await sha256Hex(JSON.stringify(coreRec));
+    records.push({ ...coreRec, redactions, digest });
+  }
+
+  return records;
+}
 
 export const PRIMARY_THEMES = Object.freeze([
   'TASK_PATH_FINDABILITY',
@@ -177,7 +391,7 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   CLAIM_CRITIC: Object.freeze({
     skillId: 'zebra-egm-claim-critic',
-    version: '2.0.0',
+    version: '2.2.0',
     role: 'CLAIM_CRITIC',
     purpose: 'Stateless neutral claim entailment critic checking atomic claims without role attribution.',
     systemInstruction:
@@ -187,7 +401,7 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   QUALITY_GATE: Object.freeze({
     skillId: 'zebra-egm-quality-gate',
-    version: '2.0.0',
+    version: '2.2.0',
     role: 'QUALITY_GATE',
     purpose: 'Enforce verbatim quote provenance, raw char offsets, uninspected-block counterexample scan, scope triggers, and applicability caps.',
     deterministic: true,
@@ -199,7 +413,7 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   CLAIM_CORRECTOR: Object.freeze({
     skillId: 'zebra-egm-claim-corrector',
-    version: '2.0.0',
+    version: '2.2.0',
     role: 'CLAIM_CORRECTOR',
     purpose: 'Conservatively narrow over-scoped claims to explicitly supported statements or ABSTAIN.',
     systemInstruction:
@@ -209,7 +423,7 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   FRESH_CORRECTION_REVIEW: Object.freeze({
     skillId: 'zebra-egm-fresh-correction',
-    version: '2.0.0',
+    version: '2.2.0',
     role: 'FRESH_CORRECTION_REVIEW',
     purpose: 'Stateless cold verification of narrowed claims with zero prior verdict context.',
     systemInstruction:
@@ -219,7 +433,7 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   PATTERN_ANALYST: Object.freeze({
     skillId: 'zebra-egm-pattern-analyst',
-    version: '2.0.0',
+    version: '2.2.0',
     role: 'PATTERN_ANALYST',
     purpose: 'Synthesize cross-case recurring barriers across deduplicated forum topics and edition-stripped page lineages, binding negative controls.',
     deterministic: true,
@@ -230,7 +444,7 @@ export const DOMAIN_SKILLS = Object.freeze({
   }),
   WRITER: Object.freeze({
     skillId: 'zebra-egm-writer',
-    version: '2.0.0',
+    version: '2.2.0',
     role: 'WRITER',
     purpose: 'Generate high-level maintainer guidance and bounded proposed revision drafts verified against exact-edition source text.',
     systemInstruction:
@@ -239,6 +453,99 @@ export const DOMAIN_SKILLS = Object.freeze({
       ' Produce concise, actionable documentation maintainer guidance separating Outcome A (developer find/apply) and Outcome B (AI answerability). Propose a revision draft ONLY for cases with finalDisposition="DOCUMENTATION_REVIEW_CANDIDATE" and hasExactEditionEvidence=true; set proposedRevisionDraft=null for NO_CHANGE_CANDIDATE and UNRESOLVED cases. Every proposedRevisionDraft must copy originalExcerpt (>=16 chars, >=3 words) verbatim from an EXACT_EDITION_CANDIDATE evidence item and state a concrete engineeringVerificationQuestion.',
   }),
 });
+
+export const DOMAIN_SKILL_UI_CONTRACTS = Object.freeze({
+  PLANNER: Object.freeze({
+    trigger: 'Stage 1 · Run Kickoff & Scope Validation',
+    colorToken: 'ikb',
+    inputContract: 'Research goal, product scope, forum/TechDocs URLs, public consent flag',
+    outputContract: 'Canonicalized target queues, deduplicated run exclusions, execution budget',
+  }),
+  COLLECTOR: Object.freeze({
+    trigger: 'Stage 2 · Public HTML Intake & Redaction',
+    colorToken: 'orange',
+    inputContract: 'Validated public forum + TechDocs URLs or captured tab snapshots',
+    outputContract: 'Version-audited official TechDocs & author-only forum posts in IndexedDB',
+  }),
+  TECHDOCS_SCOUT: Object.freeze({
+    trigger: 'Stage 3 · Autonomous Edition-Hub Crawl',
+    colorToken: 'lime',
+    inputContract: 'Forum author symptoms, product/version mentions, local official store',
+    outputContract: 'Exact-edition TechDocs pages admitted by URL + H1/title agreement',
+  }),
+  RETRIEVER: Object.freeze({
+    trigger: 'Stage 4 · Exact-Edition Block & Span Extraction',
+    colorToken: 'lime',
+    inputContract: 'Author cases, version-verified TechDocs docs, follow-up hint terms',
+    outputContract: 'Case batch with verbatim evidence spans, raw char offsets, route state',
+  }),
+  ANALYST: Object.freeze({
+    trigger: 'Stage 5 · Dual-Outcome Barrier Assessment (LLM)',
+    colorToken: 'ikb',
+    inputContract: 'Redacted author questions & grounded exact-edition evidence blocks',
+    outputContract: 'Outcome A (find/apply), Outcome B (answerability), citations >=16 chars',
+  }),
+  GOLDFISH_REVIEWER: Object.freeze({
+    trigger: 'Stage 6A · Stateless Cold Auditor (Zero Prior Context)',
+    colorToken: 'ikb',
+    inputContract: 'Frozen public case payload with physically zero Analyst verdicts',
+    outputContract: 'Independent verdict, counterexample check, verbatim cold quotes',
+  }),
+  CLAIM_CRITIC: Object.freeze({
+    skillRef: 'CLAIM_CRITIC',
+    trigger: 'Stage 6B · Neutral Atomic Entailment Critic',
+    colorToken: 'orange',
+    inputContract: 'De-attributed atomic claims paired with raw source excerpts',
+    outputContract: 'Per-claim SUPPORTED / CONTRADICTED / UNKNOWN entailment receipt',
+  }),
+  QUALITY_GATE: Object.freeze({
+    trigger: 'Stage 7 · Deterministic Provenance & Ralph-Loop Gate',
+    colorToken: 'orange',
+    inputContract: 'Analyst + Goldfish + Critic outputs + uninspected block scanner',
+    outputContract: 'Final case disposition or bounded Ralph-Loop follow-up retry trigger',
+  }),
+  CLAIM_CORRECTOR: Object.freeze({
+    trigger: 'Stage 7R · Over-Scoped Claim Narrowing',
+    colorToken: 'yellow',
+    inputContract: 'Flagged claims failing strict verbatim or scope entailment',
+    outputContract: 'Narrowed verbatim-grounded claims or explicit ABSTAIN flag',
+  }),
+  FRESH_CORRECTION_REVIEW: Object.freeze({
+    trigger: 'Stage 7V · Fresh Cold Re-Verification',
+    colorToken: 'yellow',
+    inputContract: 'Narrowed claims isolated from original critic feedback',
+    outputContract: 'Independent re-verification status with contiguous quote proof',
+  }),
+  PATTERN_ANALYST: Object.freeze({
+    trigger: 'Stage 8 · Cross-Case Proportionality & Negative Control Synthesis',
+    colorToken: 'lime',
+    inputContract: 'Deduplicated case ledger, edition-stripped lineages, human reviews',
+    outputContract: 'Pattern matrix (>=2 independent cases) + NO_CHANGE negative controls',
+  }),
+  WRITER: Object.freeze({
+    trigger: 'Stage 9 · Maintainer Brief & Verbatim Revision Diffs',
+    colorToken: 'yellow',
+    inputContract: 'Verified case ledger, cross-case patterns, exact-edition evidence store',
+    outputContract: 'Executive summary, Outcome 1/2 report, verified side-by-side revision diffs',
+  }),
+});
+
+export const ENRICHED_DOMAIN_SKILLS = Object.freeze(
+  Object.fromEntries(
+    Object.entries(DOMAIN_SKILLS).map(([key, def]) => [
+      key,
+      Object.freeze({
+        ...def,
+        version: DOMAIN_SKILL_CATALOG_VERSION,
+        ...(DOMAIN_SKILL_UI_CONTRACTS[key] || {}),
+      }),
+    ]),
+  ),
+);
+
+export function getEnrichedDomainSkills() {
+  return ENRICHED_DOMAIN_SKILLS;
+}
 
 async function sha256Hex(text) {
   const bytes = new TextEncoder().encode(String(text));
@@ -251,6 +558,7 @@ export async function computeSkillCatalogDigest() {
     JSON.stringify({
       version: DOMAIN_SKILL_CATALOG_VERSION,
       skills: DOMAIN_SKILLS,
+      contracts: DOMAIN_SKILL_UI_CONTRACTS,
     })
   );
 }
@@ -360,6 +668,7 @@ export function mapNormalizedQuoteToRawOffsets(rawText, rawQuote) {
 const METADATA_BAN = new Set([
   'exact_edition_candidate',
   'patch_family_unverified',
+  'family_edition_unverified',
   'document introduction',
   'version_labelled_public_html_text_snapshot_not_runtime_proof',
 ]);
@@ -559,8 +868,8 @@ export async function buildHarnessCaseBatch(
     targetedTermsByCaseId = new Map(),
   } = {}
 ) {
-  if (!Number.isInteger(maxCases) || maxCases < 1 || maxCases > 10) {
-    throw new Error('maxCases must be an integer between 1 and 10.');
+  if (!Number.isInteger(maxCases) || maxCases < 1 || maxCases > 25) {
+    throw new Error('maxCases must be an integer between 1 and 25.');
   }
   const allowedProducts = new Set(productScope);
   const conflictUrls = new Set((versionAudits?.conflicts || []).map(c => c.url));
@@ -617,7 +926,7 @@ export async function buildHarnessCaseBatch(
 
     const author = authors.find(x => x.digest === r.authorDigest);
     if (!author) continue;
-    const caseId = 'F-' + author.digest.slice(0, 12);
+    const caseId = author.isAdHocQuestion ? author.adHocId : 'F-' + author.digest.slice(0, 12);
     const fullRedacted = redactQuestionForLlm(`${author.title}\n${author.authorQuestion}`);
     const questionTruncated = fullRedacted.length > 4000;
     const question = questionTruncated ? fullRedacted.slice(0, 4000) : fullRedacted;
@@ -639,10 +948,12 @@ export async function buildHarnessCaseBatch(
     const extraTerms = targetedTermsByCaseId.get(caseId) || [];
     const retrievalQuery = extraTerms.length ? `${question}\n${extraTerms.join(' ')}` : question;
     const selected = selectIntentSections(candidateDocs, retrievalQuery, 8);
-    const scopeLabel =
-      effectiveState === 'PRODUCT_OR_PATCH_FAMILY_CANDIDATES_UNVERIFIED'
-        ? 'PATCH_FAMILY_UNVERIFIED'
-        : 'EXACT_EDITION_CANDIDATE';
+    const isInferredUnverified = Boolean(author.versionInferredUnverified);
+    const scopeLabel = isInferredUnverified
+      ? 'FAMILY_EDITION_UNVERIFIED'
+      : effectiveState === 'PRODUCT_OR_PATCH_FAMILY_CANDIDATES_UNVERIFIED'
+      ? 'PATCH_FAMILY_UNVERIFIED'
+      : 'EXACT_EDITION_CANDIDATE';
 
     const evidence = [...priorEvidence];
     const pushEvidence = item => {
@@ -781,7 +1092,7 @@ export async function buildHarnessCaseBatch(
           pushEvidence({
             url: ce.url,
             facts: sliced,
-            sourceScope: 'EXACT_EDITION_CANDIDATE',
+            sourceScope: isInferredUnverified ? 'FAMILY_EDITION_UNVERIFIED' : 'EXACT_EDITION_CANDIDATE',
             sourceDigest: contract.digest,
             sourceEdition: ce.edition,
             product: 'datawedge',
@@ -817,10 +1128,14 @@ export async function buildHarnessCaseBatch(
     const v = r.currentMention || gr?.currentMention || author.versionMentions?.[0];
     const ambiguousPlatform = v?.product === 'emdk' || v?.product === 'emdk for maui';
     const hasExactEditionEvidence =
-      !ambiguousPlatform && evidence.some(e => e.sourceScope === 'EXACT_EDITION_CANDIDATE');
+      !isInferredUnverified &&
+      !ambiguousPlatform &&
+      evidence.some(e => e.sourceScope === 'EXACT_EDITION_CANDIDATE');
     const editionLabel = (
-      `Reported ${v.product} ${v.version}` +
-      (!hasExactEditionEvidence ? '; patch or platform family unverified' : '')
+      isInferredUnverified
+        ? `Unverified latest ${v.product} ${v.version} (user omitted version)`
+        : `Reported ${v.product} ${v.version}` +
+          (!hasExactEditionEvidence ? '; patch or platform family unverified' : '')
     ).slice(0, 128);
 
     batch.push({

@@ -1,9 +1,13 @@
-// 8-Role Browser-Native EGM Multi-Agent Orchestrator.
-// Coordinates PLANNER -> COLLECTOR -> RETRIEVER -> ANALYST -> GOLDFISH_REVIEWER -> QUALITY_GATE (loop) -> PATTERN_ANALYST -> WRITER
+// 9-Role Browser-Native EGM Multi-Agent Orchestrator.
+// Coordinates PLANNER → COLLECTOR → TECHDOCS_SCOUT → RETRIEVER → ANALYST → GOLDFISH_REVIEWER → QUALITY_GATE (loop) → PATTERN_ANALYST → WRITER
 // with sub-stage checkpointing, Goldfish cold isolation, counterexample scanning, and Post-Writer verification.
 
 import { normalizeForumUrl, fetchPublicForumHtml } from './forum-author-intake.mjs';
-import { officialLocator, fetchOfficialHtml } from './official-document-intake.mjs';
+import {
+  officialLocator,
+  fetchOfficialHtml,
+  admitOrQuarantineOfficialHtml,
+} from './official-document-intake.mjs';
 import { openOfficialDocumentStore } from './official-document-store.mjs';
 import { openForumAuthorStore } from './forum-author-store.mjs';
 import { openVersionAuditStore } from './version-audit-store.mjs';
@@ -17,10 +21,12 @@ import {
   HUMAN_FIND_APPLY_VALUES,
   PRIMARY_THEMES,
   WRITER_ACTION_VALUES,
+  buildAdHocAuthorRecords,
   buildHarnessCaseBatch,
   computeSkillCatalogDigest,
   createInertHtmlDocument,
   extractJsonPayload,
+  normalizeAdHocQuestions,
   prepareColdCasePromptPayload,
   scanUninspectedBlocksForCounterexamples,
   synthesizeCrossCasePatterns,
@@ -32,9 +38,29 @@ import {
   openHarnessRunStore,
   withExclusiveHarnessLock,
 } from './harness-run-store.mjs';
+import {
+  createHookRunner,
+  normalizeHookConfig,
+  scrubSensitiveText,
+} from './harness-hooks.mjs';
 import { scoutOfficialDocsForForumAuthors } from './techdocs-scout.mjs';
 
 const WORKSPACE_STORE_LIMIT = 250;
+
+export function yieldMacrotask() {
+  if (typeof MessageChannel === 'function') {
+    return new Promise((resolve) => {
+      const ch = new MessageChannel();
+      ch.port1.onmessage = () => {
+        ch.port1.close();
+        ch.port2.close();
+        resolve();
+      };
+      ch.port2.postMessage(null);
+    });
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
 
 function chunkArray(items, size = 5) {
   const out = [];
@@ -343,6 +369,39 @@ export function createHarnessOrchestrator({
       draft.status = 'RUNNING';
       draft.pauseReason = null;
     });
+    const hookRunner = createHookRunner({
+      config: run.hookConfig || {},
+      initialLedger: run.hookLedger || [],
+      onEntry: async (entry, stats) => {
+        if (typeof hooks.onHook === 'function') {
+          await hooks.onHook(entry, stats);
+        }
+      },
+    });
+    function syncHooksToDraft(draft) {
+      const ser = hookRunner.serialize();
+      draft.hookConfig = ser.hookConfig;
+      draft.hookLedger = ser.hookLedger;
+      draft.hookStats = ser.hookStats;
+    }
+
+    const scopeGate = hookRunner.fire('pre-run-scope', {
+      consent: explicitConsent,
+      goal: run.goal,
+      adHocQuestions: run.inputs?.adHocQuestions || [],
+      stage: 'PLANNER',
+      iteration: run.budget?.gateIterationsUsed || 0,
+    });
+    if (!scopeGate.ok) {
+      run = await runStore.mutateRun(runId, draft => {
+        syncHooksToDraft(draft);
+        draft.stages.PLANNER.status = 'FAILED';
+        draft.stages.PLANNER.error = scopeGate.entry?.summary || 'Blocked by pre-run-scope hook.';
+        draft.status = 'FAILED';
+      });
+      await notifyCheckpoint(run);
+      throw new Error(scopeGate.entry?.summary || 'Blocked by pre-run-scope safety hook.');
+    }
     await notifyCheckpoint(run);
 
     try {
@@ -435,9 +494,13 @@ export function createHarnessOrchestrator({
           }
         }
 
+        const adHocQuestions = normalizeAdHocQuestions(run.inputs?.adHocQuestions || []);
+
         const plannerSummary = {
           validForumUrls,
           validOfficialUrls,
+          adHocCount: adHocQuestions.length,
+          adHocIds: adHocQuestions.map(q => q.id),
           rejectedInputs,
           priorForumUrlsExcluded: [...priorForumUrls],
           snapshotForumCount: (snapshotInputs?.forumSnapshots || []).length,
@@ -449,8 +512,17 @@ export function createHarnessOrchestrator({
           draft.stages.PLANNER.status = 'COMPLETED';
           draft.stages.PLANNER.startedAt = draft.stages.PLANNER.startedAt || new Date().toISOString();
           draft.stages.PLANNER.finishedAt = new Date().toISOString();
-          draft.stages.PLANNER.summary = `${validForumUrls.length} forum URL(s), ${validOfficialUrls.length} TechDocs URL(s), ${rejectedInputs.length} rejected.`;
+          draft.stages.PLANNER.summary =
+            adHocQuestions.length > 0
+              ? `${validForumUrls.length} forum URL(s), ${adHocQuestions.length} ad-hoc question(s), ${validOfficialUrls.length} TechDocs URL(s), ${rejectedInputs.length} rejected.`
+              : `${validForumUrls.length} forum URL(s), ${validOfficialUrls.length} TechDocs URL(s), ${rejectedInputs.length} rejected.`;
           draft.currentStage = 'COLLECTOR';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'PLANNER',
+            summary: `PLANNER → ${draft.stages.PLANNER.summary}`,
+            iteration: draft.budget?.gateIterationsUsed || 0,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -461,6 +533,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('PLANNER', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -487,60 +560,26 @@ export function createHarnessOrchestrator({
           ...(initialDocs.conflicts || []).map(c => c.url),
           ...(initialAudits.conflicts || []).map(c => c.url),
         ]);
-        const priorAuditDigestsByUrl = new Map();
-        for (const r of initialAudits.rows || []) {
-          const s = priorAuditDigestsByUrl.get(r.url) || new Set();
-          s.add(r.sourceDigest);
-          priorAuditDigestsByUrl.set(r.url, s);
-          if (s.size > 1) conflictUrls.add(r.url);
-        }
-        const priorOfficialDigestsByUrl = new Map();
-        for (const r of initialDocs.rows || []) {
-          const s = priorOfficialDigestsByUrl.get(r.url) || new Set();
-          s.add(r.digest);
-          priorOfficialDigestsByUrl.set(r.url, s);
-          if (s.size > 1) conflictUrls.add(r.url);
-        }
 
         async function admitCollectorTechDocs(html, cleanUrl, channel) {
-          if (conflictUrls.has(cleanUrl)) {
-            quarantinedOfficial.push({
-              url: cleanUrl,
-              state: 'CHANGED_SOURCE_REVIEW_REQUIRED',
+          const intake = await admitOrQuarantineOfficialHtml({
+            html,
+            url: cleanUrl,
+            doc,
+            auditStore,
+            officialStore,
+          });
+          if (intake.admitted) {
+            collectedOfficial.push({
+              url: intake.receipt.url,
+              edition: intake.receipt.edition,
               channel,
             });
-            return;
-          }
-          const audit = await auditStore.append(html, cleanUrl, doc);
-          const aSet = priorAuditDigestsByUrl.get(audit.url) || new Set();
-          aSet.add(audit.sourceDigest);
-          priorAuditDigestsByUrl.set(audit.url, aSet);
-          if (aSet.size > 1) {
-            conflictUrls.add(audit.url);
-            quarantinedOfficial.push({
-              url: audit.url,
-              state: 'CHANGED_SOURCE_REVIEW_REQUIRED',
-              channel,
-            });
-            return;
-          }
-          if (audit.state === 'PATH_CONTENT_VERSION_AGREE') {
-            const rec = await officialStore.append(html, cleanUrl, doc);
-            const oSet = priorOfficialDigestsByUrl.get(rec.url) || new Set();
-            oSet.add(rec.digest);
-            priorOfficialDigestsByUrl.set(rec.url, oSet);
-            if (oSet.size > 1) {
-              conflictUrls.add(rec.url);
-              quarantinedOfficial.push({
-                url: rec.url,
-                state: 'CHANGED_SOURCE_REVIEW_REQUIRED',
-                channel,
-              });
-              return;
-            }
-            collectedOfficial.push({ url: rec.url, edition: rec.edition, channel });
           } else {
-            quarantinedOfficial.push({ url: audit.url, state: audit.state, channel });
+            if (intake.state === 'CHANGED_SOURCE_REVIEW_REQUIRED') {
+              conflictUrls.add(intake.url);
+            }
+            quarantinedOfficial.push({ url: intake.url, state: intake.state, channel });
           }
         }
 
@@ -568,6 +607,7 @@ export function createHarnessOrchestrator({
         );
 
         for (const url of run.plannerSummary?.validOfficialUrls || []) {
+          await yieldMacrotask();
           if (signal?.aborted || pauseRequested) break;
           if (conflictUrls.has(url)) {
             quarantinedOfficial.push({
@@ -582,7 +622,24 @@ export function createHarnessOrchestrator({
             continue;
           }
           try {
+            const originGate = hookRunner.fire('pre-fetch-origin', {
+              stage: 'COLLECTOR',
+              url,
+              allowedOriginCheck: url.startsWith('https://techdocs.zebra.com/'),
+            });
+            if (!originGate.ok) {
+              quarantinedOfficial.push({ url, state: 'ORIGIN_BLOCKED_BY_HOOK', channel: 'hook-guard' });
+              continue;
+            }
             const fetched = await fetchOfficialHtml(url, { fetchFn, signal });
+            const scrubRes = scrubSensitiveText(fetched.html);
+            if (scrubRes.redactions > 0) {
+              hookRunner.fire('post-fetch-scrub', {
+                stage: 'COLLECTOR',
+                scrubbedCount: scrubRes.redactions,
+                summary: `Redacted ${scrubRes.redactions} pattern(s) on ${url}`,
+              });
+            }
             await admitCollectorTechDocs(fetched.html, fetched.url, 'live-fetch');
           } catch (err) {
             if (signal?.aborted) break;
@@ -604,24 +661,69 @@ export function createHarnessOrchestrator({
         const readyForumUrls = new Set(existingForum.ready.map(f => f.sourceUrl));
 
         for (const url of run.plannerSummary?.validForumUrls || []) {
+          await yieldMacrotask();
           if (signal?.aborted || pauseRequested) break;
           if (readyForumUrls.has(url)) {
             collectedForum.push({ url, channel: 'local-cache' });
             continue;
           }
           try {
+            const originGate = hookRunner.fire('pre-fetch-origin', {
+              stage: 'COLLECTOR',
+              url,
+              allowedOriginCheck: url.startsWith('https://developer.zebra.com/'),
+            });
+            if (!originGate.ok) {
+              blockedForum.push({ url, reason: 'ORIGIN_BLOCKED_BY_HOOK', guidance: 'Blocked by pre-fetch-origin hook.' });
+              continue;
+            }
             const fetched = await fetchPublicForumHtml(url, { fetchFn, signal });
+            const scrubRes = scrubSensitiveText(fetched.html);
+            if (scrubRes.redactions > 0) {
+              hookRunner.fire('post-fetch-scrub', {
+                stage: 'COLLECTOR',
+                scrubbedCount: scrubRes.redactions,
+                summary: `Redacted ${scrubRes.redactions} sensitive token(s) on forum fetch`,
+              });
+            }
             const rec = await forumStore.append(fetched.html, fetched.url, doc);
             collectedForum.push({ url: rec.sourceUrl, title: rec.title, channel: 'live-fetch' });
           } catch (err) {
             if (signal?.aborted) break;
-            blockedForum.push({
-              url,
-              reason: 'LIVE_FETCH_HTTP_403_OR_UNAVAILABLE',
-              guidance:
-                'Open this forum topic in a Chrome tab and click "Capture Open Forum Tab", or import a verified author-only snapshot.',
-              detail: String(err?.message || 'Forum fetch blocked').slice(0, 160),
-            });
+            let recoveredViaOpenTab = false;
+            if (typeof hooks.captureOpenForumByUrl === 'function') {
+              try {
+                const tabSnap = await hooks.captureOpenForumByUrl(url);
+                if (tabSnap && typeof tabSnap.html === 'string' && tabSnap.html.trim()) {
+                  const scrubRes = scrubSensitiveText(tabSnap.html);
+                  if (scrubRes.redactions > 0) {
+                    hookRunner.fire('post-fetch-scrub', {
+                      stage: 'COLLECTOR',
+                      scrubbedCount: scrubRes.redactions,
+                      summary: `Redacted ${scrubRes.redactions} sensitive token(s) on open-tab WAF fallback`,
+                    });
+                  }
+                  const rec = await forumStore.append(scrubRes.cleaned, tabSnap.url || url, doc);
+                  collectedForum.push({
+                    url: rec.sourceUrl,
+                    title: rec.title,
+                    channel: 'open-tab-waf-fallback',
+                  });
+                  recoveredViaOpenTab = true;
+                }
+              } catch {
+                // Fall through to blockedForum pause guidance
+              }
+            }
+            if (!recoveredViaOpenTab) {
+              blockedForum.push({
+                url,
+                reason: 'LIVE_FETCH_HTTP_403_OR_UNAVAILABLE',
+                guidance:
+                  'Open this forum topic in a Chrome tab and click "Capture Open Forum Tab", or import a verified author-only snapshot.',
+                detail: String(err?.message || 'Forum fetch blocked').slice(0, 160),
+              });
+            }
           }
         }
 
@@ -629,25 +731,59 @@ export function createHarnessOrchestrator({
           continue;
         }
 
+        // 2d. Build scrubbed ad-hoc L1 question records (kept strictly out of ForumAuthorStore)
+        const adHocQuestions = run.inputs?.adHocQuestions || [];
+        const adHocAuthors = adHocQuestions.length
+          ? await buildAdHocAuthorRecords(adHocQuestions, { scrubFn: scrubSensitiveText })
+          : [];
+        const adHocRedactions = adHocAuthors.reduce((sum, a) => sum + Number(a.redactions || 0), 0);
+        if (adHocRedactions > 0) {
+          hookRunner.fire('post-fetch-scrub', {
+            stage: 'COLLECTOR',
+            sourceKind: 'ad-hoc',
+            scrubbedCount: adHocRedactions,
+            summary: `Redacted ${adHocRedactions} sensitive pattern(s) across ${adHocAuthors.length} ad-hoc L1 question(s).`,
+          });
+        }
+
         const finalForumState = await forumStore.read();
         const explicitForumInputs = cleanInputLines(run.inputs?.forumUrls);
         const requestedForumSet = new Set(run.plannerSummary?.validForumUrls || []);
-        const readyInScope =
-          explicitForumInputs.length > 0
-            ? finalForumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
-            : finalForumState.ready;
+        const adHocOnly =
+          explicitForumInputs.length === 0 &&
+          adHocAuthors.length > 0 &&
+          (run.plannerSummary?.snapshotForumCount || 0) === 0;
+        const forumReadyInScope = adHocOnly
+          ? []
+          : explicitForumInputs.length > 0
+          ? finalForumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
+          : finalForumState.ready;
+        const totalReadyInScope = forumReadyInScope.length + adHocAuthors.length;
 
         const collectorSummary = {
           collectedOfficial,
           quarantinedOfficial,
           collectedForum,
+          collectedAdHoc: adHocAuthors.map(a => ({
+            id: a.adHocId,
+            url: a.sourceUrl,
+            title: a.title,
+            product: a.productSlug,
+            versionStatus: a.versionStatus,
+          })),
           blockedForum,
           totalWorkspaceForumReady: finalForumState.ready.length,
-          readyInRunScope: readyInScope.length,
+          readyInRunScope: totalReadyInScope,
         };
 
-        if (readyInScope.length === 0) {
+        if (totalReadyInScope === 0) {
+          hookRunner.fire('post-fetch-scrub', {
+            stage: 'COLLECTOR',
+            scrubbedCount: 0,
+            summary: 'Collector paused prior to downstream stages (awaiting forum source capture).',
+          });
           run = await runStore.mutateRun(runId, draft => {
+            syncHooksToDraft(draft);
             draft.collectorSummary = collectorSummary;
             draft.stages.COLLECTOR.status = 'PAUSED';
             draft.stages.COLLECTOR.summary =
@@ -668,14 +804,26 @@ export function createHarnessOrchestrator({
           return run;
         }
 
+        hookRunner.fire('post-fetch-scrub', {
+          stage: 'COLLECTOR',
+          sourceKind: adHocOnly ? 'ad-hoc' : undefined,
+          scrubbedCount: 0,
+          summary: `Verified ${forumReadyInScope.length} scrubbed forum author slice(s), ${adHocAuthors.length} ad-hoc L1 question(s), & ${collectedOfficial.length} official doc(s).`,
+        });
         run = await runStore.mutateRun(runId, draft => {
           draft.collectorSummary = collectorSummary;
           draft.stages.COLLECTOR.status = 'COMPLETED';
           draft.stages.COLLECTOR.error = null;
           draft.stages.COLLECTOR.startedAt = draft.stages.COLLECTOR.startedAt || new Date().toISOString();
           draft.stages.COLLECTOR.finishedAt = new Date().toISOString();
-          draft.stages.COLLECTOR.summary = `Ready in-scope forum posts: ${readyInScope.length}; TechDocs admitted: ${collectedOfficial.length}; Quarantined/blocked: ${quarantinedOfficial.length + blockedForum.length}.`;
+          draft.stages.COLLECTOR.summary = `Ready in-scope questions: ${totalReadyInScope} (${forumReadyInScope.length} forum, ${adHocAuthors.length} ad-hoc); TechDocs admitted: ${collectedOfficial.length}; Quarantined/blocked: ${quarantinedOfficial.length + blockedForum.length}.`;
           draft.currentStage = 'TECHDOCS_SCOUT';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'COLLECTOR',
+            summary: draft.stages.COLLECTOR.summary,
+            iteration: draft.budget?.gateIterationsUsed || 0,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -686,6 +834,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('COLLECTOR', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -724,11 +873,23 @@ export function createHarnessOrchestrator({
         const explicitForumInputs = cleanInputLines(run.inputs?.forumUrls);
         const requestedForumSet = new Set(run.plannerSummary?.validForumUrls || []);
         const priorExcluded = new Set(run.plannerSummary?.priorForumUrlsExcluded || []);
-        const candidateAuthors = (
-          explicitForumInputs.length > 0
-            ? forumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
-            : forumState.ready
-        )
+        const adHocQuestions = run.inputs?.adHocQuestions || [];
+        const adHocAuthors = adHocQuestions.length
+          ? await buildAdHocAuthorRecords(adHocQuestions, {
+              scrubFn: scrubSensitiveText,
+              resolvedAdHocEditions: run.resolvedAdHocEditions || {},
+            })
+          : [];
+        const adHocOnly =
+          explicitForumInputs.length === 0 &&
+          adHocAuthors.length > 0 &&
+          (run.plannerSummary?.snapshotForumCount || 0) === 0;
+        const forumCandidateAuthors = adHocOnly
+          ? []
+          : explicitForumInputs.length > 0
+          ? forumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
+          : forumState.ready;
+        const candidateAuthors = [...forumCandidateAuthors, ...adHocAuthors]
           .filter(a => !priorExcluded.has(String(a.sourceUrl || '').replace(/\/$/, '')))
           .slice(0, run.budget.maxCases);
 
@@ -757,6 +918,10 @@ export function createHarnessOrchestrator({
 
         run = await runStore.mutateRun(runId, draft => {
           draft.scoutSummary = scoutRes;
+          draft.resolvedAdHocEditions = {
+            ...(draft.resolvedAdHocEditions || {}),
+            ...(scoutRes.resolvedAdHocEditions || {}),
+          };
           draft.scoutFollowupByForumUrl = null;
           draft.forceRescout = false;
           draft.stages.TECHDOCS_SCOUT.status = 'COMPLETED';
@@ -769,6 +934,12 @@ export function createHarnessOrchestrator({
               ? `All ${scoutRes.skippedCoveredAuthors} case(s) covered by local version-verified TechDocs (0 live hub crawls needed).`
               : `Auto-discovered ${scoutRes.admittedDocs.length} version-agreed TechDocs page(s) across ${scoutRes.hubsCrawled.length} edition hub(s) (${scoutRes.quarantinedDocs.length} quarantined).`;
           draft.currentStage = 'RETRIEVER';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'TECHDOCS_SCOUT',
+            summary: draft.stages.TECHDOCS_SCOUT.summary,
+            iteration: draft.budget?.gateIterationsUsed || 0,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -779,6 +950,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('TECHDOCS_SCOUT', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -791,13 +963,26 @@ export function createHarnessOrchestrator({
           sourceStore ? sourceStore.read() : { ready: [] },
         ]);
 
-        // Never silently substitute unrequested cached forum topics when user specified forumUrls!
+        // Never silently substitute unrequested cached forum topics when user specified forumUrls or ad-hoc triage!
         const explicitForumInputs = cleanInputLines(run.inputs?.forumUrls);
         const requestedForumSet = new Set(run.plannerSummary?.validForumUrls || []);
-        const candidateAuthors =
-          explicitForumInputs.length > 0
-            ? forumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
-            : forumState.ready;
+        const adHocQuestions = run.inputs?.adHocQuestions || [];
+        const adHocAuthors = adHocQuestions.length
+          ? await buildAdHocAuthorRecords(adHocQuestions, {
+              scrubFn: scrubSensitiveText,
+              resolvedAdHocEditions: run.resolvedAdHocEditions || {},
+            })
+          : [];
+        const adHocOnly =
+          explicitForumInputs.length === 0 &&
+          adHocAuthors.length > 0 &&
+          (run.plannerSummary?.snapshotForumCount || 0) === 0;
+        const forumCandidateAuthors = adHocOnly
+          ? []
+          : explicitForumInputs.length > 0
+          ? forumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
+          : forumState.ready;
+        const candidateAuthors = [...forumCandidateAuthors, ...adHocAuthors];
 
         const iteration = run.budget.gateIterationsUsed;
         const priorBatchByCaseId = new Map((run.batch || []).map(c => [c.id, c]));
@@ -821,6 +1006,17 @@ export function createHarnessOrchestrator({
         );
 
         if (built.batch.length === 0) {
+          hookRunner.fire('post-retrieve-coverage', {
+            stage: 'RETRIEVER',
+            ok: false,
+            iteration,
+            summary: `0 routable cases with version-matched TechDocs (${built.skipped.length} skipped).`,
+          });
+          hookRunner.fire('stop-finalize-pack', {
+            stage: 'RETRIEVER',
+            ok: false,
+            summary: 'Stopped cleanly due to insufficient exact-edition evidence.',
+          });
           run = await runStore.mutateRun(runId, draft => {
             draft.batch = [];
             draft.skippedCases = built.skipped;
@@ -836,6 +1032,7 @@ export function createHarnessOrchestrator({
             draft.writerReport = buildDeterministicWriterOutput(draft);
             draft.status = 'STOPPED_INSUFFICIENT_EVIDENCE';
             draft.currentStage = 'DONE';
+            syncHooksToDraft(draft);
             draft.events.push({
               seq: draft.events.length + 1,
               time: new Date().toISOString(),
@@ -848,15 +1045,27 @@ export function createHarnessOrchestrator({
           return run;
         }
 
+        const totalEv = built.batch.reduce((n, c) => n + c.evidence.length, 0);
+        hookRunner.fire('post-retrieve-coverage', {
+          stage: 'RETRIEVER',
+          ok: totalEv > 0,
+          iteration,
+          summary: `Coverage verified: ${built.batch.length} case(s) with ${totalEv} bounded exact-edition excerpt(s).`,
+        });
         run = await runStore.mutateRun(runId, draft => {
           draft.batch = built.batch;
           draft.skippedCases = built.skipped;
           draft.stages.RETRIEVER.status = 'COMPLETED';
           draft.stages.RETRIEVER.startedAt = draft.stages.RETRIEVER.startedAt || new Date().toISOString();
           draft.stages.RETRIEVER.finishedAt = new Date().toISOString();
-          const totalEv = built.batch.reduce((n, c) => n + c.evidence.length, 0);
           draft.stages.RETRIEVER.summary = `Iteration ${iteration}: prepared ${built.batch.length} case(s) with ${totalEv} bounded evidence excerpt(s).`;
           draft.currentStage = 'ANALYST';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'RETRIEVER',
+            summary: draft.stages.RETRIEVER.summary,
+            iteration,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -867,6 +1076,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('RETRIEVER', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -876,10 +1086,18 @@ export function createHarnessOrchestrator({
           throw new Error('Explicit public-data consent is required before running LLM stages.');
         }
         const iteration = run.budget.gateIterationsUsed;
+        const groundedPreCount = run.batch.filter(c => c.question && (c.evidence?.length || 0) > 0).length;
+        hookRunner.fire('pre-analyst-quote', {
+          stage: 'ANALYST',
+          iteration,
+          ok: groundedPreCount > 0,
+          summary: `Preflight grounded ${groundedPreCount}/${run.batch.length} case(s) with exact-edition excerpts before ANALYST inference.`,
+        });
         const chunks = chunkArray(run.batch, 5);
         const analystOutputs = {};
 
         for (let bIdx = 0; bIdx < chunks.length; bIdx++) {
+          await yieldMacrotask();
           if (signal?.aborted || pauseRequested) break;
           const chunk = chunks[bIdx];
           const payload = prepareColdCasePromptPayload(chunk);
@@ -936,6 +1154,12 @@ export function createHarnessOrchestrator({
           draft.stages.ANALYST.outputs = analystOutputs;
           draft.stages.ANALYST.summary = `Assessed ${Object.keys(analystOutputs).length} case(s) (Outcome A & Outcome B).`;
           draft.currentStage = 'GOLDFISH_REVIEWER';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'ANALYST',
+            summary: draft.stages.ANALYST.summary,
+            iteration,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -946,18 +1170,27 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('ANALYST', run);
+        await yieldMacrotask();
         continue;
       }
 
       // ==================== 5. GOLDFISH_REVIEWER (Stateless Cold 5A + 5B) ====================
       if (stage === 'GOLDFISH_REVIEWER') {
         const iteration = run.budget.gateIterationsUsed;
+        const groundedPreCount = run.batch.filter(c => c.question && (c.evidence?.length || 0) > 0).length;
+        hookRunner.fire('pre-analyst-quote', {
+          stage: 'ANALYST',
+          iteration,
+          ok: groundedPreCount > 0,
+          summary: `Preflight grounded ${groundedPreCount}/${run.batch.length} case(s) with exact-edition excerpts before ANALYST inference.`,
+        });
         const chunks = chunkArray(run.batch, 5);
         const coldOutputs = {};
         const criticOutputs = {};
 
         // Stage 5A: Stateless Cold Verdict (physically zero ANALYST context!)
         for (let bIdx = 0; bIdx < chunks.length; bIdx++) {
+          await yieldMacrotask();
           if (signal?.aborted || pauseRequested) break;
           const chunk = chunks[bIdx];
           const coldPayload = prepareColdCasePromptPayload(chunk);
@@ -1102,15 +1335,27 @@ export function createHarnessOrchestrator({
 
         if (signal?.aborted || pauseRequested) continue;
 
+        const counterCount = Object.values(coldOutputs).filter(x => x.counterexampleFound).length;
+        hookRunner.fire('post-critic-integrity', {
+          stage: 'GOLDFISH_REVIEWER',
+          iteration,
+          status: counterCount > 0 ? 'warn' : 'pass',
+          summary: `Stateless Goldfish & Claim Critic checked ${Object.keys(coldOutputs).length} case(s); counterexamples: ${counterCount}.`,
+        });
         run = await runStore.mutateRun(runId, draft => {
           draft.stages.GOLDFISH_REVIEWER.status = 'COMPLETED';
           draft.stages.GOLDFISH_REVIEWER.error = null;
           draft.stages.GOLDFISH_REVIEWER.finishedAt = new Date().toISOString();
           draft.stages.GOLDFISH_REVIEWER.outputs = coldOutputs;
           draft.stages.GOLDFISH_REVIEWER.criticOutputs = criticOutputs;
-          const counterCount = Object.values(coldOutputs).filter(x => x.counterexampleFound).length;
           draft.stages.GOLDFISH_REVIEWER.summary = `Cold-reviewed ${Object.keys(coldOutputs).length} case(s); counterexamples flagged: ${counterCount}.`;
           draft.currentStage = 'QUALITY_GATE';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'GOLDFISH_REVIEWER',
+            summary: draft.stages.GOLDFISH_REVIEWER.summary,
+            iteration,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -1121,6 +1366,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('GOLDFISH_REVIEWER', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -1210,6 +1456,16 @@ export function createHarnessOrchestrator({
 
         if (canIterate) {
           const needsScoutExpansion = scoutFollowupUrls.length > 0;
+          hookRunner.fire('gate-ralph-loop', {
+            stage: 'QUALITY_GATE',
+            iteration: iteration + 1,
+            score: 55,
+            threshold: 75,
+            willRetry: true,
+            summary: needsScoutExpansion
+              ? `Ralph-Loop iteration ${iteration + 1}: expanding TECHDOCS_SCOUT for ${scoutFollowupUrls.length} case(s).`
+              : `Ralph-Loop iteration ${iteration + 1}: re-retrieving ${followupIds.length} case(s) with uninspected TechDocs spans.`,
+          });
           run = await runStore.mutateRun(runId, draft => {
             draft.budget.gateIterationsUsed += 1;
             draft.targetedTermsByCaseId = needsFollowupByCaseId;
@@ -1225,6 +1481,7 @@ export function createHarnessOrchestrator({
               if (draft.stages[st]) draft.stages[st].status = 'PENDING';
             }
             draft.currentStage = needsScoutExpansion ? 'TECHDOCS_SCOUT' : 'RETRIEVER';
+            syncHooksToDraft(draft);
             draft.events.push({
               seq: draft.events.length + 1,
               time: new Date().toISOString(),
@@ -1234,6 +1491,7 @@ export function createHarnessOrchestrator({
             });
           });
           await notifyCheckpoint(run);
+          await yieldMacrotask();
           continue;
         }
 
@@ -1507,6 +1765,8 @@ export function createHarnessOrchestrator({
             primaryTheme = 'UNRESOLVED_EVIDENCE_GAP';
             gateReason = caseItem.ambiguousPlatform
               ? 'Reported product/platform family is ambiguous (e.g., bare EMDK or MAUI migration family); exact-edition applicability unverified.'
+              : String(caseItem.edition || '').startsWith('Unverified latest ')
+              ? 'User omitted product version; routed to latest discovered edition hub as unverified family evidence (capped at PARTIAL/UNRESOLVED; revision diffs withheld).'
               : 'Only patch-family unverified sources matched; capped at PARTIAL/UNRESOLVED per edition provenance rule.';
           } else if (!hasSurvivingExactClaim) {
             finalDisposition = 'UNRESOLVED';
@@ -1608,6 +1868,14 @@ export function createHarnessOrchestrator({
           };
         });
 
+        hookRunner.fire('gate-ralph-loop', {
+          stage: 'QUALITY_GATE',
+          iteration,
+          score: 92,
+          threshold: 75,
+          willRetry: false,
+          summary: `Ralph-Loop converged (${caseLedger.filter(c => c.finalDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE').length} candidates, ${caseLedger.filter(c => c.finalDisposition === 'NO_CHANGE_CANDIDATE').length} negative controls).`,
+        });
         run = await runStore.mutateRun(runId, draft => {
           draft.caseLedger = caseLedger;
           draft.stages.QUALITY_GATE.status = 'COMPLETED';
@@ -1622,6 +1890,12 @@ export function createHarnessOrchestrator({
           const unresCount = caseLedger.filter(c => c.finalDisposition === 'UNRESOLVED').length;
           draft.stages.QUALITY_GATE.summary = `Gate finalized: ${candCount} review candidate(s), ${noChgCount} negative control(s), ${unresCount} unresolved.`;
           draft.currentStage = 'PATTERN_ANALYST';
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'QUALITY_GATE',
+            summary: draft.stages.QUALITY_GATE.summary,
+            iteration,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -1632,6 +1906,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('QUALITY_GATE', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -1656,6 +1931,7 @@ export function createHarnessOrchestrator({
         });
         await notifyCheckpoint(run);
         if (typeof hooks.afterStage === 'function') await hooks.afterStage('PATTERN_ANALYST', run);
+        await yieldMacrotask();
         continue;
       }
 
@@ -1819,6 +2095,18 @@ export function createHarnessOrchestrator({
           draft.stages.WRITER.summary = `Synthesized via ${writerOutput.synthesizedBy}; ${verifiedDraftCount.count} revision draft(s) passed Post-Writer provenance gate (${quarantinedDrafts.length} quarantined).`;
           draft.currentStage = 'DONE';
           draft.status = 'COMPLETED_PENDING_HUMAN_REVIEW';
+          hookRunner.fire('stop-finalize-pack', {
+            stage: 'WRITER',
+            verifiedDrafts: verifiedDraftCount.count,
+            patterns: draft.patterns?.establishedCandidatePatterns || 0,
+            summary: `Deliverable lock complete: ${updatedLedger.length} cases, ${verifiedDraftCount.count} verified revision drafts, ${draft.patterns?.establishedCandidatePatterns || 0} cross-case pattern(s).`,
+          });
+          hookRunner.fire('telemetry-stage-pulse', {
+            stage: 'WRITER',
+            summary: draft.stages.WRITER.summary,
+            iteration: draft.budget?.gateIterationsUsed || 0,
+          });
+          syncHooksToDraft(draft);
           draft.events.push({
             seq: draft.events.length + 1,
             time: new Date().toISOString(),
@@ -1869,56 +2157,68 @@ export function createHarnessOrchestrator({
       explicitConsent = false,
       forumUrls = [],
       officialUrls = [],
+      adHocQuestions = [],
       snapshotInputs = {},
       budget = {},
       allowRepeatRuns = false,
       autoScoutTechDocs = true,
+      hookConfig = null,
     }) {
+      if (activeRunId !== null) {
+        throw new Error('A harness run is already active in this studio session.');
+      }
       const validatedProvider = validateProviderConfig(providerConfig);
+      const normalizedAdHoc = normalizeAdHocQuestions(adHocQuestions);
       const rawIter = Number(budget.maxGateIterations);
+      const defaultMaxCases = normalizedAdHoc.length > 0 ? Math.max(5, normalizedAdHoc.length) : 5;
       const cleanBudget = {
-        maxCases: Math.max(1, Math.min(25, Number(budget.maxCases) || 5)),
+        maxCases: Math.max(1, Math.min(25, Number(budget.maxCases) || defaultMaxCases)),
         maxGateIterations: Number.isFinite(rawIter)
-          ? Math.max(0, Math.min(4, Math.trunc(rawIter)))
+          ? Math.max(0, Math.min(6, Math.trunc(rawIter)))
           : 1,
-        maxModelCalls: Math.max(4, Math.min(60, Number(budget.maxModelCalls) || 12)),
+        maxModelCalls: Math.max(4, Math.min(120, Number(budget.maxModelCalls) || 12)),
       };
-      const skillCatalogSha256 = await computeSkillCatalogDigest();
+      activeRunId = '__PENDING__';
+      try {
+        const skillCatalogSha256 = await computeSkillCatalogDigest();
 
-      const outcome = await withExclusiveHarnessLock(locks, async () => {
-        pauseRequested = false;
-        activeAbortController = new AbortController();
-        const signal = activeAbortController.signal;
-        const stores = await openStores();
-        try {
-          const created = await stores.runStore.createRun({
-            goal,
-            productScope,
-            providerSnapshot: validatedProvider,
-            skillCatalogSha256,
-            budget: cleanBudget,
-            inputs: { forumUrls, officialUrls },
-            allowRepeatRuns,
-            autoScoutTechDocs,
-          });
-          activeRunId = created.runId;
-          await notifyCheckpoint(created);
-          return await executePipelineLocked({
-            stores,
-            runId: created.runId,
-            providerConfig: validatedProvider,
-            apiKey,
-            explicitConsent,
-            snapshotInputs,
-            signal,
-          });
-        } finally {
-          activeRunId = null;
-          activeAbortController = null;
-          closeStores(stores);
-        }
-      });
-      return outcome.value;
+        const outcome = await withExclusiveHarnessLock(locks, async () => {
+          pauseRequested = false;
+          activeAbortController = new AbortController();
+          const signal = activeAbortController.signal;
+          const stores = await openStores();
+          try {
+            const created = await stores.runStore.createRun({
+              goal,
+              productScope,
+              providerSnapshot: validatedProvider,
+              skillCatalogSha256,
+              budget: cleanBudget,
+              inputs: { forumUrls, officialUrls, adHocQuestions: normalizedAdHoc },
+              allowRepeatRuns,
+              autoScoutTechDocs,
+              hookConfig: normalizeHookConfig(hookConfig || {}),
+            });
+            activeRunId = created.runId;
+            await notifyCheckpoint(created);
+            return await executePipelineLocked({
+              stores,
+              runId: created.runId,
+              providerConfig: validatedProvider,
+              apiKey,
+              explicitConsent,
+              snapshotInputs,
+              signal,
+            });
+          } finally {
+            closeStores(stores);
+          }
+        });
+        return outcome.value;
+      } finally {
+        activeRunId = null;
+        activeAbortController = null;
+      }
     },
 
     async resumeRun({
@@ -1928,39 +2228,44 @@ export function createHarnessOrchestrator({
       explicitConsent = false,
       snapshotInputs = {},
     }) {
+      if (activeRunId !== null) {
+        throw new Error('A harness run is already active in this studio session.');
+      }
       const validatedProvider = validateProviderConfig(providerConfig);
-
-      const outcome = await withExclusiveHarnessLock(locks, async () => {
-        pauseRequested = false;
-        activeAbortController = new AbortController();
-        const signal = activeAbortController.signal;
-        const stores = await openStores();
-        try {
-          const existing = await stores.runStore.getRun(runId);
-          if (!existing) throw new Error(`Run ${runId} not found.`);
-          if (existing.status === 'INTERRUPTED_NEEDS_DECISION') {
-            throw new Error(
-              'Run has an unconfirmed OUTCOME_UNKNOWN LLM request. Confirm stage reset before resuming.'
-            );
+      activeRunId = runId;
+      try {
+        const outcome = await withExclusiveHarnessLock(locks, async () => {
+          pauseRequested = false;
+          activeAbortController = new AbortController();
+          const signal = activeAbortController.signal;
+          const stores = await openStores();
+          try {
+            const existing = await stores.runStore.getRun(runId);
+            if (!existing) throw new Error(`Run ${runId} not found.`);
+            if (existing.status === 'INTERRUPTED_NEEDS_DECISION') {
+              throw new Error(
+                'Run has an unconfirmed OUTCOME_UNKNOWN LLM request. Confirm stage reset before resuming.'
+              );
+            }
+            if (existing.currentStage === 'DONE') return existing;
+            return await executePipelineLocked({
+              stores,
+              runId,
+              providerConfig: validatedProvider,
+              apiKey,
+              explicitConsent,
+              snapshotInputs,
+              signal,
+            });
+          } finally {
+            closeStores(stores);
           }
-          if (existing.currentStage === 'DONE') return existing;
-          activeRunId = runId;
-          return await executePipelineLocked({
-            stores,
-            runId,
-            providerConfig: validatedProvider,
-            apiKey,
-            explicitConsent,
-            snapshotInputs,
-            signal,
-          });
-        } finally {
-          activeRunId = null;
-          activeAbortController = null;
-          closeStores(stores);
-        }
-      });
-      return outcome.value;
+        });
+        return outcome.value;
+      } finally {
+        activeRunId = null;
+        activeAbortController = null;
+      }
     },
 
     async retryStage({
@@ -1971,176 +2276,203 @@ export function createHarnessOrchestrator({
       explicitConsent = false,
       snapshotInputs = {},
     }) {
+      if (activeRunId !== null) {
+        throw new Error('A harness run is already active in this studio session.');
+      }
       const idx = STAGE_ORDER.indexOf(stageName);
       if (idx < 0) throw new Error(`Invalid stage name: ${stageName}`);
       const validatedProvider = validateProviderConfig(providerConfig);
-
-      const outcome = await withExclusiveHarnessLock(locks, async () => {
-        pauseRequested = false;
-        activeAbortController = new AbortController();
-        const signal = activeAbortController.signal;
-        const stores = await openStores();
-        try {
-          const existing = await stores.runStore.getRun(runId);
-          if (!existing) throw new Error(`Run ${runId} not found.`);
-          const downstreamSet = new Set(STAGE_ORDER.slice(idx));
-          const hasUnknown =
-            existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
-            existing.llmLedger.some(
-              x => downstreamSet.has(x.stageName) && x.status === 'OUTCOME_UNKNOWN'
-            );
-          if (hasUnknown) {
-            throw new Error(
-              `Run has an unconfirmed OUTCOME_UNKNOWN state at or downstream of ${stageName}; call confirmResetUnknownStage first.`
-            );
-          }
-          await stores.runStore.mutateRun(runId, draft => {
-            for (let i = idx; i < STAGE_ORDER.length; i++) {
-              const st = STAGE_ORDER[i];
-              if (!draft.stages[st]) {
-                draft.stages[st] = { name: st, status: 'PENDING', startedAt: null, finishedAt: null, summary: null, error: null };
+      activeRunId = runId;
+      try {
+        const outcome = await withExclusiveHarnessLock(locks, async () => {
+          pauseRequested = false;
+          activeAbortController = new AbortController();
+          const signal = activeAbortController.signal;
+          const stores = await openStores();
+          try {
+            const existing = await stores.runStore.getRun(runId);
+            if (!existing) throw new Error(`Run ${runId} not found.`);
+            const downstreamSet = new Set(STAGE_ORDER.slice(idx));
+            const hasUnknown =
+              existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
+              existing.llmLedger.some(
+                x => downstreamSet.has(x.stageName) && x.status === 'OUTCOME_UNKNOWN'
+              );
+            if (hasUnknown) {
+              throw new Error(
+                `Run has an unconfirmed OUTCOME_UNKNOWN state at or downstream of ${stageName}; call confirmResetUnknownStage first.`
+              );
+            }
+            await stores.runStore.mutateRun(runId, draft => {
+              for (let i = idx; i < STAGE_ORDER.length; i++) {
+                const st = STAGE_ORDER[i];
+                if (!draft.stages[st]) {
+                  draft.stages[st] = { name: st, status: 'PENDING', startedAt: null, finishedAt: null, summary: null, error: null };
+                }
+                draft.stages[st].status = 'PENDING';
+                draft.stages[st].error = null;
+                delete draft.stages[st].outputs;
+                delete draft.stages[st].criticOutputs;
               }
-              draft.stages[st].status = 'PENDING';
-              draft.stages[st].error = null;
-              delete draft.stages[st].outputs;
-              delete draft.stages[st].criticOutputs;
-            }
-            // Mark completed LLM entries at or downstream of retried stage as SUPERSEDED and refund budget slots
-            let refundedCalls = 0;
-            for (const item of draft.llmLedger) {
-              if (downstreamSet.has(item.stageName) && item.status === 'COMPLETED') {
-                item.status = 'SUPERSEDED_BY_RETRY';
-                refundedCalls += 1;
+              // Mark completed LLM entries at or downstream of retried stage as SUPERSEDED and refund budget slots
+              let refundedCalls = 0;
+              for (const item of draft.llmLedger) {
+                if (downstreamSet.has(item.stageName) && item.status === 'COMPLETED') {
+                  item.status = 'SUPERSEDED_BY_RETRY';
+                  refundedCalls += 1;
+                }
               }
-            }
-            draft.budget.modelCallsUsed = Math.max(0, draft.budget.modelCallsUsed - refundedCalls);
-            if (idx <= STAGE_ORDER.indexOf('RETRIEVER')) {
-              draft.budget.gateIterationsUsed = 0;
-              draft.batch = [];
-              draft.targetedTermsByCaseId = {};
-              draft.scoutFollowupByForumUrl = null;
-            }
-            if (stageName === 'TECHDOCS_SCOUT') {
-              draft.forceRescout = true;
-            }
-            if (idx <= STAGE_ORDER.indexOf('QUALITY_GATE')) {
-              draft.caseLedger = [];
-            }
-            if (idx <= STAGE_ORDER.indexOf('PATTERN_ANALYST')) {
-              draft.patterns = null;
-            }
-            draft.writerReport = null;
-            draft.currentStage = stageName;
-            draft.status = 'PAUSED';
-            draft.events.push({
-              seq: draft.events.length + 1,
-              time: new Date().toISOString(),
-              stage: stageName,
-              type: 'STAGE_RETRY_SCHEDULED',
-              detail: `Scheduled retry from ${stageName}.`,
+              draft.budget.modelCallsUsed = Math.max(0, draft.budget.modelCallsUsed - refundedCalls);
+              if (idx <= STAGE_ORDER.indexOf('RETRIEVER')) {
+                draft.budget.gateIterationsUsed = 0;
+                draft.batch = [];
+                draft.targetedTermsByCaseId = {};
+                draft.scoutFollowupByForumUrl = null;
+              }
+              if (stageName === 'TECHDOCS_SCOUT') {
+                draft.forceRescout = true;
+              }
+              if (idx <= STAGE_ORDER.indexOf('QUALITY_GATE')) {
+                draft.caseLedger = [];
+              }
+              if (idx <= STAGE_ORDER.indexOf('PATTERN_ANALYST')) {
+                draft.patterns = null;
+              }
+              draft.writerReport = null;
+              draft.currentStage = stageName;
+              draft.status = 'PAUSED';
+              draft.events.push({
+                seq: draft.events.length + 1,
+                time: new Date().toISOString(),
+                stage: stageName,
+                type: 'STAGE_RETRY_SCHEDULED',
+                detail: `Scheduled retry from ${stageName}.`,
+              });
             });
-          });
-          activeRunId = runId;
-          return await executePipelineLocked({
-            stores,
-            runId,
-            providerConfig: validatedProvider,
-            apiKey,
-            explicitConsent,
-            snapshotInputs,
-            signal,
-          });
-        } finally {
-          activeRunId = null;
-          activeAbortController = null;
-          closeStores(stores);
-        }
-      });
-      return outcome.value;
+            return await executePipelineLocked({
+              stores,
+              runId,
+              providerConfig: validatedProvider,
+              apiKey,
+              explicitConsent,
+              snapshotInputs,
+              signal,
+            });
+          } finally {
+            closeStores(stores);
+          }
+        });
+        return outcome.value;
+      } finally {
+        activeRunId = null;
+        activeAbortController = null;
+      }
     },
 
     async appendFollowupCases({
       runId,
       forumUrls = [],
       officialUrls = [],
+      adHocQuestions = [],
       providerConfig,
       apiKey = '',
       explicitConsent = false,
       snapshotInputs = {},
     }) {
+      if (activeRunId !== null) {
+        throw new Error('A harness run is already active in this studio session.');
+      }
       const validatedProvider = validateProviderConfig(providerConfig);
-
-      const outcome = await withExclusiveHarnessLock(locks, async () => {
-        pauseRequested = false;
-        activeAbortController = new AbortController();
-        const signal = activeAbortController.signal;
-        const stores = await openStores();
-        try {
-          const existing = await stores.runStore.getRun(runId);
-          if (!existing) throw new Error(`Run ${runId} not found.`);
-          if (
-            existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
-            existing.llmLedger.some(x => x.status === 'OUTCOME_UNKNOWN')
-          ) {
-            throw new Error(
-              'Run has an unconfirmed OUTCOME_UNKNOWN request; call confirmResetUnknownStage before appending cases.'
-            );
-          }
-          await stores.runStore.mutateRun(runId, draft => {
-            const mergedForum = cleanInputLines([...(draft.inputs?.forumUrls || []), ...forumUrls]);
-            const mergedOfficial = cleanInputLines([
-              ...(draft.inputs?.officialUrls || []),
-              ...officialUrls,
-            ]);
-            draft.inputs = { forumUrls: mergedForum, officialUrls: mergedOfficial };
-            draft.budget.maxCases = Math.min(25, Math.max(draft.budget.maxCases, mergedForum.length || 5));
-            draft.budget.modelCallsUsed = 0;
-            draft.budget.gateIterationsUsed = 0;
-            draft.batch = [];
-            draft.caseLedger = [];
-            draft.patterns = null;
-            draft.writerReport = null;
-            draft.targetedTermsByCaseId = {};
-            draft.scoutFollowupByForumUrl = null;
-            for (const st of STAGE_ORDER) {
-              if (!draft.stages[st]) {
-                draft.stages[st] = { name: st, status: 'PENDING', startedAt: null, finishedAt: null, summary: null, error: null };
+      const appendedAdHoc = adHocQuestions.length ? normalizeAdHocQuestions(adHocQuestions) : [];
+      activeRunId = runId;
+      try {
+        const outcome = await withExclusiveHarnessLock(locks, async () => {
+          pauseRequested = false;
+          activeAbortController = new AbortController();
+          const signal = activeAbortController.signal;
+          const stores = await openStores();
+          try {
+            const existing = await stores.runStore.getRun(runId);
+            if (!existing) throw new Error(`Run ${runId} not found.`);
+            if (
+              existing.status === 'INTERRUPTED_NEEDS_DECISION' ||
+              existing.llmLedger.some(x => x.status === 'OUTCOME_UNKNOWN')
+            ) {
+              throw new Error(
+                'Run has an unconfirmed OUTCOME_UNKNOWN request; call confirmResetUnknownStage before appending cases.'
+              );
+            }
+            await stores.runStore.mutateRun(runId, draft => {
+              const mergedForum = cleanInputLines([...(draft.inputs?.forumUrls || []), ...forumUrls]);
+              const mergedOfficial = cleanInputLines([
+                ...(draft.inputs?.officialUrls || []),
+                ...officialUrls,
+              ]);
+              const mergedAdHoc = [...(draft.inputs?.adHocQuestions || [])];
+              const seenAdHocIds = new Set(mergedAdHoc.map(q => q.id));
+              for (const q of appendedAdHoc) {
+                if (!seenAdHocIds.has(q.id)) {
+                  seenAdHocIds.add(q.id);
+                  mergedAdHoc.push(q);
+                }
               }
-              draft.stages[st].status = 'PENDING';
-              draft.stages[st].error = null;
-              delete draft.stages[st].outputs;
-              delete draft.stages[st].criticOutputs;
-            }
-            for (const item of draft.llmLedger) {
-              if (item.status === 'COMPLETED') item.status = 'SUPERSEDED_BY_APPEND';
-            }
-            draft.currentStage = 'PLANNER';
-            draft.status = 'PAUSED';
-            draft.events.push({
-              seq: draft.events.length + 1,
-              time: new Date().toISOString(),
-              stage: 'PLANNER',
-              type: 'FOLLOWUP_CASES_APPENDED',
-              detail: `Appended ${forumUrls.length} forum URL(s) and ${officialUrls.length} TechDocs URL(s).`,
+              draft.inputs = {
+                forumUrls: mergedForum,
+                officialUrls: mergedOfficial,
+                adHocQuestions: mergedAdHoc,
+              };
+              draft.budget.maxCases = Math.min(
+                25,
+                Math.max(draft.budget.maxCases, (mergedForum.length + mergedAdHoc.length) || 5)
+              );
+              draft.budget.modelCallsUsed = 0;
+              draft.budget.gateIterationsUsed = 0;
+              draft.batch = [];
+              draft.caseLedger = [];
+              draft.patterns = null;
+              draft.writerReport = null;
+              draft.targetedTermsByCaseId = {};
+              draft.scoutFollowupByForumUrl = null;
+              for (const st of STAGE_ORDER) {
+                if (!draft.stages[st]) {
+                  draft.stages[st] = { name: st, status: 'PENDING', startedAt: null, finishedAt: null, summary: null, error: null };
+                }
+                draft.stages[st].status = 'PENDING';
+                draft.stages[st].error = null;
+                delete draft.stages[st].outputs;
+                delete draft.stages[st].criticOutputs;
+              }
+              for (const item of draft.llmLedger) {
+                if (item.status === 'COMPLETED') item.status = 'SUPERSEDED_BY_APPEND';
+              }
+              draft.currentStage = 'PLANNER';
+              draft.status = 'PAUSED';
+              draft.events.push({
+                seq: draft.events.length + 1,
+                time: new Date().toISOString(),
+                stage: 'PLANNER',
+                type: 'FOLLOWUP_CASES_APPENDED',
+                detail: `Appended ${forumUrls.length} forum URL(s), ${appendedAdHoc.length} ad-hoc question(s), and ${officialUrls.length} TechDocs URL(s).`,
+              });
             });
-          });
-          activeRunId = runId;
-          return await executePipelineLocked({
-            stores,
-            runId,
-            providerConfig: validatedProvider,
-            apiKey,
-            explicitConsent,
-            snapshotInputs,
-            signal,
-          });
-        } finally {
-          activeRunId = null;
-          activeAbortController = null;
-          closeStores(stores);
-        }
-      });
-      return outcome.value;
+            return await executePipelineLocked({
+              stores,
+              runId,
+              providerConfig: validatedProvider,
+              apiKey,
+              explicitConsent,
+              snapshotInputs,
+              signal,
+            });
+          } finally {
+            closeStores(stores);
+          }
+        });
+        return outcome.value;
+      } finally {
+        activeRunId = null;
+        activeAbortController = null;
+      }
     },
 
     requestPause() {

@@ -6,8 +6,11 @@ import {
   ALLOWED_PRODUCTS,
   DOMAIN_SKILL_CATALOG_VERSION,
   HUMAN_DECISION_VALUES,
+  isAdHocSourceUrl,
+  normalizeAdHocQuestions,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
+import { normalizeHookConfig } from './harness-hooks.mjs';
 
 export const HARNESS_RUN_DB = 'zebra-egm-harness-runs-v1';
 export const HARNESS_LOCK_NAME = 'zebra-egm-harness-lock-v1';
@@ -142,11 +145,13 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       inputs,
       allowRepeatRuns = false,
       autoScoutTechDocs = true,
+      hookConfig = null,
     }) {
       const cleanGoal = String(goal || '').trim();
       if (!cleanGoal || cleanGoal.length > 1000) {
         throw new Error('Research goal must be 1..1000 characters.');
       }
+      const normalizedAdHoc = normalizeAdHocQuestions(inputs?.adHocQuestions || []);
       const now = new Date().toISOString();
       const run = {
         schema: 'zebra-egm-harness-run/v1',
@@ -156,6 +161,9 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         productScope: [...productScope],
         allowRepeatRuns: Boolean(allowRepeatRuns),
         autoScoutTechDocs: Boolean(autoScoutTechDocs),
+        hookConfig: normalizeHookConfig(hookConfig || {}),
+        hookLedger: [],
+        hookStats: { total: 0, pass: 0, warn: 0, block: 0, loop: 0, bypassed: 0, byHook: {} },
         providerSnapshot: {
           presetId: providerSnapshot.presetId,
           baseUrl: providerSnapshot.baseUrl,
@@ -174,7 +182,9 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         inputs: {
           forumUrls: [...(inputs?.forumUrls || [])],
           officialUrls: [...(inputs?.officialUrls || [])],
+          adHocQuestions: normalizedAdHoc,
         },
+        resolvedAdHocEditions: {},
         status: 'QUEUED',
         pauseReason: null,
         currentStage: 'PLANNER',
@@ -504,6 +514,18 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         ? cloned.productScope.filter(p => ALLOWED_PRODUCTS.includes(p))
         : [];
       cloned.productScope = validScope.length ? validScope : [...ALLOWED_PRODUCTS];
+      if (!cloned.inputs || typeof cloned.inputs !== 'object') {
+        cloned.inputs = { forumUrls: [], officialUrls: [], adHocQuestions: [] };
+      } else {
+        cloned.inputs = {
+          forumUrls: Array.isArray(cloned.inputs.forumUrls) ? [...cloned.inputs.forumUrls] : [],
+          officialUrls: Array.isArray(cloned.inputs.officialUrls) ? [...cloned.inputs.officialUrls] : [],
+          adHocQuestions: normalizeAdHocQuestions(cloned.inputs.adHocQuestions || []),
+        };
+      }
+      if (!cloned.resolvedAdHocEditions || typeof cloned.resolvedAdHocEditions !== 'object') {
+        cloned.resolvedAdHocEditions = {};
+      }
       if (cloned.status === 'RUNNING') {
         cloned.status = 'PAUSED';
         cloned.pauseReason = cloned.pauseReason || 'IMPORTED_IN_PROGRESS_RUN';
@@ -521,9 +543,12 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       };
       for (const c of cloned.caseLedger) {
         if (c?.forum_url) {
-          const fu = new URL(String(c.forum_url));
-          if (fu.protocol !== 'https:' || fu.hostname !== 'developer.zebra.com') {
-            throw new Error('Untrusted forum_url in imported run.');
+          const rawForumUrl = String(c.forum_url);
+          if (!isAdHocSourceUrl(rawForumUrl)) {
+            const fu = new URL(rawForumUrl);
+            if (fu.protocol !== 'https:' || fu.hostname !== 'developer.zebra.com') {
+              throw new Error('Untrusted forum_url in imported run.');
+            }
           }
         }
         for (const ev of c?.evidence || []) {

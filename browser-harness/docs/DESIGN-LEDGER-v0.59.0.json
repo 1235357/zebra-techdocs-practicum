@@ -1,0 +1,176 @@
+{
+  "schema": "egm-design-ledger/v1",
+  "targetVersion": "0.59.0",
+  "document": "browser-harness/docs/DESIGN-v0.59.0-KNOWLEDGE-UNIVERSE-AND-SIMPLE-UX.md",
+  "reviewRound": 1,
+  "findings": [
+    {
+      "id": "COMP-M1",
+      "reviewer": "gf-comp-v59",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.3",
+      "resolution": "Pinned graph.sun separate from graph.nodes (totalNodes = 1 + nodes.length), normalized world-unit radius [0.015..0.095] & radian angles, exact workspaceSummary = { forumCount, validDocs, quarantinedCount, quarantinedUrls, pillText } shape, Sun/Product lensTags including all 5 lenses, and 'quarantine' edge endpoints (sun -> quarantined node)."
+    },
+    {
+      "id": "COMP-M2",
+      "reviewer": "gf-comp-v59",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.0 & §2.3",
+      "resolution": "Pinned universe-model.mjs to import ALLOWED_PRODUCTS, isAdHocSourceUrl, and synthesizeCrossCasePatterns directly from read-only ./domain-skills.mjs, eliminating any circular ES import with harness-exporter.mjs."
+    },
+    {
+      "id": "COMP-M3",
+      "reviewer": "gf-comp-v59",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.3, §2.6 & §4.3 AC-03",
+      "resolution": "Scoped case-sensitive BANNED_CHROME_ABBREVIATIONS (SW/KB/MG/FR) strictly to UI chrome/swatches so real Zebra content ('KB'/'SW') never false-fails, added NO_CHANGE/Hooks Fired/L1 to banned lists, aligned AC-03 across #view-settings (Cards 1-3, closed <details>) and standalone HTML output, and unified token lists across JS and Python."
+    },
+    {
+      "id": "COMP-m1",
+      "reviewer": "gf-comp-v59",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.3",
+      "resolution": "Defined scheme-aware UNIVERSE_CANVAS_PALETTES in universe-canvas.mjs (all >= 4.89:1 across light and dark backgrounds) with high-contrast --paper/--ink label pills while HTML badges use tone CSS variables."
+    },
+    {
+      "id": "COMP-m2",
+      "reviewer": "gf-comp-v59",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.1, §2.3 & §2.4",
+      "resolution": "Added studio-art.mjs 4-icon contract (universe, settings, expand, copy) to §2.1, added #heading-cases to §2.4, documented computeHumanStepStates multi-stage precedence & explicit idle/paused/error sentences, and clarified resolveLegacyViewRoute purity and fallback return."
+    },
+    {
+      "id": "COMP-m3",
+      "reviewer": "gf-comp-v59",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§4.3 AC-05, AC-06 & AC-08",
+      "resolution": "Added PowerShell + Linux env command to AC-05, added explicit PIL PNG dimension/RGB verification command to AC-06, and tightened AC-08 to pre-Wave-1 vs post-Wave-2 SHA-256 comparison plus git status --porcelain check."
+    },
+    {
+      "id": "CRIT-B1",
+      "reviewer": "gf-critic-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2, §2.3, §2.4 & §2.6",
+      "resolution": "Pinned sanitizeVisibleDisplayText and formatHumanPatternRow in universe-model.mjs, replaced cards[*].eyebrow with plain English, banned visible rendering of raw run.goal/writerReport.executiveSummary/gateReason/writerGuidance/IndexedDB cost text, mandated human link text with URLs in href, overrode SAMPLE_L1_TRIAGE_QUESTIONS labels in UI, and pinned collectVisibleText DOM walker for Node MockDOM vs Chromium innerText."
+    },
+    {
+      "id": "CRIT-B2",
+      "reviewer": "gf-critic-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.3 & §2.5",
+      "resolution": "Replaced static canvas hexes with mathematically verified scheme-aware UNIVERSE_CANVAS_PALETTES (Light #B83B0A/#136B37/#8F4000/#002FA7 >= 4.89:1; Dark #FF8F66/#52E096/#FFC15E/#7898FF >= 6.24:1) plus --paper/--ink label pills, and explicitly preserved all --status-ok/warn/danger* CSS tokens in :root and :root[data-scheme='dark']."
+    },
+    {
+      "id": "CRIT-B3",
+      "reviewer": "gf-critic-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1 & §2.6",
+      "resolution": "Pinned literal v0.59.0 markers in harness.html (HTML comment + Settings footer #app-version-note) and console.css:1, and required Track 3 to bump both lines 310 and 696 of build_final_vercel_portal.py without touching Read-Only PDF."
+    },
+    {
+      "id": "CRIT-B4",
+      "reviewer": "gf-critic-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5, §2.6 & §4.2 Track 3",
+      "resolution": "Retained explicit value='...' attributes on #input-base-url and #input-model-id inside #details-custom-endpoint, pinned source placeholder and patch replacement in build_cws_release.py, aligned build_firefox_manifest/validate_firefox_archive/cws-pure.test.mjs to 'Zebra TechDocs Assistant'/'Open Zebra TechDocs Assistant', rewrote build_promo_html to zero-jargon v0.59.0 copy, and updated verify_cws_zip_and_capture_1280x800_screenshots to 4-view selectors with preserve_icons=True."
+    },
+    {
+      "id": "CRIT-B5",
+      "reviewer": "gf-critic-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2, §2.5, §2.6 & §4.2",
+      "resolution": "Pinned exact selector/assertion updates for e2e_chrome_campus.py (#mode-btn-batch, #workbench-feedback[data-capture-state][data-capture-url], #nav-settings for workspace-counts-pill/metrics-bar/provider-alert, 'Review Ready'/'AI Ready'), studio-ui-v58.test.mjs ('klein' base theme, updated pillText, dropped #btn-jump-quick-triage), and orchestrator-v58.test.mjs (split Editorial HTML vs MD/CSV/XLSX ad-hoc label check)."
+    },
+    {
+      "id": "CRIT-B6",
+      "reviewer": "gf-critic-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1, §2.3 & §2.5",
+      "resolution": "Pinned setActive(true) sync-measure+draw, ResizeObserver.disconnect() on destroy()/non-persisted pagehide, syncActiveUniverseCanvases() on pageshow(persisted) & visibilitychange, URL normalization/dedup across {url,state} quarantinedDocs & string[] quarantinedUrls, isRunning propagation on 0-case active runs, 360px topbar/nav wrap rules + explicit canvas heights, and Node/MockDOM guards."
+    },
+    {
+      "id": "CRIT-M1",
+      "reviewer": "gf-critic-v59",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.6 & §4.2 Wave 2",
+      "resolution": "Created DESIGN-LEDGER-v0.59.0.json prior to Wave 1/Wave 2, kept before hashes intact in STUDIO_RELEASE_TRANSITIONS_20261223 (updating after hashes in order android -> device -> ehs), and pinned regenerate_review_manifest() as the final Wave 2 write step before AC-07."
+    },
+    {
+      "id": "CRIT-M2",
+      "reviewer": "gf-critic-v59",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.6 & §4.2 Track 3",
+      "resolution": "Set crop_top=0 for v0.59.0 Tab 4 PNGs, updated Tab 4 alt text/copy (lines 617-618), and specified ephemeral local http.server Playwright capture for docs/assets/vercel-{portal-hero,live-audit}.png without writing stray files inside research-platform/."
+    },
+    {
+      "id": "CRIT-M3",
+      "reviewer": "gf-critic-v59",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1, §2.2 & §2.3",
+      "resolution": "Wired resolveLegacyViewRoute into both startup and hashchange, drove #single-answer-card from buildExecutiveBriefViewModel(run).caseRows[0] with hasVerifiedCitations gating on #btn-copy-single-reply, and pinned computeHumanStepStates precedence (error > paused > active [RUNNING|IN_FLIGHT] > done [all COMPLETED|SKIPPED] > pending)."
+    },
+    {
+      "id": "READY-B1",
+      "reviewer": "gf-ready-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2, §2.3, §2.4 & §2.6",
+      "resolution": "Sanitized/suppressed raw Read-Only Zebra_EMC_Run_Audit.json jargon fields (run.goal, executiveSummary, gateReason, writerGuidance, raw URL link text, IndexedDB/MV3 cost text, SAMPLE_L1_TRIAGE_QUESTIONS labels) across all visible UI views and standalone HTML output."
+    },
+    {
+      "id": "READY-B2",
+      "reviewer": "gf-ready-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1",
+      "resolution": "Pinned explicit literal v0.59.0 markers in harness.html and console.css:1 so check_version_parity.py --expected 0.59.0 passes."
+    },
+    {
+      "id": "READY-B3",
+      "reviewer": "gf-ready-v59",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2, §2.3, §2.4 & §2.5",
+      "resolution": "Pinned workspaceSummary exact shape & Sun lensTags, pinned BOTH data-capture-state and data-capture-url (cleared on click start) on #workbench-feedback, fixed-plural #workspace-counts-pill format, explicit value='...' attributes on #input-base-url/#input-model-id, retained #quote-inspector-modal child IDs, and .claim-list button inside .case-quotes-details."
+    },
+    {
+      "id": "READY-C1",
+      "reviewer": "gf-ready-v59",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§4.1 & §4.2",
+      "resolution": "Created and froze browser-harness/docs/DESIGN-LEDGER-v0.59.0.json on disk prior to Wave 1/Wave 2 so STUDIO_RELEASE_ADDITIONS_20261223 matches disk inventory exactly."
+    },
+    {
+      "id": "READY-C2",
+      "reviewer": "gf-ready-v59",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§4.3 AC-08",
+      "resolution": "Replaced git diff --name-only with pre-Wave-1 vs post-Wave-2 SHA-256 verification + git status --porcelain check so pre-existing uncommitted v0.58.0 files on HEAD do not confound AC-08."
+    },
+    {
+      "id": "READY-C3",
+      "reviewer": "gf-ready-v59",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.6 & §4.2 Track 3",
+      "resolution": "Required bumping both lines 310 & 696 in build_final_vercel_portal.py, specified local Playwright capture for docs/assets/vercel-*.png, and updated both offline and live paths of e2e_chrome_campus.py to human status pills and 4-view nav."
+    }
+  ]
+}

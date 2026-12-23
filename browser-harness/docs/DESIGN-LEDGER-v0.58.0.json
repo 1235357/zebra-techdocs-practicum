@@ -1,0 +1,312 @@
+{
+  "schema": "egm-design-ledger/v1",
+  "targetVersion": "0.58.0",
+  "document": "browser-harness/docs/DESIGN-v0.58.0-STUDIO-RESILIENCE-PARITY-AND-RELEASE.md",
+  "reviewRound": 1,
+  "findings": [
+    {
+      "id": "MAJ-01",
+      "reviewer": "gf-comprehension",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 & §2.2 B.4",
+      "resolution": "Pinned verbatim ALLOWED_PRODUCTS, ADHOC_PRODUCT_LABELS, ADHOC_VERSION_STATUS_VALUES closed enum, 32-bit FNV-1a fnv1a32Hex(input) implementation, single deterministic c.id = author.adHocId (ADHOC-...) with L1-TRIAGE/${c.id} CSV cell prefix, and explicit hasVerifiedCitations: boolean + copyableCitedReply: string | null contract in buildExecutiveBriefViewModel(run)."
+    },
+    {
+      "id": "MAJ-02",
+      "reviewer": "gf-comprehension",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§4.1, §4.2 Track 3 & §4.3 AC-10",
+      "resolution": "Specified environment variables (HARNESS_E2E_BASE_URL, HARNESS_E2E_MODEL, HARNESS_E2E_API_KEY, HARNESS_E2E_SKIP_LIVE_LLM=1 for offline Chromium UI/quarantine verification) and gated receipt writing behind --write-receipt (defaulting to os.tmpdir()) so Read-Only e2e_acceptance_receipt.json is never mutated."
+    },
+    {
+      "id": "MAJ-03",
+      "reviewer": "gf-comprehension",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.4 D.1 item 3, §2.4 D.2 item 2 & §4.3 AC-05",
+      "resolution": "Explicitly enumerated every required text (>= 4.5:1) and UI border/graphical (>= 3.0:1) foreground/background pair across all 8 (theme, scheme) combinations and scoped ASCII '->' absence to rendered harness.html textContent (excluding HTML comments) plus UI/event string literals in console-ui.mjs and agent-orchestrator.mjs."
+    },
+    {
+      "id": "MAJ-04",
+      "reviewer": "gf-comprehension",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.5 E.1 item 2 & §2.5 E.5 item 3",
+      "resolution": "Clarified that STUDIO_RELEASE_TRANSITIONS_20261223 transitions only files in the 331/347 original baseline map that changed relative to the prior apply_editorial_review_transition layer, and specified the exact Wave 2 Python git check-attr eol LF working-tree renormalization step on Windows."
+    },
+    {
+      "id": "MIN-01",
+      "reviewer": "gf-comprehension",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.4 D.2 item 3, §4.2 Track 2/Track 3 & §4.3 AC-10",
+      "resolution": "Unified responsive zero-overflow verification across all 5 target widths: 360px, 380px, 1280px, 1440px, and 1460px."
+    },
+    {
+      "id": "MIN-02",
+      "reviewer": "gf-comprehension",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.5 E.2 & §4.3 AC-07",
+      "resolution": "Included all 6 forbidden dev tokens (192.168., c3dgx0, 127.0.0.1, localhost, northwestern.edu, classic-harness.html) identically in both §2.5 E.2 and AC-07."
+    },
+    {
+      "id": "MIN-03",
+      "reviewer": "gf-comprehension",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.3 C.4, §2.5 E.3, §4.2 Track 3, §4.3 AC-08 & AC-10",
+      "resolution": "Aligned AC-08 wording directly with §2.5 E.3 historical provenance allowlist and updated e2e_chrome_campus.py Step [6/11] and AC-10 to verify all 4 canonical TechDocs URLs (1 Docs, 3 Quarantined)."
+    },
+    {
+      "id": "MIN-04",
+      "reviewer": "gf-comprehension",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§4.1, §4.2 Track 3 & §4.3 AC-01/AC-06",
+      "resolution": "Added extension PNG icons, legacy developer HTML pages (panel.html, guided.html, result-contract.html), browser-harness/docs/*, historical research evidence directories, and sibling CI test suites to §4.1, added -firefox.zip and CODE-LEDGER-v0.58.0.json to §4.2 Track 3, and clarified AC-01 vs AC-06 module syntax checks."
+    },
+    {
+      "id": "MIN-05",
+      "reviewer": "gf-comprehension",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.0",
+      "resolution": "Defined EMC, EHS, L1 Support Triage, SPR, StageNow CSP vs Browser CSP, PII, URN, FNV-1a, OOXML, PNG IHDR, and all 9 ordered STAGE_ORDER pipeline roles (including 8. PATTERN_ANALYST and 9. WRITER) in §2.0."
+    },
+    {
+      "id": "R-01",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.2, §2.5 E.4, §4.1, §4.2 Track 3 & §4.3 AC-10",
+      "resolution": "Added --portal-html-only to build_final_vercel_portal.py so its 5 sibling binary/CSS files remain untouched in §4.1 Read-Only Invariants; added browser-harness/cws-release/techdocs-research-harness-v0.58.0-firefox.zip and browser-harness/docs/CODE-LEDGER-v0.58.0.json to §4.2 Track 3 + STUDIO_RELEASE_ADDITIONS_20261223; gated e2e_chrome_campus.py receipt output behind --write-receipt (temp default)."
+    },
+    {
+      "id": "R-02",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1 A.2, §2.2 B.1–B.4, §2.3 C.4 & §4.2 Two-Wave Execution Protocol",
+      "resolution": "Pinned verbatim JS signatures and return payloads for admitOrQuarantineOfficialHtml, SAMPLE_L1_TRIAGE_QUESTIONS, ADHOC_PRODUCT_LABELS, buildAdHocAuthorRecords, buildExecutiveBriefViewModel, INSPECT_ACTIVE_TAB, CAPTURE_FORUM_TAB { targetUrl }, and shared DOM IDs, and mandated a Two-Wave Phase 4 execution barrier (Wave 1 code authoring -> Wave 2 Track 3 packaging, manifests, and chained LF blob SHA-1s)."
+    },
+    {
+      "id": "R-03",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 items 1–2",
+      "resolution": "Normalized single-integer versions ('14' -> '14.0') via normalizeAdHocVersion and set explicit item.version as the single deduplicated versionMentions entry in buildAdHocAuthorRecords so read-only reported-version-timeline.mjs returns SINGLE_REPORTED_VERSION on all 3 SAMPLE_L1_TRIAGE_QUESTIONS."
+    },
+    {
+      "id": "R-04",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 items 2–3",
+      "resolution": "Specified fetchProductRootIndexHtml in techdocs-scout.mjs (bypassing officialLocator), descending numeric (major, minor) hub link selection, persistence of resolvedAdHocEditions in run checkpoints, and versionInferredUnverified gating in forum-case-route.mjs and buildHarnessCaseBatch (forcing PRODUCT_OR_PATCH_FAMILY_CANDIDATES_UNVERIFIED and hasExactEditionEvidence = false)."
+    },
+    {
+      "id": "R-05",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 items 3–4",
+      "resolution": "Updated harness-run-store.mjs importRun() to accept isAdHocSourceUrl(c.forum_url) and updated agent-orchestrator.mjs appendFollowupCases() to preserve draft.inputs.adHocQuestions."
+    },
+    {
+      "id": "R-06",
+      "reviewer": "gf-readiness",
+      "severity": "NEEDS_CLARIFICATION",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 items 2 & 4",
+      "resolution": "Pinned single ad-hoc case ID rule c.id = author.adHocId (ADHOC-...) in buildHarnessCaseBatch and L1-TRIAGE/${c.id} in buildClientMatrixRows cell 0 to eliminate prefix duplication."
+    },
+    {
+      "id": "R-07",
+      "reviewer": "gf-readiness",
+      "severity": "NEEDS_CLARIFICATION",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 item 5, §2.2 B.3 item 1 & §2.4 D.2 item 2",
+      "resolution": "Added id='consent-callout-box' to harness.html consent label, corrected recipe ID reference to existing #mission-zero-scout, pinned #btn-jump-quick-triage in Live Console, and pinned exact rendered-text/literal scope for AC-05 Unicode '→' check."
+    },
+    {
+      "id": "R-08",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.1",
+      "resolution": "Added path-scoped -text rules for research-platform/frontend/original/**, research-platform/frontend/document-reader/*/assets/**, *.csv, *.woff, *.woff2, and *.jpg after *.css text eol=lf so all 263 CRLF/binary historical blobs remain byte-identical."
+    },
+    {
+      "id": "R-09",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.5 item 2",
+      "resolution": "Pinned the exact offline-reconstructible public-editorial-overlay/v1 schema for review-decisions.json (source_commit fa69f891..., source_projection_sha256 d10d0499...) and stdlib-only reviewed_projection + workbook_projection (zero openpyxl runtime dependency, REVIEWED_STYLED_WORKBOOK_SHA256 e3cdff5c...)."
+    },
+    {
+      "id": "R-10",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.5 item 3, §4.1 & §4.2 Track 3",
+      "resolution": "Moved research-platform/tests/test_combined_site_candidate.py to Track 3 (.as_posix() at line 144 + SHA-1 transition), excluded .pytest_cache in test_ehs_lifecycle.py, updated changed-path set assertions in all 3 preservation test files, and explicitly registered all 4 browser-harness/docs/* files in STUDIO_RELEASE_ADDITIONS_20261223."
+    },
+    {
+      "id": "R-11",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§4.3 AC-09",
+      "resolution": "Corrected mobile-evidence validator path to python -B research/mobile-software-evidence-20261106/validate.py and specified running research-platform unittests from inside research-platform/ using an external temp virtualenv ($env:TEMP\\zebra-rp-venv or /tmp/zebra-rp-venv) with requirements.lock installed."
+    },
+    {
+      "id": "R-12",
+      "reviewer": "gf-readiness",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.3 item 2 & §4.1",
+      "resolution": "Added browser-harness/DESIGN.md, Zebra_EMC_Run_Audit.json, historical .csv E2E human-review notes (keeping .csv and .xlsx in §4.1 Read-Only Invariants synchronized), and fenced 2026-12-07 v0.56.0 CWS submission receipt blocks in CWS_SUBMISSION_GUIDE.md and README.md to check_version_parity.py's historical allowlist."
+    },
+    {
+      "id": "R-13",
+      "reviewer": "gf-readiness",
+      "severity": "NEEDS_CLARIFICATION",
+      "status": "RESOLVED",
+      "section": "§2.5 E.2 item 3",
+      "resolution": "Relaxed ALLOWED_PAGES regex in build_cws_release.py to allow optional whitespace (const\\s+ALLOWED_PAGES\\s*=\\s*new\\s+Set...) and enforced count == 1 via must_sub."
+    },
+    {
+      "id": "HC-01",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1 A.1–A.2 & §2.5 E.2",
+      "resolution": "Guarded chrome.storage?.local?.setAccessLevel?.(...) with Promise.resolve().catch(), added frameIds:[0] fallback when first.documentId is absent in captureDoubleReadHtml, filtered moz-extension:// alongside chrome-extension:// in INSPECT_ACTIVE_TAB, switched shortcuts to Alt+Shift+Y / Alt+Shift+H, and neutralized _execute_action description in Firefox manifest."
+    },
+    {
+      "id": "HC-02",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1 A.2 item 3",
+      "resolution": "Updated INSPECT_ACTIVE_TAB to detect opaque external tabs (!t.url && !t.pendingUrl) when Zebra host permissions are ungranted even while Studio is focused in a Full Tab or Options tab, returning PERMISSION_NEEDED, and sorted fallback Zebra tabs by active status then (b.lastAccessed || 0)."
+    },
+    {
+      "id": "HC-03",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2 B.1 item 2 & §2.5 E.2 item 3",
+      "resolution": "Forbade silent consent auto-checking (halting before startRun and rendering #btn-inline-confirm-consent), added pre-flight API-key check when cfg.isExternalCloud is true before crawling TechDocs, and enforced match-count assertions (count >= 1) on every patch_cws_provider_defaults replacement."
+    },
+    {
+      "id": "HC-04",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.3 C.2 item 3",
+      "resolution": "Fixed #btn-confirm-reset-unknown in console-ui.mjs to resolve the OUTCOME_UNKNOWN stageName from run.stages / run.llmLedger / run.currentStage and pass (run.runId, stageName) to confirmResetUnknownStage."
+    },
+    {
+      "id": "HC-05b",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 item 4",
+      "resolution": "Updated harness-run-store.mjs importRun() to allow isAdHocSourceUrl(c.forum_url) matching /^urn:zebra-adhoc:ADHOC-[A-Za-z0-9_-]{4,40}$/ alongside https://developer.zebra.com."
+    },
+    {
+      "id": "HC-06b",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 item 1",
+      "resolution": "Raised buildHarnessCaseBatch maxCases validation upper bound in domain-skills.mjs from 10 to 25."
+    },
+    {
+      "id": "HC-07",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 items 2–3",
+      "resolution": "Added fetchProductRootIndexHtml bypassing officialLocator, persisted resolvedAdHocEditions in run state across TECHDOCS_SCOUT->RETRIEVER checkpoints, and routed inferred editions as PRODUCT_OR_PATCH_FAMILY_CANDIDATES_UNVERIFIED with hasExactEditionEvidence = false."
+    },
+    {
+      "id": "HC-08",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2 B.3 items 1–2 & §2.3 C.2 item 2",
+      "resolution": "Disabled all launch CTAs while RUNNING + added activeRunId re-entrancy guard in agent-orchestrator.mjs; added dirtyBeforeHydration flags in initConsole(); made pagehide/pageshow bfcache-safe when event.persisted === true."
+    },
+    {
+      "id": "HC-09",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.3 C.4 item 2",
+      "resolution": "Replaced aud.summary.mismatchPages with full-row Set calculation over aud.rows, off.rows, aud.conflicts, and off.conflicts up to WORKSPACE_LIMIT = 250, counting all 5 quarantine states (yielding 1 Docs, 3 Quarantined across the 4 canonical URLs)."
+    },
+    {
+      "id": "HC-10",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.3 C.4 item 1",
+      "resolution": "Checked audSnapshot.conflicts and offSnapshot.conflicts inside admitOrQuarantineOfficialHtml so re-capturing a mutated upstream URL returns admitted: false, state: 'CHANGED_SOURCE_REVIEW_REQUIRED'."
+    },
+    {
+      "id": "HC-11",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.4 D.1 items 1–3",
+      "resolution": "Switched .scheme-btn, .swatch-btn, .product-chip, and .swatch-dot borders to var(--line-strong) (>= 3.69:1) with dark-mode swatch fills, darkened light SVG chart bars (#B83B0A, #4D6100, #7A5900) and PENDING SVG node strokes (#75746E/#82827C) to >= 4.02:1, pinned .btn-ok:hover/.btn-danger:hover tokens (>= 7.16:1), and replaced hardcoded --accent-ikb-soft with var(--brand-soft)."
+    },
+    {
+      "id": "HC-12",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2 B.2 item 4, §2.4 D.2 item 3, §4.2 Track 3 & §4.3 AC-10",
+      "resolution": "Added overflow-wrap: anywhere on .case-card a, #inspector-link, .exec-brief-host a and max-inline-size: min(230px, 100%) on .btn-row select; rendered Ad-Hoc L1 / Developer Question badges in renderCaseCards and all Negative Control/Unresolved export sections; updated e2e_chrome_campus.py Step [7/11] to verify persistent consent, uncheck to test the Resume guard, then re-check and Resume."
+    },
+    {
+      "id": "HC-13",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.1, §2.5 E.5 & §4.3 AC-09",
+      "resolution": "Removed non-baseline build_case_exports.py and test_case_table.py from STUDIO_RELEASE_TRANSITIONS_20261223, moved test_combined_site_candidate.py to Track 3 (.as_posix()), updated both <tr> regexes in test_case_table.py, fixed AC-09 validate.py path and external venv command, specified Windows LF renormalization, and accounted for all 4 browser-harness/docs/* files."
+    },
+    {
+      "id": "HC-14",
+      "reviewer": "gf-critic",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.5 E.3, §2.5 E.4 & §4.1",
+      "resolution": "Allowlisted Read-Only Zebra_EMC_Run_Audit.json in check_version_parity.py and added --portal-html-only to build_final_vercel_portal.py (while updating line 316 to v0.58.0) so non-deterministic PDF and sibling binary assets remain untouched."
+    },
+    {
+      "id": "HC-15",
+      "reviewer": "gf-critic",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.5 E.2 items 4–5 & §2.5 E.6",
+      "resolution": "Expanded browser-harness-tests.yml paths: filter, added actions/setup-python@v5, sorted ZIP entries by POSIX path, switched cross-OS check to member-level uncompressed SHA-256 + SHA256SUMS + same-runner rebuild equality, and prevented --firefox from overwriting SHA256SUMS."
+    },
+    {
+      "id": "HC-16",
+      "reviewer": "gf-critic",
+      "severity": "NIT",
+      "status": "RESOLVED",
+      "section": "§2.0, §2.3 C.1 & §2.4 D.1",
+      "resolution": "Corrected Web Lock constant name to 'zebra-egm-harness-lock-v1' and updated §2.4 D.1 contrast table annotations to exact sRGB ratios."
+    }
+  ]
+}

@@ -1,14 +1,21 @@
-# Chrome Web Store (CWS) Submission Kit & Receipt — TechDocs Research Harness (`v0.56.0`)
+# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.59.0`)
 
-> **Submission Receipt (December 7, 2026 — America/Chicago):**
-> - **Status:** `Pending review` (automatic publishing after review enabled; visibility: `Public`, `All regions`, `Free of charge`)
+> **Active `v0.59.0` Release Packages:**
+> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip` (SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
+> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.59.0-firefox.zip` (`background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, neutral `_execute_action`)
+> - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
-> - **Submitted Package:** `techdocs-research-harness-v0.56.0-cws.zip` (`148.4 KB`, `35` files, SHA-256 `60fef84f75fc86a9fb5bdbb22749a2e7b7d3e15b316f2b6ca94b03b3b3aadf5b`)
 > - **Homepage URL:** `https://zebra-techdocs-practicum.vercel.app/`
 > - **Support URL:** `https://zebra-techdocs-practicum.vercel.app/#agent-progress`
 > - **Privacy Policy URL:** `https://zebra-techdocs-practicum.vercel.app/privacy-policy`
+
+<!-- historical-cws-receipt:start -->
+> **Historical v0.56.0 Submission Receipt (2026-12-07) — America/Chicago:**
+> - **Status at Initial Submission:** `Pending review` (automatic publishing after review enabled; visibility: `Public`, `All regions`, `Free of charge`)
+> - **Initial Submitted Package:** `techdocs-research-harness-v0.56.0-cws.zip` (`148.4 KB`, `35` files, SHA-256 `60fef84f75fc86a9fb5bdbb22749a2e7b7d3e15b316f2b6ca94b03b3b3aadf5b`)
 > - **Note:** Submission does not establish review approval or public availability until Google completes review. Existing `Agent Continue` listings (`v3.0.22` and `v3.0.20`) were left untouched.
+<!-- historical-cws-receipt:end -->
 
 Everything below is pre-verified against Chrome Web Store Manifest V3 policies (Zero Remotely Hosted Code, zero-wildcard HTTPS-only `optional_host_permissions`, Zero Private IPs/Localhost, Zero Leading Trademark Impersonation, Exact Pixel Dimensions for Icons/Screenshots/Promos, and Limited Use Privacy Disclosures).
 
@@ -20,8 +27,8 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 1. Open the **older duplicate** `Agent Continue` (`v3.0.20`, Created Nov 1) in the Chrome Web Store Developer Dashboard.
 2. Click the top-right **`...` (More)** menu -> **Unpublish** (keep your colleague's newer `Agent Continue` in Slot #1!).
 3. Unpublishing frees **Slot #2 immediately** so **+ New item** becomes active.
-4. Click **+ New item** and upload:
-   `browser-harness/cws-release/techdocs-research-harness-v0.56.0-cws.zip`
+4. Click **Package -> Upload new package** (or **+ New item**) and upload:
+   `browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip`
 
 ---
 
@@ -38,9 +45,9 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 ## Step 2 — Store Listing Tab (Copy-Paste Ready)
 
 - **Title (auto-populated from `manifest.json`):**
-  `TechDocs Research Harness · Multi-Agent Audit`
-- **Summary (120 chars, auto-populated from `manifest.json`):**
-  `Browser-native 9-role multi-agent research console for version-audited technical docs and public developer forum analysis.`
+  `Zebra TechDocs Assistant`
+- **Summary (auto-populated from `manifest.json`):**
+  `Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, and spot docs that need clearer wording locally in your browser.`
 - **Category:** `Developer Tools`
 - **Language:** `English (United States)`
 - **Detailed Description (Copy-Paste):**
@@ -109,10 +116,10 @@ TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into
 
 - **Reviewer Testing Instructions (Optional Notes to Reviewer — Highly Recommended!):**
   ```text
-  1. Click the toolbar icon to open the Side Panel console (or click "Open Full Tab").
-  2. Click "Load 10-Case EMC Corpus" or "Zero-URL Scout (4 Cases)" to populate bundled public developer forum examples locally in IndexedDB.
-  3. To run the full 9-role LLM workflow, select Google Gemini API or OpenAI API, paste any valid API key (stored RAM-only in chrome.storage.session), click "Probe /v1/models", check the public-data consent box, and click "Launch 9-Role Multi-Agent Research".
-  4. All runs persist locally in IndexedDB with Pause/Resume, interactive SVG stage inspection, Exact Source Quote Provenance Inspector highlighting, and local Markdown/CSV/XLSX/JSON exports. No external account or backend server is required.
+  1. Click the toolbar icon to open Zebra TechDocs Assistant in Chrome's Side Panel (or click "↗ Full View" in the top bar).
+  2. Switch to "Audit Forum Posts" and click "Run 10-Post Zebra Sample Study" or "Auto-Discover Sample (4 Posts)" to populate bundled public developer forum examples locally in browser storage, or use "Answer One Question" with any sample question.
+  3. Open "Settings" -> "AI Model Connection", select Google Gemini or OpenAI, paste any valid API key (stored in memory only via chrome.storage.session), click "Test Connection", return to "Ask & Audit", check the public-data confirmation box, and click "Start Audit ->".
+  4. Explore the interactive 3D Knowledge Map in "Knowledge Map", copy verified replies and inspect word-for-word source quotes in "Report & Replies", and export HTML, Markdown, CSV, Excel, or JSON locally. No external account or backend server is required.
   ```
 
 ---

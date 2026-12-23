@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="extension/icons/icon-128.png" alt="TechDocs Research Harness Icon" width="84" height="84" />
+<img src="extension/icons/icon-128.png" alt="Zebra TechDocs Assistant Icon" width="84" height="84" />
 
-# TechDocs Research Harness · Multi-Agent Audit (`v0.56.0`)
+# Zebra TechDocs Assistant (`v0.59.0`)
 
 <p>
-  <img src="https://img.shields.io/badge/Chrome-Manifest_V3-0284C7?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome MV3" />
-  <img src="https://img.shields.io/badge/EGM_Skills-v2.1.0-047857?style=flat-square" alt="EGM Skills v2.1.0" />
+  <img src="https://img.shields.io/badge/Chrome_%2B_Firefox-Manifest_V3-0284C7?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome & Firefox MV3" />
+  <img src="https://img.shields.io/badge/3D_Knowledge_Map-Zero_Dependencies-047857?style=flat-square" alt="3D Knowledge Map Zero Dependencies" />
   <img src="https://img.shields.io/badge/CWS_Item-fkjggallnfglobmgnmcjhhpbabpcdnbp-0F766E?style=flat-square" alt="CWS Item ID" />
-  <img src="https://img.shields.io/badge/Unit_%2B_CWS_Tests-27%2F27_PASS-16A34A?style=flat-square" alt="27/27 Tests Pass" />
+  <img src="https://img.shields.io/badge/Release-v0.59.0_Parity_Verified-16A34A?style=flat-square" alt="v0.59.0 Parity Verified" />
   <img src="https://img.shields.io/badge/Database_Cost-%240%2Fmonth-334155?style=flat-square" alt="$0/month DB Cost" />
 </p>
 
 <p>
-  <strong>Zero-build, zero-external-database Chrome Manifest V3 extension</strong> implementing a 9-role Elephant &amp; Goldfish Method (EGM) multi-agent research workflow with Zero-URL Autonomous TechDocs Scouting, stateless cold verification, pure-SVG analytics, and one-click client exports.
+  <strong>Zero-build, zero-external-database Chrome &amp; Firefox extension</strong> for getting official Zebra TechDocs answers, exploring a live interactive 3D Knowledge Map, and spotting documentation pages that need clearer wording locally in your browser.
 </p>
 
 </div>
@@ -22,55 +22,54 @@
 
 ## 1. Quick Start
 
-### Option A · Install via Chrome Web Store (Pending Review)
+### Option A · Install via Chrome Web Store or Deterministic Store Packages (`v0.59.0`)
 - **Listing:** [`https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`](https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp)
-- **Deterministic Store Package:** [`cws-release/techdocs-research-harness-v0.56.0-cws.zip`](cws-release/techdocs-research-harness-v0.56.0-cws.zip) (verified by [`cws-release/SHA256SUMS`](cws-release/SHA256SUMS))
+- **Deterministic Chrome Web Store Package (`--cws-pure`):** [`cws-release/techdocs-research-harness-v0.59.0-cws.zip`](cws-release/techdocs-research-harness-v0.59.0-cws.zip) (verified by [`cws-release/SHA256SUMS`](cws-release/SHA256SUMS))
+- **Deterministic Firefox 140+ MV3 Package (`--firefox`):** [`cws-release/techdocs-research-harness-v0.59.0-firefox.zip`](cws-release/techdocs-research-harness-v0.59.0-firefox.zip)
 
-### Option B · Load Unpacked in Chrome (`v120+`)
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Click **Load unpacked** and select `browser-harness/extension`.
-3. Click the toolbar icon to open the **Responsive Side Panel (`380px`, `0 px` horizontal overflow)** or click **Open Full Tab**.
-4. **3-Step Above-the-Fold Workflow:**
-   - **Step 1 — Load Cases:** Click **Load 10-Case EMC Corpus** or **Zero-URL Scout (4 Cases)** (or capture open tabs via **Capture Forum Tab** / **Discover Links** / **Capture TechDocs Tab**).
-   - **Step 2 — Connect Model:** Select **Google Gemini API (OpenAI-Compatible)** or **OpenAI API** with a RAM-only session key (or Northwestern Campus vLLM `c3dgx0:8000` in the local dev unpacked build) and click **Probe `/v1/models`**.
-   - **Step 3 — Authorize & Launch:** Check the public-data consent box and click **Launch 9-Role Multi-Agent Research**.
+### Option B · Load Unpacked Locally (Chrome `v120+` &amp; Firefox `140+`)
+See the step-by-step **[`LOAD-UNPACKED.md`](LOAD-UNPACKED.md)** guide for developer unpacked, CWS Pure unpacked, and Firefox `about:debugging` loading.
+1. Click the toolbar icon (or press **`Alt+Shift+Y`**) to open the **Responsive Side Panel (`360px`/`380px`, `0 px` horizontal overflow)**, or click **`↗ Full View`** in the top bar (or press **`Alt+Shift+H`**) to open a **Full Browser Tab**.
+2. Open **Settings** to paste your **Google Gemini** or **OpenAI** API key (stored in temporary browser memory only) and click **Test Connection**.
+3. Switch across the 4 plain-English views below!
 
 ---
 
-## 2. Nine Agent Roles (`EGM Skills v2.1.0`)
+## 2. Four Plain-English Views
 
-| # | Role | Responsibility |
-|---:|---|---|
-| **1** | `PLANNER` | Validates goal, EMC product scope, call budgets, and deduplicates prior forum URLs. |
-| **2** | `COLLECTOR` | Ingests author-only `developer.zebra.com` first posts (live fetch, Open-Tab DOM Capture on WAF 403, or snapshots) and explicit versioned TechDocs. |
-| **3** | `TECHDOCS_SCOUT` | Autonomously crawls exact-edition `techdocs.zebra.com` hubs (`/guide/`, `/api/`, `/csp/`, `/mx/`, `/faq/`, `/samples/`) when URLs are omitted and quarantines pages failing `PATH_CONTENT_VERSION_AGREE`. |
-| **4** | `RETRIEVER` | Extracts bounded `<= 850`-char windows with `sectionIndex`, `docBlockIndex`, SHA-256 digests, and exact `[start..end]` character offsets. |
-| **5** | `ANALYST` | Evaluates **Outcome A** (pre-post developer find & apply) and **Outcome B** (post-post grounded AI reply draft) per case. |
-| **6** | `GOLDFISH_REVIEWER` | Stateless cold review (`5A`) with physically zero exposure to `ANALYST` outputs—hunting counterexamples where existing docs suffice—followed by neutral `CLAIM_CRITIC` (`5B`). |
-| **7** | `QUALITY_GATE` | Enforces `>= 16`-char verbatim quote verification, scans uninspected sections, loops back to `TECHDOCS_SCOUT`/`RETRIEVER` on multi-page gaps, guards 4 overclaim rules, and caps patch-unverified/bare-EMDK cases at `UNRESOLVED`. |
-| **8** | `PATTERN_ANALYST` | Deduplicates by canonical forum URL and question SHA-256, canonicalizes cross-edition TechDocs lineages, enforces `>= 2` independent cases per pattern, and binds `NO_CHANGE` negative controls. |
-| **9** | `WRITER` | Synthesizes Markdown reports, copyable Outcome B reply drafts, side-by-side diffs validated by a mandatory Post-Writer HTML Provenance Gate, and 12-col CSV / 3-sheet OOXML `.xlsx` / Audit JSON exports. |
+| View | What You Can Do |
+|---|---|
+| **1. `Ask & Audit`** | Choose **Answer One Question** (pick a Zebra product, click a sample or enter your question, and get an official answer immediately) or **Audit Forum Posts** (run the 10-Post Zebra Sample Study, Auto-Discover Sample, or capture an open Zebra forum/TechDocs tab). Watch the live 5-step progress stepper and embedded mini 3D Knowledge Map update in real time. |
+| **2. `Knowledge Map`** | Explore the full interactive 3D orbital Knowledge Map (`All Orbits`, `Suggested Fixes`, `Ready Answers`, `Official Guides`, `Patterns`). Drag to orbit, zoom/fit, click any planet or guide moon, inspect verified summaries in the docked right-hand inspector, copy verified replies, open official guides, or jump straight to the full report card. |
+| **3. `Report & Replies`** | Read the 60-Second Summary, plain-English charts, Recurring Writing Patterns table, and case-by-case cards with one-click **Copy Reply**, green **"Leave current TechDocs page unchanged"** badges, side-by-side **"What TechDocs Says Today"** vs. **"Suggested Clearer Wording"** diffs, expandable verified source quotes, and HTML / Markdown / CSV / Excel / JSON exports. |
+| **4. `Settings`** | Configure **AI Model Connection** (Google Gemini, OpenAI, or custom endpoint), choose **Appearance** (`Clear Paper (Light)` / `Night Ink (Dark)` × `Klein Blue` / `Safety Orange` / `Citron Lime` / `Bauhaus Yellow`, all WCAG 2.1 AA verified), manage **Local Storage & Backup**, or expand **Advanced verification safeguards & activity log** when inspecting diagnostics. |
 
 ---
 
 ## 3. Build, Package & Test
 
 ```bash
-# Run all 27 unit + deterministic CWS Pure compliance tests
+# Run all core, 3D Knowledge Map, Studio UI, Zero-Jargon, and CWS/Firefox compliance tests
 node --test browser-harness/tests/*.test.mjs
+
+# Verify repository-wide v0.59.0 version parity
+python browser-harness/scripts/check_version_parity.py --expected 0.59.0
 
 # Build & validate byte-deterministic zero-wildcard CWS Pure ZIP + SHA256SUMS
 python browser-harness/scripts/build_cws_release.py --cws-pure
 
-# Full release pipeline: icons, promos, CWS Pure ZIP, real Chromium MV3 check & 5x 1280x800 PNGs
-python browser-harness/scripts/build_cws_release.py
+# Build & validate byte-deterministic Firefox 140+ MV3 ZIP (preserves SHA256SUMS)
+python browser-harness/scripts/build_cws_release.py --firefox
+
+# Regenerate plain-English v0.59.0 promo tiles & 5x 1280x800 RGB store screenshots
+python browser-harness/scripts/build_cws_release.py --store-assets-only
 ```
 
 ---
 
 ## 4. Client Usage Cost, Privacy & Architecture Details
 
-- **Database & Backend Server Cost:** **$0 / month** — 100% browser-local `IndexedDB` + `chrome.storage` (zero PostgreSQL, SQLite, vector DB, or backend server).
-- **LLM API Cost:** **~$0.01–$0.06** per 10-case run on Google Gemini / OpenAI flash/mini endpoints (`$0` API fee on enterprise self-hosted vLLM).
-- **RAM-Only Key Safety & PII Redaction:** Optional BYOK API keys reside strictly in `chrome.storage.session` (wiped on browser close, never persisted to IndexedDB or exports); emails, IPs, MACs, phone numbers, Bearer tokens, and XML passwords are redacted client-side before outbound model requests.
-- **Full Technical Design:** [`DESIGN.md`](DESIGN.md) · **Submission Kit & Receipt:** [`cws-release/CWS_SUBMISSION_GUIDE.md`](cws-release/CWS_SUBMISSION_GUIDE.md) · **Live Privacy Policy:** [https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
+- **Database & Backend Server Cost:** **$0 / month** — 100% browser-local storage (zero PostgreSQL, SQLite, vector DB, or backend server).
+- **AI Model Cost:** **~$0.01–$0.06** per 10-question batch on Google Gemini / OpenAI flash/mini endpoints (`$0` API fee on enterprise self-hosted endpoints).
+- **RAM-Only Key Safety & Privacy:** Optional API keys stay strictly in temporary session memory (wiped on browser close, never persisted to exports); emails, IPs, MACs, phone numbers, Bearer tokens, and XML passwords are redacted locally before outbound model requests.
+- **Local Loading Guide:** [`LOAD-UNPACKED.md`](LOAD-UNPACKED.md) · **Full Design Spec (`v0.59.0`):** [`docs/DESIGN-v0.59.0-KNOWLEDGE-UNIVERSE-AND-SIMPLE-UX.md`](docs/DESIGN-v0.59.0-KNOWLEDGE-UNIVERSE-AND-SIMPLE-UX.md) · **Submission Kit:** [`cws-release/CWS_SUBMISSION_GUIDE.md`](cws-release/CWS_SUBMISSION_GUIDE.md) · **Live Privacy Policy:** [https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)

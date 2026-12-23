@@ -17,6 +17,77 @@ export function captureOfficialDocument(html,input,doc=globalThis.document){
  return {...loc,title,editionMarker:expected,blocks,provenance:'VERSION_LABELLED_PUBLIC_HTML_TEXT_SNAPSHOT_NOT_RUNTIME_PROOF'}
 }
 export async function receiptForOfficialHtml(html,url,doc=globalThis.document){const body=captureOfficialDocument(html,url,doc),digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body))))].map(x=>x.toString(16).padStart(2,'0')).join('');return {...body,digest,capturedAt:new Date().toISOString()}}
+export const EDITION_MARKER_MISSING_ERROR = 'Exact edition marker not found in page content';
+
+export async function admitOrQuarantineOfficialHtml({
+  html,
+  url,
+  doc = globalThis.document,
+  auditStore,
+  officialStore,
+}) {
+  const cleanUrl = officialLocator(url).url;
+  const audit = await auditStore.append(html, cleanUrl, doc);
+  const audSnapshot = await auditStore.read();
+  if ((audSnapshot.conflicts || []).some((c) => c.url === audit.url)) {
+    const state = 'CHANGED_SOURCE_REVIEW_REQUIRED';
+    return {
+      admitted: false,
+      state,
+      url: audit.url,
+      audit,
+      receipt: null,
+      message: `Quarantined ${audit.url}: version audit returned ${state} (excluded from answer evidence).`,
+    };
+  }
+  if (audit.state !== 'PATH_CONTENT_VERSION_AGREE') {
+    return {
+      admitted: false,
+      state: audit.state,
+      url: audit.url,
+      audit,
+      receipt: null,
+      message: `Quarantined ${audit.url}: version audit returned ${audit.state} (excluded from answer evidence).`,
+    };
+  }
+  try {
+    const receipt = await officialStore.append(html, cleanUrl, doc);
+    const offSnapshot = await officialStore.read();
+    if ((offSnapshot.conflicts || []).some((c) => c.url === receipt.url)) {
+      const state = 'CHANGED_SOURCE_REVIEW_REQUIRED';
+      return {
+        admitted: false,
+        state,
+        url: receipt.url,
+        audit,
+        receipt: null,
+        message: `Quarantined ${receipt.url}: version audit returned ${state} (excluded from answer evidence).`,
+      };
+    }
+    return {
+      admitted: true,
+      state: 'PATH_CONTENT_VERSION_AGREE',
+      url: receipt.url,
+      audit,
+      receipt,
+      message: `Captured exact-edition TechDocs: ${receipt.title} (${receipt.edition})`,
+    };
+  } catch (err) {
+    if (String(err?.message || '') === EDITION_MARKER_MISSING_ERROR) {
+      const state = 'BODY_EDITION_MARKER_MISSING';
+      return {
+        admitted: false,
+        state,
+        url: audit.url,
+        audit,
+        receipt: null,
+        message: `Quarantined ${audit.url}: version audit returned ${state} (excluded from answer evidence).`,
+      };
+    }
+    throw err;
+  }
+}
+
 export async function fetchOfficialHtml(input,{fetchFn=globalThis.fetch,signal}={}){
  const {url}=officialLocator(input),timeout=AbortSignal.timeout(15000),combined=signal?AbortSignal.any([signal,timeout]):timeout;
  const r=await fetchFn(url,{method:'GET',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:combined});

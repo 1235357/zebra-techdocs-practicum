@@ -1,0 +1,36 @@
+* text=auto eol=lf
+
+*.py text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.svg text eol=lf
+*.xml text eol=lf
+*.drawio text eol=lf
+*.txt text eol=lf
+SHA256SUMS text eol=lf
+
+# Preserve frozen historical CRLF stylesheets (61 files) & RFC-4180 CRLF CSV exports byte-for-byte
+research-platform/frontend/original/forum/assets/*.css -text -eol
+research-platform/frontend/document-reader/*/assets/** -text -eol
+research-platform/frontend/document-reader/*.csv -text -eol
+browser-harness/deliverables/*.csv -text -eol
+
+# Binary fonts, images, archives, media, and Office/PDF deliverables
+*.woff -text -eol
+*.woff2 -text -eol
+*.png -text -eol
+*.jpg -text -eol
+*.jpeg -text -eol
+*.webp -text -eol
+*.ico -text -eol
+*.pdf -text -eol
+*.xlsx -text -eol
+*.zip -text -eol
+*.mp4 -text -eol

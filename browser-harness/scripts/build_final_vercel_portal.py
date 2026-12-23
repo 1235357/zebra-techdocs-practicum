@@ -313,7 +313,7 @@ def build_final_pdf_html() -> str:
   </div>
 
   <h2>6. Optional Reusable Chrome Extension — Cost, Privacy &amp; Upkeep</h2>
-  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome extension (<code>TechDocs Research Harness v0.56.0</code>).</p>
+  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.59.0</code>).</p>
   <table>
     <thead>
       <tr><th style="width:27%">Operational Question</th><th style="width:37%">How It Works</th><th style="width:36%">Cost, Privacy &amp; Upkeep for Zebra</th></tr>
@@ -327,7 +327,7 @@ def build_final_pdf_html() -> str:
       <tr>
         <td><strong>What AI model &amp; data does it use?</strong></td>
         <td>Connects over HTTPS to Zebra's own <strong>Google Gemini</strong> or <strong>OpenAI</strong> API key (held in temporary memory only and cleared when Chrome closes).</td>
-        <td><strong>~$0.01–$0.05 per 10 forum questions</strong>. Sends <strong>strictly public</strong> forum &amp; TechDocs text—zero internal Zebra data or SPR tickets.</td>
+        <td><strong>~$0.01–$0.05 per 10 forum questions</strong>. Sends <strong>strictly public</strong> forum &amp; TechDocs text—zero internal Zebra data or internal support tickets.</td>
       </tr>
       <tr>
         <td><strong>How does it avoid bad doc edits?</strong></td>
@@ -617,7 +617,7 @@ def build_upgraded_findings_section() -> str:
         '<li><strong>Check the document.</strong> For uploads, the Target URI rule calls the destination a source.<span role="img" aria-label="Upload from the device file to the remote server. Target URI identifies the destination." class="zux-direction-box"><span>Device file<br><strong>Source</strong></span><span aria-hidden="true" class="zux-direction-arrow">→</span><span>Remote server<br><strong>Target URI</strong></span></span> <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Inspect the proposed edit (StageNow 5.4).</a> This edit clarifies the upload direction. It leaves the address format and folder placement unresolved.</li>'
         '<li><strong>Review the decision.</strong> StageNow File Manager: priority documentation correction candidate, approval pending. The current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">5.14 Target URI section</a> describes an upload destination but calls it a source-file URI. <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Compare the original and proposed wording for StageNow 5.4</a>. Confirm the upload syntax for your version with engineering. No device behavior is verified. <a href="/document-reader/zebra-cases.xlsx" download>Optional: download all case evidence (.xlsx)</a>.</li>'
         '</ol>'
-        '<p><strong>For a new live analysis:</strong> v0.56.0 is a submitted candidate; independent installation and external-customer operation are not verified. A model connection, explicit authorization, and human review are needed. Do not assume campus infrastructure is available.</p>'
+        '<p><strong>For a new live analysis:</strong> <code>Zebra TechDocs Assistant v0.59.0</code> offers four plain-English views (<code>Ask &amp; Audit</code>, <code>Knowledge Map</code>, <code>Report &amp; Replies</code>, <code>Settings</code>), a live 3D Knowledge Map tracking progress across matching official TechDocs guides, and one-click cited replies with a 60-second report. It is a candidate package pending store review; independent installation and external-customer operation are not yet verified. A model connection, explicit authorization, and human review are needed. Do not assume campus infrastructure is available.</p>'
         '</div>'
 
         '<h3 class="subhead-clean">Answers to Zebra\'s practical cost, privacy &amp; maintenance questions</h3>'
@@ -630,10 +630,10 @@ def build_upgraded_findings_section() -> str:
         '</div>'
 
         '<details class="research-detail">'
-        '<summary>Historical prototype screenshots (not the current installed experience)</summary>'
+        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.59.0)</summary>'
         '<div class="gallery-grid">'
-        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Chrome extension workspace showing automatic TechDocs page discovery and step-by-step quote verification"><span class="zux-shot-cta">Open full-size workspace screenshot (new tab)</span></a><figcaption><strong>Step-by-step workspace in Chrome:</strong> Paste public forum URLs (or capture an open tab), connect a Google Gemini or OpenAI API key, and review suggested version-specific evidence. The screenshot is from a prototype.</figcaption></figure>'
-        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Chrome extension showing Outcome 1 and Outcome 2 summary charts, copyable doc-cited forum reply draft, and exact source quote highlight"><span class="zux-shot-cta">Open full-size review results screenshot (new tab)</span></a><figcaption><strong>Copy-ready forum replies &amp; quote verification:</strong> Highlights cases where existing docs already answer clearly, provides a one-click doc-cited forum reply draft, and presents source excerpts for reviewer verification.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.59.0 interactive 3D Knowledge Map showing questions, official TechDocs guides, and writing patterns"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Interactive 3D Knowledge Map in Chrome &amp; Firefox:</strong> Ask one question or audit public forum posts, connect a Google Gemini or OpenAI API key, and inspect how questions, matching official TechDocs guides, and writing patterns connect in real time.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.59.0 plain-English Report and Replies view showing ready-to-copy doc-cited forum answers and source verification"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>Plain-English replies &amp; quote verification:</strong> Highlights cases where existing docs already answer clearly, provides one-click copyable doc-cited replies, and presents verified official TechDocs excerpts for reviewer inspection.</figcaption></figure>'
         '</div>'
         '</details>'
 

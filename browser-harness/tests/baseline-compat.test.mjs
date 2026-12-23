@@ -19,21 +19,45 @@ import {
 import { interpretReportedVersions } from '../extension/reported-version-timeline.mjs';
 import { routeAuthorCases } from '../extension/forum-case-route.mjs';
 import { selectIntentSections, splitSections } from '../extension/intent-section-selection.mjs';
-import { officialLocator, captureOfficialDocument } from '../extension/official-document-intake.mjs';
+import {
+  officialLocator,
+  captureOfficialDocument,
+  EDITION_MARKER_MISSING_ERROR,
+  admitOrQuarantineOfficialHtml,
+} from '../extension/official-document-intake.mjs';
+import { openOfficialDocumentStore } from '../extension/official-document-store.mjs';
+import { openVersionAuditStore } from '../extension/version-audit-store.mjs';
 import { auditVersionLabelHtml } from '../extension/version-label-audit.mjs';
 import { adjudicateClaimLedger } from '../extension/claim-evidence-gate.mjs';
 import { reviewClaimScope } from '../extension/claim-scope-skills.mjs';
-import { createMinimalDomDocument } from './test-helpers.mjs';
+import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.56.0 adheres to strict MV3 CSP, required CWS icons, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v0.59.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '0.56.0');
+  assert.equal(manifest.name, 'Zebra TechDocs Assistant');
+  assert.equal(manifest.short_name, 'TechDocs Helper');
+  assert.equal(manifest.version, '0.59.0');
+  assert.equal(manifest.action?.default_title, 'Open Zebra TechDocs Assistant');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
+  assert.deepEqual(manifest.options_ui, { page: 'harness.html', open_in_tab: true });
+  assert.deepEqual(manifest.commands?._execute_action?.suggested_key, {
+    default: 'Alt+Shift+Y',
+    mac: 'Alt+Shift+Y',
+  });
+  assert.equal(manifest.commands?._execute_action?.description, 'Open Zebra TechDocs Assistant');
+  assert.deepEqual(manifest.commands?.['open-studio-tab']?.suggested_key, {
+    default: 'Alt+Shift+H',
+    mac: 'Alt+Shift+H',
+  });
+  assert.equal(
+    manifest.commands?.['open-studio-tab']?.description,
+    'Open Zebra TechDocs Assistant in a full tab'
+  );
   assert.ok(!manifest.host_permissions, 'Zero install-time host_permissions');
   for (const sz of ['16', '32', '48', '128']) {
     assert.ok(manifest.icons?.[sz], `Missing icon size ${sz} in manifest.json`);
@@ -55,9 +79,12 @@ test('manifest.json v0.56.0 adheres to strict MV3 CSP, required CWS icons, zero 
 
   const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
   const consoleUiJs = await fs.readFile(path.join(extDir, 'console-ui.mjs'), 'utf8');
+  const studioArtJs = await fs.readFile(path.join(extDir, 'studio-art.mjs'), 'utf8');
   assert.ok(!/\sstyle\s*=/i.test(harnessHtml), 'harness.html must not contain inline style attributes');
   assert.ok(!/\.innerHTML\b/.test(consoleUiJs), 'console-ui.mjs must not use innerHTML');
+  assert.ok(!/\.innerHTML\b/.test(studioArtJs), 'studio-art.mjs must not use innerHTML');
   assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(consoleUiJs), 'console-ui.mjs must not set inline style attributes');
+  assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(studioArtJs), 'studio-art.mjs must not set inline style attributes');
 });
 
 test('classic-harness.html preserves legacy 0.53 workspace and background.js authorizes both consoles', async () => {
@@ -168,4 +195,115 @@ test('baseline forum routing, version timeline, and intent section selection rem
     [{ digest: 'e', evidence: { edition: '15.0', operation: 'GET_CONFIG', url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/' } }]
   );
   assert.equal(route[0].state, 'SOURCE_CANDIDATES_REQUIRE_APPLICABILITY_REVIEW');
+});
+
+test('admitOrQuarantineOfficialHtml enforces unified quarantine across 4 canonical TechDocs URLs and multi-digest conflicts (AC-04)', async () => {
+  assert.equal(EDITION_MARKER_MISSING_ERROR, 'Exact edition marker not found in page content');
+  const idb = createMemoryIndexedDB();
+  const doc = createMinimalDomDocument();
+  const auditStore = await openVersionAuditStore(idb, { limit: 250 });
+  const officialStore = await openOfficialDocumentStore(idb, { limit: 250 });
+
+  try {
+    // 1. ehs/2-8/guide/settings/ -> admitted (body edition marker agrees)
+    const ehs28Html =
+      '<html><head><title>EHS 2.8 Settings</title></head><body><h1>Enterprise Home Screen 2.8</h1><h2 id="linkremoval">Link Removal</h2><p>Remove default web links in enterprisehomescreen.xml.</p></body></html>';
+    const r1 = await admitOrQuarantineOfficialHtml({
+      html: ehs28Html,
+      url: 'https://techdocs.zebra.com/ehs/2-8/guide/settings/',
+      doc,
+      auditStore,
+      officialStore,
+    });
+    assert.equal(r1.admitted, true);
+    assert.equal(r1.state, 'PATH_CONTENT_VERSION_AGREE');
+    assert.ok(r1.receipt && r1.receipt.edition === '2.8');
+
+    // 2. stagenow/5-4/csp/file/ -> header-only edition label, body lacks exact marker -> BODY_EDITION_MARKER_MISSING
+    const sn54HeaderOnlyHtml =
+      '<html><head><title>File Manager - StageNow 5.4</title></head><body><header><button class="dropdown-toggle">StageNow 5.4</button><ul class="dropdown-menu"><li>5.14</li></ul></header><h1>File Manager</h1><p>Transfers files onto the device.</p></body></html>';
+    const r2 = await admitOrQuarantineOfficialHtml({
+      html: sn54HeaderOnlyHtml,
+      url: 'https://techdocs.zebra.com/stagenow/5-4/csp/file/',
+      doc,
+      auditStore,
+      officialStore,
+    });
+    assert.equal(r2.admitted, false);
+    assert.equal(r2.state, 'BODY_EDITION_MARKER_MISSING');
+    assert.equal(r2.receipt, null);
+
+    // 3. emdk-for-xamarin/8-0/guide/about/ -> multiple conflicting visible edition labels -> MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED
+    const xam80MultiHtml =
+      '<html><head><title>About EMDK for Xamarin 8.0</title></head><body><h1>EMDK for Xamarin 8.0</h1><p>EMDK for Xamarin 7.0</p><p>Overview of EMDK for Xamarin.</p></body></html>';
+    const r3 = await admitOrQuarantineOfficialHtml({
+      html: xam80MultiHtml,
+      url: 'https://techdocs.zebra.com/emdk-for-xamarin/8-0/guide/about/',
+      doc,
+      auditStore,
+      officialStore,
+    });
+    assert.equal(r3.admitted, false);
+    assert.equal(r3.state, 'MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED');
+    assert.equal(r3.receipt, null);
+
+    // 4. ehs/8-0/guide/about/ -> multiple conflicting visible edition labels -> MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED
+    const ehs80MultiHtml =
+      '<html><head><title>About EHS 8.0</title></head><body><h1>Enterprise Home Screen 8.0</h1><p>Enterprise Home Screen 7.0</p><p>Overview of Enterprise Home Screen.</p></body></html>';
+    const r4 = await admitOrQuarantineOfficialHtml({
+      html: ehs80MultiHtml,
+      url: 'https://techdocs.zebra.com/ehs/8-0/guide/about/',
+      doc,
+      auditStore,
+      officialStore,
+    });
+    assert.equal(r4.admitted, false);
+    assert.equal(r4.state, 'MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED');
+    assert.equal(r4.receipt, null);
+
+    // Exact workspace tally across the 4 canonical URLs: 1 admitted, 3 quarantined
+    const audSnap = await auditStore.read();
+    const offSnap = await officialStore.read();
+    const conflictUrls = new Set([
+      ...(audSnap.conflicts || []).map((c) => c.url),
+      ...(offSnap.conflicts || []).map((c) => c.url),
+    ]);
+    const agreedAuditUrls = new Set(
+      (audSnap.ready || [])
+        .filter((r) => r.state === 'PATH_CONTENT_VERSION_AGREE' && !conflictUrls.has(r.url))
+        .map((r) => r.url)
+    );
+    const validDocs = (offSnap.ready || []).filter(
+      (d) => agreedAuditUrls.has(d.url) && !conflictUrls.has(d.url)
+    );
+    const validDocUrls = new Set(validDocs.map((d) => d.url));
+    const allEvaluatedUrls = new Set([
+      ...(audSnap.rows || []).map((r) => r.url),
+      ...(offSnap.rows || []).map((r) => r.url),
+      ...conflictUrls,
+    ]);
+    let quarantinedCount = 0;
+    for (const u of allEvaluatedUrls) {
+      if (!validDocUrls.has(u)) quarantinedCount += 1;
+    }
+    assert.equal(validDocs.length, 1);
+    assert.equal(quarantinedCount, 3);
+
+    // 5. Mutating a previously admitted URL produces CHANGED_SOURCE_REVIEW_REQUIRED conflict quarantine
+    const mutatedEhs28Html =
+      '<html><head><title>EHS 2.8 Settings</title></head><body><h1>Enterprise Home Screen 2.8</h1><h2 id="linkremoval">Link Removal</h2><p>Upstream page text changed silently.</p></body></html>';
+    const r5 = await admitOrQuarantineOfficialHtml({
+      html: mutatedEhs28Html,
+      url: 'https://techdocs.zebra.com/ehs/2-8/guide/settings/',
+      doc,
+      auditStore,
+      officialStore,
+    });
+    assert.equal(r5.admitted, false);
+    assert.equal(r5.state, 'CHANGED_SOURCE_REVIEW_REQUIRED');
+    assert.equal(r5.receipt, null);
+  } finally {
+    auditStore.close();
+    officialStore.close();
+  }
 });

@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "TechDocs Research Harness \u00b7 Multi-Agent Audit",
-  "short_name": "TechDocs Harness",
-  "version": "0.56.0",
+  "name": "Zebra TechDocs Assistant",
+  "short_name": "TechDocs Helper",
+  "version": "0.59.0",
   "minimum_chrome_version": "120",
-  "description": "Browser-native 9-role multi-agent research console for version-audited technical docs and public developer forum analysis.",
+  "description": "Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, and spot docs that need clearer wording locally in your browser.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -22,7 +22,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Open TechDocs Research Harness",
+    "default_title": "Open Zebra TechDocs Assistant",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -31,6 +31,26 @@
   },
   "side_panel": {
     "default_path": "harness.html"
+  },
+  "options_ui": {
+    "page": "harness.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+Y",
+        "mac": "Alt+Shift+Y"
+      },
+      "description": "Open Zebra TechDocs Assistant"
+    },
+    "open-studio-tab": {
+      "suggested_key": {
+        "default": "Alt+Shift+H",
+        "mac": "Alt+Shift+H"
+      },
+      "description": "Open Zebra TechDocs Assistant in a full tab"
+    }
   },
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://api.openai.com https://generativelanguage.googleapis.com; frame-src 'none'; base-uri 'none'"

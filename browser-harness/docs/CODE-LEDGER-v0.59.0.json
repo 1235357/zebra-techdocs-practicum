@@ -1,0 +1,181 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.59.0",
+  "designSpec": "browser-harness/docs/DESIGN-v0.59.0-KNOWLEDGE-UNIVERSE-AND-SIMPLE-UX.md",
+  "designSha256": "ad238c0512c084d68c433d2989a5847db068870dbc2d35a27b3e737ba839cc8d",
+  "designLedger": "browser-harness/docs/DESIGN-LEDGER-v0.59.0.json",
+  "status": "VERIFIED_PASS",
+  "tracks": {
+    "track1_impl_core": {
+      "owner": "impl-core",
+      "fileCount": 7,
+      "status": "FROZEN",
+      "files": [
+        "browser-harness/extension/manifest.json",
+        "browser-harness/extension/universe-model.mjs",
+        "browser-harness/extension/harness-exporter.mjs",
+        "browser-harness/tests/universe-model.test.mjs",
+        "browser-harness/tests/baseline-compat.test.mjs",
+        "browser-harness/tests/harness-hooks.test.mjs",
+        "browser-harness/tests/orchestrator-v58.test.mjs"
+      ]
+    },
+    "track2_impl_ui": {
+      "owner": "impl-ui",
+      "fileCount": 7,
+      "status": "FROZEN",
+      "files": [
+        "browser-harness/extension/harness.html",
+        "browser-harness/extension/console.css",
+        "browser-harness/extension/universe-canvas.mjs",
+        "browser-harness/extension/studio-art.mjs",
+        "browser-harness/extension/console-ui.mjs",
+        "browser-harness/tests/studio-ui-v58.test.mjs",
+        "browser-harness/tests/studio-ui-v59.test.mjs"
+      ]
+    },
+    "track3_impl_release": {
+      "owner": "impl-release",
+      "fileCount": 39,
+      "status": "FROZEN",
+      "packages": {
+        "cwsPureZip": "browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip",
+        "cwsPureSha256": "2b06b7b99f47514016bd327bd69f75bf7576b1dcda11f976c914c2671e093130",
+        "firefoxZip": "browser-harness/cws-release/techdocs-research-harness-v0.59.0-firefox.zip",
+        "firefoxSha256": "d908627905f3d6d627b064efec77ca6cb5a651f1fd3b0e39b9483bfc9723d9eb"
+      }
+    }
+  },
+  "verification": {
+    "verifier": "gf-code-v59",
+    "meanCodeReviewVerdict": "PASS (0 BLOCKER, 0 MAJOR)",
+    "automatedSuites": {
+      "browserHarnessNodeTests": "60/60 PASS",
+      "rootDemoNodeTests": "40/40 PASS",
+      "researchPlatformFrontendNodeTests": "118/118 PASS (app.js syntax OK)",
+      "versionParityCheck": "check_version_parity.py --expected 0.59.0 OK (exit 0)",
+      "mobileSoftwareEvidenceValidate": "PASS_FIXED_SNAPSHOT_STRUCTURE + 7/7 POSIX manifest SHA-256 verified",
+      "researchPlatformPythonTests": "71/71 PASS (preservation/manifest/SHA-1/export/frozen-blob) + verify_local_http.py PASS (exit 0)"
+    },
+    "liveE2e": {
+      "timestamp": "2026-12-23T19:08:40Z",
+      "mode": "live_llm",
+      "status": "ALL_E2E_ACCEPTANCE_CHECKS_PASSED",
+      "extensionId": "dakonaacalicdbammcemdfdiggpiagph",
+      "providerProbe": "Connected: nvidia/Qwen3.8-Flash-Next-FP4-Local responded in 8 ms.",
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "actionBadgeClean": true,
+      "zeroOverflowWidths": [
+        360,
+        380,
+        1280,
+        1440,
+        1460
+      ],
+      "jargonHits": 0,
+      "openTabQuarantine4Urls": "0 Forum Posts \u00b7 1 Official Guides (3 Held for Version Check)",
+      "openTabLiveTechDocs": {
+        "datawedge14": "PATH_CONTENT_VERSION_AGREE",
+        "ehs28": "BODY_EDITION_MARKER_MISSING"
+      },
+      "singleQuestionRun": "Run: f8624394 \u00b7 Stage: DONE \u00b7 AI Calls: 10/32 \u00b7 Verify Passes: 2/2 \u00b7 quoteHighlightedChars: 57",
+      "scenarioAUniverseCanvas": "976x545 (128 buckets, 6447 non-bg px)",
+      "pauseReloadRecovery": {
+        "beforeReload": "Paused",
+        "afterReload": "Paused",
+        "consentPersisted": true
+      },
+      "live10CaseRun": "Run: a3a7b375 \u00b7 Stage: DONE \u00b7 AI Calls: 4/28 \u00b7 Verify Passes: 0/1 \u00b7 Guides Found: 3 \u00b7 quoteHighlightedChars: 66",
+      "diagnostics": {
+        "hookCards": 9,
+        "lockedSafetyHooks": 3,
+        "skillCards": 12,
+        "liveHookLedgerRows": 31
+      },
+      "exportsVerified": 6,
+      "workspaceBackupBytes": 1051492
+    },
+    "liveE2eR2": {
+      "timestamp": "2026-12-23T19:30:27Z",
+      "mode": "live_llm",
+      "status": "ALL_E2E_ACCEPTANCE_CHECKS_PASSED",
+      "extensionId": "dakonaacalicdbammcemdfdiggpiagph",
+      "providerProbe": "Connected: nvidia/Qwen3.8-Flash-Next-FP4-Local responded in 9 ms.",
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "actionBadgeClean": true,
+      "zeroOverflowWidths": [
+        360,
+        380,
+        1280,
+        1440,
+        1460
+      ],
+      "jargonHits": 0,
+      "singleQuestionRun": "Run: ab1fb7cd \u00b7 12/32 calls \u00b7 57-char quote highlight",
+      "scenarioARun": "Run: d4337a44 \u00b7 Guides Found: 8 \u00b7 9/18 calls \u00b7 976x545 (6422 non-bg px)",
+      "scenarioBRun": "Run: 7e150ef7 \u00b7 Pause -> Reload -> Consent Persisted -> Resume -> Complete \u00b7 4/28 calls \u00b7 66-char quote highlight",
+      "diagnostics": {
+        "hookCards": 9,
+        "lockedSafetyHooks": 3,
+        "skillCards": 12,
+        "liveHookLedgerRows": 31
+      },
+      "exportsVerified": 6,
+      "workspaceBackupBytes": 1057958
+    },
+    "blindVisualColdRead": {
+      "reviewer": "gf-visual-v59-r2",
+      "verdict": "PASS (verdict: no_blockers)",
+      "inspectedPngs": "24/24",
+      "counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 2,
+        "low": 2
+      },
+      "forbiddenTokenHits": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "E2E-B1",
+      "severity": "BLOCKER",
+      "file": "browser-harness/tests/e2e_chrome_campus.py",
+      "summary": "verify_live_techdocs_open_tab and verify_four_canonical_quarantine_urls did not click #btn-active-tab-cta ('Connect Active Tab') when #btn-detect-open-tab was hidden under PERMISSION_NEEDED.",
+      "status": "RESOLVED",
+      "resolvedIn": "#57",
+      "resolution": "Added refresh_active_tab_bar(page) handling both #btn-detect-open-tab and #btn-active-tab-cta plus wait_for_function for #active-tab-kind-pill containing 'Official Guide'."
+    },
+    {
+      "id": "E2E-M1",
+      "severity": "MAJOR",
+      "file": "browser-harness/tests/e2e_chrome_campus.py",
+      "summary": "Live provider probe resolved prematurely on synchronous 'Testing AI connection\u2026' text and pre-probe 'AI Ready' pill; Scenario B reload needed explicit wait for persisted #input-public-consent.",
+      "status": "RESOLVED",
+      "resolvedIn": "#57",
+      "resolution": "Waited for non-Testing #provider-alert on campus_alt_https, waited for 'Connected:' alert + 'AI Ready' pill on campus_c3dgx0, and added explicit wait_for_function for #input-public-consent.checked after Scenario B reload."
+    }
+  ],
+  "visualPassFixes": {
+    "sourceFeedback": "#63 (gf-visual-v59)",
+    "resolvedIds": [
+      "V59-VIS-01",
+      "V59-VIS-02",
+      "V59-VIS-03",
+      "V59-VIS-04",
+      "V59-VIS-05",
+      "V59-VIS-06",
+      "V59-VIS-07",
+      "V59-VIS-08",
+      "V59-VIS-09",
+      "V59-VIS-10"
+    ],
+    "status": "VERIFIED_PASS",
+    "verifiedBy": [
+      "gf-code-v59 (#72)",
+      "gf-visual-v59-r2 (#73)"
+    ]
+  }
+}

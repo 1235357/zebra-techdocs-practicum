@@ -1,283 +1,524 @@
 <!doctype html>
-<html lang="en">
+<!-- Zebra TechDocs Assistant v0.59.0 -->
+<html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TechDocs Research Harness · Multi-Agent Audit (v0.56.0)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zebra TechDocs Assistant</title>
   <link rel="stylesheet" href="console.css">
-  <script type="module" src="console-ui.mjs"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-group">
-      <span class="brand-title">Zebra TechDocs · Pattern &amp; Evidence Assistant</span>
-      <span class="version-tag">v0.56.0 · MV3 Local</span>
-      <span id="provider-pill" class="pill">LLM: Unchecked</span>
-      <span id="run-status-pill" class="pill">Idle</span>
-    </div>
-    <div class="topbar-actions">
-      <button type="button" id="btn-open-full-tab">Open Full Tab</button>
-      <a class="top-link" href="classic-harness.html">Classic 0.53 Workspace</a>
-    </div>
-  </header>
-
-  <main class="layout-grid">
-    <!-- Left Column: Quick-Start Sources, API Key / Campus LLM & Launch Above-the-Fold -->
-    <div class="col-stack">
-      <section class="card" aria-labelledby="heading-mission">
-        <h2 id="heading-mission">
-          <span>1. Quick Start &amp; Public EMC Sources</span>
-          <span id="workspace-counts-pill" class="pill">0 Forum · 0 Docs</span>
-        </h2>
-        <p class="muted">Zero-database browser workspace. Load public Zebra EMC forum posts or capture directly from open tabs.</p>
-
-        <div class="btn-row">
-          <button type="button" id="btn-try-one-case" class="btn-ok">Try 1 Public Case</button>
-          <button type="button" id="btn-load-public-pack">Load 10-Case EMC Corpus</button>
-          <button type="button" id="btn-load-zero-url-scout" class="btn-info">Zero-URL Scout (4 Cases)</button>
+  <div class="app-shell">
+    <header class="app-topbar" aria-label="Zebra TechDocs Assistant Header">
+      <div class="topbar-brand">
+        <div id="studio-brand-mark" aria-hidden="true"></div>
+        <div class="topbar-brand-text">
+          <h1 class="app-title">Zebra TechDocs Assistant</h1>
+          <p class="app-subtitle">Official answers &amp; doc improvement checks</p>
         </div>
-        <div class="btn-row">
-          <button type="button" id="btn-capture-forum-tab">Capture Forum Tab</button>
-          <button type="button" id="btn-discover-forum-links">Discover Links</button>
-          <button type="button" id="btn-capture-techdocs-tab">Capture TechDocs Tab</button>
-        </div>
+      </div>
 
-        <label class="checkbox-row">
-          <input type="checkbox" id="input-auto-scout" checked>
-          <span><strong>Autonomous TechDocs Scout:</strong> Auto-crawl exact-edition <code>techdocs.zebra.com</code> hubs when TechDocs URLs are omitted</span>
-        </label>
+      <div class="topbar-actions">
+        <button id="provider-pill" class="pill pill-btn" type="button">Set up AI Key</button>
+        <span id="run-status-pill" class="pill">Ready</span>
+        <button id="btn-open-full-tab" class="btn-sm" type="button">↗ Full View</button>
+      </div>
+    </header>
 
-        <details id="details-advanced-scope" class="compact-details">
-          <summary>Customize Goal, URLs, Product Scope &amp; Budget</summary>
-          <label class="field-label" for="input-goal">Research Goal</label>
-          <textarea id="input-goal" rows="3" maxlength="1000">Evaluate Zebra EMC developer forum first-posts against exact-edition TechDocs: separate pre-post developer find/apply barriers (Outcome A) from post-post grounded AI answerability (Outcome B), synthesize recurring cross-case documentation patterns (>=2 independent cases), identify negative controls where existing docs suffice, and withhold edits when version/patch applicability is unverified.</textarea>
+    <nav class="app-nav" aria-label="Primary Navigation">
+      <button id="nav-console" class="app-nav-btn" type="button" data-nav-view="console" aria-current="page">
+        <span class="nav-label" data-icon-slot="bolt">Ask &amp; Audit</span>
+      </button>
+      <button id="nav-universe" class="app-nav-btn" type="button" data-nav-view="universe">
+        <span class="nav-label" data-icon-slot="universe">Knowledge Map</span>
+      </button>
+      <button id="nav-reports" class="app-nav-btn" type="button" data-nav-view="reports">
+        <span class="nav-label" data-icon-slot="reports">Report &amp; Replies</span>
+        <span id="nav-badge-cases" class="nav-count" hidden>0</span>
+      </button>
+      <button id="nav-settings" class="app-nav-btn" type="button" data-nav-view="settings">
+        <span class="nav-label" data-icon-slot="settings">Settings</span>
+      </button>
+    </nav>
 
-          <span class="field-label">Authorized Public EMC Product Scope</span>
-          <div id="product-chips" class="chip-grid">
-            <label class="chip-label"><input type="checkbox" value="datawedge" checked> DataWedge</label>
-            <label class="chip-label"><input type="checkbox" value="stagenow" checked> StageNow</label>
-            <label class="chip-label"><input type="checkbox" value="enterprise-browser" checked> Enterprise Browser</label>
-            <label class="chip-label"><input type="checkbox" value="emdk-for-android" checked> EMDK Android</label>
-            <label class="chip-label"><input type="checkbox" value="emdk-for-xamarin" checked> EMDK Xamarin</label>
-            <label class="chip-label"><input type="checkbox" value="ehs" checked> EHS</label>
-          </div>
+    <div id="studio-live-toast" class="studio-toast" role="status" aria-live="polite" hidden></div>
 
-          <label class="field-label" for="input-forum-urls">Public Forum Topic URLs (author post only; 1 per line)</label>
-          <textarea id="input-forum-urls" class="mono-input" rows="3" placeholder="https://developer.zebra.com/thread/32127"></textarea>
-
-          <label class="field-label" for="input-official-urls">Exact-Edition Official TechDocs URLs (optional when Autonomous Scout is enabled)</label>
-          <textarea id="input-official-urls" class="mono-input" rows="3" placeholder="Leave empty to let TECHDOCS_SCOUT auto-discover live edition hubs..."></textarea>
-
-          <div class="inline-fields">
-            <div>
-              <label class="field-label" for="input-max-cases">Max Cases</label>
-              <input type="number" id="input-max-cases" min="1" max="25" value="1">
+    <main class="app-main" id="studio-main-region">
+      <div class="studio-views-host">
+        <!-- VIEW 1: ASK & AUDIT -->
+        <section id="view-console" class="studio-view" data-view="console" aria-label="Ask and Audit">
+          <section id="active-tab-context-bar" class="active-tab-banner" aria-label="Active Browser Tab">
+            <div class="active-tab-info">
+              <span class="active-tab-icon" data-icon-slot="compass" aria-hidden="true"></span>
+              <span id="active-tab-kind-pill" class="pill" hidden></span>
+              <span id="active-tab-summary" class="muted">Have a Zebra page open?</span>
             </div>
-            <div>
-              <label class="field-label" for="input-max-iter">Gate Loops</label>
-              <input type="number" id="input-max-iter" min="0" max="4" value="1">
+            <div class="btn-row">
+              <button id="btn-active-tab-cta" class="btn-primary btn-sm" type="button" hidden>Connect Active Tab</button>
+              <button id="btn-detect-open-tab" class="btn-sm" type="button">Connect Active Tab</button>
             </div>
-            <div>
-              <label class="field-label" for="input-max-calls">Max LLM Calls</label>
-              <input type="number" id="input-max-calls" min="4" max="60" value="28">
+          </section>
+
+          <div class="console-grid">
+            <!-- LEFT WORKBENCH CARD -->
+            <div class="panel workbench-panel">
+              <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
+                <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Answer One Question</button>
+                <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Audit Forum Posts</button>
+              </div>
+
+              <!-- MODE 1: ANSWER ONE QUESTION -->
+              <section id="quick-triage-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-single">
+                <div class="field-group">
+                  <span class="field-label">Try a Sample Question</span>
+                  <div id="quick-triage-samples" class="btn-row"></div>
+                </div>
+
+                <div class="field-row-2col">
+                  <div class="field-group">
+                    <label class="field-label" for="quick-triage-product">Zebra Product</label>
+                    <select id="quick-triage-product"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="quick-triage-version">Version (Optional)</label>
+                    <input id="quick-triage-version" type="text" placeholder="e.g. 14.0 (optional)">
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="quick-triage-title">Short Summary (Optional)</label>
+                  <input id="quick-triage-title" type="text" placeholder="Auto-filled from your question if left blank">
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="quick-triage-question">Question</label>
+                  <textarea id="quick-triage-question" rows="3" aria-describedby="err-quick-triage" placeholder="Ask any Zebra product, setup, or API question…"></textarea>
+                  <div id="err-quick-triage" class="field-error-text" hidden></div>
+                </div>
+
+                <div class="btn-row">
+                  <button id="btn-run-quick-triage" class="btn-primary" type="button">Get Official Answer →</button>
+                  <button id="btn-clear-quick-triage" class="btn-sm" type="button">Clear</button>
+                </div>
+              </section>
+
+              <!-- MODE 2: AUDIT FORUM POSTS -->
+              <section id="batch-audit-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-batch" hidden>
+                <div class="field-group">
+                  <span class="field-label">Sample Studies</span>
+                  <div class="btn-row">
+                    <button id="btn-load-public-pack" class="btn-sm" type="button">Run 10-Post Zebra Sample Study</button>
+                    <button id="btn-load-zero-url-scout" class="btn-ok btn-sm" type="button">Auto-Discover Sample (4 Posts)</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label">From Your Open Browser Tabs</span>
+                  <div class="btn-row">
+                    <button id="btn-capture-forum-tab" class="btn-sm" type="button">Add Open Forum Post</button>
+                    <button id="btn-discover-forum-links" class="btn-sm" type="button">Find Links on Open Page</button>
+                    <button id="btn-capture-techdocs-tab" class="btn-sm" type="button">Check Open Guide</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label">Zebra Products</span>
+                  <div id="product-chips" class="product-chips"></div>
+                </div>
+
+                <details id="details-advanced-scope" class="advanced-details">
+                  <summary>Custom forum URLs &amp; scan limits</summary>
+                  <div class="advanced-details-body">
+                    <div class="field-group">
+                      <label class="field-label" for="input-goal">Analysis Goal</label>
+                      <input id="input-goal" type="text" aria-describedby="err-goal" value="Compare public Zebra developer questions against matching official TechDocs guides, draft verified replies, identify recurring documentation gaps, and keep guides unchanged when published documentation is already clear.">
+                      <div id="err-goal" class="field-error-text" hidden></div>
+                    </div>
+
+                    <label class="consent-banner">
+                      <input id="input-auto-scout" type="checkbox" checked>
+                      <span>Search official TechDocs automatically when guide links are blank.</span>
+                    </label>
+
+                    <div class="field-row-2col">
+                      <div class="field-group">
+                        <label class="field-label" for="input-forum-urls">Public Forum URLs (one per line)</label>
+                        <textarea id="input-forum-urls" placeholder="https://developer.zebra.com/content/..."></textarea>
+                      </div>
+                      <div class="field-group">
+                        <label class="field-label" for="input-official-urls">Official TechDocs URLs (optional)</label>
+                        <textarea id="input-official-urls" placeholder="https://techdocs.zebra.com/datawedge/11-0/..."></textarea>
+                      </div>
+                    </div>
+
+                    <div class="field-row-3col">
+                      <div class="field-group">
+                        <label class="field-label" for="input-max-cases">Max Questions</label>
+                        <input id="input-max-cases" type="number" min="1" max="25" value="10">
+                      </div>
+                      <div class="field-group">
+                        <label class="field-label" for="input-max-iter">Extra verification passes</label>
+                        <input id="input-max-iter" type="number" min="0" max="6" value="2">
+                      </div>
+                      <div class="field-group">
+                        <label class="field-label" for="input-max-calls">Max AI Steps</label>
+                        <input id="input-max-calls" type="number" min="4" max="120" value="32">
+                      </div>
+                    </div>
+
+                    <label class="consent-banner">
+                      <input id="input-allow-repeat" type="checkbox">
+                      <span>Allow re-checking forum posts analyzed earlier in this browser.</span>
+                    </label>
+                  </div>
+                </details>
+
+                <div class="btn-row">
+                  <button id="btn-launch-run" class="btn-primary" type="button" disabled>Start Audit →</button>
+                </div>
+              </section>
+
+              <!-- SHARED CONSENT & FEEDBACK STRIP -->
+              <label id="consent-callout-box" class="consent-banner">
+                <input id="input-public-consent" type="checkbox">
+                <span>Use public Zebra forum posts and public TechDocs only.</span>
+              </label>
+
+              <div id="inline-consent-prompt" class="alert-box alert-warn" hidden>
+                <div id="inline-consent-text">Confirm public Zebra sources before starting.</div>
+                <div class="alert-inline-actions">
+                  <button id="btn-inline-confirm-consent" class="btn-primary btn-sm" type="button">Confirm &amp; Start →</button>
+                </div>
+              </div>
+
+              <div id="workbench-feedback" class="alert-box" hidden></div>
+            </div>
+
+            <!-- RIGHT LIVE PROGRESS & MINI KNOWLEDGE MAP CARD -->
+            <div id="live-universe-card" class="panel live-universe-card">
+              <div class="panel-head">
+                <h2 class="studio-h2">Live Progress &amp; Knowledge Map</h2>
+                <div class="btn-row">
+                  <button id="btn-pause-run" class="btn-sm" type="button" disabled>Pause</button>
+                  <button id="btn-resume-run" class="btn-ok btn-sm" type="button" disabled>Resume</button>
+                  <button id="btn-cancel-run" class="btn-danger btn-sm" type="button" disabled>Stop</button>
+                </div>
+              </div>
+
+              <ol id="human-stepper" class="human-stepper" aria-label="Analysis Steps"></ol>
+              <div id="live-progress-sentence" class="progress-sentence">Ready to answer a question or audit public Zebra forum posts.</div>
+
+              <div id="unknown-recovery-banner" class="alert-box alert-danger" hidden>
+                <strong>Paused After Unexpected Stop:</strong> An AI step stopped before finishing. Reset this step to continue safely without duplicate requests.
+                <div class="alert-inline-actions">
+                  <button id="btn-confirm-reset-unknown" class="btn-danger btn-sm" type="button">Reset Interrupted Step</button>
+                </div>
+              </div>
+
+              <article id="single-answer-card" class="single-answer-card" hidden>
+                <div class="single-answer-head">
+                  <h3 id="single-answer-title" class="studio-h3">Verified Answer</h3>
+                  <span id="single-answer-badge" class="pill pill-ok">Ready</span>
+                </div>
+                <p id="single-answer-body" class="single-answer-body"></p>
+                <div id="single-answer-guide-row" class="btn-row"></div>
+                <div class="btn-row">
+                  <button id="btn-copy-single-reply" class="btn-primary btn-sm" type="button" disabled>Copy Reply</button>
+                </div>
+              </article>
+
+              <div class="mini-universe-stage">
+                <canvas id="console-universe-canvas" aria-label="Live Knowledge Map preview"></canvas>
+              </div>
+              <div class="universe-legend universe-legend-compact" role="list" aria-label="Knowledge Map Legend">
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-hub" aria-hidden="true"></span>Hub</span>
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-ready" aria-hidden="true">✓</span>Ready Answer</span>
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-fixes" aria-hidden="true">!</span>Suggested Doc Fix</span>
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-info" aria-hidden="true">?</span>Needs Device Info</span>
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-guide" aria-hidden="true"></span>Official Guide</span>
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-held" aria-hidden="true">×</span>Held for Version Check</span>
+              </div>
+              <div id="console-node-summary" class="muted">Hover or click any planet to inspect Zebra guides and questions.</div>
+
+              <div class="btn-row">
+                <button id="btn-open-universe-view" class="btn-sm" type="button">Explore Full Knowledge Map →</button>
+                <button id="btn-open-report-cta" class="btn-primary btn-sm" type="button" disabled>Open Report &amp; Replies →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: FULL 3D KNOWLEDGE MAP -->
+        <section id="view-universe" class="studio-view" data-view="universe" aria-labelledby="heading-universe" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="heading-universe" class="studio-h2">Knowledge Map</h2>
+              <span id="universe-counts-pill" class="pill">6 Zebra Products · Standby</span>
+            </div>
+
+            <div class="btn-row" role="group" aria-label="Filter Knowledge Map">
+              <button class="btn-sm lens-btn" type="button" data-universe-lens="all" aria-pressed="true">All Orbits</button>
+              <button class="btn-sm lens-btn" type="button" data-universe-lens="fixes" aria-pressed="false">Suggested Fixes</button>
+              <button class="btn-sm lens-btn" type="button" data-universe-lens="ready" aria-pressed="false">Ready Answers</button>
+              <button class="btn-sm lens-btn" type="button" data-universe-lens="guides" aria-pressed="false">Official Guides</button>
+              <button class="btn-sm lens-btn" type="button" data-universe-lens="patterns" aria-pressed="false">Patterns</button>
+            </div>
+
+            <div class="universe-legend" role="list" aria-label="Knowledge Map Legend">
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-hub" aria-hidden="true"></span>Hub</span>
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-ready" aria-hidden="true">✓</span>Ready Answer</span>
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-fixes" aria-hidden="true">!</span>Suggested Doc Fix</span>
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-info" aria-hidden="true">?</span>Needs Device Info</span>
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-guide" aria-hidden="true"></span>Official Guide</span>
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-held" aria-hidden="true">×</span>Held for Version Check</span>
+              <span class="legend-item" role="listitem"><span class="legend-swatch legend-pattern" aria-hidden="true"></span>Pattern</span>
+            </div>
+
+            <div class="sky-shell">
+              <div class="sky-stage">
+                <canvas id="universe-full-canvas" tabindex="0" aria-label="Interactive 3D Knowledge Map"></canvas>
+                <div id="universe-hover-hint" class="sky-hint">Drag to rotate · Scroll to zoom · Click any node to inspect</div>
+                <div class="sky-tools" role="group" aria-label="Map Camera Controls">
+                  <button id="btn-uni-play" class="btn-sm" type="button">Pause</button>
+                  <button id="btn-uni-out" class="btn-sm" type="button" aria-label="Zoom out">−</button>
+                  <button id="btn-uni-fit" class="btn-sm" type="button">Fit</button>
+                  <button id="btn-uni-in" class="btn-sm" type="button" aria-label="Zoom in">+</button>
+                  <button id="btn-uni-reset" class="btn-sm" type="button">Reset</button>
+                </div>
+              </div>
+
+              <aside id="universe-node-inspector" class="sky-inspector" aria-label="Selected Knowledge Node">
+                <div class="sky-inspector-head">
+                  <span id="uni-node-badge" class="pill pill-info">Knowledge Hub</span>
+                  <h3 id="uni-node-title" class="studio-h3">Zebra TechDocs</h3>
+                </div>
+                <p id="uni-node-summary" class="muted">Click any orbiting product, question, official guide, held page, or pattern to inspect verified findings here.</p>
+                <blockquote id="uni-node-quote" class="sky-quote" hidden></blockquote>
+                <div class="btn-row">
+                  <button id="btn-uni-copy-reply" class="btn-sm" type="button" hidden disabled>Copy Reply</button>
+                  <a id="link-uni-guide" class="btn btn-sm" href="https://techdocs.zebra.com/" target="_blank" rel="noopener noreferrer" hidden>Open Official Guide ↗</a>
+                  <button id="btn-uni-jump-report" class="btn-primary btn-sm" type="button" hidden>Jump to Full Report Card →</button>
+                  <button id="btn-uni-open-reports" class="btn-primary btn-sm" type="button" hidden>Open Report &amp; Replies →</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: REPORT & REPLIES -->
+        <section id="view-reports" class="studio-view" data-view="reports" aria-labelledby="heading-patterns-export" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="heading-patterns-export" class="studio-h2">60-Second Summary &amp; Exports</h2>
+            </div>
+
+            <div class="btn-row">
+              <label class="field-label" for="select-run-history">Saved Analysis:</label>
+              <select id="select-run-history"></select>
+              <button id="btn-export-html" class="btn-primary btn-sm" type="button" disabled>Export HTML Report</button>
+              <button id="btn-export-md" class="btn-sm" type="button" disabled>Markdown</button>
+              <button id="btn-export-csv" class="btn-sm" type="button" disabled>CSV</button>
+              <button id="btn-export-xlsx" class="btn-sm" type="button" disabled>Excel</button>
+              <button id="btn-export-json" class="btn-sm" type="button" disabled>JSON</button>
+            </div>
+
+            <div id="editorial-preview-summary" class="exec-brief-host"></div>
+            <div id="analytics-charts-wrap" class="charts-grid"></div>
+            <div id="pattern-summary-container"></div>
+
+            <details id="details-raw-markdown" class="advanced-details">
+              <summary>View Markdown Source</summary>
+              <div class="advanced-details-body">
+                <pre id="markdown-report-preview" class="markdown-preview">Run an analysis to preview the full Markdown report.</pre>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="heading-cases" class="studio-h2">Questions, Ready Replies &amp; Suggested Doc Fixes</h2>
+            </div>
+
+            <div class="btn-row">
+              <div id="case-filter-bar" class="btn-row" role="group" aria-label="Filter questions">
+                <button class="btn-sm btn-primary" type="button" data-case-filter="ALL">All Questions</button>
+                <button class="btn-sm" type="button" data-case-filter="DOCUMENTATION_REVIEW_CANDIDATE">Suggested Doc Fixes</button>
+                <button class="btn-sm" type="button" data-case-filter="NO_CHANGE_CANDIDATE">Docs Already Clear</button>
+                <button class="btn-sm" type="button" data-case-filter="UNRESOLVED">Needs Device Info</button>
+              </div>
+              <span id="cases-pagination-info" class="mono-val">0 questions · Page 1/1</span>
+              <button id="btn-prev-page" class="btn-sm" type="button" disabled>Prev</button>
+              <button id="btn-next-page" class="btn-sm" type="button" disabled>Next</button>
+            </div>
+
+            <div id="cases-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS -->
+        <section id="view-settings" class="studio-view" data-view="settings" aria-labelledby="heading-settings-ai" hidden>
+          <div class="settings-grid">
+            <!-- CARD 1: AI MODEL CONNECTION -->
+            <div class="panel">
+              <div class="panel-head">
+                <h2 id="heading-settings-ai" class="studio-h2">AI Model Connection</h2>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="select-provider-preset">AI Provider</label>
+                <select id="select-provider-preset">
+                  <option value="campus_c3dgx0" selected>Northwestern Campus AI (Local Lab)</option>
+                  <option value="campus_alt_https">Northwestern HTTPS Gateway</option>
+                  <option value="google_gemini">Google Gemini (Recommended)</option>
+                  <option value="openai_api">OpenAI (GPT)</option>
+                  <option value="custom_openai">Custom Compatible Endpoint</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-api-key">API Key (Stored in Browser Memory Only)</label>
+                <input id="input-api-key" type="password" placeholder="Optional for campus gateway; required for Gemini/OpenAI">
+              </div>
+
+              <div class="btn-row">
+                <button id="btn-save-provider" class="btn-primary" type="button">Save Connection</button>
+                <button id="btn-probe-provider" type="button">Test Connection</button>
+              </div>
+
+              <div id="provider-alert" class="alert-box">Choose an AI provider and click Test Connection.</div>
+
+              <details id="details-custom-endpoint" class="advanced-details">
+                <summary>Custom endpoint URL &amp; model name</summary>
+                <div class="advanced-details-body">
+                  <div class="field-group">
+                    <label class="field-label" for="input-base-url">API Base URL</label>
+                    <input id="input-base-url" type="url" aria-describedby="err-base-url" value="http://c3dgx0.cs.northwestern.edu:8000/v1">
+                    <div id="err-base-url" class="field-error-text" hidden></div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="input-model-id">Model Name</label>
+                    <input id="input-model-id" type="text" aria-describedby="err-model-id" value="nvidia/Qwen3.8-Flash-Next-FP4-Local">
+                    <div id="err-model-id" class="field-error-text" hidden></div>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <!-- CARD 2: APPEARANCE -->
+            <div class="panel" id="settings-appearance-card">
+              <div class="panel-head">
+                <h2 class="studio-h2">Appearance</h2>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Display Mode</span>
+                <div class="scheme-switch" role="group" aria-label="Color Scheme">
+                  <button id="btn-scheme-light" class="scheme-btn" type="button" data-scheme-choice="light" aria-pressed="true" data-icon-slot="sun">Clear Paper (Light)</button>
+                  <button id="btn-scheme-dark" class="scheme-btn" type="button" data-scheme-choice="dark" aria-pressed="false" data-icon-slot="moon">Night Ink (Dark)</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Accent Color</span>
+                <div class="theme-swatches" role="group" aria-label="Accent Theme">
+                  <button class="swatch-btn" type="button" data-theme-choice="klein" aria-pressed="true">
+                    <span class="swatch-dot swatch-dot-klein" aria-hidden="true"></span>Klein Blue
+                  </button>
+                  <button class="swatch-btn" type="button" data-theme-choice="orange" aria-pressed="false">
+                    <span class="swatch-dot swatch-dot-orange" aria-hidden="true"></span>Safety Orange
+                  </button>
+                  <button class="swatch-btn" type="button" data-theme-choice="lime" aria-pressed="false">
+                    <span class="swatch-dot swatch-dot-lime" aria-hidden="true"></span>Citron Lime
+                  </button>
+                  <button class="swatch-btn" type="button" data-theme-choice="yellow" aria-pressed="false">
+                    <span class="swatch-dot swatch-dot-yellow" aria-hidden="true"></span>Bauhaus Yellow
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <label class="checkbox-row">
-            <input type="checkbox" id="input-allow-repeat" checked>
-            <span>Include forum URLs even if analyzed in an earlier saved run</span>
-          </label>
-        </details>
-      </section>
+          <!-- CARD 3: LOCAL STORAGE & BACKUP -->
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="studio-h2">Local Storage &amp; Backup</h2>
+              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.59.0</span>
+            </div>
 
-      <section class="card" aria-labelledby="heading-provider">
-        <h2 id="heading-provider">2. LLM API Key / Campus Endpoint &amp; Launch</h2>
-        <label class="field-label" for="select-provider-preset">Provider Preset (Campus vLLM / Gemini / OpenAI)</label>
-        <select id="select-provider-preset">
-          <option value="campus_c3dgx0">Northwestern Campus vLLM (c3dgx0:8000 · Live Simulation)</option>
-          <option value="google_gemini">Google Gemini API (OpenAI-Compatible · Client API Key)</option>
-          <option value="openai_api">OpenAI API (HTTPS · Client API Key)</option>
-          <option value="campus_alt_https">Campus Relay HTTPS (192.168.51.18:19443 · Needs Caddy CA)</option>
-          <option value="custom_openai">Custom Local / Enterprise Endpoint</option>
-        </select>
+            <p class="muted">
+              All captured questions, official TechDocs guides, and saved analyses stay strictly inside local browser storage ($0/month server cost). Your API key stays in temporary browser memory and clears when you close the browser.
+            </p>
 
-        <div class="two-col-fields">
-          <div>
-            <label class="field-label" for="input-base-url">API Base URL</label>
-            <input type="text" id="input-base-url" class="mono-input" value="http://c3dgx0.cs.northwestern.edu:8000/v1">
+            <div class="btn-row">
+              <span id="workspace-counts-pill" class="pill">0 Forum Posts · 0 Official Guides (0 Held for Version Check)</span>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-check-storage" type="button">Check Browser Storage</button>
+              <button id="btn-export-bundle" class="btn-primary" type="button">Export Backup (.json)</button>
+              <button id="btn-import-bundle" type="button">Import Backup (.json)</button>
+              <input id="file-import-bundle" type="file" accept=".json,application/json" hidden>
+            </div>
+
+            <div id="storage-status-box" class="alert-box">Click "Check Browser Storage" to inspect local storage usage and saved items.</div>
           </div>
-          <div>
-            <label class="field-label" for="input-model-id">Model ID</label>
-            <input type="text" id="input-model-id" class="mono-input" value="nvidia/Qwen3.8-Flash-Next-FP4-Local">
-          </div>
-        </div>
 
-        <label class="field-label" for="input-api-key">Session API Key (RAM-only; required for Gemini/OpenAI, blank for campus c3dgx0)</label>
-        <input type="password" id="input-api-key" autocomplete="off" placeholder="Paste Gemini/OpenAI key, or leave blank for campus c3dgx0">
+          <!-- CARD 4: COLLAPSED ADVANCED DIAGNOSTICS -->
+          <details id="details-advanced-diagnostics" class="advanced-details">
+            <summary>Advanced verification safeguards &amp; activity log</summary>
+            <div class="advanced-details-body">
+              <div id="metrics-bar" class="metrics-bar">Run: none · Status: IDLE</div>
 
-        <div id="provider-alert" class="alert-box muted">Ready to probe campus vLLM or connect a Gemini/OpenAI API key.</div>
+              <div class="btn-row">
+                <select id="select-retry-stage" aria-label="Select stage to retry"></select>
+                <button id="btn-retry-stage" class="btn-sm" type="button" disabled>Retry Selected Step</button>
+                <button id="btn-append-followup" class="btn-sm" type="button" disabled>Append Forum URLs</button>
+              </div>
 
-        <div class="btn-row">
-          <button type="button" id="btn-save-provider">Save Endpoint</button>
-          <button type="button" id="btn-probe-provider">Probe /v1/models</button>
-        </div>
+              <div id="legion-topology-svg-wrap" class="topology-wrap"></div>
+              <div id="stage-telemetry-box" class="stage-telemetry-box" hidden></div>
+              <div id="dag-grid" class="dag-grid"></div>
 
-        <label class="checkbox-row">
-          <input type="checkbox" id="input-public-consent">
-          <span>I confirm inputs are strictly public Zebra EMC forum/TechDocs excerpts (no internal SPRs or secrets) and authorize multi-agent execution.</span>
-        </label>
+              <div class="panel-head">
+                <h3 class="studio-h3">Verification Safeguards</h3>
+              </div>
+              <div id="hooks-summary-strip" class="btn-row"></div>
+              <div id="hooks-inspector-grid" class="hooks-grid"></div>
 
-        <p id="launch-readiness" class="muted" role="status" aria-live="polite">To start: choose a forum question, add a provider API key, and confirm public-data consent.</p>
-        <div class="btn-row">
-          <button type="button" id="btn-launch-run" class="btn-primary btn-launch-wide" disabled>Launch 9-Role Multi-Agent Research</button>
-        </div>
-      </section>
+              <div class="panel-head">
+                <h3 class="studio-h3">Safeguard Activity Log</h3>
+              </div>
+              <div id="hook-ledger-list" class="hook-ledger"></div>
 
-      <section class="card" aria-labelledby="heading-workspace-maint">
-        <h2 id="heading-workspace-maint">3. Local Storage, Cost &amp; Backup</h2>
-        <p class="muted">100% browser-local IndexedDB. Zero external database or server maintenance required.</p>
-        <div class="btn-row">
-          <button type="button" id="btn-check-storage">Measure Storage &amp; Cost</button>
-          <button type="button" id="btn-export-bundle">Backup Workspace (.json)</button>
-          <button type="button" id="btn-import-bundle">Restore Backup</button>
-          <input type="file" id="file-import-bundle" class="sr-only-input" accept=".json,application/json">
-        </div>
-        <pre id="storage-status-box" class="report-preview" hidden></pre>
-      </section>
-    </div>
+              <div class="panel-head">
+                <h3 class="studio-h3">Verification Modules</h3>
+              </div>
+              <div id="skills-catalog-grid" class="skills-grid"></div>
 
-    <!-- Right Column: Customer-First Order -> Patterns & Prevention, Outcomes, Case Understanding, then Pipeline Console -->
-    <div class="col-stack">
-      <section class="card card-priority" aria-labelledby="heading-patterns-export">
-        <h2 id="heading-patterns-export">
-          <span>Patterns, Doc Understanding &amp; Prevention Playbook</span>
-          <div class="run-history-picker">
-            <label for="select-run-history" class="muted">Run:</label>
-            <select id="select-run-history" aria-label="Saved harness runs"></select>
-          </div>
-        </h2>
-        <p class="muted">Spot recurring documentation patterns across forum cases, see visually where developers get stuck, and copy concrete writer rules to prevent future cases.</p>
+              <div class="panel-head">
+                <h3 class="studio-h3">Run Activity Log</h3>
+              </div>
+              <div id="event-stream" class="event-stream"></div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
 
-        <div class="btn-row">
-          <button type="button" id="btn-copy-playbook" class="btn-primary">Copy Writer Playbook</button>
-          <button type="button" id="btn-listen-patterns" class="btn-audio" aria-pressed="false">&#128266; Listen (Brief)</button>
-          <button type="button" id="btn-download-pattern-svg">Download Pattern SVG</button>
-        </div>
-
-        <div id="pattern-visual-map" class="pattern-svg-wrap" aria-label="Live pattern and prevention visual map"></div>
-
-        <div id="pattern-summary-container">
-          <p class="muted">Loading pattern guide...</p>
-        </div>
-
-        <div id="analytics-charts-wrap" class="analytics-charts-wrap"></div>
-
-        <div class="btn-row export-bar">
-          <button type="button" id="btn-export-md" disabled>Download Report (.md)</button>
-          <button type="button" id="btn-export-csv" disabled>Download Table (.csv)</button>
-          <button type="button" id="btn-export-xlsx" disabled>Download Excel (.xlsx)</button>
-          <button type="button" id="btn-export-json" disabled>Download Run (.json)</button>
-        </div>
-
-        <details class="compact-details">
-          <summary><strong>In-Plugin Markdown Report &amp; Cost Breakdown Preview</strong></summary>
-          <pre id="markdown-report-preview" class="report-preview">Run an analysis on the left to preview the full client report.</pre>
-        </details>
-      </section>
-
-      <section class="card" aria-labelledby="heading-customer-outcome">
-        <h2 id="heading-customer-outcome">Answer or Next Action (Start Here After a Run)</h2>
-        <p class="muted">Plain-English outcome for each analyzed question. Always verify the cited TechDocs passage and installed edition before replying.</p>
-        <div id="customer-outcome-list"><p class="muted">Run one public question on the left to see whether existing TechDocs already answer it or what facts to ask next.</p></div>
-      </section>
-
-      <section class="card" aria-labelledby="heading-cases">
-        <h2 id="heading-cases">
-          <span>Case-by-Case Document Understanding &amp; Evidence</span>
-          <span id="cases-pagination-info" class="muted">0 cases</span>
-        </h2>
-
-        <div class="filter-tabs" role="tablist">
-          <button type="button" class="filter-tab is-active" data-filter="ALL">All Cases</button>
-          <button type="button" class="filter-tab" data-filter="DOCUMENTATION_REVIEW_CANDIDATE">Doc Edit Candidates</button>
-          <button type="button" class="filter-tab" data-filter="NO_CHANGE_CANDIDATE">Existing Doc Sufficient</button>
-          <button type="button" class="filter-tab" data-filter="UNRESOLVED">More Evidence Needed</button>
-        </div>
-
-        <div id="cases-container">
-          <p class="muted">Case cards with live visual understanding diagrams, audio briefs, exact-quote verifiers, side-by-side diffs, and review controls appear here after a run.</p>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" id="btn-prev-page" disabled>Previous Page</button>
-          <button type="button" id="btn-next-page" disabled>Next Page</button>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="heading-pipeline">
-        <h2 id="heading-pipeline">
-          <span>Live Analysis Pipeline &amp; Agent Console (9 Roles)</span>
-        </h2>
-
-        <div id="metrics-bar" class="metrics-bar">
-          <span>Run: none</span>
-          <span>Status: IDLE</span>
-          <span>LLM Calls: 0/0</span>
-          <span>Gate Loops: 0/0</span>
-          <span>Scouted Docs: 0</span>
-        </div>
-
-        <div id="unknown-recovery-banner" class="alert-box alert-danger" hidden>
-          <strong>Interrupted In-Flight Request (OUTCOME_UNKNOWN):</strong> Automatic replay is blocked to prevent duplicate side effects. Inspect ledger below and click <em>Confirm Reset Unknown Stage</em> to authorize retry.
-          <div class="btn-row">
-            <button type="button" id="btn-confirm-reset-unknown" class="btn-danger">Confirm Reset Unknown Stage</button>
-          </div>
-        </div>
-
-        <div id="legion-topology-svg-wrap" class="topology-svg-wrap" aria-label="9-role multi-agent SVG topology"></div>
-        <p class="topology-hint">Click any agent node above to inspect its live skill contract &amp; telemetry.</p>
-
-        <pre id="stage-telemetry-box" class="stage-telemetry-box" hidden></pre>
-
-        <div class="btn-row control-toolbar">
-          <button type="button" id="btn-pause-run" disabled>Pause</button>
-          <button type="button" id="btn-resume-run" disabled>Resume</button>
-          <button type="button" id="btn-cancel-run" class="btn-danger" disabled>Cancel</button>
-          <select id="select-retry-stage" aria-label="Stage to retry">
-            <option value="COLLECTOR">Retry from COLLECTOR</option>
-            <option value="TECHDOCS_SCOUT">Retry from TECHDOCS_SCOUT</option>
-            <option value="RETRIEVER">Retry from RETRIEVER</option>
-            <option value="ANALYST">Retry from ANALYST</option>
-            <option value="GOLDFISH_REVIEWER">Retry from GOLDFISH_REVIEWER</option>
-            <option value="QUALITY_GATE">Retry from QUALITY_GATE</option>
-            <option value="PATTERN_ANALYST">Retry from PATTERN_ANALYST</option>
-            <option value="WRITER">Retry from WRITER</option>
-          </select>
-          <button type="button" id="btn-retry-stage" disabled>Retry Stage</button>
-          <button type="button" id="btn-append-followup" disabled>Append URLs</button>
-        </div>
-
-        <details id="details-stage-cards" class="compact-details">
-          <summary>Detailed Per-Agent Stage Cards (9 Roles)</summary>
-          <div id="dag-grid" class="dag-grid" aria-label="9-agent workflow cards"></div>
-        </details>
-
-        <div id="event-stream" class="event-stream" role="log" aria-live="polite">
-          <div class="event-row">Ready. Choose a public case on the left, confirm consent, and launch a live run.</div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <!-- Exact Source Excerpt Inspector Modal -->
-  <dialog id="quote-inspector-modal" class="inspector-modal">
-    <h2 id="inspector-title">Exact Source Excerpt Provenance Inspector</h2>
-    <p id="inspector-meta" class="muted"></p>
-    <p><a id="inspector-link" href="https://techdocs.zebra.com" target="_blank" rel="noopener noreferrer">Open Official TechDocs Page</a></p>
-    <div id="inspector-excerpt" class="excerpt-box"></div>
-    <div class="btn-row">
-      <button type="button" id="btn-close-inspector" class="btn-primary">Close Inspector</button>
+  <!-- Native Top-Layer Quote Provenance Inspector (closedby="any") -->
+  <dialog id="quote-inspector-modal" class="inspector-dialog" closedby="any" aria-labelledby="inspector-title">
+    <div class="dialog-inner">
+      <div class="panel-head">
+        <h2 id="inspector-title" class="studio-h2">Verified Source Quote</h2>
+        <button id="btn-close-inspector" class="btn-sm" type="button">Close</button>
+      </div>
+      <div id="inspector-meta" class="mono-val muted"></div>
+      <p><a id="inspector-link" href="https://techdocs.zebra.com/" target="_blank" rel="noopener noreferrer">Open Official TechDocs Page ↗</a></p>
+      <pre id="inspector-excerpt" class="inspector-excerpt"></pre>
     </div>
   </dialog>
+
+  <script type="module" src="console-ui.mjs"></script>
 </body>
 </html>

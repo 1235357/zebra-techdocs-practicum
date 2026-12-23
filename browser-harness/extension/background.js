@@ -6,10 +6,18 @@ import {normalizeForumUrl} from './forum-author-intake.mjs';
 import {officialLocator} from './official-document-intake.mjs';
 
 const store = createStore(chrome.storage.local);
-const ready = chrome.storage.local.setAccessLevel({accessLevel: 'TRUSTED_CONTEXTS'});
-const activeActionTabs=new Set();
+const ready = Promise.resolve(
+  chrome.storage?.local?.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' })
+).catch(() => {});
 const ALLOWED_PAGES=new Set(['/panel.html','/guided.html','/result-contract.html','/harness.html','/classic-harness.html']);
 const ALLOWED_TAB_PATTERNS=new Set(['https://developer.zebra.com/*','https://techdocs.zebra.com/*']);
+
+function isInternalBrowserUrl(u) {
+  return (
+    typeof u === 'string' &&
+    /^(?:chrome-extension|moz-extension|chrome|about|edge|devtools|view-source):/i.test(u)
+  );
+}
 
 function extractForumPageSnapshot(){
   const cleanUrl=String(location.href||'').split('#')[0];
@@ -53,35 +61,54 @@ async function resolveTargetTab(explicitTabId,urlPattern,kindLabel){
   withUrls.sort((a,b)=>Number(Boolean(b.active))-Number(Boolean(a.active))||(b.lastAccessed||0)-(a.lastAccessed||0));
   return withUrls[0];
 }
-async function captureDoubleReadHtml(tab,pageFunc,validateUrl){
-  const cleanTabUrl=String(tab.url||'').split('#')[0];
+async function captureDoubleReadHtml(tab, pageFunc, validateUrl) {
+  const cleanTabUrl = String(tab.url || '').split('#')[0];
   validateUrl(cleanTabUrl);
-  const first=(await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[0]},func:pageFunc}))[0];
-  if(!first?.documentId||!first.result?.html)throw new Error('Cannot read document from target tab.');
+  const first = (
+    await chrome.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: pageFunc })
+  )[0];
+  if (!first?.result?.html) throw new Error('Cannot read document from target tab.');
   validateUrl(first.result.url);
-  if(first.result.html.length>1500000)throw new Error('Captured HTML exceeds 1.5 MB local safety bound.');
-  const second=(await chrome.scripting.executeScript({target:{tabId:tab.id,documentIds:[first.documentId]},func:pageFunc}))[0];
-  if(second?.documentId!==first.documentId||second.result?.url!==first.result.url||second.result?.html!==first.result.html){
+  if (first.result.html.length > 1500000) {
+    throw new Error('Captured HTML exceeds 1.5 MB local safety bound.');
+  }
+  const secondTarget = first.documentId
+    ? { tabId: tab.id, documentIds: [first.documentId] }
+    : { tabId: tab.id, frameIds: [0] };
+  const second = (await chrome.scripting.executeScript({ target: secondTarget, func: pageFunc }))[0];
+  if (
+    (first.documentId && second?.documentId !== first.documentId) ||
+    second?.result?.url !== first.result.url ||
+    second?.result?.html !== first.result.html
+  ) {
     throw new Error('Page DOM mutated during double-read capture; retry once page finishes loading.');
   }
-  return {tabId:tab.id,url:first.result.url,title:first.result.title,html:first.result.html};
+  return { tabId: tab.id, url: first.result.url, title: first.result.title, html: first.result.html };
 }
 
-// A toolbar click explicitly requests capture of the current selected text; open the panel even if no selection exists.
-chrome.action.onClicked.addListener(async tab => {
-  if (!Number.isInteger(tab?.id)||activeActionTabs.has(tab.id)) return;
-  activeActionTabs.add(tab.id);
-  const pendingCapture=Promise.all([ready,capture(tab)]);
-  chrome.sidePanel.open({tabId:tab.id}).catch(()=>{});
-  try {
-    const badge=chrome.action.setBadgeText({tabId:tab.id,text:'…'}).catch(()=>{});
-    const [,captured]=await pendingCapture;
-    await badge;
-    await store.append('snapshots',captured);
-    await chrome.action.setBadgeText({tabId:tab.id,text:'OK'});
-  } catch {
-    await chrome.action.setBadgeText({tabId:tab.id,text:'!'}).catch(()=>{});
-  } finally {activeActionTabs.delete(tab.id);}
+function configureStudioActionSurface() {
+  Promise.resolve(
+    chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })
+  ).catch(() => {});
+  Promise.resolve(chrome.action?.setBadgeText?.({ text: '' })).catch(() => {});
+}
+configureStudioActionSurface();
+chrome.runtime?.onInstalled?.addListener(configureStudioActionSurface);
+chrome.runtime?.onStartup?.addListener(configureStudioActionSurface);
+
+chrome.action?.onClicked?.addListener((tab) => {
+  if (chrome.sidePanel?.open && Number.isInteger(tab?.id)) {
+    chrome.sidePanel.open({ tabId: tab.id }).catch(() => {
+      chrome.tabs.create({ url: chrome.runtime.getURL('harness.html') });
+    });
+    return;
+  }
+  chrome.tabs.create({ url: chrome.runtime.getURL('harness.html') });
+});
+chrome.commands?.onCommand?.addListener((command) => {
+  if (command === 'open-studio-tab') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('harness.html') });
+  }
 });
 async function capture(actionTab=null) {
   const [tab] = actionTab?[actionTab]:await chrome.tabs.query({active: true, lastFocusedWindow: true});
@@ -101,6 +128,98 @@ async function capture(actionTab=null) {
 async function handle(message) {
   await ready;
   switch (message?.type) {
+    case 'INSPECT_ACTIVE_TAB': {
+      const activeFocused = await chrome.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => []);
+      const allActive = await chrome.tabs.query({ active: true }).catch(() => []);
+      const seenActiveIds = new Set();
+      const externalActiveWithUrls = [];
+      for (const t of [...activeFocused, ...allActive]) {
+        if (!Number.isInteger(t?.id) || seenActiveIds.has(t.id)) continue;
+        seenActiveIds.add(t.id);
+        if (typeof t.url === 'string' && t.url && !isInternalBrowserUrl(t.url)) {
+          externalActiveWithUrls.push(t);
+        }
+      }
+      const zebraTabs = (
+        await chrome.tabs.query({ url: ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'] }).catch(() => [])
+      )
+        .filter((t) => Number.isInteger(t?.id) && typeof t.url === 'string')
+        .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
+
+      const seenCandidateIds = new Set();
+      const orderedCandidates = [];
+      for (const t of [...externalActiveWithUrls, ...zebraTabs]) {
+        if (!Number.isInteger(t?.id) || seenCandidateIds.has(t.id)) continue;
+        seenCandidateIds.add(t.id);
+        orderedCandidates.push(t);
+      }
+
+      for (const t of orderedCandidates) {
+        const cleanUrl = String(t.url || '').split('#')[0];
+        const title = String(t.title || '').slice(0, 300);
+        try {
+          const normForum = normalizeForumUrl(cleanUrl);
+          return {
+            kind: 'FORUM_TOPIC',
+            tabId: t.id,
+            url: normForum,
+            title,
+            product: null,
+            edition: null,
+          };
+        } catch {}
+        try {
+          const parsed = new URL(cleanUrl);
+          if (parsed.protocol === 'https:' && parsed.hostname === 'developer.zebra.com') {
+            return {
+              kind: 'FORUM_LISTING',
+              tabId: t.id,
+              url: cleanUrl,
+              title,
+              product: null,
+              edition: null,
+            };
+          }
+        } catch {}
+        try {
+          const loc = officialLocator(cleanUrl);
+          return {
+            kind: 'TECHDOCS_PAGE',
+            tabId: t.id,
+            url: loc.url,
+            title,
+            product: loc.product,
+            edition: loc.edition,
+          };
+        } catch {}
+      }
+
+      const hasZebraOrigins = await Promise.resolve(
+        chrome.permissions?.contains?.({
+          origins: ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'],
+        })
+      ).catch(() => false);
+      const allTabs = await chrome.tabs.query({}).catch(() => []);
+      const opaqueExternal = allTabs.find((t) => Number.isInteger(t?.id) && !t.url && !t.pendingUrl);
+      if (!hasZebraOrigins && opaqueExternal) {
+        return {
+          kind: 'PERMISSION_NEEDED',
+          tabId: opaqueExternal.id,
+          url: null,
+          title: '',
+          product: null,
+          edition: null,
+        };
+      }
+      return {
+        kind: 'OTHER',
+        tabId: externalActiveWithUrls[0]?.id ?? null,
+        url: null,
+        title: '',
+        product: null,
+        edition: null,
+      };
+    }
     case 'LIST_CANDIDATE_TABS': {
       const requested=Array.isArray(message.input?.urlPatterns)?message.input.urlPatterns:['https://developer.zebra.com/*','https://techdocs.zebra.com/*'];
       const patterns=requested.filter(p=>ALLOWED_TAB_PATTERNS.has(p));
@@ -109,6 +228,22 @@ async function handle(message) {
       return {tabs:tabs.filter(t=>Number.isInteger(t?.id)&&typeof t.url==='string').map(t=>({tabId:t.id,url:t.url,title:String(t.title||'').slice(0,300),active:Boolean(t.active),lastAccessed:t.lastAccessed||0}))};
     }
     case 'CAPTURE_FORUM_TAB': {
+      if (typeof message.input?.targetUrl === 'string' && message.input.targetUrl.trim()) {
+        const wanted = normalizeForumUrl(message.input.targetUrl.split('#')[0]);
+        const candidates = await chrome.tabs.query({ url: ['https://developer.zebra.com/*'] });
+        const sorted = candidates
+          .filter((t) => Number.isInteger(t?.id) && typeof t.url === 'string')
+          .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
+        const match = sorted.find((t) => {
+          try {
+            return normalizeForumUrl(t.url.split('#')[0]) === wanted;
+          } catch {
+            return false;
+          }
+        });
+        if (!match) throw new Error(`No open Chrome tab matches ${wanted}`);
+        return captureDoubleReadHtml(match, extractForumPageSnapshot, normalizeForumUrl);
+      }
       const tab=await resolveTargetTab(message.input?.tabId,'https://developer.zebra.com/*','Zebra Developer Forum');
       return captureDoubleReadHtml(tab,extractForumPageSnapshot,normalizeForumUrl);
     }

@@ -1,3 +1,25 @@
+<div align="center">
+
+<a href="https://zebra-techdocs-practicum.vercel.app/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg" />
+    <img alt="TechDocs Guide — Zebra Enterprise Mobile Computing Documentation Study and Zebra TechDocs Assistant v0.59.0" src="docs/assets/hero-banner-dark.svg" width="100%" />
+  </picture>
+</a>
+
+<br />
+<br />
+
+<p>
+  <a href="https://zebra-techdocs-practicum.vercel.app/"><img src="https://img.shields.io/badge/Live_Report-Vercel-059669?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Report on Vercel" /></a>
+  <a href="browser-harness/LOAD-UNPACKED.md"><img src="https://img.shields.io/badge/Chrome_%2B_Firefox-v0.59.0_Assistant-0284C7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Zebra TechDocs Assistant v0.59.0" /></a>
+  <a href="https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf"><img src="https://img.shields.io/badge/Decision_Brief-2--Page_PDF-0F2940?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Two-Page Customer Decision Brief PDF" /></a>
+  <a href="https://zebra-techdocs-practicum.vercel.app/privacy-policy"><img src="https://img.shields.io/badge/Privacy_Policy-HTTPS_Live-0D9488?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy Policy" /></a>
+</p>
+
+</div>
+
 # TechDocs Guide
 
 **Help developers find answers. Help writers improve documentation.**
@@ -16,6 +38,27 @@ Independent Northwestern FORGE research project · Zebra Enterprise Mobile Compu
 
 The reviewed register contains 54 public Zebra forum cases and three separately identified historical references. The 54 are classified as 31 editorial candidates (including three priority candidates), 14 provisional retain decisions, eight requiring more facts, and one draft-note correction. These classifications are not proven recurring defects, a model accuracy score, or a reduction in support requests.
 
+## Visual previews
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://zebra-techdocs-practicum.vercel.app/">
+        <img src="docs/assets/vercel-portal-hero.png" alt="Live TechDocs Guide customer report portal on Vercel" width="100%" />
+      </a>
+      <br />
+      <sub><strong>Live Customer Report Portal</strong> · Plain-English findings, nine live TechDocs checks, and 57-case evidence table with side-by-side diffs.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="browser-harness/README.md">
+        <img src="browser-harness/cws-release/store-assets/screenshot-2-zero-url-scout-1280x800.png" alt="Zebra TechDocs Assistant v0.59.0 interactive 3D Knowledge Map and node inspector" width="100%" />
+      </a>
+      <br />
+      <sub><strong>Zebra TechDocs Assistant (<code>v0.59.0</code>)</strong> · Clean 4-view workspace (<code>Ask &amp; Audit</code>, <code>Knowledge Map</code>, <code>Report &amp; Replies</code>, <code>Settings</code>) with interactive 3D Knowledge Map and verified replies.</sub>
+    </td>
+  </tr>
+</table>
+
 ## Deliverables
 
 - [Two-page decision brief](https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf): what Zebra can review next, and why.
@@ -24,13 +67,19 @@ The reviewed register contains 54 public Zebra forum cases and three separately 
 - [Historical exhibition materials](https://github.com/1235357/zebra-public-site-archive/releases/tag/forge-2026-exhibition): frozen PDF, slides, demo and provenance.
 - [Methods and research scope](https://zebra-techdocs-practicum.vercel.app/document-reader/methods.html): evidence boundaries and limitations.
 
-## Optional browser research tool
+## Optional browser research tool (`Zebra TechDocs Assistant v0.59.0`)
 
-The extension is intended for future review of public developer questions. It is not needed to use the report. Version v0.56.0 is a candidate submitted for Chrome Web Store review as reported by the team; public installation and customer use have not yet been independently established.
+The extension is intended for future review of public developer questions. It is not needed to use the report. **Zebra TechDocs Assistant (`v0.59.0`)** provides four plain-English views (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`), an interactive 3D Knowledge Map tracking matching official TechDocs guides, and one-click cited replies with a 60-second report. Public Chrome Web Store installation and external-customer use have not yet been independently established.
 
-The prototype workflow collects an original question, finds applicable official documents, reviews claims and missing context, then prepares a cited draft or a documentation recommendation for human review. A separate case register supports cross-case analysis.
+- **Chrome Web Store Pure Package (`--cws-pure`):** [`techdocs-research-harness-v0.59.0-cws.zip`](browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip) (verified by [`SHA256SUMS`](browser-harness/cws-release/SHA256SUMS))
+- **Firefox `140+` MV3 Package (`--firefox`):** [`techdocs-research-harness-v0.59.0-firefox.zip`](browser-harness/cws-release/techdocs-research-harness-v0.59.0-firefox.zip)
+- **Local Unpacked / Temporary Add-on Guide:** [`browser-harness/LOAD-UNPACKED.md`](browser-harness/LOAD-UNPACKED.md)
 
-[Prototype walkthrough](https://zebra-techdocs-practicum.vercel.app/#agent-progress) · [Harness developer guide](browser-harness/README.md) · [Privacy policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
+[Prototype walkthrough](https://zebra-techdocs-practicum.vercel.app/#agent-progress) · [Harness developer guide](browser-harness/README.md) · [Submission kit](browser-harness/cws-release/CWS_SUBMISSION_GUIDE.md) · [Privacy policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
+
+<!-- historical-cws-receipt:start -->
+> **Historical v0.56.0 Submission Receipt (2026-12-07):** Initial CWS submission (`techdocs-research-harness-v0.56.0-cws.zip`, status `Pending review`, `Public`, `All regions`, `Free of charge`, extension item ID `fkjggallnfglobmgnmcjhhpbabpcdnbp`).
+<!-- historical-cws-receipt:end -->
 
 Local browser storage is designed to avoid a dedicated database service for the pilot; model inference, maintenance, review and distribution still incur costs. No measured customer operating cost is established.
 
@@ -39,7 +88,7 @@ Local browser storage is designed to avoid a dedicated database service for the 
 | Path | Purpose |
 | --- | --- |
 | [research-platform/](research-platform/) | Live customer report, case evidence and downloads |
-| [browser-harness/](browser-harness/) | Optional browser tool, developer verification and candidate packaging |
+| [browser-harness/](browser-harness/) | Optional browser tool (`v0.59.0`), developer verification and deterministic Chrome/Firefox packaging |
 | [docs/](docs/) | Repository documentation and assets |
 | Research and prototype directories | Historical project work and reproducibility evidence |
 
@@ -47,6 +96,6 @@ The public archive is the customer-facing artifact index; this repository is the
 
 ## Verification & limitations
 
-GitHub Actions for the customer report merge `fdcb2de` are green (Browser Harness and Research platform checks); desktop production validation confirmed nine findings and 57 rows, with downloads matching the reviewed candidate. This does not establish extension installation, live model performance, customer acceptance, or mobile/full keyboard validation. Prior experiment counts must be attributed to their exact snapshots, not treated as current operational proof.
+Automated CI covers `check_version_parity.py --expected 0.59.0`, `node --test browser-harness/tests/*.test.mjs`, deterministic Chrome/Firefox archive checks, static demo tests, frontend tests, and `research-platform` preservation/export checks. This does not establish external Chrome Web Store installation, live customer model performance, or customer acceptance. Prior experiment counts must be attributed to their exact snapshots, not treated as current operational proof.
 
 The team proposes changes for Zebra's review; we do not alter official Zebra documentation. This independent research uses public first posts and versioned official TechDocs. No confidential tickets, device-tested repairs or customer deployment are claimed.

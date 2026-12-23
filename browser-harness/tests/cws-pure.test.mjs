@@ -9,8 +9,84 @@ import { fileURLToPath } from 'node:url';
 
 const harnessRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
+const BANNED_DEV_TOKENS = [
+  '192.168.',
+  'c3dgx0',
+  '127.0.0.1',
+  'localhost',
+  'northwestern.edu',
+  'classic-harness.html',
+];
+const EXPECTED_OPT_HOSTS = [
+  'https://techdocs.zebra.com/*',
+  'https://developer.zebra.com/*',
+  'https://generativelanguage.googleapis.com/*',
+  'https://api.openai.com/*',
+];
 
-test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict zero-wildcard MV3 compliance', () => {
+function assertPngIhdrDimensions(filePath, expectedSize) {
+  const buf = fs.readFileSync(filePath);
+  assert.ok(buf.length >= 24, `PNG too small: ${filePath}`);
+  assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `Bad PNG signature: ${filePath}`);
+  assert.equal(buf.subarray(12, 16).toString('ascii'), 'IHDR', `Missing IHDR chunk: ${filePath}`);
+  assert.equal(buf.readUInt32BE(16), expectedSize, `Unexpected PNG width in ${filePath}`);
+  assert.equal(buf.readUInt32BE(20), expectedSize, `Unexpected PNG height in ${filePath}`);
+}
+
+function assertCommonStoreBundle(unpackedDir, manifest) {
+  assert.equal(manifest.manifest_version, 3);
+  assert.equal(manifest.version, '0.59.0');
+  assert.equal(manifest.name, 'Zebra TechDocs Assistant');
+  assert.equal(manifest.key, undefined);
+  assert.equal(manifest.host_permissions, undefined);
+  assert.deepEqual(manifest.optional_host_permissions, EXPECTED_OPT_HOSTS);
+  assert.deepEqual(manifest.options_ui, { page: 'harness.html', open_in_tab: true });
+  assert.equal(manifest.commands?._execute_action?.suggested_key?.default, 'Alt+Shift+Y');
+  assert.equal(manifest.commands?._execute_action?.description, 'Open Zebra TechDocs Assistant');
+  assert.equal(manifest.commands?.['open-studio-tab']?.suggested_key?.default, 'Alt+Shift+H');
+
+  const csp = manifest.content_security_policy?.extension_pages || '';
+  assert.ok(csp.includes("script-src 'self'"), 'Strict script-src self required');
+  assert.ok(!csp.includes('http://'), 'No plaintext http:// allowed in store CSP');
+  assert.ok(!csp.includes('northwestern.edu'), 'No campus wildcard allowed in store CSP');
+  assert.ok(!csp.includes('192.168.'), 'No private IP allowed in store CSP');
+  assert.ok(!csp.includes('localhost') && !csp.includes('127.0.0.1'), 'No loopback allowed in store CSP');
+
+  assert.equal(fs.existsSync(path.join(unpackedDir, 'classic-harness.html')), false);
+  assert.equal(fs.existsSync(path.join(unpackedDir, 'universe-model.mjs')), true, 'Expected universe-model.mjs in store archive');
+  assert.equal(fs.existsSync(path.join(unpackedDir, 'universe-canvas.mjs')), true, 'Expected universe-canvas.mjs in store archive');
+  for (const sz of ['16', '32', '48', '128']) {
+    const iconPath = path.join(unpackedDir, manifest.icons[sz]);
+    assert.ok(fs.existsSync(iconPath), `Missing icon-${sz}`);
+    assertPngIhdrDimensions(iconPath, Number(sz));
+  }
+
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs')) {
+        execFileSync(process.execPath, ['--check', full], { stdio: 'pipe' });
+      }
+      if (/\.(json|js|mjs|html|css)$/i.test(entry.name)) {
+        const text = fs.readFileSync(full, 'utf8');
+        for (const tok of BANNED_DEV_TOKENS) {
+          assert.equal(text.includes(tok), false, `Forbidden token "${tok}" leaked in ${entry.name}`);
+        }
+      }
+    }
+  };
+  walk(unpackedDir);
+
+  const html = fs.readFileSync(path.join(unpackedDir, 'harness.html'), 'utf8');
+  assert.ok(html.includes('https://generativelanguage.googleapis.com/v1beta/openai'));
+  assert.ok(html.includes('gemini-2.5-flash'));
+}
+
+test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.59.0 MV3 compliance', () => {
   const scratchA = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-a-'));
   const scratchB = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-b-'));
   const unpacked = path.join(scratchA, 'ext');
@@ -29,7 +105,7 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('-cws.zip') && fs.existsSync(zipA), `Expected CWS Pure ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.59.0-cws.zip') && fs.existsSync(zipA), `Expected v0.59.0 CWS Pure ZIP: ${zipA}`);
     assert.ok(fs.existsSync(path.join(scratchA, 'SHA256SUMS')), 'Expected SHA256SUMS alongside CWS ZIP');
 
     const shaA = crypto.createHash('sha256').update(fs.readFileSync(zipA)).digest('hex');
@@ -42,55 +118,65 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
     execFileSync(pythonCmd, ['-m', 'zipfile', '-e', zipA, unpacked], { cwd: harnessRoot });
     const manifest = JSON.parse(fs.readFileSync(path.join(unpacked, 'manifest.json'), 'utf8'));
 
-    assert.equal(manifest.manifest_version, 3);
-    assert.equal(manifest.key, undefined);
-    assert.equal(manifest.host_permissions, undefined);
+    assertCommonStoreBundle(unpacked, manifest);
     assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'scripting', 'sidePanel', 'storage']);
-    assert.deepEqual(manifest.optional_host_permissions, [
-      'https://techdocs.zebra.com/*',
-      'https://developer.zebra.com/*',
-      'https://generativelanguage.googleapis.com/*',
-      'https://api.openai.com/*',
-    ]);
+    assert.equal(manifest.background?.service_worker, 'background.js');
+    assert.equal(manifest.side_panel?.default_path, 'harness.html');
+    assert.equal(manifest.browser_specific_settings, undefined);
+    assert.equal(manifest.sidebar_action, undefined);
+  } finally {
+    fs.rmSync(scratchA, { recursive: true, force: true });
+    fs.rmSync(scratchB, { recursive: true, force: true });
+  }
+});
 
-    const csp = manifest.content_security_policy?.extension_pages || '';
-    assert.ok(csp.includes("script-src 'self'"), 'Strict script-src self required');
-    assert.ok(!csp.includes('http://'), 'No plaintext http:// allowed in CWS CSP');
-    assert.ok(!csp.includes('northwestern.edu'), 'No campus wildcard allowed in CWS CSP');
-    assert.ok(!csp.includes('192.168.'), 'No private IP allowed in CWS CSP');
-    assert.ok(!csp.includes('localhost') && !csp.includes('127.0.0.1'), 'No loopback allowed in CWS CSP');
+test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko MV3 rules, and preserves SHA256SUMS', () => {
+  const scratchA = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-firefox-a-'));
+  const scratchB = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-firefox-b-'));
+  const unpacked = path.join(scratchA, 'ext');
+  fs.mkdirSync(unpacked, { recursive: true });
 
-    assert.equal(fs.existsSync(path.join(unpacked, 'classic-harness.html')), false);
-    for (const sz of ['16', '32', '48', '128']) {
-      assert.ok(fs.existsSync(path.join(unpacked, manifest.icons[sz])), `Missing icon-${sz}`);
-    }
+  try {
+    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.59.0-cws.zip\n';
+    fs.writeFileSync(path.join(scratchA, 'SHA256SUMS'), sentinelSums, 'utf8');
 
-    // Syntax-check every packaged JS/MJS file and assert zero dev-host leaks
-    const banned = ['192.168.', 'c3dgx0', '127.0.0.1', 'localhost', 'northwestern.edu', 'classic-harness.html'];
-    const walk = (dir) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          walk(full);
-          continue;
-        }
-        if (entry.name.endsWith('.js') || entry.name.endsWith('.mjs')) {
-          execFileSync(process.execPath, ['--check', full], { stdio: 'pipe' });
-        }
-        if (/\.(json|js|mjs|html|css)$/i.test(entry.name)) {
-          const text = fs.readFileSync(full, 'utf8');
-          for (const tok of banned) {
-            assert.equal(text.includes(tok), false, `Forbidden token "${tok}" leaked in ${entry.name}`);
-          }
-        }
-      }
-    };
-    walk(unpacked);
+    const script = path.join(harnessRoot, 'scripts', 'build_cws_release.py');
+    const outA = execFileSync(pythonCmd, [script, '--firefox', '--output-dir', scratchA], {
+      cwd: harnessRoot,
+      encoding: 'utf8',
+    }).trim();
+    const outB = execFileSync(pythonCmd, [script, '--firefox', '--output-dir', scratchB], {
+      cwd: harnessRoot,
+      encoding: 'utf8',
+    }).trim();
 
-    // Verify default UI HTML boots directly to Google Gemini / OpenAI HTTPS BYOK
-    const html = fs.readFileSync(path.join(unpacked, 'harness.html'), 'utf8');
-    assert.ok(html.includes('https://generativelanguage.googleapis.com/v1beta/openai'));
-    assert.ok(html.includes('gemini-2.5-flash'));
+    const zipA = outA.split(/\r?\n/).pop().trim();
+    const zipB = outB.split(/\r?\n/).pop().trim();
+    assert.ok(zipA.endsWith('v0.59.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.59.0 Firefox ZIP: ${zipA}`);
+
+    // --firefox must NOT clobber existing SHA256SUMS or create one in scratchB
+    assert.equal(fs.readFileSync(path.join(scratchA, 'SHA256SUMS'), 'utf8'), sentinelSums);
+    assert.equal(fs.existsSync(path.join(scratchB, 'SHA256SUMS')), false);
+
+    const shaA = crypto.createHash('sha256').update(fs.readFileSync(zipA)).digest('hex');
+    const shaB = crypto.createHash('sha256').update(fs.readFileSync(zipB)).digest('hex');
+    assert.equal(shaA, shaB, 'Firefox MV3 ZIP must be byte-for-byte deterministic across builds');
+
+    execFileSync(pythonCmd, ['-m', 'zipfile', '-e', zipA, unpacked], { cwd: harnessRoot });
+    const manifest = JSON.parse(fs.readFileSync(path.join(unpacked, 'manifest.json'), 'utf8'));
+
+    assertCommonStoreBundle(unpacked, manifest);
+    assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'scripting', 'storage']);
+    assert.deepEqual(manifest.background, { scripts: ['background.js'], type: 'module' });
+    assert.equal(manifest.side_panel, undefined);
+    assert.equal(manifest.minimum_chrome_version, undefined);
+    assert.equal(manifest.sidebar_action?.default_panel, 'harness.html');
+    assert.equal(manifest.commands?._execute_action?.description, 'Open Zebra TechDocs Assistant');
+    assert.deepEqual(manifest.browser_specific_settings?.gecko, {
+      id: 'techdocs-research-harness@zhentongye.dev',
+      strict_min_version: '140.0',
+      data_collection_permissions: { required: ['none'] },
+    });
   } finally {
     fs.rmSync(scratchA, { recursive: true, force: true });
     fs.rmSync(scratchB, { recursive: true, force: true });

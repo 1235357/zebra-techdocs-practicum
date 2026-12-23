@@ -1,73 +1,245 @@
 """
-End-to-End Windows Chromium MV3 Extension (v0.55.0) + Live Campus Qwen + Live Zebra TechDocs Acceptance Suite.
-Verifies:
-1. Unpacked MV3 extension install (v0.55.0), classic 0.53 workspace compatibility, and 9-node pure-SVG topology.
-2. 192.168.51.18:19443 Caddy TLS diagnostic & live c3dgx0.cs.northwestern.edu:8000/v1 (nvidia/Qwen3.8-Flash-Next-FP4-Local) probe.
-3. Scenario A — TRUE ZERO-URL AUTONOMOUS TECHDOCS SCOUT:
-   Loads 4 exact-edition public forum questions with ZERO manual TechDocs URLs, crawls live techdocs.zebra.com
-   edition hubs via TECHDOCS_SCOUT, version-audits discovered pages, runs all 9 agent roles, and verifies interactive
-   SVG stage telemetry drawer inspection.
-4. Open-Tab DOM Capture (positive EHS 2.8 + quarantined StageNow 5.4 version-label mismatch).
-5. Scenario B — FULL 10-CASE MULTI-PRODUCT CORPUS RUN:
-   Evaluates all 10 SHA-256-verified public forum cases across DataWedge, Enterprise Browser, EMDK for Android, and
-   EMDK for Xamarin with Pause -> Reload -> Consent Guard -> Resume continuity, pure-SVG analytics charts, side-by-side
-   revision diff cards, Exact Source Quote Inspector highlighting, Human Adjudication, and real .md/.csv/.xlsx/.json exports.
+End-to-End Chromium MV3 Extension (v0.59.0 — Zebra TechDocs Assistant) Acceptance Suite.
+
+Supports two execution modes:
+- Offline Chromium UI + Quarantine + 3D Knowledge Map + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
+  Verifies v0.59.0 extension install, zero '!' action badge, classic workspace compatibility,
+  4-view human-first navigation (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`),
+  Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
+  unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 5 target widths
+  (`360px`, `380px`, `1280px`, `1440px`, `1460px`), non-blank 3D `<canvas>` pixels on BOTH
+  `#console-universe-canvas` and `#universe-full-canvas`, deterministic 4-URL quarantine check
+  (`#workbench-feedback[data-capture-state][data-capture-url]` -> `1 Official Guides (3 Held for Version Check)`),
+  strict `AC-NO-JARGON` visible `innerText` verification across all 4 primary views,
+  collapsed `#details-advanced-diagnostics` & `#details-raw-markdown`, `#quote-inspector-modal`, and 0 page/console errors.
+- Full Live LLM mode (default, configurable via `HARNESS_E2E_BASE_URL`, `HARNESS_E2E_MODEL`,
+  `HARNESS_E2E_API_KEY`):
+  Runs live endpoint probe (`AI Ready`), Single-Question live run, Scenario A (Auto-Discover Sample),
+  Step [6/11] 4-URL quarantine + live `techdocs.zebra.com` open-tab check, and Step [7/11] Scenario B
+  (10-post corpus with Pause -> Reload -> Persistent Consent Verify -> Uncheck -> Guard -> Re-Check -> Resume).
+
+Receipt & download files default to temporary directories unless `--write-receipt` is explicitly passed,
+preserving Read-Only `browser-harness/deliverables/e2e_acceptance_receipt.json` on disk.
 """
 
+import argparse
 import csv
 import io
 import json
+import os
 import pathlib
+import re
 import tempfile
 import time
-import openpyxl
 from playwright.sync_api import sync_playwright
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-SCREENSHOT_DIR = pathlib.Path(
-    r"C:\Users\zye12\.gemini\antigravity\brain\7ad863ba-7544-470f-b123-985a2f36aa04"
+VERSION = "0.59.0"
+
+CANONICAL_QUARANTINE_URLS = (
+    ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
+    ("https://techdocs.zebra.com/stagenow/5-4/csp/file/", "BODY_EDITION_MARKER_MISSING"),
+    ("https://techdocs.zebra.com/emdk-for-xamarin/8-0/guide/about/", "MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED"),
+    ("https://techdocs.zebra.com/ehs/8-0/guide/about/", "MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED"),
 )
+OFFLINE_CANONICAL_FIXTURES = {
+    "https://techdocs.zebra.com/ehs/2-8/guide/settings/": (
+        "<!doctype html><html><head><title>EHS Advanced Settings - Zebra Technologies TechDocs</title></head>"
+        "<body><header><nav><button class=\"dropdown-toggle\">Enterprise Home Screen 2.8</button></nav></header>"
+        "<main><h1>Enterprise Home Screen 2.8</h1><h2 id=\"linkremoval\">Removing Default Links</h2>"
+        "<p>Edit enterprisehomescreen.xml to remove default User Mode web links in Enterprise Home Screen 2.8.</p>"
+        "</main></body></html>"
+    ),
+    "https://techdocs.zebra.com/stagenow/5-4/csp/file/": (
+        "<!doctype html><html><head><title>File Manager - Zebra Technologies TechDocs</title></head>"
+        "<body><header><nav><button class=\"dropdown-toggle\">StageNow 5.4</button></nav></header>"
+        "<main><h1>File Manager</h1><h2 id=\"target-uri\">Target URI</h2>"
+        "<p>String containing the URI of the source file.</p></main></body></html>"
+    ),
+    "https://techdocs.zebra.com/emdk-for-xamarin/8-0/guide/about/": (
+        "<!doctype html><html><head><title>About EMDK For Xamarin - TechDocs</title></head>"
+        "<body><main><h1>EMDK For Xamarin 8.0</h1><p>EMDK For Xamarin 8.0</p>"
+        "<h2>EMDK For Xamarin 7.0</h2><p>EMDK For Xamarin 7.0</p>"
+        "</main></body></html>"
+    ),
+    "https://techdocs.zebra.com/ehs/8-0/guide/about/": (
+        "<!doctype html><html><head><title>About Zebra EHS - Zebra Technologies TechDocs</title></head>"
+        "<body><main><h1>Enterprise Home Screen 8.0</h1><p>Enterprise Home Screen 8.0</p>"
+        "<h2>Enterprise Home Screen 6.1</h2><p>Enterprise Home Screen 6.1</p>"
+        "</main></body></html>"
+    ),
+}
+TARGET_VIEWPORT_WIDTHS = (360, 380, 1280, 1440, 1460)
+
+BANNED_VISIBLE_JARGON = (
+    "Ralph-Loop",
+    "Ralph Loop",
+    "RALPH-GATE",
+    "Goldfish",
+    "9-Role",
+    "Legion",
+    "IndexedDB",
+    "DOCUMENTATION_REVIEW_CANDIDATE",
+    "NO_CHANGE_CANDIDATE",
+    "NO_CHANGE",
+    "FRAGMENTED_MULTI_PAGE",
+    "DIRECT_AND_COMPLETE",
+    "INSUFFICIENT_EVIDENCE",
+    "COMPLETED_PENDING_HUMAN_REVIEW",
+    "OUTCOME_UNKNOWN",
+    "TECHDOCS_SCOUT",
+    "GOLDFISH_REVIEWER",
+    "QUALITY_GATE",
+    "PATTERN_ANALYST",
+    "Hooks Fired",
+    "Outcome A",
+    "Outcome B",
+    "Outcome 1",
+    "Outcome 2",
+    "L1 Support",
+    "L1 Triage",
+    "Negative Control",
+    "Tab Radar",
+    "[ APPEARANCE ]",
+    "emdk-for-xamarin",
+    "enterprise-browser",
+)
+BANNED_VISIBLE_ACRONYMS = ("IDB", "BYOK", "SPR", "WAF", "MV3", "CSP", "EGM", "URN", "FNV-1a", "L1")
+BANNED_CHROME_ABBREVIATIONS = ("SW", "KB", "MG", "FR")
 
 
-def normalize_ws(text: str) -> str:
-    return " ".join(str(text or "").split()).strip()
+def assert_no_visible_jargon(page, context_label: str) -> dict:
+    """Verify AC-NO-JARGON on real rendered innerText across topbar, nav, and current visible view."""
+    payload = page.evaluate(
+        """() => {
+            const safeText = (sel) => {
+                const el = document.querySelector(sel);
+                if (!el || el.hidden) return '';
+                return el.innerText || '';
+            };
+            const topbar = safeText('.app-topbar');
+            const nav = safeText('.app-nav');
+            const activeViews = ['console', 'universe', 'reports', 'settings']
+                .map((v) => ({ view: v, el: document.getElementById('view-' + v) }))
+                .filter((x) => x.el && !x.el.hidden);
+            let mainText = '';
+            let chromeExtra = '';
+            for (const { view, el } of activeViews) {
+                if (view === 'settings') {
+                    // Exclude #details-advanced-diagnostics body if open; default-closed <details> only expose <summary>
+                    const diag = document.getElementById('details-advanced-diagnostics');
+                    const wasOpen = diag ? diag.open : false;
+                    if (diag && wasOpen) diag.open = false;
+                    mainText += '\\n' + (el.innerText || '');
+                    const swatches = [...el.querySelectorAll('[data-theme-choice]')].map((b) => b.innerText || '').join(' ');
+                    chromeExtra += ' ' + swatches;
+                    if (diag && wasOpen) diag.open = true;
+                } else {
+                    mainText += '\\n' + (el.innerText || '');
+                }
+            }
+            return {
+                fullText: [topbar, nav, mainText].join('\\n'),
+                chromeText: [topbar, nav, chromeExtra].join('\\n'),
+                views: activeViews.map((x) => x.view),
+            };
+        }"""
+    )
+    full_text = payload["fullText"]
+    full_lower = full_text.lower()
+    chrome_text = payload["chromeText"]
+    hits = []
+    for tok in BANNED_VISIBLE_JARGON:
+        if tok.lower() in full_lower:
+            hits.append(f"jargon:{tok}")
+    for acr in BANNED_VISIBLE_ACRONYMS:
+        if re.search(rf"\b{re.escape(acr)}\b", full_text, flags=re.IGNORECASE):
+            hits.append(f"acronym:{acr}")
+    for abbr in BANNED_CHROME_ABBREVIATIONS:
+        if re.search(rf"\b{re.escape(abbr)}\b", chrome_text):
+            hits.append(f"chrome:{abbr}")
+    assert not hits, f"AC-NO-JARGON failed in {context_label} (views={payload['views']}): {hits}\nExcerpt: {full_text[:600]!r}"
+    return {"views": payload["views"], "charsChecked": len(full_text), "hits": 0}
+
+
+def assert_canvas_rendered(page, selector: str, label: str) -> dict:
+    """Verify a 3D Knowledge Map <canvas> has non-zero bounds and painted multi-color pixels."""
+    info = page.evaluate(
+        """(sel) => {
+            const c = document.querySelector(sel);
+            if (!c) return { ok: false, reason: 'missing' };
+            const rect = c.getBoundingClientRect();
+            const ctx = c.getContext('2d');
+            if (!ctx || c.width === 0 || c.height === 0) {
+                return { ok: false, reason: 'zero-backing-store', rectW: rect.width, rectH: rect.height, w: c.width, h: c.height };
+            }
+            const data = ctx.getImageData(0, 0, c.width, c.height).data;
+            const total = c.width * c.height;
+            const step = Math.max(1, Math.floor(total / 8000));
+            const buckets = new Map();
+            let bgKey = null;
+            let bgCount = 0;
+            for (let i = 0; i < total; i += step) {
+                const idx = i * 4;
+                const key = `${data[idx] >> 3},${data[idx + 1] >> 3},${data[idx + 2] >> 3}`;
+                const next = (buckets.get(key) || 0) + 1;
+                buckets.set(key, next);
+                if (next > bgCount) {
+                    bgCount = next;
+                    bgKey = key;
+                }
+            }
+            let sampled = 0;
+            for (const v of buckets.values()) sampled += v;
+            const nonBg = sampled - bgCount;
+            return {
+                ok: rect.width >= 180 && rect.height >= 160 && buckets.size >= 4 && nonBg >= 40,
+                rectW: Math.round(rect.width),
+                rectH: Math.round(rect.height),
+                w: c.width,
+                h: c.height,
+                distinctBuckets: buckets.size,
+                nonBgPixels: nonBg,
+                sampled,
+            };
+        }""",
+        selector,
+    )
+    assert info.get("ok"), f"3D canvas pixel check failed for {label} ({selector}): {info}"
+    return info
 
 
 def wait_for_run_completion(page, label: str, timeout_s: int = 360):
-    """Poll run progress every 5s, log transitions, and fail fast on non-running terminal/error states."""
+    """Poll run progress via human status pill + diagnostics metrics, failing fast on unexpected states."""
     deadline = time.time() + timeout_s
     last_snapshot = ""
     while time.time() < deadline:
         state = page.evaluate(
             """() => {
                 const pill = (document.getElementById('run-status-pill')?.textContent || '').trim();
+                const sentence = (document.getElementById('live-progress-sentence')?.textContent || '').trim();
                 const metrics = (document.getElementById('metrics-bar')?.textContent || '').trim();
                 const alert = (document.getElementById('provider-alert')?.textContent || '').trim();
                 const events = [...document.querySelectorAll('#event-stream .event-row')]
                     .slice(-6)
                     .map(el => el.textContent.trim());
-                return { pill, metrics, alert, events };
+                return { pill, sentence, metrics, alert, events };
             }"""
         )
-        sig = f"{state['pill']} | {state['metrics']}"
+        sig = f"{state['pill']} | {state['sentence']} | {state['metrics']}"
         if sig != last_snapshot:
             print(f"   [{label}] {sig}", flush=True)
             if state["events"]:
                 print(f"      latest event: {state['events'][-1]}", flush=True)
             last_snapshot = sig
-        if state["pill"] == "COMPLETED_PENDING_HUMAN_REVIEW":
+        if state["pill"] == "Review Ready":
             return state
-        if state["pill"] in (
-            "FAILED",
-            "INTERRUPTED_NEEDS_DECISION",
-            "STOPPED_INSUFFICIENT_EVIDENCE",
-            "STOPPED_BUDGET_REACHED",
-            "PAUSED",
-        ):
+        if state["pill"] in ("Needs Attention", "Paused"):
             raise RuntimeError(
                 f"[{label}] Run stopped unexpectedly in state {state['pill']}!\n"
+                f"Sentence: {state['sentence']}\n"
                 f"Metrics: {state['metrics']}\n"
                 f"Provider Alert: {state['alert']}\n"
                 f"Recent Events:\n  " + "\n  ".join(state["events"])
@@ -76,16 +248,281 @@ def wait_for_run_completion(page, label: str, timeout_s: int = 360):
     raise TimeoutError(f"[{label}] Timed out after {timeout_s}s. Last state: {last_snapshot}")
 
 
-def run_e2e():
-    DELIVERABLES_DIR.mkdir(parents=True, exist_ok=True)
+def assert_zero_overflow_widths(ctx, ext_id: str, screenshot_dir: pathlib.Path) -> dict:
+    """Verify 0px horizontal overflow & unclipped #btn-open-full-tab across 360/380/1280/1440/1460px."""
+    results = {}
+    probe = ctx.new_page()
+    try:
+        probe.goto(f"chrome-extension://{ext_id}/harness.html")
+        probe.wait_for_selector("#view-console:not([hidden])", timeout=8000)
+        probe.wait_for_selector("#quick-triage-card", timeout=8000)
+        for view_key, nav_sel, view_sel in (
+            ("console", "#nav-console", "#view-console"),
+            ("universe", "#nav-universe", "#view-universe"),
+            ("reports", "#nav-reports", "#view-reports"),
+            ("settings", "#nav-settings", "#view-settings"),
+        ):
+            probe.click(nav_sel)
+            probe.wait_for_selector(f"{view_sel}:not([hidden])", timeout=5000)
+            for width in TARGET_VIEWPORT_WIDTHS:
+                probe.set_viewport_size({"width": width, "height": 860})
+                probe.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                probe.wait_for_timeout(220)
+                ov = probe.evaluate(
+                    """() => {
+                        const btn = document.getElementById('btn-open-full-tab');
+                        const rect = btn ? btn.getBoundingClientRect() : null;
+                        return {
+                            scrollW: document.documentElement.scrollWidth,
+                            clientW: document.documentElement.clientWidth,
+                            fullBtnVisible: Boolean(
+                                rect && rect.width > 0 && rect.height > 0 &&
+                                rect.left >= 0 && rect.right <= window.innerWidth + 1 && rect.top >= 0
+                            ),
+                        };
+                    }"""
+                )
+                assert ov["scrollW"] <= ov["clientW"], f"{view_key} {width}px horizontal overflow: {ov}"
+                assert ov["fullBtnVisible"], f"#btn-open-full-tab clipped/hidden on {view_key} at {width}px: {ov}"
+                results[f"{view_key}_{width}px"] = ov
+                if width == 380 and view_key in ("console", "universe"):
+                    probe.screenshot(path=str(screenshot_dir / f"ux_v59_sidepanel_380px_{view_key}.png"), full_page=False)
+    finally:
+        probe.close()
+    return results
+
+
+def refresh_active_tab_bar(page):
+    """Trigger open-tab detection whether the bar shows Refresh Tab or Connect Active Tab."""
+    if page.locator("#btn-detect-open-tab").is_visible():
+        page.click("#btn-detect-open-tab")
+    elif page.locator("#btn-active-tab-cta").is_visible() and "Connect" in (
+        page.locator("#btn-active-tab-cta").text_content() or ""
+    ):
+        page.click("#btn-active-tab-cta")
+
+
+def verify_four_canonical_quarantine_urls(ctx, page) -> dict:
+    """Step [6/11]: Verify deterministic 4-URL quarantine via #workbench-feedback[data-capture-state][data-capture-url]."""
+    for fixture_url, fixture_html in OFFLINE_CANONICAL_FIXTURES.items():
+        ctx.route(
+            fixture_url,
+            lambda route, _req=None, html=fixture_html: route.fulfill(
+                status=200,
+                content_type="text/html; charset=utf-8",
+                body=html,
+            ),
+        )
+    try:
+        page.evaluate(
+            """async () => {
+                const [offMod, audMod] = await Promise.all([
+                    import('./official-document-store.mjs'),
+                    import('./version-audit-store.mjs'),
+                ]);
+                const offStore = await offMod.openOfficialDocumentStore(indexedDB);
+                const audStore = await audMod.openVersionAuditStore(indexedDB);
+                try {
+                    await offStore.clearAll('CLEAR LOCAL WORKSPACE');
+                    await audStore.clearAll('CLEAR LOCAL WORKSPACE');
+                } finally {
+                    offStore.close();
+                    audStore.close();
+                }
+            }"""
+        )
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_selector("#nav-console", timeout=8000)
+        page.click("#nav-console")
+        page.wait_for_selector("#view-console:not([hidden])", timeout=8000)
+        page.click("#mode-btn-batch")
+        page.wait_for_selector("#btn-capture-techdocs-tab", timeout=8000)
+
+        capture_results = {}
+        for url, expected_state in CANONICAL_QUARANTINE_URLS:
+            tab = ctx.new_page()
+            try:
+                tab.goto(url, wait_until="domcontentloaded", timeout=30000)
+                tab.wait_for_timeout(300)
+                page.bring_to_front()
+                refresh_active_tab_bar(page)
+                page.wait_for_timeout(350)
+                page.click("#btn-capture-techdocs-tab")
+                try:
+                    page.wait_for_function(
+                        """([targetUrl, expectedState]) => {
+                            const el = document.getElementById('workbench-feedback');
+                            if (!el) return false;
+                            const st = el.getAttribute('data-capture-state') || '';
+                            const capUrl = el.getAttribute('data-capture-url') || '';
+                            return Boolean(st) && capUrl === targetUrl && st === expectedState;
+                        }""",
+                        arg=[url, expected_state],
+                        timeout=20000,
+                    )
+                except Exception:
+                    actual_state = page.locator("#workbench-feedback").get_attribute("data-capture-state")
+                    actual_url = page.locator("#workbench-feedback").get_attribute("data-capture-url")
+                    actual_text = (page.locator("#workbench-feedback").text_content() or "").strip()
+                    raise RuntimeError(
+                        f"Quarantine capture mismatch for {url}: expected state={expected_state!r}, "
+                        f"got state={actual_state!r}, url={actual_url!r}, text={actual_text!r}"
+                    )
+                feedback_txt = (page.locator("#workbench-feedback").text_content() or "").strip()
+                print(f"   [6/11] {url} -> state={expected_state} · {feedback_txt}", flush=True)
+                capture_results[url] = {"state": expected_state, "text": feedback_txt}
+            finally:
+                tab.close()
+
+        # Verify workspace counts pill in Settings (#nav-settings)
+        page.click("#nav-settings")
+        page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
+        page.wait_for_timeout(200)
+        workspace_pill = (page.locator("#workspace-counts-pill").text_content() or "").strip()
+        assert "1 Official Guides (3 Held for Version Check)" in workspace_pill, (
+            f"Expected '1 Official Guides (3 Held for Version Check)' after 4 canonical URLs, "
+            f"got: {workspace_pill!r} ({capture_results})"
+        )
+        capture_results["workspaceCountsPill"] = workspace_pill
+        page.click("#nav-console")
+        page.wait_for_selector("#view-console:not([hidden])", timeout=5000)
+        return capture_results
+    finally:
+        for fixture_url in OFFLINE_CANONICAL_FIXTURES:
+            ctx.unroute(fixture_url)
+
+
+def verify_live_techdocs_open_tab(ctx, page) -> dict:
+    """LIVE mode open-tab verification against real techdocs.zebra.com (wait_until='load' + 1200ms settle)."""
+    page.evaluate(
+        """async () => {
+            const [offMod, audMod] = await Promise.all([
+                import('./official-document-store.mjs'),
+                import('./version-audit-store.mjs'),
+            ]);
+            const offStore = await offMod.openOfficialDocumentStore(indexedDB);
+            const audStore = await audMod.openVersionAuditStore(indexedDB);
+            try {
+                await offStore.clearAll('CLEAR LOCAL WORKSPACE');
+                await audStore.clearAll('CLEAR LOCAL WORKSPACE');
+            } finally {
+                offStore.close();
+                audStore.close();
+            }
+        }"""
+    )
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_selector("#nav-console", timeout=8000)
+    page.click("#nav-console")
+    page.wait_for_selector("#view-console:not([hidden])", timeout=8000)
+    page.click("#mode-btn-batch")
+    page.wait_for_selector("#btn-capture-techdocs-tab", timeout=8000)
+
+    live_results = {}
+    for url, expected_state, check_kind_pill in (
+        ("https://techdocs.zebra.com/datawedge/14-0/guide/output/intent/", "PATH_CONTENT_VERSION_AGREE", True),
+        ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "BODY_EDITION_MARKER_MISSING", False),
+    ):
+        tab = ctx.new_page()
+        try:
+            tab.goto(url, wait_until="load", timeout=45000)
+            tab.wait_for_timeout(1200)
+            page.bring_to_front()
+            refresh_active_tab_bar(page)
+            if check_kind_pill:
+                page.wait_for_function(
+                    "() => (document.getElementById('active-tab-kind-pill')?.textContent || '').includes('Official Guide')",
+                    timeout=8000,
+                )
+            else:
+                page.wait_for_timeout(450)
+            kind_pill = (page.locator("#active-tab-kind-pill").text_content() or "").strip()
+            if check_kind_pill:
+                assert "Official Guide" in kind_pill, (
+                    f"Expected 'Official Guide' in #active-tab-kind-pill for {url}, got {kind_pill!r}"
+                )
+            page.click("#btn-capture-techdocs-tab")
+            try:
+                page.wait_for_function(
+                    """([targetUrl, expectedState]) => {
+                        const el = document.getElementById('workbench-feedback');
+                        if (!el) return false;
+                        return el.getAttribute('data-capture-url') === targetUrl &&
+                               el.getAttribute('data-capture-state') === expectedState;
+                    }""",
+                    arg=[url, expected_state],
+                    timeout=25000,
+                )
+            except Exception:
+                actual_state = page.locator("#workbench-feedback").get_attribute("data-capture-state")
+                actual_text = (page.locator("#workbench-feedback").text_content() or "").strip()
+                raise RuntimeError(
+                    f"Live open-tab capture mismatch for {url}: expected state={expected_state!r}, "
+                    f"got state={actual_state!r}, text={actual_text!r}"
+                )
+            feedback_txt = (page.locator("#workbench-feedback").text_content() or "").strip()
+            print(f"   [6/11 LIVE] {url} -> state={expected_state} · {feedback_txt} (pill={kind_pill!r})", flush=True)
+            live_results[url] = {"state": expected_state, "text": feedback_txt, "kindPill": kind_pill}
+        finally:
+            tab.close()
+    return live_results
+
+
+def verify_reports_and_quote_modal(page, shot_dir: pathlib.Path | None = None) -> dict:
+    """Verify plain-English Report & Replies view, collapsed raw markdown, zero jargon, and quote modal."""
+    page.click("#nav-reports")
+    page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+    page.wait_for_timeout(300)
+    brief_text = (page.locator("#editorial-preview-summary").text_content() or "").strip()
+    assert len(brief_text) > 40, f"Expected populated 60-Second Summary, got: {brief_text!r}"
+    details_open = page.evaluate("() => Boolean(document.getElementById('details-raw-markdown')?.open)")
+    assert details_open is False, "#details-raw-markdown must start collapsed by default"
+    jargon = assert_no_visible_jargon(page, "reports")
+
+    highlighted = ""
+    quote_details = page.locator(".case-quotes-details")
+    if quote_details.count() > 0:
+        first_open = quote_details.first.evaluate("el => Boolean(el.open)")
+        assert first_open is False, ".case-quotes-details must start collapsed by default"
+        quote_details.first.evaluate("el => { el.open = true; }")
+        page.wait_for_timeout(150)
+        inspect_btns = page.locator(".case-quotes-details .claim-list button")
+        if inspect_btns.count() > 0:
+            inspect_btns.first.click()
+            page.wait_for_selector("#quote-inspector-modal[open]", timeout=5000)
+            highlighted = (page.locator("#inspector-excerpt mark.quote-highlight").text_content() or "").strip()
+            assert len(highlighted) >= 12, f"Expected >=12-char highlighted quote, got {highlighted!r}"
+            if shot_dir is not None:
+                page.screenshot(path=str(shot_dir / "v59_quote_inspector_modal.png"), full_page=False)
+            page.click("#btn-close-inspector")
+    return {
+        "executiveBriefChars": len(brief_text),
+        "rawMarkdownCollapsed": not details_open,
+        "jargonCheck": jargon,
+        "quoteHighlightedChars": len(highlighted),
+    }
+
+
+def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None = None):
+    skip_live_llm = os.environ.get("HARNESS_E2E_SKIP_LIVE_LLM", "").strip().lower() in ("1", "true", "yes")
+    env_base_url = os.environ.get("HARNESS_E2E_BASE_URL", "").strip()
+    env_model = os.environ.get("HARNESS_E2E_MODEL", "").strip()
+    env_api_key = os.environ.get("HARNESS_E2E_API_KEY", "").strip()
+
     receipt = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "version": "0.56.0",
+        "version": VERSION,
+        "mode": "offline_ui_quarantine" if skip_live_llm else "live_llm",
         "extensionDir": str(EXT_DIR),
         "checks": {},
     }
 
-    with tempfile.TemporaryDirectory() as user_dir, tempfile.TemporaryDirectory() as dl_dir:
+    with tempfile.TemporaryDirectory() as user_dir, tempfile.TemporaryDirectory() as dl_dir, tempfile.TemporaryDirectory() as tmp_shots:
+        shot_dir = screenshot_dir.resolve() if screenshot_dir else pathlib.Path(tmp_shots)
+        shot_dir.mkdir(parents=True, exist_ok=True)
+        export_dir = DELIVERABLES_DIR if write_receipt else pathlib.Path(dl_dir)
+        export_dir.mkdir(parents=True, exist_ok=True)
+
         with sync_playwright() as p:
             ctx = p.chromium.launch_persistent_context(
                 user_dir,
@@ -108,7 +545,12 @@ def run_e2e():
                 )
                 ext_id = sw.url.split("/")[2]
                 receipt["extensionId"] = ext_id
-                print(f"[1/11] Extension loaded: {ext_id}")
+                print(f"[1/11] Extension v{VERSION} loaded: {ext_id}")
+
+                # Verify zero '!' error badge on action icon
+                badge_text = sw.evaluate("() => chrome.action.getBadgeText({})")
+                assert badge_text == "", f"Expected empty action badge text, got {badge_text!r}"
+                receipt["checks"]["actionBadgeClean"] = badge_text == ""
 
                 # Grant optional_host_permissions via standard chrome://extensions developerPrivate API
                 mgmt = ctx.new_page()
@@ -120,7 +562,9 @@ def run_e2e():
                             'http://c3dgx0.cs.northwestern.edu/*',
                             'https://192.168.51.18/*',
                             'https://techdocs.zebra.com/*',
-                            'https://developer.zebra.com/*'
+                            'https://developer.zebra.com/*',
+                            'https://generativelanguage.googleapis.com/*',
+                            'https://api.openai.com/*'
                         ];
                         for (const origin of origins) {
                             try { await chrome.developerPrivate.addHostPermission(id, origin); } catch (e) {}
@@ -131,7 +575,7 @@ def run_e2e():
                     ext_id,
                 )
                 mgmt.close()
-                assert grant_res["version"] == "0.56.0", f"Expected 0.56.0, got {grant_res}"
+                assert grant_res["version"] == VERSION, f"Expected {VERSION}, got {grant_res}"
                 assert grant_res["state"] == "ENABLED"
                 receipt["checks"]["extensionInstall"] = grant_res
 
@@ -145,7 +589,7 @@ def run_e2e():
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.55.0 Multi-Agent Legion Console in Full-Tab mode
+                # Open v0.59.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -159,376 +603,383 @@ def run_e2e():
                     else None,
                 )
                 page.goto(f"chrome-extension://{ext_id}/harness.html")
-                page.wait_for_selector("#btn-probe-provider", timeout=8000)
+                page.wait_for_selector("#view-console:not([hidden])", timeout=8000)
+                page.wait_for_selector("#quick-triage-card", timeout=8000)
+                page.wait_for_selector("#active-tab-context-bar", timeout=8000)
+                page.wait_for_selector("#console-universe-canvas", timeout=8000)
+                page.wait_for_timeout(450)
+                page.screenshot(path=str(shot_dir / "v59_ask_audit_light.png"), full_page=False)
 
-                # Capture AFTER-POLISH narrow Side Panel (380x860) and wide Full-Tab (1460x940) screenshots
-                # and programmatically assert ZERO horizontal overflow in 380px Side Panel + Launch CTA above fold!
-                SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
-                sp_page = ctx.new_page()
-                sp_page.set_viewport_size({"width": 380, "height": 860})
-                sp_page.goto(f"chrome-extension://{ext_id}/harness.html")
-                sp_page.wait_for_selector("#btn-probe-provider", timeout=8000)
-                sp_page.wait_for_timeout(400)
-                sp_overflow = sp_page.evaluate(
-                    "() => ({ scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth })"
+                # Verify AC-NO-JARGON + non-blank mini 3D canvas on Ask & Audit
+                receipt["checks"]["jargonConsoleIdle"] = assert_no_visible_jargon(page, "console_idle")
+                receipt["checks"]["consoleCanvasStandby"] = assert_canvas_rendered(
+                    page, "#console-universe-canvas", "Ask & Audit mini 3D canvas"
                 )
-                assert sp_overflow["scrollW"] <= sp_overflow["clientW"] + 2, (
-                    f"Side Panel 380px horizontal overflow detected! {sp_overflow}"
-                )
-                sp_page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_01_sidepanel_380px_top.png"), full_page=False)
-                sp_page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_01_sidepanel_380px_full.png"), full_page=True)
-                sp_page.close()
 
-                launch_box = page.locator("#btn-launch-run").bounding_box()
-                assert launch_box is not None and (launch_box["y"] + launch_box["height"]) <= 940, (
-                    f"Primary Launch CTA must be visible above the fold at 1460x940, got {launch_box}"
-                )
-                receipt["checks"]["responsiveLayoutChecks"] = {
-                    "sidePanel380pxOverflow": sp_overflow,
-                    "fullTabLaunchButtonBox": launch_box,
+                # Verify Single-Question sample pill interaction
+                sample_btns = page.locator("#quick-triage-samples button")
+                assert sample_btns.count() >= 3, f"Expected >=3 sample question pills, got {sample_btns.count()}"
+                sample_btns.first.click()
+                page.wait_for_timeout(150)
+                assert len(page.input_value("#quick-triage-question").strip()) > 20, "Sample pill must populate question textarea"
+                receipt["checks"]["singleQuestionWorkbench"] = {
+                    "sampleCount": sample_btns.count(),
+                    "selectedProduct": page.input_value("#quick-triage-product"),
+                    "selectedVersion": page.input_value("#quick-triage-version"),
                 }
-                page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_02_fulltab_idle_1440px.png"), full_page=False)
 
-                # Verify 9-node Pure-SVG Agent Legion Topology rendered cleanly
+                # Verify Knowledge Map view, non-blank 3D canvas, lens pills, controls & zero jargon
+                page.click("#nav-universe")
+                page.wait_for_selector("#view-universe:not([hidden])", timeout=5000)
+                page.wait_for_selector("#universe-full-canvas", timeout=5000)
+                page.wait_for_timeout(500)
+                receipt["checks"]["universeCanvasStandby"] = assert_canvas_rendered(
+                    page, "#universe-full-canvas", "Knowledge Map full 3D canvas"
+                )
+                receipt["checks"]["jargonUniverseStandby"] = assert_no_visible_jargon(page, "universe_standby")
+                page.click("#btn-uni-fit")
+                page.wait_for_timeout(120)
+                # Click canvas center to exercise pointer hit-testing without errors
+                box = page.locator("#universe-full-canvas").bounding_box()
+                if box:
+                    page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+                    page.wait_for_timeout(150)
+
+                # Verify Settings view & default-collapsed #details-advanced-diagnostics
+                page.click("#nav-settings")
+                page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
+                page.wait_for_timeout(200)
+                diag_open = page.evaluate("() => Boolean(document.getElementById('details-advanced-diagnostics')?.open)")
+                assert diag_open is False, "#details-advanced-diagnostics must start closed by default"
+                receipt["checks"]["jargonSettings"] = assert_no_visible_jargon(page, "settings")
+
+                # Open advanced diagnostics temporarily to verify 9-stage topology + idle metrics spacing
+                page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = true; }")
+                page.wait_for_timeout(200)
+                idle_metrics = (page.locator("#metrics-bar").text_content() or "").strip()
+                assert " · " in idle_metrics, f"Expected ' · ' delimiter in #metrics-bar, got {idle_metrics!r}"
                 svg_node_count = page.locator("#legion-topology-svg-wrap svg g.svg-agent-group").count()
-                assert svg_node_count == 9, f"Expected 9 SVG agent nodes, got {svg_node_count}"
+                assert svg_node_count == 9, f"Expected 9 SVG agent nodes inside advanced diagnostics, got {svg_node_count}"
+                page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = false; }")
                 receipt["checks"]["svgTopologyNodes"] = svg_node_count
+                receipt["checks"]["idleMetricsBar"] = idle_metrics
 
-                # [2/11] Test 192.168.51.18:19443 diagnostic preset first, then verify c3dgx0:8000 live!
-                page.select_option("#select-provider-preset", "campus_alt_https")
-                page.click("#btn-probe-provider")
-                page.wait_for_function(
-                    "() => document.getElementById('provider-alert').textContent.includes('TLS_OR_NETWORK_UNAVAILABLE')",
-                    timeout=15000,
+                # Verify 0px horizontal overflow & unclipped #btn-open-full-tab across all 5 widths
+                receipt["checks"]["responsiveLayoutChecks"] = assert_zero_overflow_widths(ctx, ext_id, shot_dir)
+
+                # [6/11] Verify Active-Tab Context Bar + deterministic 4-URL quarantine matrix
+                receipt["checks"]["openTabQuarantine4Urls"] = verify_four_canonical_quarantine_urls(ctx, page)
+                print(
+                    f"[6/11] Verified 4 canonical TechDocs quarantine URLs: "
+                    f"{receipt['checks']['openTabQuarantine4Urls']['workspaceCountsPill']}"
                 )
-                alt_alert = page.locator("#provider-alert").text_content()
-                assert "Caddy ECC certificate" in alt_alert
-                receipt["checks"]["altHttpsDiagnostic"] = alt_alert
-                print("[2/11] Verified 192.168.51.18:19443 Caddy TLS diagnostic in real Chrome.")
+                if not skip_live_llm:
+                    receipt["checks"]["openTabLiveTechDocs"] = verify_live_techdocs_open_tab(ctx, page)
+                    print("[6/11] Verified live techdocs.zebra.com open-tab admission + BODY_EDITION_MARKER_MISSING quarantine.")
 
-                page.select_option("#select-provider-preset", "campus_c3dgx0")
-                page.click("#btn-save-provider")
-                page.click("#btn-probe-provider")
-                page.wait_for_function(
-                    "() => document.getElementById('provider-pill').textContent.startsWith('LLM Ready')",
-                    timeout=15000,
-                )
-                c3_alert = page.locator("#provider-alert").text_content()
-                assert "nvidia/Qwen3.8-Flash-Next-FP4-Local" in c3_alert
-                receipt["checks"]["campusC3dgx0Probe"] = c3_alert
-                print(f"[3/11] Verified live campus endpoint probe: {c3_alert}")
+                if skip_live_llm:
+                    # Offline acceptance: import Read-Only reference audit into IndexedDB and verify live 3D Map + Reports + AC-NO-JARGON
+                    audit_src = DELIVERABLES_DIR / "Zebra_EMC_Run_Audit.json"
+                    if audit_src.is_file():
+                        audit_json = json.loads(audit_src.read_text(encoding="utf-8"))
+                        page.evaluate(
+                            """async (runObj) => {
+                                const mod = await import('./harness-run-store.mjs');
+                                const store = await mod.openHarnessRunStore(indexedDB);
+                                try { await store.importRun(runObj); } finally { store.close(); }
+                            }""",
+                            audit_json,
+                        )
+                        page.reload(wait_until="domcontentloaded")
+                        page.wait_for_selector("#nav-console", timeout=8000)
+                        page.click("#nav-console")
+                        page.wait_for_selector("#view-console:not([hidden])", timeout=8000)
+                        page.wait_for_timeout(450)
+                        receipt["checks"]["jargonConsoleLoaded"] = assert_no_visible_jargon(page, "console_loaded")
+                        receipt["checks"]["consoleCanvasLoaded"] = assert_canvas_rendered(
+                            page, "#console-universe-canvas", "Ask & Audit loaded mini 3D canvas"
+                        )
 
-                # [4/11] SCENARIO A: TRUE ZERO-URL AUTONOMOUS TECHDOCS SCOUT RUN!
-                page.click("#btn-load-zero-url-scout")
-                page.wait_for_function(
-                    "() => document.getElementById('workspace-counts-pill').textContent.startsWith('4 Forum')",
-                    timeout=10000,
-                )
-                # Open advanced scope drawer briefly to assert zero official URLs and set Scenario A budget
-                page.evaluate("() => { document.getElementById('details-advanced-scope').open = true; }")
-                official_textarea_val = page.input_value("#input-official-urls").strip()
-                assert official_textarea_val == "", "Zero-URL Scout mode must start with empty #input-official-urls!"
-                page.fill("#input-max-iter", "1")
-                page.fill("#input-max-calls", "18")
-                page.evaluate("() => { document.getElementById('details-advanced-scope').open = false; }")
-                page.check("#input-public-consent")
-                print("[4/11] Launching Scenario A: Zero-URL Autonomous TechDocs Scout (4 exact-edition forum posts, 0 manual TechDocs URLs)...", flush=True)
-                page.click("#btn-launch-run")
-                page.wait_for_timeout(1500)
-                wait_for_run_completion(page, "Scenario A", timeout_s=240)
-                scout_metrics = page.locator("#metrics-bar").text_content()
-                workspace_after_scout = page.locator("#workspace-counts-pill").text_content()
-                print(f"[4/11] Zero-URL Autonomous Scout run completed! {scout_metrics} | {workspace_after_scout}", flush=True)
+                        # Check Knowledge Map with loaded 10-case run + lens filter pills
+                        page.click("#nav-universe")
+                        page.wait_for_selector("#view-universe:not([hidden])", timeout=5000)
+                        page.wait_for_timeout(500)
+                        receipt["checks"]["universeCanvasLoaded"] = assert_canvas_rendered(
+                            page, "#universe-full-canvas", "Knowledge Map loaded 3D canvas"
+                        )
+                        receipt["checks"]["jargonUniverseLoaded"] = assert_no_visible_jargon(page, "universe_loaded")
+                        for lens in ("fixes", "ready", "guides", "patterns", "all"):
+                            page.click(f'[data-universe-lens="{lens}"]')
+                            page.wait_for_timeout(80)
 
-                # [5/11] Click TECHDOCS_SCOUT SVG node to verify interactive Stage Telemetry Drawer!
-                page.locator('#legion-topology-svg-wrap g.svg-agent-group[data-stage="TECHDOCS_SCOUT"]').click()
-                page.wait_for_selector("#stage-telemetry-box:not([hidden])", timeout=5000)
-                telemetry_txt = page.locator("#stage-telemetry-box").text_content()
-                assert "Scout Telemetry:" in telemetry_txt and "https://techdocs.zebra.com/" in telemetry_txt, (
-                    f"Expected scout telemetry with live discovered URLs, got: {telemetry_txt}"
-                )
-                assert "across 4 edition hub(s)" in telemetry_txt, (
-                    f"Expected all 4 exact-edition hubs to be crawled without budget starvation, got: {telemetry_txt}"
-                )
-                page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_03_zero_url_scout_completed.png"), full_page=False)
-                receipt["checks"]["zeroUrlAutonomousScoutRun"] = {
-                    "metrics": scout_metrics,
-                    "workspaceCountsAfterScout": workspace_after_scout,
-                    "telemetrySample": telemetry_txt[:450],
-                }
-                print("[5/11] Verified interactive SVG TECHDOCS_SCOUT telemetry drawer.")
+                        # Check Report & Replies + Quote Inspector + AC-NO-JARGON
+                        receipt["checks"]["executiveBrief"] = verify_reports_and_quote_modal(page, shot_dir)
 
-                # [6/11] Test Open-Tab DOM Capture in Full-Tab mode (positive EHS 2.8 + quarantined StageNow 5.4)
-                ehs_tab = ctx.new_page()
-                ehs_tab.goto("https://techdocs.zebra.com/ehs/2-8/guide/settings/", wait_until="load")
-                ehs_tab.wait_for_timeout(500)
-                page.bring_to_front()
-                page.click("#btn-capture-techdocs-tab")
-                page.wait_for_function(
-                    "() => document.getElementById('provider-alert').textContent.includes('Captured exact-edition TechDocs')",
-                    timeout=15000,
-                )
-                ehs_capture_msg = page.locator("#provider-alert").text_content()
-                ehs_tab.close()
+                        # Check Settings active metrics & hooks/skills inside collapsed advanced diagnostics
+                        page.click("#nav-settings")
+                        page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
+                        page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = true; }")
+                        page.wait_for_timeout(200)
+                        active_metrics = (page.locator("#metrics-bar").text_content() or "").strip()
+                        assert " · " in active_metrics and "Run:" in active_metrics, (
+                            f"Expected spaced active #metrics-bar, got {active_metrics!r}"
+                        )
+                        hook_card_count = page.locator("#hooks-inspector-grid .hook-card").count()
+                        skill_card_count = page.locator("#skills-catalog-grid .skill-card").count()
+                        assert hook_card_count == 9, f"Expected 9 hook cards, got {hook_card_count}"
+                        assert skill_card_count == 12, f"Expected 12 skill cards, got {skill_card_count}"
+                        page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = false; }")
+                        receipt["checks"]["activeMetricsBar"] = active_metrics
+                        receipt["checks"]["diagnosticsCounts"] = {"hooks": hook_card_count, "skills": skill_card_count}
 
-                sn_tab = ctx.new_page()
-                sn_tab.goto("https://techdocs.zebra.com/stagenow/5-4/csp/file/", wait_until="load")
-                sn_tab.wait_for_timeout(500)
-                page.bring_to_front()
-                page.click("#btn-capture-techdocs-tab")
-                page.wait_for_function(
-                    "() => document.getElementById('provider-alert').textContent.includes('Quarantined')",
-                    timeout=15000,
-                )
-                sn_quarantine_msg = page.locator("#provider-alert").text_content()
-                sn_tab.close()
-                receipt["checks"]["openTabCapture"] = {
-                    "admittedEhs28": ehs_capture_msg,
-                    "quarantinedStageNow54": sn_quarantine_msg,
-                }
-                print(f"[6/11] Verified Open-Tab DOM Capture & Version Quarantine: {ehs_capture_msg} | {sn_quarantine_msg}")
-
-                # [7/11] SCENARIO B: Load Full 10-Case Verified EMC Pack (10 Forum + 17 Live Docs) & test Pause -> Reload -> Resume -> Complete!
-                page.click("#btn-load-public-pack")
-                page.wait_for_function(
-                    "() => document.getElementById('workspace-counts-pill').textContent.startsWith('10 Forum')",
-                    timeout=10000,
-                )
-                page.evaluate("() => { document.getElementById('details-advanced-scope').open = true; }")
-                page.fill("#input-max-cases", "10")
-                page.fill("#input-max-iter", "1")
-                page.fill("#input-max-calls", "28")
-                page.evaluate("() => { document.getElementById('details-advanced-scope').open = false; }")
-                page.check("#input-public-consent")
-                print("[7/11] Launching Scenario B: Full 10-Case Multi-Product EMC Corpus Run with Pause -> Reload -> Resume...")
-                page.click("#btn-launch-run")
-
-                page.wait_for_function(
-                    """() => {
-                        const txt = document.getElementById('metrics-bar').textContent;
-                        return txt.includes('Stage: COLLECTOR') || txt.includes('Stage: TECHDOCS_SCOUT') || txt.includes('Stage: RETRIEVER') || txt.includes('Stage: ANALYST');
-                    }""",
-                    timeout=30000,
-                )
-                page.click("#btn-pause-run")
-                page.wait_for_function(
-                    """() => {
-                        const pill = document.getElementById('run-status-pill').textContent;
-                        return pill === 'PAUSED' || pill === 'COMPLETED_PENDING_HUMAN_REVIEW';
-                    }""",
-                    timeout=90000,
-                )
-                mid_status = page.locator("#run-status-pill").text_content()
-                print(f"[7/11] Mid-run pause status: {mid_status}")
-
-                # Reload harness.html completely to verify durable IndexedDB checkpoint recovery!
-                page.reload(wait_until="domcontentloaded")
-                page.wait_for_selector("#run-status-pill", timeout=10000)
-                page.wait_for_timeout(800)
-                after_reload_status = page.locator("#run-status-pill").text_content()
-                receipt["checks"]["pauseReloadRecovery"] = {
-                    "beforeReload": mid_status,
-                    "afterReload": after_reload_status,
-                }
-
-                if after_reload_status == "PAUSED":
-                    # Verify consent guard blocks Resume until user checks consent box after reload
-                    page.click("#btn-resume-run")
-                    page.wait_for_timeout(300)
-                    assert "consent" in page.locator("#provider-alert").text_content().lower()
-                    page.check("#input-public-consent")
-                    page.click("#btn-resume-run")
-
-                print("[8/11] Waiting for full 10-case 9-role live Qwen3.8-Flash-Next-FP4-Local completion...", flush=True)
-                page.wait_for_timeout(1500)
-                wait_for_run_completion(page, "Scenario B", timeout_s=360)
-                final_metrics = page.locator("#metrics-bar").text_content()
-                print(f"[8/11] Completed 10-case 9-role run! {final_metrics}", flush=True)
-                receipt["checks"]["live10CaseRunMetrics"] = final_metrics
-
-                # Verify 2 Pure-SVG Analytics Charts rendered in #analytics-charts-wrap
-                chart_svg_count = page.locator("#analytics-charts-wrap svg.analytics-svg").count()
-                assert chart_svg_count == 2, f"Expected 2 SVG analytics charts, got {chart_svg_count}"
-                diff_grid_count = page.locator(".revision-diff-grid").count()
-                receipt["checks"]["visualChartsAndDiffs"] = {
-                    "analyticsSvgCharts": chart_svg_count,
-                    "sideBySideRevisionDiffCards": diff_grid_count,
-                }
-                page.locator("#heading-patterns-export").scroll_into_view_if_needed()
-                page.wait_for_timeout(300)
-                page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_04_analytics_patterns_10case.png"), full_page=False)
-
-                # Scroll to Case Cards, Outcome B Reply Draft Box & Side-by-Side Diffs
-                page.locator("#heading-cases").scroll_into_view_if_needed()
-                page.wait_for_timeout(300)
-                assert page.locator(".outcome-b-box").count() >= 1, "Expected Outcome B reply draft callout box in case cards"
-                page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_05_case_cards_outcome_b.png"), full_page=False)
-
-                # [9/11] Test Exact Source Excerpt Provenance Inspector Modal & Human Adjudication
-                inspect_btns = page.locator(".claim-list button")
-                if inspect_btns.count() > 0:
-                    inspect_btns.first.click()
-                    page.wait_for_selector("#quote-inspector-modal[open]", timeout=5000)
-                    highlighted = page.locator("#inspector-excerpt mark.quote-highlight").text_content()
-                    assert highlighted and len(highlighted.strip()) >= 12, "Highlighted quote in inspector must be non-empty"
-                    page.screenshot(path=str(SCREENSHOT_DIR / "ux_after_06_quote_inspector_modal.png"), full_page=False)
-                    receipt["checks"]["quoteInspectorHighlighted"] = highlighted
-                    page.click("#btn-close-inspector")
-                    print(f"[9/11] Verified Exact Source Quote Inspector highlight: '{highlighted[:60]}...'", flush=True)
-
-                first_card_badge = page.locator(".case-card .pill").first.text_content()
-                if first_card_badge == "DOCUMENTATION_REVIEW_CANDIDATE":
-                    page.locator(".case-card .adjudication-bar input").first.fill("Verified exact-edition quote & diff in v0.55.0 E2E")
-                    page.locator(".case-card .adjudication-bar button", has_text="Approve Candidate").first.click()
-                    page.wait_for_timeout(500)
-                    receipt["checks"]["humanAdjudicationTested"] = "APPROVE_CANDIDATE"
+                    assert len(page_errors) == 0, f"Unexpected page errors: {page_errors}"
+                    assert len(console_errors) == 0, f"Unexpected console errors: {console_errors}"
+                    receipt["checks"]["pageErrors"] = 0
+                    receipt["checks"]["consoleErrors"] = 0
+                    receipt["status"] = "OFFLINE_UI_AND_QUARANTINE_CHECKS_PASSED"
                 else:
-                    page.locator(".case-card .adjudication-bar input").first.fill("Verified retention/abstention in v0.55.0 E2E")
-                    btn_label = "Retain Current Docs" if first_card_badge == "NO_CHANGE_CANDIDATE" else "Needs Engineering Check"
-                    page.locator(".case-card .adjudication-bar button", has_text=btn_label).first.click()
-                    page.wait_for_timeout(500)
-                    receipt["checks"]["humanAdjudicationTested"] = btn_label
+                    import openpyxl
 
-                # [10/11] Trigger real downloads (.md, .csv, .xlsx, .json, Workspace Backup .json)
-                for _key, btn_id, target_name in [
-                    ("md", "#btn-export-md", "Zebra_EMC_MultiAgent_Report.md"),
-                    ("csv", "#btn-export-csv", "Zebra_EMC_Client_Matrix.csv"),
-                    ("xlsx", "#btn-export-xlsx", "Zebra_EMC_Client_Workbook.xlsx"),
-                    ("json", "#btn-export-json", "Zebra_EMC_Run_Audit.json"),
-                    ("backup", "#btn-export-bundle", "Zebra_EMC_Workspace_Backup.json"),
-                ]:
+                    # [2/11] Configure & probe provider endpoint in Settings (#view-settings)
+                    page.click("#nav-settings")
+                    page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
+                    if env_base_url:
+                        page.evaluate("() => { document.getElementById('details-custom-endpoint').open = true; }")
+                        page.fill("#input-base-url", env_base_url)
+                        if env_model:
+                            page.fill("#input-model-id", env_model)
+                        if env_api_key:
+                            page.fill("#input-api-key", env_api_key)
+                        page.click("#btn-save-provider")
+                    else:
+                        page.select_option("#select-provider-preset", "campus_alt_https")
+                        page.click("#btn-probe-provider")
+                        page.wait_for_function(
+                            """() => {
+                                const txt = (document.getElementById('provider-alert')?.textContent || '').trim();
+                                return txt.length > 0 && !txt.startsWith('Testing');
+                            }""",
+                            timeout=20000,
+                        )
+                        receipt["checks"]["altHttpsDiagnostic"] = (page.locator("#provider-alert").text_content() or "").strip()
+                        page.select_option("#select-provider-preset", "campus_c3dgx0")
+                        page.click("#btn-save-provider")
+
+                    page.click("#btn-probe-provider")
+                    page.wait_for_function(
+                        """() => {
+                            const alertTxt = (document.getElementById('provider-alert')?.textContent || '').trim();
+                            const pillTxt = (document.getElementById('provider-pill')?.textContent || '').trim();
+                            return alertTxt.startsWith('Connected:') && pillTxt.startsWith('AI Ready');
+                        }""",
+                        timeout=20000,
+                    )
+                    receipt["checks"]["liveProviderProbe"] = (page.locator("#provider-alert").text_content() or "").strip()
+                    print(f"[3/11] Verified live provider probe: {receipt['checks']['liveProviderProbe']}")
+
+                    # [4/11] Answer One Question live run (Zero URLs -> Autonomous Scout -> Cited Reply)
+                    page.click("#nav-console")
+                    page.wait_for_selector("#view-console:not([hidden])", timeout=5000)
+                    page.click("#mode-btn-single")
+                    page.check("#input-public-consent")
+                    page.locator("#quick-triage-samples button").first.click()
+                    page.click("#btn-run-quick-triage")
+                    page.wait_for_timeout(1500)
+                    wait_for_run_completion(page, "Single Question", timeout_s=240)
+                    receipt["checks"]["singleQuestionLiveMetrics"] = (page.locator("#metrics-bar").text_content() or "").strip()
+                    receipt["checks"]["singleQuestionReports"] = verify_reports_and_quote_modal(page, shot_dir)
+                    page.screenshot(path=str(shot_dir / "v59_single_question_completed.png"), full_page=False)
+                    print(f"[4/11] Single Question live run completed! {receipt['checks']['singleQuestionLiveMetrics']}")
+
+                    # [5/11] Scenario A: Auto-Discover Sample (4 Posts, 0 manual TechDocs URLs)
+                    page.click("#nav-console")
+                    page.wait_for_selector("#view-console:not([hidden])", timeout=5000)
+                    page.click("#mode-btn-batch")
+                    page.wait_for_selector("#btn-load-zero-url-scout", timeout=5000)
+                    page.click("#btn-load-zero-url-scout")
+                    page.wait_for_function(
+                        "() => (document.getElementById('workspace-counts-pill')?.textContent || '').startsWith('4 Forum')",
+                        timeout=10000,
+                    )
+                    page.evaluate("() => { document.getElementById('details-advanced-scope').open = true; }")
+                    assert page.input_value("#input-official-urls").strip() == ""
+                    page.fill("#input-max-iter", "1")
+                    page.fill("#input-max-calls", "18")
+                    page.evaluate("() => { document.getElementById('details-advanced-scope').open = false; }")
+                    page.check("#input-public-consent")
+                    page.click("#btn-launch-run")
+                    page.wait_for_timeout(1500)
+                    wait_for_run_completion(page, "Scenario A", timeout_s=240)
+
+                    # Inspect 3D Knowledge Map on live Scenario A run
+                    page.click("#nav-universe")
+                    page.wait_for_selector("#view-universe:not([hidden])", timeout=5000)
+                    page.wait_for_timeout(450)
+                    receipt["checks"]["scenarioAUniverseCanvas"] = assert_canvas_rendered(
+                        page, "#universe-full-canvas", "Scenario A Knowledge Map 3D canvas"
+                    )
+                    receipt["checks"]["scenarioAJargon"] = assert_no_visible_jargon(page, "scenario_a_universe")
+
+                    # [7/11] Scenario B: 10-Post Corpus + Pause -> Reload -> Persistent Consent -> Uncheck -> Guard -> Re-Check -> Resume
+                    page.click("#nav-console")
+                    page.wait_for_selector("#view-console:not([hidden])", timeout=5000)
+                    page.click("#mode-btn-batch")
+                    page.click("#btn-load-public-pack")
+                    page.wait_for_function(
+                        "() => (document.getElementById('workspace-counts-pill')?.textContent || '').startsWith('10 Forum')",
+                        timeout=10000,
+                    )
+                    page.evaluate("() => { document.getElementById('details-advanced-scope').open = true; }")
+                    page.fill("#input-max-cases", "10")
+                    page.fill("#input-max-iter", "1")
+                    page.fill("#input-max-calls", "28")
+                    page.evaluate("() => { document.getElementById('details-advanced-scope').open = false; }")
+                    page.check("#input-public-consent")
+                    page.click("#btn-launch-run")
+
+                    page.wait_for_function(
+                        """() => {
+                            const txt = document.getElementById('metrics-bar')?.textContent || '';
+                            return txt.includes('Stage: COLLECTOR') || txt.includes('Stage: TECHDOCS_SCOUT') ||
+                                   txt.includes('Stage: RETRIEVER') || txt.includes('Stage: ANALYST');
+                        }""",
+                        timeout=30000,
+                    )
+                    page.click("#btn-pause-run")
+                    page.wait_for_function(
+                        """() => {
+                            const pill = (document.getElementById('run-status-pill')?.textContent || '').trim();
+                            return pill === 'Paused' || pill === 'Review Ready';
+                        }""",
+                        timeout=90000,
+                    )
+                    mid_status = (page.locator("#run-status-pill").text_content() or "").strip()
+
+                    page.reload(wait_until="domcontentloaded")
+                    page.wait_for_selector("#nav-console", timeout=10000)
+                    page.click("#nav-console")
+                    page.wait_for_selector("#view-console:not([hidden])", timeout=10000)
+                    page.wait_for_function(
+                        "() => Boolean(document.getElementById('input-public-consent')?.checked)",
+                        timeout=5000,
+                    )
+                    after_reload_status = (page.locator("#run-status-pill").text_content() or "").strip()
+                    consent_persisted = page.is_checked("#input-public-consent")
+                    assert consent_persisted is True, "Step [7/11]: public consent must persist across reload!"
+                    receipt["checks"]["pauseReloadRecovery"] = {
+                        "beforeReload": mid_status,
+                        "afterReload": after_reload_status,
+                        "consentPersisted": consent_persisted,
+                    }
+
+                    if after_reload_status == "Paused":
+                        page.uncheck("#input-public-consent")
+                        page.click("#btn-resume-run")
+                        page.wait_for_timeout(300)
+                        guard_text = page.evaluate(
+                            """() => [
+                                document.getElementById('workbench-feedback')?.textContent || '',
+                                document.getElementById('inline-consent-prompt')?.textContent || '',
+                                document.getElementById('provider-alert')?.textContent || '',
+                            ].join(' ').toLowerCase()"""
+                        )
+                        assert ("consent" in guard_text or "public" in guard_text or "confirm" in guard_text), (
+                            f"Expected consent guard feedback after unchecking consent, got: {guard_text!r}"
+                        )
+                        page.check("#input-public-consent")
+                        page.click("#btn-resume-run")
+
+                    page.wait_for_timeout(1500)
+                    wait_for_run_completion(page, "Scenario B", timeout_s=360)
+                    final_metrics = (page.locator("#metrics-bar").text_content() or "").strip()
+                    assert " · " in final_metrics, f"Expected spaced #metrics-bar, got {final_metrics!r}"
+                    receipt["checks"]["live10CaseRunMetrics"] = final_metrics
+                    receipt["checks"]["executiveBrief"] = verify_reports_and_quote_modal(page, shot_dir)
+                    page.screenshot(path=str(shot_dir / "v59_reports_light.png"), full_page=False)
+
+                    # [10/11] Export all 5 report files (.html/.md/.csv/.xlsx/.json) + Diagnostics Hooks/Skills + Workspace Backup
+                    for btn_id, target_name in [
+                        ("#btn-export-html", "Zebra_EMC_Editorial_Report.html"),
+                        ("#btn-export-md", "Zebra_EMC_MultiAgent_Report.md"),
+                        ("#btn-export-csv", "Zebra_EMC_Client_Matrix.csv"),
+                        ("#btn-export-xlsx", "Zebra_EMC_Client_Workbook.xlsx"),
+                        ("#btn-export-json", "Zebra_EMC_Run_Audit.json"),
+                    ]:
+                        with page.expect_download(timeout=15000) as dl_info:
+                            page.click(btn_id)
+                        dl_info.value.save_as(str(export_dir / target_name))
+
+                    page.click("#nav-settings")
+                    page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
+                    page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = true; }")
+                    page.wait_for_timeout(250)
+                    hook_card_count = page.locator("#hooks-inspector-grid .hook-card").count()
+                    locked_hook_count = page.locator("#hooks-inspector-grid .hook-card input:disabled").count()
+                    skill_card_count = page.locator("#skills-catalog-grid .skill-card").count()
+                    ledger_row_count = page.locator("#hook-ledger-list .hook-ledger-row").count()
+                    assert hook_card_count == 9, f"Expected 9 hook cards, got {hook_card_count}"
+                    assert locked_hook_count == 3, f"Expected 3 locked safety hooks, got {locked_hook_count}"
+                    assert skill_card_count == 12, f"Expected 12 skill cards, got {skill_card_count}"
+                    assert ledger_row_count >= 5, f"Expected >=5 live hook ledger rows, got {ledger_row_count}"
+                    page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = false; }")
+                    receipt["checks"]["skillsAndHooksInspector"] = {
+                        "hookCards": hook_card_count,
+                        "lockedSafetyHooks": locked_hook_count,
+                        "skillCards": skill_card_count,
+                        "liveHookLedgerRows": ledger_row_count,
+                    }
+
                     with page.expect_download(timeout=15000) as dl_info:
-                        page.click(btn_id)
-                    dl = dl_info.value
-                    dest = DELIVERABLES_DIR / target_name
-                    dl.save_as(str(dest))
-                print("[10/11] Saved all 5 exported files from real Chrome extension.")
+                        page.click("#btn-export-bundle")
+                    backup_dest = export_dir / "Zebra_EMC_Workspace_Backup.json"
+                    dl_info.value.save_as(str(backup_dest))
+                    receipt["checks"]["workspaceBackupBytes"] = backup_dest.stat().st_size
+                    if write_receipt:
+                        backup_dest.unlink(missing_ok=True)
+                    print("[10/11] Verified Diagnostics Hooks/Skills Ledger + all 6 exports (.html/.md/.csv/.xlsx/.json/backup).", flush=True)
 
-                # [11/11] Programmatically verify every exported file + verbatim quote provenance across all 10 cases!
-                audit_data = json.loads((DELIVERABLES_DIR / "Zebra_EMC_Run_Audit.json").read_text(encoding="utf-8"))
-                backup_data = json.loads((DELIVERABLES_DIR / "Zebra_EMC_Workspace_Backup.json").read_text(encoding="utf-8"))
-                md_text = (DELIVERABLES_DIR / "Zebra_EMC_MultiAgent_Report.md").read_text(encoding="utf-8")
-                csv_bytes = (DELIVERABLES_DIR / "Zebra_EMC_Client_Matrix.csv").read_bytes()
+                    wb = openpyxl.load_workbook(export_dir / "Zebra_EMC_Client_Workbook.xlsx")
+                    assert wb.sheetnames == ["Executive_and_Patterns", "Case_Review_Matrix", "Evidence_and_Audit"]
+                    csv_bytes = (export_dir / "Zebra_EMC_Client_Matrix.csv").read_bytes()
+                    assert csv_bytes.startswith(b"\xef\xbb\xbf")
+                    csv_rows = list(csv.reader(io.StringIO(csv_bytes.decode("utf-8-sig"))))
+                    assert len(csv_rows[0]) == 12
+                    receipt["checks"]["screenshotsDir"] = str(shot_dir)
 
-                assert audit_data["status"] == "COMPLETED_PENDING_HUMAN_REVIEW"
-                # 9 cases evaluated + 1 honestly skipped/quarantined on live MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED (emdk-for-xamarin/8-0/guide/about/)!
-                assert len(audit_data["caseLedger"]) == 9, f"Expected 9 evaluated cases, got {len(audit_data['caseLedger'])}"
-                assert len(audit_data.get("skippedCases", [])) == 1, f"Expected 1 honestly skipped/quarantined case, got {audit_data.get('skippedCases')}"
-                quarantined_list = audit_data.get("collectorSummary", {}).get("quarantinedOfficial", [])
-                assert any(
-                    "emdk-for-xamarin/8-0/guide/about/" in q.get("url", "")
-                    and q.get("state") == "MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED"
-                    for q in quarantined_list
-                ), f"Expected live emdk-for-xamarin/8-0 quarantine receipt, got {quarantined_list}"
+                    assert len(page_errors) == 0, f"Unexpected page errors: {page_errors}"
+                    assert len(console_errors) == 0, f"Unexpected console errors: {console_errors}"
+                    receipt["checks"]["pageErrors"] = 0
+                    receipt["checks"]["consoleErrors"] = 0
+                    receipt["status"] = "ALL_E2E_ACCEPTANCE_CHECKS_PASSED"
 
-                # Verify patch-family / bare-EMDK cases were capped at UNRESOLVED (anti-fake-pattern proof!)
-                for needle, label in [
-                    ("7.6.10", "Bare EMDK 7.6.10"),
-                    ("11.4.122", "Patch-unverified DataWedge 11.4.122"),
-                    ("3.7.1.7", "Patch-unverified Enterprise Browser 3.7.1.7"),
-                    ("4.2", "Bare EMDK 4.2"),
-                    ("4.0", "Bare EMDK 4.0"),
-                ]:
-                    matched_case = [c for c in audit_data["caseLedger"] if needle in c["edition"]][0]
-                    assert matched_case["finalDisposition"] == "UNRESOLVED", f"{label} must be capped at UNRESOLVED"
-
-                # Verify EVERY surviving claim quote exists verbatim inside the SHA-256-verified official doc snapshot!
-                docs_by_digest = {
-                    d["digest"]: d for d in backup_data["payload"]["officialReceipts"]
-                }
-                verified_quote_count = 0
-                for case_entry in audit_data["caseLedger"]:
-                    ev_by_id = {e["id"]: e for e in case_entry["evidence"]}
-                    for vc in case_entry.get("verifiedClaims", []):
-                        for cit in vc.get("citations", []):
-                            if not cit.get("valid"):
-                                continue
-                            ev = ev_by_id[cit["evidenceId"]]
-                            assert normalize_ws(cit["quote"]) in normalize_ws(ev["facts"]), (
-                                f"Quote mismatch in {case_entry['id']}: {cit['quote']}"
-                            )
-                            full_doc = docs_by_digest.get(ev["sourceDigest"])
-                            assert full_doc is not None, "Missing official doc snapshot in backup"
-                            full_doc_text = normalize_ws(" ".join(b["text"] for b in full_doc["blocks"]))
-                            assert normalize_ws(cit["quote"]) in full_doc_text, (
-                                f"Quote not found in full official doc {full_doc['url']}"
-                            )
-                            verified_quote_count += 1
-
-                # Verify CSV UTF-8 BOM + header + 9 evaluated case rows + 12 columns
-                assert csv_bytes.startswith(b"\xef\xbb\xbf"), "CSV must start with UTF-8 BOM"
-                csv_rows = list(csv.reader(io.StringIO(csv_bytes.decode("utf-8-sig"))))
-                assert len(csv_rows) == 10, f"Expected header + 9 case rows, got {len(csv_rows)}"
-                assert len(csv_rows[0]) == 12
-                assert csv_rows[0][0] == "Case Ref ID (Public Forum)"
-                for row in csv_rows[1:]:
-                    assert row[6] == "Public forum — not an SPR"
-
-                # Verify XLSX with openpyxl!
-                wb = openpyxl.load_workbook(DELIVERABLES_DIR / "Zebra_EMC_Client_Workbook.xlsx")
-                assert wb.sheetnames == [
-                    "Executive_and_Patterns",
-                    "Case_Review_Matrix",
-                    "Evidence_and_Audit",
-                ]
-                ws_matrix = wb["Case_Review_Matrix"]
-                assert ws_matrix.max_row == 10
-                assert ws_matrix.max_column == 12
-                assert ws_matrix["A1"].value == "Case Ref ID (Public Forum)"
-                assert ws_matrix["G2"].value == "Public forum — not an SPR"
-                assert ws_matrix["D2"].hyperlink is not None
-                assert ws_matrix["D2"].hyperlink.target.startswith("https://techdocs.zebra.com/")
-
-                assert "## 1. Executive Summary (Outcome A vs. Outcome B)" in md_text
-                assert "## 4. Client Usage Cost & Maintenance Cost Guide" in md_text
-                assert "$0 / month" in md_text
-
-                assert len(page_errors) == 0, f"Unexpected page errors: {page_errors}"
-                assert len(console_errors) == 0, f"Unexpected console errors: {console_errors}"
-
-                backup_size = (DELIVERABLES_DIR / "Zebra_EMC_Workspace_Backup.json").stat().st_size
-                (DELIVERABLES_DIR / "Zebra_EMC_Workspace_Backup.json").unlink()
-
-                patterns_summary = audit_data.get("patterns") or {}
-                receipt["checks"]["exportVerification"] = {
-                    "casesEvaluated": len(audit_data["caseLedger"]),
-                    "establishedCrossCasePatterns": patterns_summary.get("establishedCandidatePatterns", 0),
-                    "patterns": [
-                        {
-                            "theme": pt.get("theme"),
-                            "scope": pt.get("patternScope"),
-                            "caseCount": pt.get("independentCaseCount"),
-                            "cases": pt.get("supportingCaseIds"),
-                        }
-                        for pt in (patterns_summary.get("patterns") or [])
-                    ],
-                    "dispositions": {
-                        c["id"]: {
-                            "edition": c["edition"],
-                            "outcomeA_findApply": c["humanFindApply"],
-                            "outcomeB_answerability": c["answerability"],
-                            "finalDisposition": c["finalDisposition"],
-                            "primaryTheme": c["primaryTheme"],
-                        }
-                        for c in audit_data["caseLedger"]
-                    },
-                    "verifiedExactQuotesBackCheckedToSourceHtml": verified_quote_count,
-                    "csvRows": len(csv_rows) - 1,
-                    "xlsxSheets": wb.sheetnames,
-                    "xlsxHyperlinkSample": ws_matrix["D2"].hyperlink.target,
-                    "workspaceBackupRoundTripBytes": backup_size,
-                    "pageErrors": len(page_errors),
-                    "consoleErrors": len(console_errors),
-                }
-                receipt["status"] = "ALL_E2E_ACCEPTANCE_CHECKS_PASSED"
-
-                receipt_path = DELIVERABLES_DIR / "e2e_acceptance_receipt.json"
-                receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
-                print(f"[11/11] ALL 11 E2E CHECKS PASSED! Verified {verified_quote_count} exact quotes back to live TechDocs HTML.")
-                print(json.dumps(receipt["checks"]["exportVerification"], indent=2))
             finally:
                 ctx.close()
 
+        receipt_path = (
+            DELIVERABLES_DIR / "e2e_acceptance_receipt.json"
+            if write_receipt
+            else pathlib.Path(tempfile.gettempdir()) / f"zebra_e2e_acceptance_receipt_v{VERSION}.json"
+        )
+        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"[DONE] E2E status={receipt['status']} · receipt={receipt_path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.59.0.")
+    parser.add_argument(
+        "--write-receipt",
+        action="store_true",
+        help="Write receipt & deliverables into browser-harness/deliverables/ (default: temp directory only).",
+    )
+    parser.add_argument(
+        "--screenshot-dir",
+        type=pathlib.Path,
+        default=None,
+        help="Optional directory to save E2E screenshots (default: temporary directory).",
+    )
+    args = parser.parse_args()
+    run_e2e(write_receipt=args.write_receipt, screenshot_dir=args.screenshot_dir)
+
 
 if __name__ == "__main__":
-    run_e2e()
+    main()

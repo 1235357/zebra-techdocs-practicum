@@ -1,0 +1,53 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.58.0",
+  "designSpec": "browser-harness/docs/DESIGN-v0.58.0-STUDIO-RESILIENCE-PARITY-AND-RELEASE.md",
+  "designLedger": "browser-harness/docs/DESIGN-LEDGER-v0.58.0.json",
+  "status": "WAVE_2_VERIFIED_PENDING_VERIFIER_FINALIZATION",
+  "tracks": {
+    "track1_impl_core": {
+      "owner": "impl-core",
+      "fileCount": 13,
+      "status": "FROZEN",
+      "files": [
+        "browser-harness/extension/manifest.json",
+        "browser-harness/extension/background.js",
+        "browser-harness/extension/official-document-intake.mjs",
+        "browser-harness/extension/forum-case-route.mjs",
+        "browser-harness/extension/domain-skills.mjs",
+        "browser-harness/extension/harness-hooks.mjs",
+        "browser-harness/extension/harness-run-store.mjs",
+        "browser-harness/extension/techdocs-scout.mjs",
+        "browser-harness/extension/agent-orchestrator.mjs",
+        "browser-harness/extension/harness-exporter.mjs",
+        "browser-harness/tests/baseline-compat.test.mjs",
+        "browser-harness/tests/harness-hooks.test.mjs",
+        "browser-harness/tests/orchestrator-v58.test.mjs"
+      ]
+    },
+    "track2_impl_ui": {
+      "owner": "impl-ui",
+      "fileCount": 5,
+      "status": "FROZEN",
+      "files": [
+        "browser-harness/extension/harness.html",
+        "browser-harness/extension/console.css",
+        "browser-harness/extension/console-ui.mjs",
+        "browser-harness/extension/studio-art.mjs",
+        "browser-harness/tests/studio-ui-v58.test.mjs"
+      ]
+    },
+    "track3_impl_release": {
+      "owner": "impl-release",
+      "fileCount": 36,
+      "status": "FROZEN",
+      "packages": {
+        "cwsPureZip": "browser-harness/cws-release/techdocs-research-harness-v0.58.0-cws.zip",
+        "cwsPureSha256": "b861f0e4234a597e72a19329ef46cdf6a167b3bebad8dda496841937905f1da0",
+        "firefoxZip": "browser-harness/cws-release/techdocs-research-harness-v0.58.0-firefox.zip",
+        "firefoxSha256": "a90a66e38313048707508cda70cef4af8cc3e881b053ca827fd61b4631986e0c"
+      }
+    }
+  },
+  "findings": []
+}

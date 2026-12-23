@@ -6,6 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.59.0] — 2026-12-23
+
+### Added
+- **Zero-Jargon 4-View Human-First Interface (`Zebra TechDocs Assistant`)**: Replaced the crowded engineering rail with a clean `.app-topbar` (unclipped `↗ Full View`, clickable `"AI Ready"` / `"Set up AI Key"` pill, human status pill `"Ready"` / `"Analyzing..."` / `"Paused"` / `"Review Ready"` / `"Needs Attention"`) and 4 plain-English views (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`) with a compact 4-column bar at `<= 640px` (`0px` overflow across `360/380/1280/1440/1460px`).
+- **Live Interactive 3D Knowledge Map (`universe-model.mjs` & `universe-canvas.mjs`)**: Zero-dependency HTML5 2D Canvas perspective orbital observatory (`FOCAL = 4.2`, spring camera inertia, painter's-order depth sort, curved 3D citation/pattern arcs with traveling light pulses, 5 lens filter pills, docked Node Inspector with `Copy Reply` / `Open Official Guide ↗` / `Jump to Full Report Card →`, WCAG 2.1 AA `UNIVERSE_CANVAS_PALETTES`, and strict single-visible-canvas `requestAnimationFrame` + `bfcache` lifecycle).
+- **2-Mode Workbench & 5-Step Plain-English Stepper (`#view-console`)**: Unified `Answer One Question` and `Audit Forum Posts` modes beside a live 5-step stepper (`1. Read Questions` → `2. Find Official Guides` → `3. Match Exact Versions` → `4. Verify Citations` → `5. Write Summary`), instant single-question answer card, and embedded mini 3D Knowledge Map.
+- **Strict `AC-NO-JARGON` Zero-Jargon Gate (`studio-ui-v59.test.mjs`, `e2e_chrome_campus.py`)**: Verifies zero internal engineering jargon or cryptic chrome abbreviations across all 4 primary views (with advanced verification safeguards & activity log tucked inside default-closed `<details id="details-advanced-diagnostics">` in `Settings`) and across standalone `.html` reports.
+- **Synchronized `v0.59.0` Store Packages, Visuals & Vercel Tab 4 Refresh**: Built deterministic `techdocs-research-harness-v0.59.0-{cws,firefox}.zip` + `SHA256SUMS`, regenerated all 7 plain-English `v0.59.0` Chrome Web Store visual assets (`preserve_icons=True`), updated Vercel Tab 4 (`document-reader/{index.html,harness-console-topology.png,harness-analytics-outcome-b.png}` + `docs/assets/vercel-*.png`) via `--portal-tab4-assets` (`crop_top=0`), updated `check_version_parity.py --expected 0.59.0`, and chained all `research-platform` SHA-1 & manifest baselines.
+
+---
+
+## [0.58.0] — 2026-12-23
+
+### Added
+- **Zero-URL Quick Question / L1 Support Triage (`#quick-triage-card`, `inputs.adHocQuestions`)**: Answer customer/developer questions directly from `techdocs.zebra.com` without forum URLs using `urn:zebra-adhoc:<id>` synthetic records, 3 built-in EMC sample questions, versionless product-root hub discovery (`fetchProductRootIndexHtml`) capped at `UNVERIFIED` revision diffs, `maxCases` up to `25`, and clean `L1-TRIAGE/<id>` / `Ad-Hoc L1 / Developer Question` labels across all CSV/XLSX/Markdown/HTML/UI surfaces.
+- **Active-Tab Context Radar (`#active-tab-context-bar`, `INSPECT_ACTIVE_TAB`)**: Detects open `developer.zebra.com` and `techdocs.zebra.com` tabs without injecting scripts, surfaces 1-click capture/audit CTAs with explicit BYOK & public-consent pre-checks, and wires automatic open-tab DOM fallback (`captureOpenForumByUrl`) on HTTP 403 WAF responses.
+- **Pure-DOM Visual Executive Findings Brief (`buildExecutiveBriefViewModel`)**: Renders a 4-card plain-English Outcome 1 / Outcome 2 takeaway strip and per-case 1-click `Copy Cited Reply` controls inside `#editorial-preview-summary` while collapsing raw Markdown source inside `#details-raw-markdown`.
+- **Firefox 140+ MV3 Target (`build_cws_release.py --firefox`) & `LOAD-UNPACKED.md`**: Produces deterministic `techdocs-research-harness-v0.58.0-firefox.zip` (`background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, neutral `_execute_action`) without overwriting `SHA256SUMS`, plus a multi-browser local loading guide (`Alt+Shift+Y` / `Alt+Shift+H`).
+- **Repository-Wide Version Parity Gate (`check_version_parity.py`) & Cross-Platform `.gitattributes`**: Enforces `v0.58.0` parity with explicit historical provenance exemptions and LF line endings across text sources while preserving all 263 frozen historical CRLF/binary blobs byte-for-byte.
+
+### Fixed
+- **First-Click Toolbar Entry & Cross-Browser Safety**: Removed `capture(tab)` and `'!'` error badge from `chrome.action.onClicked`, configured `sidePanel.setPanelBehavior({ openPanelOnActionClick: true })`, added `options_ui` + `Alt+Shift+Y`/`Alt+Shift+H` commands, and guarded `storage.local.setAccessLevel` & `documentId` for Firefox MV3.
+- **Background-Tab Resilience & Crash Recovery**: Replaced throttled timers with zero-throttle `MessageChannel` macrotask yields (`yieldMacrotask()`) outside IndexedDB transactions, fixed `#btn-confirm-reset-unknown` to pass the resolved `stageName` to `confirmResetUnknownStage(runId, stageName)`, made `pagehide`/`pageshow` `bfcache`-safe, and implemented two-phase synchronous-first `initConsole()` with `dirtyBeforeHydration` guards and persistent consent.
+- **Unified TechDocs Quarantine & Workspace Tally**: Consolidated open-tab, collector, and scout admission through `admitOrQuarantineOfficialHtml`, cleanly quarantining `BODY_EDITION_MARKER_MISSING` and `CHANGED_SOURCE_REVIEW_REQUIRED` conflicts and computing exact quarantined counts across all 250 receipts (`1 Docs (3 Quarantined)` on the 4 canonical URLs).
+- **WCAG 2.1 AA Contrast, Motion Polish & Zero Overflow**: Fixed active-nav hover contrast via zero-specificity base hover rules, verified `>= 4.5:1` text and `>= 3.0:1` control/border/SVG contrast across all 8 `(theme, scheme)` modes, replaced `#metrics-bar` concatenation with `" · "` delimiters, adopted Emil `150ms cubic-bezier(0.23, 1, 0.32, 1)` exact-property motion, and verified `0px` horizontal overflow across `360px`/`380px`/`1280px`/`1440px`/`1460px`.
+- **Full 4-Workflow CI Reconciliation**: Restored `research-platform-tests.yml` across all 7 previously failing test modules via offline-deterministic `review-decisions.json`, stdlib `workbook_projection`, `historical_readme_20261110.md`, `.as_posix()` cross-OS manifest paths, and chained LF baseline transitions, and hardened `browser-harness-tests.yml` with Python 3.12, version parity, and member-level ZIP checks.
+
+---
+
 ## [0.56.0] — 2026-12-07
 
 ### Added

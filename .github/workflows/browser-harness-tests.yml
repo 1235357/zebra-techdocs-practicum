@@ -1,9 +1,29 @@
 name: Browser Harness checks
 on:
   pull_request:
-    paths: ['browser-harness/**', '.github/workflows/browser-harness-tests.yml']
+    paths:
+      - 'browser-harness/**'
+      - '.github/workflows/browser-harness-tests.yml'
+      - '.github/ISSUE_TEMPLATE/bug_report.yml'
+      - '.gitattributes'
+      - 'README.md'
+      - 'STATUS.md'
+      - 'CHANGELOG.md'
+      - 'SECURITY.md'
+      - 'docs/assets/**'
+      - 'research-platform/frontend/document-reader/index.html'
   push:
-    paths: ['browser-harness/**', '.github/workflows/browser-harness-tests.yml']
+    paths:
+      - 'browser-harness/**'
+      - '.github/workflows/browser-harness-tests.yml'
+      - '.github/ISSUE_TEMPLATE/bug_report.yml'
+      - '.gitattributes'
+      - 'README.md'
+      - 'STATUS.md'
+      - 'CHANGELOG.md'
+      - 'SECURITY.md'
+      - 'docs/assets/**'
+      - 'research-platform/frontend/document-reader/index.html'
 permissions:
   contents: read
 jobs:
@@ -17,10 +37,40 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Run 9-role Browser Harness & CWS Pure compliance test suite
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify repository-wide v0.59.0 version parity
+        run: python browser-harness/scripts/check_version_parity.py --expected 0.59.0
+      - name: Run Zebra TechDocs Assistant, Studio UI & CWS/Firefox compliance test suite
         run: node --test browser-harness/tests/*.test.mjs
-      - name: Verify committed CWS Pure release archive & SHA256SUMS
+      - name: Verify committed CWS Pure & Firefox archives (member-level, same-OS rebuild, SHA256SUMS)
         run: |
-          python3 browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-check
-          cmp -s /tmp/cws-ci-check/techdocs-research-harness-v0.56.0-cws.zip browser-harness/cws-release/techdocs-research-harness-v0.56.0-cws.zip
+          python browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-a
+          python browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-b
+          cmp -s /tmp/cws-ci-a/techdocs-research-harness-v0.59.0-cws.zip /tmp/cws-ci-b/techdocs-research-harness-v0.59.0-cws.zip
+          python browser-harness/scripts/build_cws_release.py --firefox --output-dir /tmp/ff-ci-a
+          python browser-harness/scripts/build_cws_release.py --firefox --output-dir /tmp/ff-ci-b
+          cmp -s /tmp/ff-ci-a/techdocs-research-harness-v0.59.0-firefox.zip /tmp/ff-ci-b/techdocs-research-harness-v0.59.0-firefox.zip
+          python - <<'PY'
+          import hashlib, pathlib, zipfile
+          def member_sig(zip_path):
+              with zipfile.ZipFile(zip_path, "r") as zf:
+                  return [
+                      (info.filename, info.date_time, info.external_attr, hashlib.sha256(zf.read(info.filename)).hexdigest())
+                      for info in zf.infolist()
+                  ]
+          for committed, rebuilt in [
+              (
+                  pathlib.Path("browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip"),
+                  pathlib.Path("/tmp/cws-ci-a/techdocs-research-harness-v0.59.0-cws.zip"),
+              ),
+              (
+                  pathlib.Path("browser-harness/cws-release/techdocs-research-harness-v0.59.0-firefox.zip"),
+                  pathlib.Path("/tmp/ff-ci-a/techdocs-research-harness-v0.59.0-firefox.zip"),
+              ),
+          ]:
+              assert member_sig(committed) == member_sig(rebuilt), f"Member-level mismatch for {committed.name}"
+              print(f"OK member-level equivalence: {committed.name} ({len(member_sig(committed))} entries)")
+          PY
           (cd browser-harness/cws-release && sha256sum --check SHA256SUMS)
