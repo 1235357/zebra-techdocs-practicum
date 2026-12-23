@@ -24,8 +24,8 @@
     },
     {
       "path": "demo/index.html",
-      "bytes": 17672,
-      "sha256": "cbe4e51332c900734f20bbd499b54fd576a930373b56cdfa65474df4e39a1947"
+      "bytes": 19036,
+      "sha256": "3ec45d79ed7585b4a23dd64e82f6b63322e155e0d1dca9a1dacd3536a5bf11a6"
     },
     {
       "path": "demo/project-review.mjs",
@@ -44,8 +44,8 @@
     },
     {
       "path": "demo/styles.css",
-      "bytes": 6910,
-      "sha256": "257867eadc6448b9ab2de0b2a7558bed1f1bae63c623ff3bb1fc5d1e944692d5"
+      "bytes": 13301,
+      "sha256": "50da2df5f75e1d902f9269ba8577b4d08e7bca55adcf41971fe1faf6b85df763"
     },
     {
       "path": "demo/vercel.json",
