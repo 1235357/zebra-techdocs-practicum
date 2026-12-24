@@ -1155,8 +1155,8 @@
           el("button", {
             type: "button",
             className: "zux-action-link",
-            text: "Check a draft doc \u2192",
-            onClick: () => openWorkbenchTab("checker"),
+            text: "3-case live demo \u2192",
+            onClick: () => openWorkbenchTab("tour"),
           }),
           audioBtn,
         ])
@@ -1868,28 +1868,40 @@
   }
 
   /* =========================================================================
-   * 8. Tab 4: Flat 3-Tab Workspace (Tour | Doc Checker + Live SVG | Composer)
+   * 8. Tab 4: Flat 3-Tab Workspace (1-Screen Live Demo | Doc Checker | Composer)
    * ========================================================================= */
   (function initGuidedWorkbench() {
     const agentSection = document.getElementById("agent-progress");
     const legacyBox = agentSection?.querySelector(".bottom-line-box");
     if (!legacyBox) return;
 
+    const eyebrowEl = agentSection.querySelector(".eyebrow-tag");
+    const h2El = agentSection.querySelector("h2");
+    const introEl = agentSection.querySelector(".section-intro");
+    if (eyebrowEl) eyebrowEl.textContent = "INTERACTIVE LIVE DEMO \u00b7 NO INSTALL OR AI KEY REQUIRED";
+    if (h2El) h2El.textContent = "See how TechDocs review works \u2014 3 real cases, live checker & v0.63.0 extension";
+    if (introEl) {
+      introEl.textContent = "Inspect all three review outcomes side by side on one screen, test your own TechDocs draft in the live diagram checker, or get the optional Chrome & Firefox extension below.";
+    }
+
     const scenarios = [
       {
         id: "stagenow-upload",
-        tabLabel: "1 \u00b7 Wording Conflict (Edit)",
+        tabLabel: "Case 1 \u00b7 Doc Conflict \u2192 Fix",
         outcomeTag: "Outcome 1 \u00b7 Candidate Doc Edit",
         outcomeTone: "is-edit",
+        patternTag: "Pattern: Reversed Field Direction",
+        step2Heading: "TechDocs Proof (Before \u2192 After)",
         product: "StageNow 5.4\u20135.14 \u00b7 File Manager (Target URI)",
         question: "A developer wants to upload a log file from a Zebra device to a computer and asks how to set Target URI.",
         trapNote: "The forum reply shows download syntax and explicitly notes upload was not tested.",
         forumUrl: "https://developer.zebra.com/content/using-stagenow-filemgr-copytransfer-device-computer",
         docsUrl: "https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri",
         previewUrl: "/document-reader/stagenow-filemgr54/index.html#target-uri",
+        checkerSampleIdx: 1,
         evidenceModeA: {
           label: "Live TechDocs (5.4 & 5.14)",
-          quoteLabel: "Verbatim Target URI rule:",
+          quoteLabel: "Current TechDocs (conflict):",
           quoteBefore: "Used to copy from the device to a remote server. Input rule: ",
           highlight: '"String containing the URI of the source file"',
           highlightTone: "is-conflict",
@@ -1897,14 +1909,15 @@
         },
         evidenceModeB: {
           label: "Proposed Clarification",
-          quoteLabel: "Proposed wording (approval pending):",
+          quoteLabel: "Proposed fix (approval pending):",
           quoteBefore: "Input rule: ",
           highlight: '"String containing the remote destination URI for the upload."',
           highlightTone: "is-fix",
           explanation: "Direction matches Source Path and File Spec; upload syntax remains marked for engineering verification.",
         },
-        verdictTitle: "Priority documentation correction candidate",
+        verdictTitle: "Fix the shared FileMgr guide template",
         verdictSummary: "Ask engineering to validate one complete upload example, then update the shared FileMgr template.",
+        preventionRule: "Run a direction check whenever a parameter describes source vs. target across upload and download modes.",
         draftLabel: "Writer & Engineering Ticket",
         draftText: [
           "[TechDocs Candidate Edit] StageNow File Manager \u2014 Target URI (5.4 / 5.14 / MX FileMgr)",
@@ -1915,10 +1928,12 @@
       },
       {
         id: "ehs-link-removal",
-        tabLabel: "2 \u00b7 Already in Docs (Cite)",
-        outcomeTag: "Outcome 2 \u00b7 Cited Support Reply (Zero Edit)",
+        tabLabel: "Case 2 \u00b7 Already in Docs \u2192 Cite",
+        outcomeTag: "Outcome 2 \u00b7 Cited Reply (Zero Edit)",
         outcomeTone: "is-keep",
-        product: "Enterprise Home Screen 2.8 \u00b7 Advanced Settings (#linkremoval)",
+        patternTag: "Pattern: Solvable From Guide",
+        step2Heading: "Verified Live TechDocs (No Edit)",
+        product: "Enterprise Home Screen 2.8 (#linkremoval)",
         question: "How can the default Zebra web link icon be removed from Enterprise Home Screen User Mode?",
         trapNote: "A forum post does not mean docs are broken \u2014 check the matching versioned guide first.",
         forumUrl: "https://developer.zebra.com/thread/32937",
@@ -1926,7 +1941,7 @@
         previewUrl: "/document-reader/ehs28-revised.html#linkremoval",
         evidenceModeA: {
           label: "Existing Guide (EHS 2.8)",
-          quoteLabel: "Verified section on techdocs.zebra.com:",
+          quoteLabel: "Verified live section:",
           quoteBefore: "Under <applications> in enterprisehomescreen.xml, ",
           highlight: "remove the matching <link ... /> entry and redeploy",
           highlightTone: "is-fix",
@@ -1942,6 +1957,7 @@
         },
         verdictTitle: "Leave TechDocs unchanged \u2014 send cited reply",
         verdictSummary: "EHS 2.8 already answers the question cleanly. Confirm the customer's installed version and send the draft below.",
+        preventionRule: "Always pin the versioned anchor URL (avoid /latest/) and verify installed version before proposing a doc edit.",
         draftLabel: "Doc-Cited Support Reply",
         draftText: [
           "Hi \u2014 please confirm your installed Enterprise Home Screen (EHS) version first.",
@@ -1953,10 +1969,12 @@
       },
       {
         id: "oeminfo-wifi-mac",
-        tabLabel: "3 \u00b7 Missing Facts (Triage)",
+        tabLabel: "Case 3 \u00b7 Missing Facts \u2192 Hold",
         outcomeTag: "Outcome 2 \u00b7 Hold Edit & Triage",
         outcomeTone: "is-hold",
-        product: "OEMinfo Consuming Data \u00b7 TC21 Android 10 (Wi-Fi MAC)",
+        patternTag: "Pattern: Incomplete Runtime Context",
+        step2Heading: "Evidence Boundary (Confirmed vs. Missing)",
+        product: "OEMinfo \u00b7 TC21 Android 10 (Wi-Fi MAC)",
         question: "On TC21 Android 10, serial retrieval works but Wi-Fi MAC returns no value even though AccessMgr grants both URIs.",
         trapNote: "The post omits the query helper code, cursor error/null status, and installed LifeGuard build.",
         forumUrl: "https://developer.zebra.com/content/tc21-android-10-oeminfo-can-return-serialbuild-cant-wifimac",
@@ -1980,6 +1998,7 @@
         },
         verdictTitle: "Hold doc edit \u2014 request 3 missing runtime facts",
         verdictSummary: "Confirms what the developer already configured correctly and asks for the 3 facts needed to diagnose.",
+        preventionRule: "Never publish speculative doc workarounds when runtime code, error logs, or OS build versions are missing.",
         draftLabel: "Targeted Triage Reply",
         draftText: [
           "Hi \u2014 your posted AccessMgr profiles already grant both build_serial and wifi_mac URIs (https://techdocs.zebra.com/oeminfo/consume/).",
@@ -1996,8 +2015,6 @@
     const explored = readJsonStorage(exploredKey, {});
     let activeWbTab = "tour";
     let activeScenarioIdx = 0;
-    let activeStep = 1;
-    let evidenceMode = "A";
 
     const workbench = el("div", { id: "guided-workbench", className: "zux-workbench" });
     const topTabs = el("div", { className: "zux-wb-top-tabs", role: "tablist", "aria-label": "Interactive workspace" });
@@ -2005,19 +2022,20 @@
     const checkerPane = el("div", { className: "zux-mode-pane", hidden: true });
     const composerPane = el("div", { className: "zux-mode-pane", hidden: true });
 
-    // --- Pane 1: 30-Sec Tour ---
+    // --- Pane 1: 1-Screen 3-Case Live Demo ---
     const exploredBadge = el("span", { className: "zux-wb-progress", role: "status", "aria-live": "polite" });
-    const scenarioTabs = el("div", { className: "zux-wb-scenarios", role: "tablist", "aria-label": "Choose a guided case" });
-    const stepper = el("div", { className: "zux-wb-stepper", role: "group", "aria-label": "Steps" });
+    const scenarioTabs = el("div", { className: "zux-wb-scenarios", role: "tablist", "aria-label": "Choose a demo case" });
     const stage = el("div", { className: "zux-wb-stage" });
     const celebration = el("div", { className: "zux-wb-complete", hidden: true });
     tourPane.append(
       el("div", { className: "zux-wb-header" }, [
-        el("h3", { className: "zux-wb-title", text: "Walk through all three review outcomes locally" }),
+        el("div", {}, [
+          el("h3", { className: "zux-wb-title", text: "One-screen walkthrough: Question \u2192 TechDocs proof \u2192 Action & prevention" }),
+          el("p", { className: "zux-wb-sub", text: "Click each of the 3 real Zebra cases below to see the complete flow at a glance." }),
+        ]),
         exploredBadge,
       ]),
       scenarioTabs,
-      stepper,
       stage,
       celebration
     );
@@ -2281,7 +2299,7 @@
 
     function renderTopTabs() {
       const defs = [
-        { key: "tour", label: "1 \u00b7 30-Sec Guided Tour" },
+        { key: "tour", label: "1 \u00b7 3-Case Live Demo" },
         { key: "checker", label: "2 \u00b7 Doc Checker & Live Diagram" },
         { key: "composer", label: "3 \u00b7 Support Reply Composer" },
       ];
@@ -2335,8 +2353,9 @@
 
     function renderWorkbench() {
       const sc = scenarios[activeScenarioIdx];
+      markExplored(sc.id);
       const exploredCount = scenarios.filter((s) => Boolean(explored[s.id])).length;
-      exploredBadge.textContent = exploredCount === scenarios.length ? "\u2713 3 / 3 explored" : exploredCount + " / 3 explored";
+      exploredBadge.textContent = exploredCount === scenarios.length ? "\u2713 3 / 3 demo cases viewed" : exploredCount + " / 3 demo cases viewed";
       exploredBadge.classList.toggle("is-complete", exploredCount === scenarios.length);
       updateTabBadge("tool", exploredCount > 0 ? exploredCount + "/3" : "", exploredCount === scenarios.length);
 
@@ -2348,23 +2367,7 @@
             "aria-selected": String(idx === activeScenarioIdx),
             className: "zux-wb-tab" + (idx === activeScenarioIdx ? " is-active" : "") + (explored[item.id] ? " is-done" : ""),
             text: (explored[item.id] ? "\u2713 " : "") + item.tabLabel,
-            onClick: () => { activeScenarioIdx = idx; activeStep = 1; evidenceMode = "A"; renderWorkbench(); },
-          })
-        )
-      );
-
-      stepper.replaceChildren(
-        ...[
-          { num: 1, label: "1. Question" },
-          { num: 2, label: "2. TechDocs Evidence" },
-          { num: 3, label: "3. Verdict & Draft" },
-        ].map((st) =>
-          el("button", {
-            type: "button",
-            className: "zux-step-pill" + (activeStep === st.num ? " is-current" : activeStep > st.num ? " is-done" : ""),
-            "aria-current": activeStep === st.num ? "step" : null,
-            text: (activeStep > st.num ? "\u2713 " : "") + st.label,
-            onClick: () => { activeStep = st.num; if (activeStep === 3) markExplored(sc.id); renderWorkbench(); },
+            onClick: () => { activeScenarioIdx = idx; renderWorkbench(); },
           })
         )
       );
@@ -2374,81 +2377,133 @@
         ? el("button", {
             type: "button",
             className: "zux-mini-util zux-meta-audio",
-            text: "\uD83D\uDD0A Listen",
+            text: "\uD83D\uDD0A Listen (15s demo)",
             "aria-pressed": "false",
-            onClick: () => AudioBrief.toggle("tour-" + sc.id, sc.product + ". " + sc.question + " Verdict: " + sc.verdictTitle + ". " + sc.verdictSummary, listenBtn, "\uD83D\uDD0A Listen"),
+            onClick: () =>
+              AudioBrief.toggle(
+                "tour-" + sc.id,
+                sc.product + ". Step 1, Developer question: " + sc.question + " Step 2, TechDocs proof: " + sc.evidenceModeA.explanation + " Step 3, Verdict and prevention: " + sc.verdictTitle + ". " + sc.preventionRule,
+                listenBtn,
+                "\uD83D\uDD0A Listen (15s demo)"
+              ),
           })
         : null;
 
       stage.appendChild(
         el("div", { className: "zux-wb-meta" }, [
           el("span", { className: "zux-wb-tag " + sc.outcomeTone, text: sc.outcomeTag }),
+          el("span", { className: "zux-demo-pattern", text: sc.patternTag }),
           el("strong", { text: sc.product }),
           listenBtn,
         ])
       );
 
-      if (activeStep === 1) {
-        stage.append(
-          el("div", { className: "zux-wb-panel" }, [
-            el("p", { className: "zux-wb-quote", text: sc.question }),
-            el("p", { className: "zux-wb-note", text: sc.trapNote }),
-            el("div", { className: "zux-wb-actions" }, [
-              el("button", { type: "button", className: "zux-btn-primary-sm", text: "Step 2: Inspect TechDocs evidence \u2192", onClick: () => { activeStep = 2; evidenceMode = "A"; renderWorkbench(); } }),
-              el("a", { className: "zux-btn-subtle", href: sc.forumUrl, target: "_blank", rel: "noopener noreferrer", text: "Forum post \u2197" }),
-            ]),
-          ])
-        );
-      } else if (activeStep === 2) {
-        const modeObj = evidenceMode === "A" ? sc.evidenceModeA : sc.evidenceModeB;
-        stage.append(
-          el("div", { className: "zux-wb-panel" }, [
-            el("div", { className: "zux-toggle-pair", role: "group", "aria-label": "Compare evidence" }, [
-              el("button", { type: "button", className: "zux-toggle-btn" + (evidenceMode === "A" ? " is-active" : ""), "aria-pressed": String(evidenceMode === "A"), text: sc.evidenceModeA.label, onClick: () => { evidenceMode = "A"; renderWorkbench(); } }),
-              el("button", { type: "button", className: "zux-toggle-btn" + (evidenceMode === "B" ? " is-active" : ""), "aria-pressed": String(evidenceMode === "B"), text: sc.evidenceModeB.label, onClick: () => { evidenceMode = "B"; renderWorkbench(); } }),
-            ]),
-            el("p", { className: "zux-wb-label", text: modeObj.quoteLabel }),
-            el("p", { className: "zux-wb-quote" }, [modeObj.quoteBefore, el("mark", { className: "zux-hl " + modeObj.highlightTone, text: modeObj.highlight })]),
-            el("p", { className: "zux-wb-note", text: modeObj.explanation }),
-            el("div", { className: "zux-wb-actions" }, [
-              el("button", { type: "button", className: "zux-btn-subtle", text: "\u2190 Back", onClick: () => { activeStep = 1; renderWorkbench(); } }),
-              el("button", { type: "button", className: "zux-btn-primary-sm", text: "Step 3: Verdict & draft \u2192", onClick: () => { activeStep = 3; markExplored(sc.id); renderWorkbench(); } }),
-              el("a", { className: "zux-btn-subtle", href: sc.docsUrl, target: "_blank", rel: "noopener noreferrer", text: "Live TechDocs \u2197" }),
-            ]),
-          ])
-        );
-      } else {
-        const copyBtn = el("button", {
-          type: "button",
-          className: "zux-btn-primary-sm",
-          text: "Copy draft",
-          onClick: () => copyWithFeedback(sc.draftText, copyBtn, "Copy draft", "Copied draft for " + sc.product),
-        });
-        const nextIdx = (activeScenarioIdx + 1) % scenarios.length;
-        stage.append(
-          el("div", { className: "zux-wb-panel" }, [
-            el("div", { className: "zux-verdict-banner " + sc.outcomeTone }, [
-              el("strong", { text: "\u2713 " + sc.verdictTitle }),
-              el("p", { text: sc.verdictSummary }),
-            ]),
-            el("div", { className: "zux-draft-card" }, [
-              el("div", { className: "zux-draft-head" }, [el("span", { className: "zux-wb-label", text: sc.draftLabel }), copyBtn]),
-              el("pre", { className: "zux-draft-pre", text: sc.draftText }),
-            ]),
-            el("div", { className: "zux-wb-actions" }, [
-              el("button", { type: "button", className: "zux-btn-subtle", text: "\u2190 Back", onClick: () => { activeStep = 2; renderWorkbench(); } }),
-              el("button", { type: "button", className: "zux-btn-subtle", text: "Next: " + scenarios[nextIdx].tabLabel + " \u2192", onClick: () => { activeScenarioIdx = nextIdx; activeStep = 1; evidenceMode = "A"; renderWorkbench(); } }),
-              el("a", { className: "zux-btn-ghost", href: sc.previewUrl, text: "Full side-by-side view" }),
-            ]),
-          ])
-        );
-      }
+      const step1Card = el("section", { className: "zux-demo-step" }, [
+        el("div", { className: "zux-demo-step-head" }, [
+          el("span", { className: "zux-demo-step-num", text: "1" }),
+          el("span", { className: "zux-wb-label", text: "Developer Question" }),
+        ]),
+        el("p", { className: "zux-demo-main", text: sc.question }),
+        el("p", { className: "zux-demo-sub", text: sc.trapNote }),
+        el("div", { className: "zux-demo-step-foot" }, [
+          el("a", { className: "zux-demo-link", href: sc.forumUrl, target: "_blank", rel: "noopener noreferrer", text: "Forum post \u2197" }),
+        ]),
+      ]);
+
+      const step2Card = el("section", { className: "zux-demo-step" }, [
+        el("div", { className: "zux-demo-step-head" }, [
+          el("span", { className: "zux-demo-step-num", text: "2" }),
+          el("span", { className: "zux-wb-label", text: sc.step2Heading }),
+        ]),
+        el("div", { className: "zux-demo-quote-box" }, [
+          el("span", { className: "zux-demo-kicker", text: sc.evidenceModeA.quoteLabel }),
+          el("p", { className: "zux-demo-quote" }, [sc.evidenceModeA.quoteBefore, el("mark", { className: "zux-hl " + sc.evidenceModeA.highlightTone, text: sc.evidenceModeA.highlight })]),
+        ]),
+        el("div", { className: "zux-demo-quote-box is-after" }, [
+          el("span", { className: "zux-demo-kicker", text: sc.evidenceModeB.quoteLabel }),
+          el("p", { className: "zux-demo-quote" }, [sc.evidenceModeB.quoteBefore, el("mark", { className: "zux-hl " + sc.evidenceModeB.highlightTone, text: sc.evidenceModeB.highlight })]),
+        ]),
+        el("div", { className: "zux-demo-step-foot" }, [
+          el("a", { className: "zux-demo-link", href: sc.docsUrl, target: "_blank", rel: "noopener noreferrer", text: "Live TechDocs \u2197" }),
+        ]),
+      ]);
+
+      const step3Card = el("section", { className: "zux-demo-step is-verdict " + sc.outcomeTone }, [
+        el("div", { className: "zux-demo-step-head" }, [
+          el("span", { className: "zux-demo-step-num", text: "3" }),
+          el("span", { className: "zux-wb-label", text: "Decision & Prevention" }),
+        ]),
+        el("p", { className: "zux-demo-verdict-title", text: "\u2713 " + sc.verdictTitle }),
+        el("p", { className: "zux-demo-sub", text: sc.verdictSummary }),
+        el("div", { className: "zux-demo-prevent" }, [
+          el("strong", { text: "Prevent future cases:" }),
+          el("span", { text: " " + sc.preventionRule }),
+        ]),
+        el("div", { className: "zux-demo-step-foot" }, [
+          el("a", { className: "zux-demo-link", href: sc.previewUrl, text: "Full side-by-side doc \u2192" }),
+        ]),
+      ]);
+
+      const copyBtn = el("button", {
+        type: "button",
+        className: "zux-btn-primary-sm",
+        text: "Copy draft",
+        onClick: () => copyWithFeedback(sc.draftText, copyBtn, "Copy draft", "Copied draft for " + sc.product),
+      });
+      const dlSvgBtn = el("button", {
+        type: "button",
+        className: "zux-btn-subtle",
+        text: "Download visual SVG",
+        onClick: () => {
+          const tone = sc.outcomeTone === "is-edit" ? "edit" : sc.outcomeTone === "is-keep" ? "keep" : "hold";
+          const svgNode = buildComparisonSvg({
+            title: sc.product,
+            badge: sc.patternTag,
+            tone,
+            leftKicker: "1. QUESTION & TECHDOCS PROOF",
+            leftText: sc.question + " " + sc.evidenceModeA.highlight,
+            relation: "DECISION",
+            rightKicker: "2. ACTION & FUTURE PREVENTION",
+            rightText: sc.verdictTitle + ". " + sc.preventionRule,
+            footer: sc.outcomeTag + " \u00b7 Verified public evidence",
+          });
+          downloadTextFile("zebra-demo-" + sc.id + ".svg", serializeSvg(svgNode), "image/svg+xml;charset=utf-8");
+        },
+      });
+      const tryCheckerBtn =
+        typeof sc.checkerSampleIdx === "number"
+          ? el("button", {
+              type: "button",
+              className: "zux-btn-subtle",
+              text: "Test in Doc Checker \u2192",
+              onClick: () => openWorkbenchTab("checker", { sampleIdx: sc.checkerSampleIdx }),
+            })
+          : null;
+      const nextIdx = (activeScenarioIdx + 1) % scenarios.length;
+
+      stage.append(
+        el("div", { className: "zux-demo-grid" }, [step1Card, step2Card, step3Card]),
+        el("div", { className: "zux-draft-card zux-demo-draft" }, [
+          el("div", { className: "zux-draft-head" }, [el("span", { className: "zux-wb-label", text: "Ready-to-Send " + sc.draftLabel }), copyBtn]),
+          el("pre", { className: "zux-draft-pre", text: sc.draftText }),
+        ]),
+        el("div", { className: "zux-wb-actions" }, [
+          el("button", {
+            type: "button",
+            className: "zux-btn-primary-sm",
+            text: "Next demo: " + scenarios[nextIdx].tabLabel + " \u2192",
+            onClick: () => { activeScenarioIdx = nextIdx; renderWorkbench(); },
+          }),
+          tryCheckerBtn,
+          dlSvgBtn,
+        ])
+      );
 
       const allExplored = scenarios.every((s) => Boolean(explored[s.id]));
       celebration.hidden = !allExplored;
       if (allExplored) {
         celebration.replaceChildren(
-          el("strong", { text: "\u2713 All 3 outcomes explored." }),
+          el("strong", { text: "\u2713 All 3 demo cases reviewed." }),
           el("button", { type: "button", className: "zux-action-cta", text: "Try Doc Checker & Live Diagram \u2192", onClick: () => { activeWbTab = "checker"; renderTopTabs(); } })
         );
       }
