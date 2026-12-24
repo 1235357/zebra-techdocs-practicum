@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.60.0).
+Zebra TechDocs Assistant (v0.61.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (preserved when preserve_icons=True):
@@ -15,8 +15,8 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.60.0-cws.zip (--cws-pure + SHA256SUMS)
-   - techdocs-research-harness-v0.60.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
+   - techdocs-research-harness-v0.61.0-cws.zip (--cws-pure + SHA256SUMS)
+   - techdocs-research-harness-v0.61.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
      (Strict HTTPS-only optional_host_permissions & CSP; zero localhost/192.168/HTTP dev hosts;
       defaults to Google Gemini OpenAI-compatible API / OpenAI API for global reviewers & Zebra users)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -60,7 +60,7 @@ CWS_DIR = (REPO_ROOT / "browser-harness" / "cws-release").resolve()
 ASSETS_DIR = CWS_DIR / "store-assets"
 AUDIT_JSON_PATH = REPO_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
 
-VERSION = "0.60.0"
+VERSION = "0.61.0"
 
 
 def must_sub(
@@ -285,7 +285,7 @@ h1 {{
       <span class="viz-pill">4-View Workspace</span>
     </div>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 4 instant writer checks</span></div></div>
+      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 8 instant writer checks</span></div></div>
       <div class="step"><div class="step-num">2</div><div><b>Find Official Guides</b><span>Locate matching official Zebra TechDocs automatically</span></div></div>
       <div class="step"><div class="step-num">3</div><div><b>Match Exact Versions</b><span>Hold back pages whose version labels conflict</span></div></div>
       <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word against official TechDocs pages</span></div></div>
@@ -532,12 +532,12 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         ctxt = must_replace("'campus_c3dgx0'", "'google_gemini'", ctxt, "console-ui.mjs fallback preset")
     cui_p.write_text(ctxt, encoding="utf-8", newline="\n")
 
-    # Clean background.js to authorize strictly /harness.html inside the lean store bundle (R-13)
+    # Clean background.js to authorize strictly /harness.html and /popup.html inside the lean store bundle (R-13)
     bg_p = stage_dir / "background.js"
     btxt = bg_p.read_text(encoding="utf-8")
     btxt = must_sub(
         r"const\s+ALLOWED_PAGES\s*=\s*new\s+Set\(\[[^\]]+\]\);",
-        "const ALLOWED_PAGES = new Set(['/harness.html']);",
+        "const ALLOWED_PAGES = new Set(['/harness.html', '/popup.html']);",
         btxt,
         "background.js ALLOWED_PAGES",
         exact_count=1,
@@ -570,7 +570,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
 
 def trace_minimal_js_closure(ext_dir: pathlib.Path) -> list[str]:
     seen = set()
-    queue = ["background.js", "console-ui.mjs"]
+    queue = ["background.js", "console-ui.mjs", "popup.js"]
     imp_re = re.compile(r"""(?:from\s+['"]|import\s*\(\s*['"]|import\s+['"])(\./[^'"]+)['"]""")
     while queue:
         rel = queue.pop(0)
@@ -607,9 +607,16 @@ def _validate_common_archive(zf: zipfile.ZipFile, version: str, label: str) -> t
         raise ValueError(f"{label} manifest must have zero install-time host_permissions.")
     if manifest.get("optional_host_permissions") != EXPECTED_OPT_HOSTS:
         raise ValueError(f"Unexpected {label} optional_host_permissions: {manifest.get('optional_host_permissions')}")
-    options_ui = manifest.get("options_ui") or {}
-    if options_ui.get("page") != "harness.html" or options_ui.get("open_in_tab") is not True:
+    if manifest.get("options_ui") != {"page": "harness.html", "open_in_tab": True}:
         raise ValueError(f"{label} manifest must set options_ui.page='harness.html' and open_in_tab=true.")
+    action = manifest.get("action") or {}
+    if action.get("default_popup") != "popup.html":
+        raise ValueError(f"{label} manifest must set action.default_popup='popup.html', got {action!r}.")
+    for required_member in ("popup.html", "popup.css", "popup.js", "archive-detect.mjs", "word-diff.mjs"):
+        if required_member not in names:
+            raise ValueError(f"Missing required v{version} member {required_member} in {label} archive.")
+    if len(names) != 46:
+        raise ValueError(f"Expected exact 46 entries in {label} archive, got {len(names)}.")
     commands = manifest.get("commands") or {}
     if "_execute_action" not in commands or "open-studio-tab" not in commands:
         raise ValueError(f"{label} manifest must define _execute_action and open-studio-tab commands.")
@@ -694,6 +701,8 @@ def _package_target_zip(
         "manifest.json",
         "harness.html",
         "console.css",
+        "popup.html",
+        "popup.css",
         "icons/icon-16.png",
         "icons/icon-32.png",
         "icons/icon-48.png",
@@ -837,8 +846,8 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
             page.wait_for_selector("#view-console:not([hidden])", timeout=5000)
             page.wait_for_selector("#console-universe-canvas", timeout=5000)
             page.wait_for_timeout(200)
-            assert (page.locator("#run-status-pill").text_content() or "").strip() == "Ready", (
-                f"Expected neutral 'Ready' pill on built-in showcase boot, got {page.locator('#run-status-pill').text_content()!r}"
+            assert (page.locator("#run-status-pill").text_content() or "").strip() == "Preview · Sample Study", (
+                f"Expected 'Preview · Sample Study' pill on built-in showcase boot, got {page.locator('#run-status-pill').text_content()!r}"
             )
             assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must be hidden when idle"
             consent_box = page.locator("#consent-callout-box").bounding_box()
@@ -850,6 +859,8 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
             # Screenshot 1: View 1 Ask & Audit (fresh-boot 6-case showcase, consent above submit, Quick Guide Check open with StageNow 5.4 findings + mini 3D Knowledge Map)
             page.click("#btn-instant-lint")
             page.wait_for_selector("#instant-lint-card:not([hidden])", timeout=5000)
+            page.click("#lint-mode-samples")
+            page.wait_for_selector("#instant-lint-samples:not([hidden]) button", timeout=5000)
             lint_samples = page.locator("#instant-lint-samples button")
             if lint_samples.count() > 0:
                 lint_samples.first.click()
@@ -993,7 +1004,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.60.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
+        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.61.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
     )
     parser.add_argument(
         "--output-dir",

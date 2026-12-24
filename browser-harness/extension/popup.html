@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="klein" data-scheme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zebra TechDocs Assistant</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="popup-brand">
+        <img class="popup-icon" src="icons/icon-32.png" width="24" height="24" alt="">
+        <div class="popup-brand-text">
+          <h1 class="popup-title">Zebra TechDocs Assistant</h1>
+          <p class="popup-subtitle">Quick check, ask, or open full workbench</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="popup-status" aria-label="Active Browser Tab">
+      <span id="popup-tab-pill" class="pill">Checking tab…</span>
+      <span id="popup-tab-summary" class="popup-status-text">Detecting current browser tab…</span>
+      <p id="popup-bg-note" class="popup-note" hidden></p>
+    </section>
+
+    <section class="popup-card" aria-labelledby="popup-lint-heading">
+      <div class="popup-card-head">
+        <h2 id="popup-lint-heading" class="popup-h2">Instant Guide Check</h2>
+        <span id="popup-lint-pill" class="pill" hidden></span>
+      </div>
+      <button id="btn-popup-lint" class="btn btn-primary btn-block" type="button">Quick Check Open Guide (No Key)</button>
+      <div id="popup-lint-message" class="popup-feedback" hidden></div>
+      <div id="popup-lint-results" class="popup-findings" hidden></div>
+      <div class="popup-inline-actions" id="popup-lint-footer" hidden>
+        <button id="btn-popup-open-checklist" class="btn btn-sm" type="button">Open Full Checklist ↗</button>
+        <button id="btn-popup-open-paste" class="btn btn-sm" type="button">Open Full Paste Check ↗</button>
+      </div>
+    </section>
+
+    <form id="popup-ask-form" class="popup-card" aria-labelledby="popup-ask-heading">
+      <h2 id="popup-ask-heading" class="popup-h2">Ask 1 Question</h2>
+      <label class="sr-only" for="popup-question-input">Question about Zebra TechDocs</label>
+      <input
+        id="popup-question-input"
+        class="popup-input"
+        type="text"
+        maxlength="500"
+        placeholder="Ask any Zebra product, setup, or API question…"
+      >
+      <button id="btn-popup-ask" class="btn btn-block" type="submit">Get Answer →</button>
+    </form>
+
+    <footer class="popup-footer">
+      <button id="btn-popup-sidepanel" class="btn btn-sm" type="button">Open Side Panel</button>
+      <button id="btn-popup-fulltab" class="btn btn-sm" type="button">↗ Full Tab</button>
+    </footer>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

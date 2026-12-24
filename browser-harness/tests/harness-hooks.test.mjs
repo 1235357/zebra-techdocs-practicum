@@ -87,12 +87,12 @@ test('Hook runner enforces scope blocking, Ralph-Loop transition status, PII scr
   assert.equal(hydrated.config['pre-run-scope'], true);
 });
 
-test('Enriched EGM Skill Catalog v2.2.0 attaches trigger, colorToken, and I/O contracts to all 12 roles', () => {
-  assert.equal(DOMAIN_SKILL_CATALOG_VERSION, '2.2.0');
+test('Enriched EGM Skill Catalog v2.3.0 attaches trigger, colorToken, and I/O contracts to all 12 roles', () => {
+  assert.equal(DOMAIN_SKILL_CATALOG_VERSION, '2.3.0');
   const entries = Object.values(ENRICHED_DOMAIN_SKILLS);
   assert.equal(entries.length, 12);
   for (const sk of entries) {
-    assert.equal(sk.version, '2.2.0');
+    assert.equal(sk.version, '2.3.0');
     assert.ok(sk.trigger && sk.trigger.length > 5);
     assert.ok(['ikb', 'orange', 'lime', 'yellow'].includes(sk.colorToken));
     assert.ok(sk.inputContract && sk.outputContract);
@@ -103,7 +103,7 @@ test('buildHarnessEditorialHtmlReport builds standalone zero-script Swiss HTML e
   const sampleRun = {
     runId: '12345678-abcd-efgh',
     goal: 'Verify Zebra DataWedge Intent docs against public forum symptoms',
-    skillCatalogVersion: '2.2.0',
+    skillCatalogVersion: '2.3.0',
     providerSnapshot: { model: 'gemini-2.5-flash', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai' },
     hookStats: { total: 6, pass: 5, warn: 0, block: 0, loop: 1 },
     llmLedger: [{ status: 'COMPLETED', usage: { total_tokens: 420 } }],

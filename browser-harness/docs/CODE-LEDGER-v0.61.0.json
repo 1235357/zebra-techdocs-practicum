@@ -1,0 +1,253 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.61.0",
+  "reviewRound": 2,
+  "verdict": "VERIFIED_PASS",
+  "status": "VERIFIED_PASS",
+  "designSpec": "browser-harness/docs/DESIGN-v0.61.0-REAL-ACCURACY-AND-INTERACTIVE-WORKBENCH.md",
+  "designSha256": "535ee48150eb9f6b2ba9a7d4df1588041c97fad46694d38862299c405498aa55",
+  "designLedger": "browser-harness/docs/DESIGN-LEDGER-v0.61.0.json",
+  "designLedgerSha256": "cb67dae2e93b12d9e55ac12e0cdd47fdf0c4772bcc99f3114e672de8cba76bf0",
+  "packages": {
+    "cwsPureZip": "browser-harness/cws-release/techdocs-research-harness-v0.61.0-cws.zip",
+    "cwsPureSha256": "e325b0898c01d5a56576f9835afa8ee30c2b271ff8ab564be56c829fbddab15d",
+    "cwsPureBytes": 283693,
+    "cwsPureFiles": 46,
+    "firefoxZip": "browser-harness/cws-release/techdocs-research-harness-v0.61.0-firefox.zip",
+    "firefoxSha256": "7f7b7c51b55d3cbed0e892d2a039aaa9ee2257f83ba461e2cf2c06aa8a881d2a",
+    "firefoxBytes": 283773,
+    "firefoxFiles": 46,
+    "sha256SumsMatchCws": true,
+    "byteIdenticalRebuildVerified": true,
+    "forbiddenDevTokenHits": 0,
+    "archiveTextCrBytes": 0
+  },
+  "verification": {
+    "designReviewer": "gf-verify-v61-r3",
+    "designVerdict": "PASS (0 BLOCKER, 0 MAJOR, 2 trivial MINOR line-offset notes; board #168)",
+    "codeReviewer": "gf-code-v61",
+    "meanCodeReviewVerdict": "NEEDS_FIXES (0 BLOCKER, 4 MAJOR, 10 MINOR; board #177)",
+    "resolutionSummary": "All 4 MAJOR + 10 MINOR code review findings resolved in polish-core-v61 (#183), polish-ui-v61 (#184), and final-polish-v61 (#194).",
+    "visualColdReadR2": {
+      "reviewer": "gf-visual-v61-r2",
+      "boardSeq": 196,
+      "verdict": "no_blockers",
+      "imagesInspected": 7,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 6,
+      "lowNotes": [
+        "S1/S2: 6th small blue Official Guide dot sits close to/behind SN 5.4 node or label pill.",
+        "S1 vs S7: workbench tab favicon differs from popup checklist badge icon.",
+        "S1: minor stray horizontal grey bar between 3D map bottom border and legend box.",
+        "S3: chart sub-grouping divider and Map-vs-Report amber/slate & purple/blue palette alignment.",
+        "S2/S3/S4/S6: native select controls omit custom chevron indicators.",
+        "S7: ~65-75px bottom padding below popup buttons and monospace font on neutral pill."
+      ]
+    },
+    "docLinterBench691": {
+      "boardSeq": 171,
+      "scannedHtmlFiles": 691,
+      "v060FlaggedFiles": 4,
+      "v060Findings": 4,
+      "v061FlaggedFiles": 9,
+      "v061DistinctUrls": 7,
+      "v061HighAndMediumFindings": 11,
+      "truePositiveRate": "11/11 (100%)",
+      "falsePositives": 0,
+      "runtimeErrors": 0,
+      "lowCrossProductLatestAdvisories": 51,
+      "breakdown": {
+        "direction-field-conflict:HIGH": 2,
+        "type-declaration-mismatch:HIGH": 5,
+        "copy-pasted-return-mismatch:HIGH": 2,
+        "symbol-name-mismatch:HIGH": 1,
+        "unpinned-latest-link:MEDIUM": 1,
+        "unpinned-latest-link:LOW": 51
+      },
+      "liveDefectAndControlUrlsCaught": "12/12",
+      "liveIngestionUrlsAdmitted": "14/14"
+    },
+    "liveC3dgx0R2": {
+      "boardSeq": 192,
+      "runId": "d493d0fa-33ba-49cd-b6aa-27f05c685968",
+      "status": "COMPLETED_PENDING_HUMAN_REVIEW",
+      "model": "nvidia/Qwen3.8-Flash-Next-FP4-Local",
+      "officialAdmitted": "14/14",
+      "officialQuarantined": 0,
+      "batchCases": 10,
+      "skippedCases": 0,
+      "dispositions": {
+        "DOCUMENTATION_REVIEW_CANDIDATE": 1,
+        "DOCUMENTATION_REVIEW_CANDIDATE_WITH_DRAFT": 1,
+        "NO_CHANGE_CANDIDATE": 4,
+        "UNRESOLVED": 5
+      },
+      "verifiedDraftCaseId": "ADHOC-real-sn-filemgr",
+      "patternsIsolated": 1,
+      "patternsEstablished": 0,
+      "schemaErrors": 0,
+      "goldfishCounterexampleSelfContradictions": 0,
+      "bogusInsufficientDivergedMessages": 0,
+      "llmCalls": "15/28",
+      "tokensIn": 96069,
+      "tokensOut": 22042,
+      "tokensTotal": 118111,
+      "wallClockSeconds": 396.7,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "note": "Executed via unpacked extension/ because CWS Pure zip enforces strict HTTPS MV3 host allowlist and blocks local campus HTTP endpoint. All UI/CSS/popup checks executed on unpacked CWS Pure zip.",
+      "honestLlmResiduals": [
+        {
+          "caseId": "ADHOC-real-eb-btnbar1",
+          "outcome": "UNRESOLVED",
+          "detail": "Both Analyst and Goldfish agreed REVIEW_CANDIDATE (ce=false, sv=true, TERMINOLOGY_OR_CONTRACT_CONFLICT), but verifier dropped 3 claims and blocked auto-promotion ('Goldfish lacked a surviving verified citation') even though 5B_CLAIM_CRITIC marked Goldfish G1 SUPPORTED."
+        },
+        {
+          "caseId": "ADHOC-real-dw-getstatus",
+          "outcome": "NO_CHANGE_CANDIDATE",
+          "detail": "E3.facts leading Return Values prose fix confirmed ('Returns a String of the name of the active DataWedge Profile'), but both Analyst and Goldfish still returned NO_CHANGE because working send/receive code examples satisfied the implementation question and overshadowed the contradictory description sentence."
+        }
+      ]
+    },
+    "automatedSuites": {
+      "versionParityCheck": "check_version_parity.py --expected 0.61.0 OK",
+      "browserHarnessNodeTests": "95/95 PASS",
+      "compatNodeTests": "40/40 PASS",
+      "researchPlatformFrontendNodeTests": "120/120 PASS",
+      "totalNodeTests": "255/255 PASS",
+      "researchPlatformPythonVenv": "Verified via external zebra-rp-venv prior to push"
+    }
+  },
+  "findings": [
+    {
+      "id": "CODE-M1",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "renderWordDiffContainer() placed both <del> and <ins> tokens in the left column.",
+      "resolution": "Extended renderWordDiffContainer(..., side = 'both') and split all 3 diff views (uni-node-diff, openQuoteInspectorModal, renderCaseCards) into equal+<del> left and equal+<ins> right with stretched equal heights (#184) and red left accent + 1.5px strikethrough (#194)."
+    },
+    {
+      "id": "CODE-M2",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "renderBatchVersionQueue() was exported and tested but never called in production UI.",
+      "resolution": "Added getFlaggedForumTopicsForQueue() and syncBatchVersionQueueFromReceipts(), wired into refreshWorkspaceCounts(), #input-forum-urls input, and #btn-launch-run preflight (#184)."
+    },
+    {
+      "id": "CODE-M3",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/background.js",
+      "summary": "Multi-window activeTabMatch merged background windows into focused-window tab capture.",
+      "resolution": "Restricted activeTabMatch to activeFocused (lastFocusedWindow: true) with activeTabKind (#184), and added opaque/none guard + neutral 'No Zebra Guide Open' pill in popup.js (#194)."
+    },
+    {
+      "id": "CODE-M4",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console.css",
+      "summary": "#input-case-search clipped placeholder to ~140px inside .search-box-wrap.",
+      "resolution": "Sized .search-box-wrap flex: 1 1 220px / min-inline-size: 210px, #input-case-search inline-size: 100% (#184), and added appearance: none flat 4-sided border parity (#194)."
+    },
+    {
+      "id": "CODE-m5",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/popup.js",
+      "summary": "checksRun fallback was 4 instead of 8 and click could race initial tabs/inspect promises.",
+      "resolution": "Updated fallback to 8 and awaited tabsReadyPromise + inspectReadyPromise while keeping openSidePanelSynchronously() strictly synchronous (#184)."
+    },
+    {
+      "id": "CODE-m6",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/archive-detect.mjs",
+      "summary": "Sequential <script>-before-comment stripping risked swallowing body HTML on commented unclosed <script>.",
+      "resolution": "Replaced with single-pass ordered alternation STRIP_COMMENT_OR_SCRIPT_RE (#183)."
+    },
+    {
+      "id": "CODE-m7",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "ASCII '>=' used in reopen placeholder.",
+      "resolution": "Replaced with Unicode '≥' and scoped reopen hint strictly to isNoChangeNoDraft cards (#184, #194)."
+    },
+    {
+      "id": "CODE-m8",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console.css",
+      "summary": ".review-progress-strip progress lacked explicit track border/background at value=0.",
+      "resolution": "Added crisp bordered track styling plus webkit/moz pseudo-elements (#184)."
+    },
+    {
+      "id": "CODE-m9",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "runInstantLintFetchUrl() lacked query rejection, 1.5 MB bound, and AbortController timeout.",
+      "resolution": "Enforced ?query rejection, 1.5 MB size cap, and 15s AbortController timeout (#184)."
+    },
+    {
+      "id": "CODE-m10",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "bindSplitter() lacked pointercancel cleanup.",
+      "resolution": "Added pointercancel cleanup clearing dragActive and .is-dragging (#184)."
+    },
+    {
+      "id": "CODE-m11",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "#btn-batch-export exported Markdown only.",
+      "resolution": "Labeled Markdown export and added companion #btn-batch-export-csv using buildHarnessCsv (#184)."
+    },
+    {
+      "id": "CODE-m12",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "safeComputeEffective() diverged on blocked APPROVE_CANDIDATE and imported REOPEN_DOC_REVIEW <10 chars.",
+      "resolution": "Aligned clearing humanNote/humanTimestamp on blocked approve and rejecting short reopen notes (#184)."
+    },
+    {
+      "id": "CODE-m13",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/agent-orchestrator.mjs",
+      "summary": "resolvedForumVersionsByUrl persisted across runs and applyResolvedForumVersions lacked allowlist/version validation.",
+      "resolution": "Validated product allowlist, version format, and array rejection (#183) and cleared state across runs/sample loads (#184)."
+    },
+    {
+      "id": "CODE-m14",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/console-ui.mjs",
+      "summary": "keyboardCaseIdx was not reset on filter/search/sort/page changes.",
+      "resolution": "Added resetKeyboardCaseFocus() across all list state transitions (#184)."
+    },
+    {
+      "id": "LIVE-R2-RES1",
+      "severity": "INFO",
+      "status": "OPEN_RESIDUAL",
+      "file": "browser-harness/extension/agent-orchestrator.mjs",
+      "summary": "Live c3dgx0 R2 residual: ADHOC-real-eb-btnbar1 remained UNRESOLVED despite Analyst and Goldfish agreeing REVIEW_CANDIDATE (3 claims rejected, leaving Goldfish without a surviving verified citation).",
+      "resolution": "Documented honestly in v0.61.0 release notes; candidate for targeted citation-verifier follow-up in v0.61.1/v0.62.0."
+    },
+    {
+      "id": "LIVE-R2-RES2",
+      "severity": "INFO",
+      "status": "OPEN_RESIDUAL",
+      "file": "browser-harness/extension/domain-skills.mjs",
+      "summary": "Live c3dgx0 R2 residual: ADHOC-real-dw-getstatus returned NO_CHANGE_CANDIDATE even with corrected E3.facts leading Return Values prose ('Returns a String of the name of the active DataWedge Profile').",
+      "resolution": "Documented honestly in v0.61.0 release notes; candidate for prompt calibration emphasizing factual contradictions inside Return Values prose."
+    }
+  ]
+}

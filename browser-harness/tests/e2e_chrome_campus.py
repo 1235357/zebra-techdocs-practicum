@@ -1,9 +1,9 @@
 """
-End-to-End Chromium MV3 Extension (v0.60.0 — Zebra TechDocs Assistant) Acceptance Suite.
+End-to-End Chromium MV3 Extension (v0.61.0 — Zebra TechDocs Assistant) Acceptance Suite.
 
 Supports two execution modes:
 - Offline Chromium UI + Quarantine + 3D Knowledge Map + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
-  Verifies v0.60.0 extension install, zero '!' action badge, classic workspace compatibility,
+  Verifies v0.61.0 extension install, zero '!' action badge, classic workspace compatibility,
   4-view human-first navigation (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`),
   Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
   unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 5 target widths
@@ -36,7 +36,7 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-VERSION = "0.60.0"
+VERSION = "0.61.0"
 
 CANONICAL_QUARANTINE_URLS = (
     ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
@@ -602,7 +602,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.60.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
+                # Open v0.61.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -623,9 +623,9 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_timeout(450)
                 page.screenshot(path=str(shot_dir / "v60_ask_audit_light.png"), full_page=False)
 
-                # Verify v0.60.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
+                # Verify v0.61.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
                 boot_pill = (page.locator("#run-status-pill").text_content() or "").strip()
-                assert boot_pill == "Ready", f"Expected neutral 'Ready' pill on showcase boot, got {boot_pill!r}"
+                assert boot_pill == "Preview · Sample Study", f"Expected 'Preview · Sample Study' pill on showcase boot, got {boot_pill!r}"
                 assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must stay hidden when idle"
                 consent_box = page.locator("#consent-callout-box").bounding_box()
                 submit_box = page.locator("#btn-run-quick-triage").bounding_box()
@@ -647,6 +647,8 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 # Verify Zero-Key Quick Guide Check (#btn-instant-lint / #instant-lint-card) with StageNow 5.4 & DataWedge 15.0 samples
                 page.click("#btn-instant-lint")
                 page.wait_for_selector("#instant-lint-card:not([hidden])", timeout=5000)
+                page.click("#lint-mode-samples")
+                page.wait_for_selector("#instant-lint-samples:not([hidden]) button", timeout=5000)
                 lint_btns = page.locator("#instant-lint-samples button")
                 assert lint_btns.count() >= 2, f"Expected >=2 Quick Guide Check sample buttons, got {lint_btns.count()}"
                 lint_sample_checks = []
@@ -1031,7 +1033,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.60.0.")
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.61.0.")
     parser.add_argument(
         "--write-receipt",
         action="store_true",

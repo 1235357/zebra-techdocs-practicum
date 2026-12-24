@@ -103,20 +103,15 @@ test('background.js loads cleanly in Firefox MV3 (no setAccessLevel, no document
 
   try {
     await import(`../extension/background.js?firefox_mv3_test=${Date.now()}`);
-    assert.ok(typeof actionClickHandler === 'function');
+    assert.equal(actionClickHandler, null, 'v0.61.0 popup.html replaces chrome.action.onClicked');
     assert.ok(typeof commandHandler === 'function');
     assert.ok(typeof messageHandler === 'function');
+    assert.ok(!badges.some((b) => b.text === '!'), 'Service worker boot must never flash ! badge');
 
-    // 1. Clicking toolbar action opens harness.html tab with zero capture & zero '!' badge
-    actionClickHandler({ id: 7, url: 'https://example.com/' });
+    // 1. open-studio-tab command opens harness.html tab
+    commandHandler('open-studio-tab');
     assert.equal(createdTabs.length, 1);
     assert.equal(createdTabs[0].url, 'moz-extension://test-ext-id/harness.html');
-    assert.ok(!badges.some((b) => b.text === '!'), 'Action click must never flash ! badge');
-
-    // 2. open-studio-tab command opens harness.html tab
-    commandHandler('open-studio-tab');
-    assert.equal(createdTabs.length, 2);
-    assert.equal(createdTabs[1].url, 'moz-extension://test-ext-id/harness.html');
 
     const sendMsg = (type, input = {}) =>
       new Promise((resolve) => {
@@ -150,9 +145,17 @@ test('background.js loads cleanly in Firefox MV3 (no setAccessLevel, no document
     assert.equal(res.data.url, 'https://developer.zebra.com/thread/32127');
     assert.equal(res.data.tabId, 10);
 
-    // 5. INSPECT_ACTIVE_TAB -> FORUM_LISTING
+    // 5. INSPECT_ACTIVE_TAB -> /forum/25581 is now FORUM_TOPIC (v0.61.0), /forums/ is FORUM_LISTING
     mockTabs = [
-      { id: 11, active: true, lastFocusedWindow: true, url: 'https://developer.zebra.com/forum/25581', title: 'Forum Listing' },
+      { id: 11, active: true, lastFocusedWindow: true, url: 'https://developer.zebra.com/forum/25581', title: 'Forum Topic 25581' },
+    ];
+    res = await sendMsg('INSPECT_ACTIVE_TAB');
+    assert.equal(res.ok, true);
+    assert.equal(res.data.kind, 'FORUM_TOPIC');
+    assert.equal(res.data.url, 'https://developer.zebra.com/forum/25581');
+
+    mockTabs = [
+      { id: 11, active: true, lastFocusedWindow: true, url: 'https://developer.zebra.com/forums/', title: 'Forum Listing' },
     ];
     res = await sendMsg('INSPECT_ACTIVE_TAB');
     assert.equal(res.ok, true);
@@ -942,7 +945,7 @@ test('Ad-hoc export hygiene emits zero urn: strings across CSV/XLSX/MD/HTML (inc
   assert.ok(!csv.includes('ADHOC-L1/ADHOC-'));
   assert.ok(csv.includes('Ad-Hoc L1 / Developer Question — not an SPR'));
 
-  // buildExecutiveBriefViewModel contract verification (v0.60.0 plain-English copy)
+  // buildExecutiveBriefViewModel contract verification (v0.61.0 plain-English copy)
   assert.equal(buildExecutiveBriefViewModel(null), null);
   const brief = buildExecutiveBriefViewModel(adHocRun);
   assert.equal(brief.runIdShort, 'e986d35a');
@@ -958,8 +961,8 @@ test('Ad-hoc export hygiene emits zero urn: strings across CSV/XLSX/MD/HTML (inc
   assert.equal(brief.cards[2].eyebrow, 'ALREADY CLEAR');
   assert.equal(brief.cards[2].value, '1');
   assert.equal(brief.cards[3].id, 'patterns-and-cost');
-  assert.equal(brief.cards[3].eyebrow, 'PATTERNS & COST');
-  assert.equal(brief.cards[3].value, '0 · $0/mo');
+  assert.equal(brief.cards[3].eyebrow, 'PATTERNS');
+  assert.equal(brief.cards[3].value, '0');
 
   assert.equal(brief.caseRows.length, 3);
   const row0 = brief.caseRows[0];

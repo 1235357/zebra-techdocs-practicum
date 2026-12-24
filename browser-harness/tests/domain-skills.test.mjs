@@ -159,6 +159,12 @@ test('Uninspected-block counterexample scanner & edition-stripped pattern synthe
       hasExactEditionEvidence: true,
       finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
       primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+      proposedRevisionDraft: {
+        targetUrl: 'https://techdocs.zebra.com/datawedge/11-3/guide/api/setconfig/',
+        originalExcerpt: 'SET_CONFIG return bundle note',
+        proposedWording: 'Clarify key name.',
+        engineeringVerificationQuestion: 'Confirm bundle key?',
+      },
       evidence: [{ id: 'E1', url: 'https://techdocs.zebra.com/datawedge/11-3/guide/api/setconfig/', product: 'datawedge', sourceScope: 'EXACT_EDITION_CANDIDATE' }],
     },
     {
@@ -169,6 +175,12 @@ test('Uninspected-block counterexample scanner & edition-stripped pattern synthe
       hasExactEditionEvidence: true,
       finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
       primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+      proposedRevisionDraft: {
+        targetUrl: 'https://techdocs.zebra.com/datawedge/14-0/guide/api/setconfig/',
+        originalExcerpt: 'SET_CONFIG return bundle note',
+        proposedWording: 'Clarify key name.',
+        engineeringVerificationQuestion: 'Confirm bundle key?',
+      },
       evidence: [{ id: 'E1', url: 'https://techdocs.zebra.com/datawedge/14-0/guide/api/setconfig/', product: 'datawedge', sourceScope: 'EXACT_EDITION_CANDIDATE' }],
     },
     // Duplicate repost with different URL but identical questionSha256 must be deduplicated!
@@ -180,6 +192,12 @@ test('Uninspected-block counterexample scanner & edition-stripped pattern synthe
       hasExactEditionEvidence: true,
       finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
       primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+      proposedRevisionDraft: {
+        targetUrl: 'https://techdocs.zebra.com/datawedge/14-0/guide/api/otherpage/',
+        originalExcerpt: 'SET_CONFIG return bundle note',
+        proposedWording: 'Clarify key name.',
+        engineeringVerificationQuestion: 'Confirm bundle key?',
+      },
       evidence: [{ id: 'E1', url: 'https://techdocs.zebra.com/datawedge/14-0/guide/api/otherpage/', product: 'datawedge', sourceScope: 'EXACT_EDITION_CANDIDATE' }],
     },
     {

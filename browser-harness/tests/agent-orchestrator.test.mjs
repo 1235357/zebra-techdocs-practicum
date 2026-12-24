@@ -383,14 +383,14 @@ test('Pause -> Resume checkpoint continuity, Quality Gate Iteration 0->1 counter
   const locks = createMemoryLocks();
   const doc = createMinimalDomDocument();
 
-  // Document with 2 sections where only 1 section matches initial facet, while section 2 matches question tokens
+  // Document where the matching counterexample lies past the 850-char excerpt cap inside a truncated block,
+  // proving Quality Gate scans truncated tails, triggers iteration 1, and flips to NO_CHANGE_CANDIDATE.
+  const filler = 'Use getprofileslist action to request profile names from DataWedge. '.repeat(14);
   const multiSecDocHtml = `
     <html><head><title>DataWedge 15.0 Get Profiles List</title></head><body>
       <h1>DataWedge 15.0</h1>
       <h2 id="overview">GetProfilesList Overview</h2>
-      <p>Use getprofileslist action to request profile names from DataWedge.</p>
-      <h2 id="ionic">Angular Ionic Registration Note</h2>
-      <p>In Angular Ionic applications, register the broadcast callback on window before sending the intent query.</p>
+      <p>${filler} In Angular Ionic applications, register the broadcast callback on window before sending the intent query.</p>
     </body></html>`;
   const ionicForumHtml = `
     <article class="node node--type-forum forum-topic-page">

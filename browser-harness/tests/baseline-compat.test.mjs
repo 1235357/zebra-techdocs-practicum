@@ -35,13 +35,14 @@ import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.60.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v0.61.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, 'Zebra TechDocs Assistant');
   assert.equal(manifest.short_name, 'TechDocs Helper');
-  assert.equal(manifest.version, '0.60.0');
+  assert.equal(manifest.version, '0.61.0');
+  assert.equal(manifest.action?.default_popup, 'popup.html');
   assert.equal(manifest.action?.default_title, 'Open Zebra TechDocs Assistant');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
   assert.deepEqual(manifest.options_ui, { page: 'harness.html', open_in_tab: true });
@@ -78,13 +79,26 @@ test('manifest.json v0.60.0 adheres to strict MV3 CSP, required CWS icons, plain
   assert.match(csp, /https:\/\/\*\.northwestern\.edu:\*/);
 
   const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
+  const popupHtml = await fs.readFile(path.join(extDir, 'popup.html'), 'utf8');
+  const popupCss = await fs.readFile(path.join(extDir, 'popup.css'), 'utf8');
+  const popupJs = await fs.readFile(path.join(extDir, 'popup.js'), 'utf8');
+  const wordDiffJs = await fs.readFile(path.join(extDir, 'word-diff.mjs'), 'utf8');
+  const archiveDetectJs = await fs.readFile(path.join(extDir, 'archive-detect.mjs'), 'utf8');
   const consoleUiJs = await fs.readFile(path.join(extDir, 'console-ui.mjs'), 'utf8');
   const studioArtJs = await fs.readFile(path.join(extDir, 'studio-art.mjs'), 'utf8');
   assert.ok(!/\sstyle\s*=/i.test(harnessHtml), 'harness.html must not contain inline style attributes');
-  assert.ok(!/\.innerHTML\b/.test(consoleUiJs), 'console-ui.mjs must not use innerHTML');
-  assert.ok(!/\.innerHTML\b/.test(studioArtJs), 'studio-art.mjs must not use innerHTML');
-  assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(consoleUiJs), 'console-ui.mjs must not set inline style attributes');
-  assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(studioArtJs), 'studio-art.mjs must not set inline style attributes');
+  assert.ok(!/\sstyle\s*=/i.test(popupHtml), 'popup.html must not contain inline style attributes');
+  assert.ok(!/url\(\s*['"]?https?:/i.test(popupCss), 'popup.css must not load remote URLs');
+  for (const [fname, src] of [
+    ['console-ui.mjs', consoleUiJs],
+    ['studio-art.mjs', studioArtJs],
+    ['popup.js', popupJs],
+    ['word-diff.mjs', wordDiffJs],
+    ['archive-detect.mjs', archiveDetectJs],
+  ]) {
+    assert.ok(!/\.innerHTML\b/.test(src), `${fname} must not use innerHTML`);
+    assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(src), `${fname} must not set inline style attributes`);
+  }
 });
 
 test('classic-harness.html preserves legacy 0.53 workspace and background.js authorizes both consoles', async () => {
@@ -115,7 +129,11 @@ test('baseline forum routing, version timeline, and intent section selection rem
     normalizeForumUrl('https://developer.zebra.com/thread/32127/'),
     'https://developer.zebra.com/thread/32127'
   );
-  assert.throws(() => normalizeForumUrl('https://developer.zebra.com/forum/25581'));
+  assert.equal(
+    normalizeForumUrl('https://developer.zebra.com/forum/25581'),
+    'https://developer.zebra.com/forum/25581'
+  );
+  assert.throws(() => normalizeForumUrl('https://developer.zebra.com/forum/25581?page=2'));
 
   const ms = [
     { product: 'datawedge', version: '11.4.122' },

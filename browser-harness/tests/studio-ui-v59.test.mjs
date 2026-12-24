@@ -799,7 +799,7 @@ test('AC-02: Single-question answer card citation gating, 5-step stepper & Knowl
     renderSingleAnswerCardDom(byId.get('single-answer-card'), verifiedRun, { doc });
     assert.equal(byId.get('btn-copy-single-reply').disabled, false, 'Copy Reply must enable when verified citation exists');
 
-    // 3. Knowledge Map Jump to Full Report Card navigates to page 2 for 7th case
+    // 3. Knowledge Map Jump to Full Report Card: default pageSize=10 keeps Q-7 on page 0; explicit pageSize=5 paginates Q-7 to page 1
     const multiRun = {
       runId: 'r-multi',
       status: 'COMPLETED_PENDING_HUMAN_REVIEW',
@@ -821,11 +821,18 @@ test('AC-02: Single-question answer card citation gating, 5-step stepper & Knowl
     getStudioStateForTest().caseFilter = 'DOCUMENTATION_REVIEW_CANDIDATE';
     getStudioStateForTest().casePage = 0;
 
-    const jumped = jumpToReportCase('Q-7');
-    assert.equal(jumped, true);
+    const jumpedDefault = jumpToReportCase('Q-7');
+    assert.equal(jumpedDefault, true);
     assert.equal(getStudioStateForTest().activeView, 'reports');
     assert.equal(getStudioStateForTest().caseFilter, 'ALL');
-    assert.equal(getStudioStateForTest().casePage, 1, '7th case must land on page index 1');
+    assert.equal(getStudioStateForTest().casePage, 0, 'With default casePageSize=10, 7th case lands on page index 0');
+
+    getStudioStateForTest().casePageSize = 5;
+    getStudioStateForTest().caseFilter = 'DOCUMENTATION_REVIEW_CANDIDATE';
+    getStudioStateForTest().casePage = 0;
+    const jumped = jumpToReportCase('Q-7');
+    assert.equal(jumped, true);
+    assert.equal(getStudioStateForTest().casePage, 1, 'With casePageSize=5, 7th case must land on page index 1');
     const card7 = byId.get('cases-container').querySelector('.case-card[data-case-id="Q-7"]');
     assert.ok(card7, 'Page 2 must render Q-7 card');
     assert.equal(card7.scrolledIntoView, true, 'Target card must be scrolled into view');

@@ -7,6 +7,7 @@ import {
   DOMAIN_SKILL_CATALOG_VERSION,
   HUMAN_DECISION_VALUES,
   isAdHocSourceUrl,
+  isAdjudicableEvidence,
   normalizeAdHocQuestions,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
@@ -183,6 +184,10 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           forumUrls: [...(inputs?.forumUrls || [])],
           officialUrls: [...(inputs?.officialUrls || [])],
           adHocQuestions: normalizedAdHoc,
+          resolvedForumVersionsByUrl:
+            inputs?.resolvedForumVersionsByUrl && typeof inputs.resolvedForumVersionsByUrl === 'object'
+              ? structuredClone(inputs.resolvedForumVersionsByUrl)
+              : {},
         },
         resolvedAdHocEditions: {},
         status: 'QUEUED',
@@ -437,9 +442,18 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         throw new Error(`Unsupported human review decision: ${decision}`);
       }
       const cleanNote = String(note || '').trim().slice(0, 600);
+      if (decision === 'REOPEN_DOC_REVIEW' && cleanNote.length < 10) {
+        throw new Error('Please add a short note (>= 10 characters) explaining why this case should be reopened.');
+      }
       return mutateRun(runId, draft => {
         const target = draft.caseLedger.find(c => c.id === caseId);
         if (!target) throw new Error(`Case ${caseId} not found in run ${runId}.`);
+        if (
+          decision === 'APPROVE_CANDIDATE' &&
+          !(isAdjudicableEvidence(target) && Boolean(target.proposedRevisionDraft))
+        ) {
+          throw new Error('Cannot approve a suggestion without an adjudicable proposed revision draft.');
+        }
         const seq = draft.humanReviews.length + 1;
         draft.humanReviews.push({
           seq,
@@ -454,7 +468,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           draft,
           'HUMAN_REVIEW',
           'CASE_ADJUDICATED',
-          `${caseId} -> ${decision}${cleanNote ? ' (' + cleanNote.slice(0, 80) + ')' : ''}`
+          `${caseId} — ${decision}${cleanNote ? ' (' + cleanNote.slice(0, 80) + ')' : ''}`
         );
       });
     },
@@ -521,6 +535,11 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           forumUrls: Array.isArray(cloned.inputs.forumUrls) ? [...cloned.inputs.forumUrls] : [],
           officialUrls: Array.isArray(cloned.inputs.officialUrls) ? [...cloned.inputs.officialUrls] : [],
           adHocQuestions: normalizeAdHocQuestions(cloned.inputs.adHocQuestions || []),
+          resolvedForumVersionsByUrl:
+            cloned.inputs.resolvedForumVersionsByUrl &&
+            typeof cloned.inputs.resolvedForumVersionsByUrl === 'object'
+              ? structuredClone(cloned.inputs.resolvedForumVersionsByUrl)
+              : {},
         };
       }
       if (!cloned.resolvedAdHocEditions || typeof cloned.resolvedAdHocEditions !== 'object') {

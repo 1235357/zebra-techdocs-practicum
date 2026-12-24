@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.60.0 -->
+<!-- Zebra TechDocs Assistant v0.61.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -21,7 +21,7 @@
       <div class="topbar-actions">
         <button id="provider-pill" class="pill pill-btn" type="button">Set up AI Key</button>
         <span id="run-status-pill" class="pill">Ready</span>
-        <button id="btn-open-full-tab" class="btn-sm" type="button">↗ Full View</button>
+        <button id="btn-open-full-tab" class="btn-sm" type="button">↗ Full Tab</button>
       </div>
     </header>
 
@@ -41,7 +41,10 @@
       </button>
     </nav>
 
-    <div id="studio-live-toast" class="studio-toast" role="status" aria-live="polite" hidden></div>
+    <div id="studio-live-toast" class="studio-toast" role="status" aria-live="polite" hidden>
+      <span id="studio-live-toast-text"></span>
+      <button id="btn-toast-undo" class="btn-sm" type="button" hidden>Undo</button>
+    </div>
 
     <main class="app-main" id="studio-main-region">
       <div class="studio-views-host">
@@ -59,10 +62,14 @@
             </div>
           </section>
 
-          <div class="console-grid">
-            <div class="console-left-col">
+          <div class="console-grid" id="console-grid">
+            <div class="console-left-col" id="console-left-col">
             <!-- LEFT WORKBENCH CARD -->
             <div class="panel workbench-panel">
+              <div class="console-col-head">
+                <span class="eyebrow">Question &amp; Scope</span>
+                <button id="btn-collapse-console-left" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="console-left-col" aria-label="Collapse Ask panel">Collapse</button>
+              </div>
               <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
                 <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Answer One Question</button>
                 <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Audit Forum Posts</button>
@@ -113,7 +120,7 @@
                   <div id="err-quick-triage" class="field-error-text" hidden></div>
                 </div>
 
-                <div class="btn-row">
+                <div class="btn-row sticky-cta-dock">
                   <button id="btn-run-quick-triage" class="btn-primary" type="button">Get Official Answer →</button>
                   <button id="btn-clear-quick-triage" class="btn-sm" type="button">Clear</button>
                 </div>
@@ -191,10 +198,20 @@
                   </div>
                 </details>
 
+                <div id="batch-version-queue" class="version-queue-box" hidden aria-label="Confirm Product Versions"></div>
+
                 <div class="btn-row">
                   <button id="btn-launch-run" class="btn-primary" type="button" disabled>Start Audit →</button>
                 </div>
               </section>
+
+              <div id="permission-remediation-card" class="alert-box alert-warn" hidden>
+                <div id="permission-remediation-text">Site access is needed to read public Zebra pages directly.</div>
+                <div class="alert-inline-actions">
+                  <button id="btn-grant-site-access" class="btn-primary btn-sm" type="button">Allow Site Access</button>
+                  <button id="btn-switch-paste-mode" class="btn-sm" type="button">Paste Thread / Guide Text Instead</button>
+                </div>
+              </div>
 
               <div id="workbench-feedback" class="alert-box" hidden></div>
             </div>
@@ -205,14 +222,34 @@
                 <h2 class="studio-h2">Quick Guide Check</h2>
                 <div class="btn-row">
                   <span id="instant-lint-status-pill" class="pill">Ready</span>
+                  <button id="btn-maximize-lint" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
                   <button id="btn-close-instant-lint" class="btn-sm" type="button">Close</button>
                 </div>
               </div>
-              <p class="muted">Run 4 instant local checks on an open TechDocs guide or sample — no AI key or network needed.</p>
-              <div class="btn-row">
-                <button id="btn-lint-open-tab" class="btn-primary btn-sm" type="button">Check Open TechDocs Tab</button>
-                <div id="instant-lint-samples" class="btn-row"></div>
+              <p class="muted">Run instant local checks on an open TechDocs guide, pasted text, or sample — no AI key needed.</p>
+              <div id="instant-lint-mode-row" class="btn-row" role="group" aria-label="Guide Check Source">
+                <button id="lint-mode-tab" class="btn-sm btn-primary" type="button" aria-pressed="true">Check Open Tab</button>
+                <button id="lint-mode-paste" class="btn-sm" type="button" aria-pressed="false">Paste URL / HTML / Text</button>
+                <button id="lint-mode-samples" class="btn-sm" type="button" aria-pressed="false">Sample Checks</button>
               </div>
+              <div id="instant-lint-tab-pane" class="btn-row">
+                <button id="btn-lint-open-tab" class="btn-primary btn-sm" type="button">Check Open TechDocs Tab</button>
+              </div>
+              <div id="instant-lint-paste-pane" class="lint-paste-pane" hidden>
+                <div class="field-group">
+                  <label class="field-label" for="input-lint-url">TechDocs URL (optional)</label>
+                  <input id="input-lint-url" type="url" placeholder="https://techdocs.zebra.com/...">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-lint-text">Guide HTML or Plain Text</label>
+                  <textarea id="input-lint-text" rows="4" placeholder="Paste TechDocs HTML or guide wording here…"></textarea>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-lint-paste-run" class="btn-primary btn-sm" type="button">Run Quick Check</button>
+                  <button id="btn-lint-fetch-url" class="btn-sm" type="button">Fetch URL</button>
+                </div>
+              </div>
+              <div id="instant-lint-samples" class="btn-row" hidden></div>
               <div id="instant-lint-meta" class="muted" hidden></div>
               <div id="instant-lint-results" class="lint-findings-list"></div>
               <div class="btn-row">
@@ -221,14 +258,31 @@
             </section>
             </div>
 
+            <div
+              id="splitter-console"
+              class="pane-splitter pane-splitter-vertical"
+              role="separator"
+              tabindex="0"
+              aria-orientation="vertical"
+              aria-valuemin="32"
+              aria-valuemax="68"
+              aria-valuenow="46"
+              aria-controls="console-left-col"
+              aria-label="Resize Ask panel and Live Progress panel"
+            ></div>
+
             <!-- RIGHT LIVE PROGRESS & MINI KNOWLEDGE MAP CARD -->
             <div id="live-universe-card" class="panel live-universe-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Live Progress &amp; Knowledge Map</h2>
-                <div id="run-transport-row" class="btn-row" hidden>
-                  <button id="btn-pause-run" class="btn-sm" type="button" disabled>Pause</button>
-                  <button id="btn-resume-run" class="btn-ok btn-sm" type="button" disabled>Resume</button>
-                  <button id="btn-cancel-run" class="btn-danger btn-sm" type="button" disabled>Stop</button>
+                <div class="btn-row">
+                  <button id="btn-restore-console-left" class="btn-sm btn-ghost" type="button" hidden>Show Ask Panel</button>
+                  <button id="btn-collapse-console-right" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="live-universe-card" aria-label="Collapse Live Progress panel">Collapse</button>
+                  <div id="run-transport-row" class="btn-row" hidden>
+                    <button id="btn-pause-run" class="btn-sm" type="button" disabled>Pause</button>
+                    <button id="btn-resume-run" class="btn-ok btn-sm" type="button" disabled>Resume</button>
+                    <button id="btn-cancel-run" class="btn-danger btn-sm" type="button" disabled>Stop</button>
+                  </div>
                 </div>
               </div>
 
@@ -254,9 +308,21 @@
                 </div>
               </article>
 
-              <div class="mini-universe-stage">
+              <div class="mini-universe-stage" id="mini-universe-stage">
                 <canvas id="console-universe-canvas" aria-label="Live Knowledge Map preview"></canvas>
               </div>
+              <div
+                id="splitter-minimap"
+                class="pane-splitter pane-splitter-horizontal"
+                role="separator"
+                tabindex="0"
+                aria-orientation="horizontal"
+                aria-valuemin="180"
+                aria-valuemax="520"
+                aria-valuenow="260"
+                aria-controls="mini-universe-stage"
+                aria-label="Resize Knowledge Map preview height"
+              ></div>
               <div class="universe-legend universe-legend-compact" role="list" aria-label="Knowledge Map Legend">
                 <span class="legend-item" role="listitem"><span class="legend-swatch legend-hub" aria-hidden="true"></span>Hub</span>
                 <span class="legend-item" role="listitem"><span class="legend-swatch legend-ready" aria-hidden="true">✓</span>Ready Answer</span>
@@ -269,6 +335,7 @@
               <div id="console-node-summary" class="muted">Hover or click any planet to inspect Zebra guides and questions.</div>
 
               <div class="btn-row">
+                <button id="btn-restore-console-right" class="btn-sm btn-ghost" type="button" hidden>Show Progress Panel</button>
                 <button id="btn-open-universe-view" class="btn-sm" type="button">Explore Full Knowledge Map →</button>
                 <button id="btn-open-report-cta" class="btn-primary btn-sm" type="button" disabled>Open Report &amp; Replies →</button>
               </div>
@@ -278,10 +345,13 @@
 
         <!-- VIEW 2: FULL 3D KNOWLEDGE MAP -->
         <section id="view-universe" class="studio-view" data-view="universe" aria-labelledby="heading-universe" hidden>
-          <div class="panel">
+          <div class="panel" id="universe-panel">
             <div class="panel-head">
               <h2 id="heading-universe" class="studio-h2">Knowledge Map</h2>
-              <span id="universe-counts-pill" class="pill">6 Zebra Products · Standby</span>
+              <div class="btn-row">
+                <span id="universe-counts-pill" class="pill">6 Zebra Products · Standby</span>
+                <button id="btn-maximize-universe" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
+              </div>
             </div>
 
             <div class="btn-row" role="group" aria-label="Filter Knowledge Map">
@@ -302,22 +372,39 @@
               <span class="legend-item" role="listitem"><span class="legend-swatch legend-pattern" aria-hidden="true"></span>Pattern</span>
             </div>
 
-            <div class="sky-shell">
-              <div class="sky-stage">
+            <div class="sky-shell" id="sky-shell">
+              <div class="sky-stage" id="sky-stage">
                 <canvas id="universe-full-canvas" tabindex="0" aria-label="Interactive 3D Knowledge Map"></canvas>
-                <div id="universe-hover-hint" class="sky-hint">Drag to rotate · Scroll to zoom · Click any node to inspect</div>
+                <div id="universe-hover-hint" class="sky-hint">Drag to rotate · Double-click to zoom · Scroll to zoom · Click any node</div>
                 <div class="sky-tools" role="group" aria-label="Map Camera Controls">
                   <button id="btn-uni-play" class="btn-sm" type="button">Pause</button>
                   <button id="btn-uni-out" class="btn-sm" type="button" aria-label="Zoom out">−</button>
                   <button id="btn-uni-fit" class="btn-sm" type="button">Fit</button>
                   <button id="btn-uni-in" class="btn-sm" type="button" aria-label="Zoom in">+</button>
                   <button id="btn-uni-reset" class="btn-sm" type="button">Reset</button>
+                  <button id="btn-restore-sky-inspector" class="btn-sm" type="button" hidden>Show Details</button>
                 </div>
               </div>
 
+              <div
+                id="splitter-sky"
+                class="pane-splitter pane-splitter-vertical"
+                role="separator"
+                tabindex="0"
+                aria-orientation="vertical"
+                aria-valuemin="45"
+                aria-valuemax="82"
+                aria-valuenow="62"
+                aria-controls="sky-stage"
+                aria-label="Resize Knowledge Map and Details panel"
+              ></div>
+
               <aside id="universe-node-inspector" class="sky-inspector" aria-label="Selected Knowledge Node">
                 <div class="sky-inspector-head">
-                  <span id="uni-node-badge" class="pill pill-info">Knowledge Hub</span>
+                  <div class="sky-inspector-head-row">
+                    <span id="uni-node-badge" class="pill pill-info">Knowledge Hub</span>
+                    <button id="btn-collapse-sky-inspector" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="universe-node-inspector" aria-label="Hide details panel">Hide</button>
+                  </div>
                   <h3 id="uni-node-title" class="studio-h3">Zebra TechDocs</h3>
                 </div>
                 <div class="field-group sky-jump-group">
@@ -325,11 +412,13 @@
                   <select id="select-uni-jump" aria-label="Jump to item in Knowledge Map"></select>
                 </div>
                 <p id="uni-node-summary" class="muted">Click any orbiting product, question, official guide, held page, or pattern to inspect verified findings here.</p>
+                <div id="uni-node-notices" class="btn-row" hidden></div>
                 <blockquote id="uni-node-quote" class="sky-quote" hidden></blockquote>
                 <div id="uni-node-diff" class="sky-diff-box" hidden></div>
                 <div class="btn-row">
                   <button id="btn-uni-copy-reply" class="btn-sm" type="button" hidden disabled>Copy Reply</button>
-                  <a id="link-uni-guide" class="btn btn-sm" href="https://techdocs.zebra.com/" target="_blank" rel="noopener noreferrer" hidden>Open Official Guide ↗</a>
+                  <a id="link-uni-guide" class="btn btn-sm" target="_blank" rel="noopener noreferrer" hidden>Open Official Guide ↗</a>
+                  <button id="btn-inspector-filter-product" class="btn-sm" type="button" hidden>Filter Report to This Product</button>
                   <button id="btn-uni-jump-report" class="btn-primary btn-sm" type="button" hidden>Jump to Full Report Card →</button>
                   <button id="btn-uni-open-reports" class="btn-primary btn-sm" type="button" hidden>Open Report &amp; Replies →</button>
                 </div>
@@ -340,9 +429,24 @@
 
         <!-- VIEW 3: REPORT & REPLIES -->
         <section id="view-reports" class="studio-view" data-view="reports" aria-labelledby="heading-patterns-export" hidden>
-          <div class="panel">
+          <div class="panel" id="reports-summary-panel">
             <div class="panel-head">
               <h2 id="heading-patterns-export" class="studio-h2">60-Second Summary &amp; Exports</h2>
+              <div class="btn-row">
+                <div class="btn-row density-controls" role="group" aria-label="Text Size">
+                  <button class="btn-sm font-scale-btn" type="button" data-font-scale-choice="90" aria-pressed="false" aria-label="Smaller text">A−</button>
+                  <button class="btn-sm font-scale-btn btn-primary" type="button" data-font-scale-choice="100" aria-pressed="true" aria-label="Default text size">A</button>
+                  <button class="btn-sm font-scale-btn" type="button" data-font-scale-choice="115" aria-pressed="false" aria-label="Larger text">A+</button>
+                </div>
+                <label class="sr-only" for="select-density">Density</label>
+                <select id="select-density" aria-label="Reading density">
+                  <option value="compact">Compact</option>
+                  <option value="comfortable" selected>Comfortable</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+                <button id="btn-reset-layout" class="btn-sm" type="button">Reset Layout</button>
+                <button id="btn-maximize-summary" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
+              </div>
             </div>
 
             <div class="btn-row">
@@ -355,9 +459,29 @@
               <button id="btn-export-json" class="btn-sm" type="button" disabled>JSON</button>
             </div>
 
-            <div id="editorial-preview-summary" class="exec-brief-host"></div>
-            <div id="analytics-charts-wrap" class="charts-grid"></div>
-            <div id="pattern-summary-container"></div>
+            <details id="details-report-brief" class="advanced-details report-section-details" open>
+              <summary>Executive Summary</summary>
+              <div class="advanced-details-body">
+                <div id="editorial-preview-summary" class="exec-brief-host"></div>
+              </div>
+            </details>
+
+            <details id="details-report-charts" class="advanced-details report-section-details" open>
+              <summary>Visual Breakdown</summary>
+              <div class="advanced-details-body">
+                <div id="analytics-charts-wrap" class="charts-grid"></div>
+              </div>
+            </details>
+
+            <details id="details-report-patterns" class="advanced-details report-section-details" open>
+              <summary>Writing Patterns</summary>
+              <div class="advanced-details-body">
+                <div class="btn-row justify-end">
+                  <button id="btn-maximize-patterns" class="btn-sm" type="button" aria-pressed="false">Maximize Table</button>
+                </div>
+                <div id="pattern-summary-container"></div>
+              </div>
+            </details>
 
             <details id="details-raw-markdown" class="advanced-details">
               <summary>View Markdown Source</summary>
@@ -367,10 +491,38 @@
             </details>
           </div>
 
-          <div class="panel">
+          <div class="panel" id="cases-panel">
             <div class="panel-head">
               <h2 id="heading-cases" class="studio-h2">Questions, Ready Replies &amp; Suggested Doc Fixes</h2>
               <span id="cases-sample-study-pill" class="pill pill-info pill-sample" hidden>Sample Study</span>
+            </div>
+
+            <div id="review-progress-bar" class="review-progress-strip" aria-label="Review Progress" hidden>
+              <span id="review-progress-text" class="mono-val">0 of 0 reviewed</span>
+              <progress id="review-progress-meter" max="0" value="0"></progress>
+            </div>
+
+            <div class="cases-toolbar">
+              <div class="search-box-wrap">
+                <label class="sr-only" for="input-case-search">Search questions</label>
+                <input id="input-case-search" type="search" placeholder="Search questions, wording, versions…">
+                <button id="btn-clear-case-search" class="btn-sm" type="button" aria-label="Clear search" hidden>×</button>
+              </div>
+              <label class="sr-only" for="select-case-sort">Sort questions</label>
+              <select id="select-case-sort" aria-label="Sort questions">
+                <option value="priority" selected>Sort: Priority (Fixes first)</option>
+                <option value="unreviewed">Sort: Unreviewed first</option>
+                <option value="product">Sort: Product (A–Z)</option>
+                <option value="edition">Sort: Version (Newest)</option>
+                <option value="title">Sort: Title (A–Z)</option>
+              </select>
+              <label class="sr-only" for="select-case-page-size">Questions per page</label>
+              <select id="select-case-page-size" aria-label="Questions per page">
+                <option value="5">5 / page</option>
+                <option value="10" selected>10 / page</option>
+                <option value="25">25 / page</option>
+                <option value="all">All</option>
+              </select>
             </div>
 
             <div class="btn-row">
@@ -383,6 +535,19 @@
               <span id="cases-pagination-info" class="mono-val">0 questions · Page 1/1</span>
               <button id="btn-prev-page" class="btn-sm" type="button" disabled>Prev</button>
               <button id="btn-next-page" class="btn-sm" type="button" disabled>Next</button>
+            </div>
+
+            <div id="case-facet-row" class="btn-row facet-row" aria-label="Additional filters" hidden></div>
+            <div id="cases-advisory-note" class="muted" hidden></div>
+
+            <div id="batch-action-bar" class="batch-action-bar" role="region" aria-label="Batch review actions" hidden>
+              <span id="batch-selection-count" class="mono-val">0 selected</span>
+              <div class="btn-row">
+                <button id="btn-batch-retain" class="btn-sm" type="button">Keep Selected Unchanged</button>
+                <button id="btn-batch-engineering" class="btn-sm" type="button">Flag for Engineering Check</button>
+                <button id="btn-batch-export" class="btn-sm" type="button">Export Selected</button>
+                <button id="btn-batch-clear" class="btn-sm" type="button">Clear</button>
+              </div>
             </div>
 
             <div id="cases-container"></div>
@@ -469,6 +634,11 @@
                   </button>
                 </div>
               </div>
+
+              <div class="field-group">
+                <span class="field-label">Workspace Layout</span>
+                <button id="btn-settings-reset-layout" class="btn-sm" type="button">Reset Layout</button>
+              </div>
             </div>
           </div>
 
@@ -476,7 +646,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.60.0</span>
+              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.61.0</span>
             </div>
 
             <p class="muted">
@@ -540,15 +710,21 @@
     </main>
   </div>
 
-  <!-- Native Top-Layer Quote Provenance Inspector (closedby="any") -->
+  <div id="universe-hover-card" class="sky-hover-card" hidden aria-hidden="true"></div>
+
+  <!-- Native Top-Layer Quote Provenance Inspector (closedby="any" + Chromium 120-133 fallback in JS) -->
   <dialog id="quote-inspector-modal" class="inspector-dialog" closedby="any" aria-labelledby="inspector-title">
     <div class="dialog-inner">
       <div class="panel-head">
         <h2 id="inspector-title" class="studio-h2">Verified Source Quote</h2>
-        <button id="btn-close-inspector" class="btn-sm" type="button">Close</button>
+        <div class="btn-row">
+          <button id="btn-maximize-inspector" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
+          <button id="btn-close-inspector" class="btn-sm" type="button">Close</button>
+        </div>
       </div>
       <div id="inspector-meta" class="mono-val muted"></div>
-      <p><a id="inspector-link" href="https://techdocs.zebra.com/" target="_blank" rel="noopener noreferrer">Open Official TechDocs Page ↗</a></p>
+      <p><a id="inspector-link" target="_blank" rel="noopener noreferrer" hidden>Open Official TechDocs Page ↗</a></p>
+      <div id="inspector-diff-wrap" hidden></div>
       <pre id="inspector-excerpt" class="inspector-excerpt"></pre>
     </div>
   </dialog>

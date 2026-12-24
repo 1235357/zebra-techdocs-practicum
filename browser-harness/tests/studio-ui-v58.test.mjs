@@ -353,10 +353,10 @@ function createStudioMockDom() {
   return { doc, byId };
 }
 
-// ---------- Preserved v0.58 Invariants Updated for v0.60.0 ----------
+// ---------- Preserved v0.58 Invariants Updated for v0.61.0 ----------
 
-test('AC-02: MV3 CSP hygiene, v0.60.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
-  assert.equal(STUDIO_VERSION, '0.60.0');
+test('AC-02: MV3 CSP hygiene, v0.61.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
+  assert.equal(STUDIO_VERSION, '0.61.0');
   assert.equal(STORAGE_PUBLIC_CONSENT_KEY, 'zebra_studio_public_consent_v1');
 
   const [html, css, uiJs, artJs, canvasJs] = await Promise.all([
@@ -367,8 +367,8 @@ test('AC-02: MV3 CSP hygiene, v0.60.0 DOM IDs, studio-art exports & Emil CSS mot
     fs.readFile(path.join(extDir, 'universe-canvas.mjs'), 'utf8'),
   ]);
 
-  assert.ok(html.includes('v0.60.0'), 'harness.html must carry literal v0.60.0 marker');
-  assert.ok(css.includes('v0.60.0'), 'console.css header must show v0.60.0');
+  assert.ok(html.includes('v0.61.0'), 'harness.html must carry literal v0.61.0 marker');
+  assert.ok(css.includes('v0.61.0'), 'console.css header must show v0.61.0');
   assert.ok(!/\sstyle\s*=/i.test(html), 'harness.html must contain zero inline style="" attributes');
   for (const [name, src] of [
     ['console-ui.mjs', uiJs],
@@ -898,24 +898,22 @@ test('AC-02: Pure-DOM 60-Second Executive Brief renders 4 cards, zero urn links 
 
   const vm = renderExecutiveBriefDom(host, sampleRun, { doc, clipboard: mockClipboard });
   assert.ok(vm, 'View model must be returned');
-  assert.equal(host.querySelectorAll('.exec-brief-card').length, 4, 'Must render 4 takeaway cards');
-
-  const rows = host.querySelectorAll('.exec-case-row');
-  assert.equal(rows.length, 2, 'Must render 2 case rows');
+  assert.equal(host.querySelectorAll('.exec-brief-card').length, 4, 'Must render 4 clickable takeaway cards');
+  assert.equal(host.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row list removed in v0.61.0');
 
   for (const a of host.querySelectorAll('a')) {
     assert.equal(String(a.href || '').startsWith('urn:'), false, `Found illegal urn: anchor href: ${a.href}`);
   }
 
-  const copyButtons = host.querySelectorAll('button');
-  assert.equal(copyButtons.length, 2);
-  assert.equal(copyButtons[0].disabled, false);
-  assert.ok(copyButtons[0].textContent.includes('Copy Cited Reply'));
-  copyButtons[0].click();
-  await new Promise((r) => setTimeout(r, 10));
-  assert.ok(copiedText.includes('Verified Zebra TechDocs References:'), 'Copy button must copy cited reply payload');
-  assert.ok(copiedText.includes('https://techdocs.zebra.com/datawedge/14-0/guide/output/intent/'));
-
-  assert.equal(copyButtons[1].disabled, true);
-  assert.equal(copyButtons[1].textContent, 'No Verified Citation to Copy');
+  // Verify phrasing-only KPI buttons and citation-gated copyableCitedReply on vm.caseRows
+  const kpiButtons = host.querySelectorAll('button');
+  assert.equal(kpiButtons.length, 4);
+  for (const btn of kpiButtons) {
+    assert.equal(btn.getAttribute('aria-pressed'), 'false');
+    assert.ok(btn.childNodes.every((ch) => ch.tagName === 'SPAN'), 'KPI buttons must contain only phrasing <span> elements');
+  }
+  assert.equal(vm.caseRows.length, 2);
+  assert.ok(vm.caseRows[0].copyableCitedReply.includes('Verified Zebra TechDocs References:'));
+  assert.ok(vm.caseRows[0].copyableCitedReply.includes('https://techdocs.zebra.com/datawedge/14-0/guide/output/intent/'));
+  assert.equal(vm.caseRows[1].copyableCitedReply, null);
 });

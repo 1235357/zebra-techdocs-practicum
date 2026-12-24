@@ -1,8 +1,8 @@
-# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.60.0`)
+# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.61.0`)
 
-> **Active `v0.60.0` Release Packages:**
-> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.60.0-cws.zip` (SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
-> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.60.0-firefox.zip` (`background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, neutral `_execute_action`)
+> **Active `v0.61.0` Release Packages:**
+> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.61.0-cws.zip` (SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
+> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.61.0-firefox.zip` (`background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, neutral `_execute_action`)
 > - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
@@ -28,7 +28,7 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 2. Click the top-right **`...` (More)** menu -> **Unpublish** (keep your colleague's newer `Agent Continue` in Slot #1!).
 3. Unpublishing frees **Slot #2 immediately** so **+ New item** becomes active.
 4. Click **Package -> Upload new package** (or **+ New item**) and upload:
-   `browser-harness/cws-release/techdocs-research-harness-v0.60.0-cws.zip`
+   `browser-harness/cws-release/techdocs-research-harness-v0.61.0-cws.zip`
 
 ---
 
@@ -116,7 +116,7 @@ TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into
 
 - **Reviewer Testing Instructions (Optional Notes to Reviewer — Highly Recommended!):**
   ```text
-  1. Click the toolbar icon to open Zebra TechDocs Assistant in Chrome's Side Panel (or click "↗ Full View" in the top bar).
+  1. Click the toolbar icon to open Zebra TechDocs Assistant's Quick Launcher Popup (then click "Open Side Panel" or "↗ Full Tab").
   2. Switch to "Audit Forum Posts" and click "Run 10-Post Zebra Sample Study" or "Auto-Discover Sample (4 Posts)" to populate bundled public developer forum examples locally in browser storage, or use "Answer One Question" with any sample question.
   3. Open "Settings" -> "AI Model Connection", select Google Gemini or OpenAI, paste any valid API key (stored in memory only via chrome.storage.session), click "Test Connection", return to "Ask & Audit", check the public-data confirmation box, and click "Start Audit ->".
   4. Explore the interactive 3D Knowledge Map in "Knowledge Map", copy verified replies and inspect word-for-word source quotes in "Report & Replies", and export HTML, Markdown, CSV, Excel, or JSON locally. No external account or backend server is required.

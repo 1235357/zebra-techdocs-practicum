@@ -239,6 +239,13 @@ test('buildKnowledgeUniverseGraph projects standby solar system, 0-case active r
         primaryTheme: 'TASK_PATH_FINDABILITY',
         answerability: 'PARTIAL',
         cautiousAnswer: 'Enable WebDebugging in Config.xml.',
+        proposedRevisionDraft: {
+          sectionHeading: 'WebDebugging',
+          originalExcerpt: 'Set WebDebugging value to 1 in Config.xml.',
+          proposedWording: 'Set WebDebugging to 1 in Config.xml and enable USB debugging on the device.',
+          engineeringVerificationQuestion: 'Confirm USB debugging prerequisite on Android 13.',
+          targetUrl: 'https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/',
+        },
         evidence: [
           {
             id: 'E1',
@@ -276,6 +283,13 @@ test('buildKnowledgeUniverseGraph projects standby solar system, 0-case active r
         primaryTheme: 'TASK_PATH_FINDABILITY',
         answerability: 'COMPLETE',
         cautiousAnswer: 'Configure Broadcast intent action.',
+        proposedRevisionDraft: {
+          sectionHeading: 'Intent Output',
+          originalExcerpt: 'Set Intent delivery to Broadcast intent.',
+          proposedWording: 'Set Intent delivery to Broadcast intent and register the receiver action.',
+          engineeringVerificationQuestion: 'Confirm receiver flag behavior on DataWedge 14.0.',
+          targetUrl: 'https://techdocs.zebra.com/datawedge/14-0/guide/output/intent/',
+        },
         evidence: [
           {
             id: 'E1',
@@ -371,7 +385,7 @@ test('AC-NO-JARGON holds across real Read-Only Zebra_EMC_Run_Audit.json in build
   assert.ok(html.includes('1 / 9'), 'HTML export must match Executive Brief readyReplyCount (1 / 9)');
 });
 
-test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisionDiff, and UNRESOLVED copy-reply gating work cleanly (v0.60.0)', () => {
+test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisionDiff, and UNRESOLVED copy-reply gating work cleanly (v0.61.0)', () => {
   // formatHumanEditionLabel
   assert.equal(formatHumanEditionLabel(''), '');
   assert.equal(formatHumanEditionLabel(null), '');
@@ -490,8 +504,8 @@ test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisio
   const showBrief = buildExecutiveBriefViewModel(BUILTIN_ZEBRA_SHOWCASE_RUN);
   assert.equal(showBrief.takeaways[2].title, 'Ready Replies & When to Ask First');
   assert.match(showBrief.cards[0].detail, /excludes version-unconfirmed holds/);
-  assert.equal(showBrief.cards[3].title, 'Recurring Patterns · Local Storage');
-  assert.match(showBrief.cards[3].detail, /2 recurring patterns · \$0\/mo browser storage \(AI provider fees billed separately\)\./);
+  assert.equal(showBrief.cards[3].title, 'Recurring Patterns');
+  assert.match(showBrief.cards[3].detail, /Shared writing issues seen across 2 or more exact-version questions/);
 
   // Visual MEDIUM #9: shortLabel values <= 24 chars on every showcase node
   const expectedShort = {
@@ -513,4 +527,105 @@ test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisio
     assert.ok(typeof n.shortLabel === 'string' && n.shortLabel.length > 0 && n.shortLabel.length <= 24, `shortLabel invalid on ${n.id}: "${n.shortLabel}"`);
     assertZeroBannedJargon(n.shortLabel, `shortLabel ${n.id}`);
   }
+});
+
+test('v0.61.0: Token-safe smart labels, duplicate guide disambiguation, MINOR_LINE_PATCH sanitization & archiveRedirectNotice', () => {
+  // Sanitizer scrubs all new v0.61.0 internal enum tokens
+  const scrubbed = sanitizeVisibleDisplayText(
+    'MINOR_LINE_PATCH MINOR_LINE_PATCH_MATCH ARCHIVE_REDIRECT_STUB ARCHIVE_REDIRECT_WITH_CONTENT MULTIPLE_VERSIONS_NEEDS_SELECTION VERSION_UNKNOWN REOPEN_DOC_REVIEW RESET_TO_MODEL'
+  );
+  for (const raw of [
+    'MINOR_LINE_PATCH',
+    'ARCHIVE_REDIRECT_STUB',
+    'ARCHIVE_REDIRECT_WITH_CONTENT',
+    'MULTIPLE_VERSIONS_NEEDS_SELECTION',
+    'VERSION_UNKNOWN',
+    'REOPEN_DOC_REVIEW',
+    'RESET_TO_MODEL',
+  ]) {
+    assert.equal(scrubbed.includes(raw), false, `Must scrub ${raw}`);
+  }
+
+  // Real-run node labels avoid mid-token truncation, expand known APIs, and disambiguate duplicate guide headings
+  const realRun = {
+    runId: 'v61-labels-test',
+    status: 'COMPLETED_PENDING_HUMAN_REVIEW',
+    humanReviews: [],
+    caseLedger: [
+      {
+        id: 'ADHOC-real-dw-getstatus',
+        title: 'GET_SCANNER_STATUS returns active profile',
+        product: 'datawedge',
+        forum_url: 'https://developer.zebra.com/content/getscannerstatus',
+        edition: 'DataWedge 15.0',
+        evidenceMatchLevel: 'MINOR_LINE_PATCH',
+        patchNote: 'Matched minor line 15.0 for reported patch build 15.0.9 — verify release notes.',
+        archiveRedirectNotice: true,
+        hasExactEditionEvidence: false,
+        finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
+        primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+        answerability: 'PARTIAL',
+        cautiousAnswer: 'Check return value docs.',
+        evidence: [
+          {
+            id: 'E1',
+            url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/',
+            product: 'datawedge',
+            sourceScope: 'MINOR_LINE_PATCH',
+            sourceEdition: '15.0',
+            sectionHeading: 'Barcode Scanning',
+            facts: 'Returns a String.',
+          },
+          {
+            id: 'E2',
+            url: 'https://techdocs.zebra.com/enterprise-browser/3-3/guide/featuredemo/',
+            product: 'enterprise-browser',
+            sourceScope: 'EXACT_EDITION_CANDIDATE',
+            sourceEdition: '3.3',
+            sectionHeading: 'Barcode Scanning',
+            facts: 'Enable scanner.',
+          },
+        ],
+        verifiedClaims: [],
+      },
+      {
+        id: 'F-how-to-implement',
+        title: 'How to implement scanner setup on TC21',
+        product: 'enterprise-browser',
+        forum_url: 'https://developer.zebra.com/forum/25998',
+        edition: 'Enterprise Browser 3.3',
+        evidenceMatchLevel: 'EXACT_EDITION',
+        hasExactEditionEvidence: true,
+        finalDisposition: 'NO_CHANGE_CANDIDATE',
+        primaryTheme: 'NO_DOCUMENTATION_CHANGE_NEEDED',
+        answerability: 'COMPLETE',
+        cautiousAnswer: 'Follow setup guide.',
+        evidence: [],
+        verifiedClaims: [],
+      },
+    ],
+  };
+
+  const g = buildKnowledgeUniverseGraph(realRun);
+  const dwNode = g.nodes.find((n) => n.id === 'case:ADHOC-real-dw-getstatus');
+  assert.ok(dwNode);
+  assert.equal(dwNode.shortLabel.includes('GET_SCANNER_S'), false, `Mid-token chop found: ${dwNode.shortLabel}`);
+  assert.match(dwNode.shortLabel, /Scanner Status|DW 15/);
+  assert.equal(dwNode.url, 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/');
+  assert.equal(dwNode.archiveRedirectNotice, true);
+  assert.ok(dwNode.patchNote.includes('15.0.9'));
+  assert.ok(dwNode.subtitle.includes('Minor-line match'));
+  assert.ok(dwNode.subtitle.includes('Archived live redirect'));
+
+  const howNode = g.nodes.find((n) => n.id === 'case:F-how-to-implement');
+  assert.equal(howNode.shortLabel.includes('How to implem'), false, `Leading filler/mid-word chop: ${howNode.shortLabel}`);
+  assert.equal(howNode.shortLabel.includes('How to'), false);
+
+  const guides = g.nodes.filter((n) => n.kind === 'guide');
+  assert.equal(guides.length, 2);
+  assert.notEqual(
+    guides[0].shortLabel,
+    guides[1].shortLabel,
+    `Duplicate guide headings must be disambiguated: "${guides[0].shortLabel}" vs "${guides[1].shortLabel}"`
+  );
 });

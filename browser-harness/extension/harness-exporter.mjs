@@ -7,6 +7,7 @@ import { csvCell } from './client-export.js';
 import {
   computeEffectiveCaseDisposition,
   isAdHocSourceUrl,
+  isAdjudicableEvidence,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
 import {
@@ -223,17 +224,17 @@ function buildClientMatrixRows(run) {
     const draftTargetClean = String(c.proposedRevisionDraft?.targetUrl || '').split('#')[0];
     const citedEvId = (c.verifiedClaims || [])
       .flatMap(vc => vc.citations || [])
-      .find(cit => cit.valid && cit.sourceScope === 'EXACT_EDITION_CANDIDATE')?.evidenceId;
+      .find(cit => cit.valid && isAdjudicableEvidence(cit))?.evidenceId;
     const primaryEv =
       (draftTargetClean
         ? (c.evidence || []).find(
             e =>
-              e.sourceScope === 'EXACT_EDITION_CANDIDATE' &&
+              isAdjudicableEvidence(e) &&
               String(e.url || '').split('#')[0] === draftTargetClean
           )
         : null) ||
       (citedEvId ? (c.evidence || []).find(e => e.id === citedEvId) : null) ||
-      (c.evidence || []).find(e => e.sourceScope === 'EXACT_EDITION_CANDIDATE') ||
+      (c.evidence || []).find(e => isAdjudicableEvidence(e)) ||
       c.evidence?.[0] ||
       null;
     const safeLink = primaryEv ? validateSafeTechDocsHyperlink(primaryEv.url) : null;
@@ -250,13 +251,18 @@ function buildClientMatrixRows(run) {
       primaryEv?.sectionHeading || c.title || c.id
     }`.slice(0, 180);
 
-    const breakdown = [
+    const breakdownParts = [
       `Outcome A (Pre-post Find/Apply): ${c.humanFindApply}.`,
       `Outcome B (Grounded AI Answerability): ${c.answerability}.`,
       `Summary: ${c.cautiousAnswer}`,
       `Missing/Unverified Context: ${c.missingContext}`,
       `Gate Audit: ${c.gateReason}`,
-    ].join(' ');
+    ];
+    if (c.patchNote) breakdownParts.push(`Patch Note: ${c.patchNote}`);
+    if (c.archiveRedirectNotice) {
+      breakdownParts.push('Archive Notice: Live browsers redirect this page to the TechDocs archive site.');
+    }
+    const breakdown = breakdownParts.join(' ');
 
     const actionText =
       eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
@@ -273,6 +279,8 @@ function buildClientMatrixRows(run) {
 
     const scopeText = c.hasExactEditionEvidence
       ? 'EXACT_EDITION_VERIFIED'
+      : c.evidenceMatchLevel === 'MINOR_LINE_PATCH'
+      ? 'MINOR_LINE_PATCH_MATCH'
       : 'PATCH_OR_PLATFORM_UNVERIFIED';
 
     const isAdHoc = isAdHocSourceUrl(c.forum_url);
@@ -342,7 +350,7 @@ export function buildExecutiveBriefViewModel(run) {
     const targetUrl =
       c.proposedRevisionDraft?.targetUrl ||
       uniqueValidCitations[0]?.url ||
-      (c.evidence || []).find((e) => e.sourceScope === 'EXACT_EDITION_CANDIDATE')?.url ||
+      (c.evidence || []).find((e) => isAdjudicableEvidence(e))?.url ||
       c.evidence?.[0]?.url ||
       null;
     const matchedEv = targetUrl
@@ -399,7 +407,23 @@ export function buildExecutiveBriefViewModel(run) {
       ? `${patterns.reviewCandidateCount} exact-version TechDocs section${patterns.reviewCandidateCount === 1 ? ' is' : 's are'} ready for side-by-side editorial review before any wording change is published.`
       : 'No TechDocs wording edits proposed in this study.';
   const totalLabel = patterns.totalUniqueCases === 1 ? '1 question' : `${patterns.totalUniqueCases} questions`;
-  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} ${patterns.noChangeCount === 1 ? 'is' : 'are'} already clearly answered (leave TechDocs unchanged), ${patterns.reviewCandidateCount} ${patterns.reviewCandidateCount === 1 ? 'has a' : 'have'} verified doc-fix suggestion${patterns.reviewCandidateCount === 1 ? '' : 's'} alongside cited partial replies, and ${patterns.unresolvedCount} ${patterns.unresolvedCount === 1 ? 'is' : 'are'} held until the installed version is confirmed.`;
+  const effCases = ledger.map((c) => ({
+    c,
+    eff: computeEffectiveCaseDisposition(c, humanReviews),
+  }));
+  const readyTotal = effCases.filter((x) => x.c.answerability === 'COMPLETE').length;
+  const readyWithDocFix = effCases.filter(
+    (x) =>
+      x.c.answerability === 'COMPLETE' &&
+      x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
+  ).length;
+  const partialTotal = effCases.filter((x) => x.c.answerability === 'PARTIAL').length;
+  const insufficientTotal = effCases.filter((x) => x.c.answerability === 'INSUFFICIENT').length;
+  const readyClause =
+    readyWithDocFix > 0
+      ? `${readyTotal} ready to send (including ${readyWithDocFix} doc-fix ${readyWithDocFix === 1 ? 'case' : 'cases'} whose core reply works today)`
+      : `${readyTotal} ready to send`;
+  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} already clear, ${patterns.reviewCandidateCount} doc-fix ${patterns.reviewCandidateCount === 1 ? 'suggestion' : 'suggestions'}, and ${patterns.unresolvedCount} held — giving ${readyClause}, ${partialTotal} partial cited ${partialTotal === 1 ? 'reply' : 'replies'}, and ${insufficientTotal} ${insufficientTotal === 1 ? 'case needing' : 'cases needing'} more info.`;
 
   const takeaways = [
     {
@@ -451,10 +475,10 @@ export function buildExecutiveBriefViewModel(run) {
       },
       {
         id: 'patterns-and-cost',
-        eyebrow: 'PATTERNS & COST',
-        value: `${patterns.establishedCandidatePatterns} · $0/mo`,
-        title: 'Recurring Patterns · Local Storage',
-        detail: `${patterns.establishedCandidatePatterns} recurring pattern${patterns.establishedCandidatePatterns === 1 ? '' : 's'} · $0/mo browser storage (AI provider fees billed separately).`,
+        eyebrow: 'PATTERNS',
+        value: String(patterns.establishedCandidatePatterns),
+        title: 'Recurring Patterns',
+        detail: 'Shared writing issues seen across 2 or more exact-version questions (AI key fees billed separately).',
       },
     ],
     caseRows,
@@ -573,6 +597,12 @@ export function buildHarnessMarkdownReport(run) {
     lines.push(`- **Grounded Cautious Answer:** ${c.cautiousAnswer}`);
     lines.push(`- **Missing / Unverified Context:** ${c.missingContext}`);
     lines.push(`- **Quality Gate Rationale:** ${c.gateReason}`);
+    if (c.patchNote) {
+      lines.push(`- **Patch Note:** ${c.patchNote}`);
+    }
+    if (c.archiveRedirectNotice) {
+      lines.push('- **Archive Notice:** Live browsers redirect this URL to the TechDocs archive site.');
+    }
     if (c.writerGuidance) {
       lines.push(`- **Maintainer Guidance:** ${c.writerGuidance}`);
     }
@@ -1043,6 +1073,8 @@ export function buildHarnessEditorialHtmlReport(
         </div>
         ${clearDocBanner}
         <p class="answer-box"><strong>Ready Reply:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.cautiousAnswer || disp.shortAction))}</p>
+        ${c.patchNote ? `<p><span class="tag tag-info">${htmlEscape(sanitizeVisibleDisplayText(c.patchNote))}</span></p>` : ''}
+        ${c.archiveRedirectNotice ? `<p><span class="tag tag-warn">Live browsers redirect this page to the TechDocs archive site.</span></p>` : ''}
         ${c.missingContext ? `<p><strong>Details to Confirm:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.missingContext))}</p>` : ''}
         ${verifiedQuotes ? `<ul class="quote-list">${verifiedQuotes}</ul>` : ''}
         ${draftBlock}

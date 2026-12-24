@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.60.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.61.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -191,7 +191,7 @@ const FULL_LABEL_ALIASES = Object.freeze({
 });
 
 function formatNodeLabel(node, compact) {
-  const raw = String(node?.shortLabel || node?.label || '').trim();
+  const raw = String(node?.shortLabel || node?.label || '').trim().replace(/_/g, ' ');
   if (!raw) return '';
   if (compact && Object.prototype.hasOwnProperty.call(COMPACT_LABEL_ALIASES, raw)) {
     return COMPACT_LABEL_ALIASES[raw];
@@ -201,10 +201,20 @@ function formatNodeLabel(node, compact) {
   }
   const maxLen = compact ? 24 : 28;
   if (raw.length <= maxLen) return raw;
-  const sliced = raw.slice(0, maxLen - 1);
-  const lastSpace = sliced.lastIndexOf(' ');
-  const trimmed = lastSpace >= Math.floor(maxLen * 0.5) ? sliced.slice(0, lastSpace) : sliced;
-  return `${trimmed.trimEnd()}…`;
+  const words = raw.split(/\s+/).filter(Boolean);
+  let out = '';
+  for (const w of words) {
+    const cand = out ? `${out} ${w}` : w;
+    if (cand.length <= (compact ? maxLen : maxLen - 1)) {
+      out = cand;
+    } else {
+      break;
+    }
+  }
+  if (compact) {
+    return out || (words[0].length <= maxLen + 2 ? words[0] : words[0].slice(0, maxLen));
+  }
+  return out ? `${out}…` : `${words[0].slice(0, maxLen - 1)}…`;
 }
 
 function boxesOverlap(a, b, pad = 3) {
@@ -226,7 +236,7 @@ function getDefaultZoom(compact) {
   return compact ? 1.18 : 1.16;
 }
 
-export function createUniverseController(canvas, { onSelectNode = null, compact = false } = {}) {
+export function createUniverseController(canvas, { onSelectNode = null, onHoverNode = null, compact = false } = {}) {
   const state = {
     graph: null,
     lens: 'all',
@@ -268,6 +278,7 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
   let lastPointerX = 0;
   let lastPointerY = 0;
   let resizeObserver = null;
+  let pendingResizeRaf = 0;
   const listenerAbort = new AbortController();
 
   function setCanvasCursor(mode) {
@@ -773,6 +784,7 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
     const maxLabels = compact ? 10 : 18;
     const placedBoxes = [];
     const renderedLabels = [];
+    let sunLabelBox = null;
     ctx.font = compact
       ? '600 10px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
       : '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -789,10 +801,11 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       const boxW = Math.ceil(metrics.width + padX * 2);
       const boxH = compact ? 18 : 21;
       const isSun = item.id === 'sun' || item.node.kind === 'sun';
+      const isHovered = item.id === state.hoveredId;
       const isPriority =
         isSun ||
         item.id === state.selectedId ||
-        item.id === state.hoveredId ||
+        isHovered ||
         isReadyAnswerNode(item.node) ||
         isFixQuestionNode(item.node) ||
         isPatternNode(item.node);
@@ -823,6 +836,20 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
               { x: item.proj.sx + (dxFromSun >= 0 ? -item.screenR - gDist - boxW : item.screenR + gDist), y: item.proj.sy - boxH / 2, outer },
             ];
 
+      const scoreCand = (cand) => {
+        let cost = cand.outer ? 18 : 0;
+        if (!isSun && sunLabelBox && boxesOverlap(cand, sunLabelBox, 4)) {
+          cost += 10000;
+        }
+        for (const ob of sphereObstacles) {
+          if (ob.id !== item.id) cost += boxOverlapArea(cand, ob, 2) * 4;
+        }
+        for (const b of placedBoxes) {
+          cost += boxOverlapArea(cand, b, 3) * 2;
+        }
+        return cost;
+      };
+
       const slots = [...buildSlots(gap, false), ...(isPriority && !isSun ? buildSlots(farGap, true) : [])];
       let chosen = null;
       let bestFallback = null;
@@ -836,22 +863,17 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
           h: boxH,
           outer: rawSlot.outer,
         };
+        const hitsSunLabel = !isSun && sunLabelBox && boxesOverlap(cand, sunLabelBox, 4);
         const hitsLabel = placedBoxes.some((b) => boxesOverlap(cand, b, 4));
         const hitsOtherSphere = sphereObstacles.some(
           (ob) => ob.id !== item.id && boxesOverlap(cand, ob, 2)
         );
-        if (!hitsLabel && !hitsOtherSphere) {
+        if (!hitsSunLabel && !hitsLabel && !hitsOtherSphere) {
           chosen = cand;
           break;
         }
         if (isPriority) {
-          let cost = rawSlot.outer ? 18 : 0;
-          for (const ob of sphereObstacles) {
-            if (ob.id !== item.id) cost += boxOverlapArea(cand, ob, 2) * 4;
-          }
-          for (const b of placedBoxes) {
-            cost += boxOverlapArea(cand, b, 3) * 2;
-          }
+          const cost = scoreCand(cand);
           if (cost < bestFallbackCost) {
             bestFallbackCost = cost;
             bestFallback = cand;
@@ -859,25 +881,67 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
         }
       }
 
-      if (!chosen) {
-        if (isPriority && bestFallback) {
-          chosen = bestFallback;
-        } else {
-          continue;
+      // Sun hub label is priority 0 and always renders (using best orb-clearing slot);
+      // non-sun priority labels run two push-apart passes (±12px per pass, max 24px) to clear Sun & collisions
+      if (!chosen && isSun && bestFallback) {
+        chosen = bestFallback;
+      } else if (!chosen && isPriority && !isSun && bestFallback) {
+        let pushed = { ...bestFallback };
+        for (let pass = 0; pass < 2; pass++) {
+          let shiftX = 0;
+          let shiftY = 0;
+          if (sunLabelBox && boxesOverlap(pushed, sunLabelBox, 4)) {
+            const cY = pushed.y + pushed.h / 2;
+            const sY = sunLabelBox.y + sunLabelBox.h / 2;
+            shiftY += cY < sY ? -12 : 12;
+          }
+          for (const b of placedBoxes) {
+            if (!boxesOverlap(pushed, b, 4)) continue;
+            const dx = pushed.x + pushed.w / 2 - (b.x + b.w / 2);
+            const dy = pushed.y + pushed.h / 2 - (b.y + b.h / 2);
+            if (Math.abs(dy) >= Math.abs(dx)) shiftY += dy < 0 ? -12 : 12;
+            else shiftX += dx < 0 ? -12 : 12;
+          }
+          if (shiftX === 0 && shiftY === 0) break;
+          const next = {
+            x: clamp(pushed.x + clamp(shiftX, -12, 12), 6, Math.max(6, w - boxW - 6)),
+            y: clamp(pushed.y + clamp(shiftY, -12, 12), 6, Math.max(6, h - boxH - 6)),
+            w: boxW,
+            h: boxH,
+            outer: true,
+          };
+          if (scoreCand(next) <= scoreCand(pushed)) {
+            pushed = next;
+          }
         }
+        chosen = pushed;
       }
 
+      if (!chosen) continue;
+
+      // Hard Sun-label exclusion: never draw a non-sun label over "Current Analysis" (unless actively hovered)
+      if (!isSun && !isHovered && sunLabelBox && boxesOverlap(chosen, sunLabelBox, 3)) {
+        continue;
+      }
+
+      if (isSun) {
+        sunLabelBox = chosen;
+      }
       placedBoxes.push(chosen);
       renderedLabels.push({ id: item.id, text });
       renderedCount += 1;
 
+      const labelCenterX = chosen.x + chosen.w / 2;
+      const labelCenterY = chosen.y + chosen.h / 2;
+      const edgeGap = Math.max(
+        0,
+        Math.hypot(labelCenterX - item.proj.sx, labelCenterY - item.proj.sy) - item.screenR - chosen.h * 0.5
+      );
       ctx.save();
-      if (chosen.outer && !isSun) {
-        const cx = chosen.x + chosen.w / 2;
-        const cy = chosen.y + chosen.h / 2;
+      if ((chosen.outer || edgeGap > 10) && !isSun) {
         ctx.beginPath();
         ctx.moveTo(item.proj.sx, item.proj.sy);
-        ctx.lineTo(cx, cy);
+        ctx.lineTo(labelCenterX, labelCenterY);
         ctx.strokeStyle = hexToRgba(item.color, dark ? 0.55 : 0.45);
         ctx.lineWidth = 1;
         ctx.stroke();
@@ -890,7 +954,7 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       ctx.stroke();
 
       ctx.fillStyle = inkColor;
-      ctx.fillText(text, chosen.x + chosen.w / 2, chosen.y + chosen.h / 2 + 0.5);
+      ctx.fillText(text, labelCenterX, labelCenterY + 0.5);
       ctx.restore();
     }
 
@@ -1008,7 +1072,41 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
         if (nextHover !== state.hoveredId) {
           state.hoveredId = nextHover;
           setCanvasCursor(nextHover ? 'pointer' : 'grab');
+          onHoverNode?.(hit ? hit.node : null, ev, state.graph);
           drawFrame();
+        } else if (hit) {
+          onHoverNode?.(hit.node, ev, state.graph);
+        }
+      },
+      sig
+    );
+
+    canvas.addEventListener(
+      'dblclick',
+      (ev) => {
+        if (state.destroyed) return;
+        const pt = pointerCoords(ev);
+        const hit = hitTest(pt.x, pt.y);
+        if (hit) {
+          state.selectedId = hit.id;
+          onSelectNode?.(hit.node, state.graph);
+          const target = clamp(1.9, MIN_ZOOM, MAX_ZOOM);
+          state.targetZoom = target;
+          if (prefersReducedMotion()) {
+            state.zoom = target;
+            drawFrame();
+          } else {
+            drawFrame();
+            scheduleFrame();
+          }
+        } else {
+          api.resetTilt();
+          if (prefersReducedMotion()) {
+            state.yaw = state.targetYaw;
+            state.pitch = state.targetPitch;
+            state.zoom = state.targetZoom;
+            drawFrame();
+          }
         }
       },
       sig
@@ -1041,6 +1139,7 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
         if (state.hoveredId !== null) {
           state.hoveredId = null;
           setCanvasCursor('grab');
+          onHoverNode?.(null, null, state.graph);
           drawFrame();
         }
       },
@@ -1102,7 +1201,17 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
 
   if (typeof globalThis.ResizeObserver === 'function' && canvas?.parentElement) {
     resizeObserver = new globalThis.ResizeObserver(() => {
-      if (state.isActive && !state.destroyed) {
+      if (!state.isActive || state.destroyed) return;
+      if (typeof globalThis.requestAnimationFrame === 'function') {
+        if (pendingResizeRaf !== 0) return;
+        pendingResizeRaf = globalThis.requestAnimationFrame(() => {
+          pendingResizeRaf = 0;
+          if (state.isActive && !state.destroyed) {
+            measure();
+            drawFrame();
+          }
+        });
+      } else {
         measure();
         drawFrame();
       }
@@ -1247,6 +1356,11 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       state.destroyed = true;
       state.isActive = false;
       cancelFrame();
+      if (pendingResizeRaf !== 0 && typeof globalThis.cancelAnimationFrame === 'function') {
+        globalThis.cancelAnimationFrame(pendingResizeRaf);
+      }
+      pendingResizeRaf = 0;
+      onHoverNode?.(null, null, state.graph);
       resizeObserver?.disconnect?.();
       resizeObserver = null;
       listenerAbort.abort();

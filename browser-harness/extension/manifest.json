@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Zebra TechDocs Assistant",
   "short_name": "TechDocs Helper",
-  "version": "0.60.0",
+  "version": "0.61.0",
   "minimum_chrome_version": "120",
   "description": "Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, and spot docs that need clearer wording locally in your browser.",
   "icons": {
@@ -22,6 +22,7 @@
     "type": "module"
   },
   "action": {
+    "default_popup": "popup.html",
     "default_title": "Open Zebra TechDocs Assistant",
     "default_icon": {
       "16": "icons/icon-16.png",

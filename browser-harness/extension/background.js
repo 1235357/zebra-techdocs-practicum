@@ -9,7 +9,7 @@ const store = createStore(chrome.storage.local);
 const ready = Promise.resolve(
   chrome.storage?.local?.setAccessLevel?.({ accessLevel: 'TRUSTED_CONTEXTS' })
 ).catch(() => {});
-const ALLOWED_PAGES=new Set(['/panel.html','/guided.html','/result-contract.html','/harness.html','/classic-harness.html']);
+const ALLOWED_PAGES=new Set(['/panel.html','/guided.html','/result-contract.html','/harness.html','/popup.html','/classic-harness.html']);
 const ALLOWED_TAB_PATTERNS=new Set(['https://developer.zebra.com/*','https://techdocs.zebra.com/*']);
 
 function isInternalBrowserUrl(u) {
@@ -31,7 +31,7 @@ function extractOfficialPageSnapshot(){
 }
 function extractForumListingCandidateLinks(){
   const seen=new Set();
-  const topicPath=/^\/(?:content\/[a-z0-9][a-z0-9-]{0,200}|thread\/\d{1,12})\/?$/;
+  const topicPath=/^\/(?:content\/[a-z0-9][a-z0-9-]{0,200}|(?:thread|forum)\/\d{1,12})\/?$/;
   const add=raw=>{
     if(!raw)return;
     try{
@@ -86,25 +86,86 @@ async function captureDoubleReadHtml(tab, pageFunc, validateUrl) {
   return { tabId: tab.id, url: first.result.url, title: first.result.title, html: first.result.html };
 }
 
+function validateTechDocsLintUrl(input) {
+  if (typeof input !== 'string' || !input.trim() || input.length > 1000) {
+    throw new Error('Open a Zebra TechDocs page before running Quick Guide Check.');
+  }
+  const clean = input.split('#')[0].trim();
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    throw new Error('Invalid TechDocs page address.');
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'techdocs.zebra.com') {
+    throw new Error('Quick Guide Check supports https://techdocs.zebra.com pages only.');
+  }
+  if (parsed.search) {
+    throw new Error('Remove query parameters from the TechDocs address before checking.');
+  }
+  return parsed.href;
+}
+
+function classifyZebraTab(tab) {
+  if (!Number.isInteger(tab?.id) || typeof tab?.url !== 'string') return null;
+  const cleanUrl = String(tab.url || '').split('#')[0];
+  const title = String(tab.title || '').slice(0, 300);
+  try {
+    const normForum = normalizeForumUrl(cleanUrl);
+    return {
+      kind: 'FORUM_TOPIC',
+      tabId: tab.id,
+      url: normForum,
+      title,
+      product: null,
+      edition: null,
+    };
+  } catch {}
+  try {
+    const parsed = new URL(cleanUrl);
+    if (parsed.protocol === 'https:' && parsed.hostname === 'developer.zebra.com') {
+      return {
+        kind: 'FORUM_LISTING',
+        tabId: tab.id,
+        url: cleanUrl,
+        title,
+        product: null,
+        edition: null,
+      };
+    }
+  } catch {}
+  try {
+    const loc = officialLocator(cleanUrl);
+    return {
+      kind: 'TECHDOCS_PAGE',
+      tabId: tab.id,
+      url: loc.url,
+      title,
+      product: loc.product,
+      edition: loc.edition,
+    };
+  } catch {}
+  try {
+    const lintUrl = validateTechDocsLintUrl(cleanUrl);
+    return {
+      kind: 'TECHDOCS_PAGE',
+      tabId: tab.id,
+      url: lintUrl,
+      title,
+      product: null,
+      edition: null,
+    };
+  } catch {}
+  return null;
+}
+
 function configureStudioActionSurface() {
-  Promise.resolve(
-    chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })
-  ).catch(() => {});
   Promise.resolve(chrome.action?.setBadgeText?.({ text: '' })).catch(() => {});
 }
 configureStudioActionSurface();
 chrome.runtime?.onInstalled?.addListener(configureStudioActionSurface);
 chrome.runtime?.onStartup?.addListener(configureStudioActionSurface);
 
-chrome.action?.onClicked?.addListener((tab) => {
-  if (chrome.sidePanel?.open && Number.isInteger(tab?.id)) {
-    chrome.sidePanel.open({ tabId: tab.id }).catch(() => {
-      chrome.tabs.create({ url: chrome.runtime.getURL('harness.html') });
-    });
-    return;
-  }
-  chrome.tabs.create({ url: chrome.runtime.getURL('harness.html') });
-});
 chrome.commands?.onCommand?.addListener((command) => {
   if (command === 'open-studio-tab') {
     chrome.tabs.create({ url: chrome.runtime.getURL('harness.html') });
@@ -130,10 +191,10 @@ async function handle(message) {
   switch (message?.type) {
     case 'INSPECT_ACTIVE_TAB': {
       const activeFocused = await chrome.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => []);
-      const allActive = await chrome.tabs.query({ active: true }).catch(() => []);
+      const focusedTab = Array.isArray(activeFocused) ? activeFocused[0] : null;
       const seenActiveIds = new Set();
       const externalActiveWithUrls = [];
-      for (const t of [...activeFocused, ...allActive]) {
+      for (const t of activeFocused) {
         if (!Number.isInteger(t?.id) || seenActiveIds.has(t.id)) continue;
         seenActiveIds.add(t.id);
         if (typeof t.url === 'string' && t.url && !isInternalBrowserUrl(t.url)) {
@@ -146,52 +207,42 @@ async function handle(message) {
         .filter((t) => Number.isInteger(t?.id) && typeof t.url === 'string')
         .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
 
-      const seenCandidateIds = new Set();
-      const orderedCandidates = [];
-      for (const t of [...externalActiveWithUrls, ...zebraTabs]) {
-        if (!Number.isInteger(t?.id) || seenCandidateIds.has(t.id)) continue;
-        seenCandidateIds.add(t.id);
-        orderedCandidates.push(t);
+      let activeTabMatch = null;
+      for (const t of externalActiveWithUrls) {
+        const hit = classifyZebraTab(t);
+        if (hit) {
+          activeTabMatch = hit;
+          break;
+        }
       }
 
-      for (const t of orderedCandidates) {
-        const cleanUrl = String(t.url || '').split('#')[0];
-        const title = String(t.title || '').slice(0, 300);
-        try {
-          const normForum = normalizeForumUrl(cleanUrl);
-          return {
-            kind: 'FORUM_TOPIC',
-            tabId: t.id,
-            url: normForum,
-            title,
-            product: null,
-            edition: null,
-          };
-        } catch {}
-        try {
-          const parsed = new URL(cleanUrl);
-          if (parsed.protocol === 'https:' && parsed.hostname === 'developer.zebra.com') {
-            return {
-              kind: 'FORUM_LISTING',
-              tabId: t.id,
-              url: cleanUrl,
-              title,
-              product: null,
-              edition: null,
-            };
-          }
-        } catch {}
-        try {
-          const loc = officialLocator(cleanUrl);
-          return {
-            kind: 'TECHDOCS_PAGE',
-            tabId: t.id,
-            url: loc.url,
-            title,
-            product: loc.product,
-            edition: loc.edition,
-          };
-        } catch {}
+      const activeTabKind = !focusedTab
+        ? 'none'
+        : typeof focusedTab.url === 'string' && focusedTab.url
+          ? isInternalBrowserUrl(focusedTab.url)
+            ? 'internal'
+            : activeTabMatch
+              ? 'zebra'
+              : 'non-zebra'
+          : !focusedTab.pendingUrl
+            ? 'opaque'
+            : 'non-zebra';
+
+      let backgroundZebraTab = null;
+      for (const t of zebraTabs) {
+        if (activeTabMatch && t.id === activeTabMatch.tabId) continue;
+        const hit = classifyZebraTab(t);
+        if (hit) {
+          backgroundZebraTab = hit;
+          break;
+        }
+      }
+
+      if (activeTabMatch) {
+        return { ...activeTabMatch, activeTabMatch, backgroundZebraTab, activeTabKind };
+      }
+      if (backgroundZebraTab) {
+        return { ...backgroundZebraTab, activeTabMatch: null, backgroundZebraTab, activeTabKind };
       }
 
       const hasZebraOrigins = await Promise.resolve(
@@ -209,6 +260,9 @@ async function handle(message) {
           title: '',
           product: null,
           edition: null,
+          activeTabMatch: null,
+          backgroundZebraTab: null,
+          activeTabKind,
         };
       }
       return {
@@ -218,6 +272,9 @@ async function handle(message) {
         title: '',
         product: null,
         edition: null,
+        activeTabMatch: null,
+        backgroundZebraTab: null,
+        activeTabKind,
       };
     }
     case 'LIST_CANDIDATE_TABS': {
@@ -263,6 +320,10 @@ async function handle(message) {
     case 'CAPTURE_TECHDOCS_TAB': {
       const tab=await resolveTargetTab(message.input?.tabId,'https://techdocs.zebra.com/*','Zebra TechDocs');
       return captureDoubleReadHtml(tab,extractOfficialPageSnapshot,officialLocator);
+    }
+    case 'CAPTURE_TECHDOCS_TAB_FOR_LINT': {
+      const tab=await resolveTargetTab(message.input?.tabId,'https://techdocs.zebra.com/*','Zebra TechDocs');
+      return captureDoubleReadHtml(tab,extractOfficialPageSnapshot,validateTechDocsLintUrl);
     }
     case 'CAPTURE_RESULT_CONTRACT': {
       const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});

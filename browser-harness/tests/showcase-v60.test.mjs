@@ -228,9 +228,9 @@ test('synthesizeCrossCasePatterns, Executive Brief, Knowledge Map, and Editorial
   assert.equal(brief.cards[0].value, '5 / 6');
   assert.equal(brief.cards[1].value, '4');
   assert.equal(brief.cards[2].value, '1');
-  assert.equal(brief.cards[3].value, '2 · $0/mo');
-  assert.equal(brief.cards[3].title, 'Recurring Patterns · Local Storage');
-  assert.match(brief.cards[3].detail, /AI provider fees billed separately/);
+  assert.equal(brief.cards[3].value, '2');
+  assert.equal(brief.cards[3].title, 'Recurring Patterns');
+  assert.match(brief.cards[3].detail, /AI key fees billed separately/);
   assert.equal(brief.takeaways.length, 3);
   assert.deepEqual(
     brief.takeaways.map((t) => t.id),

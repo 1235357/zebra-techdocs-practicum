@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.61.0] — 2026-12-23
+
+### Added
+- **Zero-Cycle Archive Detection & Substantive Header-Dropdown Intake (`archive-detect.mjs`, `official-document-intake.mjs`, `official-document-store.mjs`, `version-label-audit.mjs`, `version-audit-store.mjs`)**: Detects archive redirects strictly on raw HTML (empty stubs blocked as `ARCHIVE_EMPTY_STUB`, substantive archived pages admitted with `archiveRedirectNotice: true`), falls back to `<header> button.dropdown-toggle` exclusively for substantive pages lacking conflicting body markers, and protects intake metadata with a separate backwards-compatible `intakeMetaDigest` envelope upgrading legacy cached receipts on `append()`.
+- **8-Rule Zero-Key Deterministic Quick Guide Check (`doc-linter.mjs`)**: Expanded from 4 to 8 rules (adding `copy-pasted-return-mismatch`, `stale-older-edition-link`, `archive-redirect-stub`, `type-declaration-mismatch`), balanced chrome stripping, `counts.low`, `skippedChecks` on plain-text pastes, 3-tier Markdown labels, and a 3-mode paste/URL/sample UI in `#instant-lint-card`.
+- **Canonical `evidenceMatchLevel`, Target-Page Lock, 5-Branch `gateReason` & Strict Human Decisions (`domain-skills.mjs`, `intent-section-selection.mjs`, `forum-case-route.mjs`, `agent-orchestrator.mjs`, `harness-run-store.mjs`, `harness-exporter.mjs`, `forum-author-intake.mjs`, `reported-version-timeline.mjs`)**: Distinguishes `EXACT_EDITION` vs `MINOR_LINE_PATCH` (with mandatory `patchNote`), locks retrieval onto matching target pages with 4 new rules, gates router candidates on `topicScore >= 1`, eliminates bogus `"INSUFFICIENT and INSUFFICIENT diverged"` strings, adds `/forum/<id>` + case-sensitive `EB`/`DW`/`SN` aliases + 3-state `versionStatus`, guards `APPROVE_CANDIDATE` on draft presence, and supports append-only `RESET_TO_MODEL` Undo + `REOPEN_DOC_REVIEW`.
+- **Lightweight `popup.html` Launcher & Interactive Workbench (`popup.{html,css,js}`, `word-diff.mjs`, `background.js`, `harness.html`, `console.css`, `console-ui.mjs`, `universe-model.mjs`, `universe-canvas.mjs`)**: Added `action.default_popup: "popup.html"` (`doc-linter.mjs` import only, pre-fetched `windowId`/`activeTabId`, `CAPTURE_TECHDOCS_TAB_FOR_LINT`), CSSOM-persisted resizable splitters (`zebra_studio_layout_v1`), `.is-theater` maximize + `modal → Theater → search` `Esc` precedence, density/`A-`/`A`/`A+` controls, phrasing-only clickable KPI cards, `role="group"` clickable SVG bars, Pattern table filters without raw IDs, search/facets/sort/page-size (`10` default)/shortcuts, DOM toast `Undo`, batch actions, pure-DOM LCS `<del>`/`<ins>` word diffs, token-safe smart 3D labels, hard Sun-label exclusion, `rAF`-coalesced `ResizeObserver`, `dblclick` zoom, and hover preview cards.
+- **Deterministic 46-File `v0.61.0` Store Packages & Parity Gate**: Updated `build_cws_release.py` (`41 → 46` entries per ZIP), `check_version_parity.py --expected 0.61.0` (retiring `v0.55–0.60`), GitHub Actions workflow, store assets, and Vercel Tab 4 previews.
+
+---
+
 ## [0.60.0] — 2026-12-23
 
 ### Added

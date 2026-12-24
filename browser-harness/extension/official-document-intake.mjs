@@ -1,23 +1,164 @@
+import { detectArchiveRedirect } from './archive-detect.mjs';
+
 const PRODUCTS={'datawedge':'datawedge','enterprise-browser':'enterprise browser','emdk-for-android':'emdk for android','emdk-for-xamarin':'emdk for xamarin','stagenow':'stagenow','ehs':'enterprise home screen'};
+const PRODUCT_PATTERNS={'datawedge':'datawedge','enterprise-browser':'enterprise\\s+browser','emdk-for-android':'emdk\\s+for\\s+android','emdk-for-xamarin':'emdk\\s+for\\s+(?:maui\\s*\\/\\s*)?xamarin','stagenow':'stagenow','ehs':'(?:enterprise\\s+home\\s+screen|zebra\\s+ehs|ehs)'};
 const EXACT=/^https:\/\/techdocs\.zebra\.com\/(datawedge|enterprise-browser|emdk-for-android|emdk-for-xamarin|stagenow|ehs)\/(\d+(?:-\d+){1,3})(?:\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+)?\/?$/;
+export const EDITION_MARKER_MISSING_ERROR = 'Exact edition marker not found in page content';
+export const ARCHIVE_EMPTY_STUB_ERROR = 'Archived page redirects away without content';
+export const INTAKE_META_SOURCE_VALUES = Object.freeze(['BODY', 'HEADER_DROPDOWN_SUBSTANTIVE_PAGE']);
+
 export function officialLocator(input){const m=typeof input==='string'&&EXACT.exec(input);if(!m)throw Error('Exact edition-bound official TechDocs source required');return {url:input.replace(/\/$/,'')+'/',product:m[1],edition:m[2].replaceAll('-','.')} }
 const trim=s=>String(s??'').replace(/\s+/g,' ').trim();
-export function captureOfficialDocument(html,input,doc=globalThis.document){
- const loc=officialLocator(input);if(typeof html!=='string'||html.length>1500000||!doc)throw Error('Invalid bounded official HTML');
- const t=doc.createElement('template');t.innerHTML=html;
- const title=trim(t.content.querySelector('title')?.textContent);if(!title||title.length>500)throw Error('Official document title missing');
- const visible=e=>!e.closest('nav,header,footer,aside,script,style,noscript,template,[hidden],[aria-hidden="true"],[style*="display:none"],[style*="display: none"]');
- const nodes=[...t.content.querySelectorAll('h1,h2,h3,h4,p,pre,li')].filter(visible);
- const label=PRODUCTS[loc.product],expected=label+' '+loc.edition;
- const labels=[...new Set(nodes.map(e=>trim(e.textContent).toLowerCase().replace(/\s*[-–]\s*/g,' ')).filter(s=>s===expected))];
- if(labels.length!==1)throw Error('Exact edition marker not found in page content');
- if(nodes.length>5000)throw Error('Too many document text blocks');
- const blocks=nodes.filter(e=>!(e.tagName==='LI'&&e.querySelector('p,pre,li'))).map(e=>({tag:e.tagName,anchor:/^[A-Za-z][A-Za-z0-9_.:-]{0,127}$/.test(e.id)?e.id:null,text:e.textContent??''}));
- const size=blocks.reduce((n,b)=>n+b.text.length,0);if(!blocks.length||size>1000000||blocks.some(b=>b.text.length>150000))throw Error('Official text blocks exceed local bound or missing');
- return {...loc,title,editionMarker:expected,blocks,provenance:'VERSION_LABELLED_PUBLIC_HTML_TEXT_SNAPSHOT_NOT_RUNTIME_PROOF'}
+
+export async function computeIntakeMetaDigest(coreDigest, intakeMeta) {
+  const payload = JSON.stringify({
+    digest: coreDigest,
+    editionMarkerSource: intakeMeta.editionMarkerSource,
+    archiveRedirectNotice: intakeMeta.archiveRedirectNotice,
+    archiveTargetDomain: intakeMeta.archiveTargetDomain,
+  });
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)))]
+    .map((x) => x.toString(16).padStart(2, '0'))
+    .join('');
 }
-export async function receiptForOfficialHtml(html,url,doc=globalThis.document){const body=captureOfficialDocument(html,url,doc),digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body))))].map(x=>x.toString(16).padStart(2,'0')).join('');return {...body,digest,capturedAt:new Date().toISOString()}}
-export const EDITION_MARKER_MISSING_ERROR = 'Exact edition marker not found in page content';
+
+export function captureOfficialDocumentWithMeta(html, input, doc = globalThis.document) {
+  const loc = officialLocator(input);
+  if (typeof html !== 'string' || html.length > 1500000 || !doc) {
+    throw Error('Invalid bounded official HTML');
+  }
+  const arch = detectArchiveRedirect(html);
+  if (arch.archiveKind === 'ARCHIVE_EMPTY_STUB') {
+    throw Error(ARCHIVE_EMPTY_STUB_ERROR);
+  }
+  const t = doc.createElement('template');
+  t.innerHTML = html;
+  const title = trim(t.content.querySelector('title')?.textContent);
+  if (!title || title.length > 500) throw Error('Official document title missing');
+  const visible = (e) =>
+    !e.closest(
+      'nav,header,footer,aside,script,style,noscript,template,[hidden],[aria-hidden="true"],[style*="display:none"],[style*="display: none"]'
+    );
+  const nodes = [...t.content.querySelectorAll('h1,h2,h3,h4,p,pre,li')].filter(visible);
+  const label = PRODUCTS[loc.product];
+  const expected = label + ' ' + loc.edition;
+  const labels = [
+    ...new Set(
+      nodes
+        .map((e) => trim(e.textContent).toLowerCase().replace(/\s*[-–]\s*/g, ' '))
+        .filter((s) => s === expected)
+    ),
+  ];
+
+  let editionMarkerSource = 'BODY';
+  if (labels.length > 1) {
+    throw Error(EDITION_MARKER_MISSING_ERROR);
+  }
+  if (labels.length === 0) {
+    const editionRe = new RegExp(
+      '^(?:techdocs\\s+)?' + PRODUCT_PATTERNS[loc.product] + '\\s*(?:[-–]\\s*)?(\\d+(?:\\.\\d+){1,3})$',
+      'i'
+    );
+    const bodyObserved = [];
+    for (const node of nodes) {
+      if (/^(?:PRE|LI)$/i.test(node.tagName)) continue;
+      const text = trim(node.textContent);
+      if (/^H[1-3]$/i.test(node.tagName) && /^version\s+history\b/i.test(text)) break;
+      if (text.length > 0 && text.length < 100) {
+        const em = text.match(editionRe);
+        if (em?.[1] && !bodyObserved.includes(em[1])) bodyObserved.push(em[1]);
+      }
+    }
+    const bodyConflictFree =
+      bodyObserved.length === 0 || (bodyObserved.length === 1 && bodyObserved[0] === loc.edition);
+
+    const excludeChrome = (e) =>
+      !e.closest(
+        '.dropdown-menu,ul.dropdown-menu,footer,script,style,noscript,template,[hidden],[aria-hidden="true"]'
+      );
+    const dropdownToggles = [...t.content.querySelectorAll('header button.dropdown-toggle')].filter(
+      excludeChrome
+    );
+    const candidateHeaderNodes = dropdownToggles.length
+      ? dropdownToggles
+      : [...t.content.querySelectorAll('nav a, nav button, nav span, nav div')].filter(excludeChrome);
+    const headerObserved = [
+      ...new Set(
+        candidateHeaderNodes
+          .map((e) => trim(e.textContent))
+          .filter((s) => s.length > 0 && s.length < 100)
+          .map((s) => s.match(editionRe)?.[1])
+          .filter(Boolean)
+      ),
+    ];
+    const headerMatches = headerObserved.length === 1 && headerObserved[0] === loc.edition;
+
+    const proseLen = nodes
+      .filter((e) => /^(?:P|H[1-4])$/i.test(e.tagName))
+      .reduce((sum, e) => sum + trim(e.textContent).length, 0);
+    const substantivePage = proseLen >= 400 || arch.visibleBodyTextLen >= 1200;
+
+    if (
+      bodyConflictFree &&
+      headerMatches &&
+      arch.archiveKind !== 'ARCHIVE_EMPTY_STUB' &&
+      substantivePage
+    ) {
+      editionMarkerSource = 'HEADER_DROPDOWN_SUBSTANTIVE_PAGE';
+    } else {
+      throw Error(EDITION_MARKER_MISSING_ERROR);
+    }
+  }
+
+  if (nodes.length > 5000) throw Error('Too many document text blocks');
+  const blocks = nodes
+    .filter((e) => !(e.tagName === 'LI' && e.querySelector('p,pre,li')))
+    .map((e) => ({
+      tag: e.tagName,
+      anchor: /^[A-Za-z][A-Za-z0-9_.:-]{0,127}$/.test(e.id) ? e.id : null,
+      text: e.textContent ?? '',
+    }));
+  const size = blocks.reduce((n, b) => n + b.text.length, 0);
+  if (!blocks.length || size > 1000000 || blocks.some((b) => b.text.length > 150000)) {
+    throw Error('Official text blocks exceed local bound or missing');
+  }
+  const body = {
+    ...loc,
+    title,
+    editionMarker: expected,
+    blocks,
+    provenance: 'VERSION_LABELLED_PUBLIC_HTML_TEXT_SNAPSHOT_NOT_RUNTIME_PROOF',
+  };
+  const intakeMeta = {
+    editionMarkerSource,
+    archiveRedirectNotice: arch.archiveKind === 'ARCHIVE_REDIRECT_WITH_CONTENT',
+    archiveTargetDomain: arch.archiveTargetDomain,
+  };
+  return { body, intakeMeta };
+}
+
+export function captureOfficialDocument(html, input, doc = globalThis.document) {
+  return captureOfficialDocumentWithMeta(html, input, doc).body;
+}
+
+export async function receiptForOfficialHtml(html, url, doc = globalThis.document) {
+  const { body, intakeMeta } = captureOfficialDocumentWithMeta(html, url, doc);
+  const digest = [
+    ...new Uint8Array(
+      await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(body)))
+    ),
+  ]
+    .map((x) => x.toString(16).padStart(2, '0'))
+    .join('');
+  const intakeMetaDigest = await computeIntakeMetaDigest(digest, intakeMeta);
+  return {
+    ...body,
+    digest,
+    intakeMeta,
+    intakeMetaDigest,
+    capturedAt: new Date().toISOString(),
+  };
+}
 
 export async function admitOrQuarantineOfficialHtml({
   html,
@@ -38,6 +179,17 @@ export async function admitOrQuarantineOfficialHtml({
       audit,
       receipt: null,
       message: `Quarantined ${audit.url}: version audit returned ${state} (excluded from answer evidence).`,
+    };
+  }
+  if (audit.archiveKind === 'ARCHIVE_EMPTY_STUB') {
+    const state = 'ARCHIVE_REDIRECT_STUB';
+    return {
+      admitted: false,
+      state,
+      url: audit.url,
+      audit,
+      receipt: null,
+      message: `Quarantined ${audit.url}: page redirects to the TechDocs archive without readable content (excluded from answer evidence).`,
     };
   }
   if (audit.state !== 'PATH_CONTENT_VERSION_AGREE') {
@@ -73,7 +225,19 @@ export async function admitOrQuarantineOfficialHtml({
       message: `Captured exact-edition TechDocs: ${receipt.title} (${receipt.edition})`,
     };
   } catch (err) {
-    if (String(err?.message || '') === EDITION_MARKER_MISSING_ERROR) {
+    const errMsg = String(err?.message || '');
+    if (errMsg === ARCHIVE_EMPTY_STUB_ERROR) {
+      const state = 'ARCHIVE_REDIRECT_STUB';
+      return {
+        admitted: false,
+        state,
+        url: audit.url,
+        audit,
+        receipt: null,
+        message: `Quarantined ${audit.url}: page redirects to the TechDocs archive without readable content (excluded from answer evidence).`,
+      };
+    }
+    if (errMsg === EDITION_MARKER_MISSING_ERROR) {
       const state = 'BODY_EDITION_MARKER_MISSING';
       return {
         admitted: false,

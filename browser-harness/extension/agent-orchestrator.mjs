@@ -20,12 +20,14 @@ import {
   DOMAIN_SKILLS,
   HUMAN_FIND_APPLY_VALUES,
   PRIMARY_THEMES,
+  SLUG_TO_CANONICAL_PRODUCT,
   WRITER_ACTION_VALUES,
   buildAdHocAuthorRecords,
   buildHarnessCaseBatch,
   computeSkillCatalogDigest,
   createInertHtmlDocument,
   extractJsonPayload,
+  isAdjudicableEvidence,
   normalizeAdHocQuestions,
   prepareColdCasePromptPayload,
   scanUninspectedBlocksForCounterexamples,
@@ -75,16 +77,72 @@ function cleanInputLines(list) {
   return [...new Set(list.map(x => String(x || '').trim()).filter(Boolean))];
 }
 
+const ALLOWED_CANONICAL_PRODUCTS = new Set(Object.values(SLUG_TO_CANONICAL_PRODUCT));
+const RESOLVED_VERSION_RE = /^\d+(?:\.\d+){0,3}$/;
+
+export function applyResolvedForumVersions(forumAuthors, resolvedMap = {}) {
+  if (!resolvedMap || typeof resolvedMap !== 'object' || Array.isArray(resolvedMap)) {
+    return forumAuthors;
+  }
+  const canon = u => String(u || '').split('#')[0].replace(/\/$/, '').toLowerCase();
+  const normalizedMap = new Map();
+  for (const [k, v] of Object.entries(resolvedMap)) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) normalizedMap.set(canon(k), v);
+  }
+  const out = [];
+  for (const author of forumAuthors) {
+    const entry = normalizedMap.get(canon(author.sourceUrl));
+    if (!entry) {
+      out.push(author);
+      continue;
+    }
+    if (entry.skip === true) continue;
+    const rawProd = String(entry.product || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const rawVer = String(entry.version || '').trim().replace(/^v(?:ersion)?\s*/i, '');
+    const product = SLUG_TO_CANONICAL_PRODUCT[rawProd]
+      ? SLUG_TO_CANONICAL_PRODUCT[rawProd]
+      : ALLOWED_CANONICAL_PRODUCTS.has(rawProd)
+      ? rawProd
+      : '';
+    if (!product || !RESOLVED_VERSION_RE.test(rawVer)) {
+      out.push(author);
+      continue;
+    }
+    const version = /^\d+$/.test(rawVer) ? `${rawVer}.0` : rawVer;
+    out.push({
+      ...author,
+      versionMentions: [{ product, version }],
+      versionStatus: 'REPORTED_MENTION_REQUIRES_REVIEW',
+      versionInferredUnverified: false,
+    });
+  }
+  return out;
+}
+
 function normalizeAnalystOrColdRow(rawRow, caseItem, roleName) {
-  const humanFindApply = HUMAN_FIND_APPLY_VALUES.includes(rawRow?.humanFindApply)
+  const schemaErrors = [];
+  if (!rawRow || rawRow.id !== caseItem.id) {
+    schemaErrors.push('MISSING_OR_MISMATCHED_ID');
+  }
+  const hasValidAnswerability = ANSWERABILITY_VALUES.includes(rawRow?.answerability);
+  const hasValidWriterAction = WRITER_ACTION_VALUES.includes(rawRow?.writerAction);
+  const answerability = hasValidAnswerability ? rawRow.answerability : 'INSUFFICIENT';
+  const writerAction = hasValidWriterAction ? rawRow.writerAction : 'INSUFFICIENT';
+  if (!hasValidAnswerability) schemaErrors.push('INVALID_ANSWERABILITY');
+  if (!hasValidWriterAction) schemaErrors.push('INVALID_WRITER_ACTION');
+
+  let humanFindApply = HUMAN_FIND_APPLY_VALUES.includes(rawRow?.humanFindApply)
     ? rawRow.humanFindApply
     : 'INSUFFICIENT_EVIDENCE';
-  const answerability = ANSWERABILITY_VALUES.includes(rawRow?.answerability)
-    ? rawRow.answerability
-    : 'INSUFFICIENT';
-  const writerAction = WRITER_ACTION_VALUES.includes(rawRow?.writerAction)
-    ? rawRow.writerAction
-    : 'INSUFFICIENT';
+  let schemaRepairedFrom = null;
+  if (!HUMAN_FIND_APPLY_VALUES.includes(rawRow?.humanFindApply)) {
+    schemaErrors.push('INVALID_HUMAN_FIND_APPLY');
+    if (PRIMARY_THEMES.includes(rawRow?.humanFindApply)) {
+      schemaRepairedFrom = { field: 'humanFindApply', raw: rawRow.humanFindApply };
+      humanFindApply = writerAction === 'NO_CHANGE' ? 'DIRECT_AND_COMPLETE' : 'INSUFFICIENT_EVIDENCE';
+    }
+  }
+
   const primaryTheme = PRIMARY_THEMES.includes(rawRow?.primaryTheme)
     ? rawRow.primaryTheme
     : writerAction === 'NO_CHANGE'
@@ -114,18 +172,17 @@ function normalizeAnalystOrColdRow(rawRow, caseItem, roleName) {
   }));
 
   const requiresClaims = answerability !== 'INSUFFICIENT' || writerAction !== 'INSUFFICIENT';
-  const schemaValid =
-    rawRow &&
-    rawRow.id === caseItem.id &&
-    HUMAN_FIND_APPLY_VALUES.includes(rawRow.humanFindApply) &&
-    ANSWERABILITY_VALUES.includes(rawRow.answerability) &&
-    WRITER_ACTION_VALUES.includes(rawRow.writerAction) &&
-    (!requiresClaims || claims.length >= 1);
+  if (requiresClaims && claims.length < 1) {
+    schemaErrors.push('MISSING_CLAIMS');
+  }
+  const schemaValid = schemaErrors.length === 0;
 
   return {
     id: caseItem.id,
     role: roleName,
-    schemaValid: Boolean(schemaValid),
+    schemaValid,
+    schemaErrors,
+    schemaRepairedFrom,
     humanFindApply,
     answerability,
     writerAction,
@@ -150,10 +207,12 @@ function buildDeterministicWriterOutput(run) {
 
   const caseNarratives = run.caseLedger.map(c => {
     let proposedRevisionDraft = null;
-    if (c.finalDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && c.hasExactEditionEvidence) {
-      const exactClaim = (c.verifiedClaims || []).find(vc => vc.hasExactEditionCitation);
+    if (c.finalDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && isAdjudicableEvidence(c)) {
+      const exactClaim = (c.verifiedClaims || []).find(
+        vc => vc.hasAdjudicableCitation ?? vc.hasExactEditionCitation
+      );
       const exactCit = exactClaim?.citations?.find(
-        cit => cit.valid && cit.sourceScope === 'EXACT_EDITION_CANDIDATE'
+        cit => cit.valid && isAdjudicableEvidence(cit)
       );
       const ev = (c.evidence || []).find(e => e.id === exactCit?.evidenceId);
       if (exactCit && ev) {
@@ -884,11 +943,15 @@ export function createHarnessOrchestrator({
           explicitForumInputs.length === 0 &&
           adHocAuthors.length > 0 &&
           (run.plannerSummary?.snapshotForumCount || 0) === 0;
-        const forumCandidateAuthors = adHocOnly
+        const forumCandidateAuthorsRaw = adHocOnly
           ? []
           : explicitForumInputs.length > 0
           ? forumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
           : forumState.ready;
+        const forumCandidateAuthors = applyResolvedForumVersions(
+          forumCandidateAuthorsRaw,
+          run.inputs?.resolvedForumVersionsByUrl || {}
+        );
         const candidateAuthors = [...forumCandidateAuthors, ...adHocAuthors]
           .filter(a => !priorExcluded.has(String(a.sourceUrl || '').replace(/\/$/, '')))
           .slice(0, run.budget.maxCases);
@@ -977,11 +1040,15 @@ export function createHarnessOrchestrator({
           explicitForumInputs.length === 0 &&
           adHocAuthors.length > 0 &&
           (run.plannerSummary?.snapshotForumCount || 0) === 0;
-        const forumCandidateAuthors = adHocOnly
+        const forumCandidateAuthorsRaw = adHocOnly
           ? []
           : explicitForumInputs.length > 0
           ? forumState.ready.filter(a => requestedForumSet.has(a.sourceUrl))
           : forumState.ready;
+        const forumCandidateAuthors = applyResolvedForumVersions(
+          forumCandidateAuthorsRaw,
+          run.inputs?.resolvedForumVersionsByUrl || {}
+        );
         const candidateAuthors = [...forumCandidateAuthors, ...adHocAuthors];
 
         const iteration = run.budget.gateIterationsUsed;
@@ -1104,6 +1171,8 @@ export function createHarnessOrchestrator({
           const userPrompt =
             `Input Cases JSON: ${JSON.stringify(payload)}\n\n` +
             `Return ONLY a JSON array with exactly ${chunk.length} object(s), one per input case id, matching this exact schema:\n` +
+            `- "humanFindApply" allowed values ONLY: [DIRECT_AND_COMPLETE, FRAGMENTED_MULTI_PAGE, TERMINOLOGY_OR_CONTRACT_CONFLICT, APPLICABILITY_UNCLEAR, INSUFFICIENT_EVIDENCE] (Do NOT put primaryTheme values like STATE_TROUBLESHOOTING_VERIFICATION in humanFindApply.)\n` +
+            `- "primaryTheme" allowed values ONLY: [TASK_PATH_FINDABILITY, CONTRACT_TERMINOLOGY_CONSISTENCY, VERSION_APPLICABILITY_BOUNDARY, STATE_TROUBLESHOOTING_VERIFICATION, NO_DOCUMENTATION_CHANGE_NEEDED, UNRESOLVED_EVIDENCE_GAP]\n` +
             `[{"id":"<caseId>","humanFindApply":"DIRECT_AND_COMPLETE|FRAGMENTED_MULTI_PAGE|TERMINOLOGY_OR_CONTRACT_CONFLICT|APPLICABILITY_UNCLEAR|INSUFFICIENT_EVIDENCE","answerability":"COMPLETE|PARTIAL|INSUFFICIENT","writerAction":"REVIEW_CANDIDATE|NO_CHANGE|INSUFFICIENT","primaryTheme":"TASK_PATH_FINDABILITY|CONTRACT_TERMINOLOGY_CONSISTENCY|VERSION_APPLICABILITY_BOUNDARY|STATE_TROUBLESHOOTING_VERIFICATION|NO_DOCUMENTATION_CHANGE_NEEDED|UNRESOLVED_EVIDENCE_GAP","cautiousAnswer":"<=60 words","missingContext":"<=30 words","claims":[{"id":"C1","text":"atomic factual statement","citations":[{"evidenceId":"E1","quote":"exact contiguous verbatim quote >=16 chars and >=3 words from facts"}]}]}]`;
 
           const res = await runOrReuseLlmSubStage({
@@ -1197,6 +1266,9 @@ export function createHarnessOrchestrator({
           const coldPrompt =
             `Frozen Public Case Input JSON (stateless cold review — zero prior verdicts supplied): ${JSON.stringify(coldPayload)}\n\n` +
             `Return ONLY a JSON array with ${chunk.length} object(s), one per input case id:\n` +
+            `- "humanFindApply" allowed values ONLY: [DIRECT_AND_COMPLETE, FRAGMENTED_MULTI_PAGE, TERMINOLOGY_OR_CONTRACT_CONFLICT, APPLICABILITY_UNCLEAR, INSUFFICIENT_EVIDENCE] (Do NOT put primaryTheme values like STATE_TROUBLESHOOTING_VERIFICATION in humanFindApply.)\n` +
+            `- "primaryTheme" allowed values ONLY: [TASK_PATH_FINDABILITY, CONTRACT_TERMINOLOGY_CONSISTENCY, VERSION_APPLICABILITY_BOUNDARY, STATE_TROUBLESHOOTING_VERIFICATION, NO_DOCUMENTATION_CHANGE_NEEDED, UNRESOLVED_EVIDENCE_GAP]\n` +
+            `- "counterexampleFound": set true ONLY when an exact-edition quoted passage REFUTES the proposed documentation defect (meaning the guide already clearly answers the question with zero ambiguity or mismatch). NEVER set true to restate the defect, confirm a button/casing/wording mismatch, or note that syntax details are sparse.\n` +
             `[{"id":"<caseId>","humanFindApply":"DIRECT_AND_COMPLETE|FRAGMENTED_MULTI_PAGE|TERMINOLOGY_OR_CONTRACT_CONFLICT|APPLICABILITY_UNCLEAR|INSUFFICIENT_EVIDENCE","answerability":"COMPLETE|PARTIAL|INSUFFICIENT","writerAction":"REVIEW_CANDIDATE|NO_CHANGE|INSUFFICIENT","primaryTheme":"TASK_PATH_FINDABILITY|CONTRACT_TERMINOLOGY_CONSISTENCY|VERSION_APPLICABILITY_BOUNDARY|STATE_TROUBLESHOOTING_VERIFICATION|NO_DOCUMENTATION_CHANGE_NEEDED|UNRESOLVED_EVIDENCE_GAP","counterexampleFound":false,"counterexampleNote":"","cautiousAnswer":"<=60 words","missingContext":"<=30 words","claims":[{"id":"G1","text":"atomic factual statement","citations":[{"evidenceId":"E1","quote":"exact contiguous verbatim quote >=16 chars and >=3 words from facts"}]}]}]`;
 
           const res5A = await runOrReuseLlmSubStage({
@@ -1405,7 +1477,7 @@ export function createHarnessOrchestrator({
 
           // HC-10 Guard: Even if ANALYST and GOLDFISH agree on REVIEW_CANDIDATE, scan uninspected sections/tails!
           if (
-            caseItem.hasExactEditionEvidence &&
+            isAdjudicableEvidence(caseItem) &&
             uninspectedScan.hasUninspectedMatches &&
             (proposesDefect || rolesDisagree || !aCheck.ok || !gCheck.ok)
           ) {
@@ -1416,7 +1488,7 @@ export function createHarnessOrchestrator({
           } else if (
             run.autoScoutTechDocs !== false &&
             iteration === 0 &&
-            caseItem.hasExactEditionEvidence &&
+            isAdjudicableEvidence(caseItem) &&
             new Set((caseItem.evidence || []).map(e => e.sourceDigest)).size < 2 &&
             (analyst.humanFindApply === 'FRAGMENTED_MULTI_PAGE' ||
               goldfish.humanFindApply === 'FRAGMENTED_MULTI_PAGE' ||
@@ -1504,7 +1576,7 @@ export function createHarnessOrchestrator({
           const flagged = allVerified.filter(
             vc => vc.quotesValid && vc.scopeFlags.length > 0
           );
-          if (flagged.length && pg.caseItem.hasExactEditionEvidence) {
+          if (flagged.length && isAdjudicableEvidence(pg.caseItem)) {
             correctionTasksByCase.push({
               id: pg.caseItem.id,
               edition: pg.caseItem.edition,
@@ -1729,12 +1801,16 @@ export function createHarnessOrchestrator({
             });
           }
 
-          // Track per-role exact-edition claim survival BEFORE text deduplication so neither role piggybacks!
+          // Track per-role adjudicable claim survival BEFORE text deduplication so neither role piggybacks!
           const analystHasSurvivingExact = survivingWithRole.some(
-            x => x.originRole === 'ANALYST' && x.hasExactEditionCitation
+            x =>
+              x.originRole === 'ANALYST' &&
+              (x.hasAdjudicableCitation ?? x.hasExactEditionCitation)
           );
           const goldfishHasSurvivingExact = survivingWithRole.some(
-            x => x.originRole === 'GOLDFISH' && x.hasExactEditionCitation
+            x =>
+              x.originRole === 'GOLDFISH' &&
+              (x.hasAdjudicableCitation ?? x.hasExactEditionCitation)
           );
 
           const combinedVerified = [];
@@ -1746,7 +1822,9 @@ export function createHarnessOrchestrator({
             combinedVerified.push(vc);
           }
 
-          const hasSurvivingExactClaim = combinedVerified.some(x => x.hasExactEditionCitation);
+          const hasSurvivingExactClaim = combinedVerified.some(
+            x => x.hasAdjudicableCitation ?? x.hasExactEditionCitation
+          );
 
           let finalDisposition = 'UNRESOLVED';
           let finalHumanFindApply = 'INSUFFICIENT_EVIDENCE';
@@ -1754,8 +1832,8 @@ export function createHarnessOrchestrator({
           let primaryTheme = 'UNRESOLVED_EVIDENCE_GAP';
           let gateReason = '';
 
-          // HC-11 Cap: PATCH_FAMILY_UNVERIFIED or bare ambiguous EMDK platform cannot establish a confirmed defect or NO_CHANGE!
-          if (!caseItem.hasExactEditionEvidence || caseItem.ambiguousPlatform) {
+          // HC-11 Cap: FAMILY_EDITION_UNVERIFIED / PATCH_FAMILY_UNVERIFIED or bare ambiguous EMDK cannot establish a confirmed defect or NO_CHANGE!
+          if (!isAdjudicableEvidence(caseItem) || caseItem.ambiguousPlatform) {
             finalDisposition = 'UNRESOLVED';
             finalHumanFindApply = 'APPLICABILITY_UNCLEAR';
             finalAnswerability =
@@ -1773,8 +1851,22 @@ export function createHarnessOrchestrator({
             finalHumanFindApply = 'INSUFFICIENT_EVIDENCE';
             finalAnswerability = 'INSUFFICIENT';
             primaryTheme = 'UNRESOLVED_EVIDENCE_GAP';
-            gateReason =
-              'Zero substantive exact-edition verbatim quotes survived claim & scope verification.';
+            if (!analyst.schemaValid || !goldfish.schemaValid) {
+              const allSchemaErrs = [
+                ...(analyst.schemaErrors || []).map(e => `Analyst:${e}`),
+                ...(goldfish.schemaErrors || []).map(e => `Goldfish:${e}`),
+              ];
+              gateReason = `Conservative abstention: model output failed field validation (${allSchemaErrs.join(', ') || 'SCHEMA_INVALID'}); queued for human adjudication.`;
+            } else if (
+              analyst.writerAction === 'INSUFFICIENT' &&
+              goldfish.writerAction === 'INSUFFICIENT'
+            ) {
+              gateReason =
+                'Both Analyst and stateless Goldfish agreed evidence is insufficient to decide; verify exact device context or retrieve additional sections.';
+            } else {
+              gateReason =
+                'Zero substantive exact-edition verbatim quotes survived claim & scope verification.';
+            }
           } else if (
             (analyst.writerAction === 'NO_CHANGE' &&
               goldfish.writerAction === 'NO_CHANGE' &&
@@ -1828,7 +1920,40 @@ export function createHarnessOrchestrator({
                 ? 'PARTIAL'
                 : 'INSUFFICIENT';
             primaryTheme = 'UNRESOLVED_EVIDENCE_GAP';
-            gateReason = `Conservative abstention: Analyst (${analyst.writerAction}) and stateless Goldfish (${goldfish.writerAction}) diverged; queued for human adjudication without forcing a defect label.`;
+            if (!analyst.schemaValid || !goldfish.schemaValid) {
+              const allSchemaErrs = [
+                ...(analyst.schemaErrors || []).map(e => `Analyst:${e}`),
+                ...(goldfish.schemaErrors || []).map(e => `Goldfish:${e}`),
+              ];
+              gateReason = `Conservative abstention: model output failed field validation (${allSchemaErrs.join(', ') || 'SCHEMA_INVALID'}); queued for human adjudication.`;
+            } else if (
+              analyst.writerAction === 'INSUFFICIENT' &&
+              goldfish.writerAction === 'INSUFFICIENT'
+            ) {
+              gateReason =
+                'Both Analyst and stateless Goldfish agreed evidence is insufficient to decide; verify exact device context or retrieve additional sections.';
+            } else if (analyst.writerAction === goldfish.writerAction) {
+              const guardReason =
+                !analystHasSurvivingExact && !goldfishHasSurvivingExact
+                  ? 'no surviving verified citation'
+                  : !analystHasSurvivingExact
+                  ? 'Analyst lacked a surviving verified citation'
+                  : !goldfishHasSurvivingExact
+                  ? 'Goldfish lacked a surviving verified citation'
+                  : goldfish.counterexampleFound
+                  ? analyst.writerAction === 'REVIEW_CANDIDATE'
+                    ? 'Goldfish self-contradiction: returned REVIEW_CANDIDATE with counterexampleFound=true; human adjudication required'
+                    : 'Goldfish flagged a counterexample'
+                  : 'verification guard triggered';
+              gateReason = `Both roles proposed ${analyst.writerAction}, but a verification guard blocked automatic promotion (${guardReason}).`;
+            } else if (
+              analyst.writerAction === 'INSUFFICIENT' ||
+              goldfish.writerAction === 'INSUFFICIENT'
+            ) {
+              gateReason = `Conservative abstention: one reviewer abstained (${analyst.writerAction} vs ${goldfish.writerAction}); queued for human adjudication.`;
+            } else {
+              gateReason = `Conservative abstention: Analyst (${analyst.writerAction}) and stateless Goldfish (${goldfish.writerAction}) diverged; queued for human adjudication without forcing a defect label.`;
+            }
           }
 
           return {
@@ -1842,6 +1967,12 @@ export function createHarnessOrchestrator({
             questionTruncated: caseItem.questionTruncated,
             questionSha256: caseItem.questionSha256,
             routeState: caseItem.routeState,
+            evidenceMatchLevel:
+              caseItem.evidenceMatchLevel ||
+              (caseItem.hasExactEditionEvidence ? 'EXACT_EDITION' : 'FAMILY_OR_MISSING'),
+            patchNote: caseItem.patchNote || null,
+            archiveRedirectNotice: Boolean(caseItem.archiveRedirectNotice),
+            archiveTargetDomain: caseItem.archiveTargetDomain || null,
             hasExactEditionEvidence: caseItem.hasExactEditionEvidence,
             ambiguousPlatform: caseItem.ambiguousPlatform,
             uninspectedSectionCount: uninspectedScan.uninspectedCount,
@@ -1960,6 +2091,8 @@ export function createHarnessOrchestrator({
               id: c.id,
               edition: c.edition,
               finalDisposition: c.finalDisposition,
+              evidenceMatchLevel: c.evidenceMatchLevel || (c.hasExactEditionEvidence ? 'EXACT_EDITION' : 'FAMILY_OR_MISSING'),
+              patchNote: c.patchNote || null,
               hasExactEditionEvidence: c.hasExactEditionEvidence,
               humanFindApply: c.humanFindApply,
               answerability: c.answerability,
@@ -1967,7 +2100,7 @@ export function createHarnessOrchestrator({
               cautiousAnswer: c.cautiousAnswer,
               missingContext: c.missingContext,
               exactEvidence: c.evidence
-                .filter(e => e.sourceScope === 'EXACT_EDITION_CANDIDATE')
+                .filter(e => isAdjudicableEvidence(e))
                 .map(e => ({
                   id: e.id,
                   url: e.url,
@@ -1981,7 +2114,7 @@ export function createHarnessOrchestrator({
             `Adjudicated Research Ledger JSON: ${JSON.stringify(writerInput)}\n\n` +
             `Return ONLY a JSON object matching this exact schema:\n` +
             `{"executiveSummary":"<=120 words separating Outcome A (Find & Apply) and Outcome B (AI Answerability)","caseNarratives":[{"id":"<caseId>","writerGuidance":"<=60 words actionable maintainer note","proposedRevisionDraft":null | {"targetUrl":"<exact evidence url>","sectionHeading":"<heading>","originalExcerpt":"exact verbatim substring >=16 chars and >=3 words from exactEvidence.facts","proposedWording":"<=120 words candidate clarification","editType":"CLARIFICATION_NOTE|CROSS_LINK|CONTRACT_ALIGNMENT","engineeringVerificationQuestion":"<=50 words verification question for Zebra engineering"}}]}\n` +
-            `Remember: proposedRevisionDraft MUST be null unless finalDisposition==="DOCUMENTATION_REVIEW_CANDIDATE" and hasExactEditionEvidence===true.`;
+            `Remember: proposedRevisionDraft MUST be null unless finalDisposition==="DOCUMENTATION_REVIEW_CANDIDATE" and (hasExactEditionEvidence===true or evidenceMatchLevel==="MINOR_LINE_PATCH").`;
 
           const res8 = await runOrReuseLlmSubStage({
             runStore,
@@ -2158,6 +2291,7 @@ export function createHarnessOrchestrator({
       forumUrls = [],
       officialUrls = [],
       adHocQuestions = [],
+      resolvedForumVersionsByUrl = {},
       snapshotInputs = {},
       budget = {},
       allowRepeatRuns = false,
@@ -2194,7 +2328,12 @@ export function createHarnessOrchestrator({
               providerSnapshot: validatedProvider,
               skillCatalogSha256,
               budget: cleanBudget,
-              inputs: { forumUrls, officialUrls, adHocQuestions: normalizedAdHoc },
+              inputs: {
+                forumUrls,
+                officialUrls,
+                adHocQuestions: normalizedAdHoc,
+                resolvedForumVersionsByUrl,
+              },
               allowRepeatRuns,
               autoScoutTechDocs,
               hookConfig: normalizeHookConfig(hookConfig || {}),

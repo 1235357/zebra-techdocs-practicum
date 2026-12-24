@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v0.60.0
+// Zebra TechDocs Assistant Controller — v0.61.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -88,17 +88,32 @@ import {
   formatLintReportMarkdown,
   lintOfficialGuideText,
 } from './doc-linter.mjs';
+import { computeWordDiffTokens } from './word-diff.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.60.0';
+export const STUDIO_VERSION = '0.61.0';
 export const VALID_VIEWS = Object.freeze(['console', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
+export const STORAGE_LAYOUT_KEY = 'zebra_studio_layout_v1';
+
+export const DEFAULT_LAYOUT = Object.freeze({
+  schemaVersion: 1,
+  consoleSplitPct: 46,
+  consoleLeftCollapsed: false,
+  consoleRightCollapsed: false,
+  skySplitPct: 62,
+  skyInspectorCollapsed: false,
+  miniMapHeightPx: 260,
+  density: 'comfortable',
+  fontScale: '100',
+  openSections: Object.freeze({ brief: true, charts: true, patterns: true, markdown: false }),
+});
 
 const WORKSPACE_LIMIT = 250;
-const PAGE_SIZE = 5;
 const STORAGE_APPEARANCE_KEY = 'zebra_studio_appearance_v1';
 const STORAGE_HOOK_CFG_KEY = 'zebra_studio_hook_config_v1';
+const MAX_QUERY_PREFILL_LEN = 500;
 
 const SAMPLE_FRIENDLY_LABELS = Object.freeze({
   'ADHOC-sample-dw-intent': 'DataWedge 14.0 · Intent Output',
@@ -179,14 +194,34 @@ const state = {
   activeMode: 'single',
   theme: 'klein',
   scheme: 'light',
+  layout: { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } },
   activeRun: null,
   runsList: [],
   providerConfig: null,
   apiKey: '',
-  providerProbedOk: false,
+  providerProbedOk: null,
   selectedStage: null,
   caseFilter: 'ALL',
+  caseAnswerabilityFilter: 'ALL',
+  caseFacetProduct: 'ALL',
+  caseFacetEdition: 'ALL',
+  caseFacetReview: 'ALL',
+  caseSearchQuery: '',
+  caseSort: 'priority',
+  casePageSize: 10,
   casePage: 0,
+  selectedCaseIds: new Set(),
+  keyboardCaseIdx: -1,
+  resolvedForumVersionsByUrl: {},
+  flaggedForumQueue: [],
+  readyForumReceipts: [],
+  pendingPermissionOrigins: [],
+  lintMode: 'tab',
+  lintDetailsOpen: false,
+  activeTheaterEl: null,
+  activeTheaterTrigger: null,
+  toastUndoEntry: null,
+  toastTimerPaused: false,
   pendingPublicSnapshots: [],
   officialDocsByDigest: new Map(),
   workspaceSummary: {
@@ -210,6 +245,7 @@ const state = {
     appearance: false,
     consent: false,
     provider: false,
+    layout: false,
   },
   isPageUnloading: false,
   hydrated: false,
@@ -220,7 +256,326 @@ let miniUniverseCtrl = null;
 let fullUniverseCtrl = null;
 let pendingInlineLaunchFn = null;
 let toastClearTimer = null;
+let searchDebounceTimer = null;
 const pendingObjectUrls = new Set();
+
+function escapeSelectorValue(raw) {
+  const s = String(raw ?? '');
+  return globalThis.CSS?.escape ? globalThis.CSS.escape(s) : s.replace(/["\\]/g, '\\$&');
+}
+
+function isAdjudicableCaseOrEvidence(item) {
+  if (!item || typeof item !== 'object') return false;
+  if ('sourceScope' in item) {
+    return item.sourceScope === 'EXACT_EDITION_CANDIDATE' || item.sourceScope === 'MINOR_LINE_PATCH';
+  }
+  if (item.ambiguousPlatform) return false;
+  if (item.evidenceMatchLevel === 'EXACT_EDITION' || item.evidenceMatchLevel === 'MINOR_LINE_PATCH') {
+    return true;
+  }
+  if (item.evidenceMatchLevel === 'FAMILY_OR_MISSING' || item.evidenceMatchLevel === 'AMBIGUOUS_PLATFORM') {
+    return false;
+  }
+  return Boolean(item.hasExactEditionEvidence);
+}
+
+function safeComputeEffective(caseEntry, humanReviews) {
+  const reviews = Array.isArray(humanReviews) ? humanReviews : [];
+  const relevant = reviews.filter((r) => r.caseId === caseEntry.id);
+  const latest = relevant.length ? relevant[relevant.length - 1] : null;
+  if (latest?.decision === 'RESET_TO_MODEL') {
+    return {
+      effectiveDisposition: caseEntry.finalDisposition,
+      effectiveTheme: caseEntry.primaryTheme,
+      humanReviewed: false,
+      humanDecision: null,
+      humanNote: '',
+      humanTimestamp: null,
+    };
+  }
+  if (latest?.decision === 'REOPEN_DOC_REVIEW') {
+    if (String(latest.note || '').trim().length < 10) {
+      return {
+        effectiveDisposition: caseEntry.finalDisposition,
+        effectiveTheme: caseEntry.primaryTheme,
+        humanReviewed: false,
+        humanDecision: null,
+        humanNote: '',
+        humanTimestamp: null,
+        blockedReopenReason: 'NOTE_TOO_SHORT',
+      };
+    }
+    return {
+      effectiveDisposition: 'UNRESOLVED',
+      effectiveTheme: 'UNRESOLVED_EVIDENCE_GAP',
+      humanReviewed: true,
+      humanDecision: 'REOPEN_DOC_REVIEW',
+      humanNote: latest.note || '',
+      humanTimestamp: latest.timestamp || null,
+    };
+  }
+  if (
+    latest?.decision === 'APPROVE_CANDIDATE' &&
+    !(isAdjudicableCaseOrEvidence(caseEntry) && Boolean(caseEntry.proposedRevisionDraft))
+  ) {
+    return {
+      effectiveDisposition: caseEntry.finalDisposition,
+      effectiveTheme: caseEntry.primaryTheme,
+      humanReviewed: false,
+      humanDecision: null,
+      humanNote: '',
+      humanTimestamp: null,
+      blockedApprovalReason: 'NO_PROPOSED_DRAFT',
+    };
+  }
+  return computeEffectiveCaseDisposition(caseEntry, reviews);
+}
+
+function clampNum(v, lo, hi, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(lo, Math.min(hi, n));
+}
+
+export function normalizeLayoutPrefs(raw) {
+  if (!raw || typeof raw !== 'object' || Number(raw.schemaVersion) !== 1) {
+    return { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } };
+  }
+  let leftCol = Boolean(raw.consoleLeftCollapsed);
+  let rightCol = Boolean(raw.consoleRightCollapsed);
+  if (leftCol && rightCol) {
+    rightCol = false;
+  }
+  const density = ['compact', 'comfortable', 'detailed'].includes(raw.density)
+    ? raw.density
+    : DEFAULT_LAYOUT.density;
+  const fontScale = ['90', '100', '115'].includes(String(raw.fontScale))
+    ? String(raw.fontScale)
+    : DEFAULT_LAYOUT.fontScale;
+  const sec = raw.openSections && typeof raw.openSections === 'object' ? raw.openSections : {};
+  return {
+    schemaVersion: 1,
+    consoleSplitPct: Math.round(clampNum(raw.consoleSplitPct, 32, 68, DEFAULT_LAYOUT.consoleSplitPct)),
+    consoleLeftCollapsed: leftCol,
+    consoleRightCollapsed: rightCol,
+    skySplitPct: Math.round(clampNum(raw.skySplitPct, 45, 82, DEFAULT_LAYOUT.skySplitPct)),
+    skyInspectorCollapsed: Boolean(raw.skyInspectorCollapsed),
+    miniMapHeightPx: Math.round(clampNum(raw.miniMapHeightPx, 180, 520, DEFAULT_LAYOUT.miniMapHeightPx)),
+    density,
+    fontScale,
+    openSections: {
+      brief: sec.brief !== false,
+      charts: sec.charts !== false,
+      patterns: sec.patterns !== false,
+      markdown: Boolean(sec.markdown),
+    },
+  };
+}
+
+export function applyLayoutToDom(layout = state.layout, { save = false } = {}) {
+  const norm = normalizeLayoutPrefs(layout);
+  state.layout = norm;
+  const root = globalThis.document?.documentElement;
+  if (root) {
+    root.dataset.density = norm.density;
+    root.dataset.fontScale = norm.fontScale;
+    root.style?.setProperty?.('--console-split-pct', String(norm.consoleSplitPct));
+    root.style?.setProperty?.('--sky-split-pct', String(norm.skySplitPct));
+    root.style?.setProperty?.('--mini-map-height-px', String(norm.miniMapHeightPx));
+  }
+
+  const consoleGrid = $('console-grid');
+  if (consoleGrid) {
+    consoleGrid.style?.setProperty?.('--console-split-pct', String(norm.consoleSplitPct));
+    consoleGrid.dataset.leftCollapsed = String(norm.consoleLeftCollapsed);
+    consoleGrid.dataset.rightCollapsed = String(norm.consoleRightCollapsed);
+  }
+  const skyShell = $('sky-shell');
+  if (skyShell) {
+    skyShell.style?.setProperty?.('--sky-split-pct', String(norm.skySplitPct));
+    skyShell.dataset.inspectorCollapsed = String(norm.skyInspectorCollapsed);
+  }
+  const miniStage = $('mini-universe-stage');
+  miniStage?.style?.setProperty?.('--mini-map-height-px', String(norm.miniMapHeightPx));
+
+  $('splitter-console')?.setAttribute?.('aria-valuenow', String(norm.consoleSplitPct));
+  $('splitter-sky')?.setAttribute?.('aria-valuenow', String(norm.skySplitPct));
+  $('splitter-minimap')?.setAttribute?.('aria-valuenow', String(norm.miniMapHeightPx));
+
+  if ($('btn-restore-console-left')) $('btn-restore-console-left').hidden = !norm.consoleLeftCollapsed;
+  if ($('btn-restore-console-right')) $('btn-restore-console-right').hidden = !norm.consoleRightCollapsed;
+  if ($('btn-restore-sky-inspector')) $('btn-restore-sky-inspector').hidden = !norm.skyInspectorCollapsed;
+  $('btn-collapse-console-left')?.setAttribute?.('aria-expanded', String(!norm.consoleLeftCollapsed));
+  $('btn-collapse-console-right')?.setAttribute?.('aria-expanded', String(!norm.consoleRightCollapsed));
+  $('btn-collapse-sky-inspector')?.setAttribute?.('aria-expanded', String(!norm.skyInspectorCollapsed));
+
+  if ($('select-density')) $('select-density').value = norm.density;
+  for (const b of document.querySelectorAll?.('[data-font-scale-choice]') || []) {
+    const active = b.dataset.fontScaleChoice === norm.fontScale;
+    b.setAttribute('aria-pressed', String(active));
+    b.classList?.toggle?.('btn-primary', active);
+  }
+
+  const briefDet = $('details-report-brief');
+  const chartsDet = $('details-report-charts');
+  const patDet = $('details-report-patterns');
+  const mdDet = $('details-raw-markdown');
+  if (briefDet) briefDet.open = norm.openSections.brief;
+  if (chartsDet) chartsDet.open = norm.openSections.charts;
+  if (patDet) patDet.open = norm.openSections.patterns;
+  if (mdDet) mdDet.open = norm.openSections.markdown;
+
+  if (save) {
+    persistLocalPref(STORAGE_LAYOUT_KEY, norm);
+  }
+}
+
+export function resetLayoutPrefs() {
+  applyLayoutToDom(DEFAULT_LAYOUT, { save: true });
+  showTransientToast('Reset workspace layout to defaults.');
+}
+
+function setSiblingViewsInert(targetEl, isInert) {
+  const shell = document.querySelector?.('.app-shell');
+  if (!shell) return;
+  shell.classList?.toggle?.('is-theater-active', isInert);
+  const topbar = document.querySelector?.('.app-topbar');
+  const nav = document.querySelector?.('.app-nav');
+  for (const chromeEl of [topbar, nav]) {
+    if (!chromeEl) continue;
+    if (isInert) chromeEl.setAttribute?.('inert', '');
+    else chromeEl.removeAttribute?.('inert');
+  }
+  const activeView = targetEl?.closest?.('.studio-view');
+  for (const v of document.querySelectorAll?.('.studio-view') || []) {
+    if (activeView && v === activeView) continue;
+    if (isInert) v.setAttribute?.('inert', '');
+    else v.removeAttribute?.('inert');
+  }
+}
+
+export function exitActiveTheater() {
+  const el = state.activeTheaterEl;
+  const trigger = state.activeTheaterTrigger;
+  if (!el) return false;
+  el.classList?.remove?.('is-theater');
+  state.activeTheaterEl = null;
+  state.activeTheaterTrigger = null;
+  setSiblingViewsInert(el, false);
+  if (trigger) {
+    trigger.setAttribute?.('aria-pressed', 'false');
+    if (trigger.textContent === 'Exit Full') trigger.textContent = 'Maximize';
+    if (trigger.textContent === 'Exit Table') trigger.textContent = 'Maximize Table';
+    trigger.focus?.();
+  }
+  syncActiveUniverseCanvases();
+  return true;
+}
+
+export function toggleTheaterPanel(panelEl, triggerBtn, { labelMaximize = 'Maximize' } = {}) {
+  if (!panelEl) return false;
+  const isModal = panelEl.tagName === 'DIALOG';
+  if (isModal) {
+    const next = !panelEl.classList?.contains?.('is-theater');
+    panelEl.classList?.toggle?.('is-theater', next);
+    triggerBtn?.setAttribute?.('aria-pressed', String(next));
+    if (triggerBtn) triggerBtn.textContent = next ? 'Restore' : labelMaximize;
+    return next;
+  }
+  if (state.activeTheaterEl === panelEl) {
+    exitActiveTheater();
+    return false;
+  }
+  if (state.activeTheaterEl) exitActiveTheater();
+  state.activeTheaterEl = panelEl;
+  state.activeTheaterTrigger = triggerBtn || null;
+  panelEl.classList?.add?.('is-theater');
+  setSiblingViewsInert(panelEl, true);
+  if (triggerBtn) {
+    triggerBtn.setAttribute?.('aria-pressed', 'true');
+    triggerBtn.textContent = labelMaximize === 'Maximize Table' ? 'Exit Table' : 'Exit Full';
+  }
+  syncActiveUniverseCanvases();
+  return true;
+}
+
+function hideUniverseHoverCard() {
+  const card = $('universe-hover-card');
+  if (!card) return;
+  card.hidden = true;
+  clearChildren(card);
+}
+
+function showUniverseHoverCard(node, ev) {
+  const card = $('universe-hover-card');
+  if (!card) return;
+  if (!node || !ev) {
+    hideUniverseHoverCard();
+    return;
+  }
+  clearChildren(card);
+  card.appendChild(makeEl('strong', '', sanitizeVisibleDisplayText(node.label || node.shortLabel || 'Node')));
+  if (node.badgeLabel) {
+    card.appendChild(makeEl('span', 'muted', sanitizeVisibleDisplayText(node.badgeLabel)));
+  }
+  if (node.subtitle) {
+    card.appendChild(makeEl('span', 'muted', sanitizeVisibleDisplayText(node.subtitle)));
+  }
+  const vw = Number(globalThis.window?.innerWidth) || 1280;
+  const vh = Number(globalThis.window?.innerHeight) || 800;
+  const x = Math.min(Math.max(8, (Number(ev.clientX) || 0) + 14), Math.max(8, vw - 276));
+  const y = Math.min(Math.max(8, (Number(ev.clientY) || 0) + 14), Math.max(8, vh - 120));
+  card.style?.setProperty?.('--hover-x', String(Math.round(x)));
+  card.style?.setProperty?.('--hover-y', String(Math.round(y)));
+  card.hidden = false;
+}
+
+function resetKeyboardCaseFocus() {
+  state.keyboardCaseIdx = -1;
+  for (const el of document.querySelectorAll?.('.case-card.is-keyboard-focus') || []) {
+    el.classList?.remove?.('is-keyboard-focus');
+  }
+}
+
+export function renderWordDiffContainer(container, originalText, proposedText, doc = globalThis.document, side = 'both') {
+  if (!container || !doc) return;
+  clearChildren(container);
+  const tokens = computeWordDiffTokens(originalText, proposedText);
+  for (const tok of tokens) {
+    if (tok.op === 'del') {
+      if (side === 'proposed') continue;
+      container.appendChild(makeEl('del', 'diff-inline-del', tok.text, doc));
+    } else if (tok.op === 'ins') {
+      if (side === 'original') continue;
+      container.appendChild(makeEl('ins', 'diff-inline-ins', tok.text, doc));
+    } else {
+      container.appendChild(doc.createTextNode(tok.text));
+    }
+  }
+}
+
+export function handleGlobalEscapeKey() {
+  const modal = $('quote-inspector-modal');
+  if (modal && (modal.open || modal.hasAttribute?.('open'))) {
+    closeQuoteInspectorModal();
+    return 'modal';
+  }
+  if (state.activeTheaterEl) {
+    exitActiveTheater();
+    return 'theater';
+  }
+  const searchEl = $('input-case-search');
+  if (searchEl && String(searchEl.value || '').trim().length > 0) {
+    searchEl.value = '';
+    state.caseSearchQuery = '';
+    state.casePage = 0;
+    resetKeyboardCaseFocus();
+    if ($('btn-clear-case-search')) $('btn-clear-case-search').hidden = true;
+    renderCaseCards(state.activeRun);
+    return 'search';
+  }
+  return 'noop';
+}
 
 function getInertParserDoc() {
   return createInertHtmlDocument(globalThis.document);
@@ -265,14 +620,27 @@ function hideTransientToast() {
     clearTimeout(toastClearTimer);
     toastClearTimer = null;
   }
+  state.toastUndoEntry = null;
+  state.toastTimerPaused = false;
   const toast = $('studio-live-toast');
+  const textEl = $('studio-live-toast-text');
+  const undoBtn = $('btn-toast-undo');
+  if (textEl) textEl.textContent = '';
+  if (undoBtn) undoBtn.hidden = true;
   if (toast) {
-    toast.textContent = '';
+    if (!textEl) toast.textContent = '';
     toast.hidden = true;
   }
 }
 
-function showTransientToast(message) {
+function scheduleToastDismiss(durationMs) {
+  if (toastClearTimer) clearTimeout(toastClearTimer);
+  toastClearTimer = setTimeout(() => {
+    if (!state.toastTimerPaused) hideTransientToast();
+  }, durationMs);
+}
+
+function showTransientToast(message, { undoEntry = null, durationMs = undoEntry ? 8000 : 3200 } = {}) {
   const toast = $('studio-live-toast');
   if (!toast) return;
   const clean = sanitizeVisibleDisplayText(message || '');
@@ -280,12 +648,19 @@ function showTransientToast(message) {
     hideTransientToast();
     return;
   }
-  toast.textContent = clean;
+  state.toastUndoEntry = undoEntry;
+  state.toastTimerPaused = false;
+  const textEl = $('studio-live-toast-text');
+  const undoBtn = $('btn-toast-undo');
+  if (textEl) {
+    textEl.textContent = clean;
+    if (undoBtn) undoBtn.hidden = !undoEntry;
+  } else {
+    // Fallback for minimal MockDOM nodes lacking #studio-live-toast-text
+    toast.textContent = clean;
+  }
   toast.hidden = false;
-  if (toastClearTimer) clearTimeout(toastClearTimer);
-  toastClearTimer = setTimeout(() => {
-    hideTransientToast();
-  }, 3200);
+  scheduleToastDismiss(durationMs);
 }
 
 function setStatusPill(el, text, tone = 'neutral') {
@@ -348,10 +723,13 @@ function updateTopbarProviderPill() {
     isExternal = Boolean(state.providerConfig?.isExternalCloud);
   }
   const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
-  const completedLlmCount = (state.activeRun?.llmLedger || []).filter((x) => x.status === 'COMPLETED').length;
 
-  if (state.providerProbedOk || completedLlmCount > 0 || !isExternal || hasKey) {
+  if (state.providerProbedOk === true) {
     setStatusPill(pill, 'AI Ready', 'ok');
+  } else if (state.providerProbedOk === false) {
+    setStatusPill(pill, 'Connection Failed', 'danger');
+  } else if (!isExternal || hasKey) {
+    setStatusPill(pill, 'AI Not Checked', 'neutral');
   } else {
     setStatusPill(pill, 'Set up AI Key', 'warn');
   }
@@ -492,6 +870,12 @@ function triggerDownload(filename, content, mimeType) {
 function closeQuoteInspectorModal() {
   const m = $('quote-inspector-modal');
   if (!m) return;
+  m.classList?.remove?.('is-theater');
+  const maxBtn = $('btn-maximize-inspector');
+  if (maxBtn) {
+    maxBtn.setAttribute?.('aria-pressed', 'false');
+    maxBtn.textContent = 'Maximize';
+  }
   if (typeof m.close === 'function') {
     if (m.open || m.hasAttribute?.('open')) m.close();
   } else {
@@ -708,14 +1092,19 @@ export function renderUniverseNodeInspector(node) {
       if (headMeta.firstChild) head.appendChild(headMeta);
       diffBox.appendChild(head);
 
+      const origRaw = sanitizeVisibleDisplayText(diff.originalExcerpt || '');
       const origCol = makeEl('div', 'diff-col diff-col-original');
       origCol.appendChild(makeEl('span', 'diff-col-label', 'What TechDocs Says Today'));
-      origCol.appendChild(makeEl('div', '', `"${sanitizeVisibleDisplayText(diff.originalExcerpt || '')}"`));
+      const origBody = makeEl('div', '');
+      renderWordDiffContainer(origBody, origRaw, propCleaned.text, document, 'original');
+      origCol.appendChild(origBody);
       diffBox.appendChild(origCol);
 
       const propCol = makeEl('div', 'diff-col diff-col-proposed');
       propCol.appendChild(makeEl('span', 'diff-col-label', 'Suggested Clearer Wording'));
-      propCol.appendChild(makeEl('div', '', propCleaned.text));
+      const propBody = makeEl('div', '');
+      renderWordDiffContainer(propBody, origRaw, propCleaned.text, document, 'proposed');
+      propCol.appendChild(propBody);
       diffBox.appendChild(propCol);
 
       const engQ = sanitizeVisibleDisplayText(diff.engineeringQuestion || '');
@@ -745,6 +1134,27 @@ export function renderUniverseNodeInspector(node) {
     }
   }
 
+  const noticesRow = $('uni-node-notices');
+  if (noticesRow) {
+    clearChildren(noticesRow);
+    if (node.patchNote) {
+      const pPill = makeEl('span', 'pill pill-warn', sanitizeVisibleDisplayText(node.patchNote));
+      noticesRow.appendChild(pPill);
+    }
+    if (node.archiveRedirectNotice) {
+      noticesRow.appendChild(
+        makeEl('span', 'pill pill-warn', 'Live browser redirects to Zebra archive site')
+      );
+    }
+    noticesRow.hidden = !noticesRow.firstChild;
+  }
+
+  const filterProdBtn = $('btn-inspector-filter-product');
+  if (filterProdBtn) {
+    filterProdBtn.hidden = !node.productSlug;
+    filterProdBtn.dataset.productSlug = node.productSlug || '';
+  }
+
   if (guideLink) {
     let safeHref = null;
     try {
@@ -758,6 +1168,7 @@ export function renderUniverseNodeInspector(node) {
       guideLink.textContent = 'Open Official Guide ↗';
       guideLink.hidden = false;
     } else {
+      guideLink.removeAttribute?.('href');
       guideLink.hidden = true;
     }
   }
@@ -776,20 +1187,57 @@ export function renderUniverseNodeInspector(node) {
   }
 }
 
+function sortDecoratedCases(decorated) {
+  const priorityRank = (c) =>
+    c._eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
+      ? 0
+      : c._eff.effectiveDisposition === 'UNRESOLVED'
+        ? 1
+        : 2;
+  return [...decorated].sort((a, b) => {
+    switch (state.caseSort) {
+      case 'unreviewed':
+        return Number(a._eff.humanReviewed) - Number(b._eff.humanReviewed) || priorityRank(a) - priorityRank(b);
+      case 'product':
+        return getCaseProductSlug(a).localeCompare(getCaseProductSlug(b)) || String(a.title || '').localeCompare(String(b.title || ''));
+      case 'edition':
+        return parseSemverNumeric(b.edition) - parseSemverNumeric(a.edition);
+      case 'title':
+        return String(a.title || '').localeCompare(String(b.title || ''));
+      default:
+        return priorityRank(a) - priorityRank(b);
+    }
+  });
+}
+
 export function jumpToReportCase(caseId) {
   if (!caseId || !state.activeRun?.caseLedger?.length) return false;
-  const idx = state.activeRun.caseLedger.findIndex((c) => c.id === caseId);
-  if (idx < 0) return false;
+  const reviews = state.activeRun.humanReviews || [];
+  const decorated = state.activeRun.caseLedger.map((c) => ({
+    ...c,
+    _eff: safeComputeEffective(c, reviews),
+  }));
+  if (!decorated.some((c) => c.id === caseId)) return false;
 
   state.caseFilter = 'ALL';
-  state.casePage = Math.floor(idx / PAGE_SIZE);
-  for (const b of document.querySelectorAll('#case-filter-bar [data-case-filter]')) {
-    b.classList.toggle('btn-primary', b.dataset.caseFilter === 'ALL');
-  }
+  state.caseAnswerabilityFilter = 'ALL';
+  state.caseFacetProduct = 'ALL';
+  state.caseFacetEdition = 'ALL';
+  state.caseFacetReview = 'ALL';
+  state.caseSearchQuery = '';
+  if ($('input-case-search')) $('input-case-search').value = '';
+  if ($('btn-clear-case-search')) $('btn-clear-case-search').hidden = true;
+  const sorted = sortDecoratedCases(decorated);
+  const idx = sorted.findIndex((c) => c.id === caseId);
+  const effPageSize = state.casePageSize === 'all' ? sorted.length : Number(state.casePageSize) || 10;
+  state.casePage = Math.floor(Math.max(0, idx) / Math.max(1, effPageSize));
+  resetKeyboardCaseFocus();
+  syncCaseFilterButtonsDom();
   navigateToView('reports');
   renderCaseCards(state.activeRun);
 
-  const cardEl = document.querySelector(`.case-card[data-case-id="${caseId}"]`);
+  const safeId = escapeSelectorValue(caseId);
+  const cardEl = document.querySelector(`.case-card[data-case-id="${safeId}"]`);
   cardEl?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   return true;
 }
@@ -1490,47 +1938,119 @@ function renderDag(run) {
   }
 }
 
+function syncCaseFilterButtonsDom() {
+  for (const b of document.querySelectorAll('#case-filter-bar [data-case-filter]')) {
+    b.classList.toggle(
+      'btn-primary',
+      state.caseAnswerabilityFilter === 'ALL' && b.dataset.caseFilter === state.caseFilter
+    );
+  }
+}
+
+function applyCrossFilter({ disposition = null, answerability = null, product = null, focusCases = false } = {}) {
+  if (disposition !== null) {
+    state.caseAnswerabilityFilter = 'ALL';
+    state.caseFilter = state.caseFilter === disposition && disposition !== 'ALL' ? 'ALL' : disposition;
+  }
+  if (answerability !== null) {
+    state.caseFilter = 'ALL';
+    state.caseAnswerabilityFilter =
+      state.caseAnswerabilityFilter === answerability && answerability !== 'ALL' ? 'ALL' : answerability;
+  }
+  if (product !== null) {
+    state.caseFacetProduct = state.caseFacetProduct === product && product !== 'ALL' ? 'ALL' : product;
+  }
+  state.casePage = 0;
+  resetKeyboardCaseFocus();
+  syncCaseFilterButtonsDom();
+  if (state.activeRun) {
+    const patterns = synthesizeCrossCasePatterns(state.activeRun.caseLedger, state.activeRun.humanReviews);
+    renderAnalyticsChartsSvg(state.activeRun, patterns);
+    renderExecutiveBriefDom($('editorial-preview-summary'), state.activeRun, {
+      onLoadShowcase: loadBuiltinShowcaseAction,
+    });
+    renderCaseCards(state.activeRun);
+  }
+  if (focusCases) {
+    $('cases-panel')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function renderHorizontalBarSvg(title, rows, total) {
   const pal = ANALYTICS_BAR_PALETTES[state.scheme === 'dark' ? 'dark' : 'light'];
   const card = makeEl('div', 'chart-card');
   card.appendChild(makeEl('h3', '', title));
 
-  const rowH = 24;
-  const svgH = Math.max(40, rows.length * rowH + 10);
+  const rowH = 22;
+  const svgH = Math.max(40, rows.length * rowH + 6);
   const svg = makeSvgEl('svg', {
     class: 'analytics-svg',
-    viewBox: `0 0 360 ${svgH}`,
-    role: 'img',
+    viewBox: `0 0 430 ${svgH}`,
+    role: 'group',
     'aria-label': title,
   });
 
   const safeTotal = Math.max(1, total);
-  const barStartX = 148;
-  const maxBarW = 152;
+  const barStartX = 160;
+  const maxBarW = 190;
 
   rows.forEach((r, idx) => {
-    const y = 6 + idx * rowH;
+    const y = 4 + idx * rowH;
     const w = Math.max(r.count > 0 ? 5 : 0, Math.round((r.count / safeTotal) * maxBarW));
     const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
+    const isClickable = Boolean(r.filterAction);
+    const isActive = Boolean(r.active);
 
-    svg.appendChild(
-      makeSvgEl('text', { x: '2', y: y + 13, fill: pal.label, 'font-size': '10.2', 'font-weight': '600' }, r.label)
+    const gAttrs = isClickable
+      ? {
+          class: 'analytics-bar-row',
+          role: 'button',
+          tabindex: '0',
+          'aria-pressed': String(isActive),
+          'aria-label': `${r.label}: ${r.count} (${pct}%) — click to filter`,
+        }
+      : { class: 'analytics-bar-static' };
+    const g = makeSvgEl('g', gAttrs);
+    g.appendChild(makeSvgEl('title', {}, `${r.label}: ${r.count} (${pct}%)`));
+
+    g.appendChild(
+      makeSvgEl('text', { x: '2', y: y + 11.5, fill: pal.label, 'font-size': '10.6', 'font-weight': isActive ? '800' : '600' }, r.label)
     );
-    svg.appendChild(
-      makeSvgEl('rect', { x: barStartX, y: y + 2, width: maxBarW, height: '14', rx: '2', fill: pal.track })
+    g.appendChild(
+      makeSvgEl('rect', {
+        x: barStartX,
+        y: y + 2,
+        width: maxBarW,
+        height: '12',
+        rx: '2',
+        fill: pal.track,
+        stroke: isActive ? pal.ikb : 'none',
+        'stroke-width': isActive ? '1.5' : '0',
+      })
     );
     if (w > 0) {
-      svg.appendChild(
-        makeSvgEl('rect', { x: barStartX, y: y + 2, width: w, height: '14', rx: '2', fill: r.color })
+      g.appendChild(
+        makeSvgEl('rect', { x: barStartX, y: y + 2, width: w, height: '12', rx: '2', fill: r.color })
       );
     }
-    svg.appendChild(
+    g.appendChild(
       makeSvgEl(
         'text',
-        { x: barStartX + maxBarW + 6, y: y + 13, fill: pal.num, 'font-size': '10', 'font-family': 'monospace' },
+        { x: barStartX + maxBarW + 8, y: y + 11.5, fill: pal.num, 'font-size': '10.4', 'font-family': 'monospace' },
         `${r.count} (${pct}%)`
       )
     );
+
+    if (isClickable) {
+      g.addEventListener('click', r.filterAction);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault?.();
+          r.filterAction();
+        }
+      });
+    }
+    svg.appendChild(g);
   });
 
   card.appendChild(svg);
@@ -1551,10 +2071,38 @@ function renderAnalyticsChartsSvg(run, patterns) {
   const dispCard = renderHorizontalBarSvg(
     'Documentation Decisions',
     [
-      { label: 'Suggested Doc Fixes', count: patterns.reviewCandidateCount, color: pal.orange },
-      { label: 'Docs Already Clear', count: patterns.noChangeCount, color: pal.okCol },
-      { label: 'Needs Device Info', count: patterns.unresolvedCount, color: pal.neutral },
-      { label: 'Recurring Patterns', count: patterns.establishedCandidatePatterns, color: pal.ikb },
+      {
+        label: 'Suggested Doc Fixes',
+        count: patterns.reviewCandidateCount,
+        color: pal.orange,
+        active: state.caseFilter === 'DOCUMENTATION_REVIEW_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL',
+        filterAction: () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true }),
+      },
+      {
+        label: 'Docs Already Clear',
+        count: patterns.noChangeCount,
+        color: pal.okCol,
+        active: state.caseFilter === 'NO_CHANGE_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL',
+        filterAction: () => applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true }),
+      },
+      {
+        label: 'Needs Device Info',
+        count: patterns.unresolvedCount,
+        color: pal.neutral,
+        active: state.caseFilter === 'UNRESOLVED' && state.caseAnswerabilityFilter === 'ALL',
+        filterAction: () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true }),
+      },
+      {
+        label: 'Recurring Patterns',
+        count: patterns.establishedCandidatePatterns,
+        color: pal.ikb,
+        active: false,
+        filterAction: () => {
+          const det = $('details-report-patterns');
+          if (det) det.open = true;
+          det?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+        },
+      },
     ],
     total
   );
@@ -1564,16 +2112,42 @@ function renderAnalyticsChartsSvg(run, patterns) {
   const answerCard = renderHorizontalBarSvg(
     'Answer Readiness',
     [
-      { label: 'Ready to Send', count: countBy((c) => c.answerability === 'COMPLETE'), color: pal.ikb },
-      { label: 'Partial Answer', count: countBy((c) => c.answerability === 'PARTIAL'), color: pal.yellowCol },
-      { label: 'Needs More Info', count: countBy((c) => c.answerability === 'INSUFFICIENT'), color: pal.limeCol },
-      { label: 'Clear in Docs', count: countBy((c) => c.humanFindApply === 'DIRECT_AND_COMPLETE'), color: pal.okCol },
+      {
+        label: 'Ready to Send',
+        count: countBy((c) => c.answerability === 'COMPLETE'),
+        color: pal.ikb,
+        active: state.caseAnswerabilityFilter === 'COMPLETE',
+        filterAction: () => applyCrossFilter({ answerability: 'COMPLETE', focusCases: true }),
+      },
+      {
+        label: 'Partial Answer',
+        count: countBy((c) => c.answerability === 'PARTIAL'),
+        color: pal.yellowCol,
+        active: state.caseAnswerabilityFilter === 'PARTIAL',
+        filterAction: () => applyCrossFilter({ answerability: 'PARTIAL', focusCases: true }),
+      },
+      {
+        label: 'Needs More Info',
+        count: countBy((c) => c.answerability === 'INSUFFICIENT'),
+        color: pal.neutral,
+        active: state.caseAnswerabilityFilter === 'INSUFFICIENT',
+        filterAction: () => applyCrossFilter({ answerability: 'INSUFFICIENT', focusCases: true }),
+      },
+      {
+        label: 'Clear in Docs',
+        count: countBy((c) => c.humanFindApply === 'DIRECT_AND_COMPLETE'),
+        color: pal.okCol,
+        active: false,
+        filterAction: () => applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true }),
+      },
       {
         label: 'Hard to Find in Docs',
         count: countBy(
           (c) => c.humanFindApply === 'FRAGMENTED_MULTI_PAGE' || c.humanFindApply === 'TERMINOLOGY_OR_CONTRACT_CONFLICT'
         ),
         color: pal.orange,
+        active: false,
+        filterAction: () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true }),
       },
     ],
     ledger.length
@@ -1599,14 +2173,38 @@ function renderEventStream(run) {
 
 // ---------- Zero-Key Deterministic Quick Guide Check ----------
 
+const LINT_SAMPLE_SHORT_LABELS = Object.freeze({
+  'stagenow-5-4-filemgr': 'StageNow 5.4 · Target URI',
+  'datawedge-15-0-getconfig': 'DataWedge 15.0 · Get Config',
+});
+
+function setLintMode(mode) {
+  const next = ['tab', 'paste', 'samples'].includes(mode) ? mode : 'tab';
+  state.lintMode = next;
+  for (const [m, btnId, paneId] of [
+    ['tab', 'lint-mode-tab', 'instant-lint-tab-pane'],
+    ['paste', 'lint-mode-paste', 'instant-lint-paste-pane'],
+    ['samples', 'lint-mode-samples', 'instant-lint-samples'],
+  ]) {
+    const btn = $(btnId);
+    const pane = $(paneId);
+    const active = next === m;
+    btn?.setAttribute?.('aria-pressed', String(active));
+    btn?.classList?.toggle?.('btn-primary', active);
+    if (pane) pane.hidden = !active;
+  }
+}
+
 function populateInstantLintSamples() {
   const wrap = $('instant-lint-samples');
   if (!wrap) return;
   clearChildren(wrap);
   const samples = Array.isArray(LINT_SAMPLE_GUIDES) ? LINT_SAMPLE_GUIDES : [];
   for (const sample of samples) {
-    const label = sanitizeVisibleDisplayText(sample.label || sample.title || 'Sample Guide');
-    const btn = makeEl('button', 'btn-sm', `Test ${label}`);
+    const label =
+      LINT_SAMPLE_SHORT_LABELS[sample.id] ||
+      sanitizeVisibleDisplayText(sample.label || sample.title || 'Sample Guide');
+    const btn = makeEl('button', 'btn-sm', label);
     btn.type = 'button';
     if (sample.id) btn.dataset.lintSampleId = sample.id;
     btn.addEventListener('click', () => {
@@ -1637,8 +2235,9 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
     return null;
   }
 
-  const total = Number(result.counts?.total || result.findings?.length || 0);
+  const total = Number(result.counts?.total ?? result.findings?.length ?? 0);
   const checksRun = Number(result.checksRun || 4);
+  const skipped = Array.isArray(result.skippedChecks) ? result.skippedChecks : [];
   if (pill) {
     if (result.status === 'CLEAR' || total === 0) {
       setStatusPill(pill, `All ${checksRun} Checks Clear`, 'ok');
@@ -1647,7 +2246,8 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
     }
   }
   if (meta) {
-    meta.textContent = `Checked: ${sanitizeVisibleDisplayText(sourceLabel)} · ${checksRun} instant writing checks completed locally.`;
+    const skipNote = skipped.length ? ` · ${skipped.length} URL/HTML check${skipped.length === 1 ? '' : 's'} skipped` : '';
+    meta.textContent = `Checked: ${sanitizeVisibleDisplayText(sourceLabel)} · ${checksRun} instant writing checks completed locally${skipNote}.`;
     meta.hidden = false;
   }
   if (copyBtn) {
@@ -1664,16 +2264,20 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
       );
     } else {
       for (const f of findings) {
+        const sev = f.severity === 'HIGH' ? 'HIGH' : f.severity === 'LOW' ? 'LOW' : 'MEDIUM';
         const item = makeEl('article', 'lint-finding');
-        item.dataset.severity = f.severity === 'HIGH' ? 'HIGH' : 'MEDIUM';
+        item.dataset.severity = sev;
         const head = makeEl('div', 'lint-finding-head');
         head.appendChild(makeEl('span', 'lint-finding-title', sanitizeVisibleDisplayText(f.title || 'Flagged Item')));
         const sevPill = makeEl('span', '');
-        setStatusPill(
-          sevPill,
-          f.severity === 'HIGH' ? 'Flagged · High Priority' : 'Flagged · Worth Updating',
-          f.severity === 'HIGH' ? 'danger' : 'warn'
-        );
+        const sevLabel =
+          sev === 'HIGH'
+            ? 'Flagged · High Priority'
+            : sev === 'LOW'
+              ? 'Advisory'
+              : 'Flagged · Worth Updating';
+        const sevTone = sev === 'HIGH' ? 'danger' : sev === 'LOW' ? 'info' : 'warn';
+        setStatusPill(sevPill, sevLabel, sevTone);
         head.appendChild(sevPill);
         item.appendChild(head);
 
@@ -1701,21 +2305,124 @@ async function runInstantLintOnOpenTab() {
     const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
     if (!granted) {
       if (meta) {
-        meta.textContent = 'Site access for techdocs.zebra.com was not granted. Use a built-in sample button above to test offline.';
+        meta.textContent = 'Site access for techdocs.zebra.com was not granted. Paste guide text or choose a sample check.';
         meta.hidden = false;
       }
       return null;
     }
-    const captured = await sendBackgroundMessage('CAPTURE_TECHDOCS_TAB', {});
+    const captured = await sendBackgroundMessage('CAPTURE_TECHDOCS_TAB_FOR_LINT', {});
     const extracted = extractLintInputFromHtml(captured.html, captured.url, { doc: getInertParserDoc() });
     const result = lintOfficialGuideText(extracted);
     return renderInstantLintResult(result, extracted.title || captured.title || 'Open TechDocs Tab');
-  } catch {
+  } catch (err) {
     if (meta) {
-      meta.textContent = 'No open Zebra TechDocs tab was detected right now. Try one of the built-in sample buttons above.';
+      meta.textContent = err?.message || 'No open Zebra TechDocs tab was detected right now. Paste guide text or try a sample.';
       meta.hidden = false;
     }
     return null;
+  }
+}
+
+function runInstantLintPaste() {
+  const meta = $('instant-lint-meta');
+  const rawUrl = String($('input-lint-url')?.value || '').trim();
+  const rawText = String($('input-lint-text')?.value || '');
+  if (!rawText.trim()) {
+    if (meta) {
+      meta.textContent = 'Paste guide HTML or plain text above first.';
+      meta.hidden = false;
+    }
+    return null;
+  }
+  const looksLikeHtml = /<[a-z][\s\S]*>/i.test(rawText);
+  const input = looksLikeHtml
+    ? extractLintInputFromHtml(rawText, rawUrl, { doc: getInertParserDoc() })
+    : { url: rawUrl, title: rawUrl || 'Pasted Guide Excerpt', bodyText: rawText };
+  const result = lintOfficialGuideText(input);
+  return renderInstantLintResult(result, input.title || rawUrl || 'Pasted Guide Excerpt');
+}
+
+async function runInstantLintFetchUrl() {
+  const meta = $('instant-lint-meta');
+  const rawUrl = String($('input-lint-url')?.value || '').trim();
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    if (meta) {
+      meta.textContent = 'Enter a valid https://techdocs.zebra.com/ page URL first.';
+      meta.hidden = false;
+    }
+    return null;
+  }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'techdocs.zebra.com') {
+    if (meta) {
+      meta.textContent = 'Only https://techdocs.zebra.com/ pages can be fetched directly.';
+      meta.hidden = false;
+    }
+    return null;
+  }
+  if (parsed.search) {
+    if (meta) {
+      meta.textContent = 'Remove query parameters from the TechDocs URL before fetching.';
+      meta.hidden = false;
+    }
+    return null;
+  }
+  const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
+  if (!granted) {
+    showPermissionRemediationCard(
+      ['https://techdocs.zebra.com/*'],
+      'Site access was declined — grant it later in Browser Extensions or paste text directly below.'
+    );
+    return null;
+  }
+  const abortController = typeof AbortController === 'function' ? new AbortController() : null;
+  const timeoutId = abortController ? setTimeout(() => abortController.abort(), 15000) : null;
+  try {
+    const resp = await fetch(parsed.href, {
+      method: 'GET',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      ...(abortController ? { signal: abortController.signal } : {}),
+    });
+    if (!resp.ok) {
+      if (meta) {
+        meta.textContent = `TechDocs returned HTTP ${resp.status} for that URL — check the address or paste HTML directly.`;
+        meta.hidden = false;
+      }
+      return null;
+    }
+    const contentLen = Number(resp.headers?.get?.('content-length') || 0);
+    if (contentLen > 1500000) {
+      if (meta) {
+        meta.textContent = 'Fetched page exceeds the 1.5 MB local safety bound. Paste the relevant section instead.';
+        meta.hidden = false;
+      }
+      return null;
+    }
+    const html = await resp.text();
+    if (html.length > 1500000) {
+      if (meta) {
+        meta.textContent = 'Fetched page exceeds the 1.5 MB local safety bound. Paste the relevant section instead.';
+        meta.hidden = false;
+      }
+      return null;
+    }
+    if ($('input-lint-text')) $('input-lint-text').value = html;
+    const input = extractLintInputFromHtml(html, parsed.href, { doc: getInertParserDoc() });
+    return renderInstantLintResult(lintOfficialGuideText(input), input.title || parsed.href);
+  } catch (err) {
+    if (meta) {
+      meta.textContent =
+        err?.name === 'AbortError'
+          ? 'TechDocs request timed out after 15 seconds. Paste the page HTML or text directly.'
+          : 'Could not fetch that TechDocs page right now. Paste the page HTML or text directly.';
+      meta.hidden = false;
+    }
+    return null;
+  } finally {
+    if (timeoutId !== null) clearTimeout(timeoutId);
   }
 }
 
@@ -1761,9 +2468,6 @@ export function renderExecutiveBriefDom(
   }
   headerBar.appendChild(makeEl('span', 'pill', sanitizeVisibleDisplayText(vm.modelLabel), doc));
   headerBar.appendChild(makeEl('span', 'pill pill-ok', sanitizeVisibleDisplayText(vm.operatingCostBadge), doc));
-  if (vm.isBuiltinShowcase) {
-    headerBar.appendChild(makeEl('span', 'pill pill-info pill-sample', 'Sample Study', doc));
-  }
   summaryEl.appendChild(headerBar);
 
   if (Array.isArray(vm.takeaways) && vm.takeaways.length > 0) {
@@ -1778,119 +2482,37 @@ export function renderExecutiveBriefDom(
     summaryEl.appendChild(takeawaysGrid);
   }
 
+  // Clickable phrasing-only KPI cards (strict valid HTML: only <span> children inside <button>)
   const cardsGrid = makeEl('div', 'exec-brief-cards', null, doc);
   for (const card of vm.cards || []) {
-    const article = makeEl('article', 'exec-brief-card', null, doc);
-    article.dataset.cardId = card.id;
-    article.appendChild(makeEl('span', 'eyebrow', sanitizeVisibleDisplayText(card.eyebrow), doc));
-    article.appendChild(makeEl('div', 'exec-brief-val', sanitizeVisibleDisplayText(card.value), doc));
-    article.appendChild(makeEl('h3', 'studio-h3', sanitizeVisibleDisplayText(card.title), doc));
-    article.appendChild(makeEl('p', 'muted', sanitizeVisibleDisplayText(card.detail), doc));
-    cardsGrid.appendChild(article);
+    const btn = makeEl('button', 'exec-brief-card', null, doc);
+    btn.type = 'button';
+    btn.dataset.cardId = card.id;
+    const isPressed =
+      (card.id === 'outcome-2-ready' && state.caseAnswerabilityFilter === 'COMPLETE') ||
+      (card.id === 'outcome-1-action' && state.caseFilter === 'DOCUMENTATION_REVIEW_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL') ||
+      (card.id === 'negative-controls' && state.caseFilter === 'NO_CHANGE_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL');
+    btn.setAttribute('aria-pressed', String(isPressed));
+    btn.appendChild(makeEl('span', 'eyebrow', sanitizeVisibleDisplayText(card.eyebrow), doc));
+    btn.appendChild(makeEl('span', 'exec-brief-val', sanitizeVisibleDisplayText(card.value), doc));
+    btn.appendChild(makeEl('span', 'exec-brief-title', sanitizeVisibleDisplayText(card.title), doc));
+    btn.appendChild(makeEl('span', 'muted', sanitizeVisibleDisplayText(card.detail), doc));
+    btn.addEventListener('click', () => {
+      if (card.id === 'outcome-2-ready') {
+        applyCrossFilter({ answerability: 'COMPLETE', focusCases: true });
+      } else if (card.id === 'outcome-1-action') {
+        applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true });
+      } else if (card.id === 'negative-controls') {
+        applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true });
+      } else {
+        const det = $('details-report-patterns');
+        if (det) det.open = true;
+        det?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    cardsGrid.appendChild(btn);
   }
   summaryEl.appendChild(cardsGrid);
-
-  const casesWrap = makeEl('div', 'exec-brief-cases', null, doc);
-  for (const row of vm.caseRows || []) {
-    const rowCard = makeEl('article', 'exec-case-row', null, doc);
-    rowCard.dataset.caseId = row.caseId;
-
-    const head = makeEl('div', 'exec-case-head', null, doc);
-    head.appendChild(makeEl('h4', 'exec-case-title', sanitizeVisibleDisplayText(row.title), doc));
-    const badgeClass =
-      row.verdictTone === 'warn'
-        ? 'pill pill-warn'
-        : row.verdictTone === 'ok'
-        ? 'pill pill-ok'
-        : 'pill';
-    head.appendChild(makeEl('span', badgeClass, sanitizeVisibleDisplayText(row.plainVerdictLabel), doc));
-    rowCard.appendChild(head);
-
-    const metaRow = makeEl('div', 'btn-row', null, doc);
-    if (row.isAdHoc) {
-      metaRow.appendChild(makeEl('span', 'pill pill-info', sanitizeVisibleDisplayText(row.sourceBadge || 'Single Question'), doc));
-    } else if (row.sourceUrl) {
-      let safeSourceHref = null;
-      try {
-        const parsed = new URL(String(row.sourceUrl));
-        if (parsed.protocol === 'https:' && parsed.hostname === 'developer.zebra.com') {
-          safeSourceHref = parsed.href;
-        }
-      } catch {}
-      if (safeSourceHref) {
-        const aSrc = makeEl('a', '', 'View Forum Post ↗', doc);
-        aSrc.href = safeSourceHref;
-        aSrc.target = '_blank';
-        aSrc.rel = 'noopener noreferrer';
-        metaRow.appendChild(aSrc);
-      } else {
-        metaRow.appendChild(makeEl('span', 'pill', 'Public Developer Forum', doc));
-      }
-    }
-    metaRow.appendChild(makeEl('span', 'pill', `Version: ${sanitizeVisibleDisplayText(formatHumanEditionLabel(row.edition) || row.edition || 'Not specified')}`, doc));
-    rowCard.appendChild(metaRow);
-
-    rowCard.appendChild(makeEl('p', 'exec-case-takeaway', sanitizeVisibleDisplayText(row.plainTakeaway), doc));
-
-    if (row.targetUrl) {
-      let safeDocHref = null;
-      try {
-        const parsedDoc = new URL(String(row.targetUrl));
-        if (parsedDoc.protocol === 'https:' && parsedDoc.hostname === 'techdocs.zebra.com') {
-          safeDocHref = parsedDoc.href;
-        }
-      } catch {}
-      if (safeDocHref) {
-        const docLine = makeEl('p', 'muted', 'Official Guide: ', doc);
-        const linkLabel = row.targetSection
-          ? `${sanitizeVisibleDisplayText(row.targetSection)} ↗`
-          : 'Open Official Guide ↗';
-        const aDoc = makeEl('a', '', linkLabel, doc);
-        aDoc.href = safeDocHref;
-        aDoc.target = '_blank';
-        aDoc.rel = 'noopener noreferrer';
-        docLine.appendChild(aDoc);
-        rowCard.appendChild(docLine);
-      }
-    }
-
-    const actions = makeEl('div', 'btn-row', null, doc);
-    const canCopy = row.hasVerifiedCitations === true && typeof row.copyableCitedReply === 'string';
-    const copyBtn = makeEl(
-      'button',
-      canCopy ? 'btn-primary btn-sm' : 'btn-sm',
-      canCopy ? 'Copy Cited Reply' : 'No Verified Citation to Copy',
-      doc
-    );
-    copyBtn.type = 'button';
-    copyBtn.disabled = !canCopy;
-    copyBtn.dataset.action = 'copy-cited-reply';
-    if (canCopy) {
-      if (typeof doc.createElementNS === 'function') {
-        copyBtn.prepend(createUiIconSvg('copy', 13, doc));
-      }
-      copyBtn.addEventListener('click', async () => {
-        try {
-          if (!clipboard?.writeText) throw new Error('Clipboard unavailable');
-          await clipboard.writeText(row.copyableCitedReply);
-          copyBtn.textContent = 'Copied Reply!';
-          showTransientToast('Copied cited reply to clipboard.');
-          setTimeout(() => {
-            copyBtn.textContent = 'Copy Cited Reply';
-            if (typeof doc.createElementNS === 'function') {
-              copyBtn.prepend(createUiIconSvg('copy', 13, doc));
-            }
-          }, 1800);
-        } catch {
-          copyBtn.textContent = 'Copy Blocked';
-        }
-      });
-    }
-    actions.appendChild(copyBtn);
-    rowCard.appendChild(actions);
-    casesWrap.appendChild(rowCard);
-  }
-  summaryEl.appendChild(casesWrap);
   return vm;
 }
 
@@ -1921,18 +2543,31 @@ export function renderPatternsAndExports(run) {
   renderAnalyticsChartsSvg(run, patterns);
 
   const summaryBar = makeEl('div', 'btn-row');
-  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Questions: ${patterns.totalUniqueCases}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-warn', `Suggested Doc Fixes: ${patterns.reviewCandidateCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill pill-ok', `Docs Already Clear: ${patterns.noChangeCount}`));
-  summaryBar.appendChild(makeEl('span', 'pill', `Needs Device Info: ${patterns.unresolvedCount}`));
+  const mkSummaryPill = (label, tone, onClick) => {
+    const b = makeEl('button', `pill pill-btn ${tone}`, label);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  summaryBar.appendChild(mkSummaryPill(`Questions: ${patterns.totalUniqueCases}`, 'pill-info', () => applyCrossFilter({ disposition: 'ALL', focusCases: true })));
+  summaryBar.appendChild(mkSummaryPill(`Suggested Doc Fixes: ${patterns.reviewCandidateCount}`, 'pill-warn', () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true })));
+  summaryBar.appendChild(mkSummaryPill(`Docs Already Clear: ${patterns.noChangeCount}`, 'pill-ok', () => applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true })));
+  summaryBar.appendChild(mkSummaryPill(`Needs Device Info: ${patterns.unresolvedCount}`, '', () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true })));
   summaryBar.appendChild(makeEl('span', 'pill pill-info', `Recurring Patterns: ${patterns.establishedCandidatePatterns}`));
   container.appendChild(summaryBar);
 
   if (patterns.patterns.length > 0) {
+    const caseById = new Map((run.caseLedger || []).map((c) => [c.id, c]));
+    const graphNodeByCaseId = new Map(
+      (state.universeGraph?.nodes || [])
+        .filter((n) => n.kind === 'question' && n.caseId)
+        .map((n) => [n.caseId, n])
+    );
+
     const tbl = makeEl('table', 'pattern-table');
     const thead = makeEl('thead');
     const hr = makeEl('tr');
-    for (const col of ['Writing Pattern', 'Questions', 'Scope', 'Review Status', 'Recommendation']) {
+    for (const col of ['Writing Pattern', 'Questions', 'Scope', 'Review Status', 'Recommendation', 'Actions']) {
       hr.appendChild(makeEl('th', '', col));
     }
     thead.appendChild(hr);
@@ -1942,11 +2577,67 @@ export function renderPatternsAndExports(run) {
     for (const p of patterns.patterns) {
       const hp = formatHumanPatternRow(p);
       const tr = makeEl('tr');
-      tr.appendChild(makeEl('td', '', hp.themeLabel));
-      tr.appendChild(makeEl('td', '', `${hp.caseCount} (${hp.caseIdsText})`));
+
+      // Column 1: pattern label + dedicated Filter Cases button (never click handlers on <tr>!)
+      const tdTheme = makeEl('td', '');
+      tdTheme.appendChild(makeEl('div', '', hp.themeLabel));
+      const filterBtn = makeEl('button', 'btn-sm', 'Filter Cases');
+      filterBtn.type = 'button';
+      filterBtn.addEventListener('click', () => {
+        applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true });
+      });
+      tdTheme.appendChild(filterBtn);
+      tr.appendChild(tdTheme);
+
+      // Column 2: plain count + compact clickable short-title chips (zero raw SHOW-*/F-*/ADHOC-* IDs!)
+      const tdCases = makeEl('td', '');
+      tdCases.appendChild(
+        makeEl('div', 'muted', `${hp.caseCount} question${hp.caseCount === 1 ? '' : 's'}`)
+      );
+      const chipWrap = makeEl('div', 'btn-row');
+      for (const cid of p.supportingCaseIds || []) {
+        const matchedCase = caseById.get(cid);
+        const matchedNode = graphNodeByCaseId.get(cid);
+        const chipLabel =
+          matchedNode?.shortLabel ||
+          sanitizeVisibleDisplayText(matchedCase?.title || 'Question').slice(0, 24);
+        const chip = makeEl('button', 'btn-sm sample-pill-btn', chipLabel);
+        chip.type = 'button';
+        chip.addEventListener('click', () => jumpToReportCase(cid));
+        chipWrap.appendChild(chip);
+      }
+      tdCases.appendChild(chipWrap);
+      tr.appendChild(tdCases);
+
       tr.appendChild(makeEl('td', '', hp.scopeLabel));
       tr.appendChild(makeEl('td', '', hp.statusLabel));
       tr.appendChild(makeEl('td', '', hp.recommendation));
+
+      const tdAct = makeEl('td', '');
+      const mapBtn = makeEl('button', 'btn-sm', 'Inspect Pattern on Map →');
+      mapBtn.type = 'button';
+      mapBtn.addEventListener('click', () => {
+        navigateToView('universe');
+        if (p.patternScope === 'NO_PATTERN_ESTABLISHED' && p.supportingCaseIds?.[0]) {
+          state.universeLens = 'fixes';
+          miniUniverseCtrl?.setLens('fixes');
+          fullUniverseCtrl?.setLens('fixes');
+          for (const lb of document.querySelectorAll('[data-universe-lens]')) {
+            lb.setAttribute('aria-pressed', String(lb.dataset.universeLens === 'fixes'));
+          }
+          selectUniverseNodeFromJump(`case:${p.supportingCaseIds[0]}`);
+        } else {
+          state.universeLens = 'patterns';
+          miniUniverseCtrl?.setLens('patterns');
+          fullUniverseCtrl?.setLens('patterns');
+          for (const lb of document.querySelectorAll('[data-universe-lens]')) {
+            lb.setAttribute('aria-pressed', String(lb.dataset.universeLens === 'patterns'));
+          }
+          selectUniverseNodeFromJump(`pattern:${p.theme}`);
+        }
+      });
+      tdAct.appendChild(mapBtn);
+      tr.appendChild(tdAct);
       tbody.appendChild(tr);
     }
     tbl.appendChild(tbody);
@@ -1986,19 +2677,59 @@ function openQuoteInspectorModal(caseEntry, citation) {
     $('inspector-title').textContent = `Verified Source Quote · ${sanitizeVisibleDisplayText(ev?.sectionHeading || 'Official TechDocs')}`;
   }
   if ($('inspector-meta')) {
-    $('inspector-meta').textContent = ev
-      ? `Version: ${sanitizeVisibleDisplayText(formatHumanEditionLabel(ev.sourceEdition) || ev.sourceEdition)} · Section: ${sanitizeVisibleDisplayText(ev.sectionHeading)}`
-      : '';
+    const metaParts = [];
+    if (ev) {
+      metaParts.push(`Version: ${sanitizeVisibleDisplayText(formatHumanEditionLabel(ev.sourceEdition) || ev.sourceEdition)}`);
+      metaParts.push(`Section: ${sanitizeVisibleDisplayText(ev.sectionHeading)}`);
+    }
+    if (caseEntry?.patchNote) metaParts.push(sanitizeVisibleDisplayText(caseEntry.patchNote));
+    if (caseEntry?.archiveRedirectNotice) metaParts.push('Live browser redirects to Zebra archive site');
+    $('inspector-meta').textContent = metaParts.join(' · ');
   }
   const link = $('inspector-link');
-  let safeEvHref = 'https://techdocs.zebra.com/';
+  let safeEvHref = null;
   try {
     const u = new URL(String(ev?.url || ''));
     if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') safeEvHref = u.href;
   } catch {}
   if (link) {
-    link.href = safeEvHref;
-    link.textContent = 'Open Official TechDocs Page ↗';
+    if (safeEvHref) {
+      link.href = safeEvHref;
+      link.textContent = 'Open Official TechDocs Page ↗';
+      link.hidden = false;
+    } else {
+      link.removeAttribute?.('href');
+      link.hidden = true;
+    }
+  }
+
+  const diffWrap = $('inspector-diff-wrap');
+  if (diffWrap) {
+    clearChildren(diffWrap);
+    const eff = safeComputeEffective(caseEntry, state.activeRun?.humanReviews);
+    if (caseEntry?.proposedRevisionDraft && eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE') {
+      const propCleaned = stripDraftVerificationPrefix(caseEntry.proposedRevisionDraft.proposedWording || '');
+      const origRaw = sanitizeVisibleDisplayText(caseEntry.proposedRevisionDraft.originalExcerpt || '');
+      const grid = makeEl('div', 'revision-diff-grid');
+      const colOrig = makeEl('div', 'diff-col diff-col-original');
+      colOrig.appendChild(makeEl('span', 'diff-col-label', 'What TechDocs Says Today'));
+      const origBody = makeEl('div', '');
+      renderWordDiffContainer(origBody, origRaw, propCleaned.text, document, 'original');
+      colOrig.appendChild(origBody);
+      grid.appendChild(colOrig);
+
+      const colProp = makeEl('div', 'diff-col diff-col-proposed');
+      colProp.appendChild(makeEl('span', 'diff-col-label', 'Suggested Clearer Wording'));
+      const propBody = makeEl('div', '');
+      renderWordDiffContainer(propBody, origRaw, propCleaned.text, document, 'proposed');
+      colProp.appendChild(propBody);
+      grid.appendChild(colProp);
+
+      diffWrap.appendChild(grid);
+      diffWrap.hidden = false;
+    } else {
+      diffWrap.hidden = true;
+    }
   }
 
   const box = $('inspector-excerpt');
@@ -2028,6 +2759,182 @@ function openQuoteInspectorModal(caseEntry, citation) {
   }
 }
 
+function parseSemverNumeric(editionStr) {
+  const m = String(editionStr || '').match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?/);
+  if (!m) return -1;
+  return (
+    Number(m[1] || 0) * 1e9 +
+    Number(m[2] || 0) * 1e6 +
+    Number(m[3] || 0) * 1e3 +
+    Number(m[4] || 0)
+  );
+}
+
+function getCaseProductSlug(c) {
+  if (c?.product && ALLOWED_PRODUCTS.includes(c.product)) return c.product;
+  const raw = String(c?.reportedProduct || c?.edition || '').toLowerCase();
+  if (raw.includes('datawedge')) return 'datawedge';
+  if (raw.includes('stagenow')) return 'stagenow';
+  if (raw.includes('enterprise browser') || raw.includes('enterprise-browser')) return 'enterprise-browser';
+  if (raw.includes('xamarin') || raw.includes('maui')) return 'emdk-for-xamarin';
+  if (raw.includes('emdk')) return 'emdk-for-android';
+  if (raw.includes('home screen') || raw.includes('ehs')) return 'ehs';
+  return '';
+}
+
+function buildCaseSearchHaystack(c) {
+  return [
+    c.title,
+    c.question,
+    c.cautiousAnswer,
+    c.edition,
+    c.reportedProduct,
+    c.proposedRevisionDraft?.originalExcerpt,
+    c.proposedRevisionDraft?.proposedWording,
+    c.patchNote,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+}
+
+function updateReviewProgressBar(decorated) {
+  const bar = $('review-progress-bar');
+  const txt = $('review-progress-text');
+  const meter = $('review-progress-meter');
+  if (!bar) return;
+  if (!decorated.length) {
+    bar.hidden = true;
+    return;
+  }
+  const reviewed = decorated.filter((c) => c._eff.humanReviewed).length;
+  bar.hidden = false;
+  if (txt) txt.textContent = `${reviewed} of ${decorated.length} reviewed`;
+  if (meter) {
+    meter.max = decorated.length;
+    meter.value = reviewed;
+  }
+}
+
+function updateBatchToolbar() {
+  const bar = $('batch-action-bar');
+  const cnt = $('batch-selection-count');
+  if (!bar) return;
+  const size = state.selectedCaseIds.size;
+  bar.hidden = size === 0;
+  if (cnt) cnt.textContent = `${size} selected`;
+}
+
+function renderCaseFacets(decorated, activePatternCaseIds) {
+  const row = $('case-facet-row');
+  if (!row) return;
+  clearChildren(row);
+  if (decorated.length < 2) {
+    row.hidden = true;
+    return;
+  }
+
+  const mkChip = (label, active, onClick) => {
+    const b = makeEl('button', `btn-sm${active ? ' btn-primary' : ''}`, label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(active));
+    b.addEventListener('click', onClick);
+    return b;
+  };
+
+  const products = [...new Set(decorated.map((c) => getCaseProductSlug(c)).filter(Boolean))];
+  for (const slug of products) {
+    row.appendChild(
+      mkChip(HUMAN_PRODUCT_LABELS[slug] || slug, state.caseFacetProduct === slug, () => {
+        state.caseFacetProduct = state.caseFacetProduct === slug ? 'ALL' : slug;
+        state.casePage = 0;
+        resetKeyboardCaseFocus();
+        renderCaseCards(state.activeRun);
+      })
+    );
+  }
+
+  for (const [revKey, revLabel] of [
+    ['unreviewed', 'Unreviewed'],
+    ['reviewed', 'Reviewed'],
+    ['pattern', 'Active Pattern'],
+  ]) {
+    if (revKey === 'pattern' && activePatternCaseIds.size === 0) continue;
+    row.appendChild(
+      mkChip(revLabel, state.caseFacetReview === revKey, () => {
+        state.caseFacetReview = state.caseFacetReview === revKey ? 'ALL' : revKey;
+        state.casePage = 0;
+        resetKeyboardCaseFocus();
+        renderCaseCards(state.activeRun);
+      })
+    );
+  }
+
+  const editions = [...new Set(decorated.map((c) => {
+    const m = String(c.edition || '').match(/\d+(?:\.\d+)?/);
+    return m ? m[0] : '';
+  }).filter(Boolean))].slice(0, 6);
+  for (const ed of editions) {
+    row.appendChild(
+      mkChip(`v${ed}`, state.caseFacetEdition === ed, () => {
+        state.caseFacetEdition = state.caseFacetEdition === ed ? 'ALL' : ed;
+        state.casePage = 0;
+        resetKeyboardCaseFocus();
+        renderCaseCards(state.activeRun);
+      })
+    );
+  }
+
+  row.hidden = !row.firstChild;
+}
+
+async function applyCaseReviewDecision(run, caseIds, decision, note = '', label = 'Updated') {
+  const uniqueIds = [...new Set((caseIds || []).filter(Boolean))];
+  if (!run || !uniqueIds.length) return;
+  const timestamp = new Date().toISOString();
+  const isUndo = decision === 'RESET_TO_MODEL';
+
+  if (run.isBuiltinShowcase) {
+    const next = structuredClone(run);
+    if (!Array.isArray(next.humanReviews)) next.humanReviews = [];
+    for (const caseId of uniqueIds) {
+      next.humanReviews.push({
+        seq: next.humanReviews.length + 1,
+        caseId,
+        decision,
+        note: sanitizeVisibleDisplayText(note || ''),
+        timestamp,
+      });
+    }
+    next.patterns = synthesizeCrossCasePatterns(next.caseLedger, next.humanReviews);
+    await applyRunToUi(next);
+    showTransientToast(
+      isUndo
+        ? `Reset ${uniqueIds.length} decision${uniqueIds.length === 1 ? '' : 's'} to assistant verdict (this session only).`
+        : `Saved "${label}" in this sample preview (this session only).`,
+      isUndo ? {} : { undoEntry: { runId: next.runId, caseIds: uniqueIds } }
+    );
+    return;
+  }
+
+  const runStore = await openHarnessRunStore(indexedDB);
+  try {
+    let updated = run;
+    for (const caseId of uniqueIds) {
+      updated = await runStore.recordHumanReview(run.runId, { caseId, decision, note });
+    }
+    await applyRunToUi(updated);
+    showTransientToast(
+      isUndo
+        ? `Reset ${uniqueIds.length} decision${uniqueIds.length === 1 ? '' : 's'} to assistant verdict.`
+        : `Saved review decision: ${label}${uniqueIds.length > 1 ? ` (${uniqueIds.length} items)` : ''}.`,
+      isUndo ? {} : { undoEntry: { runId: updated.runId, caseIds: uniqueIds } }
+    );
+  } finally {
+    runStore.close();
+  }
+}
+
 export function renderCaseCards(run) {
   const container = $('cases-container');
   if (!container) return;
@@ -2037,28 +2944,60 @@ export function renderCaseCards(run) {
   const reviews = run?.humanReviews || [];
   const decorated = ledger.map((c) => ({
     ...c,
-    _eff: computeEffectiveCaseDisposition(c, reviews),
+    _eff: safeComputeEffective(c, reviews),
   }));
 
-  const filtered =
-    state.caseFilter === 'ALL'
-      ? decorated
-      : decorated.filter((c) => c._eff.effectiveDisposition === state.caseFilter);
+  const patternsSummary = synthesizeCrossCasePatterns(ledger, reviews);
+  const activePatternCaseIds = new Set(
+    (patternsSummary.patterns || []).flatMap((p) => p.supportingCaseIds || [])
+  );
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  updateReviewProgressBar(decorated);
+  renderCaseFacets(decorated, activePatternCaseIds);
+  updateBatchToolbar();
+
+  // Single Sample Study indicator policy: #cases-sample-study-pill always stays hidden (topbar #run-status-pill is the single indicator)
+  const samplePill = $('cases-sample-study-pill');
+  if (samplePill) samplePill.hidden = true;
+
+  const query = String(state.caseSearchQuery || '').trim().toLowerCase();
+  const filtered = decorated.filter((c) => {
+    if (state.caseFilter !== 'ALL' && c._eff.effectiveDisposition !== state.caseFilter) return false;
+    if (state.caseAnswerabilityFilter !== 'ALL' && c.answerability !== state.caseAnswerabilityFilter) return false;
+    if (state.caseFacetProduct !== 'ALL' && getCaseProductSlug(c) !== state.caseFacetProduct) return false;
+    if (state.caseFacetEdition !== 'ALL' && !String(c.edition || '').includes(state.caseFacetEdition)) return false;
+    if (state.caseFacetReview === 'unreviewed' && c._eff.humanReviewed) return false;
+    if (state.caseFacetReview === 'reviewed' && !c._eff.humanReviewed) return false;
+    if (state.caseFacetReview === 'pattern' && !activePatternCaseIds.has(c.id)) return false;
+    if (query && !buildCaseSearchHaystack(c).includes(query)) return false;
+    return true;
+  });
+
+  const sorted = sortDecoratedCases(filtered);
+
+  const rawPageSize = state.casePageSize === 'all' ? Math.max(1, sorted.length) : Number(state.casePageSize) || 10;
+  const advisoryEl = $('cases-advisory-note');
+  if (advisoryEl) {
+    if (state.casePageSize === 'all' && sorted.length > 50) {
+      advisoryEl.textContent = `Showing all ${sorted.length} questions on one page may feel slower on older laptops.`;
+      advisoryEl.hidden = false;
+    } else {
+      advisoryEl.textContent = '';
+      advisoryEl.hidden = true;
+    }
+  }
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / rawPageSize));
   if (state.casePage >= totalPages) state.casePage = totalPages - 1;
-  const start = state.casePage * PAGE_SIZE;
-  const slice = filtered.slice(start, start + PAGE_SIZE);
+  if (state.casePage < 0) state.casePage = 0;
+  const start = state.casePage * rawPageSize;
+  const slice = sorted.slice(start, start + rawPageSize);
 
   if ($('cases-pagination-info')) {
-    $('cases-pagination-info').textContent = `${filtered.length} question${filtered.length === 1 ? '' : 's'} · Page ${state.casePage + 1}/${totalPages}`;
+    $('cases-pagination-info').textContent = `${sorted.length} question${sorted.length === 1 ? '' : 's'} · Page ${state.casePage + 1}/${totalPages}`;
   }
   if ($('btn-prev-page')) $('btn-prev-page').disabled = state.casePage <= 0;
   if ($('btn-next-page')) $('btn-next-page').disabled = state.casePage + 1 >= totalPages;
-
-  const samplePill = $('cases-sample-study-pill');
-  const isShowcaseRun = Boolean(run?.isBuiltinShowcase || state.activeRun?.isBuiltinShowcase);
-  if (samplePill) samplePill.hidden = !isShowcaseRun;
 
   if (!slice.length) {
     container.appendChild(makeEl('p', 'muted', 'No questions match the current filter.'));
@@ -2070,6 +3009,7 @@ export function renderCaseCards(run) {
     RETAIN_CURRENT_DOCS: 'Keep Docs Unchanged',
     NEEDS_ENGINEERING_CHECK: 'Needs Engineering Check',
     DEFER_INSUFFICIENT: 'Needs More Info',
+    REOPEN_DOC_REVIEW: 'Reopened for Review',
   };
 
   for (const c of slice) {
@@ -2078,14 +3018,23 @@ export function renderCaseCards(run) {
     card.dataset.caseId = c.id;
 
     const hdr = makeEl('div', 'case-card-header');
-    hdr.appendChild(
+    const selectLbl = makeEl('label', 'case-select-label');
+    const selCb = makeEl('input', '');
+    selCb.type = 'checkbox';
+    selCb.checked = state.selectedCaseIds.has(c.id);
+    selCb.setAttribute('aria-label', `Select ${sanitizeVisibleDisplayText(c.title || 'question')}`);
+    selCb.addEventListener('change', () => {
+      if (selCb.checked) state.selectedCaseIds.add(c.id);
+      else state.selectedCaseIds.delete(c.id);
+      updateBatchToolbar();
+    });
+    selectLbl.appendChild(selCb);
+    selectLbl.appendChild(
       makeEl('span', 'case-title', sanitizeVisibleDisplayText(c.title || 'Developer Question'))
     );
+    hdr.appendChild(selectLbl);
 
     const badges = makeEl('div', 'btn-row');
-    if (run?.isBuiltinShowcase) {
-      badges.appendChild(makeEl('span', 'pill pill-info pill-sample', 'Sample Study'));
-    }
     const dispPill = makeEl('span', '');
     setStatusPill(dispPill, disp.label, disp.tone);
     badges.appendChild(dispPill);
@@ -2094,6 +3043,18 @@ export function renderCaseCards(run) {
       setStatusPill(hPill, `Reviewed: ${HUMAN_DECISION_LABELS[c._eff.humanDecision] || 'Updated'}`, 'info');
       badges.appendChild(hPill);
     }
+    if (c._eff.blockedApprovalReason) {
+      const blk = makeEl('span', '');
+      setStatusPill(blk, 'Approval blocked (no draft)', 'warn');
+      badges.appendChild(blk);
+    }
+    const inspectMapBtn = makeEl('button', 'btn-sm', 'Inspect on Map');
+    inspectMapBtn.type = 'button';
+    inspectMapBtn.addEventListener('click', () => {
+      navigateToView('universe');
+      selectUniverseNodeFromJump(`case:${c.id}`);
+    });
+    badges.appendChild(inspectMapBtn);
     hdr.appendChild(badges);
     card.appendChild(hdr);
 
@@ -2101,42 +3062,32 @@ export function renderCaseCards(run) {
     if (isAdHocSourceUrl(c.forum_url)) {
       metaRow.appendChild(makeEl('span', 'pill pill-info', 'Single Question'));
     } else {
-      let safeForumHref = 'https://developer.zebra.com/';
+      let safeForumHref = null;
       try {
         const fu = new URL(String(c.forum_url || ''));
         if (fu.protocol === 'https:' && fu.hostname === 'developer.zebra.com') safeForumHref = fu.href;
       } catch {}
-      const aForum = makeEl('a', '', 'View Forum Post ↗');
-      aForum.href = safeForumHref;
-      aForum.target = '_blank';
-      aForum.rel = 'noopener noreferrer';
-      metaRow.appendChild(aForum);
+      if (safeForumHref) {
+        const aForum = makeEl('a', '', 'View Forum Post ↗');
+        aForum.href = safeForumHref;
+        aForum.target = '_blank';
+        aForum.rel = 'noopener noreferrer';
+        metaRow.appendChild(aForum);
+      }
     }
     metaRow.appendChild(makeEl('span', 'pill', `Version: ${sanitizeVisibleDisplayText(formatHumanEditionLabel(c.edition) || 'Not specified')}`));
+    if (c.patchNote) {
+      metaRow.appendChild(makeEl('span', 'pill pill-warn', sanitizeVisibleDisplayText(c.patchNote)));
+    }
+    if (c.archiveRedirectNotice) {
+      metaRow.appendChild(makeEl('span', 'pill pill-warn', 'Live browser redirects to Zebra archive site'));
+    }
     if (c._eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE') {
       metaRow.appendChild(makeEl('span', 'pill pill-ok', 'Leave current TechDocs page unchanged'));
     }
     card.appendChild(metaRow);
 
-    // Ready-to-Send Reply Box
-    const replyBox = makeEl('div', 'reply-box');
-    const replyHdr = makeEl('div', 'reply-box-header');
-    replyHdr.appendChild(makeEl('span', 'reply-box-label', 'Ready-to-Send Reply'));
-
-    const replyActions = makeEl('div', 'btn-row');
-    const ansTone = c.answerability === 'COMPLETE' ? 'ok' : c.answerability === 'PARTIAL' ? 'warn' : 'neutral';
-    const ansPill = makeEl('span', '');
-    setStatusPill(
-      ansPill,
-      c.answerability === 'COMPLETE'
-        ? 'Ready to Send'
-        : c.answerability === 'PARTIAL'
-        ? 'Partial Answer'
-        : 'Needs More Info',
-      ansTone
-    );
-    replyActions.appendChild(ansPill);
-
+    // Reply Box (honest heading based on answerability & verified citations!)
     const validCitations = (c.verifiedClaims || []).flatMap((vc) =>
       (vc.citations || []).filter((cit) => cit.valid)
     );
@@ -2147,6 +3098,31 @@ export function renderCaseCards(run) {
     const copyBtn = makeEl('button', hasVerifiedCitations ? 'btn-primary btn-sm' : 'btn-sm', 'Copy Reply');
     copyBtn.type = 'button';
     copyBtn.disabled = !hasVerifiedCitations;
+    const replyHeading =
+      c.answerability === 'COMPLETE' && hasVerifiedCitations && !copyBtn.disabled
+        ? 'Ready-to-Send Reply'
+        : c.answerability === 'PARTIAL' && hasVerifiedCitations
+          ? 'Partial Cited Reply'
+          : 'Suggested Developer Reply';
+
+    const replyBox = makeEl('div', 'reply-box');
+    const replyHdr = makeEl('div', 'reply-box-header');
+    replyHdr.appendChild(makeEl('span', 'reply-box-label', replyHeading));
+
+    const replyActions = makeEl('div', 'btn-row');
+    const ansTone = c.answerability === 'COMPLETE' ? 'ok' : c.answerability === 'PARTIAL' ? 'warn' : 'neutral';
+    const ansPill = makeEl('span', '');
+    setStatusPill(
+      ansPill,
+      c.answerability === 'COMPLETE'
+        ? 'Ready to Send'
+        : c.answerability === 'PARTIAL'
+          ? 'Partial Answer'
+          : 'Needs More Info',
+      ansTone
+    );
+    replyActions.appendChild(ansPill);
+
     if (hasVerifiedCitations) {
       copyBtn.addEventListener('click', async () => {
         const citedUrls = [...new Set(validCitations.map((cit) => cit.url).filter(Boolean))].slice(0, 3);
@@ -2176,9 +3152,10 @@ export function renderCaseCards(run) {
     );
     card.appendChild(replyBox);
 
-    // Side-by-Side Suggested Clearer Wording
+    // Side-by-Side Pure-DOM LCS Word-Level Diff
     if (c.proposedRevisionDraft && c._eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE') {
       const propCleaned = stripDraftVerificationPrefix(c.proposedRevisionDraft.proposedWording || '');
+      const origClean = sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt || '');
       const dBox = makeEl('div', 'draft-box');
       const dHdr = makeEl('div', 'case-card-header');
       dHdr.appendChild(
@@ -2188,22 +3165,48 @@ export function renderCaseCards(run) {
           `Suggested Doc Fix · Section: ${sanitizeVisibleDisplayText(c.proposedRevisionDraft.sectionHeading || 'Official Guide')}`
         )
       );
+      const dActions = makeEl('div', 'btn-row');
       if (propCleaned.stripped) {
-        dHdr.appendChild(makeEl('span', 'pill pill-draft', 'Draft · verify before publishing'));
+        dActions.appendChild(makeEl('span', 'pill pill-draft', 'Draft · verify before publishing'));
       }
+      const copyPropBtn = makeEl('button', 'btn-sm', 'Copy Proposed');
+      copyPropBtn.type = 'button';
+      copyPropBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(propCleaned.text);
+          showTransientToast('Copied proposed wording.');
+        } catch {
+          showTransientToast('Clipboard copy was blocked.');
+        }
+      });
+      const copyDiffBtn = makeEl('button', 'btn-sm', 'Copy Before / After');
+      copyDiffBtn.type = 'button';
+      copyDiffBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(`Before:\n${origClean}\n\nAfter:\n${propCleaned.text}`);
+          showTransientToast('Copied before and after wording.');
+        } catch {
+          showTransientToast('Clipboard copy was blocked.');
+        }
+      });
+      dActions.appendChild(copyPropBtn);
+      dActions.appendChild(copyDiffBtn);
+      dHdr.appendChild(dActions);
       dBox.appendChild(dHdr);
 
       const diffGrid = makeEl('div', 'revision-diff-grid');
       const origCol = makeEl('div', 'diff-col diff-col-original');
       origCol.appendChild(makeEl('span', 'diff-col-label', 'What TechDocs Says Today'));
-      origCol.appendChild(
-        makeEl('div', '', `"${sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt || '')}"`)
-      );
+      const origDiffBody = makeEl('div', '');
+      renderWordDiffContainer(origDiffBody, origClean, propCleaned.text, document, 'original');
+      origCol.appendChild(origDiffBody);
       diffGrid.appendChild(origCol);
 
       const propCol = makeEl('div', 'diff-col diff-col-proposed');
       propCol.appendChild(makeEl('span', 'diff-col-label', 'Suggested Clearer Wording'));
-      propCol.appendChild(makeEl('div', '', propCleaned.text));
+      const propDiffBody = makeEl('div', '');
+      renderWordDiffContainer(propDiffBody, origClean, propCleaned.text, document, 'proposed');
+      propCol.appendChild(propDiffBody);
       diffGrid.appendChild(propCol);
 
       dBox.appendChild(diffGrid);
@@ -2217,8 +3220,7 @@ export function renderCaseCards(run) {
       card.appendChild(dBox);
     }
 
-    // Collapsed verified source quotes: deduplicated by normalized claim text with merged citations
-    // Shows first 3 distinct claims upfront and nests remaining quotes inside .more-quotes-details
+    // Collapsed verified source quotes
     const distinctClaims = [];
     const claimsByKey = new Map();
     for (const vc of c.verifiedClaims || []) {
@@ -2263,18 +3265,14 @@ export function renderCaseCards(run) {
 
     const claimCount = distinctClaims.length;
     const quotesDetails = makeEl('details', 'advanced-details case-quotes-details');
-    quotesDetails.appendChild(
-      makeEl('summary', '', `View verified source quotes (${claimCount})`)
-    );
+    quotesDetails.appendChild(makeEl('summary', '', `View verified source quotes (${claimCount})`));
     const quotesBody = makeEl('div', 'advanced-details-body');
 
     if (claimCount > 0) {
       quotesBody.appendChild(renderClaimListUl(distinctClaims.slice(0, 3)));
       if (claimCount > 3) {
         const moreDetails = makeEl('details', 'advanced-details more-quotes-details');
-        moreDetails.appendChild(
-          makeEl('summary', '', `Show all ${claimCount} verified quotes (${claimCount - 3} more)`)
-        );
+        moreDetails.appendChild(makeEl('summary', '', `Show all ${claimCount} verified quotes (${claimCount - 3} more)`));
         const moreBody = makeEl('div', 'advanced-details-body');
         moreBody.appendChild(renderClaimListUl(distinctClaims.slice(3)));
         moreDetails.appendChild(moreBody);
@@ -2284,77 +3282,200 @@ export function renderCaseCards(run) {
       quotesBody.appendChild(makeEl('p', 'muted', 'No exact-edition source quote was matched for this question.'));
     }
     if (c.missingContext) {
-      quotesBody.appendChild(
-        makeEl('p', 'muted', `Missing Details: ${sanitizeVisibleDisplayText(c.missingContext)}`)
-      );
+      quotesBody.appendChild(makeEl('p', 'muted', `Missing Details: ${sanitizeVisibleDisplayText(c.missingContext)}`));
     }
     if (c.gateReason) {
-      quotesBody.appendChild(
-        makeEl('p', 'muted', `Verification Note: ${formatPlainVerificationNote(c.gateReason)}`)
-      );
+      quotesBody.appendChild(makeEl('p', 'muted', `Verification Note: ${formatPlainVerificationNote(c.gateReason)}`));
     }
     quotesDetails.appendChild(quotesBody);
     card.appendChild(quotesDetails);
 
-    // Human Reviewer Actions
+    // Human Reviewer Actions with strict Approve Suggestion guard & append-only Undo
     const adj = makeEl('div', 'adjudication-bar');
+    const canApproveDraft = isAdjudicableCaseOrEvidence(c) && Boolean(c.proposedRevisionDraft);
+    const isNoChangeNoDraft = c._eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE' && !canApproveDraft;
+    const isUnresolvedNoDraft = c._eff.effectiveDisposition === 'UNRESOLVED' && !canApproveDraft;
+
     const noteInput = makeEl('input', '');
     noteInput.type = 'text';
-    noteInput.placeholder = 'Optional reviewer note…';
+    noteInput.placeholder = isNoChangeNoDraft
+      ? 'Optional reviewer note (≥ 10 characters to reopen)…'
+      : 'Optional reviewer note…';
     noteInput.value = c._eff.humanNote || '';
     adj.appendChild(noteInput);
 
     const adjBtns = makeEl('div', 'btn-row');
-    const decisions = [
-      ['APPROVE_CANDIDATE', 'Approve Suggestion', 'btn-ok btn-sm'],
-      ['RETAIN_CURRENT_DOCS', 'Keep Docs Unchanged', 'btn-sm'],
-      ['NEEDS_ENGINEERING_CHECK', 'Needs Engineering Check', 'btn-sm'],
-      ['DEFER_INSUFFICIENT', 'Needs More Info', 'btn-sm'],
-    ];
-    for (const [code, label, cls] of decisions) {
+    const decisions = [];
+    if (canApproveDraft) {
+      decisions.push(['APPROVE_CANDIDATE', 'Approve Suggestion', 'btn-ok btn-sm', false]);
+    } else if (isUnresolvedNoDraft) {
+      decisions.push(['APPROVE_CANDIDATE', 'Approve Suggestion', 'btn-ok btn-sm', true]);
+    }
+    decisions.push([
+      'RETAIN_CURRENT_DOCS',
+      isNoChangeNoDraft ? 'Confirm Keep Unchanged' : 'Keep Docs Unchanged',
+      isNoChangeNoDraft ? 'btn-ok btn-sm' : 'btn-sm',
+      false,
+    ]);
+    decisions.push(['NEEDS_ENGINEERING_CHECK', 'Needs Engineering Check', 'btn-sm', false]);
+    decisions.push(['DEFER_INSUFFICIENT', 'Needs More Info', 'btn-sm', false]);
+    if (isNoChangeNoDraft) {
+      decisions.push(['REOPEN_DOC_REVIEW', 'Reopen for Review', 'btn-sm', false]);
+    }
+
+    for (const [code, label, cls, isDisabled] of decisions) {
       const b = makeEl('button', cls, label);
       b.type = 'button';
+      if (isDisabled) {
+        b.disabled = true;
+        b.setAttribute('aria-describedby', `approve-guard-${c.id}`);
+      }
       b.addEventListener('click', async () => {
-        if (run?.isBuiltinShowcase) {
-          const next = structuredClone(run);
-          if (!Array.isArray(next.humanReviews)) next.humanReviews = [];
-          next.humanReviews.push({
-            seq: next.humanReviews.length + 1,
-            caseId: c.id,
-            decision: code,
-            note: sanitizeVisibleDisplayText(noteInput.value || ''),
-            timestamp: new Date().toISOString(),
-          });
-          next.patterns = synthesizeCrossCasePatterns(next.caseLedger, next.humanReviews);
-          await applyRunToUi(next);
-          showTransientToast(
-            'Saved review choice in this sample preview (this session only — run a live audit to save permanently).'
-          );
+        if (code === 'REOPEN_DOC_REVIEW' && String(noteInput.value || '').trim().length < 10) {
+          showTransientToast('Add a short note (10+ characters) explaining why to reopen this guide.');
+          noteInput.focus?.();
           return;
         }
         try {
-          const runStore = await openHarnessRunStore(indexedDB);
-          try {
-            const updated = await runStore.recordHumanReview(run.runId, {
-              caseId: c.id,
-              decision: code,
-              note: noteInput.value,
-            });
-            await applyRunToUi(updated);
-            showTransientToast(`Saved review decision: ${label}`);
-          } finally {
-            runStore.close();
-          }
+          await applyCaseReviewDecision(run, [c.id], code, noteInput.value, label);
         } catch (err) {
           setWorkbenchFeedback(`Could not save review: ${err.message}`, 'danger');
         }
       });
       adjBtns.appendChild(b);
     }
+
+    if (c._eff.humanReviewed) {
+      const undoBtn = makeEl('button', 'btn-sm', 'Undo / Reset to AI Verdict');
+      undoBtn.type = 'button';
+      undoBtn.addEventListener('click', async () => {
+        try {
+          await applyCaseReviewDecision(run, [c.id], 'RESET_TO_MODEL', '', 'Reset');
+        } catch (err) {
+          setWorkbenchFeedback(`Could not reset review: ${err.message}`, 'danger');
+        }
+      });
+      adjBtns.appendChild(undoBtn);
+    }
+
     adj.appendChild(adjBtns);
+    if (isUnresolvedNoDraft) {
+      const guardNote = makeEl(
+        'p',
+        'muted',
+        'No suggested edit exists yet — confirm device version or flag for engineering check.'
+      );
+      guardNote.id = `approve-guard-${c.id}`;
+      adj.appendChild(guardNote);
+    }
     card.appendChild(adj);
     container.appendChild(card);
   }
+}
+
+export function renderBatchVersionQueue(flaggedTopics = []) {
+  state.flaggedForumQueue = Array.isArray(flaggedTopics) ? flaggedTopics : [];
+  const host = $('batch-version-queue');
+  if (!host) return;
+  clearChildren(host);
+  if (!state.flaggedForumQueue.length) {
+    host.hidden = true;
+    return;
+  }
+
+  host.appendChild(makeEl('strong', '', 'Confirm Product Versions Before Auditing'));
+  for (const topic of state.flaggedForumQueue) {
+    const row = makeEl('div', 'version-queue-row');
+    row.appendChild(makeEl('span', '', sanitizeVisibleDisplayText(topic.title || topic.sourceUrl)));
+    const chips = makeEl('div', 'btn-row');
+    const saved = state.resolvedForumVersionsByUrl[topic.sourceUrl];
+    if (saved) {
+      row.appendChild(
+        makeEl(
+          'span',
+          'pill pill-ok',
+          saved.skip ? 'Skipped' : `Selected: ${HUMAN_PRODUCT_LABELS[saved.product] || saved.product} ${saved.version}`
+        )
+      );
+    }
+
+    if (topic.versionStatus === 'MULTIPLE_VERSIONS_NEEDS_SELECTION') {
+      for (const m of topic.versionMentions || []) {
+        const label = `Use ${HUMAN_PRODUCT_LABELS[m.product] || m.product} ${m.version}`;
+        const chip = makeEl('button', 'btn-sm', label);
+        chip.type = 'button';
+        chip.addEventListener('click', () => {
+          state.resolvedForumVersionsByUrl[topic.sourceUrl] = {
+            product: m.product,
+            version: m.version,
+            confirmedAt: new Date().toISOString(),
+            skip: false,
+          };
+          renderBatchVersionQueue(state.flaggedForumQueue);
+        });
+        chips.appendChild(chip);
+      }
+    } else {
+      const prodSel = makeEl('select', '');
+      for (const slug of ALLOWED_PRODUCTS) {
+        const o = makeEl('option', '', HUMAN_PRODUCT_LABELS[slug] || slug);
+        o.value = slug;
+        prodSel.appendChild(o);
+      }
+      const verInp = makeEl('input', '');
+      verInp.type = 'text';
+      verInp.placeholder = 'e.g. 15.0';
+      const confirmBtn = makeEl('button', 'btn-sm btn-primary', 'Confirm');
+      confirmBtn.type = 'button';
+      confirmBtn.addEventListener('click', () => {
+        const v = String(verInp.value || '').trim();
+        if (!/^\d+(?:\.\d+){0,3}$/.test(v)) {
+          showTransientToast('Enter a version number like 15.0 or 3.3.');
+          return;
+        }
+        state.resolvedForumVersionsByUrl[topic.sourceUrl] = {
+          product: prodSel.value,
+          version: v,
+          confirmedAt: new Date().toISOString(),
+          skip: false,
+        };
+        renderBatchVersionQueue(state.flaggedForumQueue);
+      });
+      chips.appendChild(prodSel);
+      chips.appendChild(verInp);
+      chips.appendChild(confirmBtn);
+    }
+
+    const skipBtn = makeEl('button', 'btn-sm', 'Skip');
+    skipBtn.type = 'button';
+    skipBtn.addEventListener('click', () => {
+      state.resolvedForumVersionsByUrl[topic.sourceUrl] = {
+        product: null,
+        version: null,
+        confirmedAt: new Date().toISOString(),
+        skip: true,
+      };
+      renderBatchVersionQueue(state.flaggedForumQueue);
+    });
+    chips.appendChild(skipBtn);
+    row.appendChild(chips);
+    host.appendChild(row);
+  }
+  host.hidden = false;
+}
+
+function showPermissionRemediationCard(origins, message) {
+  state.pendingPermissionOrigins = [...new Set((origins || []).filter(Boolean))];
+  const card = $('permission-remediation-card');
+  const txt = $('permission-remediation-text');
+  if (txt) txt.textContent = sanitizeVisibleDisplayText(message || 'Site access is needed to read public Zebra pages directly.');
+  if (card) card.hidden = false;
+}
+
+function hidePermissionRemediationCard() {
+  state.pendingPermissionOrigins = [];
+  const card = $('permission-remediation-card');
+  if (card) card.hidden = true;
 }
 
 // ---------- Collapsed Diagnostics Safeguards & Modules (Settings Card 4) ----------
@@ -2517,6 +3638,29 @@ export function renderMetricsBarDom(mb, run, doc = globalThis.document) {
 
 // ---------- State Sync ----------
 
+function canonicalForumUrlKey(rawUrl) {
+  return String(rawUrl || '').split('#')[0].replace(/\/$/, '').toLowerCase();
+}
+
+export function getFlaggedForumTopicsForQueue(readyReceipts = [], queuedForumUrls = []) {
+  const queuedSet = new Set((queuedForumUrls || []).map(canonicalForumUrlKey).filter(Boolean));
+  if (!queuedSet.size) return [];
+  return (Array.isArray(readyReceipts) ? readyReceipts : []).filter((r) => {
+    if (!r?.sourceUrl || !queuedSet.has(canonicalForumUrlKey(r.sourceUrl))) return false;
+    return (
+      r.versionStatus === 'MULTIPLE_VERSIONS_NEEDS_SELECTION' ||
+      r.versionStatus === 'VERSION_UNKNOWN'
+    );
+  });
+}
+
+function syncBatchVersionQueueFromReceipts(readyReceipts = state.readyForumReceipts) {
+  const queuedUrls = parseUrlLinesSync('input-forum-urls');
+  const flagged = getFlaggedForumTopicsForQueue(readyReceipts, queuedUrls);
+  renderBatchVersionQueue(flagged);
+  return flagged;
+}
+
 async function refreshWorkspaceCounts() {
   if (typeof globalThis.indexedDB === 'undefined') return;
   const [officialStore, forumStore, auditStore] = await Promise.all([
@@ -2530,12 +3674,14 @@ async function refreshWorkspaceCounts() {
       forumStore.read(),
       auditStore.read(),
     ]);
+    state.readyForumReceipts = Array.isArray(frm?.ready) ? frm.ready : [];
     const summary = computeWorkspaceCountsSummary(off, frm, aud);
     state.workspaceSummary = summary;
     state.officialDocsByDigest = new Map(summary.validDocs.map((d) => [d.digest, d]));
     if ($('workspace-counts-pill')) {
       $('workspace-counts-pill').textContent = summary.pillText;
     }
+    syncBatchVersionQueueFromReceipts(state.readyForumReceipts);
     updateUniverseGraphs();
   } finally {
     officialStore.close();
@@ -2601,7 +3747,7 @@ async function applyRunToUi(run) {
 
   const isShowcase = Boolean(run?.isBuiltinShowcase);
   if (isShowcase) {
-    setStatusPill($('run-status-pill'), 'Ready', 'neutral');
+    setStatusPill($('run-status-pill'), 'Preview · Sample Study', 'info');
   } else {
     const statusInfo = formatHumanRunStatus(run?.status);
     setStatusPill($('run-status-pill'), statusInfo.label, statusInfo.tone);
@@ -2772,6 +3918,8 @@ async function loadPublicPackAction() {
   $('input-official-urls').value = VERIFIED_PUBLIC_TECHDOCS_URLS.join('\n');
   $('input-max-cases').value = String(VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length);
   $('input-max-calls').value = '28';
+  state.resolvedForumVersionsByUrl = {};
+  state.flaggedForumQueue = [];
   state.pendingPublicSnapshots = [...VERIFIED_PUBLIC_FORUM_SNAPSHOTS];
 
   const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
@@ -2799,6 +3947,8 @@ async function loadZeroUrlScoutAction() {
   $('input-auto-scout').checked = true;
   $('input-max-cases').value = String(selectedSnaps.length);
   $('input-max-calls').value = '16';
+  state.resolvedForumVersionsByUrl = {};
+  state.flaggedForumQueue = [];
   state.pendingPublicSnapshots = [...selectedSnaps];
 
   const forumStore = await openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT });
@@ -3041,19 +4191,43 @@ export function resetStudioStateForTest() {
     clearTimeout(toastClearTimer);
     toastClearTimer = null;
   }
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+  }
   pendingObjectUrls.clear();
   state.activeView = 'console';
   state.activeMode = 'single';
   state.theme = 'klein';
   state.scheme = 'light';
+  state.layout = { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } };
   state.activeRun = null;
   state.runsList = [];
   state.providerConfig = null;
   state.apiKey = '';
-  state.providerProbedOk = false;
+  state.providerProbedOk = null;
   state.selectedStage = null;
   state.caseFilter = 'ALL';
+  state.caseAnswerabilityFilter = 'ALL';
+  state.caseFacetProduct = 'ALL';
+  state.caseFacetEdition = 'ALL';
+  state.caseFacetReview = 'ALL';
+  state.caseSearchQuery = '';
+  state.caseSort = 'priority';
+  state.casePageSize = 10;
   state.casePage = 0;
+  state.selectedCaseIds = new Set();
+  state.keyboardCaseIdx = -1;
+  state.resolvedForumVersionsByUrl = {};
+  state.flaggedForumQueue = [];
+  state.readyForumReceipts = [];
+  state.pendingPermissionOrigins = [];
+  state.lintMode = 'tab';
+  state.lintDetailsOpen = false;
+  state.activeTheaterEl = null;
+  state.activeTheaterTrigger = null;
+  state.toastUndoEntry = null;
+  state.toastTimerPaused = false;
   state.pendingPublicSnapshots = [];
   state.officialDocsByDigest = new Map();
   state.workspaceSummary = {
@@ -3072,7 +4246,7 @@ export function resetStudioStateForTest() {
   state.lastLoadedSampleTitle = '';
   state.lastLintResult = null;
   state.suppressJumpChange = false;
-  state.dirtyBeforeHydration = { nav: false, appearance: false, consent: false, provider: false };
+  state.dirtyBeforeHydration = { nav: false, appearance: false, consent: false, provider: false, layout: false };
   state.isPageUnloading = false;
   state.hydrated = false;
 }
@@ -3084,7 +4258,7 @@ export async function initConsole({
   onPhase1Ready = null,
 } = {}) {
   // ===== PHASE 1: SYNCHRONOUS DOM SETUP & LISTENER BINDING (ZERO AWAIT) =====
-  state.dirtyBeforeHydration = { nav: false, appearance: false, consent: false, provider: false };
+  state.dirtyBeforeHydration = { nav: false, appearance: false, consent: false, provider: false, layout: false };
   state.isPageUnloading = false;
   state.hydrated = false;
 
@@ -3129,28 +4303,45 @@ export async function initConsole({
     ? createUniverseController(miniCanvas, {
         compact: true,
         onSelectNode: (node) => renderUniverseNodeInspector(node),
+        onHoverNode: (node, ev) => showUniverseHoverCard(node, ev),
       })
     : null;
   fullUniverseCtrl = fullCanvas
     ? createUniverseController(fullCanvas, {
         compact: false,
         onSelectNode: (node) => renderUniverseNodeInspector(node),
+        onHoverNode: (node, ev) => showUniverseHoverCard(node, ev),
       })
     : null;
 
   pushThemeToUniverseCanvases();
+  applyLayoutToDom(state.layout, { save: false });
   renderHumanStepperDom($('human-stepper'), $('live-progress-sentence'), null);
   updateUniverseGraphs();
   setWorkbenchMode('single');
+  setLintMode('tab');
 
-  // Initial URL hash/query view applied synchronously (including legacy route redirects)
+  // Initial URL hash/query view applied synchronously (including legacy route redirects & ?q= pre-fill ONLY)
+  const searchParams = new URLSearchParams(globalThis.window?.location?.search || '');
   const hashView = String(globalThis.window?.location?.hash || '').replace(/^#/, '');
-  const queryView = new URLSearchParams(globalThis.window?.location?.search || '').get('view');
+  const queryView = searchParams.get('view');
   const routedStart = resolveLegacyViewRoute(queryView || hashView || 'console');
   if (routedStart.openAdvancedDiagnostics && $('details-advanced-diagnostics')) {
     $('details-advanced-diagnostics').open = true;
   }
   navigateToView(routedStart.view, { useTransition: false, updateHash: false });
+  const prefillQ = String(searchParams.get('q') || '').trim().slice(0, MAX_QUERY_PREFILL_LEN);
+  if (prefillQ && $('quick-triage-question')) {
+    setWorkbenchMode('single');
+    $('quick-triage-question').value = prefillQ;
+  }
+  if (searchParams.get('paste') === '1') {
+    if ($('instant-lint-card')) $('instant-lint-card').hidden = false;
+    setLintMode('paste');
+  } else if (searchParams.get('lint') === '1') {
+    if ($('instant-lint-card')) $('instant-lint-card').hidden = false;
+    setLintMode('tab');
+  }
   updateTopbarProviderPill();
 
   // Primary 4-View Navigation & Topbar Actions
@@ -3256,21 +4447,255 @@ export async function initConsole({
     if (val) selectUniverseNodeFromJump(val);
   });
 
-  // Zero-Key Quick Guide Check (progressive disclosure)
+  // Zero-Key Quick Guide Check (progressive disclosure + 3-mode paste check)
   $('btn-instant-lint')?.addEventListener('click', () => {
     const card = $('instant-lint-card');
     if (!card) return;
     card.hidden = !card.hidden;
+    state.lintDetailsOpen = !card.hidden;
     if (!card.hidden) {
       card.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
     }
   });
   $('btn-close-instant-lint')?.addEventListener('click', () => {
     const card = $('instant-lint-card');
-    if (card) card.hidden = true;
+    if (card) {
+      if (state.activeTheaterEl === card) exitActiveTheater();
+      card.hidden = true;
+    }
+    state.lintDetailsOpen = false;
   });
+  $('lint-mode-tab')?.addEventListener('click', () => setLintMode('tab'));
+  $('lint-mode-paste')?.addEventListener('click', () => setLintMode('paste'));
+  $('lint-mode-samples')?.addEventListener('click', () => setLintMode('samples'));
   $('btn-lint-open-tab')?.addEventListener('click', () => {
     runInstantLintOnOpenTab().catch(() => {});
+  });
+  $('btn-lint-paste-run')?.addEventListener('click', () => {
+    runInstantLintPaste();
+  });
+  $('btn-lint-fetch-url')?.addEventListener('click', () => {
+    runInstantLintFetchUrl().catch(() => {});
+  });
+
+  // Theater / Maximize & Layout Splitters / Collapse / Density / Font Scale
+  $('btn-maximize-lint')?.addEventListener('click', () => toggleTheaterPanel($('instant-lint-card'), $('btn-maximize-lint')));
+  $('btn-maximize-universe')?.addEventListener('click', () => toggleTheaterPanel($('universe-panel'), $('btn-maximize-universe')));
+  $('btn-maximize-summary')?.addEventListener('click', () => toggleTheaterPanel($('reports-summary-panel'), $('btn-maximize-summary')));
+  $('btn-maximize-patterns')?.addEventListener('click', () =>
+    toggleTheaterPanel($('pattern-summary-container'), $('btn-maximize-patterns'), { labelMaximize: 'Maximize Table' })
+  );
+  $('btn-maximize-inspector')?.addEventListener('click', () =>
+    toggleTheaterPanel($('quote-inspector-modal'), $('btn-maximize-inspector'))
+  );
+
+  $('btn-reset-layout')?.addEventListener('click', resetLayoutPrefs);
+  $('btn-settings-reset-layout')?.addEventListener('click', resetLayoutPrefs);
+
+  $('btn-collapse-console-left')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, consoleLeftCollapsed: true, consoleRightCollapsed: false }, { save: true });
+  });
+  $('btn-restore-console-left')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, consoleLeftCollapsed: false }, { save: true });
+  });
+  $('btn-collapse-console-right')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, consoleRightCollapsed: true, consoleLeftCollapsed: false }, { save: true });
+  });
+  $('btn-restore-console-right')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, consoleRightCollapsed: false }, { save: true });
+  });
+  $('btn-collapse-sky-inspector')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, skyInspectorCollapsed: true }, { save: true });
+    syncActiveUniverseCanvases();
+  });
+  $('btn-restore-sky-inspector')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, skyInspectorCollapsed: false }, { save: true });
+    syncActiveUniverseCanvases();
+  });
+
+  $('select-density')?.addEventListener('change', () => {
+    state.dirtyBeforeHydration.layout = true;
+    applyLayoutToDom({ ...state.layout, density: $('select-density').value }, { save: true });
+  });
+  for (const btn of document.querySelectorAll('[data-font-scale-choice]')) {
+    btn.addEventListener('click', () => {
+      state.dirtyBeforeHydration.layout = true;
+      applyLayoutToDom({ ...state.layout, fontScale: btn.dataset.fontScaleChoice }, { save: true });
+    });
+  }
+
+  for (const [secId, key] of [
+    ['details-report-brief', 'brief'],
+    ['details-report-charts', 'charts'],
+    ['details-report-patterns', 'patterns'],
+    ['details-raw-markdown', 'markdown'],
+  ]) {
+    $(secId)?.addEventListener('toggle', () => {
+      if (!state.hydrated) return;
+      const open = Boolean($(secId)?.open);
+      state.layout = {
+        ...state.layout,
+        openSections: { ...state.layout.openSections, [key]: open },
+      };
+      persistLocalPref(STORAGE_LAYOUT_KEY, state.layout);
+    });
+  }
+
+  const bindSplitter = (id, { orientation, min, max, step, shiftStep, defaultVal, containerId, getVal, setVal }) => {
+    const el = $(id);
+    if (!el) return;
+    let dragActive = false;
+    el.addEventListener('keydown', (ev) => {
+      const cur = getVal();
+      let next = cur;
+      if (orientation === 'vertical') {
+        if (ev.key === 'ArrowLeft') next = cur - (ev.shiftKey ? shiftStep : step);
+        else if (ev.key === 'ArrowRight') next = cur + (ev.shiftKey ? shiftStep : step);
+        else if (ev.key === 'Home') next = min;
+        else if (ev.key === 'End') next = max;
+        else return;
+      } else {
+        if (ev.key === 'ArrowUp') next = cur - (ev.shiftKey ? shiftStep : step);
+        else if (ev.key === 'ArrowDown') next = cur + (ev.shiftKey ? shiftStep : step);
+        else if (ev.key === 'Home') next = min;
+        else if (ev.key === 'End') next = max;
+        else return;
+      }
+      ev.preventDefault?.();
+      state.dirtyBeforeHydration.layout = true;
+      setVal(clampNum(next, min, max, defaultVal), true);
+    });
+    el.addEventListener('dblclick', () => {
+      state.dirtyBeforeHydration.layout = true;
+      setVal(defaultVal, true);
+    });
+    el.addEventListener('pointerdown', (ev) => {
+      dragActive = true;
+      el.classList?.add?.('is-dragging');
+      el.setPointerCapture?.(ev.pointerId);
+    });
+    el.addEventListener('pointermove', (ev) => {
+      if (!dragActive) return;
+      const box = $(containerId);
+      const rect = box?.getBoundingClientRect?.();
+      if (!rect) return;
+      let val;
+      if (orientation === 'vertical') {
+        val = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+      } else {
+        val = ev.clientY - rect.top;
+      }
+      state.dirtyBeforeHydration.layout = true;
+      setVal(clampNum(val, min, max, defaultVal), false);
+    });
+    const finishDrag = (ev, persist) => {
+      if (!dragActive) return;
+      dragActive = false;
+      el.classList?.remove?.('is-dragging');
+      try {
+        el.releasePointerCapture?.(ev.pointerId);
+      } catch {}
+      if (persist) persistLocalPref(STORAGE_LAYOUT_KEY, state.layout);
+    };
+    el.addEventListener('pointerup', (ev) => finishDrag(ev, true));
+    el.addEventListener('pointercancel', (ev) => finishDrag(ev, false));
+  };
+
+  bindSplitter('splitter-console', {
+    orientation: 'vertical',
+    min: 32,
+    max: 68,
+    step: 2,
+    shiftStep: 10,
+    defaultVal: DEFAULT_LAYOUT.consoleSplitPct,
+    containerId: 'console-grid',
+    getVal: () => state.layout.consoleSplitPct,
+    setVal: (v, save) => applyLayoutToDom({ ...state.layout, consoleSplitPct: Math.round(v) }, { save }),
+  });
+  bindSplitter('splitter-sky', {
+    orientation: 'vertical',
+    min: 45,
+    max: 82,
+    step: 2,
+    shiftStep: 10,
+    defaultVal: DEFAULT_LAYOUT.skySplitPct,
+    containerId: 'sky-shell',
+    getVal: () => state.layout.skySplitPct,
+    setVal: (v, save) => applyLayoutToDom({ ...state.layout, skySplitPct: Math.round(v) }, { save }),
+  });
+  bindSplitter('splitter-minimap', {
+    orientation: 'horizontal',
+    min: 180,
+    max: 520,
+    step: 20,
+    shiftStep: 60,
+    defaultVal: DEFAULT_LAYOUT.miniMapHeightPx,
+    containerId: 'mini-universe-stage',
+    getVal: () => state.layout.miniMapHeightPx,
+    setVal: (v, save) => applyLayoutToDom({ ...state.layout, miniMapHeightPx: Math.round(v) }, { save }),
+  });
+
+  // Inspector Filter Report to Product button
+  $('btn-inspector-filter-product')?.addEventListener('click', () => {
+    const slug = $('btn-inspector-filter-product')?.dataset?.productSlug || '';
+    if (!slug) return;
+    navigateToView('reports');
+    applyCrossFilter({ product: slug, focusCases: true });
+  });
+
+  // Permission remediation inline card (requestPermissions synchronously in click handler!)
+  $('btn-grant-site-access')?.addEventListener('click', () => {
+    const origins = state.pendingPermissionOrigins.length
+      ? state.pendingPermissionOrigins
+      : ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'];
+    requestOriginsFromGesture(origins).then((granted) => {
+      if (granted) {
+        hidePermissionRemediationCard();
+        showTransientToast('Site access granted.');
+        refreshActiveTabContext({ fromUserGesture: true });
+      } else {
+        showPermissionRemediationCard(
+          origins,
+          'Site access was declined — grant it later in Browser Extensions or paste text directly below.'
+        );
+      }
+    });
+  });
+  $('btn-switch-paste-mode')?.addEventListener('click', () => {
+    hidePermissionRemediationCard();
+    if ($('instant-lint-card')) $('instant-lint-card').hidden = false;
+    setLintMode('paste');
+    $('input-lint-text')?.focus?.();
+  });
+
+  // Toast Undo button + hover/focus pause
+  const toastEl = $('studio-live-toast');
+  if (toastEl) {
+    toastEl.addEventListener('mouseenter', () => { state.toastTimerPaused = true; });
+    toastEl.addEventListener('focusin', () => { state.toastTimerPaused = true; });
+    toastEl.addEventListener('mouseleave', () => {
+      state.toastTimerPaused = false;
+      if (state.toastUndoEntry) scheduleToastDismiss(3200);
+    });
+    toastEl.addEventListener('focusout', () => {
+      state.toastTimerPaused = false;
+      if (state.toastUndoEntry) scheduleToastDismiss(3200);
+    });
+  }
+  $('btn-toast-undo')?.addEventListener('click', async () => {
+    const entry = state.toastUndoEntry;
+    if (!entry || !state.activeRun || state.activeRun.runId !== entry.runId) {
+      hideTransientToast();
+      return;
+    }
+    hideTransientToast();
+    await applyCaseReviewDecision(state.activeRun, entry.caseIds, 'RESET_TO_MODEL', '', 'Undo');
   });
   $('btn-copy-lint-checklist')?.addEventListener('click', async () => {
     const btn = $('btn-copy-lint-checklist');
@@ -3359,7 +4784,7 @@ export async function initConsole({
 
   $('select-provider-preset')?.addEventListener('change', () => {
     state.dirtyBeforeHydration.provider = true;
-    state.providerProbedOk = false;
+    state.providerProbedOk = null;
     const preset = PROVIDER_PRESETS[$('select-provider-preset').value];
     if (preset) {
       $('input-base-url').value = preset.baseUrl;
@@ -3430,7 +4855,7 @@ export async function initConsole({
         setProviderAlert(`Connected (${res.elapsedMs} ms), but model ${cfg.model} was not found on this provider.`, 'warn');
       } else {
         state.providerProbedOk = false;
-        setStatusPill($('provider-pill'), 'Set up AI Key', 'danger');
+        updateTopbarProviderPill();
         setProviderAlert(
           `${res.errorMessage || 'Could not reach AI provider (HTTP ' + res.httpStatus + ')'}${res.diagnosticNote ? ' — ' + res.diagnosticNote : ''}`,
           'danger'
@@ -3463,6 +4888,10 @@ export async function initConsole({
     } catch (err) {
       setWorkbenchFeedback(`Auto-discover sample error: ${err.message}`, 'danger');
     }
+  });
+
+  $('input-forum-urls')?.addEventListener('input', () => {
+    syncBatchVersionQueueFromReceipts(state.readyForumReceipts);
   });
 
   $('btn-capture-forum-tab')?.addEventListener('click', async () => {
@@ -3533,6 +4962,18 @@ export async function initConsole({
         return;
       }
       const forumUrls = parseUrlLinesSync('input-forum-urls');
+      const flaggedTopics = syncBatchVersionQueueFromReceipts(state.readyForumReceipts);
+      const unresolvedTopics = flaggedTopics.filter(
+        (t) => !state.resolvedForumVersionsByUrl[t.sourceUrl]
+      );
+      if (unresolvedTopics.length > 0) {
+        $('batch-version-queue')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+        setWorkbenchFeedback(
+          `Confirm product versions for ${unresolvedTopics.length} forum post${unresolvedTopics.length === 1 ? '' : 's'} below (or click Skip), then click Start Audit.`,
+          'warn'
+        );
+        return;
+      }
       const officialUrls = parseUrlLinesSync('input-official-urls');
       const autoScout = $('input-auto-scout').checked;
       const neededOrigins = [cfg.originPattern];
@@ -3562,6 +5003,7 @@ export async function initConsole({
       if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
       setWorkbenchFeedback('Starting analysis against official Zebra guides…', 'ok');
 
+      const resolvedVersionsCopy = { ...state.resolvedForumVersionsByUrl };
       const finished = await orchestrator.startRun({
         goal: goalVal,
         productScope: getSelectedProductsSync(),
@@ -3570,6 +5012,7 @@ export async function initConsole({
         explicitConsent: $('input-public-consent').checked,
         forumUrls,
         officialUrls,
+        resolvedForumVersionsByUrl: resolvedVersionsCopy,
         snapshotInputs: { forumSnapshots: matchingSnapshots },
         budget: {
           maxCases: Number($('input-max-cases').value) || 10,
@@ -3580,8 +5023,17 @@ export async function initConsole({
         autoScoutTechDocs: autoScout,
         hookConfig: state.hookConfig,
       });
+      state.resolvedForumVersionsByUrl = {};
+      state.flaggedForumQueue = [];
+      renderBatchVersionQueue([]);
       await applyRunToUi(finished);
     } catch (err) {
+      if (err instanceof TypeError || /failed to fetch/i.test(String(err?.message || ''))) {
+        showPermissionRemediationCard(
+          ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'],
+          'Network fetch was blocked or site access is missing. Allow site access or paste text directly.'
+        );
+      }
       setWorkbenchFeedback(`Could not start audit: ${err.message}`, 'danger');
     } finally {
       updateLaunchButtonsDisabledState();
@@ -3662,6 +5114,18 @@ export async function initConsole({
       }
       const cfg = readProviderFormSync();
       const forumUrls = parseUrlLinesSync('input-forum-urls');
+      const flaggedTopics = syncBatchVersionQueueFromReceipts(state.readyForumReceipts);
+      const unresolvedTopics = flaggedTopics.filter(
+        (t) => !state.resolvedForumVersionsByUrl[t.sourceUrl]
+      );
+      if (unresolvedTopics.length > 0) {
+        $('batch-version-queue')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+        setWorkbenchFeedback(
+          `Confirm product versions for ${unresolvedTopics.length} forum post${unresolvedTopics.length === 1 ? '' : 's'} below (or click Skip), then click Start Audit.`,
+          'warn'
+        );
+        return;
+      }
       const officialUrls = parseUrlLinesSync('input-official-urls');
       const granted = await requestOriginsFromGesture([
         cfg.originPattern,
@@ -3764,31 +5228,144 @@ export async function initConsole({
     );
   });
 
-  // Case Filters & Pagination
+  // Case Filters, Search, Sort, Page-Size, Batch Actions & Pagination
   for (const btn of document.querySelectorAll('#case-filter-bar [data-case-filter]')) {
     btn.addEventListener('click', () => {
       state.caseFilter = btn.dataset.caseFilter || 'ALL';
+      state.caseAnswerabilityFilter = 'ALL';
       state.casePage = 0;
-      for (const b of document.querySelectorAll('#case-filter-bar [data-case-filter]')) {
-        b.classList.toggle('btn-primary', b === btn);
+      resetKeyboardCaseFocus();
+      syncCaseFilterButtonsDom();
+      if (state.activeRun) {
+        const patterns = synthesizeCrossCasePatterns(state.activeRun.caseLedger, state.activeRun.humanReviews);
+        renderAnalyticsChartsSvg(state.activeRun, patterns);
+        renderExecutiveBriefDom($('editorial-preview-summary'), state.activeRun, {
+          onLoadShowcase: loadBuiltinShowcaseAction,
+        });
       }
       renderCaseCards(state.activeRun);
     });
   }
 
+  $('input-case-search')?.addEventListener('input', () => {
+    const val = String($('input-case-search')?.value || '');
+    if ($('btn-clear-case-search')) $('btn-clear-case-search').hidden = val.length === 0;
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      searchDebounceTimer = null;
+      state.caseSearchQuery = val;
+      state.casePage = 0;
+      resetKeyboardCaseFocus();
+      renderCaseCards(state.activeRun);
+    }, 120);
+  });
+  $('btn-clear-case-search')?.addEventListener('click', () => {
+    if ($('input-case-search')) $('input-case-search').value = '';
+    if ($('btn-clear-case-search')) $('btn-clear-case-search').hidden = true;
+    state.caseSearchQuery = '';
+    state.casePage = 0;
+    resetKeyboardCaseFocus();
+    renderCaseCards(state.activeRun);
+  });
+  $('select-case-sort')?.addEventListener('change', () => {
+    state.caseSort = $('select-case-sort').value || 'priority';
+    state.casePage = 0;
+    resetKeyboardCaseFocus();
+    renderCaseCards(state.activeRun);
+  });
+  $('select-case-page-size')?.addEventListener('change', () => {
+    const raw = $('select-case-page-size').value;
+    state.casePageSize = raw === 'all' ? 'all' : Number(raw) || 10;
+    state.casePage = 0;
+    resetKeyboardCaseFocus();
+    renderCaseCards(state.activeRun);
+  });
+
+  $('btn-batch-retain')?.addEventListener('click', async () => {
+    const ids = [...state.selectedCaseIds];
+    state.selectedCaseIds.clear();
+    await applyCaseReviewDecision(state.activeRun, ids, 'RETAIN_CURRENT_DOCS', '', 'Keep Docs Unchanged');
+  });
+  $('btn-batch-engineering')?.addEventListener('click', async () => {
+    const ids = [...state.selectedCaseIds];
+    state.selectedCaseIds.clear();
+    await applyCaseReviewDecision(state.activeRun, ids, 'NEEDS_ENGINEERING_CHECK', '', 'Needs Engineering Check');
+  });
+  const batchExportMdBtn = $('btn-batch-export');
+  if (batchExportMdBtn) {
+    batchExportMdBtn.textContent = 'Export Selected (MD)';
+    batchExportMdBtn.addEventListener('click', () => {
+      if (!state.activeRun || !state.selectedCaseIds.size) return;
+      const subset = {
+        ...state.activeRun,
+        caseLedger: (state.activeRun.caseLedger || []).filter((c) => state.selectedCaseIds.has(c.id)),
+      };
+      triggerDownload(
+        `zebra-selected-${subset.caseLedger.length}-cases.md`,
+        buildHarnessMarkdownReport(subset),
+        'text/markdown;charset=utf-8'
+      );
+    });
+    if (!$('btn-batch-export-csv') && batchExportMdBtn.parentNode?.insertBefore) {
+      const batchExportCsvBtn = makeEl('button', 'btn-sm', 'Export Selected (CSV)');
+      batchExportCsvBtn.id = 'btn-batch-export-csv';
+      batchExportCsvBtn.type = 'button';
+      batchExportCsvBtn.addEventListener('click', () => {
+        if (!state.activeRun || !state.selectedCaseIds.size) return;
+        const subset = {
+          ...state.activeRun,
+          caseLedger: (state.activeRun.caseLedger || []).filter((c) => state.selectedCaseIds.has(c.id)),
+        };
+        triggerDownload(
+          `zebra-selected-${subset.caseLedger.length}-cases.csv`,
+          buildHarnessCsv(subset),
+          'text/csv;charset=utf-8'
+        );
+      });
+      batchExportMdBtn.parentNode.insertBefore(batchExportCsvBtn, batchExportMdBtn.nextSibling);
+    }
+  }
+  $('btn-batch-clear')?.addEventListener('click', () => {
+    state.selectedCaseIds.clear();
+    updateBatchToolbar();
+    renderCaseCards(state.activeRun);
+  });
+
   $('btn-prev-page')?.addEventListener('click', () => {
     if (state.casePage > 0) {
       state.casePage -= 1;
+      resetKeyboardCaseFocus();
       renderCaseCards(state.activeRun);
     }
   });
 
   $('btn-next-page')?.addEventListener('click', () => {
     state.casePage += 1;
+    resetKeyboardCaseFocus();
     renderCaseCards(state.activeRun);
   });
 
   $('btn-close-inspector')?.addEventListener('click', closeQuoteInspectorModal);
+
+  // Chromium 120-133 <dialog> backdrop click fallback via bounding rect (never e.target === modal!)
+  const inspectorModal = $('quote-inspector-modal');
+  if (inspectorModal) {
+    inspectorModal.addEventListener('cancel', (ev) => {
+      ev.preventDefault?.();
+      closeQuoteInspectorModal();
+    });
+    inspectorModal.addEventListener('pointerdown', (ev) => {
+      if (!(inspectorModal.open || inspectorModal.hasAttribute?.('open'))) return;
+      const rect = inspectorModal.getBoundingClientRect?.();
+      if (!rect) return;
+      const outside =
+        ev.clientX < rect.left ||
+        ev.clientX > rect.right ||
+        ev.clientY < rect.top ||
+        ev.clientY > rect.bottom;
+      if (outside) closeQuoteInspectorModal();
+    });
+  }
 
   // Settings Card 3: Local Storage & Backup
   $('btn-check-storage')?.addEventListener('click', async () => {
@@ -3913,20 +5490,68 @@ export async function initConsole({
       },
       { signal: uiLifecycleController.signal }
     );
+    document.addEventListener(
+      'keydown',
+      (ev) => {
+        if (ev.key === 'Escape') {
+          const outcome = handleGlobalEscapeKey();
+          if (outcome === 'modal' || outcome === 'theater') {
+            ev.preventDefault?.();
+          }
+          hideUniverseHoverCard();
+          return;
+        }
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        const modal = $('quote-inspector-modal');
+        if (modal && (modal.open || modal.hasAttribute?.('open'))) return;
+        const activeTag = String(ev.target?.tagName || '').toUpperCase();
+        if (
+          activeTag === 'INPUT' ||
+          activeTag === 'TEXTAREA' ||
+          activeTag === 'SELECT' ||
+          ev.target?.isContentEditable
+        ) {
+          return;
+        }
+        if (ev.key === '/' && state.activeView === 'reports') {
+          ev.preventDefault?.();
+          $('input-case-search')?.focus?.();
+        } else if ((ev.key === 'j' || ev.key === 'k') && state.activeView === 'reports') {
+          const cards = [...(document.querySelectorAll?.('.case-card') || [])];
+          if (!cards.length) return;
+          ev.preventDefault?.();
+          const delta = ev.key === 'j' ? 1 : -1;
+          state.keyboardCaseIdx = Math.max(0, Math.min(cards.length - 1, state.keyboardCaseIdx + delta));
+          cards.forEach((el, idx) => el.classList?.toggle?.('is-keyboard-focus', idx === state.keyboardCaseIdx));
+          cards[state.keyboardCaseIdx]?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+        }
+      },
+      { signal: uiLifecycleController.signal }
+    );
+  }
+  if (globalThis.window?.addEventListener) {
+    window.addEventListener('scroll', hideUniverseHoverCard, {
+      passive: true,
+      signal: uiLifecycleController.signal,
+    });
   }
 
   onPhase1Ready?.();
 
   // ===== PHASE 2: ASYNC HYDRATION (RESPECTS dirtyBeforeHydration FLAGS) =====
-  const [savedApp, savedHooks, savedConsent, loadedProvider] = await Promise.all([
+  const [savedApp, savedHooks, savedConsent, savedLayout, loadedProvider] = await Promise.all([
     loadPrefFn(STORAGE_APPEARANCE_KEY, { theme: 'klein', scheme: 'light' }),
     loadPrefFn(STORAGE_HOOK_CFG_KEY, {}),
     loadPrefFn(STORAGE_PUBLIC_CONSENT_KEY, false),
+    loadPrefFn(STORAGE_LAYOUT_KEY, DEFAULT_LAYOUT),
     loadProviderFn(),
   ]);
 
   if (!state.dirtyBeforeHydration.appearance) {
     applyAppearance({ ...savedApp, save: false });
+  }
+  if (!state.dirtyBeforeHydration.layout) {
+    applyLayoutToDom(savedLayout, { save: false });
   }
 
   state.hookConfig = normalizeHookConfig(savedHooks);

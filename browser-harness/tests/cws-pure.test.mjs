@@ -35,8 +35,9 @@ function assertPngIhdrDimensions(filePath, expectedSize) {
 
 function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '0.60.0');
+  assert.equal(manifest.version, '0.61.0');
   assert.equal(manifest.name, 'Zebra TechDocs Assistant');
+  assert.equal(manifest.action?.default_popup, 'popup.html');
   assert.equal(manifest.key, undefined);
   assert.equal(manifest.host_permissions, undefined);
   assert.deepEqual(manifest.optional_host_permissions, EXPECTED_OPT_HOSTS);
@@ -57,6 +58,19 @@ function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.equal(fs.existsSync(path.join(unpackedDir, 'doc-linter.mjs')), true, 'Expected doc-linter.mjs in store archive');
   assert.equal(fs.existsSync(path.join(unpackedDir, 'universe-model.mjs')), true, 'Expected universe-model.mjs in store archive');
   assert.equal(fs.existsSync(path.join(unpackedDir, 'universe-canvas.mjs')), true, 'Expected universe-canvas.mjs in store archive');
+  for (const rel of ['popup.html', 'popup.css', 'popup.js', 'archive-detect.mjs', 'word-diff.mjs']) {
+    assert.equal(fs.existsSync(path.join(unpackedDir, rel)), true, `Expected ${rel} in store archive`);
+  }
+  const allEntries = [];
+  const countFiles = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) countFiles(full);
+      else allEntries.push(full);
+    }
+  };
+  countFiles(unpackedDir);
+  assert.equal(allEntries.length, 46, `Expected exact 46 entries in store archive, got ${allEntries.length}`);
   for (const sz of ['16', '32', '48', '128']) {
     const iconPath = path.join(unpackedDir, manifest.icons[sz]);
     assert.ok(fs.existsSync(iconPath), `Missing icon-${sz}`);
@@ -88,7 +102,7 @@ function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.ok(html.includes('gemini-2.5-flash'));
 }
 
-test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.60.0 MV3 compliance', () => {
+test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.61.0 MV3 compliance', () => {
   const scratchA = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-a-'));
   const scratchB = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-b-'));
   const unpacked = path.join(scratchA, 'ext');
@@ -107,7 +121,7 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v0.60.0-cws.zip') && fs.existsSync(zipA), `Expected v0.60.0 CWS Pure ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.61.0-cws.zip') && fs.existsSync(zipA), `Expected v0.61.0 CWS Pure ZIP: ${zipA}`);
     assert.ok(fs.existsSync(path.join(scratchA, 'SHA256SUMS')), 'Expected SHA256SUMS alongside CWS ZIP');
 
     const shaA = crypto.createHash('sha256').update(fs.readFileSync(zipA)).digest('hex');
@@ -139,7 +153,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
   fs.mkdirSync(unpacked, { recursive: true });
 
   try {
-    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.60.0-cws.zip\n';
+    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.61.0-cws.zip\n';
     fs.writeFileSync(path.join(scratchA, 'SHA256SUMS'), sentinelSums, 'utf8');
 
     const script = path.join(harnessRoot, 'scripts', 'build_cws_release.py');
@@ -154,7 +168,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v0.60.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.60.0 Firefox ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.61.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.61.0 Firefox ZIP: ${zipA}`);
 
     // --firefox must NOT clobber existing SHA256SUMS or create one in scratchB
     assert.equal(fs.readFileSync(path.join(scratchA, 'SHA256SUMS'), 'utf8'), sentinelSums);

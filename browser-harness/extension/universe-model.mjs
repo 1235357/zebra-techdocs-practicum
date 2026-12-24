@@ -1,5 +1,5 @@
 // Pure data projection, plain-English formatters, display sanitizer, and 3D Knowledge Map
-// graph builder for Zebra TechDocs Assistant v0.60.0.
+// graph builder for Zebra TechDocs Assistant v0.61.0.
 // Zero DOM, zero Canvas, zero window globals — safe in browsers, workers, and Node tests.
 
 import {
@@ -208,6 +208,13 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   [/STATE_TROUBLESHOOTING_VERIFICATION/gi, 'State & Troubleshooting Steps'],
   [/EXACT_EDITION_CANDIDATE/gi, 'exact-version guide'],
   [/PATCH_FAMILY_UNVERIFIED|FAMILY_EDITION_UNVERIFIED/gi, 'unverified version family'],
+  [/MINOR_LINE_PATCH_MATCH|MINOR_LINE_PATCH/gi, 'minor-line patch match'],
+  [/ARCHIVE_REDIRECT_WITH_CONTENT/gi, 'archived guide page'],
+  [/ARCHIVE_REDIRECT_STUB/gi, 'archive redirect stub'],
+  [/MULTIPLE_VERSIONS_NEEDS_SELECTION/gi, 'choose version'],
+  [/VERSION_UNKNOWN_OR_MULTIPLE|VERSION_UNKNOWN/gi, 'version needed'],
+  [/REOPEN_DOC_REVIEW/gi, 'reopened for review'],
+  [/RESET_TO_MODEL/gi, 'reset to assistant verdict'],
   [
     /PATH_CONTENT_VERSION_MISMATCH|MULTIPLE_CONTENT_LABELS_REVIEW_REQUIRED|BODY_EDITION_MARKER_MISSING|LABEL_NOT_FOUND|CHANGED_SOURCE_REVIEW_REQUIRED/gi,
     'version label check needed',
@@ -363,13 +370,135 @@ const SHORT_GUIDE_HEADINGS = Object.freeze({
   'receive the get_config result': 'GET_CONFIG Sample',
 });
 
+const KNOWN_API_SHORT_LABELS = Object.freeze({
+  GET_SCANNER_STATUS: 'Scanner Status',
+  GET_DATAWEDGE_STATUS: 'DataWedge Status',
+  ENUMERATE_SCANNERS: 'Enumerate Scanners',
+  REGISTER_FOR_NOTIFICATION: 'Notifications',
+  SET_IGNORE_DISABLED_PROFILES: 'Ignore Disabled',
+  GET_PROFILES_LIST: 'Profiles List',
+  GET_CONFIG: 'Get Config',
+  SET_CONFIG: 'Set Config',
+  RESET_CONFIG: 'Reset Config',
+  SOFT_SCAN_TRIGGER: 'Soft Scan',
+  SCANNER_INPUT_PLUGIN: 'Scanner Plugin',
+  SWITCH_SCANNER_PARAMS: 'Scanner Params',
+  SUSPEND_PLUGIN: 'Suspend Plugin',
+  RESUME_PLUGIN: 'Resume Plugin',
+});
+
+const MASHED_SLUG_LABELS = Object.freeze({
+  registerfornotification: 'Register Notify',
+  getscannerstatus: 'Scanner Status',
+  getdatawedgestatus: 'DataWedge Status',
+  enumeratescanners: 'Enumerate Scanners',
+  setignoredisabledprofiles: 'Ignore Disabled',
+  getprofileslist: 'Profiles List',
+  softscantrigger: 'Soft Scan',
+  scannerinputplugin: 'Scanner Plugin',
+  switchscannerparams: 'Scanner Params',
+  suspendplugin: 'Suspend Plugin',
+  resumeplugin: 'Resume Plugin',
+  getconfig: 'Get Config',
+  setconfig: 'Set Config',
+  resetconfig: 'Reset Config',
+});
+
+const TRAILING_STOP_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'to',
+  'of',
+  'for',
+  'with',
+  'in',
+  'on',
+  'and',
+  'or',
+  'by',
+  'at',
+  'from',
+]);
+
+const GENERIC_GUIDE_HEADINGS = new Set([
+  'syntax',
+  'fullscreen',
+  'overview',
+  'parameters',
+  'return values',
+  'examples',
+  'notes',
+  'configuration',
+  'usage',
+  'description',
+  'settings',
+  'general',
+  'setup',
+  'introduction',
+  'details',
+]);
+
+function splitMashedAndCamelTokens(raw) {
+  let out = String(raw || '');
+  for (const [slug, label] of Object.entries(MASHED_SLUG_LABELS)) {
+    out = out.replace(new RegExp(`\\b${slug}\\b`, 'gi'), label);
+  }
+  out = out
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
+  return out;
+}
+
+function stripTrailingStopWords(text) {
+  const words = String(text || '')
+    .trim()
+    .replace(/\s*[·:–—-]\s*$/, '')
+    .split(/\s+/)
+    .filter(Boolean);
+  while (
+    words.length > 1 &&
+    (words[words.length - 1] === '·' ||
+      TRAILING_STOP_WORDS.has(words[words.length - 1].toLowerCase().replace(/[^a-z]/g, '')))
+  ) {
+    words.pop();
+  }
+  return words.join(' ').replace(/\s*[·:–—-]\s*$/, '').trim();
+}
+
+function replaceKnownApiTokens(raw) {
+  let out = splitMashedAndCamelTokens(raw);
+  for (const [token, label] of Object.entries(KNOWN_API_SHORT_LABELS)) {
+    out = out.replace(new RegExp(`\\b${token}\\b`, 'gi'), label);
+  }
+  return out;
+}
+
+function isAdjudicableEvidenceLocal(ev) {
+  return ev?.sourceScope === 'EXACT_EDITION_CANDIDATE' || ev?.sourceScope === 'MINOR_LINE_PATCH';
+}
+
 function truncateShortLabel(raw, maxLen = 22) {
-  const clean = sanitizeVisibleDisplayText(raw);
+  const clean = replaceKnownApiTokens(sanitizeVisibleDisplayText(raw))
+    .replace(/^(?:How\s+to\s+|Using\s+|Can\s+I\s+|Why\s+(?:is|does|do)\s+)/i, '')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!clean) return '';
-  if (clean.length <= maxLen) return clean;
-  const slice = clean.slice(0, maxLen - 1);
-  const lastSpace = slice.lastIndexOf(' ');
-  return (lastSpace >= Math.floor(maxLen * 0.5) ? slice.slice(0, lastSpace) : slice).trim();
+  if (clean.length <= maxLen) return stripTrailingStopWords(clean);
+  const words = clean.split(' ').filter(Boolean);
+  let out = '';
+  for (const w of words) {
+    const candidate = out ? `${out} ${w}` : w;
+    if (candidate.length <= maxLen) {
+      out = candidate;
+    } else {
+      break;
+    }
+  }
+  if (out) return stripTrailingStopWords(out);
+  // Single word longer than maxLen: keep whole word when reasonably close to avoid ugly mid-token chops
+  return words[0].length <= maxLen + 4 ? words[0] : words[0].slice(0, maxLen);
 }
 
 function deriveShortQuestionLabel(caseEntry, fullLabel) {
@@ -396,32 +525,92 @@ function deriveShortQuestionLabel(caseEntry, fullLabel) {
   const rawEdition = String(caseEntry?.edition || '');
   const edMatch = rawEdition.match(/(\d+(?:\.\d+)?)/);
   const verToken = edMatch ? edMatch[1].replace(/\.0$/, '') : '';
-  const stripped = String(fullLabel || '')
+  const stripped = replaceKnownApiTokens(String(fullLabel || ''))
     .replace(
       /^(?:DataWedge|StageNow|Enterprise\s+Browser|Enterprise\s+Home\s+Screen|EHS|EMDK(?:\s+for\s+(?:\.NET\s*\/\s*)?Xamarin|\s+for\s+Android)?)\s*(?:v?\d+(?:\.\d+)*)?\s*[·:–—-]?\s*/i,
       ''
     )
+    .replace(/^(?:How\s+to\s+|Using\s+|Can\s+I\s+)/i, '')
     .trim();
   const head = shortProd ? (verToken ? `${shortProd} ${verToken}` : shortProd) : '';
   if (head && stripped) {
-    const budget = Math.max(8, 22 - head.length - 3);
-    return `${head} · ${truncateShortLabel(stripped, budget)}`;
+    const budget = Math.max(10, 22 - head.length - 3);
+    const tail = truncateShortLabel(stripped, budget);
+    const combined = tail ? `${head} · ${tail}` : head;
+    return combined.length <= 24 ? combined : tail || head;
   }
   return truncateShortLabel(fullLabel || head || 'Question', 22);
+}
+
+function urlLeafShortToken(rawUrl) {
+  try {
+    const parts = new URL(String(rawUrl || '')).pathname.split('/').filter(Boolean);
+    const leaf = parts.length > 2 ? parts[parts.length - 1] : '';
+    return leaf
+      ? splitMashedAndCamelTokens(leaf)
+          .replace(/[-_]+/g, ' ')
+          .replace(/\b\w/g, (ch) => ch.toUpperCase())
+      : '';
+  } catch {
+    return '';
+  }
+}
+
+function disambiguateDuplicateGuideLabels(nodes) {
+  const counts = new Map();
+  for (const n of nodes) {
+    if (n.kind !== 'guide' && n.kind !== 'quarantined') continue;
+    const key = String(n.shortLabel || '').trim().toLowerCase();
+    if (!key) continue;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  for (const n of nodes) {
+    if (n.kind !== 'guide' && n.kind !== 'quarantined') continue;
+    const key = String(n.shortLabel || '').trim().toLowerCase();
+    if (!key || (counts.get(key) || 0) < 2) continue;
+    const slug = productFromDocEntry({ url: n.url });
+    const prodPrefix = SHORT_PRODUCT_PREFIXES[slug] || '';
+    const leaf = urlLeafShortToken(n.url);
+    const candidate =
+      leaf && leaf.toLowerCase() !== key
+        ? truncateShortLabel(`${leaf} · ${n.shortLabel}`, 24)
+        : prodPrefix
+          ? truncateShortLabel(`${prodPrefix} · ${n.shortLabel}`, 24)
+          : n.shortLabel;
+    n.shortLabel = candidate || n.shortLabel;
+  }
 }
 
 function deriveShortGuideLabel(rawUrl, explicitHeading = '') {
   const cleanHeading = sanitizeVisibleDisplayText(explicitHeading);
   if (cleanHeading) {
-    const mapped = SHORT_GUIDE_HEADINGS[cleanHeading.toLowerCase()];
+    const lowerHeading = cleanHeading.toLowerCase();
+    const mapped = SHORT_GUIDE_HEADINGS[lowerHeading];
     if (mapped) return mapped;
-    return truncateShortLabel(cleanHeading, 22);
+    const headingLabel = truncateShortLabel(cleanHeading, 22);
+    if (GENERIC_GUIDE_HEADINGS.has(lowerHeading) || GENERIC_GUIDE_HEADINGS.has(headingLabel.toLowerCase())) {
+      const leaf = urlLeafShortToken(rawUrl);
+      const slug = productFromDocEntry({ url: rawUrl });
+      const prodPrefix = SHORT_PRODUCT_PREFIXES[slug] || '';
+      if (
+        leaf &&
+        leaf.toLowerCase() !== lowerHeading &&
+        !GENERIC_GUIDE_HEADINGS.has(leaf.toLowerCase()) &&
+        `${leaf} · ${headingLabel}`.length <= 24
+      ) {
+        return `${leaf} · ${headingLabel}`;
+      }
+      if (prodPrefix && `${prodPrefix} · ${headingLabel}`.length <= 24) {
+        return `${prodPrefix} · ${headingLabel}`;
+      }
+    }
+    return headingLabel;
   }
   try {
     const u = new URL(String(rawUrl || ''));
     const parts = u.pathname.split('/').filter(Boolean);
     const leafRaw = parts.length > 2 ? parts[parts.length - 1] : parts[0] || 'Official Guide';
-    const leafLabel = leafRaw
+    const leafLabel = splitMashedAndCamelTokens(leafRaw)
       .replace(/[-_]+/g, ' ')
       .replace(/\b\w/g, (ch) => ch.toUpperCase());
     return truncateShortLabel(leafLabel, 22);
@@ -858,22 +1047,32 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
     const primaryGuideUrl =
       c.proposedRevisionDraft?.targetUrl ||
       uniqueCits[0]?.url ||
-      (c.evidence || []).find((e) => e.sourceScope === 'EXACT_EDITION_CANDIDATE')?.url ||
+      (c.evidence || []).find((e) => isAdjudicableEvidenceLocal(e))?.url ||
       c.evidence?.[0]?.url ||
       null;
 
     const caseLabel = sanitizeVisibleDisplayText(
       c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question')
     ).slice(0, 72);
+    const patchNote = c.patchNote ? sanitizeVisibleDisplayText(c.patchNote) : null;
+    const archiveRedirectNotice = Boolean(c.archiveRedirectNotice);
+    const baseSubtitle = formatHumanEditionLabel(c.edition) || 'Official TechDocs Check';
+    const subtitleParts = [baseSubtitle];
+    if (c.evidenceMatchLevel === 'MINOR_LINE_PATCH') subtitleParts.push('Minor-line match');
+    if (archiveRedirectNotice) subtitleParts.push('Archived live redirect');
     const caseNode = {
       id: caseNodeId,
       kind: 'question',
       caseId: c.id,
+      productSlug: productFromDocEntry({ product: c.product, url: primaryGuideUrl }),
       isAdHoc,
       label: caseLabel,
       shortLabel: deriveShortQuestionLabel(c, caseLabel),
-      subtitle: formatHumanEditionLabel(c.edition) || 'Official TechDocs Check',
+      subtitle: subtitleParts.join(' · '),
       summary: cleanAnswer || sanitizeVisibleDisplayText(c.missingContext || disp.shortAction),
+      patchNote,
+      archiveRedirectNotice,
+      evidenceMatchLevel: c.evidenceMatchLevel || null,
       quoteSnippet: uniqueCits[0]?.quote ? sanitizeVisibleDisplayText(uniqueCits[0].quote) : null,
       revisionDiff,
       url: primaryGuideUrl,
@@ -1064,6 +1263,8 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
       lensTags: ['all', 'guides'],
     });
   });
+
+  disambiguateDuplicateGuideLabels(nodes);
 
   return {
     mode: 'live',

@@ -1,4 +1,5 @@
 import {officialLocator} from './official-document-intake.mjs';
+import {detectArchiveRedirect} from './archive-detect.mjs';
 const PRODUCTS={
  'datawedge':'datawedge',
  'enterprise-browser':'enterprise\\s+browser',
@@ -35,7 +36,8 @@ export function auditVersionLabelHtml(html,url,doc=globalThis.document){
   const navResult=assessVersionLabels(loc,navLabels);
   if(navResult.state!=='LABEL_NOT_FOUND')result=navResult;
  }
- return {...result,title:norm(t.content.querySelector('title')?.textContent).slice(0,500),provenance:'ACTUAL_VERSION_LABEL_AUDIT_NOT_ANSWER_SOURCE'};
+ const arch=detectArchiveRedirect(html);
+ return {...result,isArchiveRedirect:arch.isArchiveRedirect,archiveKind:arch.archiveKind,archiveTargetDomain:arch.archiveTargetDomain,visibleBodyTextLen:arch.visibleBodyTextLen,title:norm(t.content.querySelector('title')?.textContent).slice(0,500),provenance:'ACTUAL_VERSION_LABEL_AUDIT_NOT_ANSWER_SOURCE'};
 }
 export async function createVersionAuditReceipt(html,url,doc=globalThis.document){
  const result=auditVersionLabelHtml(html,url,doc);const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html)))].map(b=>b.toString(16).padStart(2,'0')).join('');return {...result,sourceDigest:digest,capturedAt:new Date().toISOString()};

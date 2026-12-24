@@ -70,7 +70,7 @@ test('all 4 deterministic rules catch exact real-world and synthetic Zebra guide
     codeSnippets: ['intent.getBundleExtra("com.symbol.datawedge.api.RESULT_GET_CONFIG")'],
   });
   assert.equal(symRes.status, 'NEEDS_REVIEW');
-  assert.equal(symRes.checksRun, 4);
+  assert.equal(symRes.checksRun, 8);
   assert.equal(symRes.counts.high, 1);
   assert.equal(symRes.findings[0].ruleId, 'symbol-name-mismatch');
 
@@ -334,9 +334,9 @@ test('LINT_SAMPLE_GUIDES and formatLintReportMarkdown produce plain-English zero
   const clearMd = formatLintReportMarkdown({
     url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/',
     status: 'CLEAR',
-    checksRun: 4,
+    checksRun: 8,
     findings: [],
   });
-  assert.match(clearMd, /All 4 checks clear/);
+  assert.match(clearMd, /All 8 checks clear/);
   assertZeroBannedJargon(clearMd, 'clear checklist');
 });

@@ -1,6 +1,30 @@
-// Zero-key deterministic guide checker for Zebra TechDocs Assistant v0.60.0.
+// Zero-key deterministic 8-rule guide checker for Zebra TechDocs Assistant v0.61.0.
 // Pure ES module: zero DOM globals required, zero network calls, zero external packages,
-// zero model key needed. Safe in browser side panels, workers, and Node unit tests.
+// zero model key needed. Safe in browser popups, side panels, workers, and Node unit tests.
+
+import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
+
+export const LINT_RULES_VERSION = '0.61.0';
+
+const ALL_RULE_IDS = Object.freeze([
+  'symbol-name-mismatch',
+  'edition-banner-mismatch',
+  'unpinned-latest-link',
+  'direction-field-conflict',
+  'copy-pasted-return-mismatch',
+  'stale-older-edition-link',
+  'archive-redirect-stub',
+  'type-declaration-mismatch',
+]);
+
+const HTML_OR_URL_ONLY_RULES = Object.freeze([
+  'edition-banner-mismatch',
+  'unpinned-latest-link',
+  'stale-older-edition-link',
+  'archive-redirect-stub',
+]);
+
+const CHROME_TAGS = Object.freeze(['header', 'nav', 'footer', 'aside', 'noscript', 'template']);
 
 const BLOCK_BOUNDARY_RE = /<\/?(?:p|div|li|tr|td|th|br|hr|h[1-6]|section|article|header|footer|pre|blockquote|ul|ol|table|thead|tbody|dt|dd)\b[^>]*>/gi;
 
@@ -10,21 +34,52 @@ const EDITION_BANNER_RE =
 const BARE_EDITION_RE = /^\s*v?(\d+)\.(\d+)(?:\.\d+)*\s*$/i;
 
 const URL_EDITION_RE = /\/(\d+)-(\d+)(?:\/|$)/;
+const URL_PRODUCT_RE = /^https:\/\/techdocs\.zebra\.com\/([a-z0-9-]+)\//i;
+const URL_LATEST_PAGE_RE = /^https:\/\/techdocs\.zebra\.com\/([a-z0-9-]+)\/latest(?:\/|$)/i;
+const URL_VERSIONED_PAGE_RE = /^https:\/\/techdocs\.zebra\.com\/([a-z0-9-]+)\/(\d+)-(\d+)(?:\/|$)/i;
+const URL_EOL_SKIP_RE = /migrat|upgrad|release|history|about/i;
 
-const DW_SYMBOL_RE = /\bcom\.symbol\.datawedge\.api\.([A-Z][A-Z0-9_]*)\b/g;
+const SYMBOL_RE = /\bcom\.symbol\.([a-z0-9_.]+)\.([A-Z][A-Z0-9_]*)\b/g;
 
-const LATEST_TECHDOCS_LINK_RE =
-  /^https:\/\/techdocs\.zebra\.com\/([a-z0-9-]+)\/latest(?:\/|$)/i;
+const DIRECTION_TARGET_GLOBAL_RE =
+  /\b(?:Target|Destination|Remote)\s+(?:URI|Path|Folder|URL)\b[\s\S]{0,360}\bfrom\s+the\s+device\s+to\s+(?:a\s+|the\s+)?(?:remote\s+)?(?:server|host|computer|system)\b/gi;
 
-const DIRECTION_UPLOAD_GLOBAL_RE =
-  /\bTarget\s+URI\b[\s\S]{0,420}\bfrom\s+the\s+device\s+to\s+a\s+remote\s+server\b|\b(?:upload|copy)\s+(?:a\s+|the\s+)?file\s+from\s+the\s+device\s+to\s+a\s+remote\s+(?:server|system)\b/gi;
+const SOURCE_RULE_GLOBAL_RE =
+  /\b(?:(?:parm\s+)?value\s+input\s+rules?|input\s+rules?)\s*[:\-–]?\s*[^.]{0,120}\b(?:uri|path)\s+of\s+the\s+source\s+file\b|\bstring\s+containing\s+the\s+(?:uri|path)\s+of\s+the\s+source\s+file\b/gi;
 
-const SOURCE_URI_RULE_GLOBAL_RE = /String\s+containing\s+the\s+URI\s+of\s+the\s+source\s+file/gi;
+const CONTRAST_CLAUSE_RE =
+  /\b(?:contrast\s+with|instead\s+of|unlike|whereas|compared\s+to)\b/i;
 
 const MIGRATION_TITLE_RE =
   /\bmigrat(?:e|ing|ion)\b.*\bfrom\b.*\bto\b|\bupgrad(?:e|ing)\s+from\b/i;
 
+const COPY_PASTE_RETURN_RE =
+  /Return\s+Values[\s\S]{0,200}Returns\s+(?:a\s+)?String\s+of\s+the\s+name\s+of\s+the\s+active\s+DataWedge\s+Profile[\s\S]{0,240}EXTRA\s+NAME\s*[:\s]+["']?com\.symbol\.datawedge\.api\.([A-Z0-9_]+)/gi;
+
+const EOL_CONTEXT_GUARD_RE =
+  /(?:support(?:ed)?\s+terminated|legacy|older\s+version|deprecated|removed\s+in|to\s+target|android\s+[4-9]|nougat|oreo|marshmallow|lollipop|kitkat|migrat|upgrad|release\s+note|version\s+history|prior\s+to|before\s+version)/i;
+
+const TYPE_PROSE_SCALAR_RE =
+  /\bas\s+a\s+(string|boolean|integer)\s+(?:extra|value)\b[\s\S]{0,260}?EXTRA\s+TYPE\s*[:\s]*\[?(Bundle|String\s+Array|Array|Object)\]?/gi;
+
+const TYPE_PROSE_BUNDLE_RE =
+  /\bas\s+a\s+(bundle)\b[\s\S]{0,260}?EXTRA\s+TYPE\s*[:\s]*\[?(String(?!\s+Array\b)|Boolean|Integer)\]?/gi;
+
+const EXTRA_DECL_RE =
+  /EXTRA\s+NAME\s*[:\s]+["']?([a-z0-9_.]+)["']?[\s\S]{0,120}?EXTRA\s+TYPE\s*[:\s]*\[?(Bundle|String(?!\s+Array\b)|Integer|Boolean)\]?/gi;
+
+const GET_EXTRA_CALL_RE =
+  /\b(get(?:String|Bundle|Int|Boolean|StringArray|ParcelableArrayList)Extra)\s*\(\s*["']([^"']+)["']/g;
+
+const EXPECTED_GETTERS = Object.freeze({
+  string: Object.freeze(['getStringExtra']),
+  bundle: Object.freeze(['getBundleExtra']),
+  integer: Object.freeze(['getIntExtra']),
+  boolean: Object.freeze(['getBooleanExtra']),
+});
+
 const DIRECTION_WINDOW_MAX_CHARS = 600;
+const MAX_UNPINNED_MEDIUM_LINKS = 10;
 
 function decodeHtmlEntities(raw) {
   return String(raw || '')
@@ -96,6 +151,12 @@ function extractUrlEdition(url) {
   return `${m[1]}.${m[2]}`;
 }
 
+function extractUrlMajor(url) {
+  const m = String(url || '').match(URL_EDITION_RE);
+  if (!m) return null;
+  return Number(m[1]);
+}
+
 function extractEditionFromText(text) {
   const source = normalizeWhitespace(text);
   if (!source) return null;
@@ -117,18 +178,19 @@ function classifyResultSymbol(name) {
   return null;
 }
 
-function collectDataWedgeResultSymbols(text) {
+function collectResultSymbols(text) {
   const found = new Map();
   const input = String(text || '');
-  DW_SYMBOL_RE.lastIndex = 0;
+  SYMBOL_RE.lastIndex = 0;
   let match;
-  while ((match = DW_SYMBOL_RE.exec(input)) !== null) {
-    const info = classifyResultSymbol(match[1]);
-    if (info && !found.has(info.name)) {
-      found.set(info.name, {
-        ...info,
-        fullName: `com.symbol.datawedge.api.${info.name}`,
-      });
+  while ((match = SYMBOL_RE.exec(input)) !== null) {
+    const pkg = match[1].toLowerCase();
+    const info = classifyResultSymbol(match[2]);
+    if (info) {
+      const fullName = `com.symbol.${pkg}.${info.name}`;
+      if (!found.has(fullName)) {
+        found.set(fullName, { ...info, pkg, fullName });
+      }
     }
   }
   return [...found.values()];
@@ -148,46 +210,69 @@ function subtractCodeSnippets(bodyText, codeSnippets) {
   return prose;
 }
 
-function extractUsingDomParser(cleanedHtml, url, domParserCtor) {
+function resolveHref(rawHref, baseUrl) {
+  const trimmed = decodeHtmlEntities(rawHref).trim();
+  if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('javascript:')) return null;
+  try {
+    return baseUrl ? new URL(trimmed, baseUrl).href : trimmed;
+  } catch {
+    return trimmed;
+  }
+}
+
+function extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck) {
   const safeHtml = sanitizeTagStyleAttrs(cleanedHtml);
   const parsed = new domParserCtor().parseFromString(safeHtml, 'text/html');
   const title = normalizeWhitespace(parsed.title || '');
   const h1Text = normalizeWhitespace(parsed.querySelector?.('h1')?.textContent || '');
 
   const bannerCandidates = [];
+  const headerToggle = parsed.querySelector?.('header .dropdown-toggle');
+  if (headerToggle?.textContent && !headerToggle.closest?.('.dropdown-menu')) {
+    bannerCandidates.push(normalizeWhitespace(headerToggle.textContent));
+  }
   const bannerSelectors = [
+    '.navbar-text',
     '.page-title',
     '[class*="edition"]',
     '[class*="version-badge"]',
     '[class*="version-banner"]',
-    'header .dropdown-toggle',
   ];
   for (const sel of bannerSelectors) {
     const el = parsed.querySelector?.(sel);
-    if (el?.textContent) bannerCandidates.push(normalizeWhitespace(el.textContent));
+    if (el?.textContent && !el.closest?.('.dropdown-menu')) {
+      bannerCandidates.push(normalizeWhitespace(el.textContent));
+    }
   }
 
   let bannerEdition = '';
-  for (const candidate of [title, h1Text, ...bannerCandidates]) {
+  for (const candidate of [...bannerCandidates, title, h1Text]) {
     if (extractEditionFromText(candidate)) {
       bannerEdition = candidate;
       break;
     }
   }
 
+  const cloneRoot = parsed.body?.cloneNode?.(true);
+  if (cloneRoot) {
+    for (const el of
+      cloneRoot.querySelectorAll?.('header, nav, footer, aside, noscript, template, script, style') || []) {
+      el.remove?.();
+    }
+  }
+
   const codeSnippets = [];
   const seenSnippets = new Set();
-  const preEls = [...(parsed.querySelectorAll?.('pre') || [])];
-  for (const pre of preEls) {
+  for (const pre of [...(parsed.querySelectorAll?.('pre') || [])]) {
+    if (pre.closest?.('header, nav, footer, aside, noscript, template')) continue;
     const text = String(pre.textContent || '').trim();
     if (text && !seenSnippets.has(text)) {
       seenSnippets.add(text);
       codeSnippets.push(text);
     }
   }
-  const codeEls = [...(parsed.querySelectorAll?.('code') || [])];
-  for (const code of codeEls) {
-    if (code.closest?.('pre')) continue;
+  for (const code of [...(parsed.querySelectorAll?.('code') || [])]) {
+    if (code.closest?.('pre, header, nav, footer, aside, noscript, template')) continue;
     const text = String(code.textContent || '').trim();
     if (text && text.includes('\n') && !seenSnippets.has(text)) {
       seenSnippets.add(text);
@@ -196,25 +281,28 @@ function extractUsingDomParser(cleanedHtml, url, domParserCtor) {
   }
 
   const links = [];
+  const linkRecords = [];
   const seenLinks = new Set();
   for (const a of parsed.querySelectorAll?.('a[href]') || []) {
-    const rawHref = String(a.getAttribute?.('href') || '').trim();
-    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) continue;
-    let resolved = rawHref;
-    try {
-      resolved = url ? new URL(rawHref, url).href : rawHref;
-    } catch {
-      resolved = rawHref;
-    }
-    if (!seenLinks.has(resolved)) {
-      seenLinks.add(resolved);
-      links.push(resolved);
-    }
+    if (a.closest?.('header, nav, footer, aside, noscript, template')) continue;
+    const resolved = resolveHref(String(a.getAttribute?.('href') || ''), url);
+    if (!resolved || seenLinks.has(resolved)) continue;
+    seenLinks.add(resolved);
+    links.push(resolved);
+    const parentText = normalizeWhitespace(a.parentElement?.textContent || a.textContent || '');
+    const anchorText = normalizeWhitespace(a.textContent || '');
+    const pos = anchorText ? parentText.indexOf(anchorText) : -1;
+    const context =
+      pos >= 0
+        ? parentText.slice(Math.max(0, pos - 140), pos + anchorText.length + 140)
+        : parentText.slice(0, 280);
+    linkRecords.push({ href: resolved, context });
   }
 
   const anchors = [];
   const seenAnchors = new Set();
   for (const el of parsed.querySelectorAll?.('[id]') || []) {
+    if (el.closest?.('header, nav, footer, aside, noscript, template')) continue;
     const id = String(el.getAttribute?.('id') || '').trim();
     if (id && !seenAnchors.has(id)) {
       seenAnchors.add(id);
@@ -222,10 +310,8 @@ function extractUsingDomParser(cleanedHtml, url, domParserCtor) {
     }
   }
 
-  // Clone body text without <pre> blocks so prose symbol checks stay separate from code blocks
-  const cloneRoot = parsed.body?.cloneNode?.(true);
   if (cloneRoot) {
-    for (const el of cloneRoot.querySelectorAll?.('pre, script, style, noscript') || []) {
+    for (const el of cloneRoot.querySelectorAll?.('pre') || []) {
       el.remove?.();
     }
   }
@@ -239,25 +325,34 @@ function extractUsingDomParser(cleanedHtml, url, domParserCtor) {
     bodyText,
     codeSnippets,
     links,
+    linkRecords,
     anchors,
     bannerEdition,
+    archiveCheck,
+    hasHtmlSource: true,
   };
 }
 
-function extractUsingRegex(cleanedHtml, url) {
+function extractUsingRegex(cleanedHtml, url, archiveCheck) {
   const titleMatch = cleanedHtml.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
   const title = titleMatch ? stripTagsPreservingInlineTokens(titleMatch[1]) : '';
 
   const h1Match = cleanedHtml.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
   const h1Text = h1Match ? stripTagsPreservingInlineTokens(h1Match[1]) : '';
 
-  const bannerCandidates = [title, h1Text];
+  const bannerCandidates = [];
+  const dropdownMatch = cleanedHtml.match(
+    /<header\b[^>]*>[\s\S]{0,6000}?<button\b[^>]*class=["'][^"']*dropdown-toggle[^"']*["'][^>]*>([\s\S]*?)<\/button>/i
+  );
+  if (dropdownMatch) bannerCandidates.push(stripTagsPreservingInlineTokens(dropdownMatch[1]));
+
   const classBannerRe =
-    /<[a-z][a-z0-9-]*\b[^>]*class=["'][^"']*(?:page-title|edition|version-badge|version-banner|dropdown-toggle)[^"']*["'][^>]*>([\s\S]*?)<\/[a-z][a-z0-9-]*>/gi;
+    /<[a-z][a-z0-9-]*\b[^>]*class=["'][^"']*(?:navbar-text|page-title|edition|version-badge|version-banner)[^"']*["'][^>]*>([\s\S]*?)<\/[a-z][a-z0-9-]*>/gi;
   let bm;
   while ((bm = classBannerRe.exec(cleanedHtml)) !== null) {
     bannerCandidates.push(stripTagsPreservingInlineTokens(bm[1]));
   }
+  bannerCandidates.push(title, h1Text);
 
   let bannerEdition = '';
   for (const candidate of bannerCandidates) {
@@ -267,9 +362,12 @@ function extractUsingRegex(cleanedHtml, url) {
     }
   }
 
+  // Strip navigation/header/footer/aside/noscript/template with balanced stack + unclosed-tag fallback.
+  const mainHtml = stripBalancedElements(cleanedHtml, CHROME_TAGS);
+
   const codeSnippets = [];
   const seenSnippets = new Set();
-  const bodyWithoutPre = cleanedHtml.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_m, inner) => {
+  const bodyWithoutPre = mainHtml.replace(/<pre\b[^>]*>([\s\S]*?)<\/pre>/gi, (_m, inner) => {
     const text = stripTagsPreservingInlineTokens(inner);
     if (text && !seenSnippets.has(text)) {
       seenSnippets.add(text);
@@ -289,29 +387,34 @@ function extractUsingRegex(cleanedHtml, url) {
   }
 
   const links = [];
+  const linkRecords = [];
   const seenLinks = new Set();
-  const hrefRe = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/gi;
+  const anchorRe = /<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))[^>]*>([\s\S]*?)<\/a>/gi;
   let lm;
-  while ((lm = hrefRe.exec(cleanedHtml)) !== null) {
-    const rawHref = decodeHtmlEntities(lm[1] ?? lm[2] ?? lm[3] ?? '').trim();
-    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) continue;
-    let resolved = rawHref;
-    try {
-      resolved = url ? new URL(rawHref, url).href : rawHref;
-    } catch {
-      resolved = rawHref;
-    }
-    if (!seenLinks.has(resolved)) {
-      seenLinks.add(resolved);
-      links.push(resolved);
-    }
+  while ((lm = anchorRe.exec(bodyWithoutPre)) !== null) {
+    const resolved = resolveHref(lm[1] ?? lm[2] ?? lm[3] ?? '', url);
+    if (!resolved || seenLinks.has(resolved)) continue;
+    seenLinks.add(resolved);
+    links.push(resolved);
+    const startIdx = Math.max(0, (lm.index ?? 0) - 220);
+    const endIdx = Math.min(bodyWithoutPre.length, (lm.index ?? 0) + lm[0].length + 220);
+    const rawContext = normalizeWhitespace(
+      stripTagsPreservingInlineTokens(bodyWithoutPre.slice(startIdx, endIdx))
+    );
+    const anchorPlain = normalizeWhitespace(stripTagsPreservingInlineTokens(lm[4] || ''));
+    const pos = anchorPlain ? rawContext.indexOf(anchorPlain) : -1;
+    const context =
+      pos >= 0
+        ? rawContext.slice(Math.max(0, pos - 140), pos + anchorPlain.length + 140)
+        : rawContext.slice(0, 280);
+    linkRecords.push({ href: resolved, context });
   }
 
   const anchors = [];
   const seenAnchors = new Set();
   const idRe = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
   let am;
-  while ((am = idRe.exec(cleanedHtml)) !== null) {
+  while ((am = idRe.exec(mainHtml)) !== null) {
     const id = decodeHtmlEntities(am[1] ?? am[2] ?? '').trim();
     if (id && !seenAnchors.has(id)) {
       seenAnchors.add(id);
@@ -329,13 +432,18 @@ function extractUsingRegex(cleanedHtml, url) {
     bodyText,
     codeSnippets,
     links,
+    linkRecords,
     anchors,
     bannerEdition,
+    archiveCheck,
+    hasHtmlSource: true,
   };
 }
 
 export function extractLintInputFromHtml(html, url = '', docOrOptions = {}) {
-  const cleanedHtml = stripNonVisibleMarkup(html);
+  const rawHtml = String(html || '');
+  const archiveCheck = detectArchiveRedirect(rawHtml);
+  const cleanedHtml = stripNonVisibleMarkup(rawHtml);
   const parserDoc =
     docOrOptions && typeof docOrOptions.createElement === 'function'
       ? docOrOptions
@@ -346,9 +454,9 @@ export function extractLintInputFromHtml(html, url = '', docOrOptions = {}) {
       : null;
 
   if (domParserCtor) {
-    return extractUsingDomParser(cleanedHtml, url, domParserCtor);
+    return extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck);
   }
-  return extractUsingRegex(cleanedHtml, url);
+  return extractUsingRegex(cleanedHtml, url, archiveCheck);
 }
 
 export function lintOfficialGuideText({
@@ -357,7 +465,10 @@ export function lintOfficialGuideText({
   bodyText = '',
   codeSnippets = [],
   links = [],
+  linkRecords = null,
   bannerEdition = '',
+  archiveCheck = null,
+  hasHtmlSource = false,
 } = {}) {
   const cleanUrl = String(url || '').trim();
   const cleanTitle = normalizeWhitespace(title);
@@ -368,8 +479,31 @@ export function lintOfficialGuideText({
   const linkList = Array.isArray(links)
     ? links.map((s) => String(s || '').trim()).filter(Boolean)
     : [];
+  const effectiveLinkRecords = Array.isArray(linkRecords)
+    ? linkRecords
+        .map((r) => ({
+          href: String(r?.href || '').trim(),
+          context: normalizeWhitespace(r?.context || ''),
+        }))
+        .filter((r) => r.href)
+    : linkList.map((href) => ({ href, context: '' }));
+
+  const hasStructuredContext = Boolean(
+    hasHtmlSource ||
+      cleanUrl ||
+      cleanBanner ||
+      archiveCheck ||
+      linkList.length ||
+      effectiveLinkRecords.length
+  );
+  const skippedChecks = hasStructuredContext ? [] : [...HTML_OR_URL_ONLY_RULES];
+  const applicableChecks = hasStructuredContext
+    ? [...ALL_RULE_IDS]
+    : ALL_RULE_IDS.filter((id) => !skippedChecks.includes(id));
+
   const fullBody = normalizeWhitespace(bodyText);
   const proseOnly = subtractCodeSnippets(fullBody, snippets);
+  const codeText = snippets.join('\n');
 
   const findings = [];
   const ruleCounts = new Map();
@@ -387,23 +521,23 @@ export function lintOfficialGuideText({
     });
   };
 
-  // Rule 1: symbol-name-mismatch (HIGH)
-  const proseSymbols = collectDataWedgeResultSymbols(proseOnly);
-  const codeSymbols = collectDataWedgeResultSymbols(snippets.join('\n'));
+  // Rule 1: symbol-name-mismatch (HIGH) — prefix/suffix inversion across com.symbol.<pkg>.*
+  const proseSymbols = collectResultSymbols(proseOnly);
+  const codeSymbols = collectResultSymbols(codeText);
   const seenPairs = new Set();
   for (const ps of proseSymbols) {
     for (const cs of codeSymbols) {
-      if (ps.root === cs.root && ps.name !== cs.name && ps.form !== cs.form) {
-        const pairKey = [ps.name, cs.name].sort().join('|');
+      if (ps.pkg === cs.pkg && ps.root === cs.root && ps.name !== cs.name && ps.form !== cs.form) {
+        const pairKey = [ps.fullName, cs.fullName].sort().join('|');
         if (seenPairs.has(pairKey)) continue;
         seenPairs.add(pairKey);
         pushFinding(
           'symbol-name-mismatch',
           'HIGH',
           'Return key name disagrees between guide text and code sample',
-          `The guide text names "${ps.fullName}" while a code sample reads "${cs.fullName}". Developers who follow the text may miss the returned bundle.`,
+          `The guide text lists "${ps.fullName}" while a code sample reads "${cs.fullName}". Developers who follow the text may miss the returned bundle.`,
           `Guide text: "${ps.fullName}" vs code sample: "${cs.fullName}"`,
-          `Confirm which key this DataWedge version sends at runtime, then update both the Return Values text and every code sample to use the exact same name.`
+          'Confirm which key this product version sends at runtime, then update both the Return Values text and every code sample to use the exact same name.'
         );
       }
     }
@@ -411,49 +545,83 @@ export function lintOfficialGuideText({
 
   // Rule 2: edition-banner-mismatch (HIGH)
   const urlEdition = extractUrlEdition(cleanUrl);
+  const urlProduct = cleanUrl.match(URL_PRODUCT_RE)?.[1]?.toLowerCase() || '';
   const visibleEditionSource = cleanBanner || cleanTitle;
   const isMigrationHeading =
     MIGRATION_TITLE_RE.test(visibleEditionSource) || MIGRATION_TITLE_RE.test(cleanTitle);
   const headingEdition =
     extractEditionFromText(cleanBanner) || extractEditionFromText(cleanTitle);
-  if (urlEdition && headingEdition && urlEdition !== headingEdition && !isMigrationHeading) {
+  if (
+    hasStructuredContext &&
+    urlEdition &&
+    headingEdition &&
+    urlEdition !== headingEdition &&
+    !isMigrationHeading
+  ) {
     pushFinding(
       'edition-banner-mismatch',
       'HIGH',
       'Page version label disagrees with the page address',
-      `The page address specifies version ${urlEdition}, while the visible title or banner names version ${headingEdition}. Readers may copy instructions meant for the wrong release.`,
+      `The page address specifies version ${urlEdition}, while the visible title or banner shows version ${headingEdition}. Readers may copy instructions meant for the wrong release.`,
       `Address version ${urlEdition} vs visible label "${visibleEditionSource}"`,
-      `Verify which product version this page documents and align both the visible banner heading and the version folder in the page address.`
+      'Verify which product version this page documents and align both the visible banner heading and the version folder in the page address.'
     );
   }
 
-  // Rule 3: unpinned-latest-link (MEDIUM)
-  if (urlEdition) {
-    const seenLatest = new Set();
-    for (const link of linkList) {
-      const m = link.match(LATEST_TECHDOCS_LINK_RE);
-      if (!m) continue;
-      if (seenLatest.has(link)) continue;
-      seenLatest.add(link);
-      const prodSlug = m[1];
-      pushFinding(
-        'unpinned-latest-link',
-        'MEDIUM',
-        'Versioned guide links to an unpinned "latest" page',
-        `This version ${urlEdition} guide points to a rolling "latest" link for ${prodSlug}, which can drift after future releases and show mismatched instructions.`,
-        link,
-        `Replace the rolling "/latest/" segment with an explicit version folder matching the documented release.`
-      );
+  // Rule 3: unpinned-latest-link (MEDIUM on versioned pages; 1 grouped LOW cross-product advisory on /latest/)
+  if (hasStructuredContext) {
+    const isLatestPage = !urlEdition && URL_LATEST_PAGE_RE.test(cleanUrl);
+    if (urlEdition) {
+      const seenLatest = new Set();
+      let emitted = 0;
+      for (const rec of effectiveLinkRecords) {
+        if (emitted >= MAX_UNPINNED_MEDIUM_LINKS) break;
+        const m = rec.href.match(URL_LATEST_PAGE_RE);
+        if (!m || seenLatest.has(rec.href)) continue;
+        seenLatest.add(rec.href);
+        emitted += 1;
+        const prodSlug = m[1];
+        pushFinding(
+          'unpinned-latest-link',
+          'MEDIUM',
+          'Versioned guide links to an unpinned "latest" page',
+          `This version ${urlEdition} guide points to a rolling "latest" link for ${prodSlug}, which can drift after future releases and show mismatched instructions.`,
+          rec.href,
+          'Replace the rolling "/latest/" segment with an explicit version folder matching the documented release.'
+        );
+      }
+    } else if (isLatestPage && urlProduct) {
+      const crossProductTargets = [];
+      const seenCross = new Set();
+      for (const rec of effectiveLinkRecords) {
+        const m = rec.href.match(URL_LATEST_PAGE_RE);
+        if (!m) continue;
+        const prodSlug = m[1].toLowerCase();
+        if (prodSlug === urlProduct || seenCross.has(rec.href)) continue;
+        seenCross.add(rec.href);
+        crossProductTargets.push(rec.href);
+      }
+      if (crossProductTargets.length > 0) {
+        const shown = crossProductTargets.slice(0, 5);
+        pushFinding(
+          'unpinned-latest-link',
+          'LOW',
+          'Rolling "latest" page links to other products on rolling "latest" addresses',
+          `This page links to ${crossProductTargets.length} cross-product rolling "latest" link${crossProductTargets.length === 1 ? '' : 's'}. Cross-product compatibility can shift independently when another product releases.`,
+          shown.join(' | '),
+          'Note which version of the linked product was tested with this guide, or link to an explicit tested release folder.'
+        );
+      }
     }
   }
 
-  // Rule 4: direction-field-conflict (HIGH) — bounded to <= 600 chars around upload / Target URI
+  // Rule 4: direction-field-conflict (HIGH) — tightened parameter-row check w/ contrast guard
   const dirMatches = [];
-  for (const m of fullBody.matchAll(DIRECTION_UPLOAD_GLOBAL_RE)) {
+  for (const m of fullBody.matchAll(DIRECTION_TARGET_GLOBAL_RE)) {
     dirMatches.push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, text: m[0] });
   }
   const srcMatches = [];
-  for (const m of fullBody.matchAll(SOURCE_URI_RULE_GLOBAL_RE)) {
+  for (const m of fullBody.matchAll(SOURCE_RULE_GLOBAL_RE)) {
     srcMatches.push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, text: m[0] });
   }
   let bestPair = null;
@@ -463,6 +631,8 @@ export function lintOfficialGuideText({
       const spanEnd = Math.max(d.end, s.end);
       const spanLen = spanEnd - spanStart;
       if (spanLen > DIRECTION_WINDOW_MAX_CHARS) continue;
+      const candidateSpan = fullBody.slice(spanStart, spanEnd);
+      if (CONTRAST_CLAUSE_RE.test(candidateSpan)) continue;
       if (!bestPair || spanLen < bestPair.spanLen) {
         bestPair = { d, s, spanStart, spanEnd, spanLen };
       }
@@ -484,15 +654,144 @@ export function lintOfficialGuideText({
     );
   }
 
+  // Rule 5: copy-pasted-return-mismatch (HIGH)
+  COPY_PASTE_RETURN_RE.lastIndex = 0;
+  const seenCopyPasteExtras = new Set();
+  let cpm;
+  while ((cpm = COPY_PASTE_RETURN_RE.exec(fullBody)) !== null) {
+    const extraKey = String(cpm[1] || '').toUpperCase();
+    if (!extraKey || /ACTIVE_PROFILE/i.test(extraKey) || seenCopyPasteExtras.has(extraKey)) continue;
+    seenCopyPasteExtras.add(extraKey);
+    pushFinding(
+      'copy-pasted-return-mismatch',
+      'HIGH',
+      'Return description refers to "active DataWedge Profile" for a different return key',
+      `The Return Values description says it returns the active DataWedge Profile name, yet the extra key listed right below is "com.symbol.datawedge.api.${extraKey}".`,
+      cpm[0].slice(0, 300),
+      `Rewrite the Return Values sentence so it describes what "com.symbol.datawedge.api.${extraKey}" actually returns instead of reusing active-profile text.`
+    );
+  }
+
+  // Rule 6: stale-older-edition-link (MEDIUM) — same-product >= 2 major versions behind, EOL-guarded
+  if (hasStructuredContext && urlEdition && urlProduct && !URL_EOL_SKIP_RE.test(cleanUrl)) {
+    const urlMajor = extractUrlMajor(cleanUrl);
+    const seenStale = new Set();
+    for (const rec of effectiveLinkRecords) {
+      if (seenStale.has(rec.href)) continue;
+      const m = rec.href.match(URL_VERSIONED_PAGE_RE);
+      if (!m) continue;
+      const linkProd = m[1].toLowerCase();
+      const linkMajor = Number(m[2]);
+      if (linkProd !== urlProduct || !Number.isFinite(urlMajor) || !Number.isFinite(linkMajor)) continue;
+      if (urlMajor - linkMajor < 2 || linkMajor <= 0) continue;
+      if (EOL_CONTEXT_GUARD_RE.test(rec.context)) continue;
+      seenStale.add(rec.href);
+      pushFinding(
+        'stale-older-edition-link',
+        'MEDIUM',
+        'Guide links to a much older version of the same product without context',
+        `This version ${urlEdition} guide links to version ${m[2]}.${m[3]} of ${linkProd} without noting legacy or end-of-support context.`,
+        `${rec.href}${rec.context ? ' — ' + rec.context.slice(0, 160) : ''}`,
+        'Update the link to the matching release folder, or add a short note explaining why readers need the older version.'
+      );
+    }
+  }
+
+  // Rule 7: archive-redirect-stub (HIGH for empty stub, MEDIUM for embedded content)
+  if (hasStructuredContext && archiveCheck?.isArchiveRedirect) {
+    if (archiveCheck.archiveKind === 'ARCHIVE_EMPTY_STUB') {
+      pushFinding(
+        'archive-redirect-stub',
+        'HIGH',
+        'Page redirects browsers to the TechDocs archive without readable content',
+        `This page only shows an archive redirect notice (${archiveCheck.visibleBodyTextLen} readable characters) and sends live browsers to ${archiveCheck.archiveTargetDomain || 'the archive site'}.`,
+        `Archive redirect stub (${archiveCheck.visibleBodyTextLen} readable chars) pointing to ${archiveCheck.archiveTargetDomain || 'archive'}.`,
+        'Check whether a current supported edition replaces this page, and update inbound links or note clearly that this version is archived.'
+      );
+    } else if (archiveCheck.archiveKind === 'ARCHIVE_REDIRECT_WITH_CONTENT') {
+      pushFinding(
+        'archive-redirect-stub',
+        'MEDIUM',
+        'Page still holds guide content but redirects live browsers to the archive site',
+        `Readable guide content (${archiveCheck.visibleBodyTextLen} characters) exists inside this page, yet embedded redirect markup sends live browsers to ${archiveCheck.archiveTargetDomain || 'the archive site'}.`,
+        `Archive redirect script/banner present alongside ${archiveCheck.visibleBodyTextLen} readable chars.`,
+        'Inform readers that live links open the archived copy, and confirm whether this release should point to an active replacement guide.'
+      );
+    }
+  }
+
+  // Rule 8: type-declaration-mismatch (HIGH) — 8a prose vs EXTRA TYPE, 8b EXTRA NAME/TYPE vs get*Extra(sameKey)
+  const seenTypeIssues = new Set();
+  for (const re of [TYPE_PROSE_SCALAR_RE, TYPE_PROSE_BUNDLE_RE]) {
+    re.lastIndex = 0;
+    let tm;
+    while ((tm = re.exec(fullBody)) !== null) {
+      const proseType = normalizeWhitespace(tm[1]).toLowerCase();
+      const extraType = normalizeWhitespace(tm[2]);
+      const sig = `8a|${proseType}|${extraType.toLowerCase()}`;
+      if (seenTypeIssues.has(sig)) continue;
+      seenTypeIssues.add(sig);
+      pushFinding(
+        'type-declaration-mismatch',
+        'HIGH',
+        'Description and EXTRA TYPE disagree on the returned data type',
+        `The text describes this return value as "${proseType}", while EXTRA TYPE declares "${extraType}". Developers reading the prose may call the wrong getter method.`,
+        tm[0].slice(0, 300),
+        `Verify the actual runtime extra type and make the description sentence match EXTRA TYPE (${extraType}).`
+      );
+    }
+  }
+
+  if (codeText) {
+    const declarations = [];
+    EXTRA_DECL_RE.lastIndex = 0;
+    let dm;
+    while ((dm = EXTRA_DECL_RE.exec(fullBody)) !== null) {
+      declarations.push({
+        key: String(dm[1] || '').trim(),
+        type: String(dm[2] || '').trim().toLowerCase(),
+        snippet: dm[0].slice(0, 160),
+      });
+    }
+    if (declarations.length > 0) {
+      GET_EXTRA_CALL_RE.lastIndex = 0;
+      let gm;
+      while ((gm = GET_EXTRA_CALL_RE.exec(codeText)) !== null) {
+        const getterName = gm[1];
+        const callKey = gm[2];
+        for (const decl of declarations) {
+          if (decl.key !== callKey) continue;
+          const allowedGetters = EXPECTED_GETTERS[decl.type];
+          if (!allowedGetters || allowedGetters.includes(getterName)) continue;
+          const sig = `8b|${decl.key}|${decl.type}|${getterName}`;
+          if (seenTypeIssues.has(sig)) continue;
+          seenTypeIssues.add(sig);
+          pushFinding(
+            'type-declaration-mismatch',
+            'HIGH',
+            'Code sample getter does not match the documented EXTRA TYPE',
+            `EXTRA TYPE declares "${decl.type}" for "${decl.key}", yet the code sample reads it with "${getterName}" instead of ${allowedGetters.join(' or ')}.`,
+            `${decl.snippet} vs code sample: ${gm[0]}`,
+            `Confirm the real runtime return type for "${decl.key}" and align both EXTRA TYPE and the code sample getter.`
+          );
+        }
+      }
+    }
+  }
+
   const high = findings.filter((f) => f.severity === 'HIGH').length;
   const medium = findings.filter((f) => f.severity === 'MEDIUM').length;
+  const low = findings.filter((f) => f.severity === 'LOW').length;
 
   return {
     url: cleanUrl,
     checkedAt: new Date().toISOString(),
+    rulesVersion: LINT_RULES_VERSION,
     status: findings.length > 0 ? 'NEEDS_REVIEW' : 'CLEAR',
-    counts: { total: findings.length, high, medium },
-    checksRun: 4,
+    counts: { total: findings.length, high, medium, low },
+    checksRun: applicableChecks.length,
+    applicableChecks,
+    skippedChecks,
     findings,
   };
 }
@@ -500,7 +799,8 @@ export function lintOfficialGuideText({
 export function formatLintReportMarkdown(result) {
   const safeResult = result && typeof result === 'object' ? result : {};
   const findings = Array.isArray(safeResult.findings) ? safeResult.findings : [];
-  const checksRun = Number.isFinite(Number(safeResult.checksRun)) ? Number(safeResult.checksRun) : 4;
+  const checksRun = Number.isFinite(Number(safeResult.checksRun)) ? Number(safeResult.checksRun) : 8;
+  const skippedChecks = Array.isArray(safeResult.skippedChecks) ? safeResult.skippedChecks : [];
   const lines = [];
 
   lines.push('# Quick Guide Check — Writer Checklist');
@@ -508,10 +808,13 @@ export function formatLintReportMarkdown(result) {
   lines.push(`- **Page Checked:** ${safeResult.url || 'Provided guide text'}`);
   lines.push(`- **Status:** ${findings.length > 0 ? `${findings.length} item${findings.length === 1 ? '' : 's'} flagged for review` : `All ${checksRun} checks clear`}`);
   lines.push(`- **Automated Checks Run:** ${checksRun} (no model key used)`);
+  if (skippedChecks.length > 0) {
+    lines.push(`- **Skipped Checks (need full page address or HTML):** ${skippedChecks.join(', ')}`);
+  }
   lines.push('');
 
   if (!findings.length) {
-    lines.push('No wording, version label, link pinning, or upload-direction issues were detected by the quick checks.');
+    lines.push('No wording, version label, link pinning, redirect, type, or upload-direction issues were detected by the quick checks.');
     lines.push('');
     lines.push('- [ ] Confirm device-specific steps and code samples still match the target release.');
     return lines.join('\n');
@@ -520,7 +823,12 @@ export function formatLintReportMarkdown(result) {
   lines.push('## Items to Review');
   lines.push('');
   findings.forEach((f, idx) => {
-    const priority = f.severity === 'HIGH' ? 'High Priority' : 'Medium Priority';
+    const priority =
+      f.severity === 'HIGH'
+        ? 'High Priority'
+        : f.severity === 'MEDIUM'
+        ? 'Medium Priority'
+        : 'Advisory';
     lines.push(`### ${idx + 1}. [${priority}] ${f.title}`);
     lines.push('');
     lines.push(`- ${f.detail}`);

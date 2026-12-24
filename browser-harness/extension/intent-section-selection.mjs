@@ -27,37 +27,153 @@ const rules=[
  {id:'scanner_status_return',trigger:/\b(?:get_scanner_status|getscannerstatus|get_active_profile|getactiveprofile|scanner\s+status)\b/i,terms:['getscannerstatus','get_scanner_status','getactiveprofile','get_active_profile','extra_result','return values']},
  {id:'config_result_contract',trigger:/\b(?:get_config|set_config|import_config|result_info|send_result)\b/i,terms:['get_config','set_config','import_config','send_result','result_info','plugin_config']},
  {id:'profile_list_receiver',trigger:/\b(?:get_profiles_list|getprofileslist|profiles?\s+list)\b/i,terms:['getprofileslist','get_profiles_list','registerreceiver','result_get_profiles_list','broadcastreceiver']},
- {id:'ehs_link_deployment',trigger:/\b(?:linkremoval|default\s+web\s+link|persistent\s+launcher|ehs\.xml)\b/i,terms:['link removal','linkremoval','user mode','mass deployment','default launcher','enterprisehomescreen.xml']}
+ {id:'ehs_link_deployment',trigger:/\b(?:linkremoval|default\s+web\s+link|persistent\s+launcher|ehs\.xml)\b/i,terms:['link removal','linkremoval','user mode','mass deployment','default launcher','enterprisehomescreen.xml']},
+ {id:'eb_feature_demo_scanner',trigger:/\b(?:feature\s*demo[\s\S]{0,60}(?:scan|barcode|enable)|(?:enable|start)\s+(?:the\s+)?scanner\b|cc600[\s\S]{0,40}scanner)\b/i,terms:['barcode scanning','enable','disable','start','troubleshooting','dedicated scanner button']},
+ {id:'buttonbar_control',trigger:/\bbutton\s*bar\d*\b/i,terms:['buttonbar1','buttonbar','show','hide','syntax','parameters','config.xml']},
+ {id:'scanner_input_pause_resume',trigger:/\b(?:suspend_plugin|resume_plugin|pause\/resume|fast\s+pause|power\s+button[\s\S]{0,40}scanner)\b/i,terms:['suspend_plugin','resume_plugin','disable_plugin','enable_plugin','notes','parameters','result codes']},
+ {id:'keystroke_focus',trigger:/\b(?:keystroke[\s\S]{0,50}(?:not\s+working|initial|focus|discard)|displace[\s\S]{0,20}keyboard)\b/i,terms:['keystroke output setup','virtual keyboard','basic data formatting','android']}
 ];
+const GENERIC_SLUGS=new Set(['file','index','guide','about','setup','settings','api','overview','parameters','notes','faq','samples','troubleshooting']);
 const stop=new Set(['this','that','with','from','have','does','what','when','which','using','used','device','zebra','version','need','would','could','please']);
 const norm=s=>String(s??'').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
 const compact=s=>norm(s).replace(/[^a-z0-9]/g,'');
 const queryTokens=s=>[...new Set((norm(s).match(/[a-z][a-z0-9_]{3,}/g)||[]).filter(t=>!stop.has(t)))];
+function scoreDocTargetAffinity(doc,query){
+ const qCompact=compact(query);if(!qCompact)return 0;
+ const segments=String(doc?.url||'').split('#')[0].split('?')[0].split('/').filter(Boolean);
+ const lastSeg=segments.length?segments[segments.length-1]:'';
+ const lastNorm=compact(lastSeg);
+ if(lastNorm.length>=5&&!GENERIC_SLUGS.has(lastSeg.toLowerCase())&&!GENERIC_SLUGS.has(lastNorm)&&qCompact.includes(lastNorm))return 40;
+ const h1Block=(doc?.blocks||[]).find(b=>b.tag==='H1');
+ const h1Norm=compact(h1Block?.text||'');
+ if(h1Norm.length>=5&&!GENERIC_SLUGS.has(h1Norm)&&qCompact.includes(h1Norm))return 40;
+ return 0;
+}
 export function splitSections(doc){const out=[];let section={heading:'Document introduction',anchor:null,level:0,blocks:[],blockIndices:[]};for(let idx=0;idx<doc.blocks.length;idx++){const b=doc.blocks[idx];if(/^H[1-4]$/.test(b.tag)){if(section.blocks.length)out.push(section);section={heading:b.text.replace(/\s+/g,' ').trim(),anchor:b.anchor,level:Number(b.tag.slice(1)),blocks:[],blockIndices:[]}}else if(b.text.trim()){section.blocks.push(b.text);section.blockIndices.push(idx)}}if(section.blocks.length)out.push(section);return out}
 const matches=(text,term)=>text.includes(norm(term))||compact(text).includes(compact(term));
 export function selectIntentSections(documents,query,limit=8){
  const viewportOnly=/\bviewport\b/i.test(query)&&!/\b(?:simulscan|capture|ocr|place document|confirmation|scan prompt)\b/i.test(query);const active=rules.filter(r=>r.trigger.test(query)&&!(viewportOnly&&['pre_capture_prompt','post_capture_confirmation'].includes(r.id))),tokens=queryTokens(query);
- const all=documents.flatMap(doc=>splitSections(doc).map((s,index)=>({...s,doc,index,text:s.blocks.join('\n').replace(/\s+/g,' ').trim()}))).filter(s=>s.text);
- const scored=all.map(s=>{const h=norm(s.heading),body=norm(s.text),base=tokens.reduce((n,t)=>n+2*Number(h.includes(t))+Number(body.includes(t)),0)-(s.level===1?8:0);const facets={};for(const f of active){let x=0;for(const term of f.terms){if(compact(h)===compact(term))x+=20;else if(matches(h,term))x+=8;if(matches(body,term))x+=2}if(x>0)facets[f.id]=x+(s.level>=3?3:0)-(s.level===1?8:0)}return {...s,base,facets}});
- const chosen=[],seen=new Set();
- function choose(s){const key=s.doc.digest+'|'+s.index;if(!seen.has(key)&&chosen.length<limit){seen.add(key);chosen.push(s);return true}return false}
- for(const f of active){const ranked=scored.filter(s=>(s.facets[f.id]||0)>0).sort((a,b)=>b.facets[f.id]-a.facets[f.id]||b.base-a.base||a.index-b.index);if(ranked.length){choose(ranked[0]);if(f.id==='dependency_artifact')choose(ranked[1]||ranked[0])}}
+ const docMeta=documents.map((doc,docOrder)=>({doc,docOrder,affinity:scoreDocTargetAffinity(doc,query)}));
+ const all=docMeta.flatMap(({doc,docOrder,affinity})=>splitSections(doc).map((s,index)=>({...s,doc,docOrder,docAffinity:affinity,index,text:s.blocks.join('\n').replace(/\s+/g,' ').trim()}))).filter(s=>s.text);
+ const scored=all.map(s=>{const h=norm(s.heading),body=norm(s.text),base=tokens.reduce((n,t)=>n+2*Number(h.includes(t))+Number(body.includes(t)),0)-(s.level===1?8:0);const facets={};let maxFacet=0;for(const f of active){let x=0;for(const term of f.terms){const exactH=compact(h)===compact(term);if(exactH)x+=f.id==='scanner_status_return'&&compact(term)==='returnvalues'?25:20;else if(matches(h,term))x+=8;if(matches(body,term))x+=2}if(x>0){const val=x+(s.level>=3?3:0)-(s.level===1?8:0);facets[f.id]=val;if(val>maxFacet)maxFacet=val}}return {...s,base,facets,maxFacet}});
+ const chosen=[],seen=new Set(),perDocCount=new Map();
+ function choose(s,maxPerDoc=Infinity){const docKey=s.doc.digest??String(s.docOrder);const curCount=perDocCount.get(docKey)||0;if(curCount>=maxPerDoc)return false;const key=docKey+'|'+s.index;if(!seen.has(key)&&chosen.length<limit){seen.add(key);perDocCount.set(docKey,curCount+1);chosen.push(s);return true}return false}
+
+ // Pass 1: Target-Page Lock — reserve up to 4 slots across docs whose URL slug or H1 matches query.
+ const targetDocs=docMeta.filter(m=>m.affinity>0).sort((a,b)=>b.affinity-a.affinity||a.docOrder-b.docOrder);
+ if(targetDocs.length){
+  const targetBudget=Math.min(4,limit);
+  const selectedTargets=targetDocs.slice(0,2);
+  const perTarget=selectedTargets.length===1?targetBudget:Math.max(2,Math.floor(targetBudget/selectedTargets.length));
+  for(const td of selectedTargets){
+   const rankedInTarget=scored.filter(s=>s.docOrder===td.docOrder&&(s.maxFacet>0||s.base>0)).sort((a,b)=>{
+    const aSpecial=/^(?:return\s+values|barcode\s+scanning)$/i.test(String(a.heading||'').trim())?1:0;
+    const bSpecial=/^(?:return\s+values|barcode\s+scanning)$/i.test(String(b.heading||'').trim())?1:0;
+    return b.maxFacet-a.maxFacet||bSpecial-aSpecial||b.base-a.base||a.index-b.index;
+   });
+   let taken=0;
+   for(const sec of rankedInTarget){if(taken>=perTarget||chosen.length>=targetBudget)break;if(choose(sec))taken++}
+  }
+ }
+
+ // Pass 2: Cross-Page Support — fill remaining slots across active facets, capping non-target siblings at 2 each.
+ for(const f of active){
+  const ranked=scored.filter(s=>(s.facets[f.id]||0)>0).sort((a,b)=>b.docAffinity-a.docAffinity||b.facets[f.id]-a.facets[f.id]||b.base-a.base||a.index-b.index);
+  if(ranked.length){
+   for(const cand of ranked){const cap=cand.docAffinity>0?Infinity:2;if(choose(cand,cap))break}
+   if(f.id==='dependency_artifact'&&ranked[1]){const cap=ranked[1].docAffinity>0?Infinity:2;choose(ranked[1],cap)}
+  }
+ }
+ // Continue filling remaining slots from target docs if they carry more relevant sections, then siblings.
+ if(chosen.length<limit&&active.length){
+  const extras=scored.filter(s=>s.maxFacet>0||s.base>0).sort((a,b)=>b.docAffinity-a.docAffinity||b.maxFacet-a.maxFacet||b.base-a.base||a.index-b.index);
+  for(const sec of extras){if(chosen.length>=limit)break;choose(sec,sec.docAffinity>0?Infinity:2)}
+ }
  // For no recognised intent, use only positive lexical candidates; never fabricate evidence.
- if(!active.length)for(const s of scored.filter(x=>x.base>0).sort((a,b)=>b.base-a.base).slice(0,Math.min(4,limit)))choose(s);
+ if(!active.length)for(const s of scored.filter(x=>x.base>0).sort((a,b)=>b.docAffinity-a.docAffinity||b.base-a.base).slice(0,Math.min(4,limit)))choose(s,s.docAffinity>0?Infinity:2);
  const sections=chosen.map(s=>({...s,excerpt:relevantExcerpt(s,active,tokens)}));
  const covered=active.filter(f=>sections.some(s=>f.terms.some(t=>matches(norm(s.excerpt.text),t)))).map(f=>f.id);const missing=active.filter(f=>!covered.includes(f.id)).map(f=>f.id);
  return {sections,covered,missing,limitations:'Retrieval coverage means candidate text was located, not that the actual question is answered.'}
 }
 
+const API_SPEC_HEADING_RE=/^(?:return\s+values?|parameters?|result\s+codes?)$/i;
+const API_CONTRACT_KEY_RE=/\b(?:EXTRA[_\s]+(?:NAME|TYPE|DATA|VALUE)|ACTION\s*\[)/i;
+const API_CONTRACT_LEAD_RE=/\b(?:EXTRA[_\s]+(?:NAME|TYPE|DATA|VALUE)|ACTION\s*\[|RETURNS?\s+(?:A|AN|THE)\b|POSSIBLE\s+VALUES?)/i;
+
 // Preserve original source words, selecting a bounded contiguous window around strong intent terms.
+// For API Return Values / Parameters / Result Codes sections (or sections carrying EXTRA NAME/TYPE keys),
+// keep leading summary prose + contract key lines in document order so bullet scoring never drops them.
 function relevantExcerpt(section,active,tokens){
+ const heading=String(section.heading||'').trim();
+ const maxLen=/^(?:return\s+values?|parameters?|barcode\s+scanning)$/i.test(heading)?1100:850;
+ const blocks=section.blocks.map((raw,index)=>({text:raw.replace(/\s+/g,' ').trim(),index})).filter(b=>b.text);
+ if(blocks.length>1&&(API_SPEC_HEADING_RE.test(heading)||blocks.some(b=>API_CONTRACT_KEY_RE.test(b.text)))){
+  const joinedAll=blocks.map(b=>b.text).join('\n');
+  if(joinedAll.length<=maxLen){
+   return {
+    text:joinedAll,
+    blockIndex:blocks[0].index,
+    endBlockIndex:blocks[blocks.length-1].index,
+    docBlockIndex:section.blockIndices?.[blocks[0].index]??blocks[0].index,
+    docBlockIndices:blocks.map(b=>section.blockIndices?.[b.index]??b.index),
+    start:0,
+    end:joinedAll.length,
+    truncated:false,
+   };
+  }
+  const pinnedSet=new Set([0]);
+  for(let i=1;i<blocks.length;i++){
+   if(API_CONTRACT_KEY_RE.test(blocks[i].text)||(i<=2&&API_CONTRACT_LEAD_RE.test(blocks[i].text)))pinnedSet.add(i);
+  }
+  const contractAfter0=[...pinnedSet].filter(i=>i>0).sort((a,b)=>a-b);
+  const reserveForContracts=contractAfter0.reduce((sum,i)=>sum+Math.min(blocks[i].text.length,220)+1,0);
+  const block0Cap=Math.min(blocks[0].text.length,Math.max(160,maxLen-Math.min(reserveForContracts,Math.floor(maxLen*0.55))));
+  const selectedTexts=new Map();
+  const text0=blocks[0].text.slice(0,block0Cap);
+  selectedTexts.set(0,text0);
+  let usedLen=text0.length;
+  let anyClipped=text0.length<blocks[0].text.length;
+  for(const i of contractAfter0){
+   const remaining=maxLen-usedLen-1;
+   if(remaining<=0){anyClipped=true;continue;}
+   const piece=blocks[i].text.slice(0,remaining);
+   selectedTexts.set(i,piece);
+   usedLen+=1+piece.length;
+   if(piece.length<blocks[i].text.length)anyClipped=true;
+  }
+  let droppedAny=false;
+  for(let i=1;i<blocks.length;i++){
+   if(selectedTexts.has(i))continue;
+   const remaining=maxLen-usedLen-1;
+   if(blocks[i].text.length<=remaining){
+    selectedTexts.set(i,blocks[i].text);
+    usedLen+=1+blocks[i].text.length;
+   }else{
+    droppedAny=true;
+    break;
+   }
+  }
+  const includedPos=[...selectedTexts.keys()].sort((a,b)=>a-b);
+  const text=includedPos.map(i=>selectedTexts.get(i)).join('\n');
+  const firstBlk=blocks[includedPos[0]];
+  const lastBlk=blocks[includedPos[includedPos.length-1]];
+  return {
+   text,
+   blockIndex:firstBlk.index,
+   endBlockIndex:lastBlk.index,
+   docBlockIndex:section.blockIndices?.[firstBlk.index]??firstBlk.index,
+   docBlockIndices:includedPos.map(i=>section.blockIndices?.[blocks[i].index]??blocks[i].index),
+   start:0,
+   end:text.length,
+   truncated:includedPos.length<blocks.length||anyClipped||droppedAny,
+  };
+ }
  const applicable=active.filter(f=>(section.facets[f.id]||0)>0);
  const terms=[...new Set(applicable.flatMap(f=>f.terms))];
- const blocks=section.blocks.map((raw,index)=>({text:raw.replace(/\s+/g,' ').trim(),index})).filter(b=>b.text);
  const scored=blocks.map(b=>{const t=norm(b.text);let score=0;for(const term of terms)if(matches(t,term))score+=term==='compileonly'||term==='viewportwidth'||term==='actual physical device width'?30:term==='weinre'||term==='remote debug inspector'?12:4;for(const token of tokens)if(t.includes(token))score++;return {...b,score};}).sort((a,b)=>b.score-a.score||a.index-b.index);
- const best=scored[0];if(!best){const raw0=(section.blocks[0]||section.text||'').replace(/\s+/g,' ').trim(),text0=raw0.slice(0,850);return {text:text0,blockIndex:section.blocks.length?0:null,docBlockIndex:section.blockIndices?.length?section.blockIndices[0]:null,start:0,end:text0.length,truncated:raw0.length>text0.length};}
+ const best=scored[0];if(!best){const raw0=(section.blocks[0]||section.text||'').replace(/\s+/g,' ').trim(),text0=raw0.slice(0,maxLen);return {text:text0,blockIndex:section.blocks.length?0:null,docBlockIndex:section.blockIndices?.length?section.blockIndices[0]:null,start:0,end:text0.length,truncated:raw0.length>text0.length};}
  const position=terms.map(t=>({t,p:best.text.toLowerCase().indexOf(t.toLowerCase())})).filter(x=>x.p>=0).sort((a,b)=>(b.t==='compileonly')-(a.t==='compileonly')||b.t.length-a.t.length)[0]?.p??0;
- const start=Math.max(0,Math.min(position-220,best.text.length-850));
- const text=best.text.slice(start,start+850);
+ const start=Math.max(0,Math.min(position-220,best.text.length-maxLen));
+ const text=best.text.slice(start,start+maxLen);
  return {text,blockIndex:best.index,docBlockIndex:section.blockIndices?.[best.index]??best.index,start,end:start+text.length,truncated:start>0||start+text.length<best.text.length};
 }
