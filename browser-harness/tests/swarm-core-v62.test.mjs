@@ -620,6 +620,16 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
   ]);
   assert.equal(bundle.files['members.json'].includes('SHOULD_NOT_EXPORT_SECRET'), false);
 
+  // Canonical v0.64.0 export shape: strictly 4-key swarm.json, strictly 3-key plan.json, map-keyed members.json
+  const exportedSwarm = JSON.parse(bundle.files['swarm.json']);
+  assert.deepEqual(Object.keys(exportedSwarm).sort(), ['backend', 'created_at', 'swarm_id', 'version']);
+  const exportedPlan = JSON.parse(bundle.files['plan.json']);
+  assert.deepEqual(Object.keys(exportedPlan).sort(), ['goal', 'tasks', 'threads']);
+  assert.equal(Array.isArray(exportedPlan.tasks), false);
+  const exportedMembers = JSON.parse(bundle.files['members.json']);
+  assert.equal(Array.isArray(exportedMembers.members), false);
+  assert.ok(exportedMembers.members['case-1']);
+
   const importStore = createSwarmStore({ inMemory: true });
   const seenOfficialUrls = [];
   const urlValidators = {
@@ -641,7 +651,7 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
   assert.equal(colRes.errorCode, 'SWARM_ID_COLLISION');
   await importStore.deleteSwarm('sw-exp');
 
-  // Corrupt JSONL line + missing briefed member repair + __proto__ strip + credential strip + fragment strip
+  // Corrupt JSONL line + missing briefed member repair + __proto__ strip + credential strip
   const poisonedFiles = {
     'swarm.json': bundle.files['swarm.json'].replace('{', '{"__proto__":{"polluted":true},"token":"sec",'),
     'board.jsonl':
@@ -662,14 +672,49 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
   assert.equal(okImport.data.skippedCorruptLines, 1);
   assert.deepEqual(okImport.data.repairedMembers, ['ghost']);
   assert.equal(({}).polluted, undefined);
-  assert.equal(seenOfficialUrls.length, 1);
-  assert.equal(seenOfficialUrls[0], 'https://techdocs.zebra.com/enterprise-browser/3-9/guide/about/');
 
   const importedSnap = await importStore.getSnapshot('sw-exp');
   assert.equal(importedSnap.readOnly, true);
   assert.equal('token' in importedSnap.anchor, false);
   assert.equal('api_key' in importedSnap.messages[1], false);
   assert.equal((await importStore.getTranscript('sw-exp', 'case-1')).length, 0);
+
+  // Backward-compatible legacy array-form members.json + array plan.tasks import (with URL fragment stripping)
+  const legacyBundleFiles = {
+    'swarm.json': JSON.stringify({
+      version: 1,
+      backend: 'local',
+      swarm_id: 'sw-legacy-arr',
+      title: 'Legacy Array Export',
+      created_at: exportedSwarm.created_at,
+    }),
+    'board.jsonl': bundle.files['board.jsonl'],
+    'members.json': JSON.stringify({
+      title: 'Legacy Array Export',
+      members: Object.entries(exportedMembers.members).map(([name, m]) => ({ name, ...m })),
+    }),
+    'plan.json': JSON.stringify({
+      version: 2,
+      swarm_id: 'sw-legacy-arr',
+      tasks: [
+        {
+          id: 't1',
+          owner: 'case-1',
+          status: 'running',
+          targetUrl: 'https://techdocs.zebra.com/enterprise-browser/3-9/guide/about/#section-1',
+        },
+      ],
+    }),
+  };
+  const legacyRes = await importSwarmBundle(legacyBundleFiles, {
+    store: importStore,
+    urlValidators,
+    isPermittedEndpoint: isPermittedEndpointUrl,
+    allowedPresets: Object.keys(PROVIDER_PRESETS),
+  });
+  assert.equal(legacyRes.ok, true, 'Legacy array-form members.json + plan.tasks must remain backward-compatible');
+  assert.equal(seenOfficialUrls.length, 1);
+  assert.equal(seenOfficialUrls[0], 'https://techdocs.zebra.com/enterprise-browser/3-9/guide/about/');
 
   // Reject duplicate/zero/negative/float seq
   for (const badLines of [
@@ -687,7 +732,7 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
 
   // Reject disallowed base_url / preset / workspace traversal / control '*' injection
   const badUrlMembers = JSON.parse(bundle.files['members.json']);
-  badUrlMembers.members[1].base_url = 'https://evil.example.com/v1';
+  badUrlMembers.members['case-1'].base_url = 'https://evil.example.com/v1';
   assert.equal(
     (
       await importSwarmBundle(
@@ -703,7 +748,7 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
   );
 
   const badPresetMembers = JSON.parse(bundle.files['members.json']);
-  badPresetMembers.members[1].provider_preset = 'untrusted_preset';
+  badPresetMembers.members['case-1'].provider_preset = 'untrusted_preset';
   assert.equal(
     (
       await importSwarmBundle(
@@ -719,7 +764,7 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
   );
 
   const badWsMembers = JSON.parse(bundle.files['members.json']);
-  badWsMembers.members[1].workspace = 'swarm://sw-exp/../escape';
+  badWsMembers.members['case-1'].workspace = 'swarm://sw-exp/../escape';
   assert.equal(
     (
       await importSwarmBundle(

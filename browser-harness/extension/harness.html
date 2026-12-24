@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.63.0 -->
-<html lang="en" data-theme="klein" data-scheme="light">
+<!-- Zebra TechDocs Assistant v0.64.0 -->
+<html lang="en" data-theme="klein" data-scheme="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,21 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="provider-pill" class="pill pill-btn" type="button">Set up AI Key</button>
+        <div class="topbar-layout-controls" role="group" aria-label="Workspace Text Size and Density">
+          <div class="density-controls" role="group" aria-label="Text Size">
+            <button id="btn-font-smaller" class="btn-sm font-scale-btn" type="button" data-font-scale-choice="90" data-ui-font-scale="0.9" aria-pressed="false" aria-label="Smaller text">A−</button>
+            <button id="btn-font-default" class="btn-sm font-scale-btn btn-primary" type="button" data-font-scale-choice="100" data-ui-font-scale="1" aria-pressed="true" aria-label="Default text size">A</button>
+            <button id="btn-font-larger" class="btn-sm font-scale-btn" type="button" data-font-scale-choice="115" data-ui-font-scale="1.12" aria-pressed="false" aria-label="Larger text">A+</button>
+          </div>
+          <label class="sr-only" for="select-density">Density</label>
+          <select id="select-density" aria-label="Reading density">
+            <option value="compact">Compact</option>
+            <option value="comfortable" selected>Comfy</option>
+            <option value="detailed">Detailed</option>
+          </select>
+          <button id="btn-reset-layout" class="btn-sm" type="button" title="Reset splitters, panels, and text size">Reset Layout</button>
+        </div>
+        <button id="provider-pill" class="pill pill-btn pill-ok" type="button">Offline Guide Check Ready</button>
         <span id="run-status-pill" class="pill">Ready</span>
         <button id="btn-open-full-tab" class="btn-sm" type="button">↗ Full Tab</button>
       </div>
@@ -75,6 +89,11 @@
                 <span class="eyebrow">Question &amp; Scope</span>
                 <button id="btn-collapse-console-left" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="console-left-col" aria-label="Collapse Ask panel">Collapse</button>
               </div>
+              <ol class="onboarding-steps-strip" aria-label="Quick Start Steps">
+                <li><span class="step-num">1</span>Try No-Key Sample</li>
+                <li><span class="step-num">2</span>Ask or Audit Public Posts</li>
+                <li><span class="step-num">3</span>Optional AI Key in Settings</li>
+              </ol>
               <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
                 <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Answer One Question</button>
                 <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Audit Forum Posts</button>
@@ -127,6 +146,7 @@
 
                 <div class="btn-row sticky-cta-dock">
                   <button id="btn-run-quick-triage" class="btn-primary" type="button">Get Official Answer →</button>
+                  <button id="btn-preview-swarm-sample" class="btn-sm" type="button">Preview 9-Case Team Audit</button>
                   <button id="btn-clear-quick-triage" class="btn-sm" type="button">Clear</button>
                 </div>
               </section>
@@ -134,9 +154,10 @@
               <!-- MODE 2: AUDIT FORUM POSTS -->
               <section id="batch-audit-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-batch" hidden>
                 <div class="field-group">
-                  <span class="field-label">Sample Studies</span>
+                  <span class="field-label">Sample Studies (No Key Required to Preview)</span>
                   <div class="btn-row">
                     <button id="btn-load-showcase" class="btn-sm" type="button">Explore 6-Case Verified Study</button>
+                    <button id="btn-load-swarm-preview-batch" class="btn-sm" type="button">Preview 9-Case Team Audit</button>
                     <button id="btn-load-public-pack" class="btn-sm" type="button">Run 10-Post Zebra Sample Study</button>
                     <button id="btn-load-zero-url-scout" class="btn-ok btn-sm" type="button">Auto-Discover Sample (4 Posts)</button>
                   </div>
@@ -200,18 +221,18 @@
                       <input id="input-allow-repeat" type="checkbox">
                       <span>Allow re-checking forum posts analyzed earlier in this browser.</span>
                     </label>
+
+                    <div class="field-group">
+                      <label class="field-label" for="select-audit-engine">Run Engine</label>
+                      <select id="select-audit-engine" aria-label="Audit run engine">
+                        <option value="swarm" selected>Swarm Collaboration (Default)</option>
+                        <option value="pipeline">Sequential Check</option>
+                      </select>
+                    </div>
                   </div>
                 </details>
 
                 <div id="batch-version-queue" class="version-queue-box" hidden aria-label="Confirm Product Versions"></div>
-
-                <div class="field-group">
-                  <label class="field-label" for="select-audit-engine">Run Engine</label>
-                  <select id="select-audit-engine" aria-label="Audit run engine">
-                    <option value="swarm" selected>Swarm Collaboration (Default)</option>
-                    <option value="pipeline">Sequential Check</option>
-                  </select>
-                </div>
 
                 <div class="btn-row">
                   <button id="btn-launch-run" class="btn-primary" type="button" disabled>Start Audit →</button>
@@ -451,18 +472,7 @@
             <div class="panel-head">
               <h2 id="heading-patterns-export" class="studio-h2">60-Second Summary &amp; Exports</h2>
               <div class="btn-row">
-                <div class="btn-row density-controls" role="group" aria-label="Text Size">
-                  <button class="btn-sm font-scale-btn" type="button" data-font-scale-choice="90" aria-pressed="false" aria-label="Smaller text">A−</button>
-                  <button class="btn-sm font-scale-btn btn-primary" type="button" data-font-scale-choice="100" aria-pressed="true" aria-label="Default text size">A</button>
-                  <button class="btn-sm font-scale-btn" type="button" data-font-scale-choice="115" aria-pressed="false" aria-label="Larger text">A+</button>
-                </div>
-                <label class="sr-only" for="select-density">Density</label>
-                <select id="select-density" aria-label="Reading density">
-                  <option value="compact">Compact</option>
-                  <option value="comfortable" selected>Comfortable</option>
-                  <option value="detailed">Detailed</option>
-                </select>
-                <button id="btn-reset-layout" class="btn-sm" type="button">Reset Layout</button>
+                <button id="btn-print-pdf-brief" class="btn-primary btn-sm" type="button" disabled>Print / Save PDF Brief</button>
                 <button id="btn-maximize-summary" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
               </div>
             </div>
@@ -584,17 +594,19 @@
               <div class="field-group">
                 <label class="field-label" for="select-provider-preset">AI Provider</label>
                 <select id="select-provider-preset">
-                  <option value="campus_c3dgx0" selected>Northwestern Campus AI (Local Lab)</option>
-                  <option value="campus_alt_https">Northwestern HTTPS Gateway</option>
+                  <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>
                   <option value="google_gemini">Google Gemini (Recommended)</option>
                   <option value="openai_api">OpenAI (GPT)</option>
-                  <option value="custom_openai">Custom Compatible Endpoint</option>
                 </select>
               </div>
 
+              <p class="muted settings-local-note">
+                Runs 100% locally in your browser ($0/month hosting). Quick Guide Check works offline with no API key; personal Gemini or OpenAI keys stay in temporary browser memory only.
+              </p>
+
               <div class="field-group">
                 <label class="field-label" for="input-api-key">API Key (Stored in Browser Memory Only)</label>
-                <input id="input-api-key" type="password" placeholder="Optional for campus gateway; required for Gemini/OpenAI">
+                <input id="input-api-key" type="password" placeholder="Not needed for Quick Guide Check; required for Gemini or OpenAI">
               </div>
 
               <div class="btn-row">
@@ -602,19 +614,28 @@
                 <button id="btn-probe-provider" type="button">Test Connection</button>
               </div>
 
-              <div id="provider-alert" class="alert-box">Choose an AI provider and click Test Connection.</div>
+              <div id="provider-alert" class="alert-box alert-ok">Offline Quick Guide Check is ready ($0/month). Choose Google Gemini or OpenAI above to run full AI audits.</div>
 
               <details id="details-custom-endpoint" class="advanced-details">
-                <summary>Custom endpoint URL &amp; model name</summary>
+                <summary>Academic / Custom Endpoint</summary>
                 <div class="advanced-details-body">
                   <div class="field-group">
+                    <label class="field-label" for="select-academic-preset">Academic or Custom Preset</label>
+                    <select id="select-academic-preset">
+                      <option value="" selected>Choose an academic or custom endpoint…</option>
+                      <option value="custom_openai">Custom OpenAI-Compatible Endpoint</option>
+                      <option value="academic_http">Academic Research Endpoint (HTTP)</option>
+                      <option value="academic_https">Academic Research Endpoint (HTTPS)</option>
+                    </select>
+                  </div>
+                  <div class="field-group">
                     <label class="field-label" for="input-base-url">API Base URL</label>
-                    <input id="input-base-url" type="url" aria-describedby="err-base-url" value="http://c3dgx0.cs.northwestern.edu:8000/v1">
+                    <input id="input-base-url" type="url" aria-describedby="err-base-url" value="" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
                     <div id="err-base-url" class="field-error-text" hidden></div>
                   </div>
                   <div class="field-group">
                     <label class="field-label" for="input-model-id">Model Name</label>
-                    <input id="input-model-id" type="text" aria-describedby="err-model-id" value="nvidia/Qwen3.8-Flash-Next-FP4-Local">
+                    <input id="input-model-id" type="text" aria-describedby="err-model-id" value="" placeholder="e.g. gemini-2.5-flash">
                     <div id="err-model-id" class="field-error-text" hidden></div>
                   </div>
                 </div>
@@ -631,8 +652,6 @@
                 <label class="field-label" for="select-verifier-preset">Verifier Provider</label>
                 <select id="select-verifier-preset">
                   <option value="same_as_primary" selected>Same as Primary Model</option>
-                  <option value="campus_c3dgx0">Northwestern Campus AI (Local Lab)</option>
-                  <option value="campus_alt_https">Northwestern HTTPS Gateway</option>
                   <option value="google_gemini">Google Gemini (Cross-Model Check)</option>
                   <option value="openai_api">OpenAI (GPT)</option>
                   <option value="custom_openai">Custom Compatible Endpoint</option>
@@ -645,7 +664,7 @@
               </div>
 
               <details id="details-verifier-endpoint" class="advanced-details">
-                <summary>Verifier endpoint URL &amp; model name</summary>
+                <summary>Academic / Custom Verifier Endpoint</summary>
                 <div class="advanced-details-body">
                   <div class="field-group">
                     <label class="field-label" for="input-verifier-base-url">Verifier Base URL</label>
@@ -672,7 +691,8 @@
               <div class="field-group">
                 <span class="field-label">Display Mode</span>
                 <div class="scheme-switch" role="group" aria-label="Color Scheme">
-                  <button id="btn-scheme-light" class="scheme-btn" type="button" data-scheme-choice="light" aria-pressed="true" data-icon-slot="sun">Clear Paper (Light)</button>
+                  <button id="btn-scheme-system" class="scheme-btn" type="button" data-scheme-choice="system" aria-pressed="true">Match System</button>
+                  <button id="btn-scheme-light" class="scheme-btn" type="button" data-scheme-choice="light" aria-pressed="false" data-icon-slot="sun">Clear Paper (Light)</button>
                   <button id="btn-scheme-dark" class="scheme-btn" type="button" data-scheme-choice="dark" aria-pressed="false" data-icon-slot="moon">Night Ink (Dark)</button>
                 </div>
               </div>
@@ -683,14 +703,14 @@
                   <button class="swatch-btn" type="button" data-theme-choice="klein" aria-pressed="true">
                     <span class="swatch-dot swatch-dot-klein" aria-hidden="true"></span>Klein Blue
                   </button>
-                  <button class="swatch-btn" type="button" data-theme-choice="orange" aria-pressed="false">
-                    <span class="swatch-dot swatch-dot-orange" aria-hidden="true"></span>Safety Orange
+                  <button class="swatch-btn" type="button" data-theme-choice="terracotta" aria-pressed="false">
+                    <span class="swatch-dot swatch-dot-terracotta" aria-hidden="true"></span>Terracotta
                   </button>
-                  <button class="swatch-btn" type="button" data-theme-choice="lime" aria-pressed="false">
-                    <span class="swatch-dot swatch-dot-lime" aria-hidden="true"></span>Citron Lime
+                  <button class="swatch-btn" type="button" data-theme-choice="celadon" aria-pressed="false">
+                    <span class="swatch-dot swatch-dot-celadon" aria-hidden="true"></span>Celadon Pine
                   </button>
-                  <button class="swatch-btn" type="button" data-theme-choice="yellow" aria-pressed="false">
-                    <span class="swatch-dot swatch-dot-yellow" aria-hidden="true"></span>Bauhaus Yellow
+                  <button class="swatch-btn" type="button" data-theme-choice="ochre" aria-pressed="false">
+                    <span class="swatch-dot swatch-dot-ochre" aria-hidden="true"></span>Mineral Ochre
                   </button>
                 </div>
               </div>
@@ -706,7 +726,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.63.0</span>
+              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.64.0</span>
             </div>
 
             <p class="muted">

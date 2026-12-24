@@ -294,18 +294,20 @@ function makeV63Snapshot({ status = 'RUNNING', readOnly = false } = {}) {
   };
 }
 
-test('v0.63.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
+test('v0.64.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
   const consoleCss = await fs.readFile(path.join(extDir, 'console.css'), 'utf8');
   const swarmCss = await fs.readFile(path.join(extDir, 'swarm/swarm.css'), 'utf8');
   const html = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
   const swarmJs = await fs.readFile(path.join(extDir, 'swarm/swarm-ui.mjs'), 'utf8');
 
-  // Blue semantic --status-info / --status-info-bg in BOTH light & dark (NOT aliasing var(--brand))
-  assert.ok(consoleCss.includes('--status-info: #2563eb;'));
-  assert.ok(consoleCss.includes('--status-info-bg: #eff6ff;'));
-  assert.ok(consoleCss.includes('--status-info: #60a5fa;'));
-  assert.ok(consoleCss.includes('--status-info-bg: #172554;'));
-  assert.equal(/--status-info:\s*var\(--brand\)/.test(consoleCss), false);
+  // Variant A IKB --brand / --brand-soft semantic tokens (zero Tailwind #2563eb / #60a5fa)
+  assert.ok(consoleCss.includes('--brand: #002fa7;'));
+  assert.ok(consoleCss.includes('--brand-soft: #ebf0fc;'));
+  assert.ok(consoleCss.includes('--brand: #8ab0ff;'));
+  assert.ok(consoleCss.includes('--brand-soft: #212b3d;'));
+  assert.ok(consoleCss.includes('--status-info: var(--brand);'));
+  assert.ok(consoleCss.includes('--status-info-bg: var(--brand-soft);'));
+  assert.equal(/#2563eb\b|#60a5fa\b|#eff6ff\b|#172554\b/i.test(consoleCss), false);
 
   // Split workbench & @container swarm-panel; zero fixed 560px/480px caps
   assert.ok(swarmCss.includes('.swarm-workbench'));
@@ -519,8 +521,11 @@ test('Members Search, transcript partition switcher, scratchpad .data unwrapping
   const g = computeMentionGraphEdges(snap.messages, [...snap.members, { name: 'case-notes', role: 'worker' }], 3, snap);
   assert.equal(g.edges.some((e) => e.from === 'case-1' && e.to === 'case-notes'), false);
 
-  // Graph node >22-char ellipsis + <title> + tooltip + drag >=4px preserved across snapshots
+  // Graph node >22-char ellipsis + <title> + tooltip + drag >=4px preserved across snapshots (switch to Agent Network sub-toggle)
   ctrl.selectSubTab('graph');
+  const netToggle = root.querySelector('#swarm-graph-mode-network');
+  assert.ok(netToggle, 'Expected #swarm-graph-mode-network toggle');
+  netToggle.click();
   const longNode = root.querySelector('[data-graph-node="very-long-specialist-member-name-for-ellipsis"]');
   assert.ok(longNode);
   assert.equal(longNode.querySelector('title').textContent, '@very-long-specialist-member-name-for-ellipsis');

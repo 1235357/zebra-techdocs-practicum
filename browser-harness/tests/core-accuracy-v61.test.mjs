@@ -319,7 +319,7 @@ test('retriever target-page lock keeps getscannerstatus/#returnvalues and router
   assert.equal(draftCheck.draft.engineeringVerificationQuestion, origEngQ);
   assert.match(draftCheck.draft.patchVerificationNote, /Matched minor line 15\.0/);
 
-  // CSV exporter tags MINOR_LINE_PATCH_MATCH distinctly
+  // CSV exporter formats minor-line patch matches in plain English (zero raw enum tokens)
   const csv = buildHarnessCsv({
     runId: 'run-patch-1',
     caseLedger: [
@@ -337,7 +337,8 @@ test('retriever target-page lock keeps getscannerstatus/#returnvalues and router
     ],
     humanReviews: [],
   });
-  assert.ok(csv.includes('MINOR_LINE_PATCH_MATCH'));
+  assert.ok(csv.includes('matched 15.0 minor line'));
+  assert.equal(csv.includes('MINOR_LINE_PATCH_MATCH'), false);
 });
 
 test('5-branch gateReason eliminates bogus INSUFFICIENT diverged string and tracks schemaRepairedFrom', async () => {

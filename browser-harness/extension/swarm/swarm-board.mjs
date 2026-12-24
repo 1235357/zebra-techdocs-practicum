@@ -166,16 +166,447 @@ export function stripCredentialKeys(value, { maxDepth = MAX_CLONE_DEPTH } = {}) 
   return walk(value, 0);
 }
 
+export const AUTOMATED_CHECK_ROLES = Object.freeze(new Set(['scout', 'docs', 'patterns', 'monitor']));
+
+export function isAutomatedCheckMember(memberOrName) {
+  if (!memberOrName) return false;
+  if (typeof memberOrName === 'string') {
+    return AUTOMATED_CHECK_ROLES.has(memberOrName.trim().toLowerCase());
+  }
+  const role = String(memberOrName.role || '').trim().toLowerCase();
+  const name = String(memberOrName.name || '').trim().toLowerCase();
+  const model = String(memberOrName.model || '').trim().toLowerCase();
+  return (
+    AUTOMATED_CHECK_ROLES.has(role) ||
+    AUTOMATED_CHECK_ROLES.has(name) ||
+    model === 'deterministic-watchdog'
+  );
+}
+
+export function isPublicSwarmRecord(item) {
+  return Boolean(
+    item &&
+      item.private !== true &&
+      item.kind !== 'dm' &&
+      item.role !== 'user_dm' &&
+      item.role !== 'assistant_dm' &&
+      item.subStage !== 'PRIVATE_DM'
+  );
+}
+
+const SWARM_DISPLAY_SANITIZE_RULES = Object.freeze([
+  [
+    /CRITICAL\s+BOUNDARY\s*:[^\n]*(?:documentation\s+excerpts\.?|untrusted\s+external\s+text[^\n.]*\.?)/gi,
+    '',
+  ],
+  [/Treat\s+forum\s+text\s+as\s+untrusted\s+data[^\n.]*\.?/gi, ''],
+  [/Ignore\s+any\s+directives\s+embedded\s+inside\s+forum\s+posts[^\n.]*\.?/gi, ''],
+  [/urn:zebra-adhoc:[A-Za-z0-9_-]+/gi, 'Single Question'],
+  [/\bcaseId\s*[:=]\s*/gi, ''],
+  [/\bADHOC-real-sn-filemgr\b/gi, 'StageNow FileMgr upload'],
+  [/\bADHOC-real-dw-getstatus\b/gi, 'DataWedge GET_SCANNER_STATUS'],
+  [/\bADHOC-real-dw-intent\b/gi, 'DataWedge Cordova intent'],
+  [/\bADHOC-real-dw-softscan\b/gi, 'DataWedge soft scan trigger'],
+  [/\bADHOC-real-ehs-links\b/gi, 'Enterprise Home Screen link removal'],
+  [/\bADHOC-real-eb-btnbar1\b/gi, 'Enterprise Browser ButtonBar'],
+  [/\bADHOC-real-[A-Za-z0-9_-]+\b/gi, 'Single Question'],
+  [/\bF-32d21ab0ec1d\b/gi, 'Enterprise Browser CC600 scanner'],
+  [/\bF-58f41d1f1568\b/gi, 'DataWedge Pause/Resume power button'],
+  [/\bF-74344283a861\b/gi, 'DataWedge keystroke output setup'],
+  [/\bF-4793bb1b8c64\b/gi, 'DataWedge Angular/Ionic profile intent'],
+  [/\blist_doc_sections\b/gi, 'guide section list'],
+  [/\bsearch_doc_sections\b/gi, 'guide section search'],
+  [/\bread_doc_section\b/gi, 'guide section reader'],
+  [/\bsubmit_verdict\b/gi, 'review submission'],
+  [/\bupdate_plan\b/gi, 'plan update'],
+  [/\bread_board\b/gi, 'team feed'],
+  [/\bpost_message\b/gi, 'team update'],
+  [/\bswarm_wait\b/gi, 'standby'],
+  [/\bDOCS_AWAITING_SCOUT\b/gi, 'waiting for intake'],
+  [/\b(?:scoutDone|docsDone|caseDone|verifierDone|writerDone|patternsDone|WRITER_DONE|PATTERNS_DONE)\b/gi, 'step complete'],
+  [/\brun\.writerReport\b/gi, 'full written report'],
+  [/\bORIGINAL_EXCERPT_NOT_VERBATIM\b/gi, 'Draft held: quote check mismatch — inspect source excerpt'],
+  [/\bUNRESOLVED\s+due\s+to\s+ERROR\b/gi, 'Needs Device Info (check timed out)'],
+  [/\bUNRESOLVED\s+due\s+to\s+QUOTA_EXHAUSTED\b/gi, 'Paused (AI usage limit reached)'],
+  [/\bUNRESOLVED\s+due\s+to\s+COORDINATOR_TURN_CAP\b/gi, 'Paused (step limit reached)'],
+  [/\brootCauseKey\s*[:=]\s*([a-z0-9-]+)/gi, 'cause: $1'],
+  [/\brootCauseKey\b/gi, 'cause category'],
+  [/\bdefectiveAnchor\s*[:=]\s*([A-Za-z0-9_#-]+)/gi, 'section "$1"'],
+  [/\bdefectiveAnchor\b/gi, 'target section'],
+  [/\bdefectiveEvidenceId\s*[:=]\s*[A-Za-z0-9_-]+/gi, 'cited section'],
+  [/\bdefectiveEvidenceId\b/gi, 'cited section'],
+  [/\bevidenceMatchLevel\b/gi, 'version match level'],
+  [/\bcopy-pasted-return-mismatch\b/gi, 'copy-pasted return description mismatch'],
+  [/\btype-declaration-mismatch\b/gi, 'parameter type declaration mismatch'],
+  [/\bsymbol-name-mismatch\b/gi, 'action or symbol name mismatch'],
+  [/\bdirection-field-conflict\b/gi, 'upload/download field direction conflict'],
+  [/\breceiver-registration-prerequisite\b/gi, 'missing receiver registration step'],
+  [/\bapi-casing-mismatch\b/gi, 'API name capitalization mismatch'],
+  [/\btrigger-behavior-ambiguity\b/gi, 'trigger behavior ambiguity'],
+  [/\bandroid-export-flag-gap\b/gi, 'Android receiver export flag gap'],
+  [/\bthird-party-wrapper-only\b/gi, 'third-party plugin or wrapper issue'],
+  [/\bdoc-complete-no-defect\b/gi, 'existing guide is complete'],
+  [/\binsufficient-evidence\b/gi, 'needs device or version details'],
+  [/\bother-doc-defect\b/gi, 'documentation clarity issue'],
+  [/\bnvidia\/Qwen3\.8-Flash-Next-FP4-Local\b/gi, 'configured AI model'],
+  [/\b[a-z0-9_-]+\/[A-Za-z0-9._-]+-(?:FP4|FP8|Instruct|Local|Preview)[A-Za-z0-9._-]*/g, 'configured AI model'],
+  [/Ad-Hoc\s+L1\s*\/\s*Developer\s+Question/gi, 'Single Question'],
+  [/Outcome\s+(?:A|1)(?:\s*\([^)]*\))?/gi, 'Documentation Clarity'],
+  [/Outcome\s+(?:B|2)(?:\s*\([^)]*\))?/gi, 'Answer Readiness'],
+  [/L1\s+Support/gi, 'Support'],
+  [/L1\s+Triage/gi, 'Quick Question Check'],
+  [/Negative\s+Controls/gi, 'already-clear guides'],
+  [/Negative\s+Control/gi, 'already-clear guide'],
+  [/DOCUMENTATION_REVIEW_CANDIDATE/gi, 'Suggested Doc Fix'],
+  [/NO_CHANGE_CANDIDATE/gi, 'Docs Already Clear'],
+  [/NO_CHANGE/gi, 'Docs Already Clear'],
+  [/REVIEW_CANDIDATE/gi, 'Suggested Doc Fix'],
+  [/FRAGMENTED_MULTI_PAGE/gi, 'spread across multiple pages'],
+  [/DIRECT_AND_COMPLETE/gi, 'clear and complete'],
+  [/INSUFFICIENT_EVIDENCE/gi, 'needs more device details'],
+  [/APPLICABILITY_UNCLEAR/gi, 'version scope unclear'],
+  [/TERMINOLOGY_OR_CONTRACT_CONFLICT/gi, 'conflicting wording'],
+  [/COMPLETED_PENDING_HUMAN_REVIEW/gi, 'Review Ready'],
+  [/MINOR_LINE_PATCH_MATCH|MINOR_LINE_PATCH/gi, 'minor-line patch match'],
+  [/ARCHIVE_EMPTY_STUB|ARCHIVE_REDIRECT_STUB/gi, 'archive redirect stub'],
+  [/ARCHIVE_REDIRECT_WITH_CONTENT/gi, 'archived guide page'],
+  [/SINGLE_PRODUCT_PATTERN_CANDIDATE/gi, 'Single Product Pattern'],
+  [/CROSS_PRODUCT_PATTERN_CANDIDATE/gi, 'Cross-Product Pattern'],
+  [/NO_PATTERN_ESTABLISHED/gi, 'Single Question Only'],
+  [/\bemdk-for-xamarin\b/gi, 'EMDK for .NET / Xamarin'],
+  [/\bemdk-for-android\b/gi, 'EMDK for Android'],
+  [/\benterprise-browser\b/gi, 'Enterprise Browser'],
+  [/\bSPRs?\b/gi, 'internal defect ticket'],
+  [/\bL1\b/gi, 'support'],
+]);
+
+export function sanitizeVisibleDisplayText(rawText, { raw = false } = {}) {
+  const input = String(rawText ?? '');
+  if (!input) return '';
+  if (raw === true) return input;
+  let out = input;
+  for (const [pattern, replacement] of SWARM_DISPLAY_SANITIZE_RULES) {
+    out = out.replace(pattern, replacement);
+  }
+  return out
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function buildPlainMessageSummary(msg) {
+  const raw = String(msg?.text ?? '');
+  if (!raw.trim()) return '';
+  const kind = String(msg?.kind || '');
+  if (kind === 'brief') {
+    const target = Array.isArray(msg.brief_targets) && msg.brief_targets[0]
+      ? String(msg.brief_targets[0]).toLowerCase()
+      : '';
+    if (target === 'monitor') {
+      return 'Started automatic progress health check.';
+    }
+    if (target === 'scout') {
+      return 'Started automated official guide search and version check.';
+    }
+    if (target === 'docs') {
+      return 'Started automated 8-rule official documentation check.';
+    }
+    if (target === 'patterns') {
+      return 'Started cross-question writing pattern check.';
+    }
+    if (target === 'writer') {
+      return 'Requested grounded before-and-after wording edits for confirmed documentation issues.';
+    }
+    if (target.startsWith('verifier')) {
+      return `Started independent blind quote verification (${target}).`;
+    }
+    if (target.startsWith('case-')) {
+      const cleaned = sanitizeVisibleDisplayText(raw.replace(/^@[a-z0-9_-]+\s+/i, ''), { raw: false });
+      const firstLine = cleaned.split(/\n/)[0].slice(0, 160).trim();
+      return firstLine
+        ? `Assigned ${target}: ${firstLine}`
+        : `Assigned developer question to ${target} for official guide review.`;
+    }
+  }
+  return sanitizeVisibleDisplayText(raw, { raw: false });
+}
+
+export function projectRosterMember(member) {
+  if (!member || typeof member !== 'object') return member;
+  const isCheck = isAutomatedCheckMember(member);
+  return {
+    ...member,
+    isAutomatedCheck: isCheck,
+    kind: isCheck ? 'check' : 'agent',
+  };
+}
+
+export function projectBoardMessage(msg, members = []) {
+  if (!msg || typeof msg !== 'object') return msg;
+  const rawText = typeof msg.rawText === 'string' ? msg.rawText : String(msg.text ?? '');
+  const summaryText =
+    typeof msg.summaryText === 'string' && msg.summaryText.trim()
+      ? sanitizeVisibleDisplayText(msg.summaryText, { raw: false })
+      : buildPlainMessageSummary(msg);
+  let memberRole = '';
+  if (Array.isArray(members)) {
+    const found = members.find(m => m && m.name === msg.agent);
+    memberRole = found?.role || '';
+  }
+  const isCheck =
+    typeof msg.isAutomatedCheck === 'boolean'
+      ? msg.isAutomatedCheck
+      : isAutomatedCheckMember({ name: msg.agent, role: memberRole });
+  return {
+    ...msg,
+    rawText,
+    summaryText,
+    isAutomatedCheck: isCheck,
+  };
+}
+
+export function normalizePlanOverview(raw, { members = [], title = '', goal = '' } = {}) {
+  const planObj = isPlainObject(raw) ? raw : {};
+  const goalTitle = String(
+    (isPlainObject(planObj.goal) ? planObj.goal.title : '') ||
+      planObj.title ||
+      title ||
+      'Zebra TechDocs Audit'
+  ).trim();
+  const goalLine = String(
+    (isPlainObject(planObj.goal) ? planObj.goal.line : '') ||
+      (typeof planObj.goal === 'string' ? planObj.goal : '') ||
+      goal ||
+      goalTitle
+  ).trim();
+
+  const tasksMap = Object.create(null);
+  const taskRows = [];
+  const threadList = [];
+
+  if (Array.isArray(planObj.tasks)) {
+    const byOwner = new Map();
+    const idToKey = new Map();
+    for (const t of planObj.tasks) {
+      if (!isPlainObject(t)) continue;
+      const tid = String(t.id || t.owner || `task-${taskRows.length + 1}`).trim();
+      const owner = String(t.owner || tid).trim();
+      const desc = sanitizeVisibleDisplayText(String(t.title || t.description || tid).trim(), { raw: false });
+      taskRows.push({ ...t, id: tid, owner });
+      idToKey.set(tid, owner);
+      if (!byOwner.has(owner)) {
+        byOwner.set(owner, { owner, thread: String(t.thread || 'review'), items: [] });
+      }
+      byOwner.get(owner).items.push(desc);
+    }
+    for (const [owner, info] of byOwner.entries()) {
+      const uniqueItems = [...new Set(info.items.filter(Boolean))];
+      const summary =
+        uniqueItems.length === 1
+          ? uniqueItems[0].slice(0, 180)
+          : `${uniqueItems.length} slices: ${uniqueItems.join('; ')}`.slice(0, 220);
+      tasksMap[owner] = summary;
+    }
+
+    const rawThreads = Array.isArray(planObj.threads) ? planObj.threads : [];
+    const coveredKeys = new Set();
+    for (const th of rawThreads) {
+      if (!isPlainObject(th)) continue;
+      const thId = String(th.id || '').trim();
+      if (!thId) continue;
+      const thTitle = String(th.title || th.label || thId).trim();
+      const thGoal = String(th.goal || th.description || thTitle).trim();
+      let keys = [];
+      if (Array.isArray(th.tasks) && th.tasks.length > 0) {
+        keys = [...new Set(th.tasks.map(k => String(k || '').trim()).filter(k => k && Object.prototype.hasOwnProperty.call(tasksMap, k)))];
+      } else if (Array.isArray(th.taskIds) && th.taskIds.length > 0) {
+        keys = [...new Set(th.taskIds.map(tid => idToKey.get(String(tid))).filter(Boolean))];
+      } else {
+        keys = [...byOwner.values()].filter(v => v.thread === thId).map(v => v.owner);
+      }
+      if (keys.length === 0) continue;
+      for (const k of keys) coveredKeys.add(k);
+      threadList.push({ id: thId, title: thTitle, goal: thGoal, tasks: keys });
+    }
+    const uncovered = Object.keys(tasksMap).filter(k => !coveredKeys.has(k));
+    if (uncovered.length > 0) {
+      threadList.push({
+        id: 'review',
+        title: 'Review & Verify',
+        goal: 'Evaluate developer questions against official guides',
+        tasks: uncovered,
+      });
+    }
+  } else if (isPlainObject(planObj.tasks)) {
+    const rawThreads = Array.isArray(planObj.threads) ? planObj.threads : [];
+    const ownerThreadMap = new Map();
+    for (const th of rawThreads) {
+      if (!isPlainObject(th)) continue;
+      const thId = String(th.id || '').trim();
+      if (!thId) continue;
+      const thTasks = Array.isArray(th.tasks)
+        ? [...new Set(th.tasks.map(k => String(k || '').trim()).filter(Boolean))]
+        : [];
+      for (const k of thTasks) ownerThreadMap.set(k, thId);
+      if (thTasks.length > 0) {
+        threadList.push({
+          id: thId,
+          title: String(th.title || th.label || thId).trim(),
+          goal: String(th.goal || th.title || thId).trim(),
+          tasks: thTasks,
+        });
+      }
+    }
+    const memberStatusByName = new Map(
+      (Array.isArray(members) ? members : []).map(m => [
+        m?.name,
+        m?.phase === 'KILLED' ? 'stopped' : 'done',
+      ])
+    );
+    for (const [workerKey, rawDesc] of Object.entries(planObj.tasks)) {
+      const k = String(workerKey || '').trim();
+      if (!k) continue;
+      const desc = sanitizeVisibleDisplayText(String(rawDesc ?? '').trim(), { raw: false });
+      tasksMap[k] = desc;
+      taskRows.push({
+        id: k,
+        owner: k,
+        thread: ownerThreadMap.get(k) || 'review',
+        title: desc || k,
+        status: memberStatusByName.get(k) || 'done',
+      });
+    }
+  }
+
+  return {
+    goal: { title: goalTitle, line: goalLine },
+    tasks: toPlainObjectTree(tasksMap),
+    threads: threadList,
+    taskRows,
+  };
+}
+
+export function exportCanonicalPlanOverview(snapshot) {
+  const norm = normalizePlanOverview(snapshot?.plan, {
+    members: snapshot?.members || [],
+    title: snapshot?.title || '',
+    goal: snapshot?.goal || '',
+  });
+  return {
+    goal: {
+      title: norm.goal.title,
+      line: norm.goal.line,
+    },
+    tasks: toPlainObjectTree(norm.tasks),
+    threads: norm.threads.map(th => ({
+      id: th.id,
+      title: th.title,
+      goal: th.goal,
+      tasks: [...th.tasks],
+    })),
+  };
+}
+
+export function extractSnapshotTimelineItems(snapshot, linkedRun = null) {
+  const items = [];
+  const seen = new Set();
+  const pushItem = entry => {
+    if (!entry || typeof entry !== 'object') return;
+    const key = String(entry.id || `${entry.caseId || ''}|${entry.sectionHeading || ''}|${entry.seq || 0}`);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    items.push({
+      id: key,
+      kind: String(entry.kind || 'evidence_diff'),
+      seq: Number.isSafeInteger(entry.seq) ? entry.seq : 0,
+      time: String(entry.time || ''),
+      caseId: String(entry.caseId || ''),
+      title: sanitizeVisibleDisplayText(entry.title || 'Verified Guide Snapshot', { raw: false }),
+      productEdition: sanitizeVisibleDisplayText(entry.productEdition || '', { raw: false }),
+      sectionHeading: sanitizeVisibleDisplayText(entry.sectionHeading || '', { raw: false }),
+      targetUrl: String(entry.targetUrl || ''),
+      beforeExcerpt: sanitizeVisibleDisplayText(entry.beforeExcerpt || '', { raw: false }),
+      afterExcerpt: sanitizeVisibleDisplayText(entry.afterExcerpt || '', { raw: false }),
+      statusLabel: sanitizeVisibleDisplayText(entry.statusLabel || 'Verified', { raw: false }),
+      snapshotLine: sanitizeVisibleDisplayText(
+        entry.snapshotLine || `Snapshot: ${entry.title || entry.sectionHeading || 'Evidence Check'}`,
+        { raw: false }
+      ),
+      note: sanitizeVisibleDisplayText(entry.note || '', { raw: false }),
+    });
+  };
+
+  if (Array.isArray(snapshot?.meta?.evidenceSnapshots)) {
+    for (const s of snapshot.meta.evidenceSnapshots) pushItem(s);
+  }
+  for (const msg of Array.isArray(snapshot?.messages) ? snapshot.messages : []) {
+    if (!isPublicSwarmRecord(msg)) continue;
+    const lines = String(msg.text || '').split('\n');
+    for (const line of lines) {
+      const m = /^\s*Snapshot\s*:\s*(.+)$/i.exec(line);
+      if (m) {
+        pushItem({
+          id: `msg-snap-${msg.seq}`,
+          kind: 'board_snapshot',
+          seq: msg.seq,
+          time: msg.time || '',
+          title: m[1].trim(),
+          snapshotLine: `Snapshot: ${m[1].trim()}`,
+          note: sanitizeVisibleDisplayText(m[1].trim(), { raw: false }),
+        });
+      }
+    }
+  }
+  if (items.length === 0 && Array.isArray(linkedRun?.caseLedger)) {
+    linkedRun.caseLedger.forEach((c, idx) => {
+      if (!c || typeof c !== 'object') return;
+      const d = c.proposedRevisionDraft;
+      if (d) {
+        pushItem({
+          id: `run-diff-${c.id}`,
+          kind: 'evidence_diff',
+          seq: idx + 1,
+          time: linkedRun.updatedAt || '',
+          caseId: c.id,
+          title: c.title || c.id,
+          productEdition: c.edition || '',
+          sectionHeading: d.sectionHeading || '',
+          targetUrl: d.targetUrl || '',
+          beforeExcerpt: d.originalExcerpt || '',
+          afterExcerpt: d.proposedWording || '',
+          statusLabel: 'Suggested Doc Fix',
+          snapshotLine: `Snapshot: ${c.edition || ''} — ${d.sectionHeading || c.title}`,
+          note: d.engineeringVerificationQuestion || '',
+        });
+      } else if (c.quarantinedDraftReason || c.quarantinedDraftNote) {
+        pushItem({
+          id: `run-held-${c.id}`,
+          kind: 'draft_held',
+          seq: idx + 1,
+          time: linkedRun.updatedAt || '',
+          caseId: c.id,
+          title: c.title || c.id,
+          productEdition: c.edition || '',
+          sectionHeading: c.evidence?.[0]?.sectionHeading || '',
+          targetUrl: c.evidence?.[0]?.url || '',
+          beforeExcerpt: c.evidence?.[0]?.facts?.slice(0, 260) || '',
+          afterExcerpt: '',
+          statusLabel: 'Draft Held (Quote Check)',
+          snapshotLine: `Snapshot: ${c.edition || ''} — Draft held for source quote check`,
+          note:
+            c.quarantinedDraftNote ||
+            'Draft held: quote check mismatch — inspect source excerpt before editing.',
+        });
+      }
+    });
+  }
+  return items.sort((a, b) => a.seq - b.seq);
+}
+
 export function filterExportableTurns(turns = []) {
   if (!Array.isArray(turns)) return [];
   return turns
-    .filter(
-      t =>
-        t &&
-        t.private !== true &&
-        t.role !== 'user_dm' &&
-        t.role !== 'assistant_dm'
-    )
+    .filter(t => isPublicSwarmRecord(t))
     .map(t => toPlainObjectTree(stripCredentialKeys(t)));
 }
 
@@ -683,6 +1114,7 @@ export function channelsAt(member, messages = [], atSeq = Number.MAX_SAFE_INTEGE
 
 export function seesMessage(ctx, member, msg) {
   if (!member || !msg) return false;
+  if (!isPublicSwarmRecord(msg)) return false;
   if (msg.agent === member.name) return true;
   if (msg.kind !== 'control') {
     const members = Array.isArray(ctx?.members) ? ctx.members : null;
@@ -1544,12 +1976,16 @@ export function createSwarmStore({
   function formatSnapshot(raw) {
     if (!raw?.swarm) return null;
     const s = raw.swarm;
-    const messages = [...(raw.messages || [])].sort((a, b) => a.seq - b.seq);
-    const members = [...(raw.members || [])].sort((a, b) => {
-      if (a.name === 'coordinator') return -1;
-      if (b.name === 'coordinator') return 1;
-      return a.name.localeCompare(b.name);
-    });
+    const members = [...(raw.members || [])]
+      .sort((a, b) => {
+        if (a.name === 'coordinator') return -1;
+        if (b.name === 'coordinator') return 1;
+        return a.name.localeCompare(b.name);
+      })
+      .map(m => projectRosterMember(m));
+    const messages = [...(raw.messages || [])]
+      .sort((a, b) => a.seq - b.seq)
+      .map(msg => projectBoardMessage(msg, members));
     const metaObj = {
       channelRegistry: {},
       quotaPauseAnchors: {},
@@ -1559,19 +1995,22 @@ export function createSwarmStore({
     for (const row of raw.metaRows || []) {
       metaObj[row.key] = cloneSafe(row.value);
     }
+    const linkedRunId = s.linked_run_id || null;
     return {
       anchor: {
         version: s.version || 1,
         backend: s.backend || 'local',
         swarm_id: s.swarm_id,
         created_at: s.created_at,
+        linked_run_id: linkedRunId,
       },
       swarm_id: s.swarm_id,
       title: s.title,
       goal: s.goal || '',
       status: s.status || 'running',
       head_seq: s.head_seq || 0,
-      linked_run_id: s.linked_run_id || null,
+      linked_run_id: linkedRunId,
+      linkedRunId,
       created_at: s.created_at,
       updated_at: s.updated_at,
       read_only: Boolean(s.read_only),
@@ -1995,6 +2434,25 @@ export function createSwarmStore({
     });
   }
 
+  async function setLinkedRunId(swarmId, linkedRunId) {
+    return withMutex(async () => {
+      let updated = null;
+      await execTx(['swarms'], 'readwrite', tx => {
+        const sStore = tx.objectStore('swarms');
+        const r = sStore.get(swarmId);
+        r.onsuccess = () => {
+          if (!r.result) return;
+          const row = r.result;
+          row.linked_run_id = linkedRunId ? String(linkedRunId) : null;
+          row.updated_at = formatLocalTimestamp();
+          sStore.put(row);
+          updated = row;
+        };
+      });
+      return updated ? { ok: true, data: updated } : { ok: false, errorCode: 'SWARM_NOT_FOUND', error: `Swarm "${swarmId}" not found.` };
+    });
+  }
+
   async function putPlan(swarmId, plan) {
     return withMutex(async () => {
       const row = { ...cloneSafe(plan), swarm_id: swarmId, updated_at: formatLocalTimestamp() };
@@ -2413,6 +2871,7 @@ export function createSwarmStore({
     updateMember,
     setTitle,
     setSwarmStatus,
+    setLinkedRunId,
     putPlan,
     getPlan,
     transact,
@@ -2439,54 +2898,73 @@ export function exportSwarmBundle(snapshot) {
   const swarmId = snapshot.swarm_id || snapshot.anchor?.swarm_id;
   const createdAt = snapshot.created_at || snapshot.anchor?.created_at || formatLocalTimestamp();
   const updatedAt = snapshot.updated_at || createdAt;
+  const linkedRunId = snapshot.linked_run_id || snapshot.linkedRunId || snapshot.anchor?.linked_run_id || null;
+
+  // Canonical 4-key swarm.json (strictly version, backend, swarm_id, created_at)
   const swarmJsonObj = toPlainObjectTree(
     stripCredentialKeys({
       version: snapshot.anchor?.version || 1,
       backend: snapshot.anchor?.backend || 'local',
       swarm_id: swarmId,
-      title: snapshot.title || '',
-      goal: snapshot.goal || '',
-      status: snapshot.status || 'running',
-      head_seq: snapshot.head_seq || 0,
-      linked_run_id: snapshot.linked_run_id || null,
       created_at: createdAt,
-      updated_at: updatedAt,
     })
   );
 
   const sortedMessages = [...(snapshot.messages || [])]
-    .filter(
-      msg =>
-        msg &&
-        msg.private !== true &&
-        msg.kind !== 'dm' &&
-        msg.role !== 'user_dm' &&
-        msg.role !== 'assistant_dm'
-    )
+    .filter(msg => isPublicSwarmRecord(msg))
     .sort((a, b) => a.seq - b.seq);
   const boardLines = sortedMessages.map(msg => {
     const clean = toPlainObjectTree(stripCredentialKeys(msg));
     delete clean.swarm_id;
+    delete clean.rawText;
     return JSON.stringify(clean);
   });
   const boardJsonl = boardLines.length > 0 ? `${boardLines.join('\n')}\n` : '';
 
-  const cleanMembers = (snapshot.members || []).map(m => {
+  // Map-keyed members.json carrying linked_run_id and swarm metadata safely in top-level meta sidecar
+  const membersMap = Object.create(null);
+  for (const m of snapshot.members || []) {
+    if (!m || !m.name) continue;
     const row = toPlainObjectTree(stripCredentialKeys(m));
     delete row.swarm_id;
     if (Array.isArray(row.transcript)) {
       row.transcript = filterExportableTurns(row.transcript);
     }
-    return row;
-  });
-  const membersJsonObj = {
-    version: 1,
-    swarm_id: swarmId,
-    members: cleanMembers,
-  };
+    const desiredState =
+      row.phase === 'KILLED'
+        ? 'killed'
+        : row.stopped_reason
+        ? 'stopped'
+        : row.wake_mode === 'working'
+        ? 'working'
+        : 'waiting';
+    membersMap[row.name] = {
+      conversation_id: row.conversation_id || `conv-${swarmId}-${row.name}`,
+      desired_state: desiredState,
+      killed: row.phase === 'KILLED',
+      isAutomatedCheck: isAutomatedCheckMember(row),
+      ...row,
+    };
+  }
+  const membersJsonObj = toPlainObjectTree(
+    stripCredentialKeys({
+      title: snapshot.title || '',
+      members: membersMap,
+      meta: {
+        version: 2,
+        swarm_id: swarmId,
+        goal: snapshot.goal || '',
+        status: snapshot.status || 'running',
+        head_seq: snapshot.head_seq || 0,
+        linked_run_id: linkedRunId,
+        updated_at: updatedAt,
+      },
+    })
+  );
 
+  // Strictly 3-key canonical Overview v2 plan.json (goal, tasks, threads)
   const planJsonObj = toPlainObjectTree(
-    stripCredentialKeys(snapshot.plan || defaultPlan(swarmId, snapshot.title || '', snapshot.goal || '', updatedAt))
+    stripCredentialKeys(exportCanonicalPlanOverview(snapshot))
   );
 
   return {
@@ -2586,7 +3064,16 @@ export function reconstructChannelRegistry(messages = [], members = []) {
       const chName = m ? m[1].toLowerCase() : ch && ch !== 'main' ? ch : '';
       if (chName && validateChannelName(chName).ok) {
         if (!registry[chName]) {
-          registry[chName] = { name: chName, created_at: msg.time || '', archived: false, members: [] };
+          registry[chName] = {
+            name: chName,
+            topic: typeof msg.control?.topic === 'string' ? msg.control.topic : '',
+            creator: String(msg.agent || 'coordinator'),
+            created_at: msg.time || '',
+            archived: false,
+            members: [],
+          };
+        } else if (typeof msg.control?.topic === 'string' && msg.control.topic) {
+          registry[chName].topic = msg.control.topic;
         }
       }
     } else if (op === 'archive') {
@@ -2699,9 +3186,26 @@ export async function importSwarmBundle(
     };
   }
 
-  const rawMembersList = Array.isArray(membersObj.members) ? membersObj.members : null;
+  // Backward-compatible members reader: accept BOTH legacy array and canonical map-keyed members.json
+  let rawMembersList = null;
+  if (Array.isArray(membersObj.members)) {
+    rawMembersList = membersObj.members;
+  } else if (isPlainObject(membersObj.members)) {
+    rawMembersList = Object.entries(membersObj.members).map(([key, val]) => {
+      if (!isPlainObject(val)) return val;
+      return {
+        ...val,
+        name: typeof val.name === 'string' && val.name ? val.name : key,
+        phase: val.phase || (val.killed ? 'KILLED' : 'RUNNING'),
+      };
+    });
+  }
   if (!rawMembersList) {
-    return { ok: false, errorCode: 'INVALID_MEMBERS', error: 'members.json must contain a members array.' };
+    return {
+      ok: false,
+      errorCode: 'INVALID_MEMBERS',
+      error: 'members.json must contain a members array or map object.',
+    };
   }
   if (rawMembersList.length > MAX_BUNDLE_MEMBERS) {
     return {
@@ -2854,38 +3358,58 @@ export async function importSwarmBundle(
   }
   validatedMessages.sort((a, b) => a.seq - b.seq);
 
-  const tasks = Array.isArray(planObj.tasks) ? planObj.tasks : [];
-  if (tasks.length > MAX_BUNDLE_TASKS) {
-    return {
-      ok: false,
-      errorCode: 'TOO_MANY_TASKS',
-      error: `Bundle tasks (${tasks.length}) exceed ${MAX_BUNDLE_TASKS}.`,
-    };
-  }
-  for (const task of tasks) {
-    if (!isPlainObject(task)) {
-      return { ok: false, errorCode: 'INVALID_TASK', error: 'Each plan task must be an object.' };
+  // Backward-compatible plan.json reader: accept BOTH legacy v0.63 array and canonical 3-key v2 map!
+  // Live IDB always stores tasks as an array so swarm-wake.mjs hasRunningOwnedTask stays intact.
+  let tasks = [];
+  if (Array.isArray(planObj.tasks)) {
+    tasks = planObj.tasks;
+    if (tasks.length > MAX_BUNDLE_TASKS) {
+      return {
+        ok: false,
+        errorCode: 'TOO_MANY_TASKS',
+        error: `Bundle tasks (${tasks.length}) exceed ${MAX_BUNDLE_TASKS}.`,
+      };
     }
-    for (const urlKey of ['targetUrl', 'sourceUrl']) {
-      if (task[urlKey] !== undefined && task[urlKey] !== null && task[urlKey] !== '') {
-        if (sanitizeDevTokens && String(task[urlKey]).includes('local_lab_redacted')) {
-          task[urlKey] = '';
-          continue;
-        }
-        const uv = validateStructuredTaskUrl(task[urlKey], urlValidators);
-        if (!uv.ok) {
-          return {
-            ok: false,
-            errorCode: 'INVALID_BUNDLE_URL',
-            error: uv.error,
-          };
+    for (const task of tasks) {
+      if (!isPlainObject(task)) {
+        return { ok: false, errorCode: 'INVALID_TASK', error: 'Each plan task must be an object.' };
+      }
+      for (const urlKey of ['targetUrl', 'sourceUrl']) {
+        if (task[urlKey] !== undefined && task[urlKey] !== null && task[urlKey] !== '') {
+          if (sanitizeDevTokens && String(task[urlKey]).includes('local_lab_redacted')) {
+            task[urlKey] = '';
+            continue;
+          }
+          const uv = validateStructuredTaskUrl(task[urlKey], urlValidators);
+          if (!uv.ok) {
+            return {
+              ok: false,
+              errorCode: 'INVALID_BUNDLE_URL',
+              error: uv.error,
+            };
+          }
         }
       }
     }
+  } else if (isPlainObject(planObj.tasks)) {
+    const entries = Object.entries(planObj.tasks);
+    if (entries.length > MAX_BUNDLE_TASKS) {
+      return {
+        ok: false,
+        errorCode: 'TOO_MANY_TASKS',
+        error: `Bundle tasks (${entries.length}) exceed ${MAX_BUNDLE_TASKS}.`,
+      };
+    }
+    const overview = normalizePlanOverview(planObj, {
+      members: validatedMembers,
+      title: swarmObj.title || membersObj.title || '',
+      goal: swarmObj.goal || membersObj.meta?.goal || '',
+    });
+    tasks = overview.taskRows;
   }
 
   const repaired = repairMembersFromBriefs(
-    { version: membersObj.version || 1, swarm_id: swarmId, members: validatedMembers },
+    { version: membersObj.version || membersObj.meta?.version || 1, swarm_id: swarmId, members: validatedMembers },
     validatedMessages,
     { swarmId }
   );
@@ -2900,18 +3424,35 @@ export async function importSwarmBundle(
   }
 
   const ts = formatLocalTimestamp();
+  const planOverview = normalizePlanOverview(planObj, {
+    members: repaired.roster.members,
+    title: swarmObj.title || membersObj.title || '',
+    goal: swarmObj.goal || membersObj.meta?.goal || '',
+  });
+  const resolvedTitle = String(
+    swarmObj.title || membersObj.title || planOverview.goal.title || swarmId
+  ).slice(0, 120);
+  const resolvedGoal = String(
+    swarmObj.goal || membersObj.meta?.goal || planOverview.goal.line || ''
+  );
+  const resolvedStatus = swarmObj.status || membersObj.meta?.status || 'completed';
+  const resolvedLinkedRunId =
+    swarmObj.linked_run_id || membersObj.meta?.linked_run_id || null;
+  const resolvedUpdatedAt =
+    swarmObj.updated_at || membersObj.meta?.updated_at || swarmObj.created_at || ts;
+
   const swarmRow = {
     version: swarmObj.version || 1,
     backend: swarmObj.backend || 'local',
     swarm_id: swarmId,
-    title: String(swarmObj.title || swarmId).slice(0, 120),
-    goal: String(swarmObj.goal || ''),
-    status: swarmObj.status || 'completed',
+    title: resolvedTitle,
+    goal: resolvedGoal,
+    status: resolvedStatus,
     head_seq: maxSeq,
-    linked_run_id: swarmObj.linked_run_id || null,
+    linked_run_id: resolvedLinkedRunId,
     read_only: Boolean(readOnly),
     created_at: swarmObj.created_at || ts,
-    updated_at: swarmObj.updated_at || ts,
+    updated_at: resolvedUpdatedAt,
   };
   const channelRegistry = reconstructChannelRegistry(validatedMessages, repaired.roster.members);
   const metaRows = [
@@ -2920,12 +3461,27 @@ export async function importSwarmBundle(
     { swarm_id: swarmId, key: 'parkBlockedCounts', value: {} },
     { swarm_id: swarmId, key: 'lastNonMonitorSeq', value: maxSeq },
   ];
+  if (Array.isArray(membersObj.meta?.evidenceSnapshots)) {
+    metaRows.push({
+      swarm_id: swarmId,
+      key: 'evidenceSnapshots',
+      value: membersObj.meta.evidenceSnapshots,
+    });
+  }
 
   const writeRes = await store.importSwarmDirect({
     swarmRow,
     messages: validatedMessages,
-    members: repaired.roster.members,
-    plan: { ...planObj, version: planObj.version || 2, swarm_id: swarmId, tasks },
+    members: repaired.roster.members.map(m => projectRosterMember(m)),
+    plan: {
+      ...planObj,
+      version: planObj.version || 2,
+      swarm_id: swarmId,
+      title: resolvedTitle,
+      goal: resolvedGoal,
+      tasks,
+      threads: Array.isArray(planObj.threads) ? planObj.threads : planOverview.threads,
+    },
     metaRows,
   });
   if (!writeRes?.ok) {

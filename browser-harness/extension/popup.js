@@ -20,6 +20,7 @@ let preFetchedTabId = null;
 let preFetchedActiveMatch = null;
 let tabsReadyPromise = Promise.resolve();
 let inspectReadyPromise = Promise.resolve();
+let storedAppearance = { theme: 'klein', scheme: 'system' };
 
 function $(id) {
   return document.getElementById(id);
@@ -48,19 +49,51 @@ function setPill(el, text, tone = 'neutral') {
 
 function normalizeTheme(raw) {
   const v = String(raw || '').trim().toLowerCase();
-  if (v === 'orange' || v === 'magazine') return 'orange';
-  if (v === 'lime' || v === 'forest') return 'lime';
-  if (v === 'yellow') return 'yellow';
+  if (v === 'terracotta' || v === 'orange' || v === 'magazine') return 'terracotta';
+  if (v === 'celadon' || v === 'lime' || v === 'forest') return 'celadon';
+  if (v === 'ochre' || v === 'yellow') return 'ochre';
   return 'klein';
 }
 
+function normalizeScheme(raw) {
+  const v = String(raw || '').trim().toLowerCase();
+  if (v === 'light' || v === 'dark') return v;
+  return 'system';
+}
+
+function updateSchemeButtons(scheme) {
+  for (const btn of document.querySelectorAll('[data-scheme-choice]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.schemeChoice === scheme));
+  }
+}
+
+function applyScheme(scheme, { persist = false } = {}) {
+  const norm = normalizeScheme(scheme);
+  storedAppearance = { ...storedAppearance, scheme: norm };
+  document.documentElement.dataset.scheme = norm;
+  updateSchemeButtons(norm);
+  if (persist) {
+    try {
+      chrome.storage?.local?.set?.({ [STORAGE_APPEARANCE_KEY]: storedAppearance });
+    } catch {}
+  }
+}
+
 function applyStoredAppearance() {
+  document.documentElement.dataset.theme = storedAppearance.theme;
+  document.documentElement.dataset.scheme = storedAppearance.scheme;
+  updateSchemeButtons(storedAppearance.scheme);
   try {
     chrome.storage?.local?.get?.(STORAGE_APPEARANCE_KEY, (res) => {
       const app = res?.[STORAGE_APPEARANCE_KEY];
       if (!app || typeof app !== 'object') return;
-      document.documentElement.dataset.theme = normalizeTheme(app.theme);
-      document.documentElement.dataset.scheme = app.scheme === 'dark' ? 'dark' : 'light';
+      storedAppearance = {
+        theme: normalizeTheme(app.theme),
+        scheme: normalizeScheme(app.scheme),
+      };
+      document.documentElement.dataset.theme = storedAppearance.theme;
+      document.documentElement.dataset.scheme = storedAppearance.scheme;
+      updateSchemeButtons(storedAppearance.scheme);
     });
   } catch {}
 }
@@ -92,6 +125,8 @@ function sendBg(type, input = {}) {
 }
 
 function renderActiveStatus(inspectData) {
+  const hero = $('popup-hero');
+  const heroState = $('popup-hero-state');
   const pill = $('popup-tab-pill');
   const summary = $('popup-tab-summary');
   const bgNote = $('popup-bg-note');
@@ -99,14 +134,19 @@ function renderActiveStatus(inspectData) {
   const bg = inspectData?.backgroundZebraTab || null;
   preFetchedActiveMatch = active;
 
+  let tone = 'neutral';
   if (active?.kind === 'TECHDOCS_PAGE') {
+    tone = 'ok';
     const prod = active.product ? PRODUCT_LABELS[active.product] || active.product : '';
     const chip = prod
-      ? `TechDocs Guide · ${prod}${active.edition ? ` ${active.edition}` : ''}`
+      ? `TechDocs · ${prod}${active.edition ? ` ${active.edition}` : ''}`
       : 'TechDocs Guide';
+    if (heroState) heroState.textContent = 'Ready to check this guide';
     setPill(pill, chip, 'ok');
     summary.textContent = active.title || active.url || 'Official Zebra guide open.';
   } else if (active?.kind === 'FORUM_TOPIC' || active?.kind === 'FORUM_LISTING') {
+    tone = 'info';
+    if (heroState) heroState.textContent = 'Forum thread detected';
     setPill(pill, 'Forum Thread', 'info');
     summary.textContent = active.title || 'Zebra developer forum page open.';
   } else if (
@@ -116,12 +156,18 @@ function renderActiveStatus(inspectData) {
     inspectData?.activeTabKind !== 'opaque' &&
     inspectData?.activeTabKind !== 'none'
   ) {
-    setPill(pill, 'Grant Site Access', 'warn');
-    summary.textContent = 'Allow access or paste guide text in the full workbench.';
+    tone = 'warn';
+    if (heroState) heroState.textContent = 'Optional access needed';
+    setPill(pill, 'Site Access', 'warn');
+    summary.textContent = 'Grant access on this tab or paste guide text in the full workbench.';
   } else {
-    setPill(pill, 'No Zebra Guide Open', 'neutral');
-    summary.textContent = 'Open a Zebra guide tab or use Paste Check.';
+    tone = 'neutral';
+    if (heroState) heroState.textContent = 'No Zebra guide open';
+    setPill(pill, 'Offline Ready', 'neutral');
+    summary.textContent = 'Open a Zebra guide tab, ask below, or try the no-key sample in Full Tab.';
   }
+
+  if (hero) hero.dataset.tone = tone;
 
   if (bgNote) {
     if (!active && bg?.kind) {
@@ -255,6 +301,12 @@ function openSidePanelSynchronously() {
 
 function initPopup() {
   applyStoredAppearance();
+
+  for (const btn of document.querySelectorAll('[data-scheme-choice]')) {
+    btn.addEventListener('click', () => {
+      applyScheme(btn.dataset.schemeChoice, { persist: true });
+    });
+  }
 
   // Pre-fetch windowId & activeTabId immediately so user gestures never drop activation across awaits
   try {

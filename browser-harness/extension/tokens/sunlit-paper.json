@@ -1,0 +1,267 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$description": "Qingzhi 2.0 (Sunlit Paper 2.0 light) and Midnight Ink 2.0 (dark) canonical Variant A design tokens for Zebra TechDocs Assistant v0.64.0.",
+  "theme": {
+    "light": {
+      "$description": "Qingzhi 2.0 (Variant A) — warm cotton archival paper with International Klein Blue and printmaking mineral inks.",
+      "$type": "color",
+      "sheet": {
+        "$value": "#fbfaf8",
+        "$description": "Primary app canvas (flat warm cotton rag)"
+      },
+      "elevated": {
+        "$value": "#fffefa",
+        "$description": "Cards, active panel, reading surfaces, modals"
+      },
+      "surface": {
+        "$value": "#f5f4f1",
+        "$description": "Sidebars, headers, segmented tracks"
+      },
+      "surface2": {
+        "$value": "#ecebe7",
+        "$description": "Recessed wells, hover tints"
+      },
+      "ink": {
+        "$value": "#181715",
+        "$description": "Display headings, active labels (>= 16.3:1)"
+      },
+      "body": {
+        "$value": "#2b2926",
+        "$description": "Prose body copy (>= 12.16:1 on all light grounds including #ecebe7)"
+      },
+      "muted": {
+        "$value": "#585653",
+        "$description": "Labels, timestamps, meta (>= 6.1:1)"
+      },
+      "line": {
+        "$value": "#c7c4c0",
+        "$description": "Decorative hairlines only (not control borders)"
+      },
+      "lineSubtle": {
+        "$value": "#d8d6d2",
+        "$description": "Row dividers, soft internal rules"
+      },
+      "lineUi": {
+        "$value": "#85827c",
+        "$description": "Interactive control borders (>= 3.48:1 light, WCAG 1.4.11 PASS)"
+      },
+      "accent": {
+        "$value": "#002fa7",
+        "$description": "International Klein Blue CTA, links, active pill, and --status-info"
+      },
+      "accentHover": {
+        "$value": "#001f75",
+        "$description": "Deep International Klein Blue hover state"
+      },
+      "accentSoft": {
+        "$value": "#ebf0fc",
+        "$description": "Soft Klein Blue wash and --status-info-bg"
+      },
+      "ok": {
+        "$value": "#155e4a",
+        "$description": "Celadon Pine: ready answer, verified (>= 6.98:1)"
+      },
+      "okSoft": {
+        "$value": "#edf6f3",
+        "$description": "Soft Celadon wash"
+      },
+      "danger": {
+        "$value": "#9e3b28",
+        "$description": "Mineral Terracotta: doc fix, error (>= 6.07:1)"
+      },
+      "dangerSoft": {
+        "$value": "#faf1ef",
+        "$description": "Soft Terracotta wash"
+      },
+      "warn": {
+        "$value": "#7d5612",
+        "$description": "Mineral Ochre: needs info, caution (>= 5.90:1)"
+      },
+      "warnSoft": {
+        "$value": "#f8f3e7",
+        "$description": "Soft Ochre wash"
+      },
+      "neutral": {
+        "$value": "#495163",
+        "$description": "Mineral Slate: context, metadata (>= 7.17:1)"
+      },
+      "neutralSoft": {
+        "$value": "#f2f3f6",
+        "$description": "Soft Slate wash"
+      },
+      "prussian": {
+        "$value": "#1d4996",
+        "$description": "Secondary product orbit series (>= 6.89:1)"
+      },
+      "prussianSoft": {
+        "$value": "#dde7f7",
+        "$description": "Soft Prussian wash"
+      },
+      "blueprint": {
+        "$value": "#334268",
+        "$description": "Official guide orbit nodes (>= 7.86:1)"
+      },
+      "blueprintSoft": {
+        "$value": "#e1e5f0",
+        "$description": "Soft Blueprint wash"
+      },
+      "plum": {
+        "$value": "#4e4480",
+        "$description": "Cross-case pattern diamonds (>= 7.36:1)"
+      },
+      "plumSoft": {
+        "$value": "#efedf7",
+        "$description": "Soft Plum wash"
+      }
+    },
+    "dark": {
+      "$description": "Midnight Ink 2.0 (Variant A) — warm low-glare reading night theme paired with Qingzhi 2.0.",
+      "$type": "color",
+      "sheet": {
+        "$value": "#100f0d",
+        "$description": "Primary dark app canvas"
+      },
+      "elevated": {
+        "$value": "#161513",
+        "$description": "Cards, active panel, reading surfaces, modals"
+      },
+      "surface": {
+        "$value": "#161513",
+        "$description": "Sidebars, headers, segmented tracks"
+      },
+      "surface2": {
+        "$value": "#1f1e1b",
+        "$description": "Recessed wells, hover tints, lifted dark tray"
+      },
+      "ink": {
+        "$value": "#f4f3ef",
+        "$description": "Display headings, active labels (>= 16.3:1)"
+      },
+      "body": {
+        "$value": "#e2e0da",
+        "$description": "Prose body copy (>= 12.16:1)"
+      },
+      "muted": {
+        "$value": "#b9b7b2",
+        "$description": "Labels, timestamps, meta (>= 6.1:1)"
+      },
+      "line": {
+        "$value": "#393833",
+        "$description": "Decorative hairlines only"
+      },
+      "lineSubtle": {
+        "$value": "#2f2e2a",
+        "$description": "Row dividers, soft internal rules"
+      },
+      "lineUi": {
+        "$value": "#7d7a73",
+        "$description": "Interactive control borders (>= 3.89:1 dark, WCAG 1.4.11 PASS)"
+      },
+      "accent": {
+        "$value": "#8ab0ff",
+        "$description": "Luminous Klein Blue CTA, links, active pill, and --status-info"
+      },
+      "accentHover": {
+        "$value": "#c2d6ff",
+        "$description": "Bright Klein Blue hover state on dark surfaces"
+      },
+      "accentSoft": {
+        "$value": "#212b3d",
+        "$description": "Soft Klein Blue dark wash and --status-info-bg"
+      },
+      "ok": {
+        "$value": "#6fc7ae",
+        "$description": "Celadon Pine on dark surfaces"
+      },
+      "okSoft": {
+        "$value": "#152822",
+        "$description": "Soft Celadon dark wash"
+      },
+      "danger": {
+        "$value": "#e8957e",
+        "$description": "Mineral Terracotta on dark surfaces"
+      },
+      "dangerSoft": {
+        "$value": "#301b16",
+        "$description": "Soft Terracotta dark wash"
+      },
+      "warn": {
+        "$value": "#e5be73",
+        "$description": "Mineral Ochre on dark surfaces"
+      },
+      "warnSoft": {
+        "$value": "#2d2314",
+        "$description": "Soft Ochre dark wash"
+      },
+      "neutral": {
+        "$value": "#b9c0ce",
+        "$description": "Mineral Slate on dark surfaces"
+      },
+      "neutralSoft": {
+        "$value": "#1f232b",
+        "$description": "Soft Slate dark wash"
+      },
+      "prussian": {
+        "$value": "#8fb5ec",
+        "$description": "Secondary product orbit series on dark surfaces"
+      },
+      "prussianSoft": {
+        "$value": "#1b2940",
+        "$description": "Soft Prussian dark wash"
+      },
+      "blueprint": {
+        "$value": "#9db0d4",
+        "$description": "Official guide orbit nodes on dark surfaces"
+      },
+      "blueprintSoft": {
+        "$value": "#1f2431",
+        "$description": "Soft Blueprint dark wash"
+      },
+      "plum": {
+        "$value": "#b6addf",
+        "$description": "Cross-case pattern diamonds on dark surfaces"
+      },
+      "plumSoft": {
+        "$value": "#231f33",
+        "$description": "Soft Plum dark wash"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "xs": { "$value": "3px" },
+    "sm": { "$value": "6px" },
+    "md": { "$value": "10px" },
+    "pill": { "$value": "999px" }
+  },
+  "typography": {
+    "fontFamily": {
+      "$type": "fontFamily",
+      "display": {
+        "$value": ["Newsreader", "Georgia", "Times New Roman", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "serif"],
+        "$description": "Self-hosted Newsreader upright variable display serif with CJK fallbacks"
+      },
+      "reading": {
+        "$value": ["Atkinson Hyperlegible Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "sans-serif"],
+        "$description": "Self-hosted Atkinson Hyperlegible Next UI/reading sans with CJK fallbacks"
+      },
+      "code": {
+        "$value": ["Atkinson Hyperlegible Mono", "Cascadia Code", "Noto Sans Mono CJK SC", "Microsoft YaHei", "monospace"],
+        "$description": "Self-hosted Atkinson Hyperlegible Mono tabular monospace with CJK fallbacks"
+      }
+    }
+  },
+  "motion": {
+    "easing": {
+      "$type": "cubicBezier",
+      "easeOut": {
+        "$value": [0.23, 1, 0.32, 1],
+        "$description": "Responsive physical deceleration curve"
+      }
+    },
+    "duration": {
+      "$type": "duration",
+      "fast": { "$value": "150ms" }
+    }
+  }
+}

@@ -1,9 +1,9 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.63.0).
+Zebra TechDocs Assistant (v0.64.0).
 
 Produces:
-1. Extension PNG icons in browser-harness/extension/icons/ (preserved when preserve_icons=True):
+1. Extension PNG icons in browser-harness/extension/icons/ (regenerated in Variant A Qingzhi 2.0 palette when preserve_icons=False):
    - icon-16.png, icon-32.png, icon-48.png, icon-128.png (96x96 artwork + 16px transparent padding per CWS spec)
 2. Chrome Web Store visual assets in browser-harness/cws-release/store-assets/:
    - icon-128.png (32-bit RGBA with transparent padding)
@@ -15,10 +15,10 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha — View 4 Summary & Charts)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha — View 5 Split Diff Cases)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.63.0-cws.zip (--cws-pure + SHA256SUMS)
-   - techdocs-research-harness-v0.63.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
-     (Strict HTTPS-only optional_host_permissions & CSP; zero localhost/192.168/HTTP dev hosts;
-      defaults to Google Gemini OpenAI-compatible API / OpenAI API for global reviewers & Zebra users)
+   - techdocs-research-harness-v0.64.0-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
+   - techdocs-research-harness-v0.64.0-firefox.zip (--firefox, exact 61 entries, preserves SHA256SUMS unless --write-sums)
+     (Strict HTTPS-only optional_host_permissions & CSP with font-src 'self', default_locale 'en',
+      zero localhost/192.168/HTTP dev hosts; defaults cleanly to No AI Key / Google Gemini / OpenAI)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
 """
 
@@ -61,7 +61,16 @@ CWS_DIR = (REPO_ROOT / "browser-harness" / "cws-release").resolve()
 ASSETS_DIR = CWS_DIR / "store-assets"
 AUDIT_JSON_PATH = REPO_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
 
-VERSION = "0.63.0"
+BANNED_NEON_HEXES = (
+    b"#ff6b35",
+    b"#c5e803",
+    b"#ffd500",
+    b"#2563eb",
+    b"#60a5fa",
+    b"#eff6ff",
+    b"#172554",
+)
+VERSION = "0.64.0"
 
 
 def must_sub(
@@ -118,8 +127,9 @@ def validate_png_ihdr(raw: bytes, expected_size: int, label: str):
 
 def build_icon_svg(padded_128: bool) -> str:
     """
-    Vibrant Swiss Studio geometric emblem:
-    Warm paper squircle framed cleanly with Klein Blue, Safety Orange, Lemon Green & Lemon Yellow matrix + verify badge.
+    Variant A Qingzhi 2.0 (Sunlit Paper 2.0) mineral geometric emblem:
+    Warm cotton-paper squircle (#FBFAF8) framed in warm ink (#181715) with IKB (#002FA7),
+    Mineral Terracotta (#9E3B28), Celadon Pine (#155E4A), and Mineral Ochre (#7D5612) tiles + check lens.
     When padded_128=True, fits inside 96x96 centered within 128x128 (16px transparent margin per CWS guidelines).
     """
     if padded_128:
@@ -136,22 +146,22 @@ html, body {{ margin: 0; padding: 0; background: transparent; width: 128px; heig
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
     <filter id="softShadow" x="-12%" y="-12%" width="124%" height="124%">
-      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0A0A0A" flood-opacity="0.22"/>
+      <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#181715" flood-opacity="0.18"/>
     </filter>
   </defs>
   <g transform="translate({tx},{ty}) scale({scale})" filter="url(#softShadow)">
-    <rect x="2" y="2" width="124" height="124" rx="18" fill="#FAF8F4" stroke="#0A0A0A" stroke-width="5"/>
-    <!-- 4-Hue Swiss Matrix -->
+    <rect x="2" y="2" width="124" height="124" rx="18" fill="#FBFAF8" stroke="#181715" stroke-width="5"/>
+    <!-- 4-Hue Variant A Mineral Matrix -->
     <rect x="18" y="18" width="42" height="42" rx="4" fill="#002FA7"/>
-    <rect x="68" y="18" width="42" height="42" rx="4" fill="#FF6B35"/>
-    <rect x="18" y="68" width="42" height="42" rx="4" fill="#C5E803"/>
-    <rect x="68" y="68" width="42" height="42" rx="4" fill="#FFD500"/>
+    <rect x="68" y="18" width="42" height="42" rx="4" fill="#9E3B28"/>
+    <rect x="18" y="68" width="42" height="42" rx="4" fill="#155E4A"/>
+    <rect x="68" y="68" width="42" height="42" rx="4" fill="#7D5612"/>
     <!-- Architectural Crosshair -->
-    <line x1="64" y1="12" x2="64" y2="116" stroke="#0A0A0A" stroke-width="4.5"/>
-    <line x1="12" y1="64" x2="116" y2="64" stroke="#0A0A0A" stroke-width="4.5"/>
+    <line x1="64" y1="12" x2="64" y2="116" stroke="#181715" stroke-width="4" stroke-opacity="0.32"/>
+    <line x1="12" y1="64" x2="116" y2="64" stroke="#181715" stroke-width="4" stroke-opacity="0.32"/>
     <!-- Center Lens & Check Emblem -->
-    <circle cx="64" cy="64" r="21" fill="#FAF8F4" stroke="#0A0A0A" stroke-width="4.5"/>
-    <path d="M54 64.5 L61 71.5 L75 56.5" fill="none" stroke="#156E40" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+    <circle cx="64" cy="64" r="21" fill="#FFFEFA" stroke="#181715" stroke-width="4.5"/>
+    <path d="M54 64.5 L61 71.5 L75 56.5" fill="none" stroke="#155E4A" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
   </g>
 </svg>
 </body>
@@ -159,7 +169,7 @@ html, body {{ margin: 0; padding: 0; background: transparent; width: 128px; heig
 
 
 def build_promo_html(width: int, height: int, is_marquee: bool) -> str:
-    """Clean, plain-English Chrome Web Store Promo Tile (Small 440x280 or Marquee 1400x560)."""
+    """Clean, plain-English Chrome Web Store Promo Tile in Variant A Qingzhi 2.0 palette (440x280 or 1400x560)."""
     if not is_marquee:
         return f"""<!doctype html>
 <html><head><meta charset="utf-8"><style>
@@ -167,7 +177,7 @@ def build_promo_html(width: int, height: int, is_marquee: bool) -> str:
 body {{
   width: {width}px; height: {height}px; overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #FAFAF8; color: #121417;
+  background: #FBFAF8; color: #181715;
   border-top: 6px solid #002FA7;
   display: flex; flex-direction: column; justify-content: space-between;
   padding: 20px 24px 22px;
@@ -176,34 +186,34 @@ body {{
   display: inline-block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em;
   text-transform: uppercase; padding: 3px 8px;
-  background: #E5BE73; border: 1.5px solid #121417; color: #121417;
+  background: #F8F3E7; border: 1.5px solid #7D5612; color: #7D5612;
 }}
 h1 {{
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 25px; line-height: 1.14; font-weight: 700; letter-spacing: -0.02em; margin-top: 11px; color: #121417;
+  font-size: 25px; line-height: 1.14; font-weight: 700; letter-spacing: -0.02em; margin-top: 11px; color: #181715;
 }}
-.sub {{ font-size: 12.5px; line-height: 1.44; color: #2C3038; margin-top: 8px; }}
+.sub {{ font-size: 12.5px; line-height: 1.44; color: #2B2926; margin-top: 8px; }}
 .pills {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }}
 .p {{
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 10.5px; font-weight: 700; padding: 6px 8px; text-align: center;
-  border: 1.5px solid #121417; background: #FDFDFB; color: #121417;
+  border: 1.5px solid #85827C; background: #FFFEFA; color: #181715;
 }}
-.p-ikb {{ background: #002FA7; color: #FDFDFB; border-color: #002FA7; }}
-.p-ok {{ background: #1F6354; color: #FDFDFB; border-color: #1F6354; }}
-.p-orange {{ background: #A84A28; color: #FDFDFB; border-color: #A84A28; }}
+.p-ikb {{ background: #002FA7; color: #FFFEFA; border-color: #002FA7; }}
+.p-ok {{ background: #155E4A; color: #FFFEFA; border-color: #155E4A; }}
+.p-terracotta {{ background: #9E3B28; color: #FFFEFA; border-color: #9E3B28; }}
 </style></head>
 <body>
   <div>
     <span class="badge">Independent Project · Not Official Zebra Docs</span>
     <h1>Zebra TechDocs Assistant</h1>
-    <p class="sub">Start with 6 verified Zebra examples, No-Key Guide Checks, and a curved 3D Knowledge Map.</p>
+    <p class="sub">Explore 6 verified Zebra examples, offline Quick Guide Checks, and a live Knowledge Universe map.</p>
   </div>
   <div class="pills">
     <span class="p p-ikb">6-Case Sample Study</span>
     <span class="p p-ok">Zero AI Key Needed</span>
-    <span class="p p-orange">3D Knowledge Map</span>
-    <span class="p">HTML / Excel / CSV</span>
+    <span class="p p-terracotta">Knowledge Universe</span>
+    <span class="p">Excel / CSV / PDF</span>
   </div>
 </body></html>"""
 
@@ -213,7 +223,7 @@ h1 {{
 body {{
   width: {width}px; height: {height}px; overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #FAFAF8; color: #121417;
+  background: #FBFAF8; color: #181715;
   border-top: 8px solid #002FA7;
   display: grid; grid-template-columns: 1.08fr 0.92fr; align-items: center;
   padding: 46px 60px; gap: 38px;
@@ -221,76 +231,76 @@ body {{
 .badge {{
   display: inline-block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 5px 12px; border: 1.5px solid #121417; background: #E5BE73; color: #121417;
+  padding: 5px 12px; border: 1.5px solid #7D5612; background: #F8F3E7; color: #7D5612;
 }}
 h1 {{
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin-top: 16px;
+  font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin-top: 16px; color: #181715;
 }}
-.sub {{ font-size: 17px; line-height: 1.5; color: #2C3038; margin-top: 14px; max-width: 580px; }}
+.sub {{ font-size: 17px; line-height: 1.5; color: #2B2926; margin-top: 14px; max-width: 580px; }}
 .nowrap {{ white-space: nowrap; }}
 .pills {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }}
 .p {{
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 11.5px; font-weight: 700; padding: 6px 11px;
-  border: 1.5px solid #121417; background: #FDFDFB; color: #121417;
+  border: 1.5px solid #85827C; background: #FFFEFA; color: #181715;
 }}
-.p-ikb {{ background: #002FA7; color: #FDFDFB; border-color: #002FA7; }}
-.p-lime {{ background: #1F6354; color: #FDFDFB; border-color: #1F6354; }}
-.p-orange {{ background: #A84A28; color: #FDFDFB; border-color: #A84A28; }}
+.p-ikb {{ background: #002FA7; color: #FFFEFA; border-color: #002FA7; }}
+.p-celadon {{ background: #155E4A; color: #FFFEFA; border-color: #155E4A; }}
+.p-terracotta {{ background: #9E3B28; color: #FFFEFA; border-color: #9E3B28; }}
 .card-viz {{
-  background: #FDFDFB; color: #121417; border: 2px solid #121417;
+  background: #FFFEFA; color: #181715; border: 1.5px solid #85827C;
   padding: 22px 24px;
 }}
 .viz-title {{
   font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
-  color: #121417; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid #D5D5CE;
+  color: #181715; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid #C7C4C0;
   display: flex; justify-content: space-between; align-items: center;
 }}
 .viz-pill {{ font-size: 11px; font-weight: 700; padding: 3px 9px; background: #EBF0FC; color: #002FA7; border: 1px solid #002FA7; }}
 .steps {{ display: grid; grid-template-columns: 1fr; gap: 8px; }}
 .step {{
   display: flex; align-items: center; gap: 11px;
-  border: 1px solid #D5D5CE; background: #FAFAF8; padding: 9px 12px;
+  border: 1px solid #D8D6D2; background: #F5F4F1; padding: 9px 12px;
 }}
 .step-num {{
   width: 24px; height: 24px; border-radius: 50%; flex: none;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 800; color: #FDFDFB; background: #002FA7;
+  font-size: 12px; font-weight: 800; color: #FFFEFA; background: #002FA7;
 }}
-.step-num.s-ok {{ background: #1F6354; }}
-.step-num.s-fix {{ background: #A84A28; }}
-.step b {{ display: block; font-size: 13px; color: #121417; }}
-.step span {{ display: block; font-size: 11.5px; color: #5A606D; margin-top: 1px; }}
+.step-num.s-ok {{ background: #155E4A; }}
+.step-num.s-fix {{ background: #9E3B28; }}
+.step b {{ display: block; font-size: 13px; color: #181715; }}
+.step span {{ display: block; font-size: 11.5px; color: #585653; margin-top: 1px; }}
 .quote-bar {{
-  margin-top: 14px; padding: 10px 12px; background: #F3F3EF;
-  border: 1px solid #D5D5CE; border-left: 4px solid #1F6354; font-size: 12px; color: #2C3038;
+  margin-top: 14px; padding: 10px 12px; background: #F5F4F1;
+  border: 1px solid #D8D6D2; border-left: 4px solid #155E4A; font-size: 12px; color: #2B2926;
 }}
-.hl {{ background: #E5BE73; color: #121417; padding: 1px 5px; font-weight: 700; }}
+.hl {{ background: #F8F3E7; color: #7D5612; padding: 1px 5px; font-weight: 700; }}
 </style></head>
 <body>
   <div>
     <span class="badge">Independent Project · Not Official Zebra Docs</span>
     <h1>Zebra TechDocs Assistant</h1>
-    <p class="sub">Start instantly with 6 verified Zebra examples and a Quick Guide Check <span class="nowrap">(Zero AI Key Needed).</span> Explore a curved 3D Knowledge Map and inline before/after wording diffs.</p>
+    <p class="sub">Start instantly with 6 verified Zebra examples and a Quick Guide Check <span class="nowrap">(Zero AI Key Needed).</span> Explore a live Knowledge Universe map and inline before/after wording diffs.</p>
     <div class="pills">
       <span class="p p-ikb">6-Case Sample Study</span>
-      <span class="p p-lime">Quick Guide Check (No Key)</span>
-      <span class="p p-orange">Before / After Diffs</span>
-      <span class="p">HTML / Excel / CSV</span>
+      <span class="p p-celadon">Quick Guide Check (No Key)</span>
+      <span class="p p-terracotta">Before / After Diffs</span>
+      <span class="p">Excel / CSV / PDF</span>
     </div>
   </div>
   <div class="card-viz">
     <div class="viz-title">
       <span>Plain-English 5-Step Verification Flow</span>
-      <span class="viz-pill">4-View Workspace</span>
+      <span class="viz-pill">5-View Workspace</span>
     </div>
     <div class="steps">
       <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 8 instant writer checks</span></div></div>
       <div class="step"><div class="step-num">2</div><div><b>Find Official Guides</b><span>Locate matching official Zebra TechDocs automatically</span></div></div>
       <div class="step"><div class="step-num">3</div><div><b>Match Exact Versions</b><span>Hold back pages whose version labels conflict</span></div></div>
       <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word against official TechDocs pages</span></div></div>
-      <div class="step"><div class="step-num s-fix">5</div><div><b>Write Summary</b><span>Side-by-side diff inspector, ready replies &amp; 60-second brief</span></div></div>
+      <div class="step"><div class="step-num s-fix">5</div><div><b>Write Summary</b><span>Side-by-side diff inspector, ready replies &amp; 2-page PDF brief</span></div></div>
     </div>
     <div class="quote-bar">
       Built-in privacy: <span class="hl">Public docs &amp; posts only · AI key stays local in browser</span>
@@ -360,27 +370,27 @@ def generate_icons_and_promos(playwright, *, preserve_icons: bool = True):
 
 
 def build_cws_manifest(dev_manifest: dict) -> dict:
-    """Produce strict HTTPS-only, zero-wildcard Chrome Web Store Pure manifest."""
+    """Produce strict HTTPS-only, zero-wildcard Chrome Web Store Pure manifest with MV3 i18n and self-hosted font CSP."""
     m = json.loads(json.dumps(dev_manifest))
     m.pop("key", None)
+    m["default_locale"] = "en"
     m["version"] = VERSION
-    m["name"] = "Zebra TechDocs Assistant"
+    m["name"] = "__MSG_extensionName__"
     m["short_name"] = "TechDocs Helper"
-    m["description"] = (
-        "Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, "
-        "and spot docs that need clearer wording locally in your browser."
-    )
+    m["description"] = "__MSG_extensionDescription__"
+    m["author"] = "Zhentong Ye"
+    m["homepage_url"] = "https://1235357.github.io/"
     if isinstance(m.get("action"), dict):
-        m["action"]["default_title"] = "Open Zebra TechDocs Assistant"
+        m["action"]["default_title"] = "__MSG_actionTitle__"
     commands = m.get("commands")
     if isinstance(commands, dict):
         if isinstance(commands.get("_execute_action"), dict):
-            commands["_execute_action"]["description"] = "Open Zebra TechDocs Assistant"
+            commands["_execute_action"]["description"] = "__MSG_actionTitle__"
         if isinstance(commands.get("open-studio-tab"), dict):
-            commands["open-studio-tab"]["description"] = "Open Zebra TechDocs Assistant in a full tab"
+            commands["open-studio-tab"]["description"] = "__MSG_openStudioTabDescription__"
     m["content_security_policy"] = {
         "extension_pages": (
-            "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; "
+            "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; "
             "connect-src 'self' https://techdocs.zebra.com https://developer.zebra.com "
             "https://generativelanguage.googleapis.com https://api.openai.com; "
             "frame-src 'none'; base-uri 'none'"
@@ -398,7 +408,7 @@ def build_firefox_manifest(dev_manifest: dict) -> dict:
     m.pop("minimum_chrome_version", None)
     m["permissions"] = [p for p in m.get("permissions", []) if p != "sidePanel"]
     m["sidebar_action"] = {
-        "default_title": "Zebra TechDocs Assistant",
+        "default_title": "__MSG_extensionName__",
         "default_panel": "harness.html",
         "default_icon": {
             "16": "icons/icon-16.png",
@@ -408,7 +418,7 @@ def build_firefox_manifest(dev_manifest: dict) -> dict:
     commands = m.get("commands")
     if not isinstance(commands, dict) or "_execute_action" not in commands:
         raise RuntimeError("Source manifest.json must define commands._execute_action for Firefox packaging.")
-    commands["_execute_action"]["description"] = "Open Zebra TechDocs Assistant"
+    commands["_execute_action"]["description"] = "__MSG_actionTitle__"
     m["browser_specific_settings"] = {
         "gecko": {
             "id": "techdocs-research-harness@zhentongye.dev",
@@ -420,7 +430,7 @@ def build_firefox_manifest(dev_manifest: dict) -> dict:
 
 
 def patch_cws_provider_defaults(stage_dir: pathlib.Path):
-    """Sanitize production bundle to strictly HTTPS BYOK (Gemini / OpenAI); zero campus HTTP/private IPs/wildcards."""
+    """Sanitize production bundle to neutral No AI Key + strictly HTTPS BYOK (Gemini / OpenAI); zero dev/campus hosts."""
     llm_js = stage_dir / "llm-provider.mjs"
     txt = llm_js.read_text(encoding="utf-8")
     txt = must_replace(
@@ -432,23 +442,48 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         "llm-provider.mjs DEFAULT_CAMPUS constants",
     )
     txt = must_sub(
+        r"export const ACADEMIC_CUSTOM_PRESET_IDS = Object\.freeze\(\[[\s\S]*?\]\);",
+        "export const ACADEMIC_CUSTOM_PRESET_IDS = Object.freeze([]);",
+        txt,
+        "llm-provider.mjs ACADEMIC_CUSTOM_PRESET_IDS",
+        exact_count=1,
+    )
+    txt = must_sub(
+        r"export const ACADEMIC_PRESET_ALIASES = Object\.freeze\(\{[\s\S]*?\}\);",
+        "export const ACADEMIC_PRESET_ALIASES = Object.freeze({});",
+        txt,
+        "llm-provider.mjs ACADEMIC_PRESET_ALIASES",
+        exact_count=1,
+    )
+    txt = must_sub(
         r"export const PROVIDER_PRESETS = Object\.freeze\(\{[\s\S]*?\n\}\);",
         """export const PROVIDER_PRESETS = Object.freeze({
+  no_ai_key: Object.freeze({
+    id: 'no_ai_key',
+    label: 'No AI Key (Quick Guide Check · $0/mo Local)',
+    baseUrl: '',
+    defaultModel: 'local-guide-check',
+    requiresTlsTrustNote: false,
+    isExternalCloud: false,
+    isOfflineMode: true,
+  }),
   google_gemini: Object.freeze({
     id: 'google_gemini',
-    label: 'Google Gemini API (OpenAI-Compatible · Client API Key)',
+    label: 'Google Gemini (Recommended · Personal API Key)',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     defaultModel: 'gemini-2.5-flash',
     requiresTlsTrustNote: false,
     isExternalCloud: true,
+    isOfflineMode: false,
   }),
   openai_api: Object.freeze({
     id: 'openai_api',
-    label: 'OpenAI API (HTTPS · Client API Key)',
+    label: 'OpenAI (GPT · Personal API Key)',
     baseUrl: 'https://api.openai.com/v1',
     defaultModel: 'gpt-4.1-mini',
     requiresTlsTrustNote: false,
     isExternalCloud: true,
+    isOfflineMode: false,
   }),
 });""",
         txt,
@@ -520,15 +555,9 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     )
     llm_js.write_text(txt, encoding="utf-8", newline="\n")
 
-    # Clean console-ui.mjs dev-only TLS note & fallback campus preset
+    # Clean console-ui.mjs fallback campus references if any
     cui_p = stage_dir / "console-ui.mjs"
     ctxt = cui_p.read_text(encoding="utf-8")
-    ctxt = must_sub(
-        r"if\s*\(preset\.requiresTlsTrustNote\)\s*\{[\s\S]*?\}\s*else\s+if\s*\(preset\.isExternalCloud\)",
-        "if (preset.isExternalCloud)",
-        ctxt,
-        "console-ui.mjs requiresTlsTrustNote branch",
-    )
     if "'campus_c3dgx0'" in ctxt:
         ctxt = must_replace("'campus_c3dgx0'", "'google_gemini'", ctxt, "console-ui.mjs fallback preset")
     cui_p.write_text(ctxt, encoding="utf-8", newline="\n")
@@ -545,26 +574,42 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     )
     bg_p.write_text(btxt, encoding="utf-8", newline="\n")
 
-    # Clean harness.html: default strictly to Google Gemini / OpenAI HTTPS BYOK with zero dev endpoints
+    # Clean harness.html: preserve neutral No AI Key + Google Gemini / OpenAI HTTPS BYOK, scrub academic/custom HTTP options
     html_p = stage_dir / "harness.html"
     htxt = html_p.read_text(encoding="utf-8")
     htxt = must_sub(
         r'<select\b[^>]*\bid="select-provider-preset"[^>]*>[\s\S]*?</select>',
         '<select id="select-provider-preset">\n'
-        '                    <option value="google_gemini" selected>Google Gemini (Recommended)</option>\n'
-        '                    <option value="openai_api">OpenAI (GPT)</option>\n'
-        '                  </select>',
+        '                  <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>\n'
+        '                  <option value="google_gemini">Google Gemini (Recommended)</option>\n'
+        '                  <option value="openai_api">OpenAI (GPT)</option>\n'
+        '                </select>',
         htxt,
         "harness.html select-provider-preset",
         exact_count=1,
     )
-    htxt = patch_html_input_value(htxt, "input-base-url", "https://generativelanguage.googleapis.com/v1beta/openai")
-    htxt = patch_html_input_value(htxt, "input-model-id", "gemini-2.5-flash")
-    htxt = must_replace(
-        'placeholder="Optional for campus gateway; required for Gemini/OpenAI"',
-        'placeholder="Paste your Google Gemini or OpenAI API key (stored in memory only)"',
+    htxt = must_sub(
+        r'<select\b[^>]*\bid="select-academic-preset"[^>]*>[\s\S]*?</select>',
+        '<select id="select-academic-preset">\n'
+        '                      <option value="" selected>Choose an HTTPS provider preset…</option>\n'
+        '                      <option value="google_gemini">Google Gemini (HTTPS)</option>\n'
+        '                      <option value="openai_api">OpenAI (HTTPS)</option>\n'
+        '                    </select>',
         htxt,
-        "harness.html input-api-key placeholder",
+        "harness.html select-academic-preset",
+        exact_count=1,
+    )
+    htxt = must_replace(
+        "<summary>Academic / Custom Endpoint</summary>",
+        "<summary>Custom HTTPS Model Settings</summary>",
+        htxt,
+        "harness.html custom endpoint summary",
+    )
+    htxt = must_replace(
+        "<summary>Academic / Custom Verifier Endpoint</summary>",
+        "<summary>Custom Verifier Model Settings</summary>",
+        htxt,
+        "harness.html custom verifier summary",
     )
     htxt = must_sub(
         r'<select\b[^>]*\bid="select-verifier-preset"[^>]*>[\s\S]*?</select>',
@@ -576,12 +621,6 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         htxt,
         "harness.html select-verifier-preset",
         exact_count=1,
-    )
-    htxt = must_replace(
-        'placeholder="Optional; leave blank to reuse same-origin primary key"',
-        'placeholder="Optional; leave blank to reuse primary Google Gemini or OpenAI key (memory only)"',
-        htxt,
-        "harness.html input-verifier-api-key placeholder",
     )
     htxt = must_sub(
         r'<input\b[^>]*\bid="input-verifier-base-url"[^>]*>',
@@ -649,12 +688,28 @@ def _validate_common_archive(zf: zipfile.ZipFile, version: str, label: str) -> t
         raise ValueError(f"{label} manifest must have zero install-time host_permissions.")
     if manifest.get("optional_host_permissions") != EXPECTED_OPT_HOSTS:
         raise ValueError(f"Unexpected {label} optional_host_permissions: {manifest.get('optional_host_permissions')}")
+    if manifest.get("default_locale") != "en":
+        raise ValueError(f"{label} manifest must set default_locale='en', got {manifest.get('default_locale')!r}.")
+    if manifest.get("name") != "__MSG_extensionName__":
+        raise ValueError(f"{label} manifest name must be '__MSG_extensionName__', got {manifest.get('name')!r}.")
+    if manifest.get("description") != "__MSG_extensionDescription__":
+        raise ValueError(f"{label} manifest description must be '__MSG_extensionDescription__'.")
     if manifest.get("options_ui") != {"page": "harness.html", "open_in_tab": True}:
         raise ValueError(f"{label} manifest must set options_ui.page='harness.html' and open_in_tab=true.")
     action = manifest.get("action") or {}
     if action.get("default_popup") != "popup.html":
         raise ValueError(f"{label} manifest must set action.default_popup='popup.html', got {action!r}.")
+    if action.get("default_title") != "__MSG_actionTitle__":
+        raise ValueError(f"{label} manifest must set action.default_title='__MSG_actionTitle__', got {action!r}.")
     for required_member in (
+        "_locales/en/messages.json",
+        "tokens/sunlit-paper.json",
+        "fonts/newsreader-normal.woff2",
+        "fonts/Newsreader-OFL.txt",
+        "fonts/AtkinsonHyperlegibleNext-Variable.woff2",
+        "fonts/AtkinsonHyperlegibleNext-OFL.txt",
+        "fonts/AtkinsonHyperlegibleMono-Variable.woff2",
+        "fonts/AtkinsonHyperlegibleMono-OFL.txt",
         "popup.html",
         "popup.css",
         "popup.js",
@@ -670,16 +725,22 @@ def _validate_common_archive(zf: zipfile.ZipFile, version: str, label: str) -> t
     ):
         if required_member not in names:
             raise ValueError(f"Missing required v{version} member {required_member} in {label} archive.")
-    if len(names) != 53:
-        raise ValueError(f"Expected exact 53 entries in {label} archive, got {len(names)}.")
+    if len(names) != 61:
+        raise ValueError(f"Expected exact 61 entries in {label} archive, got {len(names)}.")
     commands = manifest.get("commands") or {}
     if "_execute_action" not in commands or "open-studio-tab" not in commands:
         raise ValueError(f"{label} manifest must define _execute_action and open-studio-tab commands.")
     if commands["_execute_action"].get("suggested_key", {}).get("default") != "Alt+Shift+Y":
         raise ValueError(f"{label} _execute_action must bind Alt+Shift+Y.")
+    if commands["_execute_action"].get("description") != "__MSG_actionTitle__":
+        raise ValueError(f"{label} _execute_action description must be '__MSG_actionTitle__'.")
     if commands["open-studio-tab"].get("suggested_key", {}).get("default") != "Alt+Shift+H":
         raise ValueError(f"{label} open-studio-tab must bind Alt+Shift+H.")
+    if commands["open-studio-tab"].get("description") != "__MSG_openStudioTabDescription__":
+        raise ValueError(f"{label} open-studio-tab description must be '__MSG_openStudioTabDescription__'.")
     csp = manifest.get("content_security_policy", {}).get("extension_pages", "")
+    if "font-src 'self'" not in csp:
+        raise ValueError(f"{label} CSP must include font-src 'self': {csp}")
     if "http://" in csp or "127.0.0.1" in csp or "localhost" in csp or "northwestern.edu" in csp or "192.168." in csp:
         raise ValueError(f"Disallowed origin leaked into {label} CSP: {csp}")
     for sz in ("16", "32", "48", "128"):
@@ -690,9 +751,13 @@ def _validate_common_archive(zf: zipfile.ZipFile, version: str, label: str) -> t
     for name in names:
         if pathlib.Path(name).suffix.lower() in {".json", ".js", ".mjs", ".html", ".css"}:
             raw = zf.read(name)
+            low = raw.lower()
             for tok in FORBIDDEN_DEV_TOKENS:
                 if tok in raw:
                     raise ValueError(f"Forbidden dev token {tok.decode('ascii')} found in {label} archive member {name}")
+            for hx in BANNED_NEON_HEXES:
+                if hx in low:
+                    raise ValueError(f"Banned neon/Tailwind hex {hx.decode('ascii')} found in {label} archive member {name}")
             if name == "manifest.json" and b"http://" in raw:
                 raise ValueError(f"Plaintext http:// found in {label} manifest.json")
     return manifest, names
@@ -736,8 +801,8 @@ def validate_firefox_archive(zip_path: pathlib.Path, version: str):
             raise ValueError(f"Unexpected Firefox gecko.strict_min_version: {gecko}")
         if gecko.get("data_collection_permissions") != {"required": ["none"]}:
             raise ValueError(f"Unexpected Firefox data_collection_permissions: {gecko}")
-        if manifest["commands"]["_execute_action"].get("description") != "Open Zebra TechDocs Assistant":
-            raise ValueError("Firefox _execute_action description must be 'Open Zebra TechDocs Assistant'.")
+        if manifest["commands"]["_execute_action"].get("description") != "__MSG_actionTitle__":
+            raise ValueError("Firefox _execute_action description must be '__MSG_actionTitle__'.")
 
 
 def _package_target_zip(
@@ -754,6 +819,14 @@ def _package_target_zip(
     runtime_js = trace_minimal_js_closure(EXT_DIR)
     runtime_files = [
         "manifest.json",
+        "_locales/en/messages.json",
+        "tokens/sunlit-paper.json",
+        "fonts/newsreader-normal.woff2",
+        "fonts/Newsreader-OFL.txt",
+        "fonts/AtkinsonHyperlegibleNext-Variable.woff2",
+        "fonts/AtkinsonHyperlegibleNext-OFL.txt",
+        "fonts/AtkinsonHyperlegibleMono-Variable.woff2",
+        "fonts/AtkinsonHyperlegibleMono-OFL.txt",
         "harness.html",
         "console.css",
         "swarm/swarm.css",
@@ -882,13 +955,20 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
             page.set_viewport_size({"width": 1280, "height": 800})
             page.wait_for_timeout(150)
 
-            # Verify Google Gemini CWS Pure defaults in Settings (#view-settings)
+            # Verify neutral No AI Key default + Google Gemini HTTPS BYOK in Settings (#view-settings)
             page.click("#nav-settings")
             page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
             page.wait_for_timeout(150)
-            assert page.input_value("#select-provider-preset") == "google_gemini"
+            assert page.input_value("#select-provider-preset") == "no_ai_key"
+            page.select_option("#select-provider-preset", "google_gemini")
+            page.wait_for_timeout(100)
             assert "generativelanguage.googleapis.com" in page.input_value("#input-base-url")
             assert page.input_value("#input-model-id") == "gemini-2.5-flash"
+            page.select_option("#select-provider-preset", "no_ai_key")
+            page.wait_for_timeout(100)
+            # Ensure Clear Paper light mode for deterministic store screenshots
+            page.click("#btn-scheme-light")
+            page.wait_for_timeout(120)
             for width in (360, 380, 1280, 1440):
                 page.set_viewport_size({"width": width, "height": 800})
                 page.wait_for_timeout(120)
@@ -955,18 +1035,11 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                 (1280, 800),
             )
 
-            # Screenshot 3: View 3 Swarm 4-Tab Overview (populated real sanitized v0.63.0-r4 Swarm replay via overflow menu)
-            page.click("#nav-swarm")
-            page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
-            page.click("#swarm-btn-overflow-menu")
-            page.wait_for_selector("#swarm-btn-preview-recorded:not([disabled])", timeout=5000)
-            page.click("#swarm-btn-preview-recorded")
-            page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
-            ov_text = page.locator("#swarm-panel-overview").text_content() or ""
-            assert "18 of 22" in ov_text, f"Expected populated v0.63.0-r4 Swarm Overview '18 of 22', got: {ov_text[:240]!r}"
-            for thread_label in ("Intake & Linting", "Case Audits", "Blind Verification", "Synthesis & Drafts"):
-                assert thread_label in ov_text, f"Expected semantic thread {thread_label!r} in Slot 3 Swarm Overview"
-            assert "The team" in ov_text, "Expected 'The team' strip in Slot 3 Swarm Overview"
+            # Screenshot 3: View 4 Report & Replies — 60-Second Executive Summary, 4 Scannable Cards & Visual Breakdown Analytics Charts
+            page.click("#nav-reports")
+            page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+            page.wait_for_selector("#editorial-preview-summary .exec-brief-card", timeout=5000)
+            page.wait_for_selector("#analytics-charts-wrap > *", timeout=5000)
             page.evaluate("() => window.scrollTo(0, 0)")
             page.wait_for_timeout(350)
             to_rgb_png(
@@ -975,19 +1048,24 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                 (1280, 800),
             )
 
-            # Screenshot 4: View 4 Report & Replies — topbar + nav + 3-part Executive Takeaways + 60-Second Summary & Charts
-            page.click("#nav-reports")
-            page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
-            page.evaluate("() => window.scrollTo(0, 0)")
-            page.wait_for_timeout(350)
-            to_rgb_png(
-                page.screenshot(),
-                ASSETS_DIR / "screenshot-4-outcome-b-cases-1280x800.png",
-                (1280, 800),
-            )
+            # Verify populated real sanitized r4 Swarm replay (16 of 16, 4 semantic threads, The team),
+            # then jump to the linked 9-case Report & Replies for Slot 4 (Outcome Cards + Split Diffs) & Slot 5 (Quotes)!
+            page.click("#nav-swarm")
+            page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
+            page.click("#swarm-btn-overflow-menu")
+            page.wait_for_selector("#swarm-btn-preview-recorded:not([disabled])", timeout=5000)
+            page.click("#swarm-btn-preview-recorded")
+            page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
+            ov_text = page.locator("#swarm-panel-overview").text_content() or ""
+            assert "16 of 16" in ov_text, f"Expected populated Swarm Overview '16 of 16', got: {ov_text[:240]!r}"
+            for thread_label in ("Intake & Linting", "Case Audits", "Blind Verification", "Synthesis & Drafts"):
+                assert thread_label in ov_text, f"Expected semantic thread {thread_label!r} in Swarm Overview"
+            assert "The team" in ov_text, "Expected 'The team' strip in Swarm Overview"
 
-            # Capture distinct unexpanded Split Diff card view for Portal Tab 4 (harness-analytics-outcome-b.png)
-            # before expanding the first card's verified source quotes for CWS Slot 5.
+            # Screenshot 4: Linked 9-Case Report & Replies — individual human-titled question cards & Before/After Split Diffs
+            page.click("#swarm-overview-open-report")
+            page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+            page.wait_for_selector("#cases-container .case-card", timeout=5000)
             page.evaluate(
                 """() => {
                     const heading = document.getElementById('heading-cases');
@@ -997,10 +1075,19 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                     }
                 }"""
             )
-            page.wait_for_timeout(250)
+            page.wait_for_timeout(300)
+            shot4_bytes = page.screenshot()
+            to_rgb_png(
+                shot4_bytes,
+                ASSETS_DIR / "screenshot-4-outcome-b-cases-1280x800.png",
+                (1280, 800),
+            )
+
+            # Mirror distinct unexpanded Split Diff card view for Portal Tab 4 (harness-analytics-outcome-b.png)
+            # before expanding the first card's verified source quotes for CWS Slot 5.
             portal_outcome_b = REPO_ROOT / "research-platform" / "frontend" / "document-reader" / "harness-analytics-outcome-b.png"
             to_rgb_png(
-                page.screenshot(),
+                shot4_bytes,
                 portal_outcome_b,
                 (1280, 800),
             )
@@ -1085,7 +1172,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.63.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
+        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.64.0 CWS Pure zip.",
     )
     parser.add_argument(
         "--output-dir",
@@ -1112,7 +1199,7 @@ def main():
             raise FileNotFoundError(f"Expected existing CWS Pure archive for --store-assets-only: {zip_path}")
         validate_cws_pure_archive(zip_path, VERSION)
         with sync_playwright() as p:
-            generate_icons_and_promos(p, preserve_icons=True)
+            generate_icons_and_promos(p, preserve_icons=False)
             verify_cws_zip_and_capture_1280x800_screenshots(p, zip_path, artifact_dir=args.artifact_dir)
         return
 
@@ -1138,7 +1225,7 @@ def main():
 
     globals()["Image"] = _Image
     with sync_playwright() as p:
-        generate_icons_and_promos(p, preserve_icons=True)
+        generate_icons_and_promos(p, preserve_icons=False)
         zip_path = package_cws_zip(output_dir=args.output_dir, write_sums=True)
         verify_cws_zip_and_capture_1280x800_screenshots(p, zip_path, artifact_dir=args.artifact_dir)
 

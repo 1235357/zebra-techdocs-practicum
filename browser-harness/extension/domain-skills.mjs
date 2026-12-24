@@ -18,6 +18,8 @@ export const CORE_TASK_ANSWERABILITY_VALUES = Object.freeze([
 ]);
 export const ROOT_CAUSE_KEYS = Object.freeze([
   'copy-pasted-return-mismatch',
+  'type-declaration-mismatch',
+  'symbol-name-mismatch',
   'direction-field-conflict',
   'receiver-registration-prerequisite',
   'api-casing-mismatch',
@@ -1619,8 +1621,10 @@ export async function buildHarnessCaseBatch(
       routeState: effectiveState,
       evidenceMatchLevel,
       patchNote,
-      archiveRedirectNotice,
-      archiveTargetDomain,
+      officialQuarantined: false,
+      admittedAsAnswerEvidence: true,
+      archiveRedirectNotice: Boolean(archiveRedirectNotice),
+      ...(archiveTargetDomain ? { archiveTargetDomain } : {}),
       ambiguousPlatform,
       hasExactEditionEvidence,
       uninspectedSectionCount: Math.max(0, totalCandidateSections - inspectedSections),
@@ -2087,6 +2091,8 @@ const THEME_LABELS = Object.freeze({
 
 const ROOT_CAUSE_LABELS = Object.freeze({
   'copy-pasted-return-mismatch': 'Copy-Pasted Return Description Mismatch',
+  'type-declaration-mismatch': 'Parameter / Extra Type Declaration Mismatch',
+  'symbol-name-mismatch': 'Action / Symbol Name Mismatch',
   'direction-field-conflict': 'Upload / Download Field Directionality Conflict',
   'receiver-registration-prerequisite': 'Missing Receiver Registration Prerequisite',
   'api-casing-mismatch': 'API Symbol Casing Mismatch',

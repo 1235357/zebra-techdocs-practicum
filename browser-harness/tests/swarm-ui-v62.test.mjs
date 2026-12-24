@@ -529,7 +529,7 @@ function extractStringLiterals(source) {
 
 // ---------- Tests ----------
 
-test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.63.0 parity', async () => {
+test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.64.0 parity', async () => {
   const files = [
     'swarm/swarm-ui.mjs',
     'swarm/swarm.css',
@@ -565,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v0.63.0'), 'Expected v0.63.0 in harness.html');
-  assert.ok(contents['console.css'].includes('v0.63.0'), 'Expected v0.63.0 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.63.0'"), 'Expected 0.63.0 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v0.64.0'), 'Expected v0.64.0 in harness.html');
+  assert.ok(contents['console.css'].includes('v0.64.0'), 'Expected v0.64.0 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.64.0'"), 'Expected 0.64.0 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');
@@ -675,19 +675,20 @@ test('Board tab: unread New separator, Raw toggle, data-raw-evidence preservatio
   assert.equal(sepCoord.getAttribute('data-unread-after'), '2');
   ctrl.applyFilter({ viewingAs: '__all__' });
 
-  // Verbatim URL, code span, and quoted TechDocs term live inside [data-raw-evidence="true"] untouched
+  // Verbatim URL and code span live inside [data-raw-evidence="true"]; default prose sanitizes jargon while Raw reveals verbatim text
   const rawLinks = root.querySelectorAll('.swarm-raw-link');
   assert.ok(rawLinks.some((a) => a.href.includes('enterprise-browser')));
   assert.ok(rawLinks.every((a) => a.getAttribute('data-raw-evidence') === 'true'));
   const codeBlocks = root.querySelectorAll('.swarm-code-block');
   assert.ok(codeBlocks.some((c) => c.getAttribute('data-raw-evidence') === 'true'));
-  assert.ok(root.querySelector('#swarm-msg-1').textContent.includes('CSP rules'), 'Verbatim post content must stay untouched when Raw is OFF');
+  assert.equal(root.querySelector('#swarm-msg-1').textContent.includes('CSP rules'), false, 'Default Simple View prose sanitizes internal CSP jargon when Raw is OFF');
 
-  // Raw toggle switches button aria-pressed & preserves exact enum text
+  // Raw toggle switches button aria-pressed & reveals verbatim text
   const rawToggle = root.querySelector('#swarm-toggle-raw');
   assert.equal(rawToggle.getAttribute('aria-pressed'), 'false');
   rawToggle.click();
   assert.equal(root.querySelector('#swarm-toggle-raw').getAttribute('aria-pressed'), 'true');
+  assert.ok(root.querySelector('#swarm-msg-1').textContent.includes('CSP rules'), 'Toggling Raw ON must reveal verbatim post content');
   assert.equal(formatSwarmDisplayText('QUOTA_EXHAUSTED', { raw: false }), 'Paused: Rate Limit');
   assert.equal(formatSwarmDisplayText('QUOTA_EXHAUSTED', { raw: true }), 'QUOTA_EXHAUSTED');
 
@@ -760,8 +761,8 @@ test('Members tab: groups, plain-English labels, Switch Model disable guard, Tra
   const workingCard = root.querySelector('[data-member="case-1"]');
   const waitingCard = root.querySelector('[data-member="verifier"]');
   assert.ok(workingCard && waitingCard);
-  assert.ok(workingCard.textContent.includes('Shared Workspace'));
-  assert.ok(waitingCard.textContent.includes('Isolated Copy'));
+  assert.ok(workingCard.textContent.includes('Isolated Copy'));
+  assert.ok(waitingCard.textContent.includes('Isolated Branch'));
   assert.ok(waitingCard.textContent.includes('Read #4 · Posted #4'));
 
   // Switch Model disabled when working, enabled when waiting (inside Member Drawer)
@@ -791,16 +792,16 @@ test('Members tab: groups, plain-English labels, Switch Model disable guard, Tra
   assert.ok(calls.some((c) => c[0] === 'dm' && c[1].memberName === 'verifier'));
   ctrl.closeActiveOverlay();
 
-  // 2-click Kill inside drawer (hidden for coordinator!)
+  // 2-click Stop Agent inside drawer (hidden for coordinator!)
   const coordCard = root.querySelector('[data-member="coordinator"]');
   coordCard.querySelectorAll('button').find((b) => b.textContent === 'Inspect').click();
-  assert.equal(root.querySelector('#swarm-member-drawer').querySelectorAll('button').some((b) => b.textContent === 'Kill'), false);
+  assert.equal(root.querySelector('#swarm-member-drawer').querySelectorAll('button').some((b) => b.textContent === 'Stop Agent'), false);
   ctrl.closeActiveOverlay();
 
   root.querySelector('[data-member="verifier"]').querySelectorAll('button').find((b) => b.textContent === 'Inspect').click();
-  const killBtn = root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Kill');
+  const killBtn = root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Stop Agent');
   killBtn.click();
-  const confirmBtn = root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Confirm Kill');
+  const confirmBtn = root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Confirm Stop Agent');
   assert.ok(confirmBtn);
   confirmBtn.click();
   await new Promise((r) => setTimeout(r, 10));
@@ -850,6 +851,11 @@ test('Graph tab: computeMentionGraphEdges, focusable ARIA SVG nodes, Replay Scru
   root.querySelector('#swarm-replay-prev').click();
   assert.equal(root.querySelector('#swarm-replay-slider').getAttribute('aria-valuenow'), '3');
   assert.equal(root.querySelector('#swarm-replay-live').getAttribute('aria-pressed'), 'false');
+
+  // Switch to Agent Network sub-toggle to test focusable mention-graph SVG nodes (Graph defaults to Knowledge Universe)
+  const netBtn = root.querySelector('#swarm-graph-mode-network');
+  assert.ok(netBtn, 'Expected #swarm-graph-mode-network toggle in Swarm Graph');
+  netBtn.click();
 
   // Keyboard Enter selects SVG node
   const node = root.querySelector('[data-graph-node="case-1"]');
@@ -1072,6 +1078,9 @@ test('Wave 2B UI polish: 0/0 threads hidden, word-boundary title, completed read
     }
   }
   ctrl.selectSubTab('graph');
+  const netBtn16 = root.querySelector('#swarm-graph-mode-network');
+  assert.ok(netBtn16, 'Expected #swarm-graph-mode-network toggle in Swarm Graph');
+  netBtn16.click();
   const scoutNode = root.querySelector('[data-graph-node="scout"]');
   assert.ok(scoutNode.getAttribute('aria-label').includes('1 post,'));
   assert.ok(scoutNode.textContent.includes('1 post'));
@@ -1085,7 +1094,7 @@ test('Wave 2B UI polish: 0/0 threads hidden, word-boundary title, completed read
   ctrl.dispose();
 });
 
-test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real v0.63.0-r4 Swarm across all 4 tabs', async () => {
+test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real r4 Swarm across all 4 tabs', async () => {
   const doc = createMockDoc();
   const root = doc.createElement('div');
   doc.body.appendChild(root);
@@ -1107,13 +1116,13 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real v0.63.
   assert.equal(lastSnapshot.head_seq, 116);
   assert.equal(lastSnapshot.messages.length, 116);
   assert.equal(lastSnapshot.members.length, 18);
-  assert.equal(lastSnapshot.plan.tasks.length, 22);
+  assert.equal(lastSnapshot.plan.tasks.length, 16);
   assert.equal(lastSnapshot.plan.threads.length, 4);
   assert.equal(lastSnapshot.readOnly, true);
 
-  // Overview: 18 of 22, all 4 semantic threads, 17 team avatars (All + 16 visible non-coordinator members; showWatchdog: false hides monitor!)
+  // Overview: 16 of 16 worker tasks in canonical 3-key plan.json, all 4 semantic threads, 17 team avatars (showWatchdog: false hides monitor!)
   const ovText = root.querySelector('#swarm-panel-overview').textContent;
-  assert.ok(ovText.includes('18 of 22'), 'Overview must show 18 of 22 tasks done');
+  assert.ok(ovText.includes('16 of 16'), 'Overview must show 16 of 16 tasks done');
   for (const label of ['Intake & Linting', 'Case Audits', 'Blind Verification', 'Synthesis & Drafts']) {
     assert.ok(ovText.includes(label), `Overview must show semantic thread "${label}"`);
   }
@@ -1135,8 +1144,10 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real v0.63.
   assert.equal(coordCard.querySelector('select'), null);
   assert.equal(coordCard.querySelectorAll('button').some((b) => b.textContent === 'Switch Model'), false);
 
-  // Graph: 17 visible members (watchdog hidden by default) + 'user' mid-run steering node = 18, Live #116
+  // Graph: defaults to Knowledge Universe; switching to Agent Network shows 17 visible members + 'user' = 18, Live #116
   ctrl.selectSubTab('graph');
+  assert.ok(root.querySelector('#swarm-graph-mode-network'), 'Expected #swarm-graph-mode-network toggle');
+  root.querySelector('#swarm-graph-mode-network').click();
   const graphNodes = root.querySelectorAll('.swarm-graph-node');
   assert.equal(graphNodes.length, 18);
   assert.equal(root.querySelector('#swarm-replay-slider').getAttribute('aria-valuemax'), '116');

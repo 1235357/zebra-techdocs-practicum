@@ -5,6 +5,7 @@
 
 import { csvCell } from './client-export.js';
 import {
+  CANONICAL_DRAFT_PREFIX,
   computeEffectiveCaseDisposition,
   isAdHocSourceUrl,
   isAdjudicableEvidence,
@@ -15,22 +16,23 @@ import {
   formatHumanEditionLabel,
   formatHumanPatternRow,
   formatHumanRunStatus,
+  formatPlainVerificationNote,
   sanitizeVisibleDisplayText,
 } from './universe-model.mjs';
 
 export const CLIENT_CSV_COLUMNS = Object.freeze([
-  'Case Ref ID (Public Forum)',
-  'Feature/Component',
-  'Documentation Root Cause Category',
-  'Target TechDocs Page/Section',
-  'Root Cause Breakdown & Missing Content',
-  'Recommended TechDocs Action',
-  'Source Type',
-  'Public Forum URL',
-  'Reported Edition',
+  'Question Title',
+  'Product & Version',
+  'Outcome',
+  'Recurring Pattern?',
+  'Plain-English Cause',
+  'Suggested Doc Edit',
+  'Before Excerpt',
+  'Ready Forum Reply',
+  'Question for Engineering',
+  'Official TechDocs Link',
+  'Forum Post Link',
   'Review Status',
-  'Evidence Scope',
-  'Run ID',
 ]);
 
 const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -198,33 +200,63 @@ function validateSafeTechDocsHyperlink(rawUrl) {
   }
 }
 
-function mapClientCategory(effectiveDisposition, effectiveTheme, humanFindApply) {
-  if (effectiveDisposition === 'NO_CHANGE_CANDIDATE') return 'Information sufficient';
-  if (effectiveDisposition === 'UNRESOLVED') return 'Insufficient evidence';
-  switch (effectiveTheme) {
-    case 'CONTRACT_TERMINOLOGY_CONSISTENCY':
-      return 'Conflicting documentation';
-    case 'TASK_PATH_FINDABILITY':
-      return humanFindApply === 'FRAGMENTED_MULTI_PAGE' ? 'Hard to find' : 'Hard to apply';
-    case 'VERSION_APPLICABILITY_BOUNDARY':
-      return 'Hard to apply';
-    case 'STATE_TROUBLESHOOTING_VERIFICATION':
-      return 'Missing information';
-    default:
-      return 'Hard to apply';
+function stripDraftPrefix(text) {
+  const s = String(text || '').trim();
+  if (!s) return '';
+  if (s.startsWith(CANONICAL_DRAFT_PREFIX)) {
+    return s.slice(CANONICAL_DRAFT_PREFIX.length).trim();
   }
+  return s.replace(/^\[DRAFT[^\]]*\]\s*/i, '').trim();
+}
+
+function formatPlainReviewStatus(eff) {
+  if (eff?.humanReviewed) {
+    const map = {
+      APPROVE_CANDIDATE: 'Reviewer Approved',
+      RETAIN_CURRENT_DOCS: 'Reviewer Confirmed Docs Clear',
+      NEEDS_ENGINEERING_CHECK: 'Needs Engineering Check',
+      DEFER_INSUFFICIENT: 'Deferred — Needs Device Info',
+      REOPEN_DOC_REVIEW: 'Reopened for Review',
+    };
+    const base = map[eff.humanDecision] || 'Reviewer Updated';
+    return eff.humanNote ? `${base}: ${sanitizeVisibleDisplayText(eff.humanNote)}` : base;
+  }
+  if (eff?.effectiveDisposition === 'NO_CHANGE_CANDIDATE') {
+    return 'Docs Clear — No Edit Needed';
+  }
+  if (eff?.effectiveDisposition === 'UNRESOLVED') {
+    return 'Held — Needs Device Info';
+  }
+  return 'Pending Maintainer Review';
+}
+
+function buildPatternLookup(patterns) {
+  const byCaseId = new Map();
+  for (const p of patterns?.patterns || []) {
+    if (p.patternScope === 'NO_PATTERN_ESTABLISHED' || (p.independentCaseCount || 0) < 2) continue;
+    const hp = formatHumanPatternRow(p);
+    const label = `Yes — ${hp.themeLabel} (${hp.caseCount} questions)`;
+    for (const cid of p.supportingCaseIds || []) {
+      byCaseId.set(cid, label);
+    }
+  }
+  return byCaseId;
 }
 
 function buildClientMatrixRows(run) {
   const ledger = run?.caseLedger || [];
   const humanReviews = run?.humanReviews || [];
+  const patterns = synthesizeCrossCasePatterns(ledger, humanReviews);
+  const patternByCaseId = buildPatternLookup(patterns);
 
   return ledger.map(c => {
     const eff = computeEffectiveCaseDisposition(c, humanReviews);
+    const disp = formatHumanDisposition(eff.effectiveDisposition);
     const draftTargetClean = String(c.proposedRevisionDraft?.targetUrl || '').split('#')[0];
-    const citedEvId = (c.verifiedClaims || [])
-      .flatMap(vc => vc.citations || [])
-      .find(cit => cit.valid && isAdjudicableEvidence(cit))?.evidenceId;
+    const validCitations = (c.verifiedClaims || []).flatMap(vc =>
+      (vc.citations || []).filter(cit => cit.valid)
+    );
+    const citedEvId = validCitations.find(cit => isAdjudicableEvidence(cit))?.evidenceId;
     const primaryEv =
       (draftTargetClean
         ? (c.evidence || []).find(
@@ -237,70 +269,94 @@ function buildClientMatrixRows(run) {
       (c.evidence || []).find(e => isAdjudicableEvidence(e)) ||
       c.evidence?.[0] ||
       null;
-    const safeLink = primaryEv ? validateSafeTechDocsHyperlink(primaryEv.url) : null;
-    const targetDisplay = primaryEv
-      ? `${primaryEv.url} (${primaryEv.sectionHeading || 'Section'})`
-      : 'No verified exact-edition TechDocs target';
+    const targetUrlCandidate = c.proposedRevisionDraft?.targetUrl || primaryEv?.url || '';
+    const safeLink = targetUrlCandidate ? validateSafeTechDocsHyperlink(targetUrlCandidate) : null;
+    const isAdHoc = isAdHocSourceUrl(c.forum_url);
 
-    const category = mapClientCategory(
-      eff.effectiveDisposition,
-      eff.effectiveTheme,
-      c.humanFindApply
-    );
-    const feature = `${String(c.reportedProduct || 'EMC').toUpperCase()} · ${
-      primaryEv?.sectionHeading || c.title || c.id
-    }`.slice(0, 180);
+    const questionTitle = sanitizeVisibleDisplayText(
+      c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question')
+    ).slice(0, 180);
 
-    const breakdownParts = [
-      `Outcome A (Pre-post Find/Apply): ${c.humanFindApply}.`,
-      `Outcome B (Grounded AI Answerability): ${c.answerability}.`,
-      `Summary: ${c.cautiousAnswer}`,
-      `Missing/Unverified Context: ${c.missingContext}`,
-      `Gate Audit: ${c.gateReason}`,
-    ];
-    if (c.patchNote) breakdownParts.push(`Patch Note: ${c.patchNote}`);
-    if (c.archiveRedirectNotice) {
-      breakdownParts.push('Archive Notice: Live browsers redirect this page to the TechDocs archive site.');
+    const rawEdition = String(c.edition || '').trim();
+    const formulaPrefixMatch = /^([\s\uFEFF]*[=+\-@]\S*\s*)/.exec(rawEdition);
+    const editionDisplay = formulaPrefixMatch
+      ? `${formulaPrefixMatch[1]}${formatHumanEditionLabel(rawEdition.slice(formulaPrefixMatch[1].length))}`.trim()
+      : formatHumanEditionLabel(rawEdition) || 'Official TechDocs Check';
+
+    const outcomeLabel = disp.label;
+    const recurringPattern = patternByCaseId.get(c.id) || 'Single question';
+
+    const causeParts = [];
+    if (c.writerGuidance) causeParts.push(sanitizeVisibleDisplayText(c.writerGuidance));
+    else if (c.gateReason) causeParts.push(formatPlainVerificationNote(c.gateReason));
+    if (c.proposedRevisionDraft?.nonCausalityNote) {
+      causeParts.push(sanitizeVisibleDisplayText(c.proposedRevisionDraft.nonCausalityNote));
     }
-    const breakdown = breakdownParts.join(' ');
+    if (c.patchNote) causeParts.push(sanitizeVisibleDisplayText(c.patchNote));
+    if (c.archiveRedirectNotice) {
+      causeParts.push('Note: Live browsers redirect this version to the TechDocs archive site.');
+    }
+    if (c.missingContext) {
+      causeParts.push(`Context to confirm: ${sanitizeVisibleDisplayText(c.missingContext)}`);
+    }
+    const plainCause = causeParts.filter(Boolean).join(' ') || disp.shortAction;
 
-    const actionText =
+    const heldDraftNote = c.quarantinedDraftNote
+      ? sanitizeVisibleDisplayText(c.quarantinedDraftNote)
+      : c.quarantinedDraftReason
+      ? formatPlainVerificationNote(c.quarantinedDraftReason)
+      : '';
+
+    const suggestedEdit =
       eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
         ? c.proposedRevisionDraft
-          ? `${c.proposedRevisionDraft.proposedWording} | Engineering Check: ${c.proposedRevisionDraft.engineeringVerificationQuestion}`
-          : `[DRAFT — REVIEW CANDIDATE] ${c.writerGuidance || 'Review target section with engineering.'}`
+          ? sanitizeVisibleDisplayText(stripDraftPrefix(c.proposedRevisionDraft.proposedWording))
+          : heldDraftNote || 'Draft held — inspect official source section before editing.'
         : eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE'
-        ? 'No documentation change recommended — existing exact-edition TechDocs directly cover the question.'
-        : `Withhold edit (${eff.effectiveDisposition}): ${c.writerGuidance || c.missingContext}`;
+        ? 'No documentation change needed — current TechDocs page already covers this question.'
+        : `Confirm device or version details first: ${sanitizeVisibleDisplayText(c.missingContext || disp.shortAction)}`;
 
-    const reviewStatus = eff.humanReviewed
-      ? `HUMAN_${eff.humanDecision}${eff.humanNote ? ': ' + eff.humanNote : ''}`
-      : `MODEL_${eff.effectiveDisposition}_PENDING_HUMAN_REVIEW`;
+    const beforeExcerpt = c.proposedRevisionDraft?.originalExcerpt
+      ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt)
+      : validCitations[0]?.quote
+      ? sanitizeVisibleDisplayText(validCitations[0].quote)
+      : primaryEv?.facts
+      ? sanitizeVisibleDisplayText(String(primaryEv.facts).slice(0, 320))
+      : '';
 
-    const scopeText = c.hasExactEditionEvidence
-      ? 'EXACT_EDITION_VERIFIED'
-      : c.evidenceMatchLevel === 'MINOR_LINE_PATCH'
-      ? 'MINOR_LINE_PATCH_MATCH'
-      : 'PATCH_OR_PLATFORM_UNVERIFIED';
+    const cleanAnswer = sanitizeVisibleDisplayText(c.cautiousAnswer || '');
+    const readyForumReply =
+      eff.effectiveDisposition !== 'UNRESOLVED' && c.answerability !== 'INSUFFICIENT' && cleanAnswer
+        ? safeLink
+          ? `${cleanAnswer} (Official guide: ${safeLink})`
+          : cleanAnswer
+        : cleanAnswer || `Ask the developer to confirm: ${sanitizeVisibleDisplayText(c.missingContext || 'device model, OS build, and product version')}.`;
 
-    const isAdHoc = isAdHocSourceUrl(c.forum_url);
+    const engineeringQuestion = c.proposedRevisionDraft?.engineeringVerificationQuestion
+      ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion)
+      : eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
+      ? 'Please review the cited official section with engineering before publishing wording changes.'
+      : '';
+
+    const forumPostLink = isAdHoc ? '' : c.forum_url || '';
+    const reviewStatus = formatPlainReviewStatus(eff);
 
     return {
       caseId: c.id,
       safeLink,
       cells: [
-        isAdHoc ? `L1-TRIAGE/${c.id}` : `PUBLIC-FORUM/${c.id}`,
-        feature,
-        category,
-        targetDisplay,
-        breakdown,
-        actionText,
-        isAdHoc ? 'Ad-Hoc L1 / Developer Question — not an SPR' : 'Public forum — not an SPR',
-        isAdHoc ? '' : c.forum_url || '',
-        c.edition || '',
+        questionTitle,
+        editionDisplay,
+        outcomeLabel,
+        recurringPattern,
+        plainCause,
+        suggestedEdit,
+        beforeExcerpt,
+        readyForumReply,
+        engineeringQuestion,
+        safeLink || 'No verified exact-edition TechDocs link',
+        forumPostLink,
         reviewStatus,
-        scopeText,
-        run.runId,
       ],
     };
   });
@@ -366,6 +422,12 @@ export function buildExecutiveBriefViewModel(run) {
           ''
       ) || null;
 
+    const heldDraftNote = c.quarantinedDraftNote
+      ? sanitizeVisibleDisplayText(c.quarantinedDraftNote)
+      : c.quarantinedDraftReason
+      ? formatPlainVerificationNote(c.quarantinedDraftReason)
+      : null;
+
     return {
       caseId: c.id,
       title: sanitizeVisibleDisplayText(
@@ -384,6 +446,19 @@ export function buildExecutiveBriefViewModel(run) {
       targetSection,
       hasVerifiedCitations,
       copyableCitedReply,
+      beforeExcerpt: c.proposedRevisionDraft?.originalExcerpt
+        ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt)
+        : null,
+      suggestedEdit: c.proposedRevisionDraft?.proposedWording
+        ? sanitizeVisibleDisplayText(stripDraftPrefix(c.proposedRevisionDraft.proposedWording))
+        : null,
+      engineeringQuestion: c.proposedRevisionDraft?.engineeringVerificationQuestion
+        ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion)
+        : null,
+      nonCausalityNote: c.proposedRevisionDraft?.nonCausalityNote
+        ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.nonCausalityNote)
+        : null,
+      quarantinedDraftNote: heldDraftNote,
     };
   });
 
@@ -491,18 +566,18 @@ export function buildUsageAndMaintenanceCostSummary(run) {
     0
   );
   const completedCalls = (run?.llmLedger || []).filter(x => x.status === 'COMPLETED').length;
-  const isCampus = !run?.providerSnapshot?.isExternalCloud;
+  const isSelfHosted = !run?.providerSnapshot?.isExternalCloud;
 
   return {
-    databaseServerCost: '$0 / month — 100% browser-local IndexedDB & chrome.storage (zero PostgreSQL/SQLite/Redis or backend server to host or patch).',
-    llmInferenceCost: isCampus
-      ? `$0 API fee on Northwestern/enterprise self-hosted OpenAI-compatible vLLM (${completedCalls} model calls${totalTokens ? ', ' + totalTokens.toLocaleString('en-US') + ' total tokens' : ''}).`
-      : `Metered external API (${run?.providerSnapshot?.baseUrl}): ${completedCalls} model calls${totalTokens ? ', ' + totalTokens.toLocaleString('en-US') + ' total tokens' : ''} (~$0.01–$0.05 per 5-case run on flash/mini-tier models).`,
-    runtimeDependencies: '0 third-party npm runtime packages — native Chrome MV3 ES modules avoid supply-chain CVEs and bundler breakage.',
+    databaseServerCost: '$0 / month — 100% browser-local storage (zero backend server or database to host or patch).',
+    llmInferenceCost: isSelfHosted
+      ? `$0 API fee on self-hosted or local OpenAI-compatible endpoint (${completedCalls} model calls${totalTokens ? ', ' + totalTokens.toLocaleString('en-US') + ' total tokens' : ''}).`
+      : `Metered external AI key (${run?.providerSnapshot?.baseUrl || 'configured provider'}): ${completedCalls} model calls${totalTokens ? ', ' + totalTokens.toLocaleString('en-US') + ' total tokens' : ''} (~$0.01–$0.05 per 5-question audit on flash/mini-tier models).`,
+    runtimeDependencies: '0 third-party npm runtime packages — native browser extension ES modules avoid supply-chain CVEs and bundler breakage.',
     routineMaintenanceTriggers: [
-      'When Zebra launches a new EMC product slug on techdocs.zebra.com: add the slug to ALLOWED_PRODUCTS and official-document-intake.mjs (~5 lines).',
-      'When developer.zebra.com updates its Drupal article CSS selector: update extractForumAuthorOnly selector in forum-author-intake.mjs.',
-      'When switching enterprise LLM gateways: select or enter the new OpenAI-compatible /v1 URL in Console Settings (zero code edits).',
+      'When Zebra launches a new product slug on techdocs.zebra.com: add the slug to the supported product list (~5 lines).',
+      'When developer.zebra.com updates its article selector: update the public forum question extractor.',
+      'When switching AI providers: select Google Gemini, OpenAI, or a custom OpenAI-compatible endpoint in Settings (zero code edits).',
     ],
   };
 }
@@ -513,132 +588,131 @@ export function buildHarnessMarkdownReport(run) {
   }
   const patterns = synthesizeCrossCasePatterns(run.caseLedger || [], run.humanReviews || []);
   const cost = buildUsageAndMaintenanceCostSummary(run);
+  const patternByCaseId = buildPatternLookup(patterns);
   const lines = [];
 
-  lines.push('# Zebra EMC TechDocs — Multi-Agent Evidence & Barrier Analysis Report');
+  lines.push('# Zebra TechDocs Assistant — Executive Documentation & Replies Brief');
   lines.push('');
-  lines.push(`- **Run ID:** \`${run.runId}\``);
+  lines.push(`- **Study ID:** \`${String(run.runId || '').slice(0, 16)}\``);
   lines.push(`- **Generated At:** \`${new Date().toISOString()}\``);
-  lines.push(`- **Research Goal:** ${run.goal}`);
-  lines.push(`- **Model & Endpoint:** \`${run.providerSnapshot?.model}\` via \`${run.providerSnapshot?.baseUrl}\``);
-  lines.push(`- **EGM Skill Catalog:** \`v${run.skillCatalogVersion}\` (\`sha256:${String(run.skillCatalogSha256 || '').slice(0, 16)}…\`)`);
-  lines.push(`- **Data Scope:** Public Zebra Enterprise Mobile Computing forum author first-posts + exact-edition official TechDocs only (**zero internal SPRs, zero forum replies, zero Stack Overflow stats**).`);
+  lines.push(`- **Goal:** ${sanitizeVisibleDisplayText(run.goal || 'Zebra TechDocs Review')}`);
+  lines.push(`- **AI Model:** ${sanitizeVisibleDisplayText(run.providerSnapshot?.model || 'Configured AI Model')}`);
+  lines.push('- **Data Scope:** Public Zebra developer questions and exact-version official TechDocs pages only (stored locally in your browser).');
   lines.push('');
 
-  lines.push('## 1. Executive Summary (Outcome A vs. Outcome B)');
+  lines.push('## 1. Executive Summary');
   lines.push('');
   if (run.writerReport?.executiveSummary) {
-    lines.push(run.writerReport.executiveSummary);
+    lines.push(sanitizeVisibleDisplayText(run.writerReport.executiveSummary));
     lines.push('');
   }
-  lines.push('| Metric | Count | Interpretation |');
+  lines.push('| Metric | Count | Meaning |');
   lines.push('|---|---:|---|');
-  lines.push(`| Unique Public Forum Cases Analyzed | ${patterns.totalUniqueCases} | Deduplicated by canonical URL and question SHA-256 |`);
-  lines.push(`| Documentation Review Candidates | ${patterns.reviewCandidateCount} | Exact-edition evidence + Analyst & stateless Goldfish convergence |`);
-  lines.push(`| Sufficient-Doc Negative Controls (\`NO_CHANGE\`) | ${patterns.noChangeCount} | Existing TechDocs already answer the question; do **not** over-edit |`);
-  lines.push(`| Unresolved / Context-Dependent Cases | ${patterns.unresolvedCount} | Honest abstention (patch/platform unverified or runtime context missing) |`);
-  lines.push(`| Candidate Cross-Case Patterns (\`>= 2\` cases) | ${patterns.establishedCandidatePatterns} | Edition-stripped page-lineage & product proportionality enforced |`);
-  lines.push(`| Human-Confirmed Patterns | ${patterns.humanConfirmedPatterns} | Requires \`>= 2\` human \`APPROVE_CANDIDATE\` signoffs |`);
+  lines.push(`| Questions Reviewed | ${patterns.totalUniqueCases} | Deduplicated public questions matched to official guides |`);
+  lines.push(`| Suggested Doc Fixes | ${patterns.reviewCandidateCount} | Exact-version sections verified independently for clearer wording |`);
+  lines.push(`| Docs Already Clear | ${patterns.noChangeCount} | Published TechDocs already answer the question; leave page unchanged |`);
+  lines.push(`| Needs Device Info / Held | ${patterns.unresolvedCount} | Held pending device build, version confirmation, or retry |`);
+  lines.push(`| Recurring Writing Patterns | ${patterns.establishedCandidatePatterns} | Shared issues appearing across 2 or more independent questions |`);
+  lines.push(`| Reviewer-Confirmed Patterns | ${patterns.humanConfirmedPatterns} | Patterns confirmed by 2 or more human approvals |`);
   lines.push('');
 
-  lines.push('## 2. Cross-Case Recurring Barrier Analysis & Proportionality');
+  lines.push('## 2. Top Recurring Writing Patterns');
   lines.push('');
   if (!patterns.patterns.length) {
-    lines.push('> No documentation review candidates were identified in this run. Existing documentation sufficed or cases lacked exact-edition evidence.');
+    lines.push('> No recurring multi-question writing patterns were established in this audit. Individual doc fixes remain single-page reviews.');
     lines.push('');
   } else {
-    lines.push('| Theme | Independent Cases | Scope Classification | Approval Status | Supporting Cases | High-Level Writer Guidance |');
-    lines.push('|---|---:|---|---|---|---|');
+    lines.push('| Writing Pattern | Questions | Scope | Review Status | Recommendation |');
+    lines.push('|---|---:|---|---|---|');
     for (const p of patterns.patterns) {
+      const hp = formatHumanPatternRow(p);
       lines.push(
-        `| **${p.themeLabel}** | ${p.independentCaseCount} | \`${p.patternScope}\` | \`${p.approvalStatus}\` | ${p.supportingCaseIds.join(', ')} | ${p.writerGuidance} |`
+        `| **${hp.themeLabel}** | ${hp.caseCount} | ${hp.scopeLabel} | ${hp.statusLabel} | ${hp.recommendation} |`
       );
     }
     lines.push('');
   }
 
-  lines.push('### Negative Controls & Unresolved Counter-Cases (Anti-Overgeneralization Ledger)');
+  lines.push('### Already-Clear Guides & Questions Needing Device Info');
   lines.push('');
   if (patterns.negativeControls.length) {
     for (const nc of patterns.negativeControls) {
-      const ncSrc = isAdHocSourceUrl(nc.forumUrl)
-        ? '[Ad-Hoc L1 / Developer Question]'
-        : `<${nc.forumUrl}>`;
-      lines.push(`- **Negative Control \`${nc.caseId}\` (${nc.edition}):** \`NO_CHANGE_CANDIDATE\` — ${nc.summary} (${ncSrc})`);
+      const ncSrc = isAdHocSourceUrl(nc.forumUrl) ? 'Single Question' : `<${nc.forumUrl}>`;
+      lines.push(`- **Docs Already Clear (${formatHumanEditionLabel(nc.edition) || 'Verified Guide'}):** ${sanitizeVisibleDisplayText(nc.summary)} (${ncSrc})`);
     }
   } else {
-    lines.push('- *No `NO_CHANGE_CANDIDATE` cases in this batch.*');
+    lines.push('- *No already-clear guide controls in this batch.*');
   }
   if (patterns.unresolvedCounterCases.length) {
     for (const uc of patterns.unresolvedCounterCases) {
-      const ucSrc = isAdHocSourceUrl(uc.forumUrl)
-        ? '[Ad-Hoc L1 / Developer Question]'
-        : `<${uc.forumUrl}>`;
-      lines.push(`- **Unresolved Boundary \`${uc.caseId}\` (${uc.edition}):** \`UNRESOLVED\` — ${uc.reason} (${ucSrc})`);
+      const ucSrc = isAdHocSourceUrl(uc.forumUrl) ? 'Single Question' : `<${uc.forumUrl}>`;
+      lines.push(`- **Needs Device Info (${formatHumanEditionLabel(uc.edition) || 'Version Pending'}):** ${formatPlainVerificationNote(uc.reason)} (${ucSrc})`);
     }
   }
   lines.push('');
 
-  lines.push('## 3. Case-by-Case Evidence, Verbatim Quotes & Proposed Revision Drafts');
+  lines.push('## 3. Suggested Doc Fixes, Before-and-After Edits & Ready Forum Replies');
   lines.push('');
   for (const c of run.caseLedger || []) {
     const eff = computeEffectiveCaseDisposition(c, run.humanReviews || []);
+    const disp = formatHumanDisposition(eff.effectiveDisposition);
     const isAdHoc = isAdHocSourceUrl(c.forum_url);
-    lines.push(`### ${c.id}: ${c.title || (isAdHoc ? 'Ad-Hoc L1 / Developer Question' : c.forum_url)}`);
-    if (isAdHoc) {
-      lines.push('- **Source:** [Ad-Hoc L1 / Developer Question]');
-    } else {
-      lines.push(`- **Forum First Post:** <${c.forum_url}>`);
+    const editionLabel = formatHumanEditionLabel(c.edition) || 'Official TechDocs Check';
+    const title = sanitizeVisibleDisplayText(c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question'));
+    lines.push(`### ${title} (${editionLabel})`);
+    lines.push(`- **Outcome:** ${disp.label} (${formatPlainReviewStatus(eff)})`);
+    lines.push(`- **Recurring Pattern:** ${patternByCaseId.get(c.id) || 'Single question'}`);
+    if (!isAdHoc && c.forum_url) {
+      lines.push(`- **Forum Post:** <${c.forum_url}>`);
     }
-    lines.push(`- **Reported Edition:** ${c.edition}`);
-    lines.push(`- **Outcome A (Pre-post Developer Find & Apply):** \`${c.humanFindApply}\``);
-    lines.push(`- **Outcome B (Post-post AI Answerability):** \`${c.answerability}\``);
-    lines.push(`- **Effective Disposition:** \`${eff.effectiveDisposition}\`${eff.humanReviewed ? ` *(Human Adjudicated: \`${eff.humanDecision}\`)*` : ' *(Model Candidate — Pending Human Review)*'}`);
-    lines.push(`- **Grounded Cautious Answer:** ${c.cautiousAnswer}`);
-    lines.push(`- **Missing / Unverified Context:** ${c.missingContext}`);
-    lines.push(`- **Quality Gate Rationale:** ${c.gateReason}`);
+    lines.push(`- **Ready Forum Reply:** ${sanitizeVisibleDisplayText(c.cautiousAnswer || disp.shortAction)}`);
+    if (c.missingContext) {
+      lines.push(`- **Details to Confirm:** ${sanitizeVisibleDisplayText(c.missingContext)}`);
+    }
     if (c.patchNote) {
-      lines.push(`- **Patch Note:** ${c.patchNote}`);
+      lines.push(`- **Version Note:** ${sanitizeVisibleDisplayText(c.patchNote)}`);
     }
     if (c.archiveRedirectNotice) {
-      lines.push('- **Archive Notice:** Live browsers redirect this URL to the TechDocs archive site.');
-    }
-    if (c.writerGuidance) {
-      lines.push(`- **Maintainer Guidance:** ${c.writerGuidance}`);
+      lines.push('- **Archive Note:** Live browsers redirect this page to the TechDocs archive site.');
     }
     if (c.verifiedClaims?.length) {
-      lines.push('- **Verified Exact Quotes:**');
+      lines.push('- **Verified Official Quotes:**');
       for (const vc of c.verifiedClaims) {
-        for (const cit of vc.citations.filter(x => x.valid)) {
-          lines.push(
-            `  - \`[${cit.evidenceId}]\` <${cit.url}> (\`sha256:${String(cit.sourceDigest || '').slice(0, 12)}…\`, chars \`${cit.factsRawStart}..${cit.factsRawEnd}\`): *"${cit.quote}"*`
-          );
+        for (const cit of (vc.citations || []).filter(x => x.valid)) {
+          lines.push(`  - <${cit.url}>: *"${sanitizeVisibleDisplayText(cit.quote)}"*`);
         }
       }
     }
     if (c.proposedRevisionDraft && eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE') {
       const d = c.proposedRevisionDraft;
-      lines.push('- **Proposed Revision Draft (Verified Exact-Edition Anchor):**');
-      lines.push(`  - **Target Section:** <${d.targetUrl}> — *${d.sectionHeading}*`);
-      lines.push(`  - **Current Verbatim Excerpt:** *"${d.originalExcerpt}"*`);
-      lines.push(`  - **Candidate Revision:** ${d.proposedWording}`);
-      lines.push(`  - **Engineering Verification Question:** ${d.engineeringVerificationQuestion}`);
+      lines.push('- **Suggested Doc Edit:**');
+      lines.push(`  - **Official TechDocs Section:** <${d.targetUrl}> — *${sanitizeVisibleDisplayText(d.sectionHeading)}*`);
+      lines.push(`  - **Before Excerpt:** *"${sanitizeVisibleDisplayText(d.originalExcerpt)}"*`);
+      lines.push(`  - **Clean Copy-Paste Edit:** ${sanitizeVisibleDisplayText(stripDraftPrefix(d.proposedWording))}`);
+      lines.push(`  - **Question for Engineering:** ${sanitizeVisibleDisplayText(d.engineeringVerificationQuestion)}`);
+      if (d.nonCausalityNote) {
+        lines.push(`  - **Scope Note:** ${sanitizeVisibleDisplayText(d.nonCausalityNote)}`);
+      }
+    } else if (eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && (c.quarantinedDraftNote || c.quarantinedDraftReason)) {
+      lines.push(
+        `- **Draft Status:** ${sanitizeVisibleDisplayText(c.quarantinedDraftNote || formatPlainVerificationNote(c.quarantinedDraftReason))}`
+      );
     }
     lines.push('');
   }
 
   lines.push('## 4. Client Usage Cost & Maintenance Cost Guide');
   lines.push('');
-  lines.push(`- **Database & Backend Server Cost:** ${cost.databaseServerCost}`);
-  lines.push(`- **LLM Inference Cost:** ${cost.llmInferenceCost}`);
-  lines.push(`- **Dependency & Security Maintenance:** ${cost.runtimeDependencies}`);
+  lines.push(`- **Hosting & Storage Cost:** ${cost.databaseServerCost}`);
+  lines.push(`- **AI Inference Cost:** ${cost.llmInferenceCost}`);
+  lines.push(`- **Dependency & Security Profile:** ${cost.runtimeDependencies}`);
   lines.push('- **When Maintenance Updates Are Needed:**');
   for (const item of cost.routineMaintenanceTriggers) {
     lines.push(`  - ${item}`);
   }
   lines.push('');
   lines.push('---');
-  lines.push('*Method Note: Forum posts establish developer questions, never proof that the author read TechDocs prior to posting. All outputs are candidate engineering/editorial aids requiring maintainer verification.*');
+  lines.push('*Method Note: Public forum questions identify areas where developers needed help, not proof that an author read TechDocs first. Every suggested wording edit requires maintainer and engineering signoff before publication.*');
   return lines.join('\n');
 }
 
@@ -731,46 +805,48 @@ export function buildHarnessXlsx(run) {
   const cost = buildUsageAndMaintenanceCostSummary(run);
   const matrixRows = buildClientMatrixRows(run);
 
-  // Sheet 1: Executive_and_Patterns
+  // Sheet 1: Executive_and_Patterns (100% plain English)
+  const statusInfo = formatHumanRunStatus(run.status);
   const sheet1Rows = [
-    ['Section / Theme', 'Metric / Scope', 'Status / Count', 'Details & Maintainer Guidance', 'Supporting / Counter Cases'],
-    ['Run Metadata', 'Run ID & Model', run.status || 'COMPLETED', `Goal: ${run.goal} | Model: ${run.providerSnapshot?.model} (${run.providerSnapshot?.baseUrl})`, run.runId],
-    ['Outcome Summary', 'Unique Public Forum Cases', String(patterns.totalUniqueCases), 'Strictly public forum first posts + exact-edition TechDocs (zero internal SPRs)', `Candidates: ${patterns.reviewCandidateCount}, No-Change: ${patterns.noChangeCount}, Unresolved: ${patterns.unresolvedCount}`],
-    ['Cost & Operations', 'Database & Backend Cost', '$0 / Local Browser', cost.databaseServerCost, cost.runtimeDependencies],
-    ['Cost & Operations', 'LLM Inference Cost', `${(run.llmLedger || []).filter(x => x.status === 'COMPLETED').length} calls`, cost.llmInferenceCost, `Skill Catalog v${run.skillCatalogVersion}`],
+    ['Section / Writing Pattern', 'Scope / Metric', 'Status / Count', 'Plain-English Summary & Maintainer Guidance', 'Included Questions'],
+    ['Study Metadata', 'Goal & Model', statusInfo.label, `${sanitizeVisibleDisplayText(run.goal || 'Zebra TechDocs Review')} | Model: ${sanitizeVisibleDisplayText(run.providerSnapshot?.model || 'Configured AI Model')}`, String(run.runId || '').slice(0, 16)],
+    ['Audit Summary', 'Questions Reviewed', String(patterns.totalUniqueCases), 'Public Zebra developer questions verified against exact-version official TechDocs only', `Doc Fixes: ${patterns.reviewCandidateCount}, Docs Clear: ${patterns.noChangeCount}, Needs Info: ${patterns.unresolvedCount}`],
+    ['Cost & Privacy', 'Hosting & Storage', '$0 / month (Local Browser)', cost.databaseServerCost, cost.runtimeDependencies],
+    ['Cost & Privacy', 'AI Inference', `${(run.llmLedger || []).filter(x => x.status === 'COMPLETED').length} calls`, cost.llmInferenceCost, '100% client-side execution'],
   ];
   for (const p of patterns.patterns) {
+    const hp = formatHumanPatternRow(p);
     sheet1Rows.push([
-      `Theme: ${p.themeLabel}`,
-      p.patternScope,
-      `${p.independentCaseCount} case(s) (${p.approvalStatus})`,
-      p.writerGuidance,
-      p.supportingCaseIds.join(', '),
+      `Pattern: ${hp.themeLabel}`,
+      hp.scopeLabel,
+      `${hp.caseCount} question(s) (${hp.statusLabel})`,
+      hp.recommendation,
+      hp.caseIdsText,
     ]);
   }
   for (const nc of patterns.negativeControls) {
-    const ncSrc = isAdHocSourceUrl(nc.forumUrl) ? 'Ad-Hoc L1 / Developer Question' : nc.forumUrl;
+    const ncSrc = isAdHocSourceUrl(nc.forumUrl) ? 'Single Question' : nc.forumUrl;
     sheet1Rows.push([
-      'Negative Control (No Edit)',
-      nc.edition,
-      'NO_CHANGE_CANDIDATE',
-      nc.summary,
-      `${nc.caseId} (${ncSrc})`,
+      'Docs Already Clear (No Edit)',
+      formatHumanEditionLabel(nc.edition) || 'Official Guide',
+      'Docs Already Clear',
+      sanitizeVisibleDisplayText(nc.summary),
+      ncSrc,
     ]);
   }
   for (const uc of patterns.unresolvedCounterCases) {
-    const ucSrc = isAdHocSourceUrl(uc.forumUrl) ? 'Ad-Hoc L1 / Developer Question' : uc.forumUrl;
+    const ucSrc = isAdHocSourceUrl(uc.forumUrl) ? 'Single Question' : uc.forumUrl;
     sheet1Rows.push([
-      'Unresolved Counter-Case',
-      uc.edition,
-      'UNRESOLVED',
-      uc.reason,
-      `${uc.caseId} (${ucSrc})`,
+      'Needs Device Info',
+      formatHumanEditionLabel(uc.edition) || 'Version Pending',
+      'Needs Device Info',
+      formatPlainVerificationNote(uc.reason),
+      ucSrc,
     ]);
   }
 
-  // Sheet 2: Case_Review_Matrix (12 columns, clickable TechDocs hyperlinks on col D = index 3)
-  const sheet2Rows = [ [...CLIENT_CSV_COLUMNS] ];
+  // Sheet 2: Case_Review_Matrix (12 clean columns, clickable TechDocs hyperlinks on col J = index 9)
+  const sheet2Rows = [[...CLIENT_CSV_COLUMNS]];
   const sheet2Links = [];
   matrixRows.forEach((mr, idx) => {
     const rowIdx = idx + 1;
@@ -778,7 +854,7 @@ export function buildHarnessXlsx(run) {
     if (mr.safeLink) {
       sheet2Links.push({
         rowIdx,
-        colIdx: 3,
+        colIdx: 9,
         rId: `rId${sheet2Links.length + 1}`,
         url: mr.safeLink,
       });
@@ -873,12 +949,12 @@ export function buildHarnessXlsx(run) {
     `<fonts count="3">` +
     `<font><sz val="10"/><name val="Calibri"/></font>` +
     `<font><b/><color rgb="FFFFFFFF"/><sz val="10"/><name val="Calibri"/></font>` +
-    `<font><color rgb="FF005A9C"/><u/><sz val="10"/><name val="Calibri"/></font>` +
+    `<font><color rgb="FF002FA7"/><u/><sz val="10"/><name val="Calibri"/></font>` +
     `</fonts>` +
     `<fills count="3">` +
     `<fill><patternFill patternType="none"/></fill>` +
     `<fill><patternFill patternType="gray125"/></fill>` +
-    `<fill><patternFill patternType="solid"><fgColor rgb="FF18334A"/><bgColor indexed="64"/></patternFill></fill>` +
+    `<fill><patternFill patternType="solid"><fgColor rgb="FF002FA7"/><bgColor indexed="64"/></patternFill></fill>` +
     `</fills>` +
     `<borders count="1"><border/></borders>` +
     `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
@@ -1041,11 +1117,14 @@ export function buildHarnessEditorialHtmlReport(
                 <p>${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt))}</p>
               </div>
               <div class="diff-col diff-prop">
-                <div class="eyebrow">SUGGESTED CLEARER WORDING${draftLinkHtml}</div>
-                <p>${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.proposedWording))}</p>
-                <p class="verify-q"><strong>Confirm with Engineering:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion))}</p>
+                <div class="eyebrow">CLEAN COPY-PASTE EDIT${draftLinkHtml}</div>
+                <p>${htmlEscape(sanitizeVisibleDisplayText(stripDraftPrefix(c.proposedRevisionDraft.proposedWording)))}</p>
+                <p class="verify-q"><strong>Question for Engineering:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion))}</p>
+                ${c.proposedRevisionDraft.nonCausalityNote ? `<p class="verify-q"><strong>Scope Note:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.nonCausalityNote))}</p>` : ''}
               </div>
             </div>`
+          : eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && (c.quarantinedDraftNote || c.quarantinedDraftReason)
+          ? `<div class="held-note"><span class="tag tag-warn">Draft Held</span> ${htmlEscape(sanitizeVisibleDisplayText(c.quarantinedDraftNote || formatPlainVerificationNote(c.quarantinedDraftReason)))}</div>`
           : '';
 
       const sourceBadgeHtml = isAdHoc
@@ -1083,14 +1162,16 @@ export function buildHarnessEditorialHtmlReport(
     .join('\n');
 
   const safeThemeAttr = htmlEscape(theme);
-  const bg = isDark ? '#121417' : '#fafaf8';
-  const paper = isDark ? '#181b20' : '#fdfdfb';
-  const ink = isDark ? '#eceae4' : '#121417';
-  const muted = isDark ? '#9ca3b0' : '#5a606d';
-  const line = isDark ? '#2d323b' : '#d5d5ce';
+  const bg = isDark ? '#100f0d' : '#fbfaf8';
+  const paper = isDark ? '#161513' : '#fffefa';
+  const ink = isDark ? '#f4f3ef' : '#181715';
+  const bodyInk = isDark ? '#e2e0da' : '#2b2926';
+  const muted = isDark ? '#b9b7b2' : '#585653';
+  const line = isDark ? '#393833' : '#c7c4c0';
   const accent = isDark ? '#8ab0ff' : '#002fa7';
-  const orange = isDark ? '#e8957e' : '#a84a28';
-  const green = isDark ? '#6fc7ae' : '#1f6354';
+  const terracotta = isDark ? '#e8957e' : '#9e3b28';
+  const celadon = isDark ? '#6fc7ae' : '#155e4a';
+  const ochre = isDark ? '#e5be73' : '#7d5612';
 
   const heroTitle =
     sanitizeVisibleDisplayText(run.goal) || 'Zebra TechDocs Question & Guide Review';
@@ -1107,48 +1188,50 @@ export function buildHarnessEditorialHtmlReport(
 <title>Zebra TechDocs Assistant Report — ${htmlEscape(String(run.runId || '').slice(0, 8))}</title>
 <style>
   *,*::before,*::after{box-sizing:border-box}
-  body{margin:0;background:${bg};color:${ink};font-family:"Inter",system-ui,-apple-system,sans-serif;line-height:1.58;font-size:15px}
+  body{margin:0;background:${bg};color:${bodyInk};font-family:"Atkinson Hyperlegible Next","Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.58;font-size:15px}
   .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 64px}
-  .hero{background:${paper};border:1px solid ${line};border-top:4px solid ${accent};padding:28px 32px;margin-bottom:24px}
-  .eyebrow{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:${muted};margin-bottom:8px;display:block}
-  h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;margin:0 0 10px;line-height:1.2}
+  .hero{background:${paper};border:1px solid ${line};border-top:4px solid ${accent};padding:28px 32px;margin-bottom:24px;border-radius:10px}
+  .eyebrow{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:${muted};margin-bottom:8px;display:block}
+  h1,h2,h3{font-family:"Newsreader",Georgia,serif;color:${ink};margin:0 0 10px;line-height:1.2}
   h1{font-size:28px;font-weight:700}
   h2{font-size:20px;margin-top:0}
   .meta-line{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:${muted};margin-top:12px}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid ${line};background:${paper};margin-bottom:24px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid ${line};background:${paper};margin-bottom:24px;border-radius:10px;overflow:hidden}
   .stat{padding:16px 20px;border-right:1px solid ${line}}
   .stat:last-child{border-right:0}
-  .stat-val{font-size:28px;font-weight:300;font-variant-numeric:tabular-nums;color:${ink}}
+  .stat-val{font-size:28px;font-weight:400;font-variant-numeric:tabular-nums;color:${ink}}
   .stat-lbl{font-size:12px;color:${muted};margin-top:4px}
-  section.panel{background:${paper};border:1px solid ${line};padding:24px 28px;margin-bottom:22px}
+  section.panel{background:${paper};border:1px solid ${line};padding:24px 28px;margin-bottom:22px;border-radius:10px}
   .sec-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid ${line};padding-bottom:10px;margin-bottom:16px}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{border:1px solid ${line};padding:10px 12px;text-align:left;vertical-align:top}
-  th{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:${muted}}
+  th{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:${muted}}
   td.num{text-align:right;font-variant-numeric:tabular-nums}
-  .tag{display:inline-block;padding:2px 8px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;font-weight:700;border:1px solid ${line}}
-  .tag-ok{color:${green};border-color:${green}}
-  .tag-warn{color:${orange};border-color:${orange}}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:11px;font-weight:600;border:1px solid ${line}}
+  .tag-ok{color:${celadon};border-color:${celadon}}
+  .tag-warn{color:${terracotta};border-color:${terracotta}}
   .tag-info{color:${accent};border-color:${accent}}
-  .tag-muted{color:${muted}}
+  .tag-muted{color:${ochre};border-color:${line}}
+  .held-note{margin-top:10px;padding:10px 14px;border-left:3px solid ${ochre};background:${bg};font-size:13px}
   .takeaways{margin:0;padding-left:20px}
   .takeaways li{margin:6px 0}
-  .case-card{border:1px solid ${line};padding:18px 20px;margin-bottom:16px}
+  .case-card{border:1px solid ${line};border-radius:8px;padding:18px 20px;margin-bottom:16px}
   .case-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
   .case-meta{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:${muted};margin:10px 0}
   .answer-box{border-left:3px solid ${accent};padding:8px 14px;background:${bg};margin:10px 0}
   .quote-list{padding-left:18px;margin:10px 0}
   .quote-list blockquote{margin:4px 0 8px;padding-left:10px;border-left:2px solid ${line};color:${muted};font-style:italic}
   .diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
-  .diff-col{border:1px solid ${line};padding:12px}
-  .diff-orig{border-top:3px solid ${orange}}
-  .diff-prop{border-top:3px solid ${green}}
+  .diff-col{border:1px solid ${line};border-radius:6px;padding:12px}
+  .diff-orig{border-top:3px solid ${terracotta}}
+  .diff-prop{border-top:3px solid ${celadon}}
   .verify-q{font-size:12.5px;color:${muted};margin-top:8px}
-  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+  code{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:12px}
   a{color:${accent}}
   .muted{color:${muted}}
+  @page{size:letter;margin:0.5in}
   @media (max-width:720px){.diff-grid{grid-template-columns:1fr}.stat{border-right:0;border-bottom:1px solid ${line}}}
-  @media print{body{background:#fff;color:#000}.wrap{padding:0}.panel,.hero,.case-card{break-inside:avoid}}
+  @media print{body{background:#fbfaf8;color:#2b2926;font-size:11.5px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{max-width:none;padding:0}.hero{padding:14px 18px;margin-bottom:12px}.stats{margin-bottom:12px}.stat{padding:10px 12px}.stat-val{font-size:20px}section.panel{padding:14px 16px;margin-bottom:12px;break-inside:avoid}.panel-patterns{break-after:page}.case-card{padding:10px 14px;margin-bottom:10px;break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -1183,7 +1266,7 @@ export function buildHarnessEditorialHtmlReport(
     <ul class="takeaways">${takeawaysHtml}</ul>
   </section>
 
-  <section class="panel">
+  <section class="panel panel-patterns">
     <div class="sec-head">
       <h2>01 · Recurring Writing Patterns</h2>
       <span class="eyebrow">[ ACROSS REVIEWED QUESTIONS ]</span>
@@ -1217,5 +1300,12 @@ export function buildHarnessEditorialHtmlReport(
 </main>
 </body>
 </html>`;
+}
+
+export function buildHarnessPrintExecutiveBriefHtml(
+  run,
+  { theme = 'klein', colorScheme = 'light' } = {}
+) {
+  return buildHarnessEditorialHtmlReport(run, { theme, colorScheme });
 }
 

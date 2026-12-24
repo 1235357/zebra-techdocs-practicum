@@ -115,15 +115,29 @@ test('excelColName supports >26 columns and sanitizeExcelCellString handles form
 
 test('Markdown, 12-column UTF-8 BOM CSV, and 3-sheet OOXML .xlsx export cleanly with #anchor hyperlinks and zero empty <hyperlinks> (HC-09)', () => {
   const md = buildHarnessMarkdownReport(SAMPLE_RUN);
-  assert.match(md, /Outcome A \(Pre-post Developer Find & Apply\)/);
+  assert.match(md, /Executive Documentation & Replies Brief/);
   assert.match(md, /Client Usage Cost & Maintenance Cost Guide/);
   assert.match(md, /\$0 \/ month/);
+  assert.equal(/\bOutcome [AB]\b|\bSPR\b|\bL1\b/.test(md), false, 'Markdown must emit zero Outcome A/B, SPR, or L1 jargon');
 
   const csv = buildHarnessCsv(SAMPLE_RUN);
   assert.ok(csv.startsWith('\uFEFF'));
   assert.equal(CLIENT_CSV_COLUMNS.length, 12);
-  assert.equal(CLIENT_CSV_COLUMNS[0], 'Case Ref ID (Public Forum)');
-  assert.match(csv, /Public forum — not an SPR/);
+  assert.deepEqual(CLIENT_CSV_COLUMNS, [
+    'Question Title',
+    'Product & Version',
+    'Outcome',
+    'Recurring Pattern?',
+    'Plain-English Cause',
+    'Suggested Doc Edit',
+    'Before Excerpt',
+    'Ready Forum Reply',
+    'Question for Engineering',
+    'Official TechDocs Link',
+    'Forum Post Link',
+    'Review Status',
+  ]);
+  assert.equal(/\bOutcome [AB]\b|\bSPR\b|\bL1\b/.test(csv), false, 'CSV must emit zero Outcome A/B, SPR, or L1 jargon');
   assert.match(csv, /'=SUM\(1,2\)/);
 
   const xlsx = buildHarnessXlsx(SAMPLE_RUN);
@@ -140,8 +154,9 @@ test('Markdown, 12-column UTF-8 BOM CSV, and 3-sheet OOXML .xlsx export cleanly 
   // Sheet 1 has 0 links -> must NOT contain <hyperlinks>
   const sheet1Part = rawZipText.split('xl/worksheets/sheet1.xml')[1].split('xl/worksheets/sheet2.xml')[0];
   assert.ok(!sheet1Part.includes('<hyperlinks>'), 'Empty <hyperlinks> omitted on sheet1');
-  // Sheet 2 has 12-col autoFilter A1:L2 and #weinre external hyperlink
+  // Sheet 2 has 12-col autoFilter A1:L2 and #weinre external hyperlink on Col J (J2)
   assert.ok(rawZipText.includes('autoFilter ref="A1:L2"'));
+  assert.ok(rawZipText.includes('hyperlink ref="J2"'));
   assert.ok(rawZipText.includes('https://techdocs.zebra.com/enterprise-browser/1-4/guide/debuggingjs/#weinre'));
   assert.ok(rawZipText.includes('Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"'));
 

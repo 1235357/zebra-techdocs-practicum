@@ -1,5 +1,5 @@
-// Programmatic SVG vector art, halftone split banners, and inline UI icons for Zebra TechDocs Assistant.
-// Zero innerHTML, zero inline style="" attributes, zero external assets — 100% MV3 CSP compliant.
+// Programmatic SVG vector art, mineral halftone banners, and inline UI icons for Zebra TechDocs Assistant.
+// Qingzhi 2.0 (Variant A) printmaking mineral palette. Zero innerHTML, zero inline style="", zero external assets.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -26,29 +26,45 @@ export function createBrandMarkSvg(size = 24, doc = globalThis.document) {
     null,
     doc
   );
-  svg.appendChild(makeSvgEl('rect', { x: '1', y: '1', width: '22', height: '22', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '4', y: '4', width: '7', height: '7', fill: '#002FA7' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '13', y: '4', width: '7', height: '7', fill: '#FF6B35' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '4', y: '13', width: '7', height: '7', fill: '#C5E803' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '13', y: '13', width: '7', height: '7', fill: '#FFD500' }, null, doc));
-  svg.appendChild(makeSvgEl('line', { x1: '12', y1: '2', x2: '12', y2: '22', stroke: 'currentColor', 'stroke-width': '1.2' }, null, doc));
-  svg.appendChild(makeSvgEl('line', { x1: '2', y1: '12', x2: '22', y2: '12', stroke: 'currentColor', 'stroke-width': '1.2' }, null, doc));
+  // Warm cotton paper ground with #181715 hairline and 4 harmonious mineral inks (IKB, Terracotta, Celadon, Ochre)
+  svg.appendChild(makeSvgEl('rect', { x: '1', y: '1', width: '22', height: '22', rx: '3', fill: '#fbfaf8', stroke: '#181715', 'stroke-width': '1.4' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '4', y: '4', width: '7', height: '7', rx: '1', fill: '#002fa7' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '13', y: '4', width: '7', height: '7', rx: '1', fill: '#9e3b28' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '4', y: '13', width: '7', height: '7', rx: '1', fill: '#155e4a' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '13', y: '13', width: '7', height: '7', rx: '1', fill: '#7d5612' }, null, doc));
+  svg.appendChild(makeSvgEl('line', { x1: '12', y1: '2.5', x2: '12', y2: '21.5', stroke: '#181715', 'stroke-width': '0.9', opacity: '0.28' }, null, doc));
+  svg.appendChild(makeSvgEl('line', { x1: '2.5', y1: '12', x2: '21.5', y2: '12', stroke: '#181715', 'stroke-width': '0.9', opacity: '0.28' }, null, doc));
   return svg;
 }
 
+const IKB_PALETTE = Object.freeze({ bg: '#002fa7', fg: '#fffefa', sub: '#8ab0ff', ink: '#181715' });
+const TERRACOTTA_PALETTE = Object.freeze({ bg: '#9e3b28', fg: '#fffefa', sub: '#faf1ef', ink: '#301b16' });
+const CELADON_PALETTE = Object.freeze({ bg: '#155e4a', fg: '#fffefa', sub: '#edf6f3', ink: '#152822' });
+const OCHRE_PALETTE = Object.freeze({ bg: '#7d5612', fg: '#fffefa', sub: '#f8f3e7', ink: '#2d2314' });
+
 export const STUDIO_ART_PALETTES = Object.freeze({
-  ikb: Object.freeze({ bg: '#002FA7', fg: '#FFFFFF', sub: '#87A4FF', ink: '#0A194E' }),
-  orange: Object.freeze({ bg: '#FF6B35', fg: '#0A0A0A', sub: '#FFE2D6', ink: '#4A1503' }),
-  lime: Object.freeze({ bg: '#C5E803', fg: '#0A0A0A', sub: '#F4FFAF', ink: '#1D2900' }),
-  yellow: Object.freeze({ bg: '#FFD500', fg: '#0A0A0A', sub: '#FFF5BA', ink: '#3B2F00' }),
+  ikb: IKB_PALETTE,
+  terracotta: TERRACOTTA_PALETTE,
+  celadon: CELADON_PALETTE,
+  ochre: OCHRE_PALETTE,
+  // Legacy preset key aliases mapped to calm mineral inks (zero neon leaks)
+  orange: TERRACOTTA_PALETTE,
+  lime: CELADON_PALETTE,
+  yellow: OCHRE_PALETTE,
 });
 
 export function createHalftoneArtSvg(variant = 'ikb', doc = globalThis.document) {
-  const pal = STUDIO_ART_PALETTES[variant] || STUDIO_ART_PALETTES.ikb;
+  const key = String(variant || 'ikb').toLowerCase();
+  const normalized =
+    key === 'orange' ? 'terracotta'
+      : key === 'lime' ? 'celadon'
+        : key === 'yellow' ? 'ochre'
+          : key;
+  const pal = STUDIO_ART_PALETTES[normalized] || STUDIO_ART_PALETTES.ikb;
   const svg = makeSvgEl(
     'svg',
     {
-      class: `mission-art-svg mission-art-${variant}`,
+      class: `mission-art-svg mission-art-${normalized}`,
       viewBox: '0 0 180 120',
       'aria-hidden': 'true',
     },
@@ -68,7 +84,7 @@ export function createHalftoneArtSvg(variant = 'ikb', doc = globalThis.document)
             cy: String(18 + row * 16),
             r: r.toFixed(1),
             fill: pal.sub,
-            opacity: '0.68',
+            opacity: '0.52',
           },
           null,
           doc
@@ -77,30 +93,30 @@ export function createHalftoneArtSvg(variant = 'ikb', doc = globalThis.document)
     }
   }
 
-  if (variant === 'ikb') {
+  if (normalized === 'ikb') {
     svg.appendChild(makeSvgEl('circle', { cx: '124', cy: '60', r: '34', fill: 'none', stroke: pal.fg, 'stroke-width': '2' }, null, doc));
     svg.appendChild(makeSvgEl('circle', { cx: '124', cy: '60', r: '18', fill: 'none', stroke: pal.sub, 'stroke-width': '1.5', 'stroke-dasharray': '4 3' }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '82', y1: '60', x2: '166', y2: '60', stroke: pal.fg, 'stroke-width': '1.5' }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '124', y1: '18', x2: '124', y2: '102', stroke: pal.fg, 'stroke-width': '1.5' }, null, doc));
     svg.appendChild(makeSvgEl('rect', { x: '119', y: '55', width: '10', height: '10', fill: pal.fg }, null, doc));
-  } else if (variant === 'orange') {
+  } else if (normalized === 'terracotta') {
     svg.appendChild(makeSvgEl('rect', { x: '84', y: '22', width: '36', height: '76', fill: pal.fg }, null, doc));
     svg.appendChild(makeSvgEl('rect', { x: '126', y: '22', width: '36', height: '76', fill: 'none', stroke: pal.fg, 'stroke-width': '2' }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '92', y1: '40', x2: '112', y2: '40', stroke: pal.bg, 'stroke-width': '3' }, null, doc));
-    svg.appendChild(makeSvgEl('line', { x1: '92', y1: '52', x2: '108', y2: '52', stroke: pal.sub, 'stroke-width': '2' }, null, doc));
+    svg.appendChild(makeSvgEl('line', { x1: '92', y1: '52', x2: '108', y2: '52', stroke: pal.ink, 'stroke-width': '2', opacity: '0.55' }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '134', y1: '40', x2: '154', y2: '40', stroke: pal.fg, 'stroke-width': '3' }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '134', y1: '52', x2: '150', y2: '52', stroke: pal.fg, 'stroke-width': '2' }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '134', y1: '64', x2: '154', y2: '64', stroke: pal.fg, 'stroke-width': '2' }, null, doc));
-  } else if (variant === 'lime') {
+  } else if (normalized === 'celadon') {
     svg.appendChild(makeSvgEl('path', { d: 'M 94 94 L 126 26 L 158 94 Z', fill: 'none', stroke: pal.fg, 'stroke-width': '2.2' }, null, doc));
     svg.appendChild(makeSvgEl('circle', { cx: '126', cy: '26', r: '6', fill: pal.fg }, null, doc));
-    svg.appendChild(makeSvgEl('circle', { cx: '94', cy: '94', r: '5', fill: pal.ink }, null, doc));
-    svg.appendChild(makeSvgEl('circle', { cx: '158', cy: '94', r: '5', fill: pal.ink }, null, doc));
+    svg.appendChild(makeSvgEl('circle', { cx: '94', cy: '94', r: '5', fill: pal.sub }, null, doc));
+    svg.appendChild(makeSvgEl('circle', { cx: '158', cy: '94', r: '5', fill: pal.sub }, null, doc));
     svg.appendChild(makeSvgEl('line', { x1: '86', y1: '64', x2: '166', y2: '64', stroke: pal.fg, 'stroke-width': '1.4', 'stroke-dasharray': '3 3' }, null, doc));
   } else {
     svg.appendChild(makeSvgEl('rect', { x: '84', y: '24', width: '78', height: '14', fill: pal.fg }, null, doc));
-    svg.appendChild(makeSvgEl('rect', { x: '84', y: '46', width: '58', height: '10', fill: pal.ink }, null, doc));
-    svg.appendChild(makeSvgEl('rect', { x: '84', y: '64', width: '72', height: '10', fill: pal.ink }, null, doc));
+    svg.appendChild(makeSvgEl('rect', { x: '84', y: '46', width: '58', height: '10', fill: pal.sub, opacity: '0.85' }, null, doc));
+    svg.appendChild(makeSvgEl('rect', { x: '84', y: '64', width: '72', height: '10', fill: pal.sub, opacity: '0.85' }, null, doc));
     svg.appendChild(makeSvgEl('polygon', { points: '136,80 150,92 136,104 122,92', fill: 'none', stroke: pal.fg, 'stroke-width': '2.2' }, null, doc));
   }
 
@@ -164,15 +180,16 @@ export function createUiIconSvg(name, size = 16, doc = globalThis.document) {
   return svg;
 }
 
+// Calm Qingzhi 2.0 / Midnight Ink 2.0 mineral avatar palettes (zero neon or Tailwind blue leaks)
 const PIXEL_BEE_PALETTES = Object.freeze([
-  Object.freeze({ bg: '#1e1b24', frame: '#342c3e', body: '#f5b82e', shade: '#c97e12', stripe: '#1c141d', wing: '#c7ecff', wingEdge: '#7cb7df', accent: '#ffe79a', eye: '#121015', hat: '#ff6b35', hatType: 'crown' }),
-  Object.freeze({ bg: '#162420', frame: '#29423a', body: '#5cd6a9', shade: '#2f9674', stripe: '#10211c', wing: '#e2fff4', wingEdge: '#8fd9be', accent: '#d8fff0', eye: '#0b1714', hat: '#60a5fa', hatType: 'visor' }),
-  Object.freeze({ bg: '#1a2338', frame: '#2c3d61', body: '#7ab2ff', shade: '#3c73d6', stripe: '#121c30', wing: '#eaf3ff', wingEdge: '#9fc5ff', accent: '#d9eaff', eye: '#0b1120', hat: '#f5c443', hatType: 'glasses' }),
-  Object.freeze({ bg: '#2b1e1b', frame: '#4a322d', body: '#f58b67', shade: '#c75432', stripe: '#211310', wing: '#fff0ea', wingEdge: '#f2b8a3', accent: '#ffd5c4', eye: '#180d0b', hat: '#93c5fd', hatType: 'cap' }),
-  Object.freeze({ bg: '#262115', frame: '#453b25', body: '#e9c85b', shade: '#b58d22', stripe: '#211a0d', wing: '#fffbe6', wingEdge: '#dfd199', accent: '#fff2bf', eye: '#141108', hat: '#6fc7ae', hatType: 'antenna' }),
-  Object.freeze({ bg: '#231c2e', frame: '#3d3052', body: '#b79eff', shade: '#7c5cd6', stripe: '#1b1426', wing: '#f4eeff', wingEdge: '#cbb8ff', accent: '#e7dcff', eye: '#120d1b', hat: '#fbbf24', hatType: 'halo' }),
-  Object.freeze({ bg: '#1b262a', frame: '#2e434a', body: '#66d3e8', shade: '#2c93ab', stripe: '#111c20', wing: '#e8fbff', wingEdge: '#9ae2f0', accent: '#d1f7ff', eye: '#091216', hat: '#f472b6', hatType: 'visor' }),
-  Object.freeze({ bg: '#291f24', frame: '#47343e', body: '#f598b4', shade: '#bf5679', stripe: '#21151b', wing: '#fff0f5', wingEdge: '#f0bfd0', accent: '#ffd6e4', eye: '#170d12', hat: '#a3e635', hatType: 'glasses' }),
+  Object.freeze({ bg: '#1f1e1b', frame: '#393833', body: '#e5be73', shade: '#b58d3b', stripe: '#181715', wing: '#f4f3ef', wingEdge: '#b9b7b2', accent: '#f8f3e7', eye: '#100f0d', hat: '#9e3b28', hatType: 'crown' }),
+  Object.freeze({ bg: '#152822', frame: '#2a453c', body: '#6fc7ae', shade: '#3c8f78', stripe: '#101d19', wing: '#edf6f3', wingEdge: '#9fd2c3', accent: '#edf6f3', eye: '#100f0d', hat: '#8ab0ff', hatType: 'visor' }),
+  Object.freeze({ bg: '#1b2940', frame: '#334268', body: '#8ab0ff', shade: '#4c71b8', stripe: '#101824', wing: '#ebf0fc', wingEdge: '#9db0d4', accent: '#dde7f7', eye: '#100f0d', hat: '#e5be73', hatType: 'glasses' }),
+  Object.freeze({ bg: '#301b16', frame: '#523128', body: '#e8957e', shade: '#b8624b', stripe: '#1e110d', wing: '#faf1ef', wingEdge: '#dfc0b7', accent: '#faf1ef', eye: '#100f0d', hat: '#8fb5ec', hatType: 'cap' }),
+  Object.freeze({ bg: '#2d2314', frame: '#4a3a22', body: '#e5be73', shade: '#a68236', stripe: '#1c150c', wing: '#f8f3e7', wingEdge: '#d9caa4', accent: '#f8f3e7', eye: '#100f0d', hat: '#6fc7ae', hatType: 'antenna' }),
+  Object.freeze({ bg: '#231f33', frame: '#3f3858', body: '#b6addf', shade: '#7b71a8', stripe: '#171422', wing: '#efedf7', wingEdge: '#ccc6e2', accent: '#efedf7', eye: '#100f0d', hat: '#e5be73', hatType: 'halo' }),
+  Object.freeze({ bg: '#1f2431', frame: '#334268', body: '#9db0d4', shade: '#61749c', stripe: '#141720', wing: '#e1e5f0', wingEdge: '#b7c2da', accent: '#e1e5f0', eye: '#100f0d', hat: '#e8957e', hatType: 'visor' }),
+  Object.freeze({ bg: '#1f232b', frame: '#3a414f', body: '#b9c0ce', shade: '#7e8696', stripe: '#14161b', wing: '#f2f3f6', wingEdge: '#ccd1dc', accent: '#f2f3f6', eye: '#100f0d', hat: '#6fc7ae', hatType: 'glasses' }),
 ]);
 
 function hashPixelSeed(seed) {
@@ -234,8 +251,8 @@ export function createPixelBeeSvg(seed = 'coordinator', size = 32, doc = globalT
   // Expressive eyes
   svg.appendChild(px(4, 7, 1, 1, pal.eye));
   svg.appendChild(px(7, 7, 1, 1, pal.eye));
-  svg.appendChild(px(4, 6, 1, 1, '#ffffff'));
-  svg.appendChild(px(7, 6, 1, 1, '#ffffff'));
+  svg.appendChild(px(4, 6, 1, 1, '#fffefa'));
+  svg.appendChild(px(7, 6, 1, 1, '#fffefa'));
 
   // Distinct deterministic accessory palette per role/seed
   const acc = isCoord ? 'crown' : pal.hatType;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="klein" data-scheme="light">
+<html lang="en" data-theme="klein" data-scheme="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,14 +13,23 @@
         <img class="popup-icon" src="icons/icon-32.png" width="24" height="24" alt="">
         <div class="popup-brand-text">
           <h1 class="popup-title">Zebra TechDocs Assistant</h1>
-          <p class="popup-subtitle">Quick check, ask, or open full workbench</p>
+          <p class="popup-subtitle">Guide checks &amp; cited answers</p>
         </div>
+      </div>
+      <div class="popup-scheme-track" role="group" aria-label="Color scheme">
+        <button class="scheme-pill" type="button" data-scheme-choice="system" aria-pressed="true" title="Match System">Auto</button>
+        <button class="scheme-pill" type="button" data-scheme-choice="light" aria-pressed="false" title="Clear Paper">Light</button>
+        <button class="scheme-pill" type="button" data-scheme-choice="dark" aria-pressed="false" title="Night Ink">Dark</button>
       </div>
     </header>
 
-    <section class="popup-status" aria-label="Active Browser Tab">
-      <span id="popup-tab-pill" class="pill">Checking tab…</span>
-      <span id="popup-tab-summary" class="popup-status-text">Detecting current browser tab…</span>
+    <section class="popup-hero" id="popup-hero" data-tone="neutral" aria-label="Current Status">
+      <div class="popup-hero-top">
+        <span class="popup-status-dot" id="popup-status-dot" aria-hidden="true"></span>
+        <span id="popup-hero-state" class="popup-hero-state">Ready when you are</span>
+        <span id="popup-tab-pill" class="pill">Checking tab…</span>
+      </div>
+      <p id="popup-tab-summary" class="popup-hero-summary">Checking the current browser tab for an official Zebra guide.</p>
       <p id="popup-bg-note" class="popup-note" hidden></p>
     </section>
 
@@ -51,9 +60,26 @@
       <button id="btn-popup-ask" class="btn btn-block" type="submit">Get Answer →</button>
     </form>
 
-    <footer class="popup-footer">
+    <details class="popup-details">
+      <summary>Setup steps &amp; keyboard shortcuts</summary>
+      <ol class="popup-steps">
+        <li>Try the built-in no-key sample study or open a guide check.</li>
+        <li>Grant optional site access only for pages you choose to inspect.</li>
+        <li>Add an optional Gemini or OpenAI key inside Settings when ready.</li>
+      </ol>
+      <p class="popup-shortcuts">
+        <kbd>Alt+Shift+Y</kbd> quick popup · <kbd>Alt+Shift+H</kbd> full workbench tab
+      </p>
+    </details>
+
+    <div class="popup-actions">
       <button id="btn-popup-sidepanel" class="btn btn-sm" type="button">Open Side Panel</button>
       <button id="btn-popup-fulltab" class="btn btn-sm" type="button">↗ Full Tab</button>
+    </div>
+
+    <footer class="popup-footer">
+      <span class="popup-privacy">Local processing · Your control</span>
+      <span class="popup-shortcut-inline"><kbd>Alt+Shift+Y</kbd> / <kbd>Alt+Shift+H</kbd></span>
     </footer>
   </main>
 

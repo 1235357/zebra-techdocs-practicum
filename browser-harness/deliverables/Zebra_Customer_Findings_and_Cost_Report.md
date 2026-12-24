@@ -97,7 +97,7 @@ Items **1–8** are confirmed live in **current latest releases** today; Item **
 
 ## 5. Optional Chrome Extension — Cost, Privacy & Maintenance Guide
 
-You do **not** need to install any software to use this report, the interactive diffs, or the Excel workbooks. If Zebra wants to check *new* public forum posts or draft doc-cited replies using the same safeguards, our optional Chrome & Firefox extension (`Zebra TechDocs Assistant v0.63.0`) operates with the following cost and maintenance profile:
+You do **not** need to install any software to use this report, the interactive diffs, or the Excel workbooks. If Zebra wants to check *new* public forum posts or draft doc-cited replies using the same safeguards, our optional Chrome & Firefox extension (`Zebra TechDocs Assistant v0.64.0`) operates with the following cost and maintenance profile:
 
 | Operational Question | Delivered Design | Cost, Privacy & Upkeep for Zebra |
 |---|---|---|

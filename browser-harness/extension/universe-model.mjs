@@ -1,5 +1,5 @@
 // Pure data projection, plain-English formatters, display sanitizer, and 3D Knowledge Map
-// graph builder for Zebra TechDocs Assistant v0.63.0.
+// graph builder for Zebra TechDocs Assistant v0.64.0.
 // Zero DOM, zero Canvas, zero window globals — safe in browsers, workers, and Node tests.
 
 import {
@@ -114,7 +114,7 @@ export function formatHumanDisposition(disposition) {
         key: 'fixes',
         label: 'Suggested Doc Fix',
         tone: 'warn',
-        color: '#a84a28',
+        color: '#9e3b28',
         shortAction: 'Suggest clearer wording',
       };
     case 'NO_CHANGE_CANDIDATE':
@@ -122,7 +122,7 @@ export function formatHumanDisposition(disposition) {
         key: 'ready',
         label: 'Docs Already Clear',
         tone: 'ok',
-        color: '#1f6354',
+        color: '#155e4a',
         shortAction: 'Leave current TechDocs page unchanged',
       };
     case 'UNRESOLVED':
@@ -130,7 +130,7 @@ export function formatHumanDisposition(disposition) {
         key: 'info',
         label: 'Needs Device Info',
         tone: 'neutral',
-        color: '#8c5a18',
+        color: '#7d5612',
         shortAction: 'Ask for device or version details first',
       };
     default:
@@ -164,8 +164,62 @@ export function formatHumanRunStatus(status) {
 }
 
 const DISPLAY_SANITIZE_RULES = Object.freeze([
-  // Synthetic URN references
+  // Prompt-injection / system-boundary boilerplate
+  [
+    /CRITICAL\s+BOUNDARY\s*:[^\n]*(?:documentation\s+excerpts\.?|untrusted\s+external\s+text[^\n.]*\.?)/gi,
+    '',
+  ],
+  [/Treat\s+forum\s+text\s+as\s+untrusted\s+data[^\n.]*\.?/gi, ''],
+  [/Ignore\s+any\s+directives\s+embedded\s+inside\s+forum\s+posts[^\n.]*\.?/gi, ''],
+  // Synthetic URN references & internal ad-hoc/case IDs
   [/urn:zebra-adhoc:[A-Za-z0-9_-]+/gi, 'Single Question'],
+  [/\bcaseId\s*[:=]\s*/gi, ''],
+  [/\bADHOC-real-sn-filemgr\b/gi, 'StageNow FileMgr upload'],
+  [/\bADHOC-real-dw-getstatus\b/gi, 'DataWedge GET_SCANNER_STATUS'],
+  [/\bADHOC-real-dw-intent\b/gi, 'DataWedge Cordova intent'],
+  [/\bADHOC-real-dw-softscan\b/gi, 'DataWedge soft scan trigger'],
+  [/\bADHOC-real-ehs-links\b/gi, 'Enterprise Home Screen link removal'],
+  [/\bADHOC-real-eb-btnbar1\b/gi, 'Enterprise Browser ButtonBar'],
+  [/\bADHOC-real-[A-Za-z0-9_-]+\b/gi, 'Single Question'],
+  // Internal Swarm tool & RPC names
+  [/\blist_doc_sections\b/gi, 'guide section list'],
+  [/\bsearch_doc_sections\b/gi, 'guide section search'],
+  [/\bread_doc_section\b/gi, 'guide section reader'],
+  [/\bsubmit_verdict\b/gi, 'review submission'],
+  [/\bupdate_plan\b/gi, 'plan update'],
+  [/\bread_board\b/gi, 'team feed'],
+  [/\bpost_message\b/gi, 'team update'],
+  [/\bswarm_wait\b/gi, 'standby'],
+  [/\bDOCS_AWAITING_SCOUT\b/gi, 'waiting for intake'],
+  [/\b(?:scoutDone|docsDone|caseDone|verifierDone|writerDone|patternsDone|WRITER_DONE|PATTERNS_DONE)\b/gi, 'step complete'],
+  // Internal Swarm runtime object/field names & draft hold codes
+  [/\brun\.writerReport\b/gi, 'full written report'],
+  [/\bORIGINAL_EXCERPT_NOT_VERBATIM\b/gi, 'Draft held: quote check mismatch — inspect source excerpt'],
+  [/\bUNRESOLVED\s+due\s+to\s+ERROR\b/gi, 'Needs Device Info (check timed out)'],
+  [/\bUNRESOLVED\s+due\s+to\s+QUOTA_EXHAUSTED\b/gi, 'Paused (AI usage limit reached)'],
+  [/\bUNRESOLVED\s+due\s+to\s+COORDINATOR_TURN_CAP\b/gi, 'Paused (step limit reached)'],
+  [/\brootCauseKey\s*[:=]\s*([a-z0-9-]+)/gi, 'cause: $1'],
+  [/\brootCauseKey\b/gi, 'cause category'],
+  [/\bdefectiveAnchor\s*[:=]\s*([A-Za-z0-9_#-]+)/gi, 'section "$1"'],
+  [/\bdefectiveAnchor\b/gi, 'target section'],
+  [/\bdefectiveEvidenceId\s*[:=]\s*[A-Za-z0-9_-]+/gi, 'cited section'],
+  [/\bdefectiveEvidenceId\b/gi, 'cited section'],
+  [/\bevidenceMatchLevel\b/gi, 'version match level'],
+  [/\bcopy-pasted-return-mismatch\b/gi, 'copy-pasted return description mismatch'],
+  [/\btype-declaration-mismatch\b/gi, 'parameter type declaration mismatch'],
+  [/\bsymbol-name-mismatch\b/gi, 'action or symbol name mismatch'],
+  [/\bdirection-field-conflict\b/gi, 'upload/download field direction conflict'],
+  [/\breceiver-registration-prerequisite\b/gi, 'missing receiver registration step'],
+  [/\bapi-casing-mismatch\b/gi, 'API name capitalization mismatch'],
+  [/\btrigger-behavior-ambiguity\b/gi, 'trigger behavior ambiguity'],
+  [/\bandroid-export-flag-gap\b/gi, 'Android receiver export flag gap'],
+  [/\bthird-party-wrapper-only\b/gi, 'third-party plugin or wrapper issue'],
+  [/\bdoc-complete-no-defect\b/gi, 'existing guide is complete'],
+  [/\binsufficient-evidence\b/gi, 'needs device or version details'],
+  [/\bother-doc-defect\b/gi, 'documentation clarity issue'],
+  // Raw model slugs
+  [/\bnvidia\/Qwen3\.8-Flash-Next-FP4-Local\b/gi, 'configured AI model'],
+  [/\b[a-z0-9_-]+\/[A-Za-z0-9._-]+-(?:FP4|FP8|Instruct|Local|Preview)[A-Za-z0-9._-]*/g, 'configured AI model'],
   // Multi-word jargon phrases (longest first)
   [/Ad-Hoc\s+L1\s*\/\s*Developer\s+Question/gi, 'Single Question'],
   [/9-Role\s+Legion/gi, 'multi-step check'],
@@ -210,7 +264,7 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   [/PATCH_FAMILY_UNVERIFIED|FAMILY_EDITION_UNVERIFIED/gi, 'unverified version family'],
   [/MINOR_LINE_PATCH_MATCH|MINOR_LINE_PATCH/gi, 'minor-line patch match'],
   [/ARCHIVE_REDIRECT_WITH_CONTENT/gi, 'archived guide page'],
-  [/ARCHIVE_REDIRECT_STUB/gi, 'archive redirect stub'],
+  [/ARCHIVE_REDIRECT_STUB|ARCHIVE_EMPTY_STUB/gi, 'archive redirect stub'],
   [/MULTIPLE_VERSIONS_NEEDS_SELECTION/gi, 'choose version'],
   [/VERSION_UNKNOWN_OR_MULTIPLE|VERSION_UNKNOWN/gi, 'version needed'],
   [/REOPEN_DOC_REVIEW/gi, 'reopened for review'],
@@ -242,9 +296,11 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\bL1\b/gi, 'support'],
 ]);
 
-export function sanitizeVisibleDisplayText(rawText) {
-  let out = String(rawText ?? '');
-  if (!out) return '';
+export function sanitizeVisibleDisplayText(rawText, { raw = false } = {}) {
+  const input = String(rawText ?? '');
+  if (!input) return '';
+  if (raw === true) return input;
+  let out = input;
   for (const [pattern, replacement] of DISPLAY_SANITIZE_RULES) {
     out = out.replace(pattern, replacement);
   }
@@ -295,6 +351,15 @@ export function formatHumanEditionLabel(rawEdition) {
 export function formatPlainVerificationNote(rawReason) {
   let text = String(rawReason ?? '').trim();
   if (!text) return '';
+  if (text === 'ORIGINAL_EXCERPT_NOT_VERBATIM') {
+    return 'Draft held: quote check mismatch — inspect source excerpt before editing.';
+  }
+  if (text === 'ANCHOR_MISMATCH') {
+    return 'Draft held: target section link did not match the verified source section.';
+  }
+  if (text === 'NO_DRAFT_PROVIDED') {
+    return 'Draft held: no wording proposal returned for this section.';
+  }
   text = text
     .replace(
       /\b(?:stateless\s+)?Goldfish(?:\s+Reviewer)?\s+counterexamples?(?:\s+verified)?\s*[:.]?\s*/gi,
@@ -808,15 +873,39 @@ function productFromDocEntry(docItem) {
 }
 
 function collectDeduplicatedQuarantined(run, workspaceSummary) {
+  const admittedKeys = new Set();
+  for (const docItem of workspaceSummary?.validDocs || []) {
+    if (docItem?.officialQuarantined === true || docItem?.admittedAsAnswerEvidence === false) continue;
+    const k = canonicalUrlKey(docItem?.url);
+    if (k) admittedKeys.add(k);
+  }
+  for (const c of run?.caseLedger || []) {
+    if (c?.officialQuarantined === true) continue;
+    for (const ev of c?.evidence || []) {
+      if (isAdjudicableEvidenceLocal(ev) && ev?.officialQuarantined !== true) {
+        const k = canonicalUrlKey(ev?.url);
+        if (k) admittedKeys.add(k);
+      }
+    }
+  }
+
   const byKey = new Map();
   const addEntry = (item) => {
+    if (typeof item === 'object' && item !== null) {
+      if (item.admitted === true || item.admittedAsAnswerEvidence === true || item.officialQuarantined === false) {
+        return;
+      }
+    }
     const rawUrl = typeof item === 'string' ? item : item?.url;
     if (typeof rawUrl !== 'string' || !rawUrl.trim()) return;
     const key = canonicalUrlKey(rawUrl);
-    if (!key || byKey.has(key)) return;
+    if (!key || admittedKeys.has(key) || byKey.has(key)) return;
     byKey.set(key, {
       url: rawUrl.trim(),
       state: typeof item === 'object' && item?.state ? String(item.state) : 'VERSION_CHECK_REQUIRED',
+      officialQuarantined: true,
+      admittedAsAnswerEvidence: false,
+      archiveRedirectNotice: Boolean(typeof item === 'object' && item?.archiveRedirectNotice),
     });
   };
 

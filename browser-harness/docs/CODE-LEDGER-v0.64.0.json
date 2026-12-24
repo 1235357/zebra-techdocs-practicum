@@ -1,0 +1,274 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.64.0",
+  "reviewRole": "gf-code-v64",
+  "reviewType": "EGM Phase 4 Mean Code Review (fresh-context, read-only on code)",
+  "verdict": "PASS",
+  "status": "PASS",
+  "counts": {
+    "BLOCKER": 0,
+    "MAJOR": 0,
+    "MINOR": 6
+  },
+  "baseCommit": "fecfb8d",
+  "designSpec": "browser-harness/docs/DESIGN-v0.64.0-QINGZHI-AND-NATIVE-SWARM.md",
+  "designRevision": "2.0",
+  "gitDiffSummary": {
+    "trackedFilesChanged": 74,
+    "insertions": 7713,
+    "deletions": 1628,
+    "deletedFiles": [
+      "browser-harness/cws-release/techdocs-research-harness-v0.63.0-cws.zip",
+      "browser-harness/cws-release/techdocs-research-harness-v0.63.0-firefox.zip"
+    ],
+    "untrackedFiles": [
+      "browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip",
+      "browser-harness/cws-release/techdocs-research-harness-v0.64.0-firefox.zip",
+      "browser-harness/docs/DESIGN-v0.64.0-QINGZHI-AND-NATIVE-SWARM.md",
+      "browser-harness/extension/_locales/",
+      "browser-harness/extension/fonts/",
+      "browser-harness/extension/tokens/",
+      "browser-harness/tests/design-tokens-v64.test.mjs"
+    ],
+    "ignoredLocalDirs": [
+      "browser-harness/scripts/__pycache__/"
+    ],
+    "strayScratchOrTempFiles": [],
+    "workingTreeCleanOfJunk": true
+  },
+  "securityMv3PrivacyAndTokenPurity": {
+    "verdict": "PASS",
+    "unexpectedInnerHtmlHits": 0,
+    "templateParserInnerHtmlUses": [
+      "browser-harness/extension/forum-author-intake.mjs:27",
+      "browser-harness/extension/official-document-intake.mjs:35",
+      "browser-harness/extension/public-document-queue.mjs:11",
+      "browser-harness/extension/techdocs-scout.mjs:208",
+      "browser-harness/extension/techdocs-scout.mjs:286",
+      "browser-harness/extension/version-label-audit.mjs:21"
+    ],
+    "contentScriptOuterHtmlReads": [
+      "browser-harness/extension/background.js:25",
+      "browser-harness/extension/background.js:30"
+    ],
+    "insertAdjacentHtmlHits": 0,
+    "documentWriteHits": 0,
+    "evalOrNewFunctionHits": 0,
+    "htmlInlineStyleAttrHits": 0,
+    "setAttributeStyleHits": 0,
+    "styleCssTextHits": 0,
+    "inlineEventHandlerHits": 0,
+    "inlineEventRegexFalsePositive": [
+      "browser-harness/extension/sample-public-pack.mjs:77 (<pre data-once=... fixture HTML string, not an on*= handler)"
+    ],
+    "bannedNeonAndTailwindHexesChecked": [
+      "#ff6b35",
+      "#c5e803",
+      "#ffd500",
+      "#2563eb",
+      "#60a5fa",
+      "#eff6ff",
+      "#172554"
+    ],
+    "extensionBannedHexHits": 0,
+    "variantBHexHits": 0,
+    "buildCwsReleaseBannedHexHits": 7,
+    "buildCwsReleaseBannedHexNote": "All 7 hits are the BANNED_NEON_HEXES enforcement tuple at browser-harness/scripts/build_cws_release.py:65-71; icon SVG (:146-165) uses Variant A #FBFAF8/#181715/#002FA7/#9E3B28/#155E4A/#7D5612/#FFFEFA.",
+    "crByteHitsInScannedSourceAndZips": 0,
+    "forbiddenDevTokensChecked": [
+      "192.168.",
+      "c3dgx0",
+      "127.0.0.1",
+      "localhost",
+      "northwestern.edu",
+      "classic-harness.html"
+    ],
+    "cwsArchive": {
+      "path": "browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip",
+      "bytes": 732249,
+      "entries": 61,
+      "sha256": "397287e46622bb7f3d040ea0ae7bec61bdbc74259595d3daef3ca5e99cde97bf",
+      "matchesSha256Sums": true,
+      "matchesBoard387": true,
+      "forbiddenDevTokenHits": 0,
+      "bannedHexHits": 0,
+      "crlfEntries": 0,
+      "classicHarnessEntries": 0,
+      "defaultLocale": "en",
+      "name": "__MSG_extensionName__",
+      "actionTitle": "__MSG_actionTitle__",
+      "author": "Zhentong Ye",
+      "homepageUrl": "https://1235357.github.io/",
+      "fontSrcSelfPresent": true,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; connect-src 'self' https://techdocs.zebra.com https://developer.zebra.com https://generativelanguage.googleapis.com https://api.openai.com; frame-src 'none'; base-uri 'none'",
+      "permissions": [
+        "activeTab",
+        "scripting",
+        "storage",
+        "sidePanel"
+      ],
+      "optionalHostPermissions": [
+        "https://techdocs.zebra.com/*",
+        "https://developer.zebra.com/*",
+        "https://generativelanguage.googleapis.com/*",
+        "https://api.openai.com/*"
+      ],
+      "offlineAssetsPresent": [
+        "_locales/en/messages.json",
+        "tokens/sunlit-paper.json",
+        "fonts/newsreader-normal.woff2",
+        "fonts/Newsreader-OFL.txt",
+        "fonts/AtkinsonHyperlegibleNext-Variable.woff2",
+        "fonts/AtkinsonHyperlegibleNext-OFL.txt",
+        "fonts/AtkinsonHyperlegibleMono-Variable.woff2",
+        "fonts/AtkinsonHyperlegibleMono-OFL.txt"
+      ],
+      "htmlInlineStyleHits": 0,
+      "htmlInlineOnHits": 0
+    },
+    "firefoxArchive": {
+      "path": "browser-harness/cws-release/techdocs-research-harness-v0.64.0-firefox.zip",
+      "bytes": 732332,
+      "entries": 61,
+      "sha256": "fe5f5a060ca8b8dc8a48fe10784c8b2ae4985153035058f9f7d8a3ca5f19a440",
+      "matchesBoard387": true,
+      "forbiddenDevTokenHits": 0,
+      "bannedHexHits": 0,
+      "crlfEntries": 0,
+      "classicHarnessEntries": 0,
+      "defaultLocale": "en",
+      "name": "__MSG_extensionName__",
+      "actionTitle": "__MSG_actionTitle__",
+      "fontSrcSelfPresent": true,
+      "geckoStrictMinVersion": "140.0",
+      "dataCollectionPermissionsRequired": [
+        "none"
+      ],
+      "permissions": [
+        "activeTab",
+        "scripting",
+        "storage"
+      ],
+      "htmlInlineStyleHits": 0,
+      "htmlInlineOnHits": 0
+    },
+    "recordedRunAndBridgePrivacy": {
+      "path": "browser-harness/extension/swarm/swarm-recorded-run.mjs",
+      "bytes": 169380,
+      "lines": 625,
+      "hasCr": false,
+      "linkedRunId": "swarm-run-bb3bf082-v64",
+      "swarmId": "bb3bf082-7300-43d6-9328-11b404ee01e0",
+      "boardMessages": 116,
+      "membersTotal": 18,
+      "automatedCheckMembers": [
+        "docs",
+        "monitor",
+        "patterns",
+        "scout"
+      ],
+      "llmAgentMembers": 14,
+      "forbiddenDevTokenHits": 0,
+      "secretKeyHits": 0,
+      "rawHtmlHits": 0,
+      "privateDmHitsInBundle": 0,
+      "privateDmHitsInBoardJsonl": 0,
+      "privateDmHitsInSeededRun": 0,
+      "ehs43Hits": 0,
+      "evidenceSnapshotsCount": 4,
+      "bridgeDmFilterEvidence": "browser-harness/extension/harness-run-store.mjs:98-101 filters kind!=='dm', role!=='user_dm', role!=='assistant_dm', subStage!=='PRIVATE_DM'; exportSwarmBundle strips rawText (swarm-board.mjs:2919), filters isPublicSwarmRecord (:2914), and filters filterExportableTurns (:2931)."
+    }
+  },
+  "coreContractsV064": {
+    "variantATokensAndFonts": {
+      "pass": true,
+      "evidence": "tokens/sunlit-paper.json defines Variant A light (#fbfaf8/#fffefa/#f5f4f1/#ecebe7/#002fa7/#155e4a/#9e3b28/#7d5612/#85827c) and dark (#100f0d/#161513/#1f1e1b/#8ab0ff/#6fc7ae/#e8957e/#e5be73/#7d7a73); console.css declares @font-face (:7,:15,:23), @media (prefers-color-scheme: dark) (:155), --line-ui (:105,:173,:232), --accent-plum (:119,:186,:245), --status-info aliased to var(--brand) (:142-143,:208-209); studio-art.mjs (:31-45) uses Variant A palettes; popup.html ships Match System, Alt+Shift+Y/Alt+Shift+H, <details>, Local processing footer; harness.html renames presets to Klein Blue/Terracotta/Celadon Pine/Mineral Ochre with console-ui.mjs migrating legacy orange (#9e3b28/#e8957e)."
+    },
+    "exportOnly3KeyPlanJsonAndLiveIdbRetention": {
+      "pass": true,
+      "evidence": "exportCanonicalPlanOverview (swarm-board.mjs:489-508) and exportSwarmBundle (:2894-2968) emit strictly 3-key plan.json (goal, tasks, threads), strictly 4-key swarm.json (version, backend, swarm_id, created_at), and map-keyed members.json with meta.linked_run_id; recorded bundle verified identically. Live IDB task-array check preserved in swarm-wake.mjs:662-665 (hasRunningOwnedTask)."
+    },
+    "backwardCompatImportSwarmBundle": {
+      "pass": true,
+      "evidence": "swarm-board.mjs:3189-3209 accepts both legacy Array.isArray(membersObj.members) and canonical map-keyed isPlainObject(membersObj.members), normalizing phase from killed; normalizePlanOverview (:368) reads both formats. Note direct Node call without store fails closed with STORE_REQUIRED as expected; full suite in swarm-core-v62.test.mjs passes inside 162/162."
+    },
+    "readBoardStatusAndWildcardChannel": {
+      "pass": true,
+      "evidence": "swarm-tools.mjs:1460-1509 implements read_board({status:true}) with kind='check'|'agent', isAutomatedCheck, byteBudget truncation, and early return without advancing last_read_seq. Lines :1513-1551 and :1583-1641 handle channel:'*' skipping CHANNEL_NOT_FOUND, enforcing isPublicSwarmRecord && seesMessage, and explicitly preventing '*' watermark keys (if (mch==='*') continue; if (k==='*') continue; delete curByCh['*'])."
+    },
+    "swarmChannelListAndTopic": {
+      "pass": true,
+      "evidence": "swarm-tools.mjs:1172-1209 implements op:'list' returning {name, topic, creator, subscriberCount, archived} while hiding archived and blind/forbidden channels (verify, cases) from non-coordinators; op:'create' (:1228-1245) persists optional topic metadata. Helper spawning enforces disableHelperSpawning on blind roles (:594) and helperCap (:684)."
+    },
+    "monitorWatchdogAndResume": {
+      "pass": true,
+      "evidence": "swarm-runtime.mjs:1816 exports createMonitorWatchdog (intervalMs:15000, stallTicks:3, maxStallAlerts:3 at :118-120), detects circular wait_since chains (:1975, :2101-2102), handles UNANSWERED_MENTION direct @member pings (:2103), and revives from dormant on @monitor resume (:2036-2038)."
+    },
+    "sanitizeVisibleDisplayTextAndUiContracts": {
+      "pass": true,
+      "evidence": "swarm-ui.mjs imports sanitizeVisibleDisplayText (:19), calls it in appendTokenizedMessageBody (:103, :874) when !raw, filters kind==='brief' and 'control' from left Conversation (:2703-2709), uses 'Isolated Copy' for share mode (:234), 'Either (From / To)' filter (:3211), 'Health Check' label (:3235, :3327, :3593), 'Switch Model' on quota_pause (:2569-2588), Alt+S (:2196, :2681), Knowledge Universe default (:1012), .swarm-snapshot-reel (:2895; flex-shrink:0 at swarm.css:782), and Open Full Report & Ready Replies CTA (:2266, :2854). Verified sanitizeVisibleDisplayText('...run.writerReport...') -> '...full written report...'."
+    },
+    "linkedRunBridgeAndSeededLookup": {
+      "pass": true,
+      "evidence": "harness-run-store.mjs:222-260 provides ensureBuiltinSeededRuns/getSeededRun/listSeededRuns/resolveHarnessRunById backed by RECORDED_SWARM_RUN_ID ('swarm-run-bb3bf082-v64') with 9 cases; console-ui.mjs:4933-4968 wires onJumpToReports through resolveHarnessRunById -> getSeededRun -> synthesizeLinkedRunFromSwarmSnapshot."
+    },
+    "honestyFixesAndExporter": {
+      "pass": true,
+      "evidence": "Verified on seeded 9-case study: (1) ADHOC-real-ehs-links keeps ehs/2-8/guide/settings/#linkremoval admitted (officialQuarantined:false, admittedAsAnswerEvidence:true, archiveRedirectNotice:true, NO_CHANGE_CANDIDATE) with 0 'EHS 4.3' hits; (2) F-32d21ab0ec1d and ADHOC-real-dw-softscan both emit NO_CHANGE_CANDIDATE / DIRECT_AND_COMPLETE; (3) F-4793bb1b8c64 uses rootCauseKey='type-declaration-mismatch', 0 'copy-pasted-return-mismatch', 0 Android 14 receiver-export wording, and explicit Ionic intentShim note (domain-skills.mjs:21,:2094); (4) #116 posted under agent='coordinator' (and swarm-runtime.mjs:4984,:5097); (5) ADHOC-real-sn-filemgr surfaces quarantinedDraftReason='ORIGINAL_EXCERPT_NOT_VERBATIM' and plainNote 'Draft held: quote check mismatch — inspect source excerpt before editing.' (hasProposedDraft:false, also in writerReport.quarantinedDrafts). buildHarnessCsv emits exactly 12 clean columns with 0 Outcome A/B, 0 SPR, 0 L1, 0 rootCauseKey, 0 '| Engineering Check:', and @media print brief on #fbfaf8 (harness-exporter.mjs:1234)."
+    },
+    "rawHtmlCleanup": {
+      "pass": true,
+      "evidence": "swarm-runtime.mjs:4018-4019 sets ds.docsDone=true and calls ds.rawHtmlByUrl.clear()."
+    }
+  },
+  "hygieneAndTestVerification": {
+    "versionParityCommand": "python -B browser-harness/scripts/check_version_parity.py --expected 0.64.0",
+    "versionParityExitCode": 0,
+    "versionParityOutput": "OK: version parity holds at 0.64.0 across all code, packages, portal, and docs.",
+    "checkVersionParityRetiredRegex": "browser-harness/scripts/check_version_parity.py:150 covers v?0.(5[5-9]|6[0123]).(0|x), default='0.64.0' (:178).",
+    "designTokensTest": "node --test browser-harness/tests/design-tokens-v64.test.mjs -> 5/5 pass, 0 fail, 0 warnings (104.5503ms).",
+    "harnessNodeTests": "node --test browser-harness/tests/*.test.mjs -> 162/162 pass, 0 fail (19176.472ms).",
+    "frontendNodeTests": "node --test research-platform/frontend/*.test.js -> 120/120 pass, 0 fail (227.7359ms).",
+    "reviewManifestAudit": "research-platform/REVIEW_MANIFEST.json: 802/802 files verified on disk, 0 missing, 0 SHA-256 mismatches, pure LF.",
+    "ehsLifecycleV064Entries": "research-platform/tests/test_ehs_lifecycle.py:1196-1215 defines HARNESS_V064_TRANSITIONS_20261224, HARNESS_V064_REMOVALS_20261224, HARNESS_V064_ADDITIONS_20261224.",
+    "pythonPreservationUnittestCaveat": "Not re-executed inside base Anaconda Python because fastapi is absent from that interpreter (ModuleNotFoundError: fastapi in test_android_integration.py / test_device_readiness.py); ledger #387 records 49/49 pass in project environment."
+  },
+  "minorFindings": [
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:4986, 5099",
+      "title": "Raw closing summary message retains literal 'run.writerReport' token",
+      "detail": "Safe for customers because sanitizeVisibleDisplayText() maps 'run.writerReport' to 'full written report' in Simple View; optional cleanup for Developer/raw logs."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/domain-skills.mjs:732",
+      "title": "Internal LLM prompt mentions 'Outcome A' and 'Outcome B'",
+      "detail": "Not exposed in default DOM or 12-column CSV/XLSX exports (0 hits verified in buildHarnessCsv)."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/tests/design-tokens-v64.test.mjs:290",
+      "title": "Test retains stderr warning branch for pending cross-wave hexes",
+      "detail": "Emits 0 warnings now that Wave 1C is complete; consider promoting that branch to a hard assertion in a future release."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/cws-release/SHA256SUMS:1",
+      "title": "SHA256SUMS pins CWS ZIP only (consistent with v0.63.0)",
+      "detail": "Matches check_version_parity.py:140-147 exact 1-line check; Firefox ZIP SHA-256 (fe5f5a06...) is recorded in #387 and this ledger."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:1816; browser-harness/extension/console-ui.mjs:4933-4968; browser-harness/scripts/build_cws_release.py:372-400, 1195, 1221",
+      "title": "Minor line-number drift relative to design spec references",
+      "detail": "createMonitorWatchdog moved :1786->:1816, onJumpToReports :4661-4672->:4933-4968, build_cws_manifest :362-415->:372-400, preserve_icons=False :1115,:1141->:1195,:1221; all behavior matches Rev 2.0."
+    },
+    {
+      "severity": "MINOR",
+      "location": "research-platform/tests/test_android_integration.py:26; research-platform/tests/test_device_readiness.py:26",
+      "title": "Base Anaconda Python lacks fastapi for re-running Python preservation suites",
+      "detail": "REVIEW_MANIFEST.json (802/802 exact hashes, pure LF) and HARNESS_V064_* definitions in test_ehs_lifecycle.py:1196-1215 verified directly via stdlib Python."
+    }
+  ]
+}

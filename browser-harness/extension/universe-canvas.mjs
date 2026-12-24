@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.63.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.64.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -11,14 +11,15 @@ const MIN_ZOOM = 0.72;
 const MAX_ZOOM = 3.8;
 const INERTIA = 0.14;
 
+// High-contrast Variant A mineral foreground inks (every swatch >= 5.9:1 WCAG AA on paper/ground)
 export const UNIVERSE_CANVAS_PALETTES = Object.freeze({
   light: Object.freeze({
-    fixes: '#a84a28',
-    ready: '#1f6354',
-    info: '#8c5a18',
+    fixes: '#9e3b28',
+    ready: '#155e4a',
+    info: '#7d5612',
     analyzing: '#002fa7',
-    guide: '#002fa7',
-    quarantined: '#8c5a18',
+    guide: '#334268',
+    quarantined: '#7d5612',
     pattern: '#4e4480',
   }),
   dark: Object.freeze({
@@ -26,9 +27,40 @@ export const UNIVERSE_CANVAS_PALETTES = Object.freeze({
     ready: '#6fc7ae',
     info: '#e5be73',
     analyzing: '#8ab0ff',
-    guide: '#8ab0ff',
+    guide: '#9db0d4',
     quarantined: '#e5be73',
     pattern: '#b6addf',
+  }),
+});
+
+const KU_SURFACE_TOKENS = Object.freeze({
+  light: Object.freeze({
+    secondary: '#1d4996',
+    slate: '#495163',
+    brassCore: '#f6ead0',
+    brassRing: '#8c6318',
+    sheet: '#fbfaf8',
+    elevated: '#fffefa',
+    surface: '#f5f4f1',
+    ink: '#181715',
+    body: '#2b2926',
+    muted: '#585653',
+    line: '#c7c4c0',
+    lineUi: '#85827c',
+  }),
+  dark: Object.freeze({
+    secondary: '#8fb5ec',
+    slate: '#b9c0ce',
+    brassCore: '#362a16',
+    brassRing: '#e5be73',
+    sheet: '#100f0d',
+    elevated: '#161513',
+    surface: '#1f1e1b',
+    ink: '#f4f3ef',
+    body: '#e2e0da',
+    muted: '#b9b7b2',
+    line: '#393833',
+    lineUi: '#7d7a73',
   }),
 });
 
@@ -243,8 +275,8 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     theme: {
       scheme: 'light',
       brandColor: '#002fa7',
-      paperColor: '#fdfdfb',
-      inkColor: '#121417',
+      paperColor: '#fffefa',
+      inkColor: '#181715',
     },
     yaw: DEFAULT_YAW,
     pitch: DEFAULT_PITCH,
@@ -376,27 +408,27 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     const dpr = state.dpr;
     const dark = state.theme.scheme === 'dark';
     const pal = UNIVERSE_CANVAS_PALETTES[dark ? 'dark' : 'light'];
-    const paperColor = state.theme.paperColor || (dark ? '#181b20' : '#fdfdfb');
-    const inkColor = state.theme.inkColor || (dark ? '#eceae4' : '#121417');
+    const paperColor = state.theme.paperColor || (dark ? '#161513' : '#fffefa');
+    const inkColor = state.theme.inkColor || (dark ? '#f4f3ef' : '#181715');
     const brandColor = state.theme.brandColor || (dark ? '#8ab0ff' : '#002fa7');
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Opaque base + calm Sunlit Paper 2.0 / Midnight Ink 2.0 observatory backdrop
-    ctx.fillStyle = dark ? '#121417' : paperColor;
+    // 1. Opaque base + calm Sunlit Paper 2.0 (Variant A) / Midnight Ink 2.0 observatory backdrop
+    ctx.fillStyle = dark ? '#100f0d' : '#fbfaf8';
     ctx.fillRect(0, 0, w, h);
 
     const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 12, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
     if (dark) {
-      bgGrad.addColorStop(0, hexToRgba(brandColor, 0.18));
-      bgGrad.addColorStop(0.55, 'rgba(24, 27, 32, 0.72)');
-      bgGrad.addColorStop(1, 'rgba(18, 20, 23, 0.96)');
+      bgGrad.addColorStop(0, '#1f1e1b');
+      bgGrad.addColorStop(0.55, '#141311');
+      bgGrad.addColorStop(1, '#100f0d');
     } else {
-      bgGrad.addColorStop(0, hexToRgba(brandColor, 0.065));
-      bgGrad.addColorStop(0.55, 'rgba(253, 253, 251, 0.48)');
-      bgGrad.addColorStop(1, 'rgba(235, 235, 229, 0.78)');
+      bgGrad.addColorStop(0, '#fffefa');
+      bgGrad.addColorStop(0.55, '#f5f4f1');
+      bgGrad.addColorStop(1, '#fbfaf8');
     }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
@@ -714,17 +746,17 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         if (hasGlyph && r >= 5.5) {
           const glyph = dispKey === 'fixes' ? '!' : dispKey === 'ready' ? '✓' : '?';
           const fontPx = Math.round(clamp(r * 1.05, 8, 14));
-          ctx.font = `800 ${fontPx}px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.font = `800 ${fontPx}px "Atkinson Hyperlegible Next", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#121417' : '#fdfdfb';
+          ctx.fillStyle = dark ? '#100f0d' : '#fffefa';
           ctx.fillText(glyph, sx, sy + 0.5);
         } else if (isQuarantined && r >= 5) {
           const fontPx = Math.round(clamp(r * 1.02, 7.5, 12));
-          ctx.font = `800 ${fontPx}px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.font = `800 ${fontPx}px "Atkinson Hyperlegible Next", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#121417' : '#fdfdfb';
+          ctx.fillStyle = dark ? '#100f0d' : '#fffefa';
           ctx.fillText('×', sx, sy + 0.5);
         }
       }
@@ -786,8 +818,8 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     const renderedLabels = [];
     let sunLabelBox = null;
     ctx.font = compact
-      ? '600 10px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-      : '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ? '600 10px "Atkinson Hyperlegible Next", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif'
+      : '600 11.5px "Atkinson Hyperlegible Next", "Segoe UI", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
 
@@ -1369,4 +1401,923 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   };
 
   return api;
+}
+
+// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v0.64.0) ----------
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function kuSvgEl(tag, attrs = {}, text = null, doc = globalThis.document) {
+  const el = doc.createElementNS
+    ? doc.createElementNS(SVG_NS, tag)
+    : doc.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v !== undefined && v !== null) el.setAttribute(k, String(v));
+  }
+  if (text !== null && text !== undefined) el.textContent = String(text);
+  return el;
+}
+
+function kuDomEl(tag, className = '', text = null, doc = globalThis.document) {
+  const el = doc.createElement(tag);
+  if (className) el.className = className;
+  if (text !== null && text !== undefined) el.textContent = String(text);
+  return el;
+}
+
+function inferProductFromText(raw) {
+  const s = String(raw || '').toLowerCase();
+  if (s.includes('datawedge') || s.includes('softscan') || s.includes('dw-')) return { slug: 'datawedge', label: 'DataWedge' };
+  if (s.includes('stagenow') || s.includes('filemgr') || s.includes('sn-')) return { slug: 'stagenow', label: 'StageNow' };
+  if (s.includes('enterprise browser') || s.includes('enterprise-browser') || s.includes('buttonbar') || s.includes('eb-')) {
+    return { slug: 'enterprise-browser', label: 'Enterprise Browser' };
+  }
+  if (s.includes('xamarin') || s.includes('maui') || s.includes('.net')) {
+    return { slug: 'emdk-for-xamarin', label: 'EMDK for .NET' };
+  }
+  if (s.includes('emdk')) return { slug: 'emdk-for-android', label: 'EMDK for Android' };
+  if (s.includes('home screen') || s.includes('ehs')) return { slug: 'ehs', label: 'Enterprise Home Screen' };
+  return { slug: 'datawedge', label: 'Zebra TechDocs' };
+}
+
+function cleanKuLabel(raw, maxLen = 28) {
+  const cleaned = String(raw || '')
+    .replace(/\b(?:ADHOC-real-|ADHOC-sample-|SHOW-)[A-Za-z0-9_-]+/gi, '')
+    .replace(/\bF-[0-9a-f]{6,16}\b/gi, '')
+    .replace(/\bcaseId=[^\s,;)]+/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return 'Zebra Question';
+  if (cleaned.length <= maxLen) return cleaned;
+  // Word-boundary truncation so pills never chop mid-word (e.g. "GET_SCANNER_STATUS re...")
+  const hardCut = cleaned.slice(0, Math.max(8, maxLen - 1));
+  const lastSpace = hardCut.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLen * 0.52) ? hardCut.slice(0, lastSpace) : hardCut;
+  return `${cut.replace(/[\s,.;:–—-]+$/, '').trim()}…`;
+}
+
+function conciseKuNodeShortLabel(raw, maxLen = 19) {
+  const simplified = String(raw || '')
+    .replace(/^How to\s+/i, '')
+    .replace(/^Use\s+/i, '')
+    .replace(/^Using\s+/i, '')
+    .replace(/^Implement\s+/i, '')
+    .replace(/^Remove the standard\s+/i, 'Remove ')
+    .replace(/^Configure a\s+/i, 'Configure ')
+    .replace(/\bprogrammatically\b/gi, '')
+    .replace(/\s+with Xamarin using DataWedge\b/gi, ' (Xamarin)')
+    .replace(/\s+from the enterprise home screen\??$/i, ' (EHS)')
+    .replace(/\s+from Enterprise Home Screen$/i, ' (EHS)')
+    .replace(/\s+from a Zebra device to a computer$/i, ' upload')
+    .replace(/\s+return description and worked example$/i, ' return')
+    .replace(/\s+during rapid Pause\/Resume with the power button$/i, ' pause/resume')
+    .replace(/\s+not receiving intents from DataWedge$/i, ' intent receive')
+    .replace(/\s+fails to enable scanner$/i, ' scanner')
+    .replace(/\s+not working initially$/i, ' initial drop')
+    .replace(/\s+in an Angular Ionic app\??$/i, ' (Ionic)')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleanKuLabel(simplified || raw, maxLen);
+}
+
+export function buildKnowledgeUniverseFromSwarmSnapshot(snapshot, linkedRun = null) {
+  const productsMap = new Map();
+  const questions = [];
+  const guidesMap = new Map();
+  const patternsMap = new Map();
+  const edges = [];
+
+  const ensureProduct = (slug, label) => {
+    const id = `prod:${slug}`;
+    if (!productsMap.has(id)) {
+      productsMap.set(id, {
+        id,
+        kind: 'product',
+        productSlug: slug,
+        label,
+        shortLabel: label,
+        colorKey: productsMap.size % 2 === 0 ? 'analyzing' : 'secondary',
+        badgeLabel: 'Zebra Product',
+        summary: `Official TechDocs guides and developer questions for ${label}.`,
+        lensTags: ['all', 'fixes', 'ready', 'guides', 'patterns'],
+      });
+    }
+    return productsMap.get(id);
+  };
+
+  const activeWorkerCases = new Set();
+  const members = Array.isArray(snapshot?.members)
+    ? snapshot.members
+    : (snapshot?.members && typeof snapshot.members === 'object' ? Object.values(snapshot.members) : []);
+  for (const m of members) {
+    if (m && m.phase !== 'KILLED' && m.wake_mode === 'working') {
+      if (m.current_case) activeWorkerCases.add(String(m.current_case));
+      if (m.name) activeWorkerCases.add(String(m.name));
+    }
+  }
+
+  // Prefer structured caseLedger when linkedRun is available
+  if (linkedRun && Array.isArray(linkedRun.caseLedger) && linkedRun.caseLedger.length > 0) {
+    for (const c of linkedRun.caseLedger) {
+      const prod = inferProductFromText(c.product || c.reportedProduct || c.edition || c.title);
+      const pNode = ensureProduct(prod.slug, prod.label);
+      const disp = String(c.finalDisposition || '');
+      const colorKey = disp === 'DOCUMENTATION_REVIEW_CANDIDATE'
+        ? 'fixes'
+        : disp === 'NO_CHANGE_CANDIDATE'
+        ? 'ready'
+        : disp === 'UNRESOLVED'
+        ? 'info'
+        : 'analyzing';
+      const qId = `case:${c.id}`;
+      const lensTags = ['all'];
+      if (colorKey === 'fixes') lensTags.push('fixes');
+      if (colorKey === 'ready') lensTags.push('ready');
+      const qNode = {
+        id: qId,
+        caseId: c.id,
+        kind: 'question',
+        productSlug: prod.slug,
+        dispositionKey: colorKey,
+        colorKey,
+        label: cleanKuLabel(c.title || c.question || 'Developer Question', 44),
+        shortLabel: conciseKuNodeShortLabel(c.title || c.question || 'Question', 19),
+        edition: String(c.edition || ''),
+        badgeLabel: colorKey === 'fixes' ? 'Suggested Doc Fix' : colorKey === 'ready' ? 'Ready Cited Reply' : colorKey === 'info' ? 'Needs Device Info' : 'Checking',
+        contextNote: `${prod.label}${c.edition ? ` (${c.edition})` : ''}: ${cleanKuLabel(c.question || c.title || '', 160)}`,
+        evidenceNote: (c.evidence?.[0]?.sectionHeading || c.evidence?.[0]?.url || 'Official Zebra TechDocs guide checked.'),
+        evidenceUrl: c.evidence?.[0]?.url || '',
+        quoteSnippet: c.evidence?.[0]?.facts ? String(c.evidence[0].facts).slice(0, 180) : '',
+        diffNote: c.proposedRevisionDraft
+          ? {
+              originalExcerpt: String(c.proposedRevisionDraft.originalExcerpt || ''),
+              proposedWording: String(c.proposedRevisionDraft.proposedWording || ''),
+              engineeringQuestion: String(c.proposedRevisionDraft.engineeringQuestion || ''),
+              sectionHeading: String(c.proposedRevisionDraft.sectionHeading || ''),
+            }
+          : null,
+        verificationNote: String(c.cautiousAnswer || c.verificationReason || 'Checked against admitted official documentation.'),
+        copyableCitedReply: colorKey !== 'info' ? String(c.cautiousAnswer || '') : null,
+        activePulse: activeWorkerCases.has(String(c.id)),
+        lensTags,
+      };
+      questions.push(qNode);
+      edges.push({ from: pNode.id, to: qId, kind: 'product-question', colorKey });
+
+      const firstEv = (c.evidence || [])[0];
+      if (firstEv && (firstEv.url || firstEv.sectionHeading)) {
+        const gKey = String(firstEv.url || `${prod.slug}:${firstEv.sectionHeading}`);
+        const gId = `guide:${gKey}`;
+        if (!guidesMap.has(gId)) {
+          guidesMap.set(gId, {
+            id: gId,
+            kind: 'guide',
+            productSlug: prod.slug,
+            colorKey: 'guide',
+            label: cleanKuLabel(firstEv.sectionHeading || `${prod.label} Guide`, 34),
+            shortLabel: cleanKuLabel(firstEv.sectionHeading || `${prod.label} Guide`, 20),
+            url: firstEv.url || '',
+            badgeLabel: 'Official Guide',
+            contextNote: `${prod.label} official TechDocs section`,
+            evidenceNote: String(firstEv.facts || firstEv.sectionHeading || '').slice(0, 220),
+            evidenceUrl: firstEv.url || '',
+            verificationNote: 'Admitted exact-version official Zebra TechDocs evidence.',
+            lensTags: ['all', 'guides'],
+          });
+        }
+        edges.push({ from: qId, to: gId, kind: 'question-guide', colorKey: 'guide' });
+      }
+
+      if (c.primaryTheme && colorKey === 'fixes') {
+        const patKey = `${String(c.primaryTheme)}::${String(c.rootCauseKey || 'general')}`;
+        const patId = `pattern:${patKey}`;
+        if (!patternsMap.has(patId)) {
+          const prettyPat = String(c.primaryTheme)
+            .replace(/TASK_PATH_FINDABILITY/gi, 'Hard-to-Find Steps')
+            .replace(/CONTRACT_TERMINOLOGY_CONSISTENCY/gi, 'Inconsistent API Terms')
+            .replace(/VERSION_APPLICABILITY_BOUNDARY/gi, 'Version & Platform Scope')
+            .replace(/STATE_TROUBLESHOOTING_VERIFICATION/gi, 'State & Troubleshooting Steps')
+            .replace(/_/g, ' ');
+          patternsMap.set(patId, {
+            id: patId,
+            kind: 'pattern',
+            colorKey: 'pattern',
+            label: cleanKuLabel(prettyPat, 32),
+            shortLabel: cleanKuLabel(prettyPat, 19),
+            badgeLabel: 'Recurring Pattern',
+            contextNote: 'Cross-case documentation clarity pattern observed across 2+ questions.',
+            verificationNote: 'Generalized writer rule for improving Zebra TechDocs.',
+            lensTags: ['all', 'patterns', 'fixes'],
+            caseIds: [],
+            questionIds: [],
+          });
+        }
+        patternsMap.get(patId).caseIds.push(c.id);
+        patternsMap.get(patId).questionIds.push(qId);
+      }
+    }
+    // Keep ONLY established cross-case recurring patterns (>= 2 distinct cases sharing theme + root cause),
+    // matching Report & Replies synthesizeCrossCasePatterns().establishedCandidatePatterns!
+    for (const [patId, patNode] of [...patternsMap.entries()]) {
+      if ((patNode.caseIds?.length || 0) < 2) {
+        patternsMap.delete(patId);
+      } else {
+        for (const qId of patNode.questionIds || []) {
+          edges.push({ from: qId, to: patId, kind: 'question-pattern', colorKey: 'pattern' });
+        }
+      }
+    }
+  } else {
+    // Synthesize directly from Swarm snapshot tasks, messages & members
+    const messages = Array.isArray(snapshot?.messages) ? snapshot.messages : [];
+    const planTasks = Array.isArray(snapshot?.plan?.tasks)
+      ? snapshot.plan.tasks
+      : (snapshot?.plan?.tasks && typeof snapshot.plan.tasks === 'object'
+        ? Object.entries(snapshot.plan.tasks).map(([owner, desc], i) => ({
+            id: `task-${i + 1}`,
+            title: String(desc || owner),
+            owner,
+            status: 'done',
+          }))
+        : []);
+
+    const caseTasks = planTasks.filter((t) => {
+      const own = String(t.owner || '');
+      const th = String(t.thread || '');
+      return own.startsWith('case-') || th === 'cases' || /audit|check|verify/i.test(String(t.title || ''));
+    });
+
+    const sourceItems = caseTasks.length > 0
+      ? caseTasks.slice(0, 12)
+      : messages.filter((m) => String(m.agent || '').startsWith('case-')).slice(0, 10).map((m) => ({
+          id: `msg-${m.seq}`,
+          title: cleanKuLabel(m.summaryText || m.text || 'Case Check', 44),
+          owner: m.agent,
+          status: 'done',
+          seq: m.seq,
+        }));
+
+    for (const item of sourceItems) {
+      const owner = String(item.owner || '');
+      const relatedMsgs = messages.filter((m) => m.agent === owner || (Array.isArray(m.brief_targets) && m.brief_targets.includes(owner)));
+      const combinedText = `${item.title || ''} ${relatedMsgs.map((m) => m.summaryText || m.text || '').join(' ')}`;
+      const prod = inferProductFromText(combinedText);
+      const pNode = ensureProduct(prod.slug, prod.label);
+      const hasFix = /DOCUMENTATION_REVIEW_CANDIDATE|Suggested doc fix|proposed|before|mismatch|missing|unclear/i.test(combinedText);
+      const hasNoChange = /NO_CHANGE_CANDIDATE|Docs Already Clear|No doc change|DIRECT_AND_COMPLETE/i.test(combinedText);
+      const hasUnresolved = /UNRESOLVED|Needs device info|INSUFFICIENT_EVIDENCE|timed out|ERROR/i.test(combinedText);
+      const colorKey = hasFix ? 'fixes' : hasNoChange ? 'ready' : hasUnresolved ? 'info' : 'analyzing';
+      const qId = `q:${item.id || owner || questions.length + 1}`;
+      const urlMatch = combinedText.match(/https:\/\/techdocs\.zebra\.com\/[^\s<>)"']+/i);
+      const bestSummaryMsg = relatedMsgs.find((m) => m.agent === owner && m.kind !== 'brief') || relatedMsgs[0];
+      const diffMsg = relatedMsgs.find((m) => m.diff || (m.originalExcerpt && m.proposedWording));
+      const lensTags = ['all'];
+      if (colorKey === 'fixes') lensTags.push('fixes');
+      if (colorKey === 'ready') lensTags.push('ready');
+      const isWorking = activeWorkerCases.has(owner) || String(item.status || '').toLowerCase() === 'running';
+
+      questions.push({
+        id: qId,
+        kind: 'question',
+        memberName: owner,
+        seq: Number(item.seq || bestSummaryMsg?.seq || 0) || 0,
+        productSlug: prod.slug,
+        dispositionKey: colorKey,
+        colorKey,
+        label: cleanKuLabel(item.title || `${prod.label} Question`, 42),
+        shortLabel: cleanKuLabel(item.title || prod.label, 22),
+        badgeLabel: colorKey === 'fixes' ? 'Suggested Doc Fix' : colorKey === 'ready' ? 'Ready Cited Reply' : colorKey === 'info' ? 'Needs Device Info' : 'Checking',
+        contextNote: `${prod.label}: ${cleanKuLabel(item.title || 'Developer question checked by team', 140)}`,
+        evidenceNote: urlMatch ? `Official ${prod.label} TechDocs guide admitted and verified.` : `Verified against official ${prod.label} TechDocs.`,
+        evidenceUrl: urlMatch ? urlMatch[0] : '',
+        diffNote: diffMsg
+          ? {
+              originalExcerpt: String(diffMsg.diff?.originalExcerpt || diffMsg.originalExcerpt || ''),
+              proposedWording: String(diffMsg.diff?.proposedWording || diffMsg.proposedWording || ''),
+              engineeringQuestion: String(diffMsg.diff?.engineeringQuestion || ''),
+              sectionHeading: prod.label,
+            }
+          : null,
+        verificationNote: cleanKuLabel(bestSummaryMsg?.summaryText || bestSummaryMsg?.text || 'Verified on Swarm board.', 180),
+        activePulse: isWorking,
+        lensTags,
+      });
+      edges.push({ from: pNode.id, to: qId, kind: 'product-question', colorKey });
+
+      if (urlMatch) {
+        const gId = `guide:${urlMatch[0]}`;
+        if (!guidesMap.has(gId)) {
+          const seg = urlMatch[0].replace(/^https:\/\/techdocs\.zebra\.com\//i, '').replace(/\/$/, '');
+          guidesMap.set(gId, {
+            id: gId,
+            kind: 'guide',
+            productSlug: prod.slug,
+            colorKey: 'guide',
+            label: `${prod.label} · ${cleanKuLabel(seg.split('/').slice(-2).join(' / '), 26)}`,
+            shortLabel: cleanKuLabel(seg.split('/').slice(-1)[0] || prod.label, 18),
+            url: urlMatch[0],
+            badgeLabel: 'Official Guide',
+            contextNote: `${prod.label} Official TechDocs Page`,
+            evidenceNote: `Admitted official ${prod.label} documentation page.`,
+            evidenceUrl: urlMatch[0],
+            verificationNote: 'Admitted official guide referenced in this Swarm run.',
+            lensTags: ['all', 'guides'],
+          });
+        }
+        edges.push({ from: qId, to: gId, kind: 'question-guide', colorKey: 'guide' });
+      }
+    }
+
+    // Add recurring pattern diamonds ONLY when explicitly established across >= 2 cases
+    const fixQs = questions.filter((q) => q.colorKey === 'fixes');
+    const explicitEstablished = Number(snapshot?.meta?.establishedPatterns || 0);
+    if (fixQs.length >= 2 && explicitEstablished > 0) {
+      const patId = 'pattern:recurring-clarity';
+      patternsMap.set(patId, {
+        id: patId,
+        kind: 'pattern',
+        colorKey: 'pattern',
+        label: `Recurring Clarity Patterns (${fixQs.length})`,
+        shortLabel: `${fixQs.length} Clarity Fixes`,
+        badgeLabel: 'Recurring Pattern',
+        contextNote: `Connects ${fixQs.length} questions with suggested documentation wording improvements.`,
+        verificationNote: 'Open Full Report & Ready Replies to review copy-paste edits.',
+        lensTags: ['all', 'patterns', 'fixes'],
+      });
+      for (const fq of fixQs) {
+        edges.push({ from: fq.id, to: patId, kind: 'question-pattern', colorKey: 'pattern' });
+      }
+    }
+  }
+
+  // Ensure standby fallback products if snapshot is empty
+  if (productsMap.size === 0) {
+    ensureProduct('datawedge', 'DataWedge');
+    ensureProduct('stagenow', 'StageNow');
+    ensureProduct('enterprise-browser', 'Enterprise Browser');
+    ensureProduct('ehs', 'Enterprise Home Screen');
+  }
+
+  const sun = {
+    id: 'sun',
+    kind: 'sun',
+    colorKey: 'analyzing',
+    label: cleanKuLabel(snapshot?.title || linkedRun?.goal || 'Zebra TechDocs Study', 34),
+    shortLabel: 'Study Hub',
+    badgeLabel: 'Knowledge Universe',
+    contextNote: `${productsMap.size} products · ${questions.length} questions · ${guidesMap.size} official guides · ${patternsMap.size} recurring ${patternsMap.size === 1 ? 'pattern' : 'patterns'}`,
+    verificationNote: 'Click any product, question, official guide, or pattern diamond to inspect verified evidence.',
+    lensTags: ['all', 'fixes', 'ready', 'guides', 'patterns'],
+  };
+
+  for (const p of productsMap.values()) {
+    edges.push({ from: 'sun', to: p.id, kind: 'hub-product', colorKey: p.colorKey });
+  }
+
+  return {
+    sun,
+    products: [...productsMap.values()],
+    questions,
+    guides: [...guidesMap.values()],
+    patterns: [...patternsMap.values()],
+    nodes: [sun, ...productsMap.values(), ...questions, ...guidesMap.values(), ...patternsMap.values()],
+    edges,
+    isRunning: String(snapshot?.anchor?.status || snapshot?.status || '').toUpperCase() === 'RUNNING',
+  };
+}
+
+function normalizeKuInputModel(model) {
+  if (!model || typeof model !== 'object') {
+    return buildKnowledgeUniverseFromSwarmSnapshot(null, null);
+  }
+  if (Array.isArray(model.products) && Array.isArray(model.questions) && model.sun) {
+    return model;
+  }
+  if (model.sun && Array.isArray(model.nodes)) {
+    const allNodes = model.nodes;
+    const products = allNodes.filter((n) => n.kind === 'product');
+    const questions = allNodes.filter((n) => n.kind === 'question');
+    const guides = allNodes.filter((n) => n.kind === 'guide' || n.kind === 'moon' || n.kind === 'quarantined' || n.kind === 'shield');
+    const patterns = allNodes.filter((n) => n.kind === 'pattern' || n.kind === 'constellation');
+    const edges = Array.isArray(model.curvedLinks) && model.curvedLinks.length
+      ? model.curvedLinks
+      : (Array.isArray(model.edges) ? model.edges : []);
+    return { sun: model.sun, products, questions, guides, patterns, nodes: [model.sun, ...allNodes], edges, isRunning: Boolean(model.isRunning) };
+  }
+  return buildKnowledgeUniverseFromSwarmSnapshot(model.snapshot || model, model.run || model.linkedRun || null);
+}
+
+export function createKnowledgeUniverseSvg(model, opts = {}) {
+  const doc = opts.doc || globalThis.document;
+  const dark = opts.scheme === 'dark';
+  const pal = {
+    ...KU_SURFACE_TOKENS[dark ? 'dark' : 'light'],
+    ...UNIVERSE_CANVAS_PALETTES[dark ? 'dark' : 'light'],
+  };
+  const compact = Boolean(opts.compact);
+  const lens = ['all', 'fixes', 'ready', 'guides', 'patterns'].includes(opts.lens) ? opts.lens : 'all';
+  const zoom = clamp(Number(opts.zoomLevel ?? opts.zoom ?? 1) || 1, 0.65, 2.2);
+  const lod = zoom < 0.9 ? 'Overview' : zoom <= 1.45 ? 'Mid' : 'Micro';
+  const selectedId = opts.selectedNodeId || null;
+  const reduced = Boolean(opts.reducedMotion) || prefersReducedMotion();
+  const activeWorkerSet = opts.activeWorkerCases instanceof Set
+    ? opts.activeWorkerCases
+    : new Set(Array.isArray(opts.activeWorkerCases) ? opts.activeWorkerCases : []);
+  const onSelectNode = typeof opts.onSelectNode === 'function' ? opts.onSelectNode : null;
+
+  const data = normalizeKuInputModel(model);
+  const w = Number(opts.width) || (compact ? 680 : 900);
+  const h = Number(opts.height) || (compact ? 195 : 376);
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const rxScale = compact ? 1.65 : 1.56;
+  const baseR = compact
+    ? Math.min(w / (2.5 * rxScale), h * 0.39)
+    : Math.min(w / (3.15 * rxScale), h * 0.395);
+
+  const gradId = `ku-paper-bg-${compact ? 'c' : 'f'}-${dark ? 'd' : 'l'}`;
+  const effW = w / zoom;
+  const effH = h / zoom;
+  const vx = (w - effW) / 2;
+  const vy = (h - effH) / 2;
+
+  const svg = kuSvgEl(
+    'svg',
+    {
+      class: `ku-universe-svg${compact ? ' is-compact' : ''}${reduced ? ' is-reduced-motion' : ''}`,
+      viewBox: `${vx.toFixed(1)} ${vy.toFixed(1)} ${effW.toFixed(1)} ${effH.toFixed(1)}`,
+      role: 'img',
+      'aria-label': `Knowledge Universe constellation (${lod} detail): ${data.products.length} products, ${data.questions.length} questions, ${data.guides.length} official guides, ${data.patterns.length} recurring patterns`,
+      'data-lod': lod,
+    },
+    null,
+    doc
+  );
+
+  const defs = kuSvgEl('defs', {}, null, doc);
+  const radGrad = kuSvgEl('radialGradient', { id: gradId, cx: '50%', cy: '50%', r: '68%' }, null, doc);
+  radGrad.appendChild(kuSvgEl('stop', { offset: '0%', 'stop-color': dark ? '#1f1e1b' : '#fffefa' }, null, doc));
+  radGrad.appendChild(kuSvgEl('stop', { offset: '58%', 'stop-color': dark ? '#141311' : '#f5f4f1' }, null, doc));
+  radGrad.appendChild(kuSvgEl('stop', { offset: '100%', 'stop-color': dark ? '#100f0d' : '#fbfaf8' }, null, doc));
+  defs.appendChild(radGrad);
+  svg.appendChild(defs);
+
+  // Paper radial backdrop
+  svg.appendChild(kuSvgEl('rect', { x: String(vx - 40), y: String(vy - 40), width: String(effW + 80), height: String(effH + 80), fill: `url(#${gradId})` }, null, doc));
+
+  // Subtle deterministic cotton paper constellation dust
+  const dustCount = compact ? 14 : 24;
+  for (let i = 0; i < dustCount; i++) {
+    const st = STAR_SEEDS[i % STAR_SEEDS.length];
+    svg.appendChild(
+      kuSvgEl('circle', {
+        cx: (st.x * w).toFixed(1),
+        cy: (st.y * h).toFixed(1),
+        r: (st.r * 0.85).toFixed(1),
+        fill: dark ? '#f4f3ef' : '#181715',
+        opacity: dark ? '0.14' : '0.07',
+      }, null, doc)
+    );
+  }
+
+  // 3 Concentric Dashed Orbital Guides (Product / Question / Official Guide & Pattern)
+  const orbitFactors = [0.40, 0.74, 1.0];
+  for (let i = 0; i < orbitFactors.length; i++) {
+    const f = orbitFactors[i];
+    svg.appendChild(
+      kuSvgEl('ellipse', {
+        class: 'ku-orbit-ring',
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        rx: (baseR * f * rxScale).toFixed(1),
+        ry: (baseR * f).toFixed(1),
+        fill: 'none',
+        stroke: pal.line,
+        'stroke-width': i === 2 ? '1.1' : '0.9',
+        'stroke-dasharray': i === 2 ? '5 5' : '3 4',
+        opacity: dark ? '0.55' : '0.75',
+      }, null, doc)
+    );
+  }
+
+  // Place nodes deterministically on their respective orbital rings
+  const posMap = new Map();
+  const placeRing = (items, ringFactor, startAngle, radiusPx) => {
+    const count = Math.max(1, items.length);
+    items.forEach((node, idx) => {
+      const angle = startAngle + (Math.PI * 2 * idx) / count;
+      const x = cx + Math.cos(angle) * baseR * ringFactor * rxScale;
+      const y = cy + Math.sin(angle) * baseR * ringFactor;
+      posMap.set(node.id, { node, x, y, r: radiusPx, angle });
+    });
+  };
+
+  posMap.set(data.sun.id, { node: data.sun, x: cx, y: cy, r: compact ? 12 : 16, angle: 0 });
+  // Place products diagonally in quadrants so labels clear Study Hub completely
+  placeRing(data.products, 0.40, -Math.PI * 0.75, compact ? 8 : 10);
+  // Offset questions slightly from cardinal axes so top/bottom/side outward pills fan out evenly
+  placeRing(data.questions, 0.74, -Math.PI * 0.45, compact ? 7.5 : 10);
+  const outerItems = [...data.guides, ...data.patterns];
+  placeRing(outerItems, 1.0, -Math.PI * 0.30, compact ? 5.5 : 7.5);
+
+  const colorForNode = (n) => {
+    if (n.kind === 'sun') return pal.brassRing;
+    if (n.colorKey && pal[n.colorKey]) return pal[n.colorKey];
+    if (n.kind === 'guide' || n.kind === 'moon') return pal.guide;
+    if (n.kind === 'pattern' || n.kind === 'constellation') return pal.pattern;
+    if (n.kind === 'product') return pal.analyzing;
+    return pal.analyzing;
+  };
+
+  // Curved mineral edges
+  const edgeGroup = kuSvgEl('g', { class: 'ku-edges-layer' }, null, doc);
+  for (const edge of data.edges) {
+    const a = posMap.get(edge.from);
+    const b = posMap.get(edge.to);
+    if (!a || !b) continue;
+    const matches = nodeMatchesLens(a.node, lens) && nodeMatchesLens(b.node, lens);
+    const selectedTouch = selectedId && (selectedId === a.node.id || selectedId === b.node.id);
+    if (!matches && !selectedTouch) continue;
+    const mx = (a.x + b.x) * 0.5;
+    const my = (a.y + b.y) * 0.5 - (compact ? 8 : 14);
+    const strokeCol = (edge.colorKey && pal[edge.colorKey]) || colorForNode(b.node);
+    const attrs = {
+      d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`,
+      fill: 'none',
+      stroke: strokeCol,
+      'stroke-width': selectedTouch ? '2.0' : '1.1',
+      opacity: selectedTouch ? '0.92' : (edge.kind === 'hub-product' ? '0.32' : '0.46'),
+    };
+    if (edge.kind === 'question-pattern') attrs['stroke-dasharray'] = '4 3';
+    edgeGroup.appendChild(kuSvgEl('path', attrs, null, doc));
+  }
+  svg.appendChild(edgeGroup);
+
+  // Interactive Nodes Layer (circles/diamonds rendered beneath label layer)
+  const nodesGroup = kuSvgEl('g', { class: 'ku-nodes-layer' }, null, doc);
+  const allPlaced = [...posMap.values()];
+  const pendingLabels = [];
+
+  for (const item of allPlaced) {
+    const { node, x, y, r } = item;
+    const isSun = node.kind === 'sun';
+    const isPattern = node.kind === 'pattern' || node.kind === 'constellation';
+    const isGuide = node.kind === 'guide' || node.kind === 'moon';
+    const isQuestion = node.kind === 'question';
+    const isSelected = selectedId === node.id;
+    const visibleByLens = isSun || nodeMatchesLens(node, lens) || isSelected;
+    const col = colorForNode(node);
+    const isPulsing = !reduced && (Boolean(node.activePulse) || activeWorkerSet.has(node.id) || (node.caseId && activeWorkerSet.has(node.caseId)) || (node.memberName && activeWorkerSet.has(node.memberName)));
+
+    const g = kuSvgEl(
+      'g',
+      {
+        class: `ku-node ku-node-${node.kind}${isSelected ? ' is-selected' : ''}${isPulsing ? ' is-pulsing' : ''}`,
+        role: 'button',
+        tabindex: '0',
+        'data-ku-node-id': node.id,
+        'data-ku-kind': node.kind,
+        'aria-label': `${node.badgeLabel || node.kind}: ${node.label}`,
+        'aria-pressed': String(isSelected),
+        opacity: visibleByLens ? '1' : '0.24',
+      },
+      null,
+      doc
+    );
+    g.appendChild(kuSvgEl('title', {}, `${node.label}${node.badgeLabel ? ` (${node.badgeLabel})` : ''}`, doc));
+
+    if (isPulsing) {
+      g.appendChild(
+        kuSvgEl('circle', {
+          class: 'ku-pulse-ring',
+          cx: x.toFixed(1),
+          cy: y.toFixed(1),
+          r: (r + 7).toFixed(1),
+          fill: 'none',
+          stroke: col,
+          'stroke-width': '1.6',
+          opacity: '0.6',
+        }, null, doc)
+      );
+    }
+
+    if (isSun) {
+      g.appendChild(kuSvgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (r + 4.5).toFixed(1), fill: 'none', stroke: pal.brassRing, 'stroke-width': '1.4', 'stroke-dasharray': '3 2' }, null, doc));
+      g.appendChild(kuSvgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: pal.brassCore, stroke: isSelected ? pal.ink : pal.brassRing, 'stroke-width': isSelected ? '2.4' : '1.8' }, null, doc));
+    } else if (isPattern) {
+      const d = r * 1.18;
+      const pts = `${x.toFixed(1)},${(y - d).toFixed(1)} ${(x + d * 0.88).toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${(y + d).toFixed(1)} ${(x - d * 0.88).toFixed(1)},${y.toFixed(1)}`;
+      g.appendChild(kuSvgEl('polygon', { points: pts, fill: col, stroke: isSelected ? pal.ink : pal.elevated, 'stroke-width': isSelected ? '2.2' : '1.4' }, null, doc));
+    } else if (isGuide) {
+      g.appendChild(kuSvgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: pal.elevated, stroke: col, 'stroke-width': isSelected ? '2.4' : '1.6' }, null, doc));
+      g.appendChild(kuSvgEl('circle', { cx: (x + r * 0.22).toFixed(1), cy: (y - r * 0.14).toFixed(1), r: (r * 0.38).toFixed(1), fill: col }, null, doc));
+    } else {
+      if (isQuestion && node.dispositionKey === 'fixes') {
+        g.appendChild(kuSvgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (r + 3.2).toFixed(1), fill: 'none', stroke: col, 'stroke-width': '1.4' }, null, doc));
+      } else if (isQuestion && node.dispositionKey === 'info') {
+        g.appendChild(kuSvgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: (r + 3.0).toFixed(1), fill: 'none', stroke: col, 'stroke-width': '1.25', 'stroke-dasharray': '2.5 2.5' }, null, doc));
+      }
+      g.appendChild(kuSvgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill: col, stroke: isSelected ? pal.ink : pal.elevated, 'stroke-width': isSelected ? '2.4' : '1.4' }, null, doc));
+      if (isQuestion) {
+        const glyph = node.dispositionKey === 'fixes' ? '!' : node.dispositionKey === 'ready' ? '✓' : node.dispositionKey === 'info' ? '?' : '·';
+        g.appendChild(
+          kuSvgEl('text', {
+            x: x.toFixed(1),
+            y: (y + 3.5).toFixed(1),
+            'text-anchor': 'middle',
+            'font-size': compact ? '8.5' : '10.5',
+            'font-weight': '700',
+            fill: dark ? '#100f0d' : '#fffefa',
+            'font-family': 'var(--font-sans)',
+          }, glyph, doc)
+        );
+      }
+    }
+
+    const showLabel = isSelected
+      || isSun
+      || node.kind === 'product'
+      || isPattern
+      || (!compact && lod !== 'Overview' && isQuestion)
+      || (!compact && lod === 'Micro' && isGuide);
+
+    if (showLabel && visibleByLens) {
+      const priority = isSun ? 0 : isSelected ? 1 : node.kind === 'product' ? 2 : isPattern ? 3 : isQuestion ? 4 : 5;
+      pendingLabels.push({ item, node, x, y, r, col, isSun, isSelected, priority });
+    }
+
+    if (onSelectNode) {
+      g.addEventListener('click', (ev) => {
+        ev.stopPropagation?.();
+        onSelectNode(node);
+      });
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault?.();
+          onSelectNode(node);
+        }
+      });
+    }
+    nodesGroup.appendChild(g);
+  }
+  svg.appendChild(nodesGroup);
+
+  // Dedicated Top Labels Layer with 2D Bounding-Box Collision Avoidance (zero occlusion of hub/badges/other pills)
+  const labelsGroup = kuSvgEl('g', { class: 'ku-labels-layer' }, null, doc);
+  const occupiedBoxes = [];
+  // Reserve every node circle's footprint first so NO label can ever overlap ANY node circle or status glyph
+  for (const item of allPlaced) {
+    const pad = item.node.kind === 'sun' ? 6 : 5;
+    occupiedBoxes.push({
+      x1: item.x - item.r - pad,
+      y1: item.y - item.r - pad,
+      x2: item.x + item.r + pad,
+      y2: item.y + item.r + pad,
+    });
+  }
+
+  const boxOverlapArea = (a, b, pad = 3) => {
+    const ox = Math.min(a.x2 + pad, b.x2) - Math.max(a.x1 - pad, b.x1);
+    const oy = Math.min(a.y2 + pad, b.y2) - Math.max(a.y1 - pad, b.y1);
+    return ox > 0 && oy > 0 ? ox * oy : 0;
+  };
+  const totalOverlap = (box) => {
+    let area = 0;
+    for (const occ of occupiedBoxes) area += boxOverlapArea(box, occ, 3);
+    return area;
+  };
+
+  pendingLabels.sort((a, b) => a.priority - b.priority);
+  for (const entry of pendingLabels) {
+    const { node, x, y, r, col, isSun, isSelected } = entry;
+    const maxChars = isSun ? 14 : node.kind === 'product' ? (compact ? 14 : 18) : (compact ? 14 : 20);
+    const rawShort = node.kind === 'product' && node.label === 'Enterprise Home Screen'
+      ? 'Home Screen'
+      : (node.shortLabel || node.label);
+    const lblText = cleanKuLabel(rawShort, maxChars);
+    const pillW = Math.max(54, Math.min(compact ? 112 : 148, Math.round(lblText.length * (compact ? 5.6 : 6.1) + 14)));
+    const pillH = compact ? 15 : 18;
+    const margin = 6;
+
+    const makeBox = (lx, ly) => {
+      const clx = clamp(lx, margin, Math.max(margin, w - pillW - margin));
+      const cly = clamp(ly, margin, Math.max(margin, h - pillH - margin));
+      return { x1: clx, y1: cly, x2: clx + pillW, y2: cly + pillH };
+    };
+
+    const candidates = [];
+    if (isSun) {
+      candidates.push(makeBox(x - pillW / 2, y + r + 5));
+      candidates.push(makeBox(x - pillW / 2, y - r - pillH - 5));
+    } else if (node.kind === 'product') {
+      const dxSign = x >= cx ? 1 : -1;
+      const dySign = y >= cy ? 1 : -1;
+      // Place product pill cleanly outward from hub along its quadrant
+      candidates.push(makeBox(dxSign > 0 ? x + r + 6 : x - r - pillW - 6, y - pillH / 2));
+      candidates.push(makeBox(x - pillW / 2, dySign > 0 ? y + r + 5 : y - r - pillH - 5));
+      candidates.push(makeBox(dxSign > 0 ? x + r + 6 : x - r - pillW - 6, y + dySign * 14 - pillH / 2));
+      candidates.push(makeBox(dxSign > 0 ? x + r + 14 : x - r - pillW - 14, y - dySign * 14 - pillH / 2));
+    } else {
+      // Outward-directed question/pattern/guide pills (side-margin fan-out avoids crowding the rings!)
+      const dx = x - cx;
+      const dy = y - cy;
+      const isRight = dx >= 24;
+      const isLeft = dx <= -24;
+      const isTop = dy < -baseR * 0.45;
+      const isBottom = dy > baseR * 0.45;
+
+      if (isTop && Math.abs(dx) < 85) {
+        candidates.push(makeBox(x - pillW / 2, y - r - pillH - 6));
+        candidates.push(makeBox(dx >= 0 ? x + r + 8 : x - r - pillW - 8, y - pillH / 2 - 4));
+      } else if (isBottom && Math.abs(dx) < 85) {
+        candidates.push(makeBox(x - pillW / 2, y + r + 6));
+        candidates.push(makeBox(dx >= 0 ? x + r + 8 : x - r - pillW - 8, y - pillH / 2 + 4));
+      }
+
+      const sideX = isRight
+        ? Math.max(x + r + 12, cx + baseR * rxScale * 0.86)
+        : isLeft
+        ? Math.min(x - r - pillW - 12, cx - baseR * rxScale * 0.86 - pillW)
+        : x - pillW / 2;
+
+      candidates.push(makeBox(sideX, y - pillH / 2));
+      candidates.push(makeBox(isRight ? x + r + 8 : (isLeft ? x - r - pillW - 8 : x - pillW / 2), y - pillH / 2));
+      for (const yOff of [-16, 16, -28, 28, -42, 42]) {
+        candidates.push(makeBox(sideX, y - pillH / 2 + yOff));
+      }
+      candidates.push(makeBox(x - pillW / 2, dy >= 0 ? y + r + 6 : y - r - pillH - 6));
+      candidates.push(makeBox(x - pillW / 2, dy >= 0 ? y - r - pillH - 6 : y + r + 6));
+      for (const xOff of [24, -24, 48, -48]) {
+        for (const yOff of [-20, 20, -36, 36]) {
+          candidates.push(makeBox(sideX + xOff, y - pillH / 2 + yOff));
+        }
+      }
+    }
+
+    let bestBox = candidates[0];
+    let bestScore = Infinity;
+    for (let i = 0; i < candidates.length; i++) {
+      const cand = candidates[i];
+      const ov = totalOverlap(cand);
+      const distPenalty = Math.hypot((cand.x1 + pillW / 2) - x, (cand.y1 + pillH / 2) - y) * 0.08;
+      const score = ov * 100 + distPenalty + i * 0.5;
+      if (ov === 0) {
+        bestBox = cand;
+        bestScore = score;
+        break;
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        bestBox = cand;
+      }
+    }
+    occupiedBoxes.push(bestBox);
+
+    // Subtle leader tick whenever pill sits outward from its node
+    const pillCx = (bestBox.x1 + bestBox.x2) * 0.5;
+    const pillCy = (bestBox.y1 + bestBox.y2) * 0.5;
+    const anchorX = pillCx > x + r ? bestBox.x1 : (pillCx < x - r ? bestBox.x2 : pillCx);
+    const anchorY = pillCy > y + r ? bestBox.y1 : (pillCy < y - r ? bestBox.y2 : pillCy);
+    const gapDist = Math.hypot(anchorX - x, anchorY - y);
+    if (!isSun && gapDist > r + 7) {
+      const ux = (anchorX - x) / Math.max(1, gapDist);
+      const uy = (anchorY - y) / Math.max(1, gapDist);
+      labelsGroup.appendChild(
+        kuSvgEl('line', {
+          class: 'ku-label-leader',
+          x1: (x + ux * (r + 3)).toFixed(1),
+          y1: (y + uy * (r + 3)).toFixed(1),
+          x2: anchorX.toFixed(1),
+          y2: anchorY.toFixed(1),
+          stroke: isSelected ? col : pal.line,
+          'stroke-width': isSelected ? '1.2' : '0.9',
+          opacity: isSelected ? '0.85' : '0.65',
+        }, null, doc)
+      );
+    }
+
+    const lg = kuSvgEl('g', { class: `ku-label-pill${isSelected ? ' is-selected' : ''}` }, null, doc);
+    lg.appendChild(
+      kuSvgEl('rect', {
+        x: bestBox.x1.toFixed(1),
+        y: bestBox.y1.toFixed(1),
+        width: pillW.toFixed(1),
+        height: String(pillH),
+        rx: '4',
+        fill: pal.elevated,
+        stroke: isSelected ? col : pal.line,
+        'stroke-width': isSelected ? '1.5' : '0.9',
+      }, null, doc)
+    );
+    lg.appendChild(
+      kuSvgEl('text', {
+        x: (bestBox.x1 + pillW / 2).toFixed(1),
+        y: (bestBox.y1 + pillH / 2 + 3.2).toFixed(1),
+        'text-anchor': 'middle',
+        'font-size': compact ? '8.8' : '10.2',
+        'font-weight': isSun || isSelected ? '700' : '600',
+        fill: pal.ink,
+        'font-family': 'var(--font-sans)',
+      }, lblText, doc)
+    );
+    if (onSelectNode) {
+      lg.addEventListener('click', (ev) => {
+        ev.stopPropagation?.();
+        onSelectNode(node);
+      });
+    }
+    labelsGroup.appendChild(lg);
+  }
+  svg.appendChild(labelsGroup);
+  svg._kuNodes = data.nodes;
+  svg._kuLodLabel = lod;
+  return svg;
+}
+
+export function renderKnowledgeUniverseInspector(
+  container,
+  node,
+  { doc = globalThis.document, onJumpToReport = null, onCopyReply = null, onFilterBoard = null } = {}
+) {
+  if (!container || !doc) return;
+  while (container.firstChild) container.removeChild(container.firstChild);
+  if (!node) {
+    container.appendChild(kuDomEl('p', 'ku-insp-empty', 'Click any product, question, official guide, or pattern diamond to inspect verified findings.', doc));
+    return;
+  }
+
+  const head = kuDomEl('div', 'ku-insp-head', null, doc);
+  const titleWrap = kuDomEl('div', 'ku-insp-title-wrap', null, doc);
+  titleWrap.appendChild(kuDomEl('span', 'pill', node.badgeLabel || 'Knowledge Node', doc));
+  titleWrap.appendChild(kuDomEl('h4', 'ku-insp-title', node.label || 'Zebra TechDocs', doc));
+  head.appendChild(titleWrap);
+
+  const actRow = kuDomEl('div', 'btn-row', null, doc);
+  if (node.copyableCitedReply && typeof onCopyReply === 'function') {
+    const copyBtn = kuDomEl('button', 'btn-sm', 'Copy Reply', doc);
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', () => onCopyReply(node.copyableCitedReply, node));
+    actRow.appendChild(copyBtn);
+  }
+  if (node.memberName && typeof onFilterBoard === 'function') {
+    const boardBtn = kuDomEl('button', 'btn-sm', 'View on Board', doc);
+    boardBtn.type = 'button';
+    boardBtn.addEventListener('click', () => onFilterBoard(node.memberName, node.seq));
+    actRow.appendChild(boardBtn);
+  }
+  if (typeof onJumpToReport === 'function') {
+    const repBtn = kuDomEl('button', 'btn-primary btn-sm', 'Open Full Report →', doc);
+    repBtn.type = 'button';
+    repBtn.addEventListener('click', () => onJumpToReport(node));
+    actRow.appendChild(repBtn);
+  }
+  if (actRow.firstChild) head.appendChild(actRow);
+  container.appendChild(head);
+
+  // Unboxed left-rule #c / #e / #d / #v notes grid (Qingzhi 2.0 editorial rhythm)
+  const notesGrid = kuDomEl('div', 'ku-insp-notes', null, doc);
+  const appendRuleNote = (code, label, bodyText, cls, linkUrl = '') => {
+    if (!bodyText && !linkUrl) return;
+    const item = kuDomEl('div', `ku-rule-note ${cls}`, null, doc);
+    const meta = kuDomEl('div', 'ku-rule-head', null, doc);
+    meta.appendChild(kuDomEl('span', 'ku-rule-code', code, doc));
+    meta.appendChild(kuDomEl('span', 'ku-rule-label', label, doc));
+    item.appendChild(meta);
+    if (bodyText) {
+      const cleanBody = String(bodyText)
+        .replace(/https?:\/\/[^\s<>)"']+/gi, 'official TechDocs guide')
+        .replace(/\benterprise-browser\b/gi, 'Enterprise Browser')
+        .replace(/\bemdk-for-xamarin\b/gi, 'EMDK for .NET / Xamarin')
+        .replace(/\bemdk-for-android\b/gi, 'EMDK for Android');
+      item.appendChild(kuDomEl('p', 'ku-rule-body', cleanBody, doc));
+    }
+    if (linkUrl) {
+      try {
+        const u = new URL(linkUrl);
+        if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') {
+          const a = kuDomEl('a', 'ku-rule-link', 'Open Official TechDocs ↗', doc);
+          a.href = u.href;
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+          a.setAttribute('data-raw-evidence', 'true');
+          item.appendChild(a);
+        }
+      } catch {}
+    }
+    notesGrid.appendChild(item);
+  };
+
+  appendRuleNote('#c', 'Context', node.contextNote || node.summary || node.subtitle || '', 'is-role-c');
+  appendRuleNote('#e', 'Official Guide Evidence', node.quoteSnippet || node.evidenceNote || '', 'is-role-e', node.evidenceUrl || node.url || '');
+  if (node.diffNote && (node.diffNote.originalExcerpt || node.diffNote.proposedWording)) {
+    const diffText = [
+      node.diffNote.originalExcerpt ? `Before: ${node.diffNote.originalExcerpt}` : '',
+      node.diffNote.proposedWording ? `After: ${node.diffNote.proposedWording}` : '',
+      node.diffNote.engineeringQuestion ? `Check with Engineering: ${node.diffNote.engineeringQuestion}` : '',
+    ].filter(Boolean).join(' · ');
+    appendRuleNote('#d', 'Suggested Doc Fix', diffText, 'is-role-d');
+  }
+  appendRuleNote('#v', 'Verification & Outcome', node.verificationNote || '', 'is-role-v');
+
+  container.appendChild(notesGrid);
 }

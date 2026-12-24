@@ -575,9 +575,9 @@ test('AC-02: resolveLegacyViewRoute maps legacy overview/skills/workspace on sta
   assert.deepEqual(resolveLegacyViewRoute('unknown-tab'), { view: 'console', openAdvancedDiagnostics: false });
 
   assert.equal(normalizeThemeChoice('swiss'), 'klein');
-  assert.equal(normalizeThemeChoice('magazine'), 'orange');
-  assert.equal(normalizeThemeChoice('forest'), 'lime');
-  assert.equal(normalizeThemeChoice('yellow'), 'yellow');
+  assert.equal(normalizeThemeChoice('magazine'), 'terracotta');
+  assert.equal(normalizeThemeChoice('forest'), 'celadon');
+  assert.equal(normalizeThemeChoice('yellow'), 'ochre');
 
   // Verify live hashchange listener redirects #skills -> settings and opens #details-advanced-diagnostics
   const { doc, byId } = createFullMockStudioDoc();

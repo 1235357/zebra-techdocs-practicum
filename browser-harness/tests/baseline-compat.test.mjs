@@ -35,29 +35,31 @@ import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.63.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v0.64.0 adheres to strict MV3 CSP, required CWS icons, i18n naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.name, 'Zebra TechDocs Assistant');
+  assert.equal(manifest.default_locale, 'en');
+  assert.equal(manifest.name, '__MSG_extensionName__');
   assert.equal(manifest.short_name, 'TechDocs Helper');
-  assert.equal(manifest.version, '0.63.0');
+  assert.equal(manifest.version, '0.64.0');
+  assert.equal(manifest.description, '__MSG_extensionDescription__');
   assert.equal(manifest.action?.default_popup, 'popup.html');
-  assert.equal(manifest.action?.default_title, 'Open Zebra TechDocs Assistant');
+  assert.equal(manifest.action?.default_title, '__MSG_actionTitle__');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
   assert.deepEqual(manifest.options_ui, { page: 'harness.html', open_in_tab: true });
   assert.deepEqual(manifest.commands?._execute_action?.suggested_key, {
     default: 'Alt+Shift+Y',
     mac: 'Alt+Shift+Y',
   });
-  assert.equal(manifest.commands?._execute_action?.description, 'Open Zebra TechDocs Assistant');
+  assert.equal(manifest.commands?._execute_action?.description, '__MSG_actionTitle__');
   assert.deepEqual(manifest.commands?.['open-studio-tab']?.suggested_key, {
     default: 'Alt+Shift+H',
     mac: 'Alt+Shift+H',
   });
   assert.equal(
     manifest.commands?.['open-studio-tab']?.description,
-    'Open Zebra TechDocs Assistant in a full tab'
+    '__MSG_openStudioTabDescription__'
   );
   assert.ok(!manifest.host_permissions, 'Zero install-time host_permissions');
   for (const sz of ['16', '32', '48', '128']) {
@@ -73,6 +75,7 @@ test('manifest.json v0.63.0 adheres to strict MV3 CSP, required CWS icons, plain
     );
   }
   const csp = manifest.content_security_policy.extension_pages;
+  assert.match(csp, /font-src 'self'/);
   assert.match(csp, /http:\/\/c3dgx0\.cs\.northwestern\.edu:8000/);
   assert.match(csp, /https:\/\/192\.168\.51\.18:19443/);
   assert.match(csp, /http:\/\/127\.0\.0\.1:\*/);

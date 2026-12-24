@@ -19,7 +19,9 @@ import {
   expandWorkerNames,
   formatLocalTimestamp,
   importSwarmBundle,
+  isAutomatedCheckMember,
   isCaseAuditMember,
+  isPublicSwarmRecord,
   isVerifierOrColdRole as isVerifierOrColdRoleBoard,
   seesMessage,
   stripProtoKeys,
@@ -86,8 +88,9 @@ export const SWARM_TOOL_DEFINITIONS = Object.freeze([
           role: { type: 'string' },
           title: { type: 'string' },
           reason: { type: 'string' },
-          op: { type: 'string', enum: ['create', 'archive', 'subscribe', 'unsubscribe'] },
+          op: { type: 'string', enum: ['list', 'create', 'archive', 'subscribe', 'unsubscribe'] },
           channel: { type: 'string' },
+          topic: { type: 'string' },
           member: { type: 'string' },
           bundle: { type: 'object' },
         },
@@ -114,10 +117,11 @@ export const SWARM_TOOL_DEFINITIONS = Object.freeze([
     type: 'function',
     function: {
       name: 'read_board',
-      description: 'Read board messages visible to the calling member with optional pagination.',
+      description: 'Read board messages visible to the calling member or compact roster status.',
       parameters: {
         type: 'object',
         properties: {
+          status: { type: 'boolean' },
           since: { type: 'integer' },
           limit: { type: 'integer' },
           seqs: { type: 'array', items: { type: 'integer' } },
@@ -262,7 +266,19 @@ export function getAllowedToolNamesForRole(role = 'worker') {
       'read_doc_section',
     ]);
   }
-  if (isVerifierOrColdRole({ role: norm }) || norm === 'writer' || norm === 'worker' || norm === 'case' || norm === 'case-worker') {
+  if (norm === 'writer' || norm === 'researcher') {
+    return Object.freeze([
+      'swarm',
+      'post_message',
+      'read_board',
+      'swarm_wait',
+      'list_doc_sections',
+      'search_doc_sections',
+      'read_doc_section',
+      'submit_verdict',
+    ]);
+  }
+  if (isVerifierOrColdRole({ role: norm }) || norm === 'worker' || norm === 'case' || norm === 'case-worker') {
     return Object.freeze([
       'post_message',
       'read_board',
@@ -565,17 +581,23 @@ async function handleSwarmAdd(ctx, args) {
     Math.max(1, Number.isInteger(liveWorkerCap) ? liveWorkerCap : DEFAULT_LIVE_WORKER_CAP)
   );
 
-  if (disableHelperSpawning && caller !== 'coordinator') {
+  const snap = await store.getSnapshot(swarmId);
+  if (!snap) return { ok: false, errorCode: 'SWARM_NOT_FOUND', error: `Swarm "${swarmId}" not found.` };
+  if (snap.read_only) return { ok: false, errorCode: 'READ_ONLY_SWARM', error: 'Imported swarm is read-only.' };
+
+  const callerMember = snap.members.find(m => m.name === caller) || null;
+  const callerIsBlind =
+    caller !== 'coordinator' &&
+    (isCaseAuditMember(callerMember || { role: ctx.callerRole, name: caller }) ||
+      isVerifierOrColdRole({ role: callerMember?.role || ctx.callerRole, name: caller }));
+
+  if (disableHelperSpawning && caller !== 'coordinator' && (callerIsBlind || disableHelperSpawning === 'all')) {
     return {
       ok: false,
       errorCode: 'FORBIDDEN_ROLE_TOOL',
       error: `Helper spawning via swarm.add is disabled for "${caller}" during blind audit runs.`,
     };
   }
-
-  const snap = await store.getSnapshot(swarmId);
-  if (!snap) return { ok: false, errorCode: 'SWARM_NOT_FOUND', error: `Swarm "${swarmId}" not found.` };
-  if (snap.read_only) return { ok: false, errorCode: 'READ_ONLY_SWARM', error: 'Imported swarm is read-only.' };
 
   const brief = typeof args.brief === 'string' ? args.brief : '';
   if (!brief.trim()) {
@@ -669,9 +691,45 @@ async function handleSwarmAdd(ctx, args) {
   }
 
   const registry = getChannelMap(snap.meta);
-  const requestedChannels = Array.isArray(args.channels) && args.channels.length > 0
-    ? [...new Set(args.channels.map(String))]
-    : ['main'];
+  const BLIND_CHANNELS = new Set(['cases', 'verify']);
+  let requestedChannels;
+  if (caller !== 'coordinator') {
+    const adderChans = callerMember
+      ? channelsAt(callerMember, snap.messages, snap.head_seq)
+      : ['main'];
+    const inherited = [
+      ...new Set(
+        adderChans.filter(c => c !== '*' && !BLIND_CHANNELS.has(c) && (c === 'main' || isActiveChannel(registry, c)))
+      ),
+    ];
+    if (!inherited.includes('main')) inherited.unshift('main');
+    if (Array.isArray(args.channels) && args.channels.length > 0) {
+      requestedChannels = [...new Set(args.channels.map(String))];
+      for (const ch of requestedChannels) {
+        if (ch === '*' || BLIND_CHANNELS.has(ch)) {
+          return {
+            ok: false,
+            errorCode: 'CHANNEL_SUBSCRIPTION_FORBIDDEN',
+            error: `Helper spawned by "${caller}" cannot subscribe to restricted channel "#${ch}".`,
+          };
+        }
+        if (ch !== 'main' && !adderChans.includes('*') && !adderChans.includes(ch)) {
+          return {
+            ok: false,
+            errorCode: 'CHANNEL_SUBSCRIPTION_FORBIDDEN',
+            error: `Helper spawned by "${caller}" may only inherit channels its adder is subscribed to ("#${ch}" denied).`,
+          };
+        }
+      }
+    } else {
+      requestedChannels = inherited;
+    }
+  } else {
+    requestedChannels =
+      Array.isArray(args.channels) && args.channels.length > 0
+        ? [...new Set(args.channels.map(String))]
+        : ['main'];
+  }
   if (!requestedChannels.includes('main') && role !== 'monitor' && role !== 'coordinator') {
     requestedChannels.unshift('main');
   }
@@ -737,6 +795,7 @@ async function handleSwarmAdd(ctx, args) {
     return {
       name: workerName,
       role,
+      isAutomatedCheck: isAutomatedCheckMember({ role, name: workerName }),
       workspace_mode: workspace,
       workspace: `swarm://${swarmId}/${workerName}`,
       channels: [...requestedChannels],
@@ -1102,12 +1161,55 @@ async function handleSwarmChannel(ctx, args) {
   const { store, wakeEngine, swarmId, caller = 'coordinator' } = ctx;
   const snap = await store.getSnapshot(swarmId);
   if (!snap) return { ok: false, errorCode: 'SWARM_NOT_FOUND', error: `Swarm "${swarmId}" not found.` };
-  if (snap.read_only) return { ok: false, errorCode: 'READ_ONLY_SWARM', error: 'Imported swarm is read-only.' };
 
   const op = String(args.op || '');
-  if (!['create', 'archive', 'subscribe', 'unsubscribe'].includes(op)) {
+  if (!['list', 'create', 'archive', 'subscribe', 'unsubscribe'].includes(op)) {
     return { ok: false, errorCode: 'INVALID_CHANNEL_OP', error: `Invalid channel op "${op}".` };
   }
+
+  const registry = structuredClone(getChannelMap(snap.meta));
+
+  if (op === 'list') {
+    const callerMember = snap.members.find(m => m.name === caller) || null;
+    const isCoord = caller === 'coordinator' || callerMember?.role === 'coordinator';
+    const callerChans = callerMember
+      ? channelsAt(callerMember, snap.messages, snap.head_seq)
+      : ['main'];
+    const liveCount = snap.members.filter(m => m.phase !== 'KILLED').length;
+    const channels = [
+      {
+        name: 'main',
+        topic: 'Primary team coordination channel',
+        creator: 'coordinator',
+        subscriberCount: liveCount,
+        archived: false,
+      },
+    ];
+    for (const [chName, entry] of Object.entries(registry)) {
+      if (!entry || chName === 'main') continue;
+      const isArchived = Boolean(entry.archived || entry.status === 'archived');
+      if (!isCoord) {
+        if (isArchived) continue;
+        if (isChannelSubscriptionForbidden({ role: callerMember?.role || ctx.callerRole, name: caller }, chName)) {
+          continue;
+        }
+        if ((chName === 'verify' || chName === 'cases') && !callerChans.includes('*') && !callerChans.includes(chName)) {
+          continue;
+        }
+      }
+      channels.push({
+        name: chName,
+        topic: typeof entry.topic === 'string' ? entry.topic : '',
+        creator: typeof entry.creator === 'string' && entry.creator ? entry.creator : 'coordinator',
+        subscriberCount: Array.isArray(entry.members) ? entry.members.length : 0,
+        archived: isArchived,
+      });
+    }
+    return { ok: true, data: { channels } };
+  }
+
+  if (snap.read_only) return { ok: false, errorCode: 'READ_ONLY_SWARM', error: 'Imported swarm is read-only.' };
+
   if (caller !== 'coordinator') {
     return {
       ok: false,
@@ -1119,24 +1221,28 @@ async function handleSwarmChannel(ctx, args) {
   if (!chValid.ok) return chValid;
   const chName = chValid.normalized;
 
-  const registry = structuredClone(getChannelMap(snap.meta));
   let controlObj;
   let postChannel = 'main';
   let text = '';
 
   if (op === 'create') {
+    const topic = typeof args.topic === 'string' ? args.topic.trim().slice(0, 200) : '';
     if (!registry[chName]) {
       registry[chName] = {
         name: chName,
+        topic,
+        creator: caller,
         created_at: formatLocalTimestamp(),
         archived: false,
         members: [],
       };
     } else if (registry[chName].archived) {
       return { ok: false, errorCode: 'CHANNEL_ARCHIVED', error: `Channel "#${chName}" is archived.` };
+    } else if (topic) {
+      registry[chName].topic = topic;
     }
-    controlObj = { op: 'create', member: '', prev: [], next: [] };
-    text = `Created channel #${chName}`;
+    controlObj = { op: 'create', member: '', prev: [], next: [], ...(topic ? { topic } : {}) };
+    text = topic ? `Created channel #${chName}: ${topic}` : `Created channel #${chName}`;
   } else if (op === 'archive') {
     if (!registry[chName]) {
       return { ok: false, errorCode: 'CHANNEL_NOT_FOUND', error: `Channel "#${chName}" does not exist.` };
@@ -1350,15 +1456,68 @@ async function handleReadBoard(ctx, args) {
     : DEFAULT_READ_LIMIT;
   const byteBudget = Number.isInteger(args.byteBudget) && args.byteBudget > 0 ? args.byteBudget : 0;
 
+  // read_board({ status: true }): compact byte-budgeted roster table WITHOUT advancing last_read_seq!
+  if (args.status === true) {
+    const killedCount = snap.members.filter(m => m.phase === 'KILLED').length;
+    const allRows = snap.members
+      .filter(m => m.phase !== 'KILLED')
+      .map(m => {
+        const st = stateOf(m);
+        const isCheck = isAutomatedCheckMember(m);
+        return {
+          name: m.name,
+          role: m.role || 'worker',
+          kind: isCheck ? 'check' : 'agent',
+          isAutomatedCheck: isCheck,
+          state: st,
+          wake_mode: m.wake_mode || 'mentions',
+          parked_on: st === 'waiting' ? (m.wake_mode === 'all' ? 'all' : 'mentions') : st,
+          last_read_seq: Number.isSafeInteger(m.last_read_seq) ? m.last_read_seq : 0,
+          last_post_seq: Number.isSafeInteger(m.last_post_seq) ? m.last_post_seq : 0,
+          killed_count: killedCount,
+        };
+      });
+    let selectedRows = allRows;
+    let truncated = false;
+    let continuationHint = null;
+    if (byteBudget > 0 && allRows.length > 0) {
+      const effectiveBudget = Math.max(byteBudget - 256, 1);
+      let used = 0;
+      selectedRows = [];
+      for (const row of allRows) {
+        const sz = utf8ByteLength(JSON.stringify(row));
+        if (used + sz > effectiveBudget) {
+          truncated = true;
+          continuationHint = `Roster truncated (${selectedRows.length}/${allRows.length} active members fit in ${effectiveBudget}B budget); increase byteBudget for full roster.`;
+          break;
+        }
+        selectedRows.push(row);
+        used += sz;
+      }
+    }
+    return {
+      ok: true,
+      data: {
+        status: true,
+        roster: selectedRows,
+        killed_count: killedCount,
+        truncated,
+        continuationHint,
+        headSeq: snap.head_seq,
+      },
+    };
+  }
+
   let candidates;
   const isSeqsQuery = Array.isArray(args.seqs);
-  const isChannelQuery = typeof args.channel === 'string' && args.channel.length > 0;
+  const isWildcardChannel = args.channel === '*';
+  const isChannelQuery = typeof args.channel === 'string' && args.channel.length > 0 && !isWildcardChannel;
   const sinceVal = Number.isInteger(args.since) && args.since >= 0 ? args.since : 0;
 
   if (isSeqsQuery) {
     const seqSet = new Set(args.seqs.filter(s => Number.isSafeInteger(s) && s >= 1));
     candidates = snap.messages
-      .filter(msg => seqSet.has(msg.seq) && seesMessage(visCtx, member, msg))
+      .filter(msg => seqSet.has(msg.seq) && isPublicSwarmRecord(msg) && seesMessage(visCtx, member, msg))
       .sort((a, b) => a.seq - b.seq);
   } else {
     if (isChannelQuery && args.channel !== 'main') {
@@ -1381,6 +1540,7 @@ async function handleReadBoard(ctx, args) {
     candidates = snap.messages
       .filter(msg => {
         if (msg.seq <= sinceVal) return false;
+        if (!isPublicSwarmRecord(msg)) return false;
         if (isChannelQuery) {
           const msgCh = msg.channel || 'main';
           if (msgCh !== args.channel) return false;
@@ -1455,6 +1615,7 @@ async function handleReadBoard(ctx, args) {
       nextRead = lastReturned;
       for (const msg of selected) {
         const mch = msg.channel || 'main';
+        if (mch === '*') continue;
         prevByChannel[mch] = Math.max(prevByChannel[mch] ?? 0, lastReturned);
       }
       changed = true;
@@ -1467,8 +1628,10 @@ async function handleReadBoard(ctx, args) {
             ? { ...cur.last_read_seq_by_channel }
             : {};
         for (const [k, v] of Object.entries(prevByChannel)) {
+          if (k === '*') continue;
           curByCh[k] = Math.max(curByCh[k] ?? 0, v);
         }
+        delete curByCh['*'];
         return {
           ...cur,
           last_read_seq: Math.max(cur.last_read_seq ?? 0, nextRead),

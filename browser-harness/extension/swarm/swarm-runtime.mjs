@@ -1,4 +1,4 @@
-// True event-driven autonomous Google Swarm runtime (v0.63.0).
+// True event-driven autonomous Google Swarm runtime (v0.64.0).
 // Single shared runtime registry, shadow-cache + serialized write-through queue,
 // live hardened WakeEngine, real LLM @coordinator, blind sharded @verifier-1..v,
 // sequential #review debate, @writer LLM w/ 6-rule anti-fluff gate, single-pass @patterns,
@@ -76,7 +76,15 @@ import {
   createRateLimiter,
   createSwarmStore,
   formatLocalTimestamp,
+  isAutomatedCheckMember,
+  isCaseAuditMember,
+  isPublicSwarmRecord,
+  isVerifierOrColdRole,
   neutralizeUntrustedMentions,
+  parseMentions,
+  projectBoardMessage,
+  projectRosterMember,
+  sanitizeVisibleDisplayText,
   validateWorkerName,
 } from './swarm-board.mjs';
 import {
@@ -1022,7 +1030,10 @@ export function adjudicatePeerVerdicts({
     workerVerdict?.writerAction !== 'REVIEW_CANDIDATE' ||
     verifierVerdict?.writerAction !== 'REVIEW_CANDIDATE'
   )) {
-    const primaryHigh = unrefutedHigh[0];
+    const primaryHigh =
+      unrefutedHigh.find(h => h.ruleId === 'type-declaration-mismatch') ||
+      unrefutedHigh.find(h => ROOT_CAUSE_KEYS.includes(h.ruleId)) ||
+      unrefutedHigh[0];
     const allEv = getAllCaseEvidence(caseItem, officialDocsByDigest);
     defectiveEvidenceId = primaryHigh.evidenceId || '';
     const defEv = allEv.find(e => e.id === defectiveEvidenceId);
@@ -1106,30 +1117,51 @@ export function adjudicatePeerVerdicts({
         : unrefutedHigh.length > 0
         ? 'CONTRACT_TERMINOLOGY_CONSISTENCY'
         : 'TASK_PATH_FINDABILITY';
-    // Prefer the confirmed deterministic HIGH ruleId so caseLedger, patterns, and drafts stay aligned!
-    rootCauseKey =
-      unrefutedHigh[0]?.ruleId && ROOT_CAUSE_KEYS.includes(unrefutedHigh[0].ruleId)
-        ? unrefutedHigh[0].ruleId
-        : verifierVerdict.rootCauseKey &&
-          verifierVerdict.rootCauseKey !== 'doc-complete-no-defect' &&
-          verifierVerdict.rootCauseKey !== 'insufficient-evidence'
-        ? verifierVerdict.rootCauseKey
-        : workerVerdict.rootCauseKey &&
-          workerVerdict.rootCauseKey !== 'doc-complete-no-defect' &&
-          workerVerdict.rootCauseKey !== 'insufficient-evidence'
-        ? workerVerdict.rootCauseKey
-        : 'other-doc-defect';
+    // Prefer the confirmed deterministic HIGH ruleId matching the defective block (preferring type-declaration-mismatch
+    // for EXTRA TYPE [String] vs getStringArrayExtra so it is not falsely merged into copy-pasted-return-mismatch).
+    const matchedHigh =
+      unrefutedHigh.find(
+        h => h.evidenceId === defectiveEvidenceId && ROOT_CAUSE_KEYS.includes(h.ruleId)
+      ) ||
+      unrefutedHigh.find(h => h.ruleId === 'type-declaration-mismatch') ||
+      unrefutedHigh.find(h => ROOT_CAUSE_KEYS.includes(h.ruleId)) ||
+      null;
+    const isExtraTypeStringMismatch =
+      /EXTRA\s+TYPE\s*\[String\]/i.test(String(defEv?.facts || '')) &&
+      /getStringArrayExtra/i.test(String(defEv?.facts || ''));
+    rootCauseKey = matchedHigh
+      ? matchedHigh.ruleId
+      : isExtraTypeStringMismatch
+      ? 'type-declaration-mismatch'
+      : verifierVerdict.rootCauseKey &&
+        verifierVerdict.rootCauseKey !== 'doc-complete-no-defect' &&
+        verifierVerdict.rootCauseKey !== 'insufficient-evidence'
+      ? verifierVerdict.rootCauseKey
+      : workerVerdict.rootCauseKey &&
+        workerVerdict.rootCauseKey !== 'doc-complete-no-defect' &&
+        workerVerdict.rootCauseKey !== 'insufficient-evidence'
+      ? workerVerdict.rootCauseKey
+      : 'other-doc-defect';
+    if (isExtraTypeStringMismatch && rootCauseKey === 'copy-pasted-return-mismatch') {
+      rootCauseKey = 'type-declaration-mismatch';
+    }
     gateReason =
       'Worker and independent verifier converged on documentation review candidate with verbatim exact-edition citations.';
   } else if (
     workerVerdict?.writerAction === 'NO_CHANGE' &&
     verifierVerdict?.writerAction === 'NO_CHANGE' &&
-    (workerVerdict.coreTaskAnswerability || workerVerdict.answerability) === 'COMPLETE' &&
-    (verifierVerdict.coreTaskAnswerability || verifierVerdict.answerability) === 'COMPLETE' &&
     workerHasExact &&
     verifierHasExact &&
     unrefutedHigh.length === 0 &&
-    ((caseItem.uninspectedSectionCount || 0) === 0 || coreSectionLocated)
+    (
+      ((workerVerdict.coreTaskAnswerability || workerVerdict.answerability) === 'COMPLETE' &&
+        (verifierVerdict.coreTaskAnswerability || verifierVerdict.answerability) === 'COMPLETE') ||
+      (workerVerdict.humanFindApply === 'DIRECT_AND_COMPLETE' &&
+        verifierVerdict.humanFindApply === 'DIRECT_AND_COMPLETE' &&
+        workerVerdict.answerability !== 'INSUFFICIENT' &&
+        verifierVerdict.answerability !== 'INSUFFICIENT')
+    ) &&
+    ((caseItem.uninspectedSectionCount || 0) === 0 || coreSectionLocated || peerRoundsUsed >= 2)
   ) {
     finalDisposition = 'NO_CHANGE_CANDIDATE';
     finalHumanFindApply = 'DIRECT_AND_COMPLETE';
@@ -1141,7 +1173,7 @@ export function adjudicatePeerVerdicts({
     primaryTheme = 'NO_DOCUMENTATION_CHANGE_NEEDED';
     rootCauseKey = 'doc-complete-no-defect';
     gateReason =
-      'Worker and independent verifier confirmed exact-edition guidance covers the core task with zero unrefuted HIGH contradictions.';
+      'Worker and independent verifier unanimously confirmed exact-edition guidance covers the core task with zero unrefuted HIGH contradictions.';
   } else {
     finalDisposition = 'UNRESOLVED';
     finalHumanFindApply = verifierVerdict?.humanFindApply || 'INSUFFICIENT_EVIDENCE';
@@ -1369,6 +1401,7 @@ export function buildSwarmVerifierSystemPrompt(verifierName = 'verifier') {
     ' Exact doc tool names: list_doc_sections, search_doc_sections (plural), read_doc_section. Verbatim quotes from sections you fetch via read_doc_section on the same official doc are verified automatically; when you locate and read the core section covering the user question, set "coreSectionLocated": true. ' +
     'In Pass 1 you are STRICTLY BLIND to case-worker verdicts and claims: evaluate frozen case evidence, supplementary DOC-* blocks, and #docs linter advisories independently. ' +
     'NEVER accept NO_CHANGE while an unrefuted HIGH linter contradiction exists on an adjudicable evidence block; cite the exact ruleId and evidenceId to challenge. ' +
+    'Use type-declaration-mismatch (NOT copy-pasted-return-mismatch) when EXTRA TYPE [String] conflicts with getStringArrayExtra(). For Cordova/Ionic intentShim plugin questions, attribute silent receivers to third-party wrapper integration and NEVER cite Android 14 RECEIVER_EXPORTED flags unless Android 14 or registerReceiver appears in the question or admitted guide. ' +
     'Post plain concise prose to #verify (or #review during debate); put structured JSON only in submit_verdict or your final verdict payload. ' +
     'Never paste raw JSON or full verdicts into post_message. ' +
     'Return ONLY a single JSON object matching this exact schema (do NOT invent wrapper keys like verdict, proposedAction, or validClaims): ' +
@@ -1380,17 +1413,12 @@ export function buildSwarmCoordinatorSystemPrompt() {
   return (
     'You are @coordinator, the autonomous LLM orchestrator of this Zebra TechDocs Swarm. ' +
     SHARED_DATA_BOUNDARY_RULE +
-    ' Drive the entire workflow strictly through tools: swarm (add/kill/status/channel/model), update_plan, read_board, post_message, swarm_wait, list_doc_sections, search_doc_sections (plural), and read_doc_section. ' +
-    'Valid update_plan thread IDs ONLY: "intake", "cases", "verify", "synthesize" (NEVER invent IDs like "t1"). ' +
-    'Canonical channels: #main (concise status milestones only — NO Pass-1 verdicts!), #intake, #docs, #cases (workers only in Pass 1), #verify (verifiers only in Pass 1), #review (paired post-barrier debate only), #patterns. ' +
-    'If statusDigest.pendingSteeringMessages is non-empty, read and address every user steering message via post_message BEFORE starting new phases. ' +
-    'Strict sequential lifecycle: (1) spawn @scout (role:"scout", channels:["main","intake"]) FIRST and swarm_wait until scoutDone === true; ' +
-    '(2) ONLY AFTER scoutDone === true, spawn @docs (role:"docs", channels:["main","docs","cases"]) and wait until docsDone === true; ' +
-    '(3) ONLY AFTER docsDone === true, spawn @case-1..N (role:"worker", workspace:"share", channels:["main","intake","docs","cases"]) AND spawn each verifier shard as a SEPARATE scalar swarm.add call ("verifier-1", "verifier-2", "verifier-3", ..., ceil(N/4) shards, role:"verifier", fork banned, channels:["main","intake","docs","verify"]) — NEVER pass tasks[] or n > 1 for verifiers!; ' +
-    '(4) after each shard clears Pass-1 barrier, subscribe paired case-k & verifier-v to #review only for disputed cases and let case-k respond first, then verifier-v; ALWAYS check statusDigest.concludedCases before chasing any case so you never re-ask an already-concluded case; ' +
-    '(5) once allCasesAdjudicated === true, spawn @writer (role:"writer") ONLY if candidateCount >= 1; ' +
-    '(6) after writerDone === true, spawn @patterns (role:"patterns"); ' +
-    '(7) finally post a single message starting literally with "[done] " copying ONLY exact case IDs, rootCauseKey, and defectiveAnchor values from statusDigest.concludedCases / statusDigest.caseSummaries — NEVER call isolated findings "recurring" when patterns are not established, and NEVER claim the full writer report was posted on #main (it lives in run.writerReport). ' +
+    ' Coordinate via tools: swarm (add/kill/status/channel/model), update_plan, read_board, post_message, swarm_wait, list_doc_sections, search_doc_sections (plural), and read_doc_section. ' +
+    'Valid update_plan thread IDs ONLY: "intake", "cases", "verify", "synthesize". ' +
+    'Channels: #main (concise plain-English milestones only — NO Pass-1 verdicts!), #intake, #docs, #cases (workers only in Pass 1), #verify (verifiers only in Pass 1), #review (paired post-barrier debate only), #patterns. ' +
+    'Always address statusDigest.pendingSteeringMessages via post_message before starting new work. ' +
+    'Workflow: run @scout (role:"scout") until scoutDone === true, then @docs (role:"docs") until docsDone === true, then spawn @case-1..N (role:"worker", workspace:"share", channels:["main","intake","docs","cases"]) and scalar @verifier-1..v shards (role:"verifier", fork banned, channels:["main","intake","docs","verify"]) — NEVER pass tasks[] or n > 1 for verifiers!. ' +
+    'Check statusDigest.concludedCases before opening #review; run @writer if candidateCount >= 1, then @patterns, and close with "[done] " citing ONLY exact case IDs, rootCauseKey, defectiveAnchor, and exact admitted edition labels from statusDigest.admittedEditions / statusDigest.batchSummary (never guess version numbers from memory). ' +
     'Keep posts terse and high-signal. Reserve 25% of total LLM budget for #review and @writer, and NEVER nudge peers to pick INSUFFICIENT_EVIDENCE due to budget or time pressure.'
   );
 }
@@ -1403,7 +1431,7 @@ export function buildSwarmWriterSystemPrompt() {
     'Anchor strictly on the agreed defectiveEvidenceId / defectiveAnchor (or unrefuted HIGH linter block). ' +
     'Never emit placeholders (TODO, TBD, [DRAFT, [placeholder, <insert, "explicitly resolve the", "Clarify adjacent to"), never echo missingContext (>=6 words), and never copy the original text unchanged. ' +
     'Never include literal RFC1918 private LAN IPs, username:password@ URI credentials, or ungrounded sample filenames — use clean placeholders such as ftps://<server>/<path> and ask engineering to verify folder-vs-filename semantics in engineeringVerificationQuestion. ' +
-    'Do NOT prepend [DRAFT...] to replacementText (metadata tracks verification status separately). Include nonCausalityNote when a confirmed doc defect does not explain the user reported forum symptom (e.g. third-party wrapper missing broadcasts). ' +
+    'Do NOT prepend [DRAFT...] to replacementText (metadata tracks verification status separately). Include nonCausalityNote when a confirmed doc defect does not explain the user reported forum symptom: for Ionic/Cordova intentShim wrapper questions, explain that the documentation type mismatch does not cause silent broadcasts in the Ionic intentShim plugin wrapper (do NOT mention Android 14 receiver export flags unless Android 14 is in the question or admitted guide). ' +
     'Copy originalExcerpt verbatim from the cited section block(s) and pick editType from: ' +
     `${WRITER_EDIT_TYPES.join('|')}. ` +
     'Return ONLY JSON matching {"drafts":[{"caseId":"...","defectiveEvidenceId":"E3","targetUrl":"https://techdocs.zebra.com/...#anchor","sectionHeading":"...","originalExcerpt":"verbatim source excerpt","replacementText":"concrete replacement text without [DRAFT prefix","editType":"FIX_RETURN_DESCRIPTION","engineeringVerificationQuestion":"specific check for engineering","nonCausalityNote":"optional disclaimer","writerGuidance":"1 sentence maintainer note"}]}.'
@@ -1636,7 +1664,9 @@ export function bridgeSwarmToRunRecord(
   { bundleAvailable = false } = {}
 ) {
   const anchor = swarmSnapshot?.anchor || {};
-  const messages = Array.isArray(swarmSnapshot?.messages) ? swarmSnapshot.messages : [];
+  const messages = (Array.isArray(swarmSnapshot?.messages) ? swarmSnapshot.messages : []).filter(
+    m => isPublicSwarmRecord(m)
+  );
   const members = Array.isArray(swarmSnapshot?.members) ? swarmSnapshot.members : [];
   const meta = swarmSnapshot?.meta || {};
   const bridgeState = baseMeta.bridgeState || meta.bridgeState || {};
@@ -1689,14 +1719,14 @@ export function bridgeSwarmToRunRecord(
   const headSeq = messages.reduce((max, m) => (Number(m?.seq) > max ? Number(m.seq) : max), 0);
   const runId =
     baseMeta.runId ||
+    swarmSnapshot?.linked_run_id ||
+    swarmSnapshot?.linkedRunId ||
     anchor.linked_run_id ||
     `swarm-run-${anchor.swarm_id || crypto.randomUUID().slice(0, 8)}`;
 
   // Filter out any private DM entries from llmLedger strictly!
   const rawLedger = Array.isArray(baseMeta.llmLedger || bridgeState.llmLedger)
-    ? (baseMeta.llmLedger || bridgeState.llmLedger).filter(
-        e => e && !e.private && e.subStage !== 'PRIVATE_DM'
-      )
+    ? (baseMeta.llmLedger || bridgeState.llmLedger).filter(e => isPublicSwarmRecord(e))
     : [];
 
   const isCrossModel = Boolean(
@@ -1796,6 +1826,7 @@ export function createMonitorWatchdog({
   onAlert = () => {},
 } = {}) {
   const effectiveInterval = Math.max(10, Number(intervalMs) || SWARM_RUNTIME_DEFAULTS.monitorIntervalMs);
+  const MONITOR_RESUME_RE = /@monitor\s+resume\b/i;
   let timer = null;
   let stopped = false;
   let ticking = false;
@@ -1822,9 +1853,32 @@ export function createMonitorWatchdog({
     }, effectiveInterval);
   }
 
+  function resume() {
+    stopped = false;
+    unchangedTicks = 0;
+    stallAlertsSent = 0;
+    consecutiveNoOpReplies = 0;
+    scheduleNext();
+    return { resumed: true, stopped: false };
+  }
+
   function observeMessage(msg) {
     if (!msg || !Number.isSafeInteger(msg.seq)) return { stopped: false, progressed: false };
     if (msg.seq > lastSeenSeq) lastSeenSeq = msg.seq;
+
+    if (
+      msg.agent !== 'monitor' &&
+      typeof msg.text === 'string' &&
+      MONITOR_RESUME_RE.test(msg.text)
+    ) {
+      stopped = false;
+      unchangedTicks = 0;
+      stallAlertsSent = 0;
+      consecutiveNoOpReplies = 0;
+      if (msg.seq > lastNonMonitorSeq) lastNonMonitorSeq = msg.seq;
+      scheduleNext();
+      return { stopped: false, resumed: true, progressed: true };
+    }
 
     if (
       msg.agent === 'coordinator' &&
@@ -1862,8 +1916,135 @@ export function createMonitorWatchdog({
     return { stopped: false, progressed: false };
   }
 
+  function diagnoseSpecificStall(messages, members, runningTasks) {
+    const publicMsgs = (Array.isArray(messages) ? messages : []).filter(
+      m => isPublicSwarmRecord(m) && m.agent !== 'monitor' && Number.isSafeInteger(m.seq)
+    );
+    const activeMembers = (Array.isArray(members) ? members : []).filter(
+      m => m && m.role !== 'monitor' && m.phase !== 'KILLED' && !m.paused_for_quota
+    );
+    const byName = new Map(activeMembers.map(m => [m.name, m]));
+    const lastPostSeqOf = name => {
+      const m = byName.get(name);
+      let maxSeq = Number.isSafeInteger(m?.last_post_seq) ? m.last_post_seq : 0;
+      for (const msg of publicMsgs) {
+        if (msg.agent === name && msg.seq > maxSeq) maxSeq = msg.seq;
+      }
+      return maxSeq;
+    };
+
+    // 1. Build directed "waiting on" edges (latest outgoing @mention per waiting member) & unanswered @mentions
+    const unansweredList = [];
+    const waitEdges = new Map();
+    const seenLatestBySender = new Set();
+    for (let i = publicMsgs.length - 1; i >= 0; i -= 1) {
+      const msg = publicMsgs[i];
+      if (!msg.text) continue;
+      const isLatestFromSender = !seenLatestBySender.has(msg.agent);
+      seenLatestBySender.add(msg.agent);
+      const parsed = parseMentions(msg.text);
+      const mentioned = Array.isArray(parsed.memberMentions) ? parsed.memberMentions : [];
+      if (!parsed.ok || mentioned.length === 0) continue;
+      const sender = byName.get(msg.agent);
+      for (const targetName of mentioned) {
+        if (targetName === 'all' || targetName === 'monitor' || targetName === msg.agent) continue;
+        const target = byName.get(targetName);
+        if (!target) continue;
+        if (stateOf(target) !== 'waiting' && !target.dm_reply_active) continue;
+        if (
+          isLatestFromSender &&
+          sender &&
+          stateOf(sender) === 'waiting' &&
+          !waitEdges.has(msg.agent)
+        ) {
+          waitEdges.set(msg.agent, { target: targetName, seq: msg.seq });
+        }
+        const targetLastPost = lastPostSeqOf(targetName);
+        if (targetLastPost >= msg.seq) continue;
+        if (!unansweredList.some(u => u.target === targetName)) {
+          unansweredList.push({
+            target: targetName,
+            from: msg.agent,
+            seq: msg.seq,
+            channel: msg.channel || 'main',
+          });
+        }
+      }
+    }
+
+    // 2. Detect circular wait-chain (e.g., A waiting on B while B waiting on A)
+    for (const start of waitEdges.keys()) {
+      const visited = [];
+      const visitedSet = new Set();
+      let cur = start;
+      while (cur && waitEdges.has(cur)) {
+        if (visitedSet.has(cur)) {
+          const cycleStart = visited.indexOf(cur);
+          const cycle = visited.slice(cycleStart);
+          if (cycle.length >= 2) {
+            return {
+              reason: 'CIRCULAR_WAIT_CHAIN',
+              targetMember: cycle[0],
+              cycleMembers: cycle,
+              seq: waitEdges.get(cur)?.seq || lastNonMonitorSeq,
+            };
+          }
+          break;
+        }
+        visitedSet.add(cur);
+        visited.push(cur);
+        cur = waitEdges.get(cur).target;
+      }
+    }
+
+    // 3. Detect unanswered @mention targeting a specific idle/waiting member (non-coordinator first, then coordinator)
+    const workerUnanswered = unansweredList.find(u => u.target !== 'coordinator');
+    if (workerUnanswered) {
+      return {
+        reason: 'UNANSWERED_MENTION',
+        targetMember: workerUnanswered.target,
+        from: workerUnanswered.from,
+        seq: workerUnanswered.seq,
+      };
+    }
+    const coordUnanswered = unansweredList.find(u => u.target === 'coordinator');
+    if (coordUnanswered) {
+      return {
+        reason: 'UNADDRESSED_WORKER_RESULT',
+        targetMember: 'coordinator',
+        from: coordUnanswered.from,
+        seq: coordUnanswered.seq,
+      };
+    }
+
+    // 4. Fallback: running tasks with zero active workers -> alert @coordinator
+    if (runningTasks.length > 0) {
+      const owners = [...new Set(runningTasks.map(t => t.owner || t.caseId).filter(Boolean))];
+      return {
+        reason: 'RUNNING_TASK_IDLE',
+        targetMember: 'coordinator',
+        owners,
+        runningCount: runningTasks.length,
+        seq: lastNonMonitorSeq,
+      };
+    }
+    return null;
+  }
+
   async function tick() {
-    if (stopped || ticking) return { status: stopped ? 'STOPPED' : 'BUSY' };
+    if (ticking) return { status: 'BUSY' };
+    if (stopped) {
+      // Allow @monitor resume posted while dormant to revive the watchdog on next tick check
+      const snapCheck = await getSnapshot();
+      const msgsCheck = Array.isArray(snapCheck?.messages) ? snapCheck.messages : [];
+      let resumedNow = false;
+      for (const m of msgsCheck) {
+        if (m.seq <= lastSeenSeq) continue;
+        const obs = observeMessage(m);
+        if (obs.resumed) resumedNow = true;
+      }
+      if (!resumedNow) return { status: 'STOPPED' };
+    }
     ticking = true;
     try {
       const snap = await getSnapshot();
@@ -1896,7 +2077,11 @@ export function createMonitorWatchdog({
           stateOf(m) === 'working'
       );
 
-      if (runningTasks.length === 0 || anyTaskWorkerWorking) {
+      const diagnosis = anyTaskWorkerWorking
+        ? null
+        : diagnoseSpecificStall(messages, members, runningTasks);
+
+      if (anyTaskWorkerWorking || !diagnosis) {
         unchangedTicks = 0;
         scheduleNext();
         return { status: 'HEALTHY', unchangedTicks, stallAlertsSent };
@@ -1911,12 +2096,40 @@ export function createMonitorWatchdog({
         }
         stallAlertsSent += 1;
         unchangedTicks = 0;
-        const owners = [...new Set(runningTasks.map(t => t.owner || t.caseId).filter(Boolean))];
-        const text = `[stall] @coordinator ${runningTasks.length} task(s) remain running with zero active workers since #${lastNonMonitorSeq} (${owners.slice(0, 6).join(', ')}). Alert ${stallAlertsSent}/${maxAlerts}.`;
-        await postMonitorAlert({ text, lastNonMonitorSeq, alertNumber: stallAlertsSent });
-        onAlert({ text, alertNumber: stallAlertsSent, lastNonMonitorSeq });
+        let text;
+        if (diagnosis.reason === 'CIRCULAR_WAIT_CHAIN') {
+          const mentions = diagnosis.cycleMembers.map(n => `@${n}`).join(' ');
+          text = `[stall] ${mentions} circular wait-chain detected (${diagnosis.cycleMembers.join(' ↔ ')}) with no progress since #${lastNonMonitorSeq}. Alert ${stallAlertsSent}/${maxAlerts}.`;
+        } else if (diagnosis.reason === 'UNANSWERED_MENTION') {
+          text = `[stall] @${diagnosis.targetMember} unanswered mention at #${diagnosis.seq} from @${diagnosis.from} with no progress since #${lastNonMonitorSeq}. Alert ${stallAlertsSent}/${maxAlerts}.`;
+        } else if (diagnosis.reason === 'UNADDRESSED_WORKER_RESULT') {
+          text = `[stall] @coordinator unaddressed post at #${diagnosis.seq} from @${diagnosis.from} with no progress since #${lastNonMonitorSeq}. Alert ${stallAlertsSent}/${maxAlerts}.`;
+        } else {
+          const owners = diagnosis.owners || [];
+          text = `[stall] @coordinator ${runningTasks.length} task(s) remain running with zero active workers since #${lastNonMonitorSeq} (${owners.slice(0, 6).join(', ')}). Alert ${stallAlertsSent}/${maxAlerts}.`;
+        }
+        await postMonitorAlert({
+          text,
+          lastNonMonitorSeq,
+          alertNumber: stallAlertsSent,
+          targetMember: diagnosis.targetMember,
+          stallReason: diagnosis.reason,
+        });
+        onAlert({
+          text,
+          alertNumber: stallAlertsSent,
+          lastNonMonitorSeq,
+          targetMember: diagnosis.targetMember,
+          stallReason: diagnosis.reason,
+        });
         scheduleNext();
-        return { status: 'ALERT_SENT', stallAlertsSent, text };
+        return {
+          status: 'ALERT_SENT',
+          stallAlertsSent,
+          text,
+          targetMember: diagnosis.targetMember,
+          stallReason: diagnosis.reason,
+        };
       }
 
       scheduleNext();
@@ -1931,6 +2144,7 @@ export function createMonitorWatchdog({
       if (stopped) return;
       scheduleNext();
     },
+    resume,
     tick,
     observeMessage,
     stop() {
@@ -2249,8 +2463,10 @@ function buildCoordinatorStatusDigest(swarmCtx) {
       caseId: c.id,
       verifier: cs.shardOfCase.get(c.id) || null,
       title: String(c.title || c.id).slice(0, 80),
+      edition: c.edition || '',
       editionMismatch: ds.editionMismatches.some(em => em.caseId === c.id),
     })),
+    admittedEditions: [...new Set(ds.batch.map(c => c.edition).filter(Boolean))],
     recommendedShardCount: ds.batch.length > 0 ? Math.max(1, Math.ceil(ds.batch.length / 4)) : 0,
     activeVerifiers,
     unverifiedCases,
@@ -2379,16 +2595,27 @@ export function createSwarmRuntime({
       liveSnapshotsCaptured: swarmCtx.liveSnapshotsCaptured,
       followUpCallsUsed: swarmCtx.budget.followUpCallsUsed,
       runtimeErrors: structuredClone(swarmCtx.runtimeErrors || []),
+      evidenceSnapshots: structuredClone(sh.meta?.evidenceSnapshots || []),
     };
+    const projectedMembers = structuredClone(sh.members || []).map(m => projectRosterMember(m));
+    const projectedMessages = structuredClone(sh.messages || []).map(msg =>
+      projectBoardMessage(msg, projectedMembers)
+    );
+    const linkedRunId = sh.linked_run_id || sh.anchor?.linked_run_id || null;
     return {
       swarm_id: sh.swarm_id,
       title: sh.title,
-      anchor: structuredClone(sh.anchor || { swarm_id: sh.swarm_id, status: 'RUNNING' }),
+      anchor: {
+        ...structuredClone(sh.anchor || { swarm_id: sh.swarm_id, status: 'RUNNING' }),
+        linked_run_id: linkedRunId,
+      },
+      linked_run_id: linkedRunId,
+      linkedRunId,
       read_only: Boolean(sh.read_only),
       head_seq: sh.head_seq,
       revision: sh.revision,
-      members: structuredClone(sh.members || []),
-      messages: structuredClone(sh.messages || []),
+      members: projectedMembers,
+      messages: projectedMessages,
       plan: sh.plan ? structuredClone(sh.plan) : null,
       meta: metaOut,
     };
@@ -2566,6 +2793,22 @@ export function createSwarmRuntime({
           };
           swarmCtx.shadow.revision += 1;
           scheduleEmitSnapshot(id, { immediate: true });
+        }
+        return res;
+      },
+      async setLinkedRunId(id, linkedRunId) {
+        const res =
+          typeof rs.setLinkedRunId === 'function'
+            ? await enqueueWrite(swarmCtx, () => rs.setLinkedRunId(id, linkedRunId))
+            : { ok: true };
+        if (id === swarmCtx.swarmId) {
+          swarmCtx.shadow.linked_run_id = linkedRunId || null;
+          swarmCtx.shadow.anchor = {
+            ...(swarmCtx.shadow.anchor || { swarm_id: id }),
+            linked_run_id: linkedRunId || null,
+          };
+          swarmCtx.shadow.revision += 1;
+          scheduleEmitSnapshot(id);
         }
         return res;
       },
@@ -2788,7 +3031,9 @@ export function createSwarmRuntime({
       allowedPresets: Object.keys(PROVIDER_PRESETS),
       liveWorkerCap: DEFAULT_LIVE_WORKER_CAP,
       helperCap: DEFAULT_HELPER_CAP,
-      disableHelperSpawning: true,
+      disableHelperSpawning:
+        isCaseAuditMember({ role, name: callerName }) ||
+        isVerifierOrColdRole({ role, name: callerName }),
       activeReviewPairs: swarmCtx.caseRuntimeState.activeReviewPairs,
       applyStateMutation: mutator => applyStateMutation(swarmCtx, mutator),
       docTools,
@@ -2866,6 +3111,7 @@ export function createSwarmRuntime({
       swarm_id: swarmCtx.swarmId,
       name: check.normalized,
       role,
+      isAutomatedCheck: isAutomatedCheckMember({ role, name: check.normalized }),
       added_by: addedBy,
       model: String(model || 'unknown'),
       desired_model: String(model || 'unknown'),
@@ -3417,6 +3663,14 @@ export function createSwarmRuntime({
             });
             if (intake?.admitted && typeof snap.html === 'string' && snap.html.length > 0) {
               ds.rawHtmlByUrl.set(String(intake.url || snapUrl).split('#')[0], snap.html);
+            } else if (intake && intake.admitted === false) {
+              ds.quarantinedDocs.push({
+                url: intake.url || snapUrl,
+                state: intake.state || 'VERSION_CHECK_REQUIRED',
+                officialQuarantined: true,
+                admittedAsAnswerEvidence: false,
+                archiveRedirectNotice: Boolean(intake.archiveRedirectNotice),
+              });
             }
           } catch (err) {
             const entry = normalizeErrorEntry(snap?.url, err);
@@ -3443,6 +3697,14 @@ export function createSwarmRuntime({
             });
             if (intake?.admitted && typeof fetched.html === 'string' && fetched.html.length > 0) {
               ds.rawHtmlByUrl.set(String(intake.url || fetched.url).split('#')[0], fetched.html);
+            } else if (intake && intake.admitted === false) {
+              ds.quarantinedDocs.push({
+                url: intake.url || fetched.url,
+                state: intake.state || 'VERSION_CHECK_REQUIRED',
+                officialQuarantined: true,
+                admittedAsAnswerEvidence: false,
+                archiveRedirectNotice: Boolean(intake.archiveRedirectNotice),
+              });
             }
           } catch (err) {
             const entry = normalizeErrorEntry(rawUrl, err);
@@ -3825,8 +4087,12 @@ export function createSwarmRuntime({
         caseItem.evidenceMatchLevel ||
         (caseItem.hasExactEditionEvidence ? 'EXACT_EDITION' : 'FAMILY_OR_MISSING'),
       patchNote: caseItem.patchNote || null,
+      officialQuarantined: false,
+      admittedAsAnswerEvidence: Boolean(
+        caseItem.hasExactEditionEvidence || (caseItem.evidence || []).length > 0
+      ),
       archiveRedirectNotice: Boolean(caseItem.archiveRedirectNotice),
-      archiveTargetDomain: caseItem.archiveTargetDomain || null,
+      ...(caseItem.archiveTargetDomain ? { archiveTargetDomain: caseItem.archiveTargetDomain } : {}),
       hasExactEditionEvidence: caseItem.hasExactEditionEvidence,
       ambiguousPlatform: caseItem.ambiguousPlatform,
       uninspectedSectionCount: caseItem.uninspectedSectionCount || 0,
@@ -4499,13 +4765,76 @@ export function createSwarmRuntime({
         }
       }
 
-      // Quarantine any drafts failing retry
+      // Quarantine any drafts failing retry with plain-English explanation
+      const formatDraftHoldNote = reasonCode => {
+        if (reasonCode === 'ORIGINAL_EXCERPT_NOT_VERBATIM') {
+          return 'Draft held: quote check mismatch — inspect source excerpt before editing.';
+        }
+        if (reasonCode === 'ANCHOR_MISMATCH') {
+          return 'Draft held: target section link did not match the verified source section.';
+        }
+        if (reasonCode === 'NO_DRAFT_PROVIDED') {
+          return 'Draft held: no wording edit was returned for this section.';
+        }
+        return `Draft held: automated verification check did not pass (${sanitizeVisibleDisplayText(reasonCode || 'review required', { raw: false })}).`;
+      };
       for (const qEntry of retries) {
+        const reasonCode = rejectionMap[qEntry.id] || 'REJECTED_BY_GATE';
+        const plainNote = formatDraftHoldNote(reasonCode);
         qEntry.proposedRevisionDraft = null;
+        qEntry.quarantinedDraftReason = reasonCode;
+        qEntry.quarantinedDraftNote = plainNote;
         cs.quarantinedDrafts.push({
           caseId: qEntry.id,
-          reason: rejectionMap[qEntry.id] || 'REJECTED_BY_GATE',
+          reason: reasonCode,
+          plainNote,
         });
+      }
+
+      // Build MV3-safe in-IDB Snapshot: timeline reel entries (zero external hotlinks)
+      const evidenceSnapshots = [];
+      const snapTime = formatLocalTimestamp();
+      const baseSeq = swarmCtx.shadow.head_seq || 0;
+      candidates.forEach((cEntry, sIdx) => {
+        if (cEntry.proposedRevisionDraft) {
+          const d = cEntry.proposedRevisionDraft;
+          evidenceSnapshots.push({
+            id: `snap-${cEntry.id}`,
+            kind: 'evidence_diff',
+            seq: baseSeq + sIdx + 1,
+            time: snapTime,
+            caseId: cEntry.id,
+            title: sanitizeVisibleDisplayText(cEntry.title || cEntry.id, { raw: false }),
+            productEdition: sanitizeVisibleDisplayText(cEntry.edition || '', { raw: false }),
+            sectionHeading: sanitizeVisibleDisplayText(d.sectionHeading || '', { raw: false }),
+            targetUrl: d.targetUrl || '',
+            beforeExcerpt: sanitizeVisibleDisplayText(d.originalExcerpt || '', { raw: false }),
+            afterExcerpt: sanitizeVisibleDisplayText(d.proposedWording || '', { raw: false }),
+            statusLabel: 'Suggested Doc Fix',
+            snapshotLine: `Snapshot: ${sanitizeVisibleDisplayText(cEntry.edition || '', { raw: false })} — ${sanitizeVisibleDisplayText(d.sectionHeading || cEntry.title || '', { raw: false })} (Suggested Doc Fix)`,
+            note: sanitizeVisibleDisplayText(d.engineeringVerificationQuestion || '', { raw: false }),
+          });
+        } else if (cEntry.quarantinedDraftReason) {
+          evidenceSnapshots.push({
+            id: `snap-${cEntry.id}`,
+            kind: 'draft_held',
+            seq: baseSeq + sIdx + 1,
+            time: snapTime,
+            caseId: cEntry.id,
+            title: sanitizeVisibleDisplayText(cEntry.title || cEntry.id, { raw: false }),
+            productEdition: sanitizeVisibleDisplayText(cEntry.edition || '', { raw: false }),
+            sectionHeading: sanitizeVisibleDisplayText(cEntry.evidence?.[0]?.sectionHeading || '', { raw: false }),
+            targetUrl: cEntry.evidence?.[0]?.url || '',
+            beforeExcerpt: sanitizeVisibleDisplayText((cEntry.evidence?.[0]?.facts || '').slice(0, 260), { raw: false }),
+            afterExcerpt: '',
+            statusLabel: 'Draft Held (Quote Check)',
+            snapshotLine: `Snapshot: ${sanitizeVisibleDisplayText(cEntry.edition || '', { raw: false })} — Draft held for quote check`,
+            note: cEntry.quarantinedDraftNote || formatDraftHoldNote(cEntry.quarantinedDraftReason),
+          });
+        }
+      });
+      if (evidenceSnapshots.length > 0) {
+        await swarmCtx.store.setMeta(swarmCtx.swarmId, 'evidenceSnapshots', evidenceSnapshots);
       }
 
       await swarmCtx.store.putScratchpad(swarmCtx.swarmId, 'writer', {
@@ -4516,10 +4845,14 @@ export function createSwarmRuntime({
 
       cs.writerDone = true;
       setPlanTaskStatus(swarmCtx, 'synth-writer', 'done');
+      const heldSuffix =
+        cs.quarantinedDrafts.length > 0
+          ? ` (${cs.quarantinedDrafts.map(q => q.plainNote).join('; ')})`
+          : '';
       await postSystemMessage(
         swarmCtx,
         'writer',
-        `@coordinator Writer complete: ${cs.verifiedDraftCount} verified draft(s), ${cs.quarantinedDrafts.length} quarantined.`,
+        `@coordinator Writer complete: ${cs.verifiedDraftCount} verified draft(s), ${cs.quarantinedDrafts.length} quarantined.${heldSuffix}`,
         { channel: 'main' }
       );
     } finally {
@@ -4649,7 +4982,7 @@ export function createSwarmRuntime({
     }
     await postSystemMessage(
       swarmCtx,
-      'patterns',
+      'coordinator',
       `Grounded Run Summary (authoritative; full drafts in run.writerReport): ${fullClosing}`,
       { channel: 'main' }
     );
@@ -4762,7 +5095,7 @@ export function createSwarmRuntime({
             });
             await postSystemMessage(
               swarmCtx,
-              'patterns',
+              'coordinator',
               `Grounded Run Summary (authoritative; full drafts in run.writerReport): ${groundedClosing}`,
               { channel: 'main' }
             );
@@ -5080,6 +5413,7 @@ export function createSwarmRuntime({
         swarm_id: swarmId,
         title,
         anchor: structuredClone(anchor),
+        linked_run_id: anchor?.linked_run_id || null,
         read_only: false,
         head_seq: 0,
         revision: 0,
@@ -5118,6 +5452,7 @@ export function createSwarmRuntime({
         supplementaryByCaseId: new Map(),
         docsLintSummary: [],
         scoutErrors: [],
+        quarantinedDocs: [],
         editionMismatches: [],
       },
       caseRuntimeState: {
@@ -5326,9 +5661,13 @@ export function createSwarmRuntime({
       const phaseReserve = Math.min(Math.floor(maxTotalLlmCalls * 0.5), Math.max(24, Math.ceil(maxTotalLlmCalls * 0.25)));
 
       const title = truncateWordBoundary(cleanGoal, 80);
+      const generatedSwarmId = crypto.randomUUID();
+      const linkedRunId = `swarm-run-${generatedSwarmId}`;
       const created = await realStore.createSwarm({
+        swarmId: generatedSwarmId,
         title,
         goal: cleanGoal,
+        linkedRunId,
         coordinatorModel: cfgPair.primary.model,
         providerPreset: cfgPair.primary.presetId,
         baseUrl: cfgPair.primary.baseUrl,
@@ -5336,10 +5675,11 @@ export function createSwarmRuntime({
       if (!created?.ok) return created;
 
       const swarmId = created.data.swarm_id;
+      const anchorWithLink = { ...created.data, linked_run_id: linkedRunId };
       const swarmCtx = createSwarmContext({
         swarmId,
         realStore,
-        anchor: created.data,
+        anchor: anchorWithLink,
         title,
         configSnapshot: cfgPair,
         budget: {
@@ -5610,6 +5950,7 @@ export function createSwarmRuntime({
         const runRecord = bridgeSwarmToRunRecord(
           finalSnap,
           {
+            runId: linkedRunId,
             goal: cleanGoal,
             productScope,
             allowRepeatRuns,
@@ -5627,6 +5968,13 @@ export function createSwarmRuntime({
               resolvedForumVersionsByUrl,
             },
             status: 'COMPLETED_PENDING_HUMAN_REVIEW',
+            ...(swarmCtx.docState.quarantinedDocs?.length > 0
+              ? {
+                  scoutSummary: {
+                    quarantinedDocs: structuredClone(swarmCtx.docState.quarantinedDocs),
+                  },
+                }
+              : {}),
             caseLedger: finalizedLedger,
             patterns: finalPatterns,
             executiveSummary: writerReport.executiveSummary,

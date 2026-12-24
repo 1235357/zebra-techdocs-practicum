@@ -353,10 +353,10 @@ function createStudioMockDom() {
   return { doc, byId };
 }
 
-// ---------- Preserved v0.58 Invariants Updated for v0.63.0 ----------
+// ---------- Preserved v0.58 Invariants Updated for v0.64.0 ----------
 
-test('AC-02: MV3 CSP hygiene, v0.63.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
-  assert.equal(STUDIO_VERSION, '0.63.0');
+test('AC-02: MV3 CSP hygiene, v0.64.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
+  assert.equal(STUDIO_VERSION, '0.64.0');
   assert.equal(STORAGE_PUBLIC_CONSENT_KEY, 'zebra_studio_public_consent_v1');
 
   const [html, css, uiJs, artJs, canvasJs] = await Promise.all([
@@ -367,8 +367,8 @@ test('AC-02: MV3 CSP hygiene, v0.63.0 DOM IDs, studio-art exports & Emil CSS mot
     fs.readFile(path.join(extDir, 'universe-canvas.mjs'), 'utf8'),
   ]);
 
-  assert.ok(html.includes('v0.63.0'), 'harness.html must carry literal v0.63.0 marker');
-  assert.ok(css.includes('v0.63.0'), 'console.css header must show v0.63.0');
+  assert.ok(html.includes('v0.64.0'), 'harness.html must carry literal v0.64.0 marker');
+  assert.ok(css.includes('v0.64.0'), 'console.css header must show v0.64.0');
   assert.ok(!/\sstyle\s*=/i.test(html), 'harness.html must contain zero inline style="" attributes');
   for (const [name, src] of [
     ['console-ui.mjs', uiJs],
@@ -427,7 +427,7 @@ test('AC-02: MV3 CSP hygiene, v0.63.0 DOM IDs, studio-art exports & Emil CSS mot
   assert.equal(/transition\s*:[^;]*\bbackground\s+/i.test(css), false, 'Zero transition: background shorthand allowed in console.css');
   assert.ok(css.includes('cubic-bezier(0.23, 1, 0.32, 1)'), 'Must use Emil ease-out curve');
   assert.ok(css.includes('150ms var(--ease-out)'), 'Must use 150ms Emil transition duration');
-  assert.ok(css.includes('transform: scale(0.98)'), 'Must apply tactile :active scale(0.98)');
+  assert.ok(css.includes('transform: scale(0.97)'), 'Must apply tactile :active scale(0.97)');
   assert.ok(css.includes('@media (hover: hover) and (pointer: fine)'), 'Must guard pointer hover styles');
   assert.ok(css.includes(':where(button, .btn):where(:hover:not(:disabled))'), 'Base hover must have zero specificity');
   assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'), 'Must preserve reduced-motion support');
@@ -435,10 +435,10 @@ test('AC-02: MV3 CSP hygiene, v0.63.0 DOM IDs, studio-art exports & Emil CSS mot
   assert.ok(css.includes('max-inline-size: min(230px, 100%)'), 'Select inside .btn-row must bound width cleanly');
   assert.ok(css.includes('overflow-wrap: anywhere'), 'Links and alert boxes must wrap long URLs without horizontal overflow');
 
-  assert.equal(STUDIO_ART_PALETTES.ikb.bg, '#002FA7');
-  assert.equal(STUDIO_ART_PALETTES.orange.bg, '#FF6B35');
-  assert.equal(STUDIO_ART_PALETTES.lime.bg, '#C5E803');
-  assert.equal(STUDIO_ART_PALETTES.yellow.bg, '#FFD500');
+  assert.equal(STUDIO_ART_PALETTES.ikb.bg, '#002fa7');
+  assert.equal(STUDIO_ART_PALETTES.orange.bg, '#9e3b28');
+  assert.equal(STUDIO_ART_PALETTES.lime.bg, '#155e4a');
+  assert.equal(STUDIO_ART_PALETTES.yellow.bg, '#7d5612');
 
   const { doc } = createStudioMockDom();
   for (const icon of ['bolt', 'clipboard', 'compass', 'universe', 'settings', 'expand', 'copy']) {
@@ -899,7 +899,7 @@ test('AC-02: Pure-DOM 60-Second Executive Brief renders 4 cards, zero urn links 
   const vm = renderExecutiveBriefDom(host, sampleRun, { doc, clipboard: mockClipboard });
   assert.ok(vm, 'View model must be returned');
   assert.equal(host.querySelectorAll('.exec-brief-card').length, 4, 'Must render 4 clickable takeaway cards');
-  assert.equal(host.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row list removed in v0.63.0');
+  assert.equal(host.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row list removed in v0.64.0');
 
   for (const a of host.querySelectorAll('a')) {
     assert.equal(String(a.href || '').startsWith('urn:'), false, `Found illegal urn: anchor href: ${a.href}`);

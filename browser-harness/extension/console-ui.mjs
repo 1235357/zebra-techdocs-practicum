@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v0.63.0
+// Zebra TechDocs Assistant Controller — v0.64.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -20,6 +20,7 @@ import {
   hydrateHookState,
   normalizeHookConfig,
 } from './harness-hooks.mjs';
+import * as harnessRunStoreMod from './harness-run-store.mjs';
 import {
   STAGE_ORDER,
   exportWorkspaceBundle,
@@ -27,6 +28,7 @@ import {
   openHarnessRunStore,
 } from './harness-run-store.mjs';
 import { createHarnessOrchestrator } from './agent-orchestrator.mjs';
+import * as harnessExporterMod from './harness-exporter.mjs';
 import {
   buildExecutiveBriefViewModel,
   buildHarnessCsv,
@@ -35,10 +37,12 @@ import {
   buildHarnessXlsx,
 } from './harness-exporter.mjs';
 import {
+  DEFAULT_UI_PRESET_ID,
   PROVIDER_PRESETS,
   loadProviderConfig,
   originPermissionPattern,
   probeProviderConnection,
+  resolveProviderPresetId,
   saveProviderConfig,
   validateProviderConfig,
 } from './llm-provider.mjs';
@@ -95,7 +99,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.63.0';
+export const STUDIO_VERSION = '0.64.0';
 export const VALID_VIEWS = Object.freeze(['console', 'swarm', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
 export const STORAGE_LAYOUT_KEY = 'zebra_studio_layout_v1';
@@ -109,8 +113,13 @@ export const DEFAULT_LAYOUT = Object.freeze({
   skyInspectorCollapsed: false,
   miniMapHeightPx: 260,
   swarmSplitPct: 42,
+  swarmDrawerWidthPx: 460,
   density: 'comfortable',
+  uiDensity: 'comfortable',
   fontScale: '100',
+  uiFontScale: 1,
+  colorScheme: 'system',
+  accentPreset: 'klein',
   openSections: Object.freeze({ brief: true, charts: true, patterns: true, markdown: false }),
 });
 
@@ -125,49 +134,50 @@ const SAMPLE_FRIENDLY_LABELS = Object.freeze({
   'ADHOC-sample-sn-filemgr': 'StageNow 5.10 · FileMgr XML',
 });
 
+// Variant A Qingzhi 2.0 / Midnight Ink 2.0 mineral pigments
 const THEME_CANVAS_TOKENS = Object.freeze({
   klein: Object.freeze({
-    light: Object.freeze({ brandColor: '#002fa7', paperColor: '#fdfdfb', inkColor: '#121417' }),
-    dark: Object.freeze({ brandColor: '#8ab0ff', paperColor: '#181b20', inkColor: '#eceae4' }),
+    light: Object.freeze({ brandColor: '#002fa7', paperColor: '#fffefa', inkColor: '#181715' }),
+    dark: Object.freeze({ brandColor: '#8ab0ff', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
-  orange: Object.freeze({
-    light: Object.freeze({ brandColor: '#a84a28', paperColor: '#fdfbf8', inkColor: '#161311' }),
-    dark: Object.freeze({ brandColor: '#e8957e', paperColor: '#1c1815', inkColor: '#f2ede6' }),
+  terracotta: Object.freeze({
+    light: Object.freeze({ brandColor: '#9e3b28', paperColor: '#fffefa', inkColor: '#181715' }),
+    dark: Object.freeze({ brandColor: '#e8957e', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
-  lime: Object.freeze({
-    light: Object.freeze({ brandColor: '#1f6354', paperColor: '#fbfdfc', inkColor: '#101815' }),
-    dark: Object.freeze({ brandColor: '#6fc7ae', paperColor: '#161f1c', inkColor: '#ebf2ee' }),
+  celadon: Object.freeze({
+    light: Object.freeze({ brandColor: '#155e4a', paperColor: '#fffefa', inkColor: '#181715' }),
+    dark: Object.freeze({ brandColor: '#6fc7ae', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
-  yellow: Object.freeze({
-    light: Object.freeze({ brandColor: '#8c5a18', paperColor: '#fdfcf8', inkColor: '#17140d' }),
-    dark: Object.freeze({ brandColor: '#e5be73', paperColor: '#1c1912', inkColor: '#f4f0e4' }),
+  ochre: Object.freeze({
+    light: Object.freeze({ brandColor: '#7d5612', paperColor: '#fffefa', inkColor: '#181715' }),
+    dark: Object.freeze({ brandColor: '#e5be73', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
 });
 
 export const ANALYTICS_BAR_PALETTES = Object.freeze({
   light: Object.freeze({
-    track: '#e6e6e1',
-    divider: '#c5c7c2',
-    label: '#2c3038',
-    num: '#5a606d',
+    track: '#ecebe7',
+    divider: '#c7c4c0',
+    label: '#2b2926',
+    num: '#585653',
     ikb: '#002fa7',
-    orange: '#a84a28',
-    okCol: '#1f6354',
-    limeCol: '#1f6354',
-    yellowCol: '#8c5a18',
-    neutral: '#5a606d',
+    orange: '#9e3b28',
+    okCol: '#155e4a',
+    limeCol: '#155e4a',
+    yellowCol: '#7d5612',
+    neutral: '#495163',
   }),
   dark: Object.freeze({
-    track: '#252a33',
-    divider: '#3b424f',
-    label: '#d5d7dd',
-    num: '#9ca3b0',
+    track: '#1f1e1b',
+    divider: '#393833',
+    label: '#e2e0da',
+    num: '#b9b7b2',
     ikb: '#8ab0ff',
     orange: '#e8957e',
     okCol: '#6fc7ae',
     limeCol: '#6fc7ae',
     yellowCol: '#e5be73',
-    neutral: '#9ca3b0',
+    neutral: '#b9c0ce',
   }),
 });
 
@@ -201,7 +211,7 @@ const state = {
   activeEngine: 'swarm',
   activeSwarmSnapshot: null,
   theme: 'klein',
-  scheme: 'light',
+  scheme: 'system',
   layout: { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } },
   activeRun: null,
   runsList: [],
@@ -353,6 +363,22 @@ function clampNum(v, lo, hi, fallback) {
   return Math.max(lo, Math.min(hi, n));
 }
 
+const VALID_UI_FONT_SCALES = Object.freeze([0.9, 1, 1.12, 1.25]);
+
+function normalizeUiFontScaleAndCode(raw) {
+  const numScale = Number(raw?.uiFontScale);
+  if (VALID_UI_FONT_SCALES.includes(numScale)) {
+    const code = numScale === 0.9 ? '90' : numScale === 1 ? '100' : numScale === 1.12 ? '112' : '125';
+    return { uiFontScale: numScale, fontScale: code };
+  }
+  const strCode = String(raw?.fontScale ?? '');
+  if (strCode === '90') return { uiFontScale: 0.9, fontScale: '90' };
+  if (strCode === '100') return { uiFontScale: 1, fontScale: '100' };
+  if (strCode === '112' || strCode === '115') return { uiFontScale: 1.12, fontScale: strCode };
+  if (strCode === '125') return { uiFontScale: 1.25, fontScale: '125' };
+  return { uiFontScale: DEFAULT_LAYOUT.uiFontScale, fontScale: DEFAULT_LAYOUT.fontScale };
+}
+
 export function normalizeLayoutPrefs(raw) {
   if (!raw || typeof raw !== 'object' || Number(raw.schemaVersion) !== 1) {
     return { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } };
@@ -362,12 +388,15 @@ export function normalizeLayoutPrefs(raw) {
   if (leftCol && rightCol) {
     rightCol = false;
   }
-  const density = ['compact', 'comfortable', 'detailed'].includes(raw.density)
-    ? raw.density
+  const rawDensity = raw.uiDensity ?? raw.density;
+  const density = ['compact', 'comfortable', 'detailed'].includes(rawDensity)
+    ? rawDensity
     : DEFAULT_LAYOUT.density;
-  const fontScale = ['90', '100', '115'].includes(String(raw.fontScale))
-    ? String(raw.fontScale)
-    : DEFAULT_LAYOUT.fontScale;
+  const { uiFontScale, fontScale } = normalizeUiFontScaleAndCode(raw);
+  const colorScheme = ['system', 'light', 'dark'].includes(raw.colorScheme)
+    ? raw.colorScheme
+    : DEFAULT_LAYOUT.colorScheme;
+  const accentPreset = normalizeThemeChoice(raw.accentPreset ?? raw.theme ?? DEFAULT_LAYOUT.accentPreset);
   const sec = raw.openSections && typeof raw.openSections === 'object' ? raw.openSections : {};
   return {
     schemaVersion: 1,
@@ -378,8 +407,13 @@ export function normalizeLayoutPrefs(raw) {
     skyInspectorCollapsed: Boolean(raw.skyInspectorCollapsed),
     miniMapHeightPx: Math.round(clampNum(raw.miniMapHeightPx, 180, 520, DEFAULT_LAYOUT.miniMapHeightPx)),
     swarmSplitPct: Math.round(clampNum(raw.swarmSplitPct, 28, 68, DEFAULT_LAYOUT.swarmSplitPct)),
+    swarmDrawerWidthPx: Math.round(clampNum(raw.swarmDrawerWidthPx, 320, 760, DEFAULT_LAYOUT.swarmDrawerWidthPx)),
     density,
+    uiDensity: density,
     fontScale,
+    uiFontScale,
+    colorScheme,
+    accentPreset,
     openSections: {
       brief: sec.brief !== false,
       charts: sec.charts !== false,
@@ -394,14 +428,16 @@ export function applyLayoutToDom(layout = state.layout, { save = false } = {}) {
   state.layout = norm;
   const root = globalThis.document?.documentElement;
   if (root) {
-    root.dataset.density = norm.density;
+    root.dataset.density = norm.uiDensity;
     root.dataset.fontScale = norm.fontScale;
+    root.style?.setProperty?.('--ui-font-scale', String(norm.uiFontScale));
     root.style?.setProperty?.('--console-split-pct', String(norm.consoleSplitPct));
     root.style?.setProperty?.('--sky-split-pct', String(norm.skySplitPct));
     root.style?.setProperty?.('--mini-map-height-px', String(norm.miniMapHeightPx));
     root.style?.setProperty?.('--swarm-split-pct', String(norm.swarmSplitPct));
   }
   swarmUiCtrl?.setSplitPct?.(norm.swarmSplitPct);
+  swarmUiCtrl?.setDrawerWidthPx?.(norm.swarmDrawerWidthPx);
 
   const consoleGrid = $('console-grid');
   if (consoleGrid) {
@@ -428,9 +464,11 @@ export function applyLayoutToDom(layout = state.layout, { save = false } = {}) {
   $('btn-collapse-console-right')?.setAttribute?.('aria-expanded', String(!norm.consoleRightCollapsed));
   $('btn-collapse-sky-inspector')?.setAttribute?.('aria-expanded', String(!norm.skyInspectorCollapsed));
 
-  if ($('select-density')) $('select-density').value = norm.density;
+  if ($('select-density')) $('select-density').value = norm.uiDensity;
   for (const b of document.querySelectorAll?.('[data-font-scale-choice]') || []) {
-    const active = b.dataset.fontScaleChoice === norm.fontScale;
+    const choice = b.dataset.fontScaleChoice;
+    const active = choice === norm.fontScale
+      || (choice === '115' && (norm.fontScale === '112' || norm.fontScale === '125'));
     b.setAttribute('aria-pressed', String(active));
     b.classList?.toggle?.('btn-primary', active);
   }
@@ -627,10 +665,20 @@ function makeEl(tag, className = '', text = null, doc = globalThis.document) {
 export function normalizeThemeChoice(rawTheme) {
   const val = String(rawTheme || '').trim().toLowerCase();
   if (val === 'swiss' || val === 'klein') return 'klein';
-  if (val === 'magazine' || val === 'orange') return 'orange';
-  if (val === 'forest' || val === 'lime') return 'lime';
-  if (val === 'yellow') return 'yellow';
+  if (val === 'magazine' || val === 'orange' || val === 'terracotta') return 'terracotta';
+  if (val === 'forest' || val === 'lime' || val === 'celadon') return 'celadon';
+  if (val === 'yellow' || val === 'ochre') return 'ochre';
   return 'klein';
+}
+
+function resolveEffectiveScheme(rawScheme = state.scheme) {
+  if (rawScheme === 'dark') return 'dark';
+  if (rawScheme === 'light') return 'light';
+  try {
+    return globalThis.window?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
 }
 
 export function resolveLegacyViewRoute(rawView) {
@@ -743,22 +791,27 @@ function updateTopbarProviderPill() {
   const pill = $('provider-pill');
   if (!pill) return;
   let isExternal = false;
+  let isOffline = false;
   try {
     const cfg = readProviderFormSync({ silent: true });
     isExternal = Boolean(cfg?.isExternalCloud);
+    isOffline = Boolean(cfg?.isOfflineMode);
   } catch {
     isExternal = Boolean(state.providerConfig?.isExternalCloud);
+    isOffline = Boolean(state.providerConfig?.isOfflineMode);
   }
   const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
 
   if (state.providerProbedOk === true) {
-    setStatusPill(pill, 'AI Ready', 'ok');
+    setStatusPill(pill, 'AI Connected', 'ok');
   } else if (state.providerProbedOk === false) {
     setStatusPill(pill, 'Connection Failed', 'danger');
-  } else if (!isExternal || hasKey) {
-    setStatusPill(pill, 'AI Not Checked', 'neutral');
-  } else {
+  } else if (isOffline || (!isExternal && !hasKey)) {
+    setStatusPill(pill, 'Offline Guide Check Ready', 'ok');
+  } else if (isExternal && !hasKey) {
     setStatusPill(pill, 'Set up AI Key', 'warn');
+  } else {
+    setStatusPill(pill, 'AI Connected', 'ok');
   }
 }
 
@@ -797,17 +850,29 @@ function setFieldInvalid(inputId, errorId, msg) {
 
 function readProviderFormSync({ silent = false } = {}) {
   const presetEl = $('select-provider-preset');
+  const academicEl = $('select-academic-preset');
   const baseEl = $('input-base-url');
   const modelEl = $('input-model-id');
-  const presetId = presetEl?.value || 'campus_c3dgx0';
+  const academicChoice = resolveProviderPresetId($('select-academic-preset')?.value || '');
+  const primaryChoice = resolveProviderPresetId($('select-provider-preset')?.value || '');
+  const presetId = (academicChoice && Object.prototype.hasOwnProperty.call(PROVIDER_PRESETS, academicChoice))
+    ? academicChoice
+    : (Object.prototype.hasOwnProperty.call(PROVIDER_PRESETS, primaryChoice) ? primaryChoice : DEFAULT_UI_PRESET_ID);
   const preset = PROVIDER_PRESETS[presetId];
-  const baseUrl = String(baseEl?.value ?? preset?.baseUrl ?? '').trim();
-  const model = String(modelEl?.value ?? preset?.defaultModel ?? '').trim();
 
   if (!silent) {
     clearFieldInvalid('input-base-url', 'err-base-url');
     clearFieldInvalid('input-model-id', 'err-model-id');
   }
+
+  if (preset?.isOfflineMode) {
+    return validateProviderConfig({ presetId: 'no_ai_key' });
+  }
+
+  const rawBaseVal = String(baseEl?.value || '').trim();
+  const rawModelVal = String(modelEl?.value || '').trim();
+  const baseUrl = rawBaseVal || String(preset?.baseUrl || '').trim();
+  const model = rawModelVal || String(preset?.defaultModel || '').trim();
 
   if (!baseUrl) {
     if (!silent) setFieldInvalid('input-base-url', 'err-base-url', 'API Base URL is required.');
@@ -923,9 +988,10 @@ export function getUniverseControllersForTest() {
 }
 
 function pushThemeToUniverseCanvases() {
+  const effScheme = resolveEffectiveScheme(state.scheme);
   const tokens =
-    THEME_CANVAS_TOKENS[state.theme]?.[state.scheme] || THEME_CANVAS_TOKENS.klein.light;
-  const payload = { scheme: state.scheme, ...tokens };
+    THEME_CANVAS_TOKENS[state.theme]?.[effScheme] || THEME_CANVAS_TOKENS.klein.light;
+  const payload = { scheme: effScheme, ...tokens };
   miniUniverseCtrl?.setTheme(payload);
   fullUniverseCtrl?.setTheme(payload);
 }
@@ -1339,7 +1405,8 @@ async function loadLocalPref(key, fallback) {
 
 function applyAppearance({ theme = state.theme, scheme = state.scheme, save = true } = {}) {
   state.theme = normalizeThemeChoice(theme);
-  state.scheme = scheme === 'dark' ? 'dark' : 'light';
+  state.scheme = ['system', 'light', 'dark'].includes(scheme) ? scheme : 'system';
+  state.layout = { ...state.layout, colorScheme: state.scheme, accentPreset: state.theme };
   if (globalThis.document?.documentElement) {
     document.documentElement.dataset.theme = state.theme;
     document.documentElement.dataset.scheme = state.scheme;
@@ -1354,6 +1421,7 @@ function applyAppearance({ theme = state.theme, scheme = state.scheme, save = tr
 
   if (save) {
     persistLocalPref(STORAGE_APPEARANCE_KEY, { theme: state.theme, scheme: state.scheme });
+    persistLocalPref(STORAGE_LAYOUT_KEY, state.layout);
   }
   pushThemeToUniverseCanvases();
   renderLegionTopologySvg(state.activeRun);
@@ -1361,6 +1429,7 @@ function applyAppearance({ theme = state.theme, scheme = state.scheme, save = tr
     const patterns = synthesizeCrossCasePatterns(state.activeRun.caseLedger, state.activeRun.humanReviews);
     renderAnalyticsChartsSvg(state.activeRun, patterns);
   }
+  swarmUiCtrl?.refreshMeta?.();
 }
 
 function setWorkbenchMode(mode) {
@@ -1565,6 +1634,15 @@ function verifyReadyToLaunchOrPrompt(
   }
 
   const apiKey = String($('input-api-key')?.value || '').trim();
+  if (cfg.isOfflineMode) {
+    navigateToView('settings');
+    $('select-provider-preset')?.focus?.();
+    setProviderAlert(
+      `${capturedContextLabel}. Offline Quick Guide Check is active — choose Google Gemini or OpenAI above and enter an API key to run full AI analysis (or use Quick Guide Check for $0 offline linting).`,
+      'warn'
+    );
+    return null;
+  }
   if (cfg.isExternalCloud && !apiKey) {
     navigateToView('settings');
     const keyEl = $('input-api-key');
@@ -1681,35 +1759,35 @@ export function renderSingleAnswerCardDom(
 // ---------- Collapsed Advanced Diagnostics (Settings Card 4) ----------
 
 export function stageVisualPalette(status, isCurrent, scheme = state.scheme) {
-  const dark = scheme === 'dark';
+  const dark = resolveEffectiveScheme(scheme) === 'dark';
   if (status === 'COMPLETED') {
     return dark
-      ? { fill: '#152924', stroke: '#6fc7ae', fg: '#d9f4ec', badgeBg: '#1c3730' }
-      : { fill: '#eaf4f0', stroke: '#1f6354', fg: '#15473c', badgeBg: '#d7eae3' };
+      ? { fill: '#152822', stroke: '#6fc7ae', fg: '#d9f4ec', badgeBg: '#1c3730' }
+      : { fill: '#edf6f3', stroke: '#155e4a', fg: '#155e4a', badgeBg: '#d7eae3' };
   }
   if (status === 'RUNNING' || status === 'IN_FLIGHT' || isCurrent) {
     return dark
-      ? { fill: '#1b2538', stroke: '#8ab0ff', fg: '#e1ebff', badgeBg: '#23324d' }
-      : { fill: '#ebf0fc', stroke: '#002fa7', fg: '#001d6b', badgeBg: '#d7e2fa' };
+      ? { fill: '#212b3d', stroke: '#8ab0ff', fg: '#e1ebff', badgeBg: '#23324d' }
+      : { fill: '#ebf0fc', stroke: '#002fa7', fg: '#001f75', badgeBg: '#d7e2fa' };
   }
   if (status === 'PAUSED') {
     return dark
-      ? { fill: '#2e2415', stroke: '#e5be73', fg: '#faecc8', badgeBg: '#3f311c' }
-      : { fill: '#fbf4e4', stroke: '#8c5a18', fg: '#6c4410', badgeBg: '#f4e5c4' };
+      ? { fill: '#2d2314', stroke: '#e5be73', fg: '#faecc8', badgeBg: '#3f311c' }
+      : { fill: '#f8f3e7', stroke: '#7d5612', fg: '#7d5612', badgeBg: '#efe5cc' };
   }
   if (status === 'OUTCOME_UNKNOWN' || status === 'FAILED') {
     return dark
-      ? { fill: '#331d17', stroke: '#e8957e', fg: '#fce1d9', badgeBg: '#452820' }
-      : { fill: '#fbeee8', stroke: '#a84a28', fg: '#82361b', badgeBg: '#f5dcd1' };
+      ? { fill: '#301b16', stroke: '#e8957e', fg: '#fce1d9', badgeBg: '#452820' }
+      : { fill: '#faf1ef', stroke: '#9e3b28', fg: '#9e3b28', badgeBg: '#f3ddd8' };
   }
   if (status === 'SKIPPED') {
     return dark
-      ? { fill: '#1c2027', stroke: '#757d8c', fg: '#c4cad4', badgeBg: '#252a33' }
-      : { fill: '#f3f3ef', stroke: '#767980', fg: '#2c3038', badgeBg: '#e6e6e1' };
+      ? { fill: '#1f1e1b', stroke: '#7d7a73', fg: '#e2e0da', badgeBg: '#2b2a26' }
+      : { fill: '#f5f4f1', stroke: '#85827c', fg: '#2b2926', badgeBg: '#ecebe7' };
   }
   return dark
-    ? { fill: '#181b20', stroke: '#757d8c', fg: '#eceae4', badgeBg: '#1c2027' }
-    : { fill: '#fdfdfb', stroke: '#767980', fg: '#121417', badgeBg: '#f3f3ef' };
+    ? { fill: '#161513', stroke: '#7d7a73', fg: '#f4f3ef', badgeBg: '#1f1e1b' }
+    : { fill: '#fffefa', stroke: '#85827c', fg: '#181715', badgeBg: '#f5f4f1' };
 }
 
 function renderStageTelemetry(run) {
@@ -1754,8 +1832,8 @@ function renderLegionTopologySvg(run) {
   if (!wrap) return;
   clearChildren(wrap);
 
-  const isDark = state.scheme === 'dark';
-  const lineCol = isDark ? '#9ca3b0' : '#5a606d';
+  const isDark = resolveEffectiveScheme(state.scheme) === 'dark';
+  const lineCol = isDark ? '#b9b7b2' : '#585653';
   const loopCol = isDark ? '#8ab0ff' : '#002fa7';
 
   const svg = makeSvgEl('svg', {
@@ -2010,7 +2088,7 @@ function applyCrossFilter({ disposition = null, answerability = null, product = 
 }
 
 function renderHorizontalBarSvg(title, rows, total) {
-  const pal = ANALYTICS_BAR_PALETTES[state.scheme === 'dark' ? 'dark' : 'light'];
+  const pal = ANALYTICS_BAR_PALETTES[resolveEffectiveScheme(state.scheme)];
   const card = makeEl('div', 'chart-card');
   card.appendChild(makeEl('h3', '', title));
 
@@ -2146,7 +2224,7 @@ function renderAnalyticsChartsSvg(run, patterns) {
   if (!ledger.length) return;
 
   const total = patterns.totalUniqueCases || ledger.length;
-  const pal = ANALYTICS_BAR_PALETTES[state.scheme === 'dark' ? 'dark' : 'light'];
+  const pal = ANALYTICS_BAR_PALETTES[resolveEffectiveScheme(state.scheme)];
 
   const decisionSum =
     patterns.reviewCandidateCount + patterns.noChangeCount + patterns.unresolvedCount;
@@ -2559,10 +2637,22 @@ export function renderExecutiveBriefDom(
   }
 
   const headerBar = makeEl('div', 'exec-brief-header', null, doc);
-  if (!vm.isBuiltinShowcase) {
+  const isRecordedSwarmRun = Boolean(
+    run?.isRecordedSwarmStudy ||
+    run?.isRecordedSwarmRun ||
+    String(run?.runId || '').startsWith('swarm-run-')
+  );
+  if (isRecordedSwarmRun) {
+    headerBar.appendChild(makeEl('span', 'pill pill-info', 'Recorded Team Audit', doc));
+  } else if (!vm.isBuiltinShowcase) {
     headerBar.appendChild(makeEl('span', 'pill pill-info', `Analysis ${vm.runIdShort}`, doc));
   }
-  headerBar.appendChild(makeEl('span', 'pill', sanitizeVisibleDisplayText(vm.modelLabel), doc));
+  const cleanModelLabel = sanitizeVisibleDisplayText(vm.modelLabel);
+  if (!isRecordedSwarmRun || cleanModelLabel !== 'Recorded Team Audit Replay') {
+    headerBar.appendChild(makeEl('span', 'pill', cleanModelLabel, doc));
+  } else {
+    headerBar.appendChild(makeEl('span', 'pill', 'Offline Team Replay · 9 Cases', doc));
+  }
   headerBar.appendChild(makeEl('span', 'pill pill-ok', sanitizeVisibleDisplayText(vm.operatingCostBadge), doc));
   summaryEl.appendChild(headerBar);
 
@@ -2578,34 +2668,120 @@ export function renderExecutiveBriefDom(
     summaryEl.appendChild(takeawaysGrid);
   }
 
-  // Clickable phrasing-only KPI cards (strict valid HTML: only <span> children inside <button>)
-  const cardsGrid = makeEl('div', 'exec-brief-cards', null, doc);
-  for (const card of vm.cards || []) {
-    const btn = makeEl('button', 'exec-brief-card', null, doc);
-    btn.type = 'button';
-    btn.dataset.cardId = card.id;
-    const isPressed =
-      (card.id === 'outcome-2-ready' && state.caseAnswerabilityFilter === 'COMPLETE') ||
-      (card.id === 'outcome-1-action' && state.caseFilter === 'DOCUMENTATION_REVIEW_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL') ||
-      (card.id === 'negative-controls' && state.caseFilter === 'NO_CHANGE_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL');
-    btn.setAttribute('aria-pressed', String(isPressed));
-    btn.appendChild(makeEl('span', 'eyebrow', sanitizeVisibleDisplayText(card.eyebrow), doc));
-    btn.appendChild(makeEl('span', 'exec-brief-val', sanitizeVisibleDisplayText(card.value), doc));
-    btn.appendChild(makeEl('span', 'exec-brief-title', sanitizeVisibleDisplayText(card.title), doc));
-    btn.appendChild(makeEl('span', 'muted', sanitizeVisibleDisplayText(card.detail), doc));
-    btn.addEventListener('click', () => {
-      if (card.id === 'outcome-2-ready') {
-        applyCrossFilter({ answerability: 'COMPLETE', focusCases: true });
-      } else if (card.id === 'outcome-1-action') {
-        applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true });
-      } else if (card.id === 'negative-controls') {
-        applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true });
-      } else {
+  // 4 Scannable Plain-English Outcome Cards (strict valid HTML: phrasing-only <span> children inside <button>)
+  const ledger = Array.isArray(run?.caseLedger) ? run.caseLedger : [];
+  const reviews = Array.isArray(run?.humanReviews) ? run.humanReviews : [];
+  const patSummary = synthesizeCrossCasePatterns(ledger, reviews);
+  const effList = ledger.map((c) => ({ c, eff: safeComputeEffective(c, reviews) }));
+  const fixCount = effList.filter((x) => x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE').length;
+  const readyCompleteCount = effList.filter(
+    (x) => x.c.answerability === 'COMPLETE' && x.eff.effectiveDisposition !== 'UNRESOLVED'
+  ).length;
+  const partialCitedCount = effList.filter(
+    (x) => x.c.answerability === 'PARTIAL' && x.eff.effectiveDisposition !== 'UNRESOLVED'
+  ).length;
+  const infoCount = effList.filter((x) => x.eff.effectiveDisposition === 'UNRESOLVED').length;
+
+  const establishedPatterns = (patSummary.patterns || []).filter(
+    (p) => p.patternScope !== 'NO_PATTERN_ESTABLISHED'
+  );
+  const establishedPatternCount =
+    Number(patSummary.establishedCandidatePatterns) || establishedPatterns.length;
+  const singleCaseFindingsCount = Math.max(
+    0,
+    (patSummary.patterns?.length || 0) - establishedPatterns.length
+  );
+  const topPatternTitles = [
+    ...new Set(
+      establishedPatterns
+        .map((p) => sanitizeVisibleDisplayText(formatHumanPatternRow(p).themeLabel))
+        .filter(Boolean)
+    ),
+  ].slice(0, 3);
+
+  const vmCardById = new Map((vm.cards || []).map((card) => [card.id, card]));
+  const vmFixes = vmCardById.get('outcome-1-action');
+  const vmReplies = vmCardById.get('outcome-2-ready');
+  const totalCases = ledger.length;
+  const readyCardValue =
+    readyCompleteCount > 0 || partialCitedCount === 0
+      ? `${readyCompleteCount} / ${totalCases}`
+      : (vmReplies?.value ?? `${readyCompleteCount} / ${totalCases}`);
+  const readyCardDetail =
+    readyCompleteCount > 0 && partialCitedCount > 0
+      ? `+ ${partialCitedCount} partial cited ${partialCitedCount === 1 ? 'reply' : 'replies'} · Verified against exact-version guides.`
+      : readyCompleteCount > 0
+      ? `${readyCompleteCount} question${readyCompleteCount === 1 ? '' : 's'} answered directly from exact-version guides.`
+      : partialCitedCount > 0
+      ? `${partialCitedCount} partial cited ${partialCitedCount === 1 ? 'reply' : 'replies'} verified against exact-version guides.`
+      : 'Inspect open questions below for follow-up guidance.';
+
+  const fourCards = [
+    {
+      id: 'top-recurring-patterns',
+      tone: 'tone-patterns',
+      eyebrow: '1. Cross-Case Patterns',
+      value: String(establishedPatternCount),
+      title: 'Generalized Writer Rules',
+      detail: establishedPatternCount > 0
+        ? topPatternTitles.join(' · ')
+        : singleCaseFindingsCount > 0
+        ? `0 recurring (≥2 cases) · ${singleCaseFindingsCount} single-case ${singleCaseFindingsCount === 1 ? 'finding' : 'findings'}`
+        : 'No repeated wording issue across multiple questions in this run.',
+      pressed: false,
+      onClick: () => {
         const det = $('details-report-patterns');
         if (det) det.open = true;
         det?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-      }
-    });
+      },
+    },
+    {
+      id: 'outcome-1-action',
+      tone: 'tone-fixes',
+      eyebrow: '2. Suggested Doc Fixes',
+      value: vmFixes?.value ?? String(fixCount),
+      title: 'Before → After Edits',
+      detail: vmFixes?.detail || (fixCount > 0
+        ? `${fixCount} guide section${fixCount === 1 ? '' : 's'} with copy-paste edit & engineering check.`
+        : 'All reviewed guides were already clear.'),
+      pressed: state.caseFilter === 'DOCUMENTATION_REVIEW_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL',
+      onClick: () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true }),
+    },
+    {
+      id: 'outcome-2-ready',
+      tone: 'tone-replies',
+      eyebrow: '3. Ready Cited Replies',
+      value: readyCardValue,
+      title: 'Verified Developer Answers',
+      detail: readyCardDetail,
+      pressed: state.caseAnswerabilityFilter === 'COMPLETE',
+      onClick: () => applyCrossFilter({ answerability: 'COMPLETE', focusCases: true }),
+    },
+    {
+      id: 'needs-device-info',
+      tone: 'tone-info',
+      eyebrow: '4. Needs Device Info / Timed Out',
+      value: String(infoCount),
+      title: 'Follow-Up or Retry Needed',
+      detail: infoCount > 0
+        ? `${infoCount} question${infoCount === 1 ? '' : 's'} missing version details or timed out during check.`
+        : 'Zero unresolved or timed-out questions.',
+      pressed: state.caseFilter === 'UNRESOLVED' && state.caseAnswerabilityFilter === 'ALL',
+      onClick: () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true }),
+    },
+  ];
+
+  const cardsGrid = makeEl('div', 'exec-brief-cards report-outcome-grid', null, doc);
+  for (const card of fourCards) {
+    const btn = makeEl('button', `exec-brief-card report-outcome-card ${card.tone}`, null, doc);
+    btn.type = 'button';
+    btn.dataset.cardId = card.id;
+    btn.setAttribute('aria-pressed', String(card.pressed));
+    btn.appendChild(makeEl('span', 'eyebrow report-outcome-eyebrow', sanitizeVisibleDisplayText(card.eyebrow), doc));
+    btn.appendChild(makeEl('span', 'exec-brief-val report-outcome-val', sanitizeVisibleDisplayText(card.value), doc));
+    btn.appendChild(makeEl('span', 'exec-brief-title report-outcome-title', sanitizeVisibleDisplayText(card.title), doc));
+    btn.appendChild(makeEl('span', 'muted report-outcome-detail', sanitizeVisibleDisplayText(card.detail), doc));
+    btn.addEventListener('click', card.onClick);
     cardsGrid.appendChild(btn);
   }
   summaryEl.appendChild(cardsGrid);
@@ -2621,7 +2797,7 @@ export function renderPatternsAndExports(run) {
   if (summaryEl) clearChildren(summaryEl);
 
   const hasRun = Boolean(run && Array.isArray(run.caseLedger));
-  for (const btnId of ['btn-export-html', 'btn-export-md', 'btn-export-csv', 'btn-export-xlsx', 'btn-export-json']) {
+  for (const btnId of ['btn-print-pdf-brief', 'btn-export-html', 'btn-export-md', 'btn-export-csv', 'btn-export-xlsx', 'btn-export-json']) {
     const b = $(btnId);
     if (b) b.disabled = !hasRun;
   }
@@ -3108,17 +3284,33 @@ export function renderCaseCards(run) {
     REOPEN_DOC_REVIEW: 'Reopened for Review',
   };
 
+  const formatHumanCaseCardTitle = (c) => {
+    const raw = sanitizeVisibleDisplayText(c?.title || c?.question || 'Developer Question')
+      .replace(/^\s*(?:F-[0-9a-f]{6,16}|ADHOC-(?:real|sample)-[A-Za-z0-9_-]+|SHOW-[A-Za-z0-9_-]+)\s*[:·—–-]?\s*/i, '')
+      .trim();
+    const prodSlug = getCaseProductSlug(c);
+    const prodLabel = prodSlug ? (HUMAN_PRODUCT_LABELS[prodSlug] || '') : '';
+    const edLabel = sanitizeVisibleDisplayText(formatHumanEditionLabel(c?.edition) || '').trim();
+    const base = raw || 'Developer Question';
+    if (prodLabel && !base.toLowerCase().includes(prodLabel.toLowerCase())) {
+      const prefix = edLabel && edLabel.toLowerCase().includes(prodLabel.toLowerCase()) ? edLabel : (edLabel ? `${prodLabel} ${edLabel}` : prodLabel);
+      return `${prefix} · ${base}`;
+    }
+    return base;
+  };
+
   for (const c of slice) {
     const disp = formatHumanDisposition(c._eff.effectiveDisposition);
     const card = makeEl('article', 'case-card');
     card.dataset.caseId = c.id;
+    const humanCardTitle = formatHumanCaseCardTitle(c);
 
     const hdr = makeEl('div', 'case-card-header');
     const selectLbl = makeEl('label', 'case-select-label');
     const selCb = makeEl('input', '');
     selCb.type = 'checkbox';
     selCb.checked = state.selectedCaseIds.has(c.id);
-    selCb.setAttribute('aria-label', `Select ${sanitizeVisibleDisplayText(c.title || 'question')}`);
+    selCb.setAttribute('aria-label', `Select ${humanCardTitle}`);
     selCb.addEventListener('change', () => {
       if (selCb.checked) state.selectedCaseIds.add(c.id);
       else state.selectedCaseIds.delete(c.id);
@@ -3126,7 +3318,7 @@ export function renderCaseCards(run) {
     });
     selectLbl.appendChild(selCb);
     selectLbl.appendChild(
-      makeEl('span', 'case-title', sanitizeVisibleDisplayText(c.title || 'Developer Question'))
+      makeEl('span', 'case-title', humanCardTitle)
     );
     hdr.appendChild(selectLbl);
 
@@ -3306,14 +3498,23 @@ export function renderCaseCards(run) {
       diffGrid.appendChild(propCol);
 
       dBox.appendChild(diffGrid);
-      dBox.appendChild(
+      const engQText = sanitizeVisibleDisplayText(
+        c.proposedRevisionDraft.engineeringVerificationQuestion || c.proposedRevisionDraft.engineeringQuestion || ''
+      );
+      if (engQText) {
+        dBox.appendChild(
+          makeEl('p', 'muted', `Confirm with Engineering: ${engQText}`)
+        );
+      }
+      card.appendChild(dBox);
+    } else if (c.draftHoldReason || c.quoteMismatchHold || /ORIGINAL_EXCERPT_NOT_VERBATIM/i.test(String(c.gateReason || ''))) {
+      card.appendChild(
         makeEl(
-          'p',
-          'muted',
-          `Confirm with Engineering: ${sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion || '')}`
+          'div',
+          'alert-box alert-warn',
+          'Draft held: quote check mismatch — inspect source excerpt before editing TechDocs.'
         )
       );
-      card.appendChild(dBox);
     }
 
     // Collapsed verified source quotes
@@ -3791,21 +3992,46 @@ function renderRunHistoryOptions(selectedRunId = null) {
   if (!sel) return;
   clearChildren(sel);
 
+  const effSelectedId = selectedRunId || state.activeRun?.runId || BUILTIN_SHOWCASE_RUN_ID;
   const showcaseOpt = makeEl('option', '', `${BUILTIN_SHOWCASE_LABEL} (Built-in)`);
   showcaseOpt.value = BUILTIN_SHOWCASE_RUN_ID;
-  if (selectedRunId === BUILTIN_SHOWCASE_RUN_ID || (!selectedRunId && state.activeRun?.isBuiltinShowcase)) {
+  if (effSelectedId === BUILTIN_SHOWCASE_RUN_ID) {
     showcaseOpt.selected = true;
   }
   sel.appendChild(showcaseOpt);
 
+  const seenRunIds = new Set([BUILTIN_SHOWCASE_RUN_ID]);
+  const activeRun = state.activeRun;
+  const isActiveRecorded = Boolean(
+    activeRun &&
+    !activeRun.isBuiltinShowcase &&
+    (activeRun.isRecordedSwarmStudy ||
+      activeRun.isRecordedSwarmRun ||
+      String(activeRun.runId || '').startsWith('swarm-run-'))
+  );
+  if (isActiveRecorded && !state.runsList.some((r) => r.runId === activeRun.runId)) {
+    const n = activeRun.caseLedger?.length || 0;
+    const recOpt = makeEl('option', '', `Recorded Team Audit (${n} ${n === 1 ? 'Case' : 'Cases'})`);
+    recOpt.value = activeRun.runId;
+    if (effSelectedId === activeRun.runId) recOpt.selected = true;
+    sel.appendChild(recOpt);
+    seenRunIds.add(activeRun.runId);
+  }
+
   for (const r of state.runsList) {
-    const st = formatHumanRunStatus(r.status);
+    if (!r?.runId || seenRunIds.has(r.runId)) continue;
+    seenRunIds.add(r.runId);
     const n = r.caseLedger?.length || 0;
-    const opt = makeEl('option', '', `${r.runId.slice(0, 8)} · ${st.label} (${n} question${n === 1 ? '' : 's'})`);
+    const isRec = Boolean(r.isRecordedSwarmStudy || r.isRecordedSwarmRun || String(r.runId || '').startsWith('swarm-run-'));
+    const label = isRec
+      ? `Recorded Team Audit (${n} ${n === 1 ? 'Case' : 'Cases'})`
+      : `${r.runId.slice(0, 8)} · ${formatHumanRunStatus(r.status).label} (${n} question${n === 1 ? '' : 's'})`;
+    const opt = makeEl('option', '', label);
     opt.value = r.runId;
-    if (r.runId === selectedRunId) opt.selected = true;
+    if (r.runId === effSelectedId) opt.selected = true;
     sel.appendChild(opt);
   }
+  sel.value = effSelectedId;
   sel.disabled = Boolean(state.runningRunId || state.activeRun?.status === 'RUNNING');
 }
 
@@ -4456,7 +4682,7 @@ export function resetStudioStateForTest() {
   state.activeEngine = 'swarm';
   state.activeSwarmSnapshot = null;
   state.theme = 'klein';
-  state.scheme = 'light';
+  state.scheme = 'system';
   state.layout = { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } };
   state.activeRun = null;
   state.runsList = [];
@@ -4579,6 +4805,105 @@ export async function initConsole({
   renderHumanStepperDom($('human-stepper'), $('live-progress-sentence'), null);
   updateUniverseGraphs();
 
+function isPrivateDmRecord(rec) {
+  if (!rec || typeof rec !== 'object') return false;
+  return (
+    rec.private === true ||
+    rec.kind === 'dm' ||
+    rec.role === 'user_dm' ||
+    rec.role === 'assistant_dm' ||
+    rec.subStage === 'PRIVATE_DM'
+  );
+}
+
+function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
+  if (!snapshot || typeof snapshot !== 'object') return null;
+  const publicMsgs = (Array.isArray(snapshot.messages) ? snapshot.messages : []).filter((m) => !isPrivateDmRecord(m));
+  const rawTasks = Array.isArray(snapshot.plan?.tasks)
+    ? snapshot.plan.tasks
+    : (snapshot.plan?.tasks && typeof snapshot.plan.tasks === 'object'
+      ? Object.entries(snapshot.plan.tasks).map(([owner, desc], i) => ({
+          id: `case-${i + 1}`,
+          title: String(desc || owner),
+          owner,
+          status: 'done',
+        }))
+      : []);
+  const caseTasks = rawTasks.filter((t) => String(t.owner || '').startsWith('case-') || String(t.thread || '') === 'cases');
+  const sourceTasks = caseTasks.length ? caseTasks : rawTasks.slice(0, 9);
+  if (!sourceTasks.length) return null;
+
+  const inferSlug = (txt) => {
+    const s = String(txt || '').toLowerCase();
+    if (s.includes('datawedge') || s.includes('softscan') || s.includes('dw-')) return 'datawedge';
+    if (s.includes('stagenow') || s.includes('filemgr') || s.includes('sn-')) return 'stagenow';
+    if (s.includes('enterprise browser') || s.includes('enterprise-browser') || s.includes('buttonbar')) return 'enterprise-browser';
+    if (s.includes('xamarin') || s.includes('maui')) return 'emdk-for-xamarin';
+    if (s.includes('emdk')) return 'emdk-for-android';
+    if (s.includes('home screen') || s.includes('ehs')) return 'ehs';
+    return 'datawedge';
+  };
+
+  const caseLedger = sourceTasks.map((t, idx) => {
+    const owner = String(t.owner || `case-${idx + 1}`);
+    const relMsgs = publicMsgs.filter((m) => m.agent === owner || (Array.isArray(m.brief_targets) && m.brief_targets.includes(owner)));
+    const combined = `${t.title || ''} ${relMsgs.map((m) => m.summaryText || m.text || '').join(' ')}`;
+    const prod = inferSlug(combined);
+    const hasFix = /DOCUMENTATION_REVIEW_CANDIDATE|Suggested doc fix|mismatch|unclear|missing|proposed/i.test(combined);
+    const hasNoChange = /NO_CHANGE_CANDIDATE|No doc change|DIRECT_AND_COMPLETE|already clear/i.test(combined);
+    const disp = hasFix ? 'DOCUMENTATION_REVIEW_CANDIDATE' : hasNoChange ? 'NO_CHANGE_CANDIDATE' : 'UNRESOLVED';
+    const urlMatch = combined.match(/https:\/\/techdocs\.zebra\.com\/[^\s<>)"']+/i);
+    const forumMatch = combined.match(/https:\/\/developer\.zebra\.com\/[^\s<>)"']+/i);
+    const diffMsg = relMsgs.find((m) => m.diff || (m.originalExcerpt && m.proposedWording));
+    const bestMsg = relMsgs.find((m) => m.agent === owner && m.kind !== 'brief') || relMsgs[0];
+    const cleanTitle = sanitizeVisibleDisplayText(t.title || `${HUMAN_PRODUCT_LABELS[prod] || prod} Question ${idx + 1}`)
+      .replace(/^\s*(?:F-[0-9a-f]{6,16}|ADHOC-(?:real|sample)-[A-Za-z0-9_-]+)\s*[:·—–-]?\s*/i, '')
+      .trim();
+    const answerText = sanitizeVisibleDisplayText(bestMsg?.summaryText || bestMsg?.text || 'Verified during recorded Swarm audit.').slice(0, 420);
+    const evidence = urlMatch
+      ? [{ id: `ev-${idx + 1}`, url: urlMatch[0], sectionHeading: cleanTitle, sourceEdition: HUMAN_PRODUCT_LABELS[prod] || prod, facts: answerText }]
+      : [];
+    return {
+      id: String(t.id || `SWARM-CASE-${idx + 1}`),
+      title: cleanTitle || `Question ${idx + 1}`,
+      product: prod,
+      reportedProduct: HUMAN_PRODUCT_LABELS[prod] || prod,
+      edition: HUMAN_PRODUCT_LABELS[prod] || prod,
+      forum_url: forumMatch ? forumMatch[0] : `urn:zebra-adhoc:swarm-${idx + 1}`,
+      question: cleanTitle,
+      finalDisposition: disp,
+      answerability: disp === 'UNRESOLVED' ? 'INSUFFICIENT' : 'COMPLETE',
+      hasExactEditionEvidence: Boolean(urlMatch),
+      evidenceMatchLevel: urlMatch ? 'EXACT_EDITION' : 'FAMILY_OR_MISSING',
+      primaryTheme: disp === 'DOCUMENTATION_REVIEW_CANDIDATE' ? 'CONTRACT_TERMINOLOGY_CONSISTENCY' : (disp === 'NO_CHANGE_CANDIDATE' ? 'NO_DOCUMENTATION_CHANGE_NEEDED' : 'UNRESOLVED_EVIDENCE_GAP'),
+      cautiousAnswer: answerText,
+      evidence,
+      verifiedClaims: evidence.length ? [{ text: answerText, citations: [{ evidenceId: evidence[0].id, url: evidence[0].url, quote: answerText.slice(0, 80), valid: true }] }] : [],
+      proposedRevisionDraft: diffMsg
+        ? {
+            sectionHeading: String(diffMsg.diff?.sectionHeading || cleanTitle),
+            originalExcerpt: String(diffMsg.diff?.originalExcerpt || diffMsg.originalExcerpt || ''),
+            proposedWording: String(diffMsg.diff?.proposedWording || diffMsg.proposedWording || ''),
+            engineeringVerificationQuestion: String(diffMsg.diff?.engineeringQuestion || ''),
+          }
+        : null,
+    };
+  });
+
+  return {
+    runId: String(linkedRunId || snapshot.anchor?.swarm_id || 'recorded-swarm-run'),
+    status: 'COMPLETED_PENDING_HUMAN_REVIEW',
+    goal: sanitizeVisibleDisplayText(typeof snapshot.plan?.goal === 'object' ? snapshot.plan.goal.line : (snapshot.plan?.goal || snapshot.goal || 'Swarm verification study')),
+    isRecordedSwarmRun: true,
+    createdAt: snapshot.anchor?.created_at || new Date().toISOString(),
+    caseLedger,
+    humanReviews: [],
+    patterns: synthesizeCrossCasePatterns(caseLedger, []),
+    llmLedger: [],
+    swarmSummary: { swarmId: snapshot.anchor?.swarm_id || '' },
+  };
+}
+
   // Mount 4-tab Swarm Workspace null-safely (legacy MockDOMs omit #swarm-view-root)
   swarmUiCtrl?.dispose?.();
   const swarmRoot = $('swarm-view-root');
@@ -4589,11 +4914,21 @@ export async function initConsole({
         runtime: swarmRuntimeProxy,
         providerPresets: PROVIDER_PRESETS,
         initialSplitPct: state.layout.swarmSplitPct,
+        initialDrawerWidthPx: state.layout.swarmDrawerWidthPx,
         isViewActive: () => state.activeView === 'swarm',
         lifecycleSignal: uiLifecycleController.signal,
-        getPrimaryModelLabel: () => state.providerConfig?.model || $('input-model-id')?.value || 'Primary model',
+        getPrimaryModelLabel: () => state.providerConfig?.isOfflineMode ? 'Quick Guide Check (No Key)' : (state.providerConfig?.model || $('input-model-id')?.value || 'Primary model'),
         getVerifierModelLabel: () => readVerifierConfigForRun().label,
         getEngineValue: () => $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm'),
+        getLinkedRun: (rid) => {
+          if (rid && state.activeRun?.runId === rid) return state.activeRun;
+          if (rid && typeof harnessRunStoreMod.getSeededRun === 'function') {
+            const seeded = harnessRunStoreMod.getSeededRun(rid);
+            if (seeded) return seeded;
+          }
+          return state.activeRun;
+        },
+        getColorScheme: () => state.scheme,
         onEngineChange: (nextEngine) => {
           state.activeEngine = nextEngine === 'pipeline' ? 'pipeline' : 'swarm';
           const sel = $('select-audit-engine');
@@ -4606,6 +4941,10 @@ export async function initConsole({
         onSplitChange: (pct, save) => {
           state.dirtyBeforeHydration.layout = true;
           applyLayoutToDom({ ...state.layout, swarmSplitPct: Math.round(pct) }, { save: Boolean(save) });
+        },
+        onDrawerWidthChange: (px, save) => {
+          state.dirtyBeforeHydration.layout = true;
+          applyLayoutToDom({ ...state.layout, swarmDrawerWidthPx: Math.round(px) }, { save: Boolean(save) });
         },
         onRequestSiteAccess: (origins) => {
           // Synchronous user-gesture chrome.permissions.request invocation (zero await prior!)
@@ -4653,21 +4992,55 @@ export async function initConsole({
           if (state.isPageUnloading) return;
           state.activeSwarmSnapshot = snap || null;
           updateSwarmNavBadge(snap || null);
+          const linkedId = snap?.meta?.linked_run_id || snap?.anchor?.linked_run_id || snap?.linked_run_id || null;
+          if (linkedId && !state.runningRunId && state.activeRun?.runId !== linkedId) {
+            const seeded =
+              harnessRunStoreMod.getSeededRun?.(linkedId) ||
+              harnessRunStoreMod.getSeededRecordedRun?.(linkedId) ||
+              null;
+            if (seeded) {
+              applyRunToUi(seeded).catch(() => {});
+            }
+          }
         },
         onStartNewAudit: () => {
           navigateToView('console');
           setWorkbenchMode('batch');
         },
-        onJumpToReports: async (linkedRunId) => {
+        onJumpToReports: async (linkedRunId, swarmSnapshot = null) => {
           navigateToView('reports');
-          if (linkedRunId && state.activeRun?.runId !== linkedRunId && typeof globalThis.indexedDB !== 'undefined') {
+          if (linkedRunId && state.activeRun?.runId === linkedRunId) return;
+          let found = null;
+          if (linkedRunId && typeof harnessRunStoreMod.resolveHarnessRunById === 'function') {
+            try {
+              found = await harnessRunStoreMod.resolveHarnessRunById(
+                linkedRunId,
+                typeof globalThis.indexedDB !== 'undefined' ? globalThis.indexedDB : undefined
+              );
+            } catch {
+              found = null;
+            }
+          }
+          if (!found && linkedRunId && typeof globalThis.indexedDB !== 'undefined') {
             const runStore = await openHarnessRunStore(indexedDB);
             try {
-              const found = await runStore.getRun(linkedRunId);
-              if (found) await applyRunToUi(found);
+              found = await runStore.getRun(linkedRunId);
             } finally {
               runStore.close();
             }
+          }
+          if (!found && linkedRunId) {
+            found =
+              harnessRunStoreMod.getSeededRun?.(linkedRunId) ||
+              harnessRunStoreMod.getSeededRecordedRun?.(linkedRunId) ||
+              null;
+          }
+          if (!found) {
+            const snap = swarmSnapshot || state.activeSwarmSnapshot;
+            if (snap) found = synthesizeLinkedRunFromSwarmSnapshot(snap, linkedRunId);
+          }
+          if (found) {
+            await applyRunToUi(found);
           }
         },
       })
@@ -4884,14 +5257,39 @@ export async function initConsole({
 
   $('select-density')?.addEventListener('change', () => {
     state.dirtyBeforeHydration.layout = true;
-    applyLayoutToDom({ ...state.layout, density: $('select-density').value }, { save: true });
+    const nextD = $('select-density').value;
+    applyLayoutToDom({ ...state.layout, density: nextD, uiDensity: nextD }, { save: true });
   });
   for (const btn of document.querySelectorAll('[data-font-scale-choice]')) {
     btn.addEventListener('click', () => {
       state.dirtyBeforeHydration.layout = true;
-      applyLayoutToDom({ ...state.layout, fontScale: btn.dataset.fontScaleChoice }, { save: true });
+      const choice = btn.dataset.fontScaleChoice;
+      let nextScale = Number(btn.dataset.uiFontScale) || 1;
+      let nextCode = choice || '100';
+      if (choice === '115' && state.layout.uiFontScale === 1.12) {
+        nextScale = 1.25;
+        nextCode = '125';
+      } else if (choice === '115') {
+        nextScale = 1.12;
+        nextCode = '112';
+      } else if (choice === '90') {
+        nextScale = 0.9;
+        nextCode = '90';
+      } else {
+        nextScale = 1;
+        nextCode = '100';
+      }
+      applyLayoutToDom({ ...state.layout, fontScale: nextCode, uiFontScale: nextScale }, { save: true });
     });
   }
+
+  const launchSwarmRecordedPreview = () => {
+    state.dirtyBeforeHydration.nav = true;
+    navigateToView('swarm');
+    swarmUiCtrl?.triggerPreviewRecorded?.();
+  };
+  $('btn-preview-swarm-sample')?.addEventListener('click', launchSwarmRecordedPreview);
+  $('btn-load-swarm-preview-batch')?.addEventListener('click', launchSwarmRecordedPreview);
 
   for (const [secId, key] of [
     ['details-report-brief', 'brief'],
@@ -5150,24 +5548,48 @@ export async function initConsole({
   $('select-provider-preset')?.addEventListener('change', () => {
     state.dirtyBeforeHydration.provider = true;
     state.providerProbedOk = null;
+    if ($('select-academic-preset')) $('select-academic-preset').value = '';
     const preset = PROVIDER_PRESETS[$('select-provider-preset').value];
     if (preset) {
-      $('input-base-url').value = preset.baseUrl;
-      $('input-model-id').value = preset.defaultModel;
+      if ($('input-base-url')) $('input-base-url').value = preset.baseUrl;
+      if ($('input-model-id')) $('input-model-id').value = preset.isOfflineMode ? '' : preset.defaultModel;
       clearFieldInvalid('input-base-url', 'err-base-url');
       clearFieldInvalid('input-model-id', 'err-model-id');
-      if (preset.requiresTlsTrustNote) {
+      if (preset.isOfflineMode) {
         setProviderAlert(
-          'Note: Local HTTPS gateway requires a trusted root certificate. Prefer the campus lab endpoint unless installed.',
-          'warn'
+          'Offline Quick Guide Check is active ($0/month). No API key needed — choose Google Gemini or OpenAI when ready for full AI audits.',
+          'ok'
         );
       } else if (preset.isExternalCloud) {
         setProviderAlert(
-          'Paste your API key above (stored in browser memory only) and click Test Connection.',
+          'Paste your personal API key above (stored in temporary browser memory only) and click Test Connection.',
           'muted'
         );
       } else {
         setProviderAlert('Provider updated. Click Save Connection or Test Connection.', 'muted');
+      }
+    }
+    updateTopbarProviderPill();
+    swarmUiCtrl?.refreshMeta?.();
+  });
+
+  $('select-academic-preset')?.addEventListener('change', () => {
+    state.dirtyBeforeHydration.provider = true;
+    state.providerProbedOk = null;
+    const academicId = resolveProviderPresetId($('select-academic-preset')?.value || '');
+    const preset = PROVIDER_PRESETS[academicId];
+    if (preset) {
+      if ($('input-base-url')) $('input-base-url').value = preset.baseUrl;
+      if ($('input-model-id')) $('input-model-id').value = preset.defaultModel;
+      clearFieldInvalid('input-base-url', 'err-base-url');
+      clearFieldInvalid('input-model-id', 'err-model-id');
+      if (preset.requiresTlsTrustNote) {
+        setProviderAlert(
+          'Note: Local HTTPS gateway requires a trusted root certificate. Prefer an HTTP local gateway or HTTPS cloud provider unless installed.',
+          'warn'
+        );
+      } else {
+        setProviderAlert('Academic / custom endpoint selected. Click Save Connection or Test Connection.', 'muted');
       }
     }
     updateTopbarProviderPill();
@@ -5213,16 +5635,18 @@ export async function initConsole({
   $('btn-save-provider')?.addEventListener('click', async () => {
     try {
       const cfg = readProviderFormSync();
-      const key = $('input-api-key').value;
+      const key = cfg.isOfflineMode ? '' : $('input-api-key').value;
       const saved = await saveProviderConfig(cfg, key);
       state.providerConfig = saved.config;
       state.apiKey = key.trim();
       updateTopbarProviderPill();
       setProviderAlert(
-        saved.config.isExternalCloud
+        saved.config.isOfflineMode
+          ? 'Saved Offline Quick Guide Check mode ($0/month local browser check, no API key stored).'
+          : saved.config.isExternalCloud
           ? `Saved connection (${saved.config.model}). Only public, scrubbed Zebra forum and TechDocs text is sent.`
           : `Saved connection (${saved.config.model}).`,
-        saved.config.isExternalCloud ? 'ok' : 'ok'
+        'ok'
       );
     } catch (err) {
       setProviderAlert(err.message, 'danger');
@@ -5232,6 +5656,12 @@ export async function initConsole({
   $('btn-probe-provider')?.addEventListener('click', async () => {
     try {
       const cfg = readProviderFormSync();
+      if (cfg.isOfflineMode) {
+        state.providerProbedOk = null;
+        updateTopbarProviderPill();
+        setProviderAlert('Offline Quick Guide Check is ready ($0/month, no network AI call needed). Select Google Gemini or OpenAI to test an AI key.', 'ok');
+        return;
+      }
       const granted = await requestOriginsFromGesture([cfg.originPattern]);
       if (!granted) {
         setProviderAlert('Site permission was declined for this AI provider.', 'warn');
@@ -5574,6 +6004,14 @@ export async function initConsole({
       await loadBuiltinShowcaseAction();
       return;
     }
+    const seeded =
+      harnessRunStoreMod.getSeededRun?.(id) ||
+      harnessRunStoreMod.getSeededRecordedRun?.(id) ||
+      null;
+    if (seeded) {
+      await applyRunToUi(seeded);
+      return;
+    }
     const runStore = await openHarnessRunStore(indexedDB);
     try {
       const r = await runStore.getRun(id);
@@ -5583,12 +6021,43 @@ export async function initConsole({
     }
   });
 
-  // Exports
+  // Exports + 2-Page Print / Save PDF Executive Brief
+  $('btn-print-pdf-brief')?.addEventListener('click', () => {
+    if (!state.activeRun) return;
+    const printBuilder =
+      harnessExporterMod.buildHarnessPrintExecutiveBriefHtml ||
+      harnessExporterMod.buildHarnessPrintBriefHtml ||
+      null;
+    if (typeof printBuilder === 'function') {
+      const html = printBuilder(state.activeRun, { theme: state.theme, colorScheme: 'light' });
+      triggerDownload(
+        `zebra-techdocs-executive-brief-${state.activeRun.runId.slice(0, 8)}.html`,
+        html,
+        'text/html;charset=utf-8'
+      );
+      showTransientToast('Exported 2-page print-ready Executive Brief.');
+      return;
+    }
+    if (typeof globalThis.window?.print === 'function') {
+      globalThis.window.print();
+      return;
+    }
+    const html = buildHarnessEditorialHtmlReport(state.activeRun, {
+      theme: state.theme,
+      colorScheme: 'light',
+    });
+    triggerDownload(
+      `zebra-techdocs-executive-brief-${state.activeRun.runId.slice(0, 8)}.html`,
+      html,
+      'text/html;charset=utf-8'
+    );
+  });
+
   $('btn-export-html')?.addEventListener('click', () => {
     if (!state.activeRun) return;
     const html = buildHarnessEditorialHtmlReport(state.activeRun, {
       theme: state.theme,
-      colorScheme: state.scheme,
+      colorScheme: resolveEffectiveScheme(state.scheme),
     });
     triggerDownload(`zebra-techdocs-report-${state.activeRun.runId.slice(0, 8)}.html`, html, 'text/html;charset=utf-8');
   });
@@ -5938,22 +6407,45 @@ export async function initConsole({
     });
   }
 
+  if (globalThis.window?.matchMedia) {
+    try {
+      const darkMq = globalThis.window.matchMedia('(prefers-color-scheme: dark)');
+      darkMq?.addEventListener?.(
+        'change',
+        () => {
+          if (state.scheme === 'system') {
+            pushThemeToUniverseCanvases();
+            renderLegionTopologySvg(state.activeRun);
+            if (state.activeRun?.caseLedger) {
+              const patterns = synthesizeCrossCasePatterns(state.activeRun.caseLedger, state.activeRun.humanReviews);
+              renderAnalyticsChartsSvg(state.activeRun, patterns);
+            }
+            swarmUiCtrl?.refreshMeta?.();
+          }
+        },
+        { signal: uiLifecycleController.signal }
+      );
+    } catch {}
+  }
+
   onPhase1Ready?.();
 
   // ===== PHASE 2: ASYNC HYDRATION (RESPECTS dirtyBeforeHydration FLAGS) =====
   const [savedApp, savedHooks, savedConsent, savedLayout, loadedProvider] = await Promise.all([
-    loadPrefFn(STORAGE_APPEARANCE_KEY, { theme: 'klein', scheme: 'light' }),
+    loadPrefFn(STORAGE_APPEARANCE_KEY, { theme: 'klein', scheme: 'system' }),
     loadPrefFn(STORAGE_HOOK_CFG_KEY, {}),
     loadPrefFn(STORAGE_PUBLIC_CONSENT_KEY, false),
     loadPrefFn(STORAGE_LAYOUT_KEY, DEFAULT_LAYOUT),
     loadProviderFn(),
   ]);
 
-  if (!state.dirtyBeforeHydration.appearance) {
-    applyAppearance({ ...savedApp, save: false });
-  }
   if (!state.dirtyBeforeHydration.layout) {
     applyLayoutToDom(savedLayout, { save: false });
+  }
+  if (!state.dirtyBeforeHydration.appearance) {
+    const hydratedTheme = savedApp?.theme ?? state.layout.accentPreset ?? 'klein';
+    const hydratedScheme = savedApp?.scheme ?? state.layout.colorScheme ?? 'system';
+    applyAppearance({ theme: hydratedTheme, scheme: hydratedScheme, save: false });
   }
 
   state.hookConfig = normalizeHookConfig(savedHooks);
@@ -5967,9 +6459,17 @@ export async function initConsole({
   state.providerConfig = loadedProvider.config;
   state.apiKey = loadedProvider.apiKey;
   if (!state.dirtyBeforeHydration.provider) {
-    if ($('select-provider-preset')) $('select-provider-preset').value = state.providerConfig.presetId;
-    if ($('input-base-url')) $('input-base-url').value = state.providerConfig.baseUrl;
-    if ($('input-model-id')) $('input-model-id').value = state.providerConfig.model;
+    const pid = state.providerConfig.presetId || DEFAULT_UI_PRESET_ID;
+    const isPrimary = pid === 'no_ai_key' || pid === 'google_gemini' || pid === 'openai_api';
+    if ($('select-provider-preset')) {
+      $('select-provider-preset').value = isPrimary ? pid : 'no_ai_key';
+    }
+    if ($('select-academic-preset')) {
+      const uiAcademicVal = pid === 'custom_openai' ? 'custom_openai' : (isPrimary ? '' : (state.providerConfig.requiresTlsTrustNote ? 'academic_https' : 'academic_http'));
+      $('select-academic-preset').value = uiAcademicVal;
+    }
+    if ($('input-base-url')) $('input-base-url').value = state.providerConfig.baseUrl || '';
+    if ($('input-model-id')) $('input-model-id').value = state.providerConfig.isOfflineMode ? '' : (state.providerConfig.model || '');
     if ($('input-api-key')) $('input-api-key').value = state.apiKey;
   }
   updateTopbarProviderPill();

@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Zebra TechDocs Assistant",
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
   "short_name": "TechDocs Helper",
-  "version": "0.63.0",
+  "version": "0.64.0",
   "minimum_chrome_version": "120",
-  "description": "Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, and spot docs that need clearer wording locally in your browser.",
+  "description": "__MSG_extensionDescription__",
+  "author": "Zhentong Ye",
+  "homepage_url": "https://1235357.github.io/",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -23,7 +26,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Open Zebra TechDocs Assistant",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
@@ -43,18 +46,18 @@
         "default": "Alt+Shift+Y",
         "mac": "Alt+Shift+Y"
       },
-      "description": "Open Zebra TechDocs Assistant"
+      "description": "__MSG_actionTitle__"
     },
     "open-studio-tab": {
       "suggested_key": {
         "default": "Alt+Shift+H",
         "mac": "Alt+Shift+H"
       },
-      "description": "Open Zebra TechDocs Assistant in a full tab"
+      "description": "__MSG_openStudioTabDescription__"
     }
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://api.openai.com https://generativelanguage.googleapis.com; frame-src 'none'; base-uri 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://api.openai.com https://generativelanguage.googleapis.com; frame-src 'none'; base-uri 'none'"
   },
   "optional_host_permissions": [
     "http://c3dgx0.cs.northwestern.edu/*",

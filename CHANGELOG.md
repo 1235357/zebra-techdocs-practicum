@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.64.0] — 2026-12-24
+
+### Added
+- **Canonical `晴纸 2.0` (`Sunlit Paper 2.0`) & `午夜墨 2.0` (`Midnight Ink 2.0`) Design System (`extension/tokens/sunlit-paper.json`, `fonts/*`, `_locales/en/messages.json`, `console.css`, `popup.{html,css,js}`, `studio-art.mjs`)**: Adopted Variant A archival cotton paper (`#fbfaf8`/`#fffefa`/`#f5f4f1`/`#ecebe7`) and mineral printmaking pigments (IKB, Terracotta, Celadon Pine, Ochre, Slate, Prussian, Blueprint, Plum) with WCAG 1.4.11 `--line-ui` (`>= 3.0:1`), `Match System` color scheme, 3 self-hosted offline `.woff2` variable fonts (`Newsreader`, `Atkinson Hyperlegible Next`, `Atkinson Hyperlegible Mono` + OFL licenses) under `font-src 'self'`, MV3 `_locales/en/messages.json` i18n, calm status-hero popup, and regenerated Variant A icons with zero neon/Tailwind hexes.
+- **1:1 Native `/swarm` Parity & Honest Automated Check Separation (`extension/swarm/*`, `harness-run-store.mjs`)**: Separated deterministic checks (`scout`, `docs`, `patterns`, `monitor`) as `Automated Check` stages (`isAutomatedCheck: true`), emitted canonical 3-key `plan.json` + 4-key `swarm.json` + map-keyed `members.json` exports with backward-compatible legacy array imports, added `read_board{status:true}` / `read_board{channel:"*"}` / `swarm.channel{op:"list", topic}`, upgraded zero-token `createMonitorWatchdog` with targeted `@member` stall pings & `@monitor resume`, added MV3-safe `Snapshot:` diff reel, and bridged `Swarm` ↔ `Report & Replies` via `linked_run_id` with empty-IDB seeded lookup and strict DM exclusion.
+- **Plain-English Client UX, Universal `"可大可小"`, Live `Knowledge Universe` & Manager-Ready Exports (`extension/swarm/swarm-ui.mjs`, `universe-canvas.mjs`, `console-ui.mjs`, `harness.html`, `harness-exporter.mjs`)**: Dual-layer `summaryText`/`rawText` board sanitization, clean left `Conversation` (zero brief prompts), `Simple View` vs `Developer Log`, chat-bubble Member Drawer, default `Knowledge Universe` constellation in Swarm `Graph` + Overview strip, global `A−/A/A+`, Density, Reset Layout, Collapse/Maximize, `<=110px` mobile header + `Swarm | Chat` switcher, neutral `No AI Key` / `Gemini` / `OpenAI` Settings defaults, 4 scannable Report cards, 12 plain-English spreadsheet columns, 2-page print/PDF executive brief, and all 5 r4 honesty fixes.
+- **Exact-61 Deterministic Store Packaging (`build_cws_release.py`, `check_version_parity.py`, `LOAD-UNPACKED.md`, Vercel Portal Tab 4)**: Bundled the 8 offline token/font/locale files (`53 -> 61` ZIP entries), enabled `default_locale: "en"` + `__MSG_*__` + `font-src 'self'` across CWS Pure and Firefox MV3 builds, regenerated Variant A mineral icons (`preserve_icons=False`), synced neutral `no_ai_key` / `google_gemini` store defaults, rewrote `LOAD-UNPACKED.md` and Portal Tab 4 in plain English, and advanced `check_version_parity.py` to `0.64.0`.
+
+---
+
 ## [0.63.0] — 2026-12-24
 
 ### Added

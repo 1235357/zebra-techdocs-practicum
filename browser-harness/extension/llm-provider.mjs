@@ -3,47 +3,84 @@
 
 export const DEFAULT_CAMPUS_MODEL = 'nvidia/Qwen3.8-Flash-Next-FP4-Local';
 export const DEFAULT_CAMPUS_BASE_URL = 'http://c3dgx0.cs.northwestern.edu:8000/v1';
+export const DEFAULT_UI_PRESET_ID = 'no_ai_key';
+export const PRIMARY_PROVIDER_PRESET_IDS = Object.freeze([
+  'no_ai_key',
+  'google_gemini',
+  'openai_api',
+]);
+export const ACADEMIC_CUSTOM_PRESET_IDS = Object.freeze([
+  'custom_openai',
+  'campus_c3dgx0',
+  'campus_alt_https',
+]);
+export const ACADEMIC_PRESET_ALIASES = Object.freeze({
+  academic_http: 'campus_c3dgx0',
+  academic_https: 'campus_alt_https',
+});
+
+export function resolveProviderPresetId(rawId) {
+  const key = String(rawId || '').trim();
+  if (Object.prototype.hasOwnProperty.call(ACADEMIC_PRESET_ALIASES, key)) {
+    return ACADEMIC_PRESET_ALIASES[key];
+  }
+  return key;
+}
 
 export const PROVIDER_PRESETS = Object.freeze({
-  campus_c3dgx0: Object.freeze({
-    id: 'campus_c3dgx0',
-    label: 'Northwestern Campus vLLM (c3dgx0:8000 · Live Simulation)',
-    baseUrl: DEFAULT_CAMPUS_BASE_URL,
-    defaultModel: DEFAULT_CAMPUS_MODEL,
+  no_ai_key: Object.freeze({
+    id: 'no_ai_key',
+    label: 'No AI Key (Quick Guide Check · $0/mo Local)',
+    baseUrl: '',
+    defaultModel: 'local-guide-check',
     requiresTlsTrustNote: false,
     isExternalCloud: false,
+    isOfflineMode: true,
   }),
   google_gemini: Object.freeze({
     id: 'google_gemini',
-    label: 'Google Gemini API (OpenAI-Compatible · Client API Key)',
+    label: 'Google Gemini (Recommended · Personal API Key)',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     defaultModel: 'gemini-2.5-flash',
     requiresTlsTrustNote: false,
     isExternalCloud: true,
+    isOfflineMode: false,
   }),
   openai_api: Object.freeze({
     id: 'openai_api',
-    label: 'OpenAI API (HTTPS · Client API Key)',
+    label: 'OpenAI (GPT · Personal API Key)',
     baseUrl: 'https://api.openai.com/v1',
     defaultModel: 'gpt-4.1-mini',
     requiresTlsTrustNote: false,
     isExternalCloud: true,
-  }),
-  campus_alt_https: Object.freeze({
-    id: 'campus_alt_https',
-    label: 'Campus Alt HTTPS (192.168.51.18:19443 · Needs Local Caddy CA Trust)',
-    baseUrl: 'https://192.168.51.18:19443/v1',
-    defaultModel: DEFAULT_CAMPUS_MODEL,
-    requiresTlsTrustNote: true,
-    isExternalCloud: false,
+    isOfflineMode: false,
   }),
   custom_openai: Object.freeze({
     id: 'custom_openai',
-    label: 'Custom Campus / Local / OpenAI Endpoint',
+    label: 'Custom OpenAI-Compatible Endpoint',
     baseUrl: 'http://127.0.0.1:8000/v1',
     defaultModel: DEFAULT_CAMPUS_MODEL,
     requiresTlsTrustNote: false,
     isExternalCloud: false,
+    isOfflineMode: false,
+  }),
+  campus_c3dgx0: Object.freeze({
+    id: 'campus_c3dgx0',
+    label: 'Academic Research Endpoint (HTTP)',
+    baseUrl: DEFAULT_CAMPUS_BASE_URL,
+    defaultModel: DEFAULT_CAMPUS_MODEL,
+    requiresTlsTrustNote: false,
+    isExternalCloud: false,
+    isOfflineMode: false,
+  }),
+  campus_alt_https: Object.freeze({
+    id: 'campus_alt_https',
+    label: 'Academic Research Endpoint (HTTPS · Local CA Trust)',
+    baseUrl: 'https://192.168.51.18:19443/v1',
+    defaultModel: DEFAULT_CAMPUS_MODEL,
+    requiresTlsTrustNote: true,
+    isExternalCloud: false,
+    isOfflineMode: false,
   }),
 });
 
@@ -88,10 +125,28 @@ export function canSendApiKeyToEndpoint(baseUrl) {
 }
 
 export function validateProviderConfig(input = {}) {
-  const presetId = Object.prototype.hasOwnProperty.call(PROVIDER_PRESETS, input?.presetId)
-    ? input.presetId
+  const resolvedInputPreset = resolveProviderPresetId(input?.presetId);
+  const presetId = Object.prototype.hasOwnProperty.call(PROVIDER_PRESETS, resolvedInputPreset)
+    ? resolvedInputPreset
     : 'campus_c3dgx0';
   const preset = PROVIDER_PRESETS[presetId];
+  if (preset.isOfflineMode) {
+    const temperature = input?.temperature === undefined ? 0 : Number(input.temperature);
+    const maxTokens = input?.maxTokens === undefined ? 2400 : Number(input.maxTokens);
+    const timeoutMs = input?.timeoutMs === undefined ? 60000 : Number(input.timeoutMs);
+    return {
+      presetId: 'no_ai_key',
+      baseUrl: '',
+      model: String(input?.model || preset.defaultModel || 'local-guide-check').trim(),
+      temperature: Number.isFinite(temperature) && temperature >= 0 && temperature <= 0.2 ? temperature : 0,
+      maxTokens: Number.isInteger(maxTokens) && maxTokens >= 64 && maxTokens <= 8192 ? maxTokens : 2400,
+      timeoutMs: Number.isInteger(timeoutMs) && timeoutMs >= 5000 && timeoutMs <= 120000 ? timeoutMs : 60000,
+      originPattern: null,
+      isExternalCloud: false,
+      isOfflineMode: true,
+      requiresTlsTrustNote: false,
+    };
+  }
   const rawBaseUrl = String(input?.baseUrl ?? preset.baseUrl).trim().replace(/\/+$/, '');
   if (!isPermittedEndpointUrl(rawBaseUrl)) {
     throw new Error(
@@ -125,6 +180,7 @@ export function validateProviderConfig(input = {}) {
     originPattern: `${u.protocol}//${u.hostname}/*`,
     isExternalCloud:
       u.hostname === 'api.openai.com' || u.hostname === 'generativelanguage.googleapis.com',
+    isOfflineMode: false,
     requiresTlsTrustNote: u.hostname === '192.168.51.18' && u.port === '19443',
   };
 }
@@ -153,9 +209,9 @@ export async function loadProviderConfig({
   }
   let config;
   try {
-    config = validateProviderConfig(saved || {});
+    config = validateProviderConfig(saved || { presetId: DEFAULT_UI_PRESET_ID });
   } catch {
-    config = validateProviderConfig({});
+    config = validateProviderConfig({ presetId: DEFAULT_UI_PRESET_ID });
   }
   return { config, apiKey };
 }
@@ -169,7 +225,7 @@ export async function saveProviderConfig(
   } = {}
 ) {
   const config = validateProviderConfig(rawConfig);
-  const trimmedKey = String(rawApiKey || '').trim();
+  const trimmedKey = config.isOfflineMode ? '' : String(rawApiKey || '').trim();
   if (trimmedKey && !canSendApiKeyToEndpoint(config.baseUrl)) {
     throw new Error(
       'Refusing to store or send an API key for plaintext HTTP outside localhost/127.0.0.1. Leave API key blank for campus HTTP endpoint or switch to HTTPS.'
@@ -415,6 +471,16 @@ export async function probeProviderConnection({
     throw new Error('Explicit consent is required before probing the model endpoint.');
   }
   const validated = validateProviderConfig(config);
+  if (validated.isOfflineMode) {
+    return {
+      state: 'OFFLINE_READY',
+      endpoint: '',
+      configuredModel: validated.model,
+      availableModels: [],
+      elapsedMs: 0,
+      inferenceRun: false,
+    };
+  }
   const headers = buildAuthHeaders(validated.baseUrl, apiKey, false);
   const started = performance.now();
   try {
@@ -540,6 +606,9 @@ export async function invokeChatCompletion({
       ? { ...(config || {}), model: modelOverride.trim() }
       : config;
   const validated = validateProviderConfig(effectiveInputConfig);
+  if (validated.isOfflineMode) {
+    throw new Error('No AI key configured. Select Google Gemini, OpenAI, or a custom endpoint in Settings to run full AI analysis.');
+  }
   const headers = buildAuthHeaders(validated.baseUrl, apiKey, true);
   const effectiveMaxTokens = maxTokens ?? validated.maxTokens;
   if (!Number.isInteger(effectiveMaxTokens) || effectiveMaxTokens < 64 || effectiveMaxTokens > 8192) {

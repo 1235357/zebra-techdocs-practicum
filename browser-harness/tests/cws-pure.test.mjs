@@ -33,21 +33,36 @@ function assertPngIhdrDimensions(filePath, expectedSize) {
   assert.equal(buf.readUInt32BE(20), expectedSize, `Unexpected PNG height in ${filePath}`);
 }
 
+const BANNED_NEON_HEXES = [
+  /#ff6b35\b/i,
+  /#c5e803\b/i,
+  /#ffd500\b/i,
+  /#2563eb\b/i,
+  /#60a5fa\b/i,
+  /#eff6ff\b/i,
+  /#172554\b/i,
+];
+
 function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '0.63.0');
-  assert.equal(manifest.name, 'Zebra TechDocs Assistant');
+  assert.equal(manifest.version, '0.64.0');
+  assert.equal(manifest.default_locale, 'en');
+  assert.equal(manifest.name, '__MSG_extensionName__');
+  assert.equal(manifest.description, '__MSG_extensionDescription__');
   assert.equal(manifest.action?.default_popup, 'popup.html');
+  assert.equal(manifest.action?.default_title, '__MSG_actionTitle__');
   assert.equal(manifest.key, undefined);
   assert.equal(manifest.host_permissions, undefined);
   assert.deepEqual(manifest.optional_host_permissions, EXPECTED_OPT_HOSTS);
   assert.deepEqual(manifest.options_ui, { page: 'harness.html', open_in_tab: true });
   assert.equal(manifest.commands?._execute_action?.suggested_key?.default, 'Alt+Shift+Y');
-  assert.equal(manifest.commands?._execute_action?.description, 'Open Zebra TechDocs Assistant');
+  assert.equal(manifest.commands?._execute_action?.description, '__MSG_actionTitle__');
   assert.equal(manifest.commands?.['open-studio-tab']?.suggested_key?.default, 'Alt+Shift+H');
+  assert.equal(manifest.commands?.['open-studio-tab']?.description, '__MSG_openStudioTabDescription__');
 
   const csp = manifest.content_security_policy?.extension_pages || '';
   assert.ok(csp.includes("script-src 'self'"), 'Strict script-src self required');
+  assert.ok(csp.includes("font-src 'self'"), 'Strict font-src self required for offline typography');
   assert.ok(!csp.includes('http://'), 'No plaintext http:// allowed in store CSP');
   assert.ok(!csp.includes('northwestern.edu'), 'No campus wildcard allowed in store CSP');
   assert.ok(!csp.includes('192.168.'), 'No private IP allowed in store CSP');
@@ -59,6 +74,14 @@ function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.equal(fs.existsSync(path.join(unpackedDir, 'universe-model.mjs')), true, 'Expected universe-model.mjs in store archive');
   assert.equal(fs.existsSync(path.join(unpackedDir, 'universe-canvas.mjs')), true, 'Expected universe-canvas.mjs in store archive');
   for (const rel of [
+    '_locales/en/messages.json',
+    'tokens/sunlit-paper.json',
+    'fonts/newsreader-normal.woff2',
+    'fonts/Newsreader-OFL.txt',
+    'fonts/AtkinsonHyperlegibleNext-Variable.woff2',
+    'fonts/AtkinsonHyperlegibleNext-OFL.txt',
+    'fonts/AtkinsonHyperlegibleMono-Variable.woff2',
+    'fonts/AtkinsonHyperlegibleMono-OFL.txt',
     'popup.html',
     'popup.css',
     'popup.js',
@@ -83,7 +106,7 @@ function assertCommonStoreBundle(unpackedDir, manifest) {
     }
   };
   countFiles(unpackedDir);
-  assert.equal(allEntries.length, 53, `Expected exact 53 entries in store archive, got ${allEntries.length}`);
+  assert.equal(allEntries.length, 61, `Expected exact 61 entries in store archive, got ${allEntries.length}`);
   for (const sz of ['16', '32', '48', '128']) {
     const iconPath = path.join(unpackedDir, manifest.icons[sz]);
     assert.ok(fs.existsSync(iconPath), `Missing icon-${sz}`);
@@ -105,17 +128,21 @@ function assertCommonStoreBundle(unpackedDir, manifest) {
         for (const tok of BANNED_DEV_TOKENS) {
           assert.equal(text.includes(tok), false, `Forbidden token "${tok}" leaked in ${entry.name}`);
         }
+        for (const hx of BANNED_NEON_HEXES) {
+          assert.equal(hx.test(text), false, `Banned neon/Tailwind hex ${hx} leaked in ${entry.name}`);
+        }
       }
     }
   };
   walk(unpackedDir);
 
   const html = fs.readFileSync(path.join(unpackedDir, 'harness.html'), 'utf8');
+  assert.ok(html.includes('value="no_ai_key"'));
   assert.ok(html.includes('https://generativelanguage.googleapis.com/v1beta/openai'));
   assert.ok(html.includes('gemini-2.5-flash'));
 }
 
-test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.63.0 MV3 compliance', () => {
+test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.64.0 MV3 compliance', () => {
   const scratchA = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-a-'));
   const scratchB = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-b-'));
   const unpacked = path.join(scratchA, 'ext');
@@ -134,7 +161,7 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v0.63.0-cws.zip') && fs.existsSync(zipA), `Expected v0.63.0 CWS Pure ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.64.0-cws.zip') && fs.existsSync(zipA), `Expected v0.64.0 CWS Pure ZIP: ${zipA}`);
     assert.ok(fs.existsSync(path.join(scratchA, 'SHA256SUMS')), 'Expected SHA256SUMS alongside CWS ZIP');
 
     const shaA = crypto.createHash('sha256').update(fs.readFileSync(zipA)).digest('hex');
@@ -166,7 +193,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
   fs.mkdirSync(unpacked, { recursive: true });
 
   try {
-    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.63.0-cws.zip\n';
+    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.64.0-cws.zip\n';
     fs.writeFileSync(path.join(scratchA, 'SHA256SUMS'), sentinelSums, 'utf8');
 
     const script = path.join(harnessRoot, 'scripts', 'build_cws_release.py');
@@ -181,7 +208,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v0.63.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.63.0 Firefox ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.64.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.64.0 Firefox ZIP: ${zipA}`);
 
     // --firefox must NOT clobber existing SHA256SUMS or create one in scratchB
     assert.equal(fs.readFileSync(path.join(scratchA, 'SHA256SUMS'), 'utf8'), sentinelSums);
@@ -200,7 +227,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
     assert.equal(manifest.side_panel, undefined);
     assert.equal(manifest.minimum_chrome_version, undefined);
     assert.equal(manifest.sidebar_action?.default_panel, 'harness.html');
-    assert.equal(manifest.commands?._execute_action?.description, 'Open Zebra TechDocs Assistant');
+    assert.equal(manifest.commands?._execute_action?.description, '__MSG_actionTitle__');
     assert.deepEqual(manifest.browser_specific_settings?.gecko, {
       id: 'techdocs-research-harness@zhentongye.dev',
       strict_min_version: '140.0',

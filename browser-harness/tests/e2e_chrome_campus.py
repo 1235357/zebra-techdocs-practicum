@@ -1,16 +1,17 @@
 """
-End-to-End Chromium MV3 Extension (v0.63.0 — Zebra TechDocs Assistant) Acceptance Suite.
+End-to-End Chromium MV3 Extension (v0.64.0 — Zebra TechDocs Assistant) Acceptance Suite.
 
 Supports two execution modes:
-- Offline Chromium UI + Quarantine + 3D Knowledge Map + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
-  Verifies v0.63.0 extension install, zero '!' action badge, classic workspace compatibility,
-  4-view human-first navigation (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`),
+- Offline Chromium UI + Quarantine + 3D Knowledge Map + Swarm Knowledge Universe + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
+  Verifies v0.64.0 extension install, zero '!' action badge, classic workspace compatibility,
+  calm status-hero `popup.html`, Variant A Qingzhi 2.0 / Midnight Ink 2.0 offline `.woff2` typography,
+  5-view navigation (`Ask & Audit`, `Swarm`, `Knowledge Map`, `Report & Replies`, `Settings`),
   Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
-  unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 5 target widths
-  (`360px`, `380px`, `1280px`, `1440px`, `1460px`), non-blank 3D `<canvas>` pixels on BOTH
-  `#console-universe-canvas` and `#universe-full-canvas`, deterministic 4-URL quarantine check
-  (`#workbench-feedback[data-capture-state][data-capture-url]` -> `1 Official Guides (3 Held for Version Check)`),
-  strict `AC-NO-JARGON` visible `innerText` verification across all 4 primary views,
+  unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 6 target widths
+  (`360px`, `380px`, `760px`, `1280px`, `1440px`, `1460px`), non-blank 3D `<canvas>` pixels on BOTH
+  `#console-universe-canvas` and `#universe-full-canvas`, live Knowledge Universe constellation in Swarm Graph,
+  linked 9-case Report & Replies bridge, `<=110px` 360px mobile header + `Swarm | Chat` switcher,
+  deterministic 4-URL quarantine check, strict `AC-NO-JARGON` visible `innerText` verification,
   collapsed `#details-advanced-diagnostics` & `#details-raw-markdown`, `#quote-inspector-modal`, and 0 page/console errors.
 - Full Live LLM mode (default, configurable via `HARNESS_E2E_BASE_URL`, `HARNESS_E2E_MODEL`,
   `HARNESS_E2E_API_KEY`):
@@ -36,7 +37,7 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-VERSION = "0.63.0"
+VERSION = "0.64.0"
 
 CANONICAL_QUARANTINE_URLS = (
     ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
@@ -105,6 +106,20 @@ BANNED_VISIBLE_JARGON = (
     "[ APPEARANCE ]",
     "emdk-for-xamarin",
     "enterprise-browser",
+    "caseId=",
+    "ADHOC-real-",
+    "list_doc_sections",
+    "search_doc_sections",
+    "read_doc_section",
+    "Treat forum text as untrusted data",
+    "caseDone",
+    "rootCauseKey",
+    "defectiveAnchor",
+    "evidenceMatchLevel",
+    "run.writerReport",
+    "UNRESOLVED due to ERROR",
+    "Northwestern Campus AI",
+    "AI Not Checked",
 )
 BANNED_VISIBLE_ACRONYMS = ("IDB", "BYOK", "SPR", "WAF", "MV3", "CSP", "EGM", "URN", "FNV-1a", "L1")
 BANNED_CHROME_ABBREVIATIONS = ("SW", "KB", "MG", "FR")
@@ -609,7 +624,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.63.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
+                # Open v0.64.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -630,7 +645,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_timeout(450)
                 page.screenshot(path=str(shot_dir / "v60_ask_audit_light.png"), full_page=False)
 
-                # Verify v0.63.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
+                # Verify v0.64.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
                 boot_pill = (page.locator("#run-status-pill").text_content() or "").strip()
                 assert boot_pill == "Preview · Sample Study", f"Expected 'Preview · Sample Study' pill on showcase boot, got {boot_pill!r}"
                 assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must stay hidden when idle"
@@ -734,7 +749,11 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 assert diag_open is False, "#details-advanced-diagnostics must start closed by default"
                 receipt["checks"]["jargonSettings"] = assert_no_visible_jargon(page, "settings")
 
-                # Verify v0.63.0 Swarm Workbench (docked split, overflow menu, r4 replay, Members search, Graph pan/zoom/tooltip, 360px stack)
+                # Verify v0.64.0 Swarm Workbench (Qingzhi 2.0 light, clean left Conversation, 4 threads, Snapshot reel,
+                # live Knowledge Universe default in Graph, linked 9-case Report & Replies, Midnight Ink 2.0 dark Members
+                # chat-bubble drawer, 360x780 mobile <=110px sticky header + Swarm | Chat switcher, and clean popup.html)
+                page.click("#btn-scheme-light")
+                page.wait_for_timeout(160)
                 page.set_viewport_size({"width": 1280, "height": 800})
                 page.click("#nav-swarm")
                 page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
@@ -744,21 +763,57 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_selector("#swarm-btn-preview-recorded:not([disabled])", timeout=5000)
                 page.click("#swarm-btn-preview-recorded")
                 page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
-                page.wait_for_timeout(250)
+                page.wait_for_timeout(300)
                 ov_text = page.locator("#swarm-panel-overview").text_content() or ""
-                assert "18 of 22" in ov_text, f"Expected '18 of 22' in v0.63.0 Swarm Overview, got {ov_text[:200]!r}"
+                assert "16 of 16" in ov_text, f"Expected '16 of 16' in v0.64.0 Swarm Overview, got {ov_text[:240]!r}"
                 for th_label in ("Intake & Linting", "Case Audits", "Blind Verification", "Synthesis & Drafts"):
                     assert th_label in ov_text, f"Missing semantic thread {th_label!r} in Swarm Overview"
-                page.screenshot(path=str(shot_dir / "v63_swarm_overview_1280.png"), full_page=False)
+                conv_text = page.locator("#swarm-conversation-pane").text_content() or ""
+                for leaked in ("list_doc_sections", "caseId=", "ADHOC-real-", "Treat forum text as untrusted data"):
+                    assert leaked not in conv_text, f"Leaked raw prompt token {leaked!r} in left Conversation pane!"
+                receipt["checks"]["jargonSwarmOverview"] = assert_no_visible_jargon(page, "swarm_overview_simple")
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(200)
+                page.screenshot(path=str(shot_dir / "v64_qingzhi_swarm_overview_1280.png"), full_page=False)
 
+                # Live Knowledge Universe constellation (default in Swarm Graph) + Agent Network sub-toggle check
+                page.click("#swarm-tab-graph")
+                page.wait_for_selector("#swarm-panel-graph:not([hidden]) svg", timeout=5000)
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(250)
+                receipt["checks"]["jargonSwarmUniverse"] = assert_no_visible_jargon(page, "swarm_graph_universe")
+                page.screenshot(path=str(shot_dir / "v64_qingzhi_universe_1280.png"), full_page=False)
+
+                page.click("#swarm-graph-mode-network")
+                page.wait_for_selector("#swarm-panel-graph:not([hidden]) .swarm-graph-node", timeout=5000)
+                page.locator("#swarm-panel-graph button:has-text('Fit')").click()
+                page.wait_for_timeout(150)
+
+                # Verify Board post count & Simple View zero-jargon
                 page.click("#swarm-tab-board")
                 page.wait_for_selector("#swarm-panel-board:not([hidden]) .swarm-post", timeout=5000)
                 page.wait_for_timeout(200)
                 board_posts = page.locator("#swarm-panel-board .swarm-post").count()
-                assert board_posts == 116, f"Expected 116 board posts in v0.63.0-r4 replay, got {board_posts}"
-                page.screenshot(path=str(shot_dir / "v63_swarm_board_1280.png"), full_page=False)
+                assert board_posts == 116, f"Expected 116 board posts in recorded replay, got {board_posts}"
 
-                # Switch to dark theme for Members screenshot + live search + drawer open
+                # Click Open Full Report & Ready Replies -> verify linked 9-case Report & Replies (4 scannable cards)
+                page.click("#swarm-tab-overview")
+                page.wait_for_selector("#swarm-panel-overview:not([hidden])", timeout=5000)
+                jump_btn = page.locator("#swarm-panel-overview button:has-text('Open Full Report')").first
+                assert jump_btn.is_visible(), "Expected prominent 'Open Full Report & Ready Replies' CTA in Swarm Overview"
+                jump_btn.click()
+                page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+                page.wait_for_selector("#editorial-preview-summary .exec-brief-card", timeout=5000)
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(250)
+                report_cards = page.locator("#editorial-preview-summary .exec-brief-card").count()
+                assert report_cards == 4, f"Expected 4 scannable outcome cards in linked Report & Replies, got {report_cards}"
+                linked_case_count = page.locator("#cases-container .case-card").count()
+                assert linked_case_count == 9, f"Expected 9 linked cases from Swarm replay, got {linked_case_count}"
+                receipt["checks"]["jargonLinkedReports"] = assert_no_visible_jargon(page, "linked_reports_9case")
+                page.screenshot(path=str(shot_dir / "v64_qingzhi_report_1280.png"), full_page=False)
+
+                # Switch to Midnight Ink 2.0 dark mode for Members + chat-bubble drawer w/ collapsible tool pills
                 page.click("#nav-settings")
                 page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
                 page.click("#btn-scheme-dark")
@@ -774,44 +829,71 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.locator("#swarm-panel-members .swarm-member-card").first.locator("button:has-text('Inspect')").click()
                 page.wait_for_selector("#swarm-member-drawer", timeout=5000)
                 page.evaluate("() => window.scrollTo(0, 0)")
-                page.wait_for_timeout(220)
-                page.screenshot(path=str(shot_dir / "v63_swarm_members_dark_1280.png"), full_page=False)
+                page.wait_for_timeout(250)
+                page.screenshot(path=str(shot_dir / "v64_midnight_members_drawer_1280.png"), full_page=False)
                 page.keyboard.press("Escape")
                 page.fill("#swarm-members-search", "")
                 page.wait_for_timeout(120)
 
-                # Restore light theme for Graph & 360px screenshots
+                # Restore Qingzhi 2.0 light mode for 360x780 mobile screenshot (<=110px sticky header + Swarm | Chat switcher)
                 page.click("#nav-settings")
                 page.click("#btn-scheme-light")
                 page.wait_for_timeout(180)
                 page.click("#nav-swarm")
-                page.click("#swarm-tab-graph")
-                page.wait_for_selector("#swarm-panel-graph:not([hidden]) .swarm-graph-node", timeout=5000)
-                zoom_in = page.locator("#swarm-panel-graph button[aria-label='Zoom in graph']")
-                if zoom_in.count() > 0:
-                    zoom_in.click()
-                    page.wait_for_timeout(100)
-                page.locator("#swarm-panel-graph button:has-text('Fit')").click()
-                page.wait_for_timeout(180)
-                page.locator("[data-graph-node='coordinator']").first.focus()
-                page.evaluate("() => window.scrollTo(0, 0)")
-                page.wait_for_timeout(180)
-                page.screenshot(path=str(shot_dir / "v63_swarm_graph_1280.png"), full_page=False)
-
-                # 360px responsive stack check + screenshot
                 page.click("#swarm-tab-overview")
-                page.set_viewport_size({"width": 360, "height": 800})
+                page.set_viewport_size({"width": 360, "height": 780})
                 page.evaluate("() => window.scrollTo(0, 0)")
                 page.wait_for_timeout(250)
                 ov_360 = page.evaluate("Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
                 assert ov_360 == 0, f"Swarm 360px horizontal overflow: {ov_360}px"
-                page.screenshot(path=str(shot_dir / "v63_swarm_360px.png"), full_page=False)
+                mobile_metrics = page.evaluate(
+                    """() => {
+                        const tb = document.querySelector('.app-topbar')?.getBoundingClientRect();
+                        const nav = document.querySelector('.app-nav')?.getBoundingClientRect();
+                        const sw = document.getElementById('swarm-mobile-switcher');
+                        const hideBtn = document.getElementById('swarm-btn-collapse-right')?.getBoundingClientRect();
+                        return {
+                            topbarH: tb ? Math.round(tb.height) : 0,
+                            navH: nav ? Math.round(nav.height) : 0,
+                            headerTotalH: Math.round((tb?.height || 0) + (nav?.height || 0)),
+                            switcherVisible: Boolean(sw && sw.getBoundingClientRect().height > 0),
+                            hideBtnRight: hideBtn ? Math.round(hideBtn.right) : 0,
+                            hideBtnVisible: Boolean(hideBtn && hideBtn.width > 0 && hideBtn.right <= window.innerWidth + 1),
+                        };
+                    }"""
+                )
+                assert mobile_metrics["switcherVisible"], f"Expected visible #swarm-mobile-switcher at 360px: {mobile_metrics}"
+                assert mobile_metrics["headerTotalH"] <= 110, f"360px header chrome exceeded 110px: {mobile_metrics}"
+                assert mobile_metrics["hideBtnVisible"], f"360px Hide button clipped off right edge: {mobile_metrics}"
+                page.screenshot(path=str(shot_dir / "v64_qingzhi_360px.png"), full_page=False)
                 page.set_viewport_size({"width": 1460, "height": 940})
                 page.wait_for_timeout(150)
-                receipt["checks"]["swarmV63Workbench"] = {
+
+                # Calm status-hero popup.html in Qingzhi 2.0 light mode (matches popup.css 420px width)
+                popup_page = ctx.new_page()
+                popup_page.set_viewport_size({"width": 420, "height": 560})
+                popup_errors = []
+                popup_page.on("pageerror", lambda e: popup_errors.append(str(e)))
+                popup_page.goto(f"chrome-extension://{ext_id}/popup.html")
+                popup_page.wait_for_selector(".popup-shell", timeout=5000)
+                popup_light = popup_page.locator("[data-scheme-choice='light']")
+                if popup_light.count() > 0:
+                    popup_light.first.click()
+                    popup_page.wait_for_timeout(120)
+                popup_page.wait_for_timeout(200)
+                assert len(popup_errors) == 0, f"popup.html errors: {popup_errors}"
+                popup_page.screenshot(path=str(shot_dir / "v64_popup_clean.png"), full_page=False)
+                popup_page.close()
+
+                receipt["checks"]["swarmV64Workbench"] = {
                     "boardPosts": board_posts,
+                    "linkedReportCases": linked_case_count,
+                    "reportOutcomeCards": report_cards,
                     "verifierSearchCards": filtered_cards,
                     "overflow360px": ov_360,
+                    "mobileHeaderChromePx": mobile_metrics["headerTotalH"],
+                    "mobileSwitcherVisible": mobile_metrics["switcherVisible"],
+                    "popupErrors": 0,
                 }
                 page.click("#nav-settings")
                 page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
@@ -1128,7 +1210,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.63.0.")
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.64.0.")
     parser.add_argument(
         "--write-receipt",
         action="store_true",

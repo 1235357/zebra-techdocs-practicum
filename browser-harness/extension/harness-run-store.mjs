@@ -12,6 +12,10 @@ import {
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
 import { normalizeHookConfig } from './harness-hooks.mjs';
+import {
+  RECORDED_SWARM_RUN_ID,
+  buildRecordedSwarmRunRecord,
+} from './swarm/swarm-recorded-run.mjs';
 
 export const HARNESS_RUN_DB = 'zebra-egm-harness-runs-v1';
 export const HARNESS_LOCK_NAME = 'zebra-egm-harness-lock-v1';
@@ -86,10 +90,22 @@ function normalizeWakeStats(raw) {
   };
 }
 
+function isPublicBridgeRecord(r) {
+  return Boolean(
+    r &&
+      typeof r === 'object' &&
+      r.private !== true &&
+      r.kind !== 'dm' &&
+      r.role !== 'user_dm' &&
+      r.role !== 'assistant_dm' &&
+      r.subStage !== 'PRIVATE_DM'
+  );
+}
+
 function sanitizeTranscriptRows(rows) {
   if (!Array.isArray(rows)) return [];
   return rows
-    .filter(r => r && typeof r === 'object' && !r.private && r.role !== 'user_dm' && r.role !== 'assistant_dm')
+    .filter(r => isPublicBridgeRecord(r))
     .map(r => {
       const out = {
         role: String(r.role || 'assistant'),
@@ -176,6 +192,78 @@ function appendEventSync(run, stage, type, detail) {
     type: String(type || 'INFO'),
     detail: String(detail || '').slice(0, 500),
   });
+}
+
+function sanitizeBridgeRunRecord(rawRun) {
+  if (!rawRun || typeof rawRun !== 'object') return null;
+  const run = structuredClone(rawRun);
+  if (Array.isArray(run.llmLedger)) {
+    run.llmLedger = run.llmLedger.filter(e => isPublicBridgeRecord(e));
+  }
+  if (Array.isArray(run.events)) {
+    run.events = run.events.filter(e => isPublicBridgeRecord(e));
+  }
+  if (run.transcripts && typeof run.transcripts === 'object' && !Array.isArray(run.transcripts)) {
+    const cleanTr = {};
+    for (const [k, rows] of Object.entries(run.transcripts)) {
+      if (String(k).endsWith('::dm')) continue;
+      cleanTr[k] = sanitizeTranscriptRows(rows);
+    }
+    run.transcripts = cleanTr;
+  }
+  if (!run.patterns && Array.isArray(run.caseLedger)) {
+    run.patterns = synthesizeCrossCasePatterns(run.caseLedger, run.humanReviews || [], {
+      groupByRootCauseKey: true,
+    });
+  }
+  return run;
+}
+
+const seededRunsById = new Map();
+
+function ensureBuiltinSeededRuns() {
+  if (!seededRunsById.has(RECORDED_SWARM_RUN_ID)) {
+    const rec = sanitizeBridgeRunRecord(buildRecordedSwarmRunRecord());
+    if (rec?.runId) seededRunsById.set(rec.runId, rec);
+  }
+}
+
+export function registerSeededRun(run) {
+  const clean = sanitizeBridgeRunRecord(run);
+  if (!clean?.runId) return null;
+  seededRunsById.set(clean.runId, clean);
+  return structuredClone(clean);
+}
+
+export function getSeededRun(runId) {
+  ensureBuiltinSeededRuns();
+  if (!runId) return null;
+  const found = seededRunsById.get(String(runId));
+  return found ? sanitizeBridgeRunRecord(found) : null;
+}
+
+export function listSeededRuns() {
+  ensureBuiltinSeededRuns();
+  return [...seededRunsById.values()].map(r => sanitizeBridgeRunRecord(r));
+}
+
+export async function resolveHarnessRunById(runId, factory = globalThis.indexedDB) {
+  if (!runId) return null;
+  if (factory) {
+    let store = null;
+    try {
+      store = await openHarnessRunStore(factory);
+      const fromDb = await store.getRun(runId);
+      if (fromDb) return fromDb;
+    } catch {
+      // Fall back to in-memory seeded runs when IDB is unavailable
+    } finally {
+      try {
+        store?.close?.();
+      } catch {}
+    }
+  }
+  return getSeededRun(runId);
 }
 
 export async function openHarnessRunStore(factory = globalThis.indexedDB) {
@@ -316,7 +404,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
     async getRun(runId) {
       const tx = db.transaction('runs', 'readonly');
       const row = await idbReq(tx.objectStore('runs').get(runId));
-      return row ? structuredClone(row) : null;
+      return row ? sanitizeBridgeRunRecord(row) : getSeededRun(runId);
     },
 
     async listRuns() {
@@ -606,9 +694,10 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       if (!Array.isArray(cloned.llmLedger)) {
         cloned.llmLedger = [];
       } else {
-        cloned.llmLedger = cloned.llmLedger.filter(
-          entry => entry && typeof entry === 'object' && !entry.private && entry.subStage !== 'PRIVATE_DM'
-        );
+        cloned.llmLedger = cloned.llmLedger.filter(entry => isPublicBridgeRecord(entry));
+      }
+      if (Array.isArray(cloned.events)) {
+        cloned.events = cloned.events.filter(ev => isPublicBridgeRecord(ev));
       }
       if (cloned.transcripts && typeof cloned.transcripts === 'object' && !Array.isArray(cloned.transcripts)) {
         const sanitizedTranscripts = {};

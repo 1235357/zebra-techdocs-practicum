@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "Zebra TechDocs Assistant",
+    "description": "Display name of the extension."
+  },
+  "extensionDescription": {
+    "message": "Get official Zebra TechDocs answers, explore a live Knowledge Map, and spot docs that need clearer wording locally in your browser.",
+    "description": "Short summary shown in browser extension listings and management pages."
+  },
+  "actionTitle": {
+    "message": "Open Zebra TechDocs Assistant",
+    "description": "Toolbar icon tooltip and default keyboard shortcut description."
+  },
+  "openStudioTabDescription": {
+    "message": "Open Zebra TechDocs Assistant in a full tab",
+    "description": "Keyboard shortcut description for opening the full workbench tab."
+  }
+}
