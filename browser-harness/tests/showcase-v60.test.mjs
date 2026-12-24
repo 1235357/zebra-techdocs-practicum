@@ -161,8 +161,15 @@ test('All 18 showcase quotes verify verbatim in evidence.facts AND in local arch
   let draftCount = 0;
 
   for (const c of BUILTIN_ZEBRA_SHOWCASE_RUN.caseLedger) {
-    const rawHtml = await fs.readFile(archivePaths[c.id], 'utf8');
-    const archiveText = collapseHtmlText(rawHtml);
+    const archivePath = archivePaths[c.id];
+    const isExternalSibling = archivePath.startsWith(siblingArchive);
+    let rawHtml = null;
+    try {
+      rawHtml = await fs.readFile(archivePath, 'utf8');
+    } catch (err) {
+      if (!isExternalSibling || err?.code !== 'ENOENT') throw err;
+    }
+    const archiveText = rawHtml !== null ? collapseHtmlText(rawHtml) : null;
 
     for (const vc of c.verifiedClaims) {
       for (const cit of vc.citations) {
@@ -174,11 +181,13 @@ test('All 18 showcase quotes verify verbatim in evidence.facts AND in local arch
         assert.equal(cit.factsRawStart, factMatch.rawStart);
         assert.equal(cit.factsRawEnd, factMatch.rawEnd);
         assert.equal(cit.valid, true);
-        assert.equal(
-          archiveText.includes(cit.quote),
-          true,
-          `Quote missing from real archive HTML for ${c.id}/${vc.id}: ${cit.quote}`
-        );
+        if (archiveText !== null) {
+          assert.equal(
+            archiveText.includes(cit.quote),
+            true,
+            `Quote missing from real archive HTML for ${c.id}/${vc.id}: ${cit.quote}`
+          );
+        }
       }
     }
 
