@@ -1,11 +1,12 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.61.0 -->
+<!-- Zebra TechDocs Assistant v0.62.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zebra TechDocs Assistant</title>
   <link rel="stylesheet" href="console.css">
+  <link rel="stylesheet" href="swarm/swarm.css">
 </head>
 <body>
   <div class="app-shell">
@@ -28,6 +29,10 @@
     <nav class="app-nav" aria-label="Primary Navigation">
       <button id="nav-console" class="app-nav-btn" type="button" data-nav-view="console" aria-current="page">
         <span class="nav-label" data-icon-slot="bolt">Ask &amp; Audit</span>
+      </button>
+      <button id="nav-swarm" class="app-nav-btn" type="button" data-nav-view="swarm">
+        <span class="nav-label" data-icon-slot="swarm">Swarm</span>
+        <span id="nav-badge-swarm" class="nav-count" hidden>0</span>
       </button>
       <button id="nav-universe" class="app-nav-btn" type="button" data-nav-view="universe">
         <span class="nav-label" data-icon-slot="universe">Knowledge Map</span>
@@ -200,6 +205,14 @@
 
                 <div id="batch-version-queue" class="version-queue-box" hidden aria-label="Confirm Product Versions"></div>
 
+                <div class="field-group">
+                  <label class="field-label" for="select-audit-engine">Run Engine</label>
+                  <select id="select-audit-engine" aria-label="Audit run engine">
+                    <option value="swarm" selected>Swarm Collaboration (Default)</option>
+                    <option value="pipeline">Sequential Check</option>
+                  </select>
+                </div>
+
                 <div class="btn-row">
                   <button id="btn-launch-run" class="btn-primary" type="button" disabled>Start Audit →</button>
                 </div>
@@ -343,7 +356,12 @@
           </div>
         </section>
 
-        <!-- VIEW 2: FULL 3D KNOWLEDGE MAP -->
+        <!-- VIEW 2: SWARM (4-TAB MULTI-AGENT WORKSPACE) -->
+        <section id="view-swarm" class="studio-view" data-view="swarm" aria-label="Swarm Workspace" hidden>
+          <div id="swarm-view-root" class="swarm-root"></div>
+        </section>
+
+        <!-- VIEW 3: FULL 3D KNOWLEDGE MAP -->
         <section id="view-universe" class="studio-view" data-view="universe" aria-labelledby="heading-universe" hidden>
           <div class="panel" id="universe-panel">
             <div class="panel-head">
@@ -646,7 +664,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.61.0</span>
+              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.62.0</span>
             </div>
 
             <p class="muted">

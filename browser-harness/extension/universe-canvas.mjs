@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.61.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.62.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 

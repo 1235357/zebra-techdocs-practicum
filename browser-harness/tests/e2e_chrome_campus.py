@@ -1,9 +1,9 @@
 """
-End-to-End Chromium MV3 Extension (v0.61.0 — Zebra TechDocs Assistant) Acceptance Suite.
+End-to-End Chromium MV3 Extension (v0.62.0 — Zebra TechDocs Assistant) Acceptance Suite.
 
 Supports two execution modes:
 - Offline Chromium UI + Quarantine + 3D Knowledge Map + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
-  Verifies v0.61.0 extension install, zero '!' action badge, classic workspace compatibility,
+  Verifies v0.62.0 extension install, zero '!' action badge, classic workspace compatibility,
   4-view human-first navigation (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`),
   Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
   unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 5 target widths
@@ -36,7 +36,7 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-VERSION = "0.61.0"
+VERSION = "0.62.0"
 
 CANONICAL_QUARANTINE_URLS = (
     ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
@@ -71,7 +71,7 @@ OFFLINE_CANONICAL_FIXTURES = {
         "</main></body></html>"
     ),
 }
-TARGET_VIEWPORT_WIDTHS = (360, 380, 1280, 1440, 1460)
+TARGET_VIEWPORT_WIDTHS = (360, 380, 760, 1280, 1440, 1460)
 
 BANNED_VISIBLE_JARGON = (
     "Ralph-Loop",
@@ -121,7 +121,7 @@ def assert_no_visible_jargon(page, context_label: str) -> dict:
             };
             const topbar = safeText('.app-topbar');
             const nav = safeText('.app-nav');
-            const activeViews = ['console', 'universe', 'reports', 'settings']
+            const activeViews = ['console', 'swarm', 'universe', 'reports', 'settings']
                 .map((v) => ({ view: v, el: document.getElementById('view-' + v) }))
                 .filter((x) => x.el && !x.el.hidden);
             let mainText = '';
@@ -136,6 +136,12 @@ def assert_no_visible_jargon(page, context_label: str) -> dict:
                     const swatches = [...el.querySelectorAll('[data-theme-choice]')].map((b) => b.innerText || '').join(' ');
                     chromeExtra += ' ' + swatches;
                     if (diag && wasOpen) diag.open = true;
+                } else if (view === 'swarm') {
+                    const clone = el.cloneNode(true);
+                    for (const rawNode of clone.querySelectorAll('[data-raw-evidence="true"]')) {
+                        rawNode.remove();
+                    }
+                    mainText += '\\n' + (clone.textContent || '');
                 } else {
                     mainText += '\\n' + (el.innerText || '');
                 }
@@ -258,6 +264,7 @@ def assert_zero_overflow_widths(ctx, ext_id: str, screenshot_dir: pathlib.Path) 
         probe.wait_for_selector("#quick-triage-card", timeout=8000)
         for view_key, nav_sel, view_sel in (
             ("console", "#nav-console", "#view-console"),
+            ("swarm", "#nav-swarm", "#view-swarm"),
             ("universe", "#nav-universe", "#view-universe"),
             ("reports", "#nav-reports", "#view-reports"),
             ("settings", "#nav-settings", "#view-settings"),
@@ -602,7 +609,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.61.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
+                # Open v0.62.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -623,7 +630,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_timeout(450)
                 page.screenshot(path=str(shot_dir / "v60_ask_audit_light.png"), full_page=False)
 
-                # Verify v0.61.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
+                # Verify v0.62.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
                 boot_pill = (page.locator("#run-status-pill").text_content() or "").strip()
                 assert boot_pill == "Preview · Sample Study", f"Expected 'Preview · Sample Study' pill on showcase boot, got {boot_pill!r}"
                 assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must stay hidden when idle"
@@ -1033,7 +1040,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.61.0.")
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.62.0.")
     parser.add_argument(
         "--write-receipt",
         action="store_true",

@@ -46,6 +46,8 @@ import {
   scrubSensitiveText,
 } from './harness-hooks.mjs';
 import { scoutOfficialDocsForForumAuthors } from './techdocs-scout.mjs';
+import { createSwarmStore } from './swarm/swarm-board.mjs';
+import { createSwarmRuntime } from './swarm/swarm-runtime.mjs';
 
 const WORKSPACE_STORE_LIMIT = 250;
 
@@ -255,6 +257,8 @@ export function createHarnessOrchestrator({
   let activeAbortController = null;
   let pauseRequested = false;
   let activeRunId = null;
+  let activeSwarmRuntime = null;
+  let activeSwarmId = null;
 
   async function notifyEvent(run, eventObj) {
     if (typeof hooks.onEvent === 'function') {
@@ -1750,7 +1754,14 @@ export function createHarnessOrchestrator({
                             [{ id: cand.id, text: cand.text, citations: verd.citations }],
                             officialDocsByDigest
                           );
-                          if (!vCheck.ok) continue;
+                          if (
+                            !vCheck.ok ||
+                            vCheck.verifiedClaims.some(
+                              vc => (vc.rejectedCitations?.length || 0) > 0
+                            )
+                          ) {
+                            continue;
+                          }
                         }
                         approvedClaims.push(cand._full);
                       }
@@ -1983,6 +1994,9 @@ export function createHarnessOrchestrator({
             rejectedClaimCount:
               aCheck.verifiedClaims.filter(x => !x.quotesValid).length +
               gCheck.verifiedClaims.filter(x => !x.quotesValid).length,
+            rejectedCitationCount:
+              aCheck.verifiedClaims.reduce((n, x) => n + (x.rejectedCitations?.length || 0), 0) +
+              gCheck.verifiedClaims.reduce((n, x) => n + (x.rejectedCitations?.length || 0), 0),
             scopeFlagCount: aCheck.scopeFlags.length + gCheck.scopeFlags.length,
             finalDisposition,
             humanFindApply: finalHumanFindApply,
@@ -2297,11 +2311,36 @@ export function createHarnessOrchestrator({
       allowRepeatRuns = false,
       autoScoutTechDocs = true,
       hookConfig = null,
+      engine = 'pipeline',
+      verifierProviderConfig = null,
+      verifierApiKey = '',
+      verifierModelOverride = '',
+      swarmStore = null,
+      swarmRuntimeFactory = createSwarmRuntime,
     }) {
       if (activeRunId !== null) {
         throw new Error('A harness run is already active in this studio session.');
       }
+      if (engine !== 'pipeline' && engine !== 'swarm') {
+        throw new Error(`Unsupported orchestrator engine: ${engine}`);
+      }
       const validatedProvider = validateProviderConfig(providerConfig);
+      let validatedVerifier = null;
+      let isolatedVerifierKey = '';
+      if (verifierProviderConfig && typeof verifierProviderConfig === 'object') {
+        validatedVerifier = validateProviderConfig(verifierProviderConfig);
+        const sameOrigin =
+          new URL(validatedProvider.baseUrl).origin === new URL(validatedVerifier.baseUrl).origin;
+        isolatedVerifierKey = sameOrigin
+          ? String(verifierApiKey || apiKey || '')
+          : String(verifierApiKey || '');
+      } else if (typeof verifierModelOverride === 'string' && verifierModelOverride.trim()) {
+        validatedVerifier = validateProviderConfig({
+          ...validatedProvider,
+          model: verifierModelOverride.trim(),
+        });
+        isolatedVerifierKey = String(verifierApiKey || apiKey || '');
+      }
       const normalizedAdHoc = normalizeAdHocQuestions(adHocQuestions);
       const rawIter = Number(budget.maxGateIterations);
       const defaultMaxCases = normalizedAdHoc.length > 0 ? Math.max(5, normalizedAdHoc.length) : 5;
@@ -2321,7 +2360,71 @@ export function createHarnessOrchestrator({
           activeAbortController = new AbortController();
           const signal = activeAbortController.signal;
           const stores = await openStores();
+          let localSwarmStore = swarmStore;
+          const ownsSwarmStore = !swarmStore;
           try {
+            if (engine === 'swarm') {
+              if (!localSwarmStore) {
+                localSwarmStore = await createSwarmStore({ indexedDB, locks });
+              }
+              const swarmRuntime = swarmRuntimeFactory({
+                store: localSwarmStore,
+                fetchFn,
+                providerConfig: validatedProvider,
+                apiKey,
+                verifierProviderConfig: validatedVerifier,
+                verifierApiKey: isolatedVerifierKey,
+                doc,
+                officialStore: stores.officialStore,
+                forumStore: stores.forumStore,
+                auditStore: stores.auditStore,
+                sourceStore: stores.sourceStore,
+                onUpdate: async snap => {
+                  if (typeof hooks.onSwarmUpdate === 'function') {
+                    await hooks.onSwarmUpdate(snap);
+                  }
+                },
+                hooks,
+              });
+              activeSwarmRuntime = swarmRuntime;
+              const res = await swarmRuntime.startAuditSwarm({
+                goal,
+                productScope,
+                forumUrls,
+                officialUrls,
+                adHocQuestions: normalizedAdHoc,
+                resolvedForumVersionsByUrl,
+                snapshotInputs,
+                budget: cleanBudget,
+                explicitConsent,
+                autoScoutTechDocs,
+                allowRepeatRuns,
+                hookConfig: normalizeHookConfig(hookConfig || {}),
+                verifierModelOverride,
+                verifierProviderConfig: validatedVerifier,
+                verifierApiKey: isolatedVerifierKey,
+                signal,
+              });
+              if (!res?.ok) {
+                throw new Error(res?.error || 'Swarm execution failed.');
+              }
+              const bridgedRun = res.data.runRecord;
+              activeSwarmId = res.data.swarmId;
+              activeRunId = bridgedRun.runId;
+              const imp = await stores.runStore.importRun(bridgedRun);
+              // Keep live local provenance when generated locally (not imported external bundle)
+              const savedRun = await stores.runStore.mutateRun(imp.run.runId, draft => {
+                draft.provenance = bridgedRun.provenance || 'LOCAL_BROWSER_MULTI_AGENT_SWARM';
+                draft.swarmSummary = bridgedRun.swarmSummary;
+              });
+              await notifyCheckpoint(savedRun);
+              await notifyEvent(savedRun, {
+                type: 'RUN_COMPLETED',
+                runId: savedRun.runId,
+                swarmId: res.data.swarmId,
+              });
+              return savedRun;
+            }
             const created = await stores.runStore.createRun({
               goal,
               productScope,
@@ -2350,6 +2453,13 @@ export function createHarnessOrchestrator({
               signal,
             });
           } finally {
+            activeSwarmRuntime = null;
+            activeSwarmId = null;
+            if (ownsSwarmStore && localSwarmStore) {
+              try {
+                localSwarmStore.close?.();
+              } catch {}
+            }
             closeStores(stores);
           }
         });
@@ -2616,11 +2726,21 @@ export function createHarnessOrchestrator({
 
     requestPause() {
       pauseRequested = true;
+      if (activeSwarmRuntime && activeSwarmId) {
+        try {
+          activeSwarmRuntime.pauseSwarm?.(activeSwarmId);
+        } catch {}
+      }
       return { pauseRequested: true, activeRunId };
     },
 
     cancelActiveRun() {
       pauseRequested = true;
+      if (activeSwarmRuntime && activeSwarmId) {
+        try {
+          activeSwarmRuntime.cancelSwarm?.(activeSwarmId);
+        } catch {}
+      }
       if (activeAbortController) {
         activeAbortController.abort(new Error('Cancelled by user'));
       }

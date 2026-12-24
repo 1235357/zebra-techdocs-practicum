@@ -70,6 +70,20 @@ export async function withExclusiveHarnessLock(
   return { acquired: true, value };
 }
 
+function normalizeSwarmSummary(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const swarmId = typeof raw.swarmId === 'string' ? raw.swarmId.trim().slice(0, 128) : '';
+  if (!swarmId) return null;
+  return {
+    swarmId,
+    title: String(raw.title || '').slice(0, 160),
+    headSeq: Number.isSafeInteger(raw.headSeq) && raw.headSeq >= 0 ? raw.headSeq : 0,
+    memberCount: Number.isSafeInteger(raw.memberCount) && raw.memberCount >= 0 ? raw.memberCount : 0,
+    verifiedByCrossModel: Boolean(raw.verifiedByCrossModel),
+    bundleAvailable: Boolean(raw.bundleAvailable),
+  };
+}
+
 function createInitialStages() {
   const stages = {};
   for (const name of STAGE_ORDER) {
@@ -147,6 +161,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       allowRepeatRuns = false,
       autoScoutTechDocs = true,
       hookConfig = null,
+      swarmSummary = undefined,
     }) {
       const cleanGoal = String(goal || '').trim();
       if (!cleanGoal || cleanGoal.length > 1000) {
@@ -206,6 +221,7 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
         writerReport: null,
         humanReviews: [],
         events: [],
+        ...(swarmSummary !== undefined ? { swarmSummary: normalizeSwarmSummary(swarmSummary) } : {}),
         createdAt: now,
         updatedAt: now,
       };
@@ -544,6 +560,9 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
       }
       if (!cloned.resolvedAdHocEditions || typeof cloned.resolvedAdHocEditions !== 'object') {
         cloned.resolvedAdHocEditions = {};
+      }
+      if (cloned.swarmSummary !== undefined) {
+        cloned.swarmSummary = normalizeSwarmSummary(cloned.swarmSummary);
       }
       if (cloned.status === 'RUNNING') {
         cloned.status = 'PAUSED';

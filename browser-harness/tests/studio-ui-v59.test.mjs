@@ -217,6 +217,7 @@ function collectVisibleText(root) {
       return;
     }
     if (node.hidden || node.hasAttribute?.('hidden')) return;
+    if (node.getAttribute?.('data-raw-evidence') === 'true' || node.dataset?.rawEvidence === 'true') return;
     if (insideClosedDetails && tag !== 'SUMMARY') return;
 
     const childClosed = tag === 'DETAILS' && !node.open && !node.hasAttribute?.('open');
@@ -509,7 +510,7 @@ test('AC-03 (AC-NO-JARGON): Static harness.html, live rendered Zebra_EMC_Run_Aud
     'Appearance card must use full accent names (no SW/KB/MG/FR)'
   );
 
-  for (const vid of ['view-console', 'view-universe', 'view-reports', 'view-settings']) {
+  for (const vid of ['view-console', 'view-swarm', 'view-universe', 'view-reports', 'view-settings']) {
     const sec = parsedTree.querySelector(`#${vid}`);
     assert.ok(sec, `Missing #${vid} in harness.html`);
     sec.removeAttribute('hidden');

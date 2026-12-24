@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.62.0] — 2026-12-23
+
+### Added
+- **Native 1:1 Google Swarm Multi-Agent Engine (`extension/swarm/swarm-board.mjs`, `swarm-wake.mjs`, `swarm-tools.mjs`, `swarm-runtime.mjs`)**: Added append-only `#seq` shared board (7 IndexedDB stores under `zebra-egm-swarm-v1` with composite unique `['swarm_id','request_id']` dedup, role-based channel visibility, `rateLimiter`, and 4-file bundle export/import with endpoint & token sanitization), wake engine (`catchUp`, `pendingRing`, `park_guard`, quota-pause tracker), 4 native Swarm tools (`swarm`, `post_message`, `read_board`, `swarm_wait`) with dual-mode OpenAI tool-calling + strict JSON-action fallback, deterministic `@monitor` watchdog, cross-model `@verifier` isolation (`engine: 'swarm' | 'pipeline'`), and `recoverInterruptedSwarms()`.
+- **1:1 4-Tab Swarm Workspace UI (`extension/swarm/swarm-ui.mjs`, `swarm.css`, `swarm-recorded-run.mjs`)**: Added 5th primary tab **`Swarm`** (`Overview | Board <N> | Members <M> | Graph`) styled in Sunlit Paper 2.0 / Midnight Ink 2.0 with `New` unread divider, `Raw`/`Follow`/`Show watchdog` toggles, `[data-raw-evidence="true"]` verbatim spans, steering composer, grouped roster with inline Switch Model / Transcript drawer / off-board DM / Pause/Wake/Kill / Bundle Export-Import, focusable ARIA SVG `@mention` graph, and Replay Scrubber (`Prev`/`Play`/`Next`/Slider/`Live`). Kept `swarm-recorded-run.mjs` as the honest empty placeholder (`RECORDED_SWARM_AVAILABLE = false`) until a live redacted trace is recorded.
+- **Residual Accuracy Fixes (`domain-skills.mjs`, `llm-provider.mjs`, `agent-orchestrator.mjs`, `harness-run-store.mjs`)**: Exported `SHARED_DATA_BOUNDARY_RULE`, fixed `eb-btnbar1` dot-method-call quote recognition with per-citation `validCitations[]`/`rejectedCitations[]` survival, tightened Stage 6B against fabricated sibling citations, caught `dw-getstatus` deterministically via `@docs` cached-HTML linting, added bounded UTF-8 & 4KB error-body parsing (`Retry-After`, `insufficient_quota`, disjoint HTTP `400`/`422` fallback), and persisted optional `swarmSummary` on `runRecord`.
+- **Nested `swarm/` Packaging (`46 → 53` Entries) & Parity Gate**: Updated `build_cws_release.py` (`trace_minimal_js_closure` with `posixpath` `./` & `../` resolution + traversal guard, `53` exact entries, `swarm/swarm.css` included, updated CWS 5-screenshot slot plan featuring `Swarm` Overview in Slot 3), `check_version_parity.py --expected 0.62.0` (retiring `v0.55–0.61`), GitHub Actions CI, store assets, and Vercel Tab 4 previews.
+
+---
+
 ## [0.61.0] — 2026-12-23
 
 ### Added

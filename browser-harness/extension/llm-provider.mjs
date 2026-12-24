@@ -244,12 +244,163 @@ function buildAuthHeaders(baseUrl, apiKey, includeJsonContentType = false) {
   return headers;
 }
 
+async function readBoundedUtf8Prefix(response, maxBytes) {
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let size = 0;
+    try {
+      while (size < maxBytes) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const remaining = maxBytes - size;
+        if (value.byteLength > remaining) {
+          chunks.push(value.subarray(0, remaining));
+          size += remaining;
+          await reader.cancel().catch(() => {});
+          break;
+        }
+        chunks.push(value);
+        size += value.byteLength;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const merged = new Uint8Array(size);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.byteLength;
+    }
+    return new TextDecoder('utf-8', { fatal: false }).decode(merged);
+  }
+  const text = await response.text();
+  return text.length > maxBytes ? text.slice(0, maxBytes) : text;
+}
+
+function parseRetryAfterMs(headerVal) {
+  if (headerVal === null || headerVal === undefined) return null;
+  const trimmed = String(headerVal).trim();
+  if (!trimmed) return null;
+  if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+    const secs = Number(trimmed);
+    return Number.isFinite(secs) && secs >= 0 ? Math.round(secs * 1000) : null;
+  }
+  const parsed = Date.parse(trimmed);
+  if (Number.isFinite(parsed)) {
+    return Math.max(0, parsed - Date.now());
+  }
+  return null;
+}
+
+function parseBoundedErrorBody(rawText) {
+  const snippet = String(rawText || '').trim();
+  if (!snippet) return { code: null, type: null, message: null, raw: '' };
+  if (snippet.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(snippet);
+      const errObj = parsed?.error && typeof parsed.error === 'object' ? parsed.error : parsed;
+      return {
+        code: typeof errObj?.code === 'string' ? errObj.code : null,
+        type: typeof errObj?.type === 'string' ? errObj.type : null,
+        message: typeof errObj?.message === 'string' ? errObj.message.slice(0, 300) : null,
+        raw: snippet,
+      };
+    } catch {
+      // Truncated or non-strict JSON error body; fall through to raw text matching.
+    }
+  }
+  return { code: null, type: null, message: snippet.slice(0, 300), raw: snippet };
+}
+
+function validateChatMessages(messages) {
+  if (!Array.isArray(messages) || messages.length === 0) {
+    throw new Error('messages must be a non-empty array when provided.');
+  }
+  const allowedRoles = new Set(['system', 'user', 'assistant', 'tool']);
+  return messages.map((m, idx) => {
+    if (!m || typeof m !== 'object' || !allowedRoles.has(m.role)) {
+      throw new Error(`Invalid chat message role at index ${idx}.`);
+    }
+    const hasToolCalls = Array.isArray(m.tool_calls) && m.tool_calls.length > 0;
+    if (m.role === 'tool') {
+      if (typeof m.tool_call_id !== 'string' || !m.tool_call_id.trim()) {
+        throw new Error(`Tool message at index ${idx} requires tool_call_id.`);
+      }
+      if (typeof m.content !== 'string') {
+        throw new Error(`Tool message at index ${idx} requires string content.`);
+      }
+      return { role: 'tool', tool_call_id: m.tool_call_id.trim(), content: m.content };
+    }
+    if (m.role === 'assistant' && m.content === null && hasToolCalls) {
+      return { role: 'assistant', content: null, tool_calls: m.tool_calls };
+    }
+    if (typeof m.content !== 'string') {
+      if (m.role === 'assistant' && hasToolCalls) {
+        return { role: 'assistant', content: null, tool_calls: m.tool_calls };
+      }
+      throw new Error(`Message at index ${idx} requires string content.`);
+    }
+    const out = { role: m.role, content: m.content };
+    if (m.role === 'assistant' && hasToolCalls) out.tool_calls = m.tool_calls;
+    return out;
+  });
+}
+
+function isValidToolChoice(toolChoice) {
+  if (toolChoice === undefined || toolChoice === null) return true;
+  if (toolChoice === 'auto' || toolChoice === 'none') return true;
+  return (
+    typeof toolChoice === 'object' &&
+    toolChoice.type === 'function' &&
+    typeof toolChoice.function?.name === 'string' &&
+    toolChoice.function.name.trim().length > 0
+  );
+}
+
+function parseAssistantToolCalls(rawToolCalls) {
+  if (!Array.isArray(rawToolCalls) || rawToolCalls.length === 0) return [];
+  return rawToolCalls.map((tc, idx) => {
+    const fn = tc?.function && typeof tc.function === 'object' ? tc.function : {};
+    const rawArgs = fn.arguments;
+    let parsedArgs = {};
+    let parseError = null;
+    if (typeof rawArgs === 'string') {
+      try {
+        parsedArgs = rawArgs.trim() ? JSON.parse(rawArgs) : {};
+      } catch (err) {
+        parsedArgs = {};
+        parseError = String(err?.message || 'Invalid tool_calls JSON arguments');
+      }
+    } else if (rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs)) {
+      parsedArgs = rawArgs;
+    }
+    const entry = {
+      id: typeof tc?.id === 'string' && tc.id.trim() ? tc.id.trim() : `call_${idx + 1}`,
+      name: typeof fn.name === 'string' ? fn.name.trim() : '',
+      args: parsedArgs,
+    };
+    if (parseError) {
+      entry.parseError = parseError;
+      entry.rawArguments = String(rawArgs || '').slice(0, 2000);
+    }
+    return entry;
+  });
+}
+
+function stripModelsPrefix(id) {
+  return String(id || '').replace(/^models\//i, '');
+}
+
 function matchesExpectedModel(actualModel, configuredModel) {
   if (typeof actualModel !== 'string' || !actualModel) return false;
+  const actual = stripModelsPrefix(actualModel);
+  const expected = stripModelsPrefix(configuredModel);
+  if (!actual || !expected) return false;
   return (
-    actualModel === configuredModel ||
-    actualModel.startsWith(configuredModel + '-') ||
-    actualModel.toLowerCase() === configuredModel.toLowerCase()
+    actual === expected ||
+    actual.startsWith(expected + '-') ||
+    actual.toLowerCase() === expected.toLowerCase()
   );
 }
 
@@ -352,6 +503,10 @@ export async function invokeChatCompletion({
   role,
   systemPrompt,
   userPrompt,
+  messages,
+  tools,
+  toolChoice,
+  modelOverride,
   maxTokens,
   consent = false,
   fetchFn = globalThis.fetch,
@@ -363,10 +518,28 @@ export async function invokeChatCompletion({
   if (typeof role !== 'string' || !role.trim()) {
     throw new Error('Model role identifier is required.');
   }
-  if (typeof systemPrompt !== 'string' || typeof userPrompt !== 'string') {
-    throw new Error('System and user prompts must be strings.');
+  const hasMessages = messages !== undefined && messages !== null;
+  let normalizedMessages;
+  if (hasMessages) {
+    normalizedMessages = validateChatMessages(messages);
+  } else {
+    if (typeof systemPrompt !== 'string' || typeof userPrompt !== 'string') {
+      throw new Error('System and user prompts must be strings.');
+    }
+    normalizedMessages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ];
   }
-  const validated = validateProviderConfig(config);
+  if (!isValidToolChoice(toolChoice)) {
+    throw new Error('Invalid toolChoice value.');
+  }
+  const hasTools = Array.isArray(tools) && tools.length > 0;
+  const effectiveInputConfig =
+    typeof modelOverride === 'string' && modelOverride.trim()
+      ? { ...(config || {}), model: modelOverride.trim() }
+      : config;
+  const validated = validateProviderConfig(effectiveInputConfig);
   const headers = buildAuthHeaders(validated.baseUrl, apiKey, true);
   const effectiveMaxTokens = maxTokens ?? validated.maxTokens;
   if (!Number.isInteger(effectiveMaxTokens) || effectiveMaxTokens < 64 || effectiveMaxTokens > 8192) {
@@ -375,15 +548,12 @@ export async function invokeChatCompletion({
 
   const basePayload = {
     model: validated.model,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
+    messages: normalizedMessages,
     temperature: validated.temperature,
     max_tokens: effectiveMaxTokens,
     stream: false,
   };
-  const includeQwenKwargs = /qwen/i.test(validated.model);
+  const hasQwenKwargs = /qwen/i.test(validated.model);
   const started = performance.now();
   let sentRequest = false;
 
@@ -404,16 +574,62 @@ export async function invokeChatCompletion({
   }
 
   try {
-    let response = await doPost(
-      includeQwenKwargs
-        ? { ...basePayload, chat_template_kwargs: { enable_thinking: false } }
-        : basePayload
-    );
-    if (response.status === 400 && includeQwenKwargs && !signal?.aborted) {
-      response = await doPost(basePayload);
+    let stripQwenKwargs = false;
+    let stripTools = false;
+    let response = null;
+    let lastErrorBodyText = '';
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const payload = { ...basePayload };
+      if (hasQwenKwargs && !stripQwenKwargs) {
+        payload.chat_template_kwargs = { enable_thinking: false };
+      }
+      if (hasTools && !stripTools) {
+        payload.tools = tools;
+        if (toolChoice !== undefined && toolChoice !== null) {
+          payload.tool_choice = toolChoice;
+        }
+      }
+      response = await doPost(payload);
+      lastErrorBodyText = '';
+      if ((response.status === 400 || response.status === 422) && !signal?.aborted) {
+        lastErrorBodyText = await readBoundedUtf8Prefix(response, 4096);
+        const mentionsTools = /\b(?:tools?|tool_choice|functions?)\b/i.test(lastErrorBodyText);
+        const mentionsQwen = /\b(?:chat_template_kwargs|enable_thinking)\b/i.test(lastErrorBodyText);
+        const mentionsUnknown = /\bunknown\b|\bunrecognized\b|\bunsupported\b|\bextra\b/i.test(
+          lastErrorBodyText
+        );
+
+        if (hasTools && !stripTools && mentionsTools && !mentionsQwen) {
+          stripTools = true;
+          continue;
+        }
+        if (hasQwenKwargs && !stripQwenKwargs && (mentionsQwen || (response.status === 400 && (!mentionsTools || mentionsUnknown)))) {
+          stripQwenKwargs = true;
+          continue;
+        }
+        if (hasTools && !stripTools && (mentionsTools || mentionsUnknown || response.status === 422)) {
+          stripTools = true;
+          continue;
+        }
+      }
+      break;
     }
+
     const elapsedMs = Math.round(performance.now() - started);
     if (!response.ok) {
+      const rawErr = lastErrorBodyText || (await readBoundedUtf8Prefix(response, 4096).catch(() => ''));
+      const parsedErr = parseBoundedErrorBody(rawErr);
+      const retryAfterMs = parseRetryAfterMs(response.headers?.get?.('retry-after'));
+      const quotaText = `${parsedErr.code || ''} ${parsedErr.type || ''} ${parsedErr.message || ''} ${parsedErr.raw || ''}`;
+      const isQuota =
+        response.status === 429 ||
+        /insufficient_quota|rate_limit_exceeded|quota/i.test(quotaText);
+      const errorCode = isQuota
+        ? 'QUOTA_EXHAUSTED'
+        : response.status === 401 || response.status === 403
+        ? 'AUTH_ERROR'
+        : 'HTTP_ERROR';
       return {
         ok: false,
         role,
@@ -422,10 +638,15 @@ export async function invokeChatCompletion({
         finishReason: 'HTTP_ERROR',
         httpStatus: response.status,
         content: null,
+        toolCalls: [],
+        toolsFallbackUsed: stripTools,
+        retryAfterMs,
+        providerErrorCode: parsedErr.code,
+        providerErrorType: parsedErr.type,
         elapsedMs,
         sentRequest,
-        errorCode: response.status === 401 || response.status === 403 ? 'AUTH_ERROR' : 'HTTP_ERROR',
-        errorMessage: `Model endpoint returned HTTP ${response.status}`,
+        errorCode,
+        errorMessage: parsedErr.message || `Model endpoint returned HTTP ${response.status}`,
       };
     }
     const raw = await readBoundedUtf8(response, 180000);
@@ -439,19 +660,28 @@ export async function invokeChatCompletion({
         model: String(data?.model || validated.model).slice(0, 160),
         finishReason: 'INVALID_SHAPE',
         content: null,
+        toolCalls: [],
+        toolsFallbackUsed: stripTools,
         elapsedMs,
         sentRequest,
         errorCode: 'UNEXPECTED_MODEL_OR_SHAPE',
         errorMessage: 'Provider returned unexpected model identifier or missing choices[0].',
       };
     }
+    const toolCalls = parseAssistantToolCalls(choice.message?.tool_calls);
+    const content = typeof choice.message?.content === 'string' ? choice.message.content : null;
+    const finishReason = String(
+      choice.finish_reason || (toolCalls.length > 0 ? 'tool_calls' : 'stop')
+    );
     return {
       ok: true,
       role,
       endpoint: validated.baseUrl,
       model: data.model,
-      finishReason: String(choice.finish_reason || 'stop'),
-      content: typeof choice.message?.content === 'string' ? choice.message.content : null,
+      finishReason,
+      content,
+      toolCalls,
+      toolsFallbackUsed: stripTools,
       usage: data.usage
         ? {
             promptTokens: Number(data.usage.prompt_tokens) || 0,
@@ -474,6 +704,7 @@ export async function invokeChatCompletion({
       model: validated.model,
       finishReason: abortedByCaller ? 'CANCELLED' : 'NETWORK_OR_TIMEOUT',
       content: null,
+      toolCalls: [],
       elapsedMs,
       sentRequest,
       abortedByCaller,

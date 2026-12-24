@@ -1,10 +1,10 @@
-// Zero-key deterministic 8-rule guide checker for Zebra TechDocs Assistant v0.61.0.
+// Zero-key deterministic 8-rule guide checker for Zebra TechDocs Assistant v0.62.0.
 // Pure ES module: zero DOM globals required, zero network calls, zero external packages,
 // zero model key needed. Safe in browser popups, side panels, workers, and Node unit tests.
 
 import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
 
-export const LINT_RULES_VERSION = '0.61.0';
+export const LINT_RULES_VERSION = '0.62.0';
 
 const ALL_RULE_IDS = Object.freeze([
   'symbol-name-mismatch',

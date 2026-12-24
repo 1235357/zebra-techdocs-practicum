@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v0.61.0
+/* Zebra TechDocs Assistant — v0.62.0
  * Clean 4-view human-first interface with Sunlit Paper 2.0 / Midnight Ink 2.0 tokens,
  * interactive 3D Knowledge Map observatory, WCAG 2.1 AA contrast across all 8 (theme, scheme) modes,
  * Emil Kowalski 150ms motion craft, zero external requests, and zero inline styles. */
@@ -345,11 +345,21 @@
     transition: background-color var(--transition-fast);
   }
 
+  .pane-splitter::before {
+    content: "";
+    position: absolute;
+    background-color: color-mix(in oklch, var(--line-strong) 38%, var(--line));
+    pointer-events: none;
+    transition: background-color var(--transition-fast);
+  }
+
   .pane-splitter::after {
     content: "";
+    position: relative;
+    z-index: 1;
     border-radius: 999px;
     background-color: var(--line-strong);
-    opacity: 0.45;
+    opacity: 0.6;
     transition: opacity var(--transition-fast), background-color var(--transition-fast);
   }
 
@@ -358,6 +368,13 @@
     min-block-size: 120px;
     cursor: col-resize;
     align-self: stretch;
+  }
+
+  .pane-splitter-vertical::before {
+    inset-block: 0;
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    transform: translateX(-0.5px);
   }
 
   .pane-splitter-vertical::after {
@@ -371,6 +388,13 @@
     cursor: row-resize;
   }
 
+  .pane-splitter-horizontal::before {
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: 1px;
+    transform: translateY(-0.5px);
+  }
+
   .pane-splitter-horizontal::after {
     block-size: 3px;
     inline-size: min(56px, 35%);
@@ -379,6 +403,11 @@
   .pane-splitter:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 1px;
+  }
+
+  .pane-splitter:focus-visible::before,
+  .pane-splitter.is-dragging::before {
+    background-color: color-mix(in oklch, var(--brand) 55%, var(--line));
   }
 
   .pane-splitter:focus-visible::after,
@@ -1592,6 +1621,10 @@
 
   /* Pointer-Only Hover Guards (Emil Craft + WCAG 2.1 AA Contrast Lock) */
   @media (hover: hover) and (pointer: fine) {
+    .pane-splitter:hover::before {
+      background-color: color-mix(in oklch, var(--brand) 45%, var(--line));
+    }
+
     .pane-splitter:hover::after {
       opacity: 0.9;
       background-color: var(--brand);
@@ -2747,24 +2780,28 @@
   @container studio-root (max-inline-size: 640px) {
     .app-nav {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 4px;
-      padding: 6px 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 5px 4px;
     }
 
     .app-nav-btn {
-      font-size: 0.74rem;
-      padding: 6px 4px;
+      font-size: 0.65rem;
+      line-height: 1.15;
+      padding: 5px 2px;
       min-inline-size: 0;
       white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
       text-align: center;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .nav-label {
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
+      overflow-wrap: anywhere;
     }
 
     .human-stepper {

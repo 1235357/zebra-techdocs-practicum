@@ -35,13 +35,13 @@ import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.61.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v0.62.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, 'Zebra TechDocs Assistant');
   assert.equal(manifest.short_name, 'TechDocs Helper');
-  assert.equal(manifest.version, '0.61.0');
+  assert.equal(manifest.version, '0.62.0');
   assert.equal(manifest.action?.default_popup, 'popup.html');
   assert.equal(manifest.action?.default_title, 'Open Zebra TechDocs Assistant');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
@@ -98,6 +98,31 @@ test('manifest.json v0.61.0 adheres to strict MV3 CSP, required CWS icons, plain
   ]) {
     assert.ok(!/\.innerHTML\b/.test(src), `${fname} must not use innerHTML`);
     assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(src), `${fname} must not set inline style attributes`);
+  }
+
+  // Extend hygiene & FORBIDDEN_DEV_TOKENS scan to all extension/swarm/* files
+  const swarmDir = path.join(extDir, 'swarm');
+  const swarmEntries = (await fs.readdir(swarmDir)).sort();
+  assert.equal(swarmEntries.length, 7, `Expected 7 files in extension/swarm/, got ${swarmEntries.length}`);
+  const bannedSwarmTokens = [
+    '192.168.',
+    'c3dgx0',
+    '127.0.0.1',
+    'localhost',
+    'northwestern.edu',
+    'classic-harness.html',
+  ];
+  for (const name of swarmEntries) {
+    const src = await fs.readFile(path.join(swarmDir, name), 'utf8');
+    const codeNoComments = name.endsWith('.css')
+      ? src.replace(/\/\*[\s\S]*?\*\//g, '')
+      : src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.ok(!/\.innerHTML\b/.test(codeNoComments), `swarm/${name} must not use innerHTML`);
+    assert.ok(!/setAttribute\(\s*['"]style['"]/i.test(codeNoComments), `swarm/${name} must not set inline style attributes`);
+    assert.ok(!/\sstyle\s*=\s*['"]/i.test(codeNoComments), `swarm/${name} must not contain inline style="" attributes`);
+    for (const tok of bannedSwarmTokens) {
+      assert.equal(src.includes(tok), false, `Forbidden dev token "${tok}" leaked in swarm/${name}`);
+    }
   }
 });
 

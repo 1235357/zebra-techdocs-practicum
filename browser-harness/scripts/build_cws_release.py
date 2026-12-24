@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.61.0).
+Zebra TechDocs Assistant (v0.62.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (preserved when preserve_icons=True):
@@ -9,14 +9,14 @@ Produces:
    - icon-128.png (32-bit RGBA with transparent padding)
    - promo-small-440x280.png (24-bit RGB, zero alpha)
    - promo-marquee-1400x560.png (24-bit RGB, zero alpha)
-   - screenshot-1-console-topology-1280x800.png (24-bit RGB, zero alpha)
-   - screenshot-2-zero-url-scout-1280x800.png (24-bit RGB, zero alpha)
-   - screenshot-3-analytics-charts-1280x800.png (24-bit RGB, zero alpha)
-   - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha)
-   - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha)
+   - screenshot-1-console-topology-1280x800.png (24-bit RGB, zero alpha — View 1 Ask & Audit)
+   - screenshot-2-zero-url-scout-1280x800.png (24-bit RGB, zero alpha — View 2 Knowledge Map)
+   - screenshot-3-analytics-charts-1280x800.png (24-bit RGB, zero alpha — View 3 Swarm 4-Tab Overview)
+   - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha — View 4 Summary & Charts)
+   - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha — View 5 Split Diff Cases)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.61.0-cws.zip (--cws-pure + SHA256SUMS)
-   - techdocs-research-harness-v0.61.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
+   - techdocs-research-harness-v0.62.0-cws.zip (--cws-pure + SHA256SUMS)
+   - techdocs-research-harness-v0.62.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
      (Strict HTTPS-only optional_host_permissions & CSP; zero localhost/192.168/HTTP dev hosts;
       defaults to Google Gemini OpenAI-compatible API / OpenAI API for global reviewers & Zebra users)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -28,6 +28,7 @@ import io
 import json
 import os
 import pathlib
+import posixpath
 import re
 import shutil
 import stat
@@ -60,7 +61,7 @@ CWS_DIR = (REPO_ROOT / "browser-harness" / "cws-release").resolve()
 ASSETS_DIR = CWS_DIR / "store-assets"
 AUDIT_JSON_PATH = REPO_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
 
-VERSION = "0.61.0"
+VERSION = "0.62.0"
 
 
 def must_sub(
@@ -569,22 +570,32 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
 
 
 def trace_minimal_js_closure(ext_dir: pathlib.Path) -> list[str]:
+    ext_root = ext_dir.resolve()
     seen = set()
     queue = ["background.js", "console-ui.mjs", "popup.js"]
-    imp_re = re.compile(r"""(?:from\s+['"]|import\s*\(\s*['"]|import\s+['"])(\./[^'"]+)['"]""")
+    imp_re = re.compile(r"""(?:from\s+['"]|import\s*\(\s*['"]|import\s+['"])(\.{1,2}/[^'"]+)['"]""")
     while queue:
         rel = queue.pop(0)
         if rel in seen:
             continue
         seen.add(rel)
-        p = ext_dir / rel
+        p = (ext_root / rel).resolve()
+        if not p.is_relative_to(ext_root):
+            raise ValueError(f"Runtime import escapes extension root: {rel}")
         if not p.is_file():
             raise FileNotFoundError(f"Missing imported runtime module: {rel}")
+        base_dir = posixpath.dirname(rel)
         txt = p.read_text(encoding="utf-8")
         for m in imp_re.finditer(txt):
-            target = m.group(1).lstrip("./")
-            if target not in seen:
-                queue.append(target)
+            raw_imp = m.group(1)
+            resolved = posixpath.normpath(posixpath.join(base_dir, raw_imp)) if base_dir else posixpath.normpath(raw_imp)
+            if resolved.startswith("..") or resolved.startswith("/"):
+                raise ValueError(f"Disallowed traversal import {raw_imp!r} from {rel!r}")
+            target_path = (ext_root / resolved).resolve()
+            if not target_path.is_relative_to(ext_root):
+                raise ValueError(f"Resolved import {raw_imp!r} from {rel!r} escapes extension root.")
+            if resolved not in seen:
+                queue.append(resolved)
     return sorted(seen)
 
 
@@ -612,11 +623,24 @@ def _validate_common_archive(zf: zipfile.ZipFile, version: str, label: str) -> t
     action = manifest.get("action") or {}
     if action.get("default_popup") != "popup.html":
         raise ValueError(f"{label} manifest must set action.default_popup='popup.html', got {action!r}.")
-    for required_member in ("popup.html", "popup.css", "popup.js", "archive-detect.mjs", "word-diff.mjs"):
+    for required_member in (
+        "popup.html",
+        "popup.css",
+        "popup.js",
+        "archive-detect.mjs",
+        "word-diff.mjs",
+        "swarm/swarm-board.mjs",
+        "swarm/swarm-wake.mjs",
+        "swarm/swarm-tools.mjs",
+        "swarm/swarm-runtime.mjs",
+        "swarm/swarm-ui.mjs",
+        "swarm/swarm-recorded-run.mjs",
+        "swarm/swarm.css",
+    ):
         if required_member not in names:
             raise ValueError(f"Missing required v{version} member {required_member} in {label} archive.")
-    if len(names) != 46:
-        raise ValueError(f"Expected exact 46 entries in {label} archive, got {len(names)}.")
+    if len(names) != 53:
+        raise ValueError(f"Expected exact 53 entries in {label} archive, got {len(names)}.")
     commands = manifest.get("commands") or {}
     if "_execute_action" not in commands or "open-studio-tab" not in commands:
         raise ValueError(f"{label} manifest must define _execute_action and open-studio-tab commands.")
@@ -701,6 +725,7 @@ def _package_target_zip(
         "manifest.json",
         "harness.html",
         "console.css",
+        "swarm/swarm.css",
         "popup.html",
         "popup.css",
         "icons/icon-16.png",
@@ -899,9 +924,16 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                 (1280, 800),
             )
 
-            # Screenshot 3: View 3 Report & Replies — topbar + nav + 3-part Executive Takeaways + 60-Second Summary KPIs
-            page.click("#nav-reports")
-            page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+            # Screenshot 3: View 3 Swarm 4-Tab Overview (populated real sanitized 10-case R3 Swarm replay)
+            page.click("#nav-swarm")
+            page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
+            page.wait_for_selector("#swarm-btn-preview-recorded:not([disabled])", timeout=5000)
+            page.click("#swarm-btn-preview-recorded")
+            page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
+            ov_text = page.locator("#swarm-panel-overview").text_content() or ""
+            assert "10 of 10" in ov_text, f"Expected populated R3 Swarm Overview '10 of 10', got: {ov_text[:200]!r}"
+            assert "Review & Verify" in ov_text, "Expected 'Review & Verify' thread in Slot 3 Swarm Overview"
+            assert "The team" in ov_text, "Expected 'The team' strip in Slot 3 Swarm Overview"
             page.evaluate("() => window.scrollTo(0, 0)")
             page.wait_for_timeout(350)
             to_rgb_png(
@@ -910,7 +942,19 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                 (1280, 800),
             )
 
-            # Screenshot 4: View 3 — Page 1/2 showing all 3 verdicts together (Suggested Doc Fix diff, Docs Already Clear, Needs Device Info — NO Next click!)
+            # Screenshot 4: View 4 Report & Replies — topbar + nav + 3-part Executive Takeaways + 60-Second Summary & Charts
+            page.click("#nav-reports")
+            page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(350)
+            to_rgb_png(
+                page.screenshot(),
+                ASSETS_DIR / "screenshot-4-outcome-b-cases-1280x800.png",
+                (1280, 800),
+            )
+
+            # Capture distinct unexpanded Split Diff card view for Portal Tab 4 (harness-analytics-outcome-b.png)
+            # before expanding the first card's verified source quotes for CWS Slot 5.
             page.evaluate(
                 """() => {
                     const heading = document.getElementById('heading-cases');
@@ -921,30 +965,33 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                 }"""
             )
             page.wait_for_timeout(250)
+            portal_outcome_b = REPO_ROOT / "research-platform" / "frontend" / "document-reader" / "harness-analytics-outcome-b.png"
             to_rgb_png(
                 page.screenshot(),
-                ASSETS_DIR / "screenshot-4-outcome-b-cases-1280x800.png",
+                portal_outcome_b,
                 (1280, 800),
             )
 
-            # Screenshot 5: Open first collapsed .case-quotes-details -> #quote-inspector-modal[open] with verbatim showcase quote
-            quote_details = page.locator(".case-quotes-details")
-            if quote_details.count() > 0:
-                quote_details.first.evaluate("el => { el.open = true; }")
-                page.wait_for_timeout(150)
-            inspect_btns = page.locator(".case-quotes-details .claim-list button")
-            if inspect_btns.count() == 0:
-                inspect_btns = page.locator(".claim-list button")
-            assert inspect_btns.count() > 0, "Expected at least one inspect quote button on showcase Page 1"
-            inspect_btns.first.click()
-            page.wait_for_selector("#quote-inspector-modal[open]", timeout=5000)
+            # Screenshot 5: View 4 — Split Diff card + EXPANDED verified source quotes provenance
+            first_quotes = page.locator(".case-quotes-details").first
+            first_quotes.locator("summary").first.click()
+            page.wait_for_timeout(220)
+            assert first_quotes.evaluate("el => Boolean(el.open)"), "Expected first .case-quotes-details to be expanded for Slot 5"
+            page.evaluate(
+                """() => {
+                    const card = document.querySelector('.case-card');
+                    if (card) {
+                        const top = card.getBoundingClientRect().top + window.scrollY;
+                        window.scrollTo(0, Math.max(0, top - 10));
+                    }
+                }"""
+            )
             page.wait_for_timeout(220)
             to_rgb_png(
                 page.screenshot(),
                 ASSETS_DIR / "screenshot-5-quote-provenance-1280x800.png",
                 (1280, 800),
             )
-            page.click("#btn-close-inspector")
 
             assert len(page_errors) == 0, f"CWS zip page errors: {page_errors}"
             assert len(console_errors) == 0, f"CWS zip console errors: {console_errors}"
@@ -960,7 +1007,8 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
             "promo-marquee-1400x560.png",
             "screenshot-1-console-topology-1280x800.png",
             "screenshot-2-zero-url-scout-1280x800.png",
-            "screenshot-4-outcome-b-cases-1280x800.png",
+            "screenshot-3-analytics-charts-1280x800.png",
+            "screenshot-5-quote-provenance-1280x800.png",
         ):
             src = ASSETS_DIR / fname
             if src.is_file():
@@ -1004,7 +1052,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.61.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
+        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.62.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
     )
     parser.add_argument(
         "--output-dir",

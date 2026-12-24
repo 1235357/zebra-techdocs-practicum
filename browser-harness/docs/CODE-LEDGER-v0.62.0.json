@@ -1,0 +1,210 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.62.0",
+  "reviewRound": 3,
+  "verdict": "VERIFIED_PASS",
+  "status": "VERIFIED_PASS",
+  "baseCommit": "5b9861e",
+  "workingTreeNote": "Wave 1A/1B/1C, Wave 2A/2B, R3 fix, and Wave 2C changes staged in working tree (not yet committed or pushed).",
+  "designSpec": "browser-harness/docs/DESIGN-v0.62.0-NATIVE-GOOGLE-SWARM.md",
+  "designRevision": 3,
+  "designSha256": "0392cb3b06f09d9a3f6222b075d06b8b7a45fc40bb1abd5ca3deb3aa322b7fcc",
+  "designLedger": "browser-harness/docs/DESIGN-LEDGER-v0.62.0.json",
+  "designLedgerSha256": "37f36eed09772f07218d77afaa6500725627b4869ff22ec07849ea2830f1b1e3",
+  "researchDoc": "browser-harness/docs/SWARM-ARCHITECTURE-RESEARCH-v0.62.0.md",
+  "researchDocSha256": "370412067992daba2011d7aee1438405578ab93014663f7629b5987b64c64167",
+  "packages": {
+    "cwsPureZip": "browser-harness/cws-release/techdocs-research-harness-v0.62.0-cws.zip",
+    "cwsPureSha256": "9498d5015b503a1f2ab6344d1ba0ac4b0b9efd96b1ad2b0aee78bb5a3548c154",
+    "cwsPureBytes": 387674,
+    "cwsPureFiles": 53,
+    "firefoxZip": "browser-harness/cws-release/techdocs-research-harness-v0.62.0-firefox.zip",
+    "firefoxSha256": "2d0fdab4d715524dd6095b1fdb70c3c328ff23a7e3b782fc6b04616dfa2b3743",
+    "firefoxBytes": 387755,
+    "firefoxFiles": 53,
+    "sha256SumsMatchCws": true,
+    "byteIdenticalRebuildVerified": true,
+    "forbiddenDevTokenHits": 0,
+    "archiveTextCrBytes": 0
+  },
+  "recordedReplayBundle": {
+    "modulePath": "browser-harness/extension/swarm/swarm-recorded-run.mjs",
+    "moduleBytes": 50694,
+    "schema": "zebra-swarm-bundle/v1",
+    "swarmId": "2ff9ebee-4d76-4a5b-bf77-3bc3e24d4135",
+    "sourceBundle": "v062r3_swarm_bundle_sanitized.json",
+    "sourceRun": "v0.62.0-r3 live c3dgx0 10-case benchmark (#245)",
+    "boardPosts": 70,
+    "members": 16,
+    "tasks": 10,
+    "threads": 1,
+    "providerPresetRedacted": "local_lab_redacted",
+    "forbiddenDevTokenHits": 0,
+    "credentialKeyHits": 0,
+    "asciiArrowHits": 0,
+    "crBytes": 0
+  },
+  "waveHistory": [
+    { "wave": "1A", "boardSeq": 226, "summary": "Pure 1:1 Google Swarm kernel: swarm-board.mjs (32 exports, 7-store IndexedDB incl. meta, unique request_id dedup, hardened importSwarmBundle), swarm-wake.mjs (7 exports, pendingRing, park_guard, quota_pause tracker), swarm-tools.mjs (7 exports, 4-tool contract, verifier fork ban), swarm-core-v62.test.mjs (11 test groups)." },
+    { "wave": "1B", "boardSeq": 227, "summary": "Swarm runtime & accuracy fixes: domain-skills.mjs (SHARED_DATA_BOUNDARY_RULE, eb-btnbar1 dot-method-call quote rule, validCitations/rejectedCitations split), llm-provider.mjs (additive messages[]/toolCalls/null content, bounded 4KB quota body + Retry-After, models/ prefix normalization, disjoint 400/422 retries), harness-run-store.mjs (optional swarmSummary), agent-orchestrator.mjs (Stage 6B rejectedCitations check, engine:'swarm' with same-origin verifier key isolation), swarm-runtime.mjs (12 exports incl. lintCachedOfficialDoc hasHtmlSource:false for dw-getstatus, @monitor watchdog, bridgeSwarmToRunRecord), swarm-runtime-v62.test.mjs." },
+    { "wave": "1C", "summary": "4-tab Swarm UI (Overview | Board | Members | Graph), swarm.css, studio-art.mjs swarm icon, compact 5-tab navigation in console.css, harness.html #nav-swarm/#view-swarm/#select-audit-engine, and swarm-ui-v62.test.mjs." },
+    { "wave": "2A", "boardSeq": 229, "summary": "v0.62.0 version parity bumps across code/CI/docs, nested swarm/ closure resolver with traversal guard in build_cws_release.py (46 to 53 entries), CWS 5-screenshot slot plan (Slot 3 = Swarm Overview), test suite extensions (baseline-compat, cws-pure, studio-ui-v58..v61, universe-model, e2e_chrome_campus.py)." },
+    { "wave": "LIVE-R1", "boardSeq": 233, "summary": "Live c3dgx0 10-case R1 run (551.28s, 110 calls, 969,826 tokens) validated native tool calling, eb-btnbar1 0 rejected citations, and dw-getstatus HIGH linter catch; surfaced P0 verifierSys schema omission (verifier schemaValid 0/10) and 7 Swarm UI polish items." },
+    { "wave": "2B", "boardSeq": 235, "summary": "P0 verifierSys schema + separated enum tables + Round-2 reminder; P1 empty 0/0 thread pruning + truncateWordBoundary(); P2 all 7 Swarm UI polish fixes (deduped Preview button, side-by-side filters, active-only channel chips, no NEW divider on completed read-only bundles, green Completed Coordinator badge & hidden redundant controls, 16-member zero-overlap radial graph, singular '1 post', #nav-badge-swarm sync); build_final_vercel_portal.py:317 bumped to v0.62.0." },
+    { "wave": "LIVE-R2", "boardSeq": 239, "summary": "Live c3dgx0 10-case R2 run (313.29s, 84 calls, 673,387 tokens) confirmed P0 schema fix (6/6 stopped workers & 3/3 stopped verifiers schemaValid:true) and 7/7 UI polish fixes; isolated remaining 7 UNRESOLVED errors to maxTurnsPerWake=6 tool-call loop exhaustion + 2 raw JSON #main leaks." },
+    { "wave": "R3-FIX", "boardSeq": 241, "summary": "Added FINAL_VERDICT_CLOSE_TOOLS_PROMPT, maxToolTurns=maxTurnsPerWake-2 (4), toolsClosed guard omitting tools/tool_choice on final synthesis turn, immediate short-circuit after post_message or 24 tools, and 'Never paste raw JSON or full verdicts into post_message.' prompt directive + regression test." },
+    { "wave": "LIVE-R3", "boardSeq": 245, "summary": "Live c3dgx0 10-case R3 acceptance benchmark achieved 250.71s wall time, 63 LLM calls, 281,068 tokens (-71% vs R1, -58% vs R2), 6/10 DOC_REVIEW_CANDIDATE with verified drafts, 10/10 analyst & verifier schemaValid, 0 errors, 0 raw JSON leaks, 0 rejected citations/claims, and 4 patterns (1 established)." },
+    { "wave": "2C", "summary": "Embedded sanitized R3 bundle into swarm-recorded-run.mjs (RECORDED_SWARM_AVAILABLE=true), added idempotent replay & memory-store fallback in swarm-ui.mjs triggerPreviewRecorded(), updated Slot 3 screenshot to click #swarm-btn-preview-recorded, updated STATUS.md and hero-banner-{dark,light}.svg badges to 287/287 Node tests, rebuilt deterministic 53-entry CWS/Firefox ZIPs, refreshed store assets & Vercel Tab 4 PNGs, and wrote CODE-LEDGER-v0.62.0.json." }
+  ],
+  "verification": {
+    "liveC3dgx0R3": {
+      "boardSeq": 245,
+      "model": "nvidia/Qwen3.8-Flash-Next-FP4-Local",
+      "isCrossModel": false,
+      "verifierMode": "fresh-context isolated @verifier on same single available model",
+      "toolMode": "native tools (41 native tool_calls, 0 JSON-fallback)",
+      "officialAdmitted": "14/14",
+      "officialQuarantined": 0,
+      "docsLintSummaryEntries": 17,
+      "pageErrors": 0,
+      "consoleErrors": 8,
+      "consoleErrorsNote": "Expected developer.zebra.com CORS failures with origins: [] (identical to prior live runs).",
+      "comparison5Column": [
+        { "run": "v0.60.0 (8 cases)", "wallSeconds": 295.02, "llmCalls": 15, "tokensTotal": 78247, "docReviewWithDraft": 0, "noChange": 2, "unresolved": 6, "patternsTotal": 0, "patternsEstablished": 0, "analystSchemaValid": "8/8", "verifierSchemaValid": "6/8" },
+        { "run": "v0.61.0-r2 (10 cases)", "wallSeconds": 396.7, "llmCalls": 15, "tokensTotal": 118111, "docReviewWithDraft": 1, "noChange": 4, "unresolved": 5, "patternsTotal": 1, "patternsEstablished": 0, "analystSchemaValid": "10/10", "verifierSchemaValid": "10/10" },
+        { "run": "v0.62.0-r1 (10 cases)", "wallSeconds": 551.28, "runtimeMs": 550832, "llmCalls": 110, "tokensTotal": 969826, "docReviewWithDraft": 0, "noChange": 0, "unresolved": 10, "patternsTotal": 0, "patternsEstablished": 0, "analystSchemaValid": "9/10", "verifierSchemaValid": "0/10" },
+        { "run": "v0.62.0-r2 (10 cases)", "wallSeconds": 313.29, "runtimeMs": 312834, "llmCalls": 84, "tokensTotal": 673387, "docReviewWithDraft": 2, "noChange": 1, "unresolved": 7, "patternsTotal": 1, "patternsEstablished": 1, "analystSchemaValid": "6/10", "verifierSchemaValid": "3/10" },
+        { "run": "v0.62.0-r3 (10 cases)", "wallSeconds": 250.71, "runtimeMs": 250251, "llmCalls": 63, "tokensTotal": 281068, "tokensPrompt": 270388, "tokensCompletion": 10680, "docReviewWithDraft": 6, "noChange": 0, "unresolved": 4, "patternsTotal": 4, "patternsEstablished": 1, "analystSchemaValid": "10/10", "verifierSchemaValid": "10/10" }
+      ],
+      "r3Metrics": {
+        "wallSeconds": 250.71,
+        "runtimeMs": 250251,
+        "llmCalls": 63,
+        "tokensTotal": 281068,
+        "tokensPrompt": 270388,
+        "tokensCompletion": 10680,
+        "docReviewCandidates": 6,
+        "docReviewWithDraft": 6,
+        "noChangeCandidates": 0,
+        "unresolved": 4,
+        "unresolvedErrors": 0,
+        "unresolvedReason": "All 4 INSUFFICIENT vs INSUFFICIENT",
+        "patternsTotal": 4,
+        "patternsEstablished": 1,
+        "establishedPattern": "TASK_PATH_FINDABILITY (3 cases, datawedge + stagenow)",
+        "analystSchemaValid": "10/10",
+        "verifierSchemaValid": "10/10",
+        "errorOrSixTurnExhaustionCount": 0,
+        "rawJsonMainLeaks": 0,
+        "monitorStallAlerts": 0,
+        "parkGuardTriggers": 0,
+        "quotaPauseHits": 0,
+        "rejectedCitations": 0,
+        "rejectedClaims": 0,
+        "boardPosts": 70,
+        "boardChannels": { "main": 32, "cases": 37, "evidence": 1 },
+        "members": 16,
+        "nativeToolCalls": 41
+      },
+      "caseVerdicts": [
+        { "caseId": "F-0874c344f323", "disposition": "DOCUMENTATION_REVIEW_CANDIDATE", "draft": true, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "F-32d21ab0ec1d", "disposition": "UNRESOLVED", "draft": false, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "F-4793bb1b8c64", "disposition": "DOCUMENTATION_REVIEW_CANDIDATE", "draft": true, "validCitations": 3, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "F-74344283a861", "disposition": "UNRESOLVED", "draft": false, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "ADHOC-real-sn-filemgr", "disposition": "DOCUMENTATION_REVIEW_CANDIDATE", "draft": true, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "ADHOC-real-dw-getstatus", "disposition": "DOCUMENTATION_REVIEW_CANDIDATE", "draft": true, "validCitations": 3, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 1, "linterNote": "CONFIRMED_DEFECT copy-pasted-return-mismatch@E3" },
+        { "caseId": "ADHOC-real-dw-intent", "disposition": "UNRESOLVED", "draft": false, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "ADHOC-real-dw-softscan", "disposition": "DOCUMENTATION_REVIEW_CANDIDATE", "draft": true, "validCitations": 5, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "ADHOC-real-ehs-links", "disposition": "UNRESOLVED", "draft": false, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 },
+        { "caseId": "ADHOC-real-eb-btnbar1", "disposition": "DOCUMENTATION_REVIEW_CANDIDATE", "draft": true, "validCitations": 2, "rejectedCitations": 0, "analystSchemaValid": true, "verifierSchemaValid": true, "linterAdvisories": 0 }
+      ],
+      "honestTradeOffs": [
+        "NO_CHANGE_CANDIDATE dropped to 0 (dw-softscan and F-4793 became DOC_REVIEW_CANDIDATE citing missing Xamarin/Android-14/continuous-scan details; ehs-links abstained INSUFFICIENT), leaving negativeControlCount=0 in patterns[].",
+        "dw-getstatus draft anchored on 'Query Scanner Status' clarification wording rather than the 'Return Values' E3 mismatch block.",
+        "Single available campus model meant isCrossModel: false (verifier ran fresh-context isolated on the same Qwen model); an.claims and vf.claims matched identically on 10/10 cases (humanFindApply differed on 3: F-4793, sn-filemgr, eb-btnbar1)."
+      ]
+    },
+    "storeAssetsAndPortal": {
+      "storeAssetsCommand": "python -B browser-harness/scripts/build_cws_release.py --store-assets-only",
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "assetsVerified": 8,
+      "slot3Capture": "Populated real sanitized R3 Swarm Overview via #swarm-btn-preview-recorded click (Swarm 70, Replay, Read-Only, Board 70, Members 16, 10 of 10 tasks done, Review & Verify Done 10/10, The team Coordinator).",
+      "slot3VisualNote": "Closed #249 visual findings: clean 'Audit 10 real Zebra developer questions' title/goal copy (no unclosed paren, spaced slash run, 'official TechDocs guides'), neutral slate dots on Replay/Running 0, filled green check ring on '10 of 10 tasks done', 'Completed · Coordinated assignments and merged verified findings.' Coordinator subtitle, and bordered '?' shortcuts button.",
+      "slot5Note": "De-duplicated Slot 5 vs Portal Tab 4: harness-analytics-outcome-b.png captures unexpanded Split Diff card (sha256 7d072b5cbe53, 110741 B); CWS screenshot-5 expands first .case-quotes-details (sha256 da79e89fc591, 115343 B) showing Split Diff + all 3 verified source quotes.",
+      "portalCommand": "python -B browser-harness/scripts/build_final_vercel_portal.py --tab4-only",
+      "lockedFilesUnchanged": {
+        "Zebra_Final_Findings_20261207.pdf": "E9EB3A0CED17",
+        "style.css": "63CFF6F8C4A5",
+        "prospective-harness-workbook.xlsx": "D0EDA19F27C2",
+        "prospective-harness-matrix.csv": "497FC7A51F39",
+        "REVIEW_MANIFEST.json": "33C64B7F5A70"
+      }
+    },
+    "automatedSuites": {
+      "versionParityCheck": "check_version_parity.py --expected 0.62.0 OK",
+      "browserHarnessNodeTests": "127/127 PASS (20230.3521ms)",
+      "compatNodeTests": "40/40 PASS (128.0471ms)",
+      "researchPlatformFrontendNodeTests": "120/120 PASS (276.1541ms)",
+      "totalNodeTests": "287/287 PASS"
+    }
+  },
+  "findings": [
+    {
+      "id": "R1-P0-VERIFIER-SCHEMA",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/swarm/swarm-runtime.mjs",
+      "summary": "Live R1 @verifier lacked inline JSON schema and enum tables, causing 0/10 schemaValid.",
+      "resolution": "Wave 2B (#235) inlined exact schema and separated enum tables into buildSwarmVerifierSystemPrompt() and Round-2 reminder; R2 confirmed 100% schema pass on stopped turns and R3 hit 10/10."
+    },
+    {
+      "id": "R2-P0-TURN-LOOP-CAP",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/swarm/swarm-runtime.mjs",
+      "summary": "Live R2 hit maxTurnsPerWake=6 tool-call loop exhaustion on 7/10 cases plus 2 raw JSON leaks in #main.",
+      "resolution": "R3 fix (#241) added maxToolTurns=4, toolsClosed omitting tools/tool_choice on final synthesis, immediate post_message short-circuit, and explicit prose-only #main rule; R3 achieved 0 errors, 0 raw JSON leaks, 10/10 schemaValid."
+    },
+    {
+      "id": "R1-P2-UI-POLISH-7",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs",
+      "summary": "7 Swarm UI polish items spotted in R1 Chromium walkthrough (#233).",
+      "resolution": "Resolved in Wave 2B (#235) and verified 7/7 in R2 Chromium walkthrough (#239) with 0px overflow across 360/380/760/1280/1440px."
+    },
+    {
+      "id": "WAVE2C-PREVIEW-IDEMPOTENCY",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs",
+      "summary": "Repeated clicks on Preview Recorded Swarm would collide on swarm_id or fail if activeStore was null.",
+      "resolution": "Wave 2C triggerPreviewRecorded() checks existing snapshot first and falls back to an in-memory createSwarmStore({ backend: 'memory' }) when activeStore is null; covered by Wave 2C unit test."
+    },
+    {
+      "id": "R3-TRADEOFF-NEGATIVE-CONTROL",
+      "severity": "INFO",
+      "status": "OPEN_RESIDUAL",
+      "file": "browser-harness/extension/swarm/swarm-runtime.mjs",
+      "summary": "NO_CHANGE_CANDIDATE dropped to 0 in R3 (negativeControlCount=0 in patterns[]).",
+      "resolution": "Documented honestly; candidate for future prompt calibration preserving strict NO_CHANGE sensitivity when docs already cover the asked mechanism."
+    },
+    {
+      "id": "R3-TRADEOFF-DW-GETSTATUS-ANCHOR",
+      "severity": "INFO",
+      "status": "OPEN_RESIDUAL",
+      "file": "browser-harness/extension/swarm/swarm-runtime.mjs",
+      "summary": "dw-getstatus draft anchored on 'Query Scanner Status' clarification wording rather than the 'Return Values' E3 mismatch block.",
+      "resolution": "Documented honestly; both roles deterministically surfaced CONFIRMED_DEFECT copy-pasted-return-mismatch@E3."
+    },
+    {
+      "id": "R3-TRADEOFF-SINGLE-MODEL",
+      "severity": "INFO",
+      "status": "OPEN_RESIDUAL",
+      "file": "browser-harness/extension/swarm/swarm-runtime.mjs",
+      "summary": "Live R3 gateway exposed 1 model only (nvidia/Qwen3.8-Flash-Next-FP4-Local), so isCrossModel=false.",
+      "resolution": "Verifier ran fresh-context isolated with zero shared conversation history; true cross-model BYOK path (Gemini + OpenAI) remains supported and unit-tested."
+    }
+  ]
+}

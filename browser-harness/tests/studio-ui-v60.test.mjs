@@ -507,10 +507,10 @@ function createNoopCtx17() {
   };
 }
 
-// ---------- v0.60/v0.61 Compatibility Tests ----------
+// ---------- v0.60/v0.61/v0.62 Compatibility Tests ----------
 
-test('v0.61.0: Zero ASCII "->" across all 7 UI/model/exporter/showcase/linter files + version parity markers', async () => {
-  assert.equal(STUDIO_VERSION, '0.61.0');
+test('v0.62.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm files + version parity markers', async () => {
+  assert.equal(STUDIO_VERSION, '0.62.0');
   const files = [
     'harness.html',
     'console-ui.mjs',
@@ -519,13 +519,19 @@ test('v0.61.0: Zero ASCII "->" across all 7 UI/model/exporter/showcase/linter fi
     'harness-exporter.mjs',
     'showcase-run.mjs',
     'doc-linter.mjs',
+    'swarm/swarm-board.mjs',
+    'swarm/swarm-wake.mjs',
+    'swarm/swarm-tools.mjs',
+    'swarm/swarm-runtime.mjs',
+    'swarm/swarm-ui.mjs',
+    'swarm/swarm-recorded-run.mjs',
   ];
   const contents = await Promise.all(files.map((f) => fs.readFile(path.join(extDir, f), 'utf8')));
   const byFile = Object.fromEntries(files.map((f, i) => [f, contents[i]]));
 
-  assert.ok(byFile['harness.html'].includes('v0.61.0'));
-  assert.ok(byFile['universe-canvas.mjs'].includes('v0.61.0'));
-  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '0.61.0'"));
+  assert.ok(byFile['harness.html'].includes('v0.62.0'));
+  assert.ok(byFile['universe-canvas.mjs'].includes('v0.62.0'));
+  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '0.62.0'"));
 
   const renderedHtml = byFile['harness.html']
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -548,7 +554,7 @@ test('v0.61.0: Zero ASCII "->" across all 7 UI/model/exporter/showcase/linter fi
   }
 });
 
-test('v0.61.0: Consent-above-submit ordering, "above" prompt copy, hidden title group & contextual transport row', async () => {
+test('v0.62.0: Consent-above-submit ordering, "above" prompt copy, hidden title group & contextual transport row', async () => {
   const html = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
   const consentPos = html.indexOf('id="consent-callout-box"');
   const promptPos = html.indexOf('id="inline-consent-prompt"');
@@ -570,7 +576,7 @@ test('v0.61.0: Consent-above-submit ordering, "above" prompt copy, hidden title 
   assert.ok(html.includes('id="uni-node-diff"'));
 });
 
-test('v0.61.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps #run-status-pill === "Preview · Sample Study", disables mutation controls & isolates IDB', async () => {
+test('v0.62.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps #run-status-pill === "Preview · Sample Study", disables mutation controls & isolates IDB', async () => {
   const { doc, byId } = createV60MockStudioDoc();
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
@@ -655,7 +661,7 @@ test('v0.61.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps 
     const briefHost = byId.get('editorial-preview-summary');
     const card0 = briefHost.querySelector('[data-card-id="outcome-2-ready"]');
     assert.ok(card0.textContent.includes('4 / 6'), `Expected READY REPLIES 4 / 6 after NEEDS_ENGINEERING_CHECK, got: ${card0.textContent}`);
-    assert.equal(briefHost.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row removed in v0.61.0');
+    assert.equal(briefHost.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row removed in v0.62.0');
 
     const updatedCard = byId.get('cases-container').querySelectorAll('.case-card').find((c) => c.dataset.caseId === 'SHOW-SN-FILEMGR');
     const cardCopyBtn = updatedCard.querySelectorAll('button').find((b) => b.textContent === 'Copy Reply');
@@ -704,7 +710,7 @@ test('v0.61.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps 
   }
 });
 
-test('v0.61.0: Empty Executive Brief CTA, 3-item takeaways, non-contradictory Audit KPIs & merged 3-claim disclosure', async () => {
+test('v0.62.0: Empty Executive Brief CTA, 3-item takeaways, non-contradictory Audit KPIs & merged 3-claim disclosure', async () => {
   const { doc, byId } = createV60MockStudioDoc();
   const prevDoc = globalThis.document;
   globalThis.document = doc;
@@ -784,7 +790,7 @@ test('v0.61.0: Empty Executive Brief CTA, 3-item takeaways, non-contradictory Au
   }
 });
 
-test('v0.61.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-source curvedLinks & Keplerian comet bounds under noopCtx', () => {
+test('v0.62.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-source curvedLinks & Keplerian comet bounds under noopCtx', () => {
   const { doc, byId } = createV60MockStudioDoc();
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
@@ -879,7 +885,7 @@ test('v0.61.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-sou
   }
 });
 
-test('v0.61.0 (AC-NO-JARGON): Zero banned jargon/acronyms/abbreviations across showcase, #instant-lint-card, #select-uni-jump, #uni-node-diff & HTML export', async () => {
+test('v0.62.0 (AC-NO-JARGON): Zero banned jargon/acronyms/abbreviations across showcase, #instant-lint-card, #select-uni-jump, #uni-node-diff & HTML export', async () => {
   const htmlRaw = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
   const parsed = parseHtmlIntoDomTree(htmlRaw);
   const lintEl = parsed.querySelector('#instant-lint-card');
@@ -960,7 +966,7 @@ test('v0.61.0 (AC-NO-JARGON): Zero banned jargon/acronyms/abbreviations across s
   }
 });
 
-test('v0.61.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm Draft pill, single Sample Study indicator & Ready Answer canvas label priority', async () => {
+test('v0.62.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm Draft pill, single Sample Study indicator & Ready Answer canvas label priority', async () => {
   const [htmlRaw, cssRaw] = await Promise.all([
     fs.readFile(path.join(extDir, 'harness.html'), 'utf8'),
     fs.readFile(path.join(extDir, 'console.css'), 'utf8'),

@@ -314,7 +314,7 @@ def build_final_pdf_html() -> str:
   </div>
 
   <h2>6. Optional Reusable Chrome Extension — Cost, Privacy &amp; Upkeep</h2>
-  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.61.0</code>).</p>
+  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.62.0</code>).</p>
   <table>
     <thead>
       <tr><th style="width:27%">Operational Question</th><th style="width:37%">How It Works</th><th style="width:36%">Cost, Privacy &amp; Upkeep for Zebra</th></tr>
@@ -618,7 +618,7 @@ def build_upgraded_findings_section() -> str:
         '<li><strong>Check the document.</strong> For uploads, the Target URI rule calls the destination a source.<span role="img" aria-label="Upload from the device file to the remote server. Target URI identifies the destination." class="zux-direction-box"><span>Device file<br><strong>Source</strong></span><span aria-hidden="true" class="zux-direction-arrow">→</span><span>Remote server<br><strong>Target URI</strong></span></span> <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Inspect the proposed edit (StageNow 5.4).</a> This edit clarifies the upload direction. It leaves the address format and folder placement unresolved.</li>'
         '<li><strong>Review the decision.</strong> StageNow File Manager: priority documentation correction candidate, approval pending. The current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">5.14 Target URI section</a> describes an upload destination but calls it a source-file URI. <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Compare the original and proposed wording for StageNow 5.4</a>. Confirm the upload syntax for your version with engineering. No device behavior is verified. <a href="/document-reader/zebra-cases.xlsx" download>Optional: download all case evidence (.xlsx)</a>.</li>'
         '</ol>'
-        '<p><strong>For a new live analysis:</strong> <code>Zebra TechDocs Assistant v0.61.0</code> opens immediately from a quick toolbar popup (plus Side Panel and Full Tab) with a built-in <strong>6-case verified Zebra sample study</strong>, a zero-AI-key <strong>Quick Guide Check</strong> (8 instant writer checks on an open TechDocs guide, pasted URL/HTML/text, or built-in sample), resizable split panes with maximize/density controls, high-contrast light and dark themes across four plain-English views (<code>Ask &amp; Audit</code>, <code>Knowledge Map</code>, <code>Report &amp; Replies</code>, <code>Settings</code>), a curved 3D Knowledge Map with Quick-Jump item selection and inline word-level before/after wording diffs, and one-click cited replies with a 60-second report. It is a candidate package pending store review; independent installation and external-customer operation are not yet verified. A model connection, explicit authorization, and human review are needed for new live runs. Do not assume campus infrastructure is available.</p>'
+        '<p><strong>For a new live analysis:</strong> <code>Zebra TechDocs Assistant v0.62.0</code> opens immediately from a quick toolbar popup (plus Side Panel and Full Tab) with a built-in <strong>6-case verified Zebra sample study</strong>, a zero-AI-key <strong>Quick Guide Check</strong> (8 instant writer checks on an open TechDocs guide, pasted URL/HTML/text, or built-in sample), resizable split panes with maximize/density controls, high-contrast light and dark themes across five plain-English views (<code>Ask &amp; Audit</code>, <code>Swarm</code>, <code>Knowledge Map</code>, <code>Report &amp; Replies</code>, <code>Settings</code>), a curved 3D Knowledge Map with Quick-Jump item selection and inline word-level before/after wording diffs, and one-click cited replies with a 60-second report. It is a candidate package pending store review; independent installation and external-customer operation are not yet verified. A model connection, explicit authorization, and human review are needed for new live runs. Do not assume campus infrastructure is available.</p>'
         '</div>'
 
         '<h3 class="subhead-clean">Answers to Zebra\'s practical cost, privacy &amp; maintenance questions</h3>'
@@ -631,10 +631,10 @@ def build_upgraded_findings_section() -> str:
         '</div>'
 
         '<details class="research-detail">'
-        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.61.0)</summary>'
+        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.62.0)</summary>'
         '<div class="gallery-grid">'
-        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.61.0 curved 3D Knowledge Map with Quick-Jump selector and inline before/after wording diff"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Curved 3D Knowledge Map &amp; inline diffs in Chrome &amp; Firefox:</strong> Opens straight into 6 verified Zebra examples with high-contrast clarity, curved 3D constellation arcs, Quick-Jump navigation, and side-by-side before/after wording comparisons directly inside the inspector.</figcaption></figure>'
-        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.61.0 Report and Replies view showing side-by-side wording diffs, search and facet filters, progress bar, and reviewer controls"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>Side-by-side wording diffs, search &amp; filters, and reviewer controls:</strong> Filter by verdict, product, version, or review status, track progress across the 6 sample cases, compare original and suggested wording side by side, inspect verified source quotes, and copy cited replies or apply reviewer decisions.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.62.0 curved 3D Knowledge Map with Quick-Jump selector and inline before/after wording diff"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Curved 3D Knowledge Map &amp; inline diffs in Chrome &amp; Firefox:</strong> Opens straight into 6 verified Zebra examples with high-contrast clarity, curved 3D constellation arcs, Quick-Jump navigation, and side-by-side before/after wording comparisons directly inside the inspector.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.62.0 Report and Replies view showing side-by-side wording diffs, search and facet filters, progress bar, and reviewer controls"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>Side-by-side wording diffs, search &amp; filters, and reviewer controls:</strong> Filter by verdict, product, version, or review status, track progress across the 6 sample cases, compare original and suggested wording side by side, inspect verified source quotes, and copy cited replies or apply reviewer decisions.</figcaption></figure>'
         '</div>'
         '</details>'
 
@@ -1010,17 +1010,21 @@ def regenerate_review_manifest():
 
 
 def update_tab4_only():
-    """Update ONLY Tab 4 (#tab-panel-tool) in index.html and the two harness-*.png previews (crop_top=0)."""
+    """Update ONLY Tab 4 (#tab-panel-tool) in index.html and harness-console-topology.png (crop_top=0).
+    Preserves the distinct unexpanded Split Diff preview in harness-analytics-outcome-b.png if already present
+    (CWS Slot 5 expands verified source quotes so the two images stay distinct)."""
     optimize_screenshot(
         BH_DIR / "cws-release" / "store-assets" / "screenshot-2-zero-url-scout-1280x800.png",
         DR_DIR / "harness-console-topology.png",
         crop_top=0,
     )
-    optimize_screenshot(
-        BH_DIR / "cws-release" / "store-assets" / "screenshot-4-outcome-b-cases-1280x800.png",
-        DR_DIR / "harness-analytics-outcome-b.png",
-        crop_top=0,
-    )
+    outcome_b_path = DR_DIR / "harness-analytics-outcome-b.png"
+    if not outcome_b_path.is_file():
+        optimize_screenshot(
+            BH_DIR / "cws-release" / "store-assets" / "screenshot-5-quote-provenance-1280x800.png",
+            outcome_b_path,
+            crop_top=0,
+        )
 
     new_findings = build_upgraded_findings_section()
     m_new_tab4 = re.search(r'<div id="tab-panel-tool"[\s\S]*$', new_findings)
@@ -1072,7 +1076,7 @@ def main():
         crop_top=44,
     )
     optimize_screenshot(
-        BH_DIR / "cws-release" / "store-assets" / "screenshot-4-outcome-b-cases-1280x800.png",
+        BH_DIR / "cws-release" / "store-assets" / "screenshot-5-quote-provenance-1280x800.png",
         DR_DIR / "harness-analytics-outcome-b.png",
         crop_top=44,
     )

@@ -2,13 +2,13 @@
 
 <img src="extension/icons/icon-128.png" alt="Zebra TechDocs Assistant Icon" width="84" height="84" />
 
-# Zebra TechDocs Assistant (`v0.61.0`)
+# Zebra TechDocs Assistant (`v0.62.0`)
 
 <p>
   <img src="https://img.shields.io/badge/Chrome_%2B_Firefox-Manifest_V3-0284C7?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome & Firefox MV3" />
   <img src="https://img.shields.io/badge/3D_Knowledge_Map-Zero_Dependencies-047857?style=flat-square" alt="3D Knowledge Map Zero Dependencies" />
   <img src="https://img.shields.io/badge/CWS_Item-fkjggallnfglobmgnmcjhhpbabpcdnbp-0F766E?style=flat-square" alt="CWS Item ID" />
-  <img src="https://img.shields.io/badge/Release-v0.61.0_Parity_Verified-16A34A?style=flat-square" alt="v0.61.0 Parity Verified" />
+  <img src="https://img.shields.io/badge/Release-v0.62.0_Parity_Verified-16A34A?style=flat-square" alt="v0.62.0 Parity Verified" />
   <img src="https://img.shields.io/badge/Database_Cost-%240%2Fmonth-334155?style=flat-square" alt="$0/month DB Cost" />
 </p>
 
@@ -22,10 +22,10 @@
 
 ## 1. Quick Start
 
-### Option A · Install via Chrome Web Store or Deterministic Store Packages (`v0.61.0`)
+### Option A · Install via Chrome Web Store or Deterministic Store Packages (`v0.62.0`)
 - **Listing:** [`https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`](https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp)
-- **Deterministic Chrome Web Store Package (`--cws-pure`):** [`cws-release/techdocs-research-harness-v0.61.0-cws.zip`](cws-release/techdocs-research-harness-v0.61.0-cws.zip) (verified by [`cws-release/SHA256SUMS`](cws-release/SHA256SUMS))
-- **Deterministic Firefox 140+ MV3 Package (`--firefox`):** [`cws-release/techdocs-research-harness-v0.61.0-firefox.zip`](cws-release/techdocs-research-harness-v0.61.0-firefox.zip)
+- **Deterministic Chrome Web Store Package (`--cws-pure`):** [`cws-release/techdocs-research-harness-v0.62.0-cws.zip`](cws-release/techdocs-research-harness-v0.62.0-cws.zip) (verified by [`cws-release/SHA256SUMS`](cws-release/SHA256SUMS))
+- **Deterministic Firefox 140+ MV3 Package (`--firefox`):** [`cws-release/techdocs-research-harness-v0.62.0-firefox.zip`](cws-release/techdocs-research-harness-v0.62.0-firefox.zip)
 
 ### Option B · Load Unpacked Locally (Chrome `v120+` &amp; Firefox `140+`)
 See the step-by-step **[`LOAD-UNPACKED.md`](LOAD-UNPACKED.md)** guide for developer unpacked, CWS Pure unpacked, and Firefox `about:debugging` loading.
@@ -52,8 +52,8 @@ See the step-by-step **[`LOAD-UNPACKED.md`](LOAD-UNPACKED.md)** guide for develo
 # Run all core, 3D Knowledge Map, Studio UI, Zero-Jargon, and CWS/Firefox compliance tests
 node --test browser-harness/tests/*.test.mjs
 
-# Verify repository-wide v0.61.0 version parity
-python browser-harness/scripts/check_version_parity.py --expected 0.61.0
+# Verify repository-wide v0.62.0 version parity
+python browser-harness/scripts/check_version_parity.py --expected 0.62.0
 
 # Build & validate byte-deterministic zero-wildcard CWS Pure ZIP + SHA256SUMS
 python browser-harness/scripts/build_cws_release.py --cws-pure
@@ -61,7 +61,7 @@ python browser-harness/scripts/build_cws_release.py --cws-pure
 # Build & validate byte-deterministic Firefox 140+ MV3 ZIP (preserves SHA256SUMS)
 python browser-harness/scripts/build_cws_release.py --firefox
 
-# Regenerate plain-English v0.61.0 promo tiles & 5x 1280x800 RGB store screenshots
+# Regenerate plain-English v0.62.0 promo tiles & 5x 1280x800 RGB store screenshots
 python browser-harness/scripts/build_cws_release.py --store-assets-only
 ```
 
@@ -72,4 +72,4 @@ python browser-harness/scripts/build_cws_release.py --store-assets-only
 - **Database & Backend Server Cost:** **$0 / month** — 100% browser-local storage (zero PostgreSQL, SQLite, vector DB, or backend server).
 - **AI Model Cost:** **~$0.01–$0.06** per 10-question batch on Google Gemini / OpenAI flash/mini endpoints (`$0` API fee on enterprise self-hosted endpoints).
 - **RAM-Only Key Safety & Privacy:** Optional API keys stay strictly in temporary session memory (wiped on browser close, never persisted to exports); emails, IPs, MACs, phone numbers, Bearer tokens, and XML passwords are redacted locally before outbound model requests.
-- **Local Loading Guide:** [`LOAD-UNPACKED.md`](LOAD-UNPACKED.md) · **Full Design Spec (`v0.61.0`):** [`docs/DESIGN-v0.61.0-REAL-ACCURACY-AND-INTERACTIVE-WORKBENCH.md`](docs/DESIGN-v0.61.0-REAL-ACCURACY-AND-INTERACTIVE-WORKBENCH.md) · **Submission Kit:** [`cws-release/CWS_SUBMISSION_GUIDE.md`](cws-release/CWS_SUBMISSION_GUIDE.md) · **Live Privacy Policy:** [https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
+- **Local Loading Guide:** [`LOAD-UNPACKED.md`](LOAD-UNPACKED.md) · **Full Design Spec (`v0.62.0`):** [`docs/DESIGN-v0.62.0-NATIVE-GOOGLE-SWARM.md`](docs/DESIGN-v0.62.0-NATIVE-GOOGLE-SWARM.md) · **Submission Kit:** [`cws-release/CWS_SUBMISSION_GUIDE.md`](cws-release/CWS_SUBMISSION_GUIDE.md) · **Live Privacy Policy:** [https://zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)

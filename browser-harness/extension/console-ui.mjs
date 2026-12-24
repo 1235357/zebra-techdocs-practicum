@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v0.61.0
+// Zebra TechDocs Assistant Controller — v0.62.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -89,11 +89,14 @@ import {
   lintOfficialGuideText,
 } from './doc-linter.mjs';
 import { computeWordDiffTokens } from './word-diff.mjs';
+import { createSwarmStore } from './swarm/swarm-board.mjs';
+import { createSwarmRuntime } from './swarm/swarm-runtime.mjs';
+import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.61.0';
-export const VALID_VIEWS = Object.freeze(['console', 'universe', 'reports', 'settings']);
+export const STUDIO_VERSION = '0.62.0';
+export const VALID_VIEWS = Object.freeze(['console', 'swarm', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
 export const STORAGE_LAYOUT_KEY = 'zebra_studio_layout_v1';
 
@@ -143,6 +146,7 @@ const THEME_CANVAS_TOKENS = Object.freeze({
 export const ANALYTICS_BAR_PALETTES = Object.freeze({
   light: Object.freeze({
     track: '#e6e6e1',
+    divider: '#c5c7c2',
     label: '#2c3038',
     num: '#5a606d',
     ikb: '#002fa7',
@@ -154,6 +158,7 @@ export const ANALYTICS_BAR_PALETTES = Object.freeze({
   }),
   dark: Object.freeze({
     track: '#252a33',
+    divider: '#3b424f',
     label: '#d5d7dd',
     num: '#9ca3b0',
     ikb: '#8ab0ff',
@@ -192,6 +197,8 @@ const STAGE_BADGES = {
 const state = {
   activeView: 'console',
   activeMode: 'single',
+  activeEngine: 'swarm',
+  activeSwarmSnapshot: null,
   theme: 'klein',
   scheme: 'light',
   layout: { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } },
@@ -254,6 +261,9 @@ const state = {
 let uiLifecycleController = new AbortController();
 let miniUniverseCtrl = null;
 let fullUniverseCtrl = null;
+let swarmUiCtrl = null;
+let swarmStoreInstance = null;
+let swarmRuntimeInstance = null;
 let pendingInlineLaunchFn = null;
 let toastClearTimer = null;
 let searchDebounceTimer = null;
@@ -559,6 +569,14 @@ export function handleGlobalEscapeKey() {
   if (modal && (modal.open || modal.hasAttribute?.('open'))) {
     closeQuoteInspectorModal();
     return 'modal';
+  }
+  if (swarmUiCtrl?.hasOpenOverlay?.()) {
+    swarmUiCtrl.closeActiveOverlay();
+    return 'swarm-drawer';
+  }
+  if (state.activeView === 'swarm' && swarmUiCtrl?.hasActiveBoardFilter?.()) {
+    swarmUiCtrl.clearBoardFilters();
+    return 'swarm-filter';
   }
   if (state.activeTheaterEl) {
     exitActiveTheater();
@@ -1982,7 +2000,26 @@ function renderHorizontalBarSvg(title, rows, total) {
   card.appendChild(makeEl('h3', '', title));
 
   const rowH = 22;
-  const svgH = Math.max(40, rows.length * rowH + 6);
+  const subLabelH = 14;
+  const dividerGap = 8;
+  const layoutRows = [];
+  let yCursor = 3;
+  rows.forEach((r) => {
+    let dividerY = null;
+    let groupLabelY = null;
+    if (r.dividerBefore) {
+      dividerY = yCursor + 2;
+      yCursor += dividerGap;
+    }
+    if (r.groupLabel) {
+      groupLabelY = yCursor + 9.5;
+      yCursor += subLabelH;
+    }
+    layoutRows.push({ r, y: yCursor, dividerY, groupLabelY });
+    yCursor += rowH;
+  });
+
+  const svgH = Math.max(40, yCursor + 4);
   const svg = makeSvgEl('svg', {
     class: 'analytics-svg',
     viewBox: `0 0 430 ${svgH}`,
@@ -1994,8 +2031,36 @@ function renderHorizontalBarSvg(title, rows, total) {
   const barStartX = 160;
   const maxBarW = 190;
 
-  rows.forEach((r, idx) => {
-    const y = 4 + idx * rowH;
+  layoutRows.forEach(({ r, y, dividerY, groupLabelY }) => {
+    if (dividerY !== null) {
+      svg.appendChild(
+        makeSvgEl('line', {
+          x1: '2',
+          y1: String(dividerY),
+          x2: '426',
+          y2: String(dividerY),
+          stroke: pal.divider,
+          'stroke-width': '1',
+        })
+      );
+    }
+    if (groupLabelY !== null) {
+      svg.appendChild(
+        makeSvgEl(
+          'text',
+          {
+            x: '2',
+            y: String(groupLabelY),
+            fill: pal.num,
+            'font-size': '8.8',
+            'font-weight': '700',
+            'letter-spacing': '0.04em',
+          },
+          r.groupLabel
+        )
+      );
+    }
+
     const w = Math.max(r.count > 0 ? 5 : 0, Math.round((r.count / safeTotal) * maxBarW));
     const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
     const isClickable = Boolean(r.filterAction);
@@ -2068,10 +2133,13 @@ function renderAnalyticsChartsSvg(run, patterns) {
   const total = patterns.totalUniqueCases || ledger.length;
   const pal = ANALYTICS_BAR_PALETTES[state.scheme === 'dark' ? 'dark' : 'light'];
 
+  const decisionSum =
+    patterns.reviewCandidateCount + patterns.noChangeCount + patterns.unresolvedCount;
   const dispCard = renderHorizontalBarSvg(
     'Documentation Decisions',
     [
       {
+        groupLabel: `DECISIONS (${patterns.reviewCandidateCount} + ${patterns.noChangeCount} + ${patterns.unresolvedCount} = ${decisionSum})`,
         label: 'Suggested Doc Fixes',
         count: patterns.reviewCandidateCount,
         color: pal.orange,
@@ -2093,6 +2161,8 @@ function renderAnalyticsChartsSvg(run, patterns) {
         filterAction: () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true }),
       },
       {
+        dividerBefore: true,
+        groupLabel: `PATTERNS (SEPARATE COUNT: ${patterns.establishedCandidatePatterns})`,
         label: 'Recurring Patterns',
         count: patterns.establishedCandidatePatterns,
         color: pal.ikb,
@@ -2109,42 +2179,53 @@ function renderAnalyticsChartsSvg(run, patterns) {
   wrap.appendChild(dispCard);
 
   const countBy = (fn) => ledger.filter(fn).length;
+  const completeCount = countBy((c) => c.answerability === 'COMPLETE');
+  const partialCount = countBy((c) => c.answerability === 'PARTIAL');
+  const insufficientCount = countBy((c) => c.answerability === 'INSUFFICIENT');
+  const replySum = completeCount + partialCount + insufficientCount;
+  const clearDocsCount = countBy((c) => c.humanFindApply === 'DIRECT_AND_COMPLETE');
+  const hardDocsCount = countBy(
+    (c) => c.humanFindApply === 'FRAGMENTED_MULTI_PAGE' || c.humanFindApply === 'TERMINOLOGY_OR_CONTRACT_CONFLICT'
+  );
+  const findAssessed = clearDocsCount + hardDocsCount;
+  const findHeld = Math.max(0, ledger.length - findAssessed);
   const answerCard = renderHorizontalBarSvg(
     'Answer Readiness',
     [
       {
+        groupLabel: `REPLY STATUS (${completeCount} + ${partialCount} + ${insufficientCount} = ${replySum})`,
         label: 'Ready to Send',
-        count: countBy((c) => c.answerability === 'COMPLETE'),
+        count: completeCount,
         color: pal.ikb,
         active: state.caseAnswerabilityFilter === 'COMPLETE',
         filterAction: () => applyCrossFilter({ answerability: 'COMPLETE', focusCases: true }),
       },
       {
         label: 'Partial Answer',
-        count: countBy((c) => c.answerability === 'PARTIAL'),
+        count: partialCount,
         color: pal.yellowCol,
         active: state.caseAnswerabilityFilter === 'PARTIAL',
         filterAction: () => applyCrossFilter({ answerability: 'PARTIAL', focusCases: true }),
       },
       {
         label: 'Needs More Info',
-        count: countBy((c) => c.answerability === 'INSUFFICIENT'),
+        count: insufficientCount,
         color: pal.neutral,
         active: state.caseAnswerabilityFilter === 'INSUFFICIENT',
         filterAction: () => applyCrossFilter({ answerability: 'INSUFFICIENT', focusCases: true }),
       },
       {
+        dividerBefore: true,
+        groupLabel: `DOC FINDABILITY (${clearDocsCount} + ${hardDocsCount} = ${findAssessed} assessed${findHeld > 0 ? `; ${findHeld} held` : ''})`,
         label: 'Clear in Docs',
-        count: countBy((c) => c.humanFindApply === 'DIRECT_AND_COMPLETE'),
+        count: clearDocsCount,
         color: pal.okCol,
         active: false,
         filterAction: () => applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true }),
       },
       {
         label: 'Hard to Find in Docs',
-        count: countBy(
-          (c) => c.humanFindApply === 'FRAGMENTED_MULTI_PAGE' || c.humanFindApply === 'TERMINOLOGY_OR_CONTRACT_CONFLICT'
-        ),
+        count: hardDocsCount,
         color: pal.orange,
         active: false,
         filterAction: () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true }),
@@ -3725,6 +3806,44 @@ async function refreshRunHistorySelector(selectedRunId = null) {
   renderRunHistoryOptions(selectedRunId);
 }
 
+function updateSwarmNavBadge(snapshot) {
+  const badge = $('nav-badge-swarm');
+  if (!badge) return;
+  const count = Array.isArray(snapshot?.messages)
+    ? snapshot.messages.length
+    : (Number(snapshot?.anchor?.head_seq ?? snapshot?.head_seq ?? 0) || 0);
+  badge.textContent = String(count);
+  badge.hidden = count === 0;
+}
+
+function handleSwarmSnapshotUpdate(snapshot) {
+  if (state.isPageUnloading) return;
+  state.activeSwarmSnapshot = snapshot || null;
+  updateSwarmNavBadge(snapshot);
+  swarmUiCtrl?.setSnapshot(snapshot || null);
+}
+
+function ensureLiveSwarmRuntime() {
+  if (swarmRuntimeInstance) return swarmRuntimeInstance;
+  if (!swarmStoreInstance || !state.providerConfig) return null;
+  swarmRuntimeInstance = createSwarmRuntime({
+    store: swarmStoreInstance,
+    providerConfig: state.providerConfig,
+    apiKey: state.apiKey,
+    onUpdate: handleSwarmSnapshotUpdate,
+  });
+  return swarmRuntimeInstance;
+}
+
+const swarmRuntimeProxy = {
+  sendUserMessage: (args) => ensureLiveSwarmRuntime()?.sendUserMessage(args),
+  sendDirectMessage: (args) => ensureLiveSwarmRuntime()?.sendDirectMessage(args),
+  switchMemberModel: (args) => ensureLiveSwarmRuntime()?.switchMemberModel(args),
+  pauseMember: (swarmId, name) => ensureLiveSwarmRuntime()?.pauseMember(swarmId, name),
+  wakeMember: (swarmId, name) => ensureLiveSwarmRuntime()?.wakeMember(swarmId, name),
+  killMember: (swarmId, name) => ensureLiveSwarmRuntime()?.killMember(swarmId, name),
+};
+
 function updateNavigationBadges(run) {
   const casesCount = run?.caseLedger?.length || 0;
   const badgeEl = $('nav-badge-cases');
@@ -3735,6 +3854,14 @@ function updateNavigationBadges(run) {
   const openReportBtn = $('btn-open-report-cta');
   if (openReportBtn) {
     openReportBtn.disabled = casesCount === 0;
+  }
+  if (run?.swarmSummary?.swarmId && swarmStoreInstance?.getSnapshot) {
+    swarmStoreInstance
+      .getSnapshot(run.swarmSummary.swarmId)
+      .then((snap) => {
+        if (snap) handleSwarmSnapshotUpdate(snap);
+      })
+      .catch(() => {});
   }
 }
 
@@ -3819,6 +3946,10 @@ const orchestrator = createHarnessOrchestrator({
     async onCheckpoint(updatedRun) {
       if (state.isPageUnloading) return;
       await applyRunToUi(updatedRun);
+    },
+    async onSwarmUpdate(snapshot) {
+      if (state.isPageUnloading) return;
+      handleSwarmSnapshotUpdate(snapshot);
     },
     async captureOpenForumByUrl(targetUrl) {
       if (!globalThis.chrome?.runtime?.sendMessage) return null;
@@ -4175,6 +4306,10 @@ async function handleRunQuickTriageClick() {
   await launchQuickTriage();
 }
 
+export function getSwarmControllerForTest() {
+  return swarmUiCtrl;
+}
+
 export function getStudioStateForTest() {
   return state;
 }
@@ -4186,6 +4321,15 @@ export function resetStudioStateForTest() {
   fullUniverseCtrl?.destroy();
   miniUniverseCtrl = null;
   fullUniverseCtrl = null;
+  swarmUiCtrl?.dispose?.();
+  swarmUiCtrl = null;
+  const activeSwarmId = state.activeSwarmSnapshot?.anchor?.swarm_id;
+  if (activeSwarmId) {
+    swarmRuntimeInstance?.cancelSwarm?.(activeSwarmId);
+  }
+  swarmRuntimeInstance = null;
+  swarmStoreInstance?.close?.();
+  swarmStoreInstance = null;
   pendingInlineLaunchFn = null;
   if (toastClearTimer) {
     clearTimeout(toastClearTimer);
@@ -4198,6 +4342,8 @@ export function resetStudioStateForTest() {
   pendingObjectUrls.clear();
   state.activeView = 'console';
   state.activeMode = 'single';
+  state.activeEngine = 'swarm';
+  state.activeSwarmSnapshot = null;
   state.theme = 'klein';
   state.scheme = 'light';
   state.layout = { ...DEFAULT_LAYOUT, openSections: { ...DEFAULT_LAYOUT.openSections } };
@@ -4318,6 +4464,49 @@ export async function initConsole({
   applyLayoutToDom(state.layout, { save: false });
   renderHumanStepperDom($('human-stepper'), $('live-progress-sentence'), null);
   updateUniverseGraphs();
+
+  // Mount 4-tab Swarm Workspace null-safely (legacy MockDOMs omit #swarm-view-root)
+  swarmUiCtrl?.dispose?.();
+  const swarmRoot = $('swarm-view-root');
+  swarmUiCtrl = swarmRoot
+    ? createSwarmUiController({
+        rootEl: swarmRoot,
+        store: null,
+        runtime: swarmRuntimeProxy,
+        providerPresets: PROVIDER_PRESETS,
+        isViewActive: () => state.activeView === 'swarm',
+        lifecycleSignal: uiLifecycleController.signal,
+        onSnapshotChange: (snap) => {
+          if (state.isPageUnloading) return;
+          state.activeSwarmSnapshot = snap || null;
+          updateSwarmNavBadge(snap || null);
+        },
+        onStartNewAudit: () => {
+          navigateToView('console');
+          setWorkbenchMode('batch');
+        },
+        onJumpToReports: async (linkedRunId) => {
+          navigateToView('reports');
+          if (linkedRunId && state.activeRun?.runId !== linkedRunId && typeof globalThis.indexedDB !== 'undefined') {
+            const runStore = await openHarnessRunStore(indexedDB);
+            try {
+              const found = await runStore.getRun(linkedRunId);
+              if (found) await applyRunToUi(found);
+            } finally {
+              runStore.close();
+            }
+          }
+        },
+      })
+    : null;
+  const engineSel = $('select-audit-engine');
+  if (engineSel) {
+    state.activeEngine = engineSel.value === 'pipeline' ? 'pipeline' : 'swarm';
+    engineSel.addEventListener('change', () => {
+      state.activeEngine = engineSel.value === 'pipeline' ? 'pipeline' : 'swarm';
+    });
+  }
+
   setWorkbenchMode('single');
   setLintMode('tab');
 
@@ -5003,8 +5192,11 @@ export async function initConsole({
       if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
       setWorkbenchFeedback('Starting analysis against official Zebra guides…', 'ok');
 
+      const selectedEngine = $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm');
       const resolvedVersionsCopy = { ...state.resolvedForumVersionsByUrl };
       const finished = await orchestrator.startRun({
+        engine: selectedEngine,
+        swarmStore: swarmStoreInstance || null,
         goal: goalVal,
         productScope: getSelectedProductsSync(),
         providerConfig: cfg,
@@ -5495,7 +5687,7 @@ export async function initConsole({
       (ev) => {
         if (ev.key === 'Escape') {
           const outcome = handleGlobalEscapeKey();
-          if (outcome === 'modal' || outcome === 'theater') {
+          if (outcome === 'modal' || outcome === 'swarm-drawer' || outcome === 'swarm-filter' || outcome === 'theater') {
             ev.preventDefault?.();
           }
           hideUniverseHoverCard();
@@ -5595,6 +5787,24 @@ export async function initConsole({
       }
     } finally {
       runStore?.close?.();
+    }
+  }
+
+  if (!usedCustomStoreOpener && typeof globalThis.indexedDB !== 'undefined' && swarmRoot) {
+    try {
+      swarmStoreInstance = await createSwarmStore({ indexedDB });
+      swarmUiCtrl?.setStore?.(swarmStoreInstance);
+      await swarmStoreInstance.recoverInterruptedSwarms?.({});
+      const swarms = await swarmStoreInstance.listSwarms?.();
+      if (Array.isArray(swarms) && swarms.length > 0) {
+        const latestId = swarms[0].swarm_id || swarms[0].swarmId;
+        if (latestId) {
+          const latestSnap = await swarmStoreInstance.getSnapshot?.(latestId);
+          if (latestSnap) handleSwarmSnapshotUpdate(latestSnap);
+        }
+      }
+    } catch {
+      swarmStoreInstance = null;
     }
   }
 

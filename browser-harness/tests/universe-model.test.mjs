@@ -385,7 +385,7 @@ test('AC-NO-JARGON holds across real Read-Only Zebra_EMC_Run_Audit.json in build
   assert.ok(html.includes('1 / 9'), 'HTML export must match Executive Brief readyReplyCount (1 / 9)');
 });
 
-test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisionDiff, and UNRESOLVED copy-reply gating work cleanly (v0.61.0)', () => {
+test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisionDiff, and UNRESOLVED copy-reply gating work cleanly (v0.62.0)', () => {
   // formatHumanEditionLabel
   assert.equal(formatHumanEditionLabel(''), '');
   assert.equal(formatHumanEditionLabel(null), '');
@@ -529,8 +529,8 @@ test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisio
   }
 });
 
-test('v0.61.0: Token-safe smart labels, duplicate guide disambiguation, MINOR_LINE_PATCH sanitization & archiveRedirectNotice', () => {
-  // Sanitizer scrubs all new v0.61.0 internal enum tokens
+test('v0.62.0: Token-safe smart labels, duplicate guide disambiguation, MINOR_LINE_PATCH sanitization & archiveRedirectNotice', () => {
+  // Sanitizer scrubs all new v0.62.0 internal enum tokens
   const scrubbed = sanitizeVisibleDisplayText(
     'MINOR_LINE_PATCH MINOR_LINE_PATCH_MATCH ARCHIVE_REDIRECT_STUB ARCHIVE_REDIRECT_WITH_CONTENT MULTIPLE_VERSIONS_NEEDS_SELECTION VERSION_UNKNOWN REOPEN_DOC_REVIEW RESET_TO_MODEL'
   );
