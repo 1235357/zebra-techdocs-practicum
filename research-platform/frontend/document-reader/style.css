@@ -341,8 +341,8 @@ main.review-queue-main{padding-block:clamp(.75rem,2vw,1.25rem);padding-inline:cl
 #findings .zux-action-cta:hover,.zux-action-cta:hover{background:#123b7c}
 #findings .zux-action-link,.zux-action-link{display:inline-flex;align-items:center;min-height:2.4rem;padding:.45rem .8rem;background:#fff;color:#164ea4;border:1px solid #b8c6d8;font-size:.88rem;font-weight:600;text-decoration:none}
 #findings .zux-action-link:hover,.zux-action-link:hover{background:#ebf2fc}
-.zux-btn-primary-sm{display:inline-flex;align-items:center;justify-content:center;min-height:2.35rem;padding:.4rem .9rem;background:#164ea4;color:#fff;border:1px solid #164ea4;border-radius:0;font-size:.86rem;font-weight:650;cursor:pointer;text-decoration:none}
-.zux-btn-primary-sm:hover{background:#123b7c}
+#findings a.zux-btn-primary-sm,.zux-btn-primary-sm{display:inline-flex;align-items:center;justify-content:center;min-height:2.35rem;padding:.4rem .9rem;background:#164ea4;color:#fff;border:1px solid #164ea4;border-radius:0;font-size:.86rem;font-weight:650;cursor:pointer;text-decoration:none}
+#findings a.zux-btn-primary-sm:hover,.zux-btn-primary-sm:hover{background:#123b7c;color:#fff}
 .zux-btn-subtle{display:inline-flex;align-items:center;justify-content:center;min-height:2.35rem;padding:.4rem .8rem;background:#fff;color:#1b2a22;border:1px solid #9aa8a1;border-radius:0;font-size:.85rem;font-weight:600;cursor:pointer;text-decoration:none}
 .zux-btn-subtle:hover{background:#eef3f1}
 .zux-btn-subtle:disabled{opacity:.45;cursor:not-allowed}
