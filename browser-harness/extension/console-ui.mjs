@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v0.62.0
+// Zebra TechDocs Assistant Controller — v0.63.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -90,12 +90,12 @@ import {
 } from './doc-linter.mjs';
 import { computeWordDiffTokens } from './word-diff.mjs';
 import { createSwarmStore } from './swarm/swarm-board.mjs';
-import { createSwarmRuntime } from './swarm/swarm-runtime.mjs';
+import { getOrCreateSharedSwarmRuntime, resetSharedSwarmRuntimeForTests } from './swarm/swarm-runtime.mjs';
 import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.62.0';
+export const STUDIO_VERSION = '0.63.0';
 export const VALID_VIEWS = Object.freeze(['console', 'swarm', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
 export const STORAGE_LAYOUT_KEY = 'zebra_studio_layout_v1';
@@ -108,6 +108,7 @@ export const DEFAULT_LAYOUT = Object.freeze({
   skySplitPct: 62,
   skyInspectorCollapsed: false,
   miniMapHeightPx: 260,
+  swarmSplitPct: 42,
   density: 'comfortable',
   fontScale: '100',
   openSections: Object.freeze({ brief: true, charts: true, patterns: true, markdown: false }),
@@ -206,6 +207,9 @@ const state = {
   runsList: [],
   providerConfig: null,
   apiKey: '',
+  verifierPresetId: 'same_as_primary',
+  verifierConfig: null,
+  verifierApiKey: '',
   providerProbedOk: null,
   selectedStage: null,
   caseFilter: 'ALL',
@@ -264,6 +268,8 @@ let fullUniverseCtrl = null;
 let swarmUiCtrl = null;
 let swarmStoreInstance = null;
 let swarmRuntimeInstance = null;
+let swarmRuntimeUnsubscribe = null;
+let lastSwarmSnapshotKey = '';
 let pendingInlineLaunchFn = null;
 let toastClearTimer = null;
 let searchDebounceTimer = null;
@@ -371,6 +377,7 @@ export function normalizeLayoutPrefs(raw) {
     skySplitPct: Math.round(clampNum(raw.skySplitPct, 45, 82, DEFAULT_LAYOUT.skySplitPct)),
     skyInspectorCollapsed: Boolean(raw.skyInspectorCollapsed),
     miniMapHeightPx: Math.round(clampNum(raw.miniMapHeightPx, 180, 520, DEFAULT_LAYOUT.miniMapHeightPx)),
+    swarmSplitPct: Math.round(clampNum(raw.swarmSplitPct, 28, 68, DEFAULT_LAYOUT.swarmSplitPct)),
     density,
     fontScale,
     openSections: {
@@ -392,7 +399,9 @@ export function applyLayoutToDom(layout = state.layout, { save = false } = {}) {
     root.style?.setProperty?.('--console-split-pct', String(norm.consoleSplitPct));
     root.style?.setProperty?.('--sky-split-pct', String(norm.skySplitPct));
     root.style?.setProperty?.('--mini-map-height-px', String(norm.miniMapHeightPx));
+    root.style?.setProperty?.('--swarm-split-pct', String(norm.swarmSplitPct));
   }
+  swarmUiCtrl?.setSplitPct?.(norm.swarmSplitPct);
 
   const consoleGrid = $('console-grid');
   if (consoleGrid) {
@@ -1275,6 +1284,12 @@ export function handlePageHide(
     miniUniverseCtrl?.setActive(false);
     fullUniverseCtrl?.setActive(false);
   } else {
+    swarmRuntimeUnsubscribe?.();
+    swarmRuntimeUnsubscribe = null;
+    try {
+      resetSharedSwarmRuntimeForTests();
+    } catch {}
+    swarmRuntimeInstance = null;
     miniUniverseCtrl?.destroy();
     fullUniverseCtrl?.destroy();
     miniUniverseCtrl = null;
@@ -3816,22 +3831,95 @@ function updateSwarmNavBadge(snapshot) {
   badge.hidden = count === 0;
 }
 
+function readVerifierConfigForRun(primaryCfg = state.providerConfig, primaryKey = state.apiKey) {
+  const presetId = String($('select-verifier-preset')?.value || state.verifierPresetId || 'same_as_primary').trim();
+  if (!presetId || presetId === 'same_as_primary') {
+    return {
+      verifierProviderConfig: null,
+      verifierApiKey: '',
+      verifierModelOverride: null,
+      label: 'Verifier: Same',
+    };
+  }
+  const preset = PROVIDER_PRESETS[presetId];
+  const rawBase = String($('input-verifier-base-url')?.value || preset?.baseUrl || '').trim();
+  const rawModel = String($('input-verifier-model-id')?.value || preset?.defaultModel || '').trim();
+  const explicitKey = String($('input-verifier-api-key')?.value || state.verifierApiKey || '').trim();
+  if (!rawBase || !rawModel) {
+    return {
+      verifierProviderConfig: null,
+      verifierApiKey: '',
+      verifierModelOverride: null,
+      label: 'Verifier: Same',
+    };
+  }
+  try {
+    const cfg = validateProviderConfig({ presetId, baseUrl: rawBase, model: rawModel });
+    let sameOrigin = false;
+    try {
+      sameOrigin = Boolean(primaryCfg?.baseUrl && new URL(cfg.baseUrl).origin === new URL(primaryCfg.baseUrl).origin);
+    } catch {
+      sameOrigin = false;
+    }
+    const resolvedKey = explicitKey || (sameOrigin ? String(primaryKey || '').trim() : '');
+    return {
+      verifierProviderConfig: cfg,
+      verifierApiKey: resolvedKey,
+      verifierModelOverride: cfg.model,
+      label: `Verifier: ${cfg.model}`,
+    };
+  } catch {
+    return {
+      verifierProviderConfig: null,
+      verifierApiKey: '',
+      verifierModelOverride: null,
+      label: 'Verifier: Same',
+    };
+  }
+}
+
 function handleSwarmSnapshotUpdate(snapshot) {
   if (state.isPageUnloading) return;
+  if (snapshot) {
+    const sid = String(snapshot?.anchor?.swarm_id || '');
+    const rev = snapshot?.revision ?? snapshot?.anchor?.revision ?? snapshot?.head_seq ?? snapshot?.anchor?.head_seq ?? '';
+    const key = sid ? `${sid}::${rev}` : '';
+    if (key && key === lastSwarmSnapshotKey && state.activeSwarmSnapshot === snapshot) return;
+    if (key) lastSwarmSnapshotKey = key;
+  } else {
+    lastSwarmSnapshotKey = '';
+  }
   state.activeSwarmSnapshot = snapshot || null;
-  updateSwarmNavBadge(snapshot);
+  updateSwarmNavBadge(snapshot || null);
   swarmUiCtrl?.setSnapshot(snapshot || null);
 }
 
 function ensureLiveSwarmRuntime() {
-  if (swarmRuntimeInstance) return swarmRuntimeInstance;
-  if (!swarmStoreInstance || !state.providerConfig) return null;
-  swarmRuntimeInstance = createSwarmRuntime({
-    store: swarmStoreInstance,
-    providerConfig: state.providerConfig,
+  if (!state.providerConfig && !swarmRuntimeInstance) return null;
+  const verifier = readVerifierConfigForRun();
+  const rt = getOrCreateSharedSwarmRuntime({
+    scopeKey: 'browser-default',
+    store: swarmStoreInstance || undefined,
+    providerConfig: state.providerConfig || undefined,
     apiKey: state.apiKey,
+    verifierProviderConfig: verifier.verifierProviderConfig || undefined,
+    verifierApiKey: verifier.verifierApiKey,
     onUpdate: handleSwarmSnapshotUpdate,
   });
+  if (rt !== swarmRuntimeInstance) {
+    swarmRuntimeUnsubscribe?.();
+    swarmRuntimeInstance = rt;
+    swarmRuntimeUnsubscribe = typeof rt?.subscribe === 'function'
+      ? rt.subscribe(handleSwarmSnapshotUpdate)
+      : null;
+  } else if (typeof rt?.updateConfig === 'function' && state.providerConfig) {
+    rt.updateConfig({
+      providerConfig: state.providerConfig,
+      apiKey: state.apiKey,
+      verifierProviderConfig: verifier.verifierProviderConfig,
+      verifierApiKey: verifier.verifierApiKey,
+    });
+  }
   return swarmRuntimeInstance;
 }
 
@@ -3842,6 +3930,9 @@ const swarmRuntimeProxy = {
   pauseMember: (swarmId, name) => ensureLiveSwarmRuntime()?.pauseMember(swarmId, name),
   wakeMember: (swarmId, name) => ensureLiveSwarmRuntime()?.wakeMember(swarmId, name),
   killMember: (swarmId, name) => ensureLiveSwarmRuntime()?.killMember(swarmId, name),
+  pauseSwarm: (swarmId) => ensureLiveSwarmRuntime()?.pauseSwarm?.(swarmId),
+  resumeSwarm: (swarmId) => ensureLiveSwarmRuntime()?.resumeSwarm?.(swarmId),
+  cancelSwarm: (swarmId) => ensureLiveSwarmRuntime()?.cancelSwarm?.(swarmId),
 };
 
 function updateNavigationBadges(run) {
@@ -4048,7 +4139,7 @@ async function loadPublicPackAction() {
   $('input-forum-urls').value = VERIFIED_PUBLIC_FORUM_SNAPSHOTS.map((s) => s.url).join('\n');
   $('input-official-urls').value = VERIFIED_PUBLIC_TECHDOCS_URLS.join('\n');
   $('input-max-cases').value = String(VERIFIED_PUBLIC_FORUM_SNAPSHOTS.length);
-  $('input-max-calls').value = '28';
+  $('input-max-calls').value = '220';
   state.resolvedForumVersionsByUrl = {};
   state.flaggedForumQueue = [];
   state.pendingPublicSnapshots = [...VERIFIED_PUBLIC_FORUM_SNAPSHOTS];
@@ -4077,7 +4168,7 @@ async function loadZeroUrlScoutAction() {
   $('input-official-urls').value = '';
   $('input-auto-scout').checked = true;
   $('input-max-cases').value = String(selectedSnaps.length);
-  $('input-max-calls').value = '16';
+  $('input-max-calls').value = '120';
   state.resolvedForumVersionsByUrl = {};
   state.flaggedForumQueue = [];
   state.pendingPublicSnapshots = [...selectedSnaps];
@@ -4192,11 +4283,18 @@ async function handleActiveTabCtaClick() {
         setWorkbenchFeedback('Analyzing your open forum post against official Zebra guides…', 'ok');
 
         try {
+          const selectedEngine = $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm');
+          const verifier = readVerifierConfigForRun(ready.cfg, ready.apiKey);
           const finished = await orchestrator.startRun({
+            engine: selectedEngine,
+            swarmStore: swarmStoreInstance || null,
             goal: $('input-goal')?.value.trim() || DEFAULT_PUBLIC_PACK_GOAL,
             productScope: getSelectedProductsSync(),
             providerConfig: ready.cfg,
             apiKey: ready.apiKey,
+            verifierProviderConfig: verifier.verifierProviderConfig,
+            verifierApiKey: verifier.verifierApiKey,
+            verifierModelOverride: verifier.verifierModelOverride,
             explicitConsent: true,
             forumUrls: [receipt.sourceUrl],
             officialUrls: [],
@@ -4204,7 +4302,7 @@ async function handleActiveTabCtaClick() {
             budget: {
               maxCases: 1,
               maxGateIterations: Number($('input-max-iter')?.value) || 1,
-              maxModelCalls: Math.max(8, Number($('input-max-calls')?.value) || 18),
+              maxModelCalls: 18,
             },
             allowRepeatRuns: true,
             autoScoutTechDocs: true,
@@ -4276,11 +4374,18 @@ async function handleRunQuickTriageClick() {
     setWorkbenchFeedback('Searching official Zebra TechDocs and drafting a verified answer…', 'ok');
 
     try {
+      const selectedEngine = $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm');
+      const verifier = readVerifierConfigForRun(ready.cfg, ready.apiKey);
       const finished = await orchestrator.startRun({
+        engine: selectedEngine,
+        swarmStore: swarmStoreInstance || null,
         goal: $('input-goal')?.value.trim() || DEFAULT_PUBLIC_PACK_GOAL,
         productScope: [normalized[0].product],
         providerConfig: ready.cfg,
         apiKey: ready.apiKey,
+        verifierProviderConfig: verifier.verifierProviderConfig,
+        verifierApiKey: verifier.verifierApiKey,
+        verifierModelOverride: verifier.verifierModelOverride,
         explicitConsent: true,
         forumUrls: [],
         officialUrls: [],
@@ -4289,7 +4394,7 @@ async function handleRunQuickTriageClick() {
         budget: {
           maxCases: 1,
           maxGateIterations: Math.max(1, Number($('input-max-iter')?.value) || 1),
-          maxModelCalls: Math.max(8, Number($('input-max-calls')?.value) || 18),
+          maxModelCalls: 18,
         },
         allowRepeatRuns: true,
         autoScoutTechDocs: true,
@@ -4323,10 +4428,16 @@ export function resetStudioStateForTest() {
   fullUniverseCtrl = null;
   swarmUiCtrl?.dispose?.();
   swarmUiCtrl = null;
+  swarmRuntimeUnsubscribe?.();
+  swarmRuntimeUnsubscribe = null;
+  lastSwarmSnapshotKey = '';
   const activeSwarmId = state.activeSwarmSnapshot?.anchor?.swarm_id;
   if (activeSwarmId) {
     swarmRuntimeInstance?.cancelSwarm?.(activeSwarmId);
   }
+  try {
+    resetSharedSwarmRuntimeForTests();
+  } catch {}
   swarmRuntimeInstance = null;
   swarmStoreInstance?.close?.();
   swarmStoreInstance = null;
@@ -4351,6 +4462,9 @@ export function resetStudioStateForTest() {
   state.runsList = [];
   state.providerConfig = null;
   state.apiKey = '';
+  state.verifierPresetId = 'same_as_primary';
+  state.verifierConfig = null;
+  state.verifierApiKey = '';
   state.providerProbedOk = null;
   state.selectedStage = null;
   state.caseFilter = 'ALL';
@@ -4474,8 +4588,67 @@ export async function initConsole({
         store: null,
         runtime: swarmRuntimeProxy,
         providerPresets: PROVIDER_PRESETS,
+        initialSplitPct: state.layout.swarmSplitPct,
         isViewActive: () => state.activeView === 'swarm',
         lifecycleSignal: uiLifecycleController.signal,
+        getPrimaryModelLabel: () => state.providerConfig?.model || $('input-model-id')?.value || 'Primary model',
+        getVerifierModelLabel: () => readVerifierConfigForRun().label,
+        getEngineValue: () => $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm'),
+        onEngineChange: (nextEngine) => {
+          state.activeEngine = nextEngine === 'pipeline' ? 'pipeline' : 'swarm';
+          const sel = $('select-audit-engine');
+          if (sel) sel.value = state.activeEngine;
+        },
+        onOpenVerifierSettings: () => {
+          navigateToView('settings');
+          $('select-verifier-preset')?.focus?.();
+        },
+        onSplitChange: (pct, save) => {
+          state.dirtyBeforeHydration.layout = true;
+          applyLayoutToDom({ ...state.layout, swarmSplitPct: Math.round(pct) }, { save: Boolean(save) });
+        },
+        onRequestSiteAccess: (origins) => {
+          // Synchronous user-gesture chrome.permissions.request invocation (zero await prior!)
+          const list = [...new Set((origins || []).filter(Boolean))];
+          if (!list.length || !globalThis.chrome?.permissions?.request) return;
+          try {
+            chrome.permissions.request({ origins: list }, (granted) => {
+              if (granted && !chrome.runtime?.lastError) {
+                showTransientToast('Site access granted.');
+              } else {
+                showTransientToast('Site access was declined.');
+              }
+            });
+          } catch {}
+        },
+        onCaptureActiveTab: async (expectedUrl) => {
+          if (!globalThis.chrome?.runtime?.sendMessage) {
+            showTransientToast('Open this page in the extension side panel to capture the active tab.');
+            return { ok: false, errorCode: 'ACTIVE_TAB_UNAVAILABLE', message: 'Extension runtime unavailable.' };
+          }
+          try {
+            const res = await new Promise((resolve) => {
+              chrome.runtime.sendMessage(
+                { type: 'ZEBRA_CAPTURE_ACTIVE_TAB_HTML', expectedUrl: String(expectedUrl || '') },
+                (reply) => {
+                  if (chrome.runtime?.lastError) {
+                    resolve({ ok: false, errorCode: 'PERMISSION_NEEDED', message: chrome.runtime.lastError.message });
+                    return;
+                  }
+                  resolve(reply || { ok: false, errorCode: 'ACTIVE_TAB_UNAVAILABLE', message: 'No response from background worker.' });
+                }
+              );
+            });
+            if (res?.ok) {
+              showTransientToast('Captured active Zebra tab.');
+            } else {
+              showTransientToast(res?.message || 'Open the page in the side panel or grant site access above.');
+            }
+            return res;
+          } catch (err) {
+            return { ok: false, errorCode: 'ACTIVE_TAB_UNAVAILABLE', message: String(err?.message || err) };
+          }
+        },
         onSnapshotChange: (snap) => {
           if (state.isPageUnloading) return;
           state.activeSwarmSnapshot = snap || null;
@@ -4504,6 +4677,7 @@ export async function initConsole({
     state.activeEngine = engineSel.value === 'pipeline' ? 'pipeline' : 'swarm';
     engineSel.addEventListener('change', () => {
       state.activeEngine = engineSel.value === 'pipeline' ? 'pipeline' : 'swarm';
+      swarmUiCtrl?.refreshMeta?.();
     });
   }
 
@@ -4961,6 +5135,7 @@ export async function initConsole({
     state.dirtyBeforeHydration.provider = true;
     clearFieldInvalid('input-base-url', 'err-base-url');
     updateTopbarProviderPill();
+    swarmUiCtrl?.refreshMeta?.();
   });
   $('input-model-id')?.addEventListener('input', () => {
     state.dirtyBeforeHydration.provider = true;
@@ -4969,6 +5144,7 @@ export async function initConsole({
   $('input-api-key')?.addEventListener('input', () => {
     state.dirtyBeforeHydration.provider = true;
     updateTopbarProviderPill();
+    swarmUiCtrl?.refreshMeta?.();
   });
 
   $('select-provider-preset')?.addEventListener('change', () => {
@@ -4995,6 +5171,36 @@ export async function initConsole({
       }
     }
     updateTopbarProviderPill();
+    swarmUiCtrl?.refreshMeta?.();
+  });
+
+  // Independent Verifier Model Settings Controls
+  $('select-verifier-preset')?.addEventListener('change', () => {
+    const pid = String($('select-verifier-preset')?.value || 'same_as_primary');
+    state.verifierPresetId = pid;
+    const preset = PROVIDER_PRESETS[pid];
+    if (preset) {
+      if ($('input-verifier-base-url')) $('input-verifier-base-url').value = preset.baseUrl;
+      if ($('input-verifier-model-id')) $('input-verifier-model-id').value = preset.defaultModel;
+    } else {
+      if ($('input-verifier-base-url')) $('input-verifier-base-url').value = '';
+      if ($('input-verifier-model-id')) $('input-verifier-model-id').value = '';
+    }
+    state.verifierConfig = readVerifierConfigForRun().verifierProviderConfig;
+    swarmUiCtrl?.refreshMeta?.();
+  });
+  $('input-verifier-base-url')?.addEventListener('input', () => {
+    clearFieldInvalid('input-verifier-base-url', 'err-verifier-base-url');
+    state.verifierConfig = readVerifierConfigForRun().verifierProviderConfig;
+    swarmUiCtrl?.refreshMeta?.();
+  });
+  $('input-verifier-model-id')?.addEventListener('input', () => {
+    clearFieldInvalid('input-verifier-model-id', 'err-verifier-model-id');
+    state.verifierConfig = readVerifierConfigForRun().verifierProviderConfig;
+    swarmUiCtrl?.refreshMeta?.();
+  });
+  $('input-verifier-api-key')?.addEventListener('input', () => {
+    state.verifierApiKey = String($('input-verifier-api-key')?.value || '').trim();
   });
 
   $('input-public-consent')?.addEventListener('change', () => {
@@ -5193,6 +5399,7 @@ export async function initConsole({
       setWorkbenchFeedback('Starting analysis against official Zebra guides…', 'ok');
 
       const selectedEngine = $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm');
+      const verifier = readVerifierConfigForRun(cfg, key);
       const resolvedVersionsCopy = { ...state.resolvedForumVersionsByUrl };
       const finished = await orchestrator.startRun({
         engine: selectedEngine,
@@ -5201,15 +5408,18 @@ export async function initConsole({
         productScope: getSelectedProductsSync(),
         providerConfig: cfg,
         apiKey: key,
+        verifierProviderConfig: verifier.verifierProviderConfig,
+        verifierApiKey: verifier.verifierApiKey,
+        verifierModelOverride: verifier.verifierModelOverride,
         explicitConsent: $('input-public-consent').checked,
         forumUrls,
         officialUrls,
         resolvedForumVersionsByUrl: resolvedVersionsCopy,
         snapshotInputs: { forumSnapshots: matchingSnapshots },
         budget: {
-          maxCases: Number($('input-max-cases').value) || 10,
+          maxCases: Math.min(20, Math.max(1, Number($('input-max-cases').value) || 10)),
           maxGateIterations: Number($('input-max-iter').value),
-          maxModelCalls: Number($('input-max-calls').value) || 24,
+          maxModelCalls: Math.min(360, Math.max(12, Number($('input-max-calls').value) || 220)),
         },
         allowRepeatRuns: $('input-allow-repeat').checked,
         autoScoutTechDocs: autoScout,

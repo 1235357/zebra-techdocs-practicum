@@ -362,9 +362,106 @@ function isTrustedExtensionSender(sender){
     return u.origin===base.origin&&ALLOWED_PAGES.has(u.pathname);
   }catch{return false;}
 }
+const ALLOWED_CAPTURE_HOSTS = new Set(['techdocs.zebra.com', 'developer.zebra.com']);
+
+function validateActiveTabCaptureUrl(rawUrl) {
+  let parsed;
+  try {
+    parsed = new URL(String(rawUrl || '').split('#')[0].trim());
+  } catch {
+    return { ok: false, errorCode: 'HOST_MISMATCH', message: 'Invalid active tab URL.' };
+  }
+  if (
+    parsed.protocol !== 'https:' ||
+    !ALLOWED_CAPTURE_HOSTS.has(parsed.hostname) ||
+    parsed.username ||
+    parsed.password ||
+    parsed.port
+  ) {
+    return {
+      ok: false,
+      errorCode: 'HOST_MISMATCH',
+      message: 'Active tab must be on https://techdocs.zebra.com or https://developer.zebra.com.',
+    };
+  }
+  return { ok: true, parsed, cleanUrl: parsed.href };
+}
+
+async function captureActiveTabHtmlRelay(expectedUrl) {
+  let expectedParsed = null;
+  if (typeof expectedUrl === 'string' && expectedUrl.trim()) {
+    const checkExp = validateActiveTabCaptureUrl(expectedUrl);
+    if (!checkExp.ok) {
+      return { ok: false, errorCode: checkExp.errorCode, message: checkExp.message };
+    }
+    expectedParsed = checkExp.parsed;
+  }
+
+  let tabs = [];
+  try {
+    tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  } catch {
+    return {
+      ok: false,
+      errorCode: 'PERMISSION_NEEDED',
+      message: 'Site access or toolbar active-tab grant is required to read the active tab.',
+    };
+  }
+  const tab = Array.isArray(tabs) ? tabs[0] : null;
+  if (!Number.isInteger(tab?.id)) {
+    return {
+      ok: false,
+      errorCode: 'ACTIVE_TAB_UNAVAILABLE',
+      message: 'No active browser tab is available. Open the Zebra page in the side panel or click the toolbar icon.',
+    };
+  }
+  if (typeof tab.url !== 'string' || !tab.url) {
+    return {
+      ok: false,
+      errorCode: 'PERMISSION_NEEDED',
+      message: 'Open the page in the side panel or click the toolbar icon, or grant site access above.',
+    };
+  }
+  const tabCheck = validateActiveTabCaptureUrl(tab.url);
+  if (!tabCheck.ok) {
+    return { ok: false, errorCode: 'HOST_MISMATCH', message: tabCheck.message };
+  }
+  if (expectedParsed && tabCheck.parsed.hostname !== expectedParsed.hostname) {
+    return {
+      ok: false,
+      errorCode: 'HOST_MISMATCH',
+      message: `Active tab host (${tabCheck.parsed.hostname}) does not match requested host (${expectedParsed.hostname}).`,
+    };
+  }
+  try {
+    const captured = await captureDoubleReadHtml(tab, extractOfficialPageSnapshot, u => {
+      const v = validateActiveTabCaptureUrl(u);
+      if (!v.ok) throw new Error(v.message);
+      return v.cleanUrl;
+    });
+    return { ok: true, url: captured.url, html: captured.html };
+  } catch (err) {
+    const msg = String(err?.message || 'Unable to capture active tab HTML.');
+    if (/permission|access|cannot access contents/i.test(msg)) {
+      return { ok: false, errorCode: 'PERMISSION_NEEDED', message: msg };
+    }
+    return { ok: false, errorCode: 'ACTIVE_TAB_UNAVAILABLE', message: msg };
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (!isTrustedExtensionSender(sender)) {
     respond({ok: false, error: 'Untrusted message source.'}); return false;
+  }
+  if (message?.type === 'ZEBRA_CAPTURE_ACTIVE_TAB_HTML') {
+    ready
+      .then(() => captureActiveTabHtmlRelay(message.expectedUrl))
+      .then(result => respond(result), error => respond({
+        ok: false,
+        errorCode: 'ACTIVE_TAB_UNAVAILABLE',
+        message: error?.message || 'Active tab capture failed.',
+      }));
+    return true;
   }
   handle(message).then(data => respond({ok: true, data}), error => respond({ok: false,
     error: error?.message || 'Operation failed. No successful save is confirmed.'}));

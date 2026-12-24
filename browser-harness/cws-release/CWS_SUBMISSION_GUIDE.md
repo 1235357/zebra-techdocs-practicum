@@ -1,8 +1,8 @@
-# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.62.0`)
+# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.63.0`)
 
-> **Active `v0.62.0` Release Packages:**
-> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.62.0-cws.zip` (SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
-> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.62.0-firefox.zip` (`background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, neutral `_execute_action`)
+> **Active `v0.63.0` Release Packages:**
+> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.63.0-cws.zip` (SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
+> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.63.0-firefox.zip` (`background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, neutral `_execute_action`)
 > - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
@@ -28,7 +28,7 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 2. Click the top-right **`...` (More)** menu -> **Unpublish** (keep your colleague's newer `Agent Continue` in Slot #1!).
 3. Unpublishing frees **Slot #2 immediately** so **+ New item** becomes active.
 4. Click **Package -> Upload new package** (or **+ New item**) and upload:
-   `browser-harness/cws-release/techdocs-research-harness-v0.62.0-cws.zip`
+   `browser-harness/cws-release/techdocs-research-harness-v0.63.0-cws.zip`
 
 ---
 

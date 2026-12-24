@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.62.0).
+Zebra TechDocs Assistant (v0.63.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (preserved when preserve_icons=True):
@@ -15,8 +15,8 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha — View 4 Summary & Charts)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha — View 5 Split Diff Cases)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.62.0-cws.zip (--cws-pure + SHA256SUMS)
-   - techdocs-research-harness-v0.62.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
+   - techdocs-research-harness-v0.63.0-cws.zip (--cws-pure + SHA256SUMS)
+   - techdocs-research-harness-v0.63.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
      (Strict HTTPS-only optional_host_permissions & CSP; zero localhost/192.168/HTTP dev hosts;
       defaults to Google Gemini OpenAI-compatible API / OpenAI API for global reviewers & Zebra users)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -61,7 +61,7 @@ CWS_DIR = (REPO_ROOT / "browser-harness" / "cws-release").resolve()
 ASSETS_DIR = CWS_DIR / "store-assets"
 AUDIT_JSON_PATH = REPO_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
 
-VERSION = "0.62.0"
+VERSION = "0.63.0"
 
 
 def must_sub(
@@ -566,6 +566,37 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         htxt,
         "harness.html input-api-key placeholder",
     )
+    htxt = must_sub(
+        r'<select\b[^>]*\bid="select-verifier-preset"[^>]*>[\s\S]*?</select>',
+        '<select id="select-verifier-preset">\n'
+        '                  <option value="same_as_primary" selected>Same as Primary Model</option>\n'
+        '                  <option value="google_gemini">Google Gemini (Cross-Model Check)</option>\n'
+        '                  <option value="openai_api">OpenAI (GPT)</option>\n'
+        '                </select>',
+        htxt,
+        "harness.html select-verifier-preset",
+        exact_count=1,
+    )
+    htxt = must_replace(
+        'placeholder="Optional; leave blank to reuse same-origin primary key"',
+        'placeholder="Optional; leave blank to reuse primary Google Gemini or OpenAI key (memory only)"',
+        htxt,
+        "harness.html input-verifier-api-key placeholder",
+    )
+    htxt = must_sub(
+        r'<input\b[^>]*\bid="input-verifier-base-url"[^>]*>',
+        '<input id="input-verifier-base-url" type="url" aria-describedby="err-verifier-base-url" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">',
+        htxt,
+        "harness.html input-verifier-base-url",
+        exact_count=1,
+    )
+    htxt = must_sub(
+        r'<input\b[^>]*\bid="input-verifier-model-id"[^>]*>',
+        '<input id="input-verifier-model-id" type="text" aria-describedby="err-verifier-model-id" placeholder="e.g. gemini-2.5-flash">',
+        htxt,
+        "harness.html input-verifier-model-id",
+        exact_count=1,
+    )
     html_p.write_text(htxt, encoding="utf-8", newline="\n")
 
 
@@ -924,15 +955,17 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
                 (1280, 800),
             )
 
-            # Screenshot 3: View 3 Swarm 4-Tab Overview (populated real sanitized 10-case R3 Swarm replay)
+            # Screenshot 3: View 3 Swarm 4-Tab Overview (populated real sanitized v0.63.0-r4 Swarm replay via overflow menu)
             page.click("#nav-swarm")
             page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
+            page.click("#swarm-btn-overflow-menu")
             page.wait_for_selector("#swarm-btn-preview-recorded:not([disabled])", timeout=5000)
             page.click("#swarm-btn-preview-recorded")
             page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
             ov_text = page.locator("#swarm-panel-overview").text_content() or ""
-            assert "10 of 10" in ov_text, f"Expected populated R3 Swarm Overview '10 of 10', got: {ov_text[:200]!r}"
-            assert "Review & Verify" in ov_text, "Expected 'Review & Verify' thread in Slot 3 Swarm Overview"
+            assert "18 of 22" in ov_text, f"Expected populated v0.63.0-r4 Swarm Overview '18 of 22', got: {ov_text[:240]!r}"
+            for thread_label in ("Intake & Linting", "Case Audits", "Blind Verification", "Synthesis & Drafts"):
+                assert thread_label in ov_text, f"Expected semantic thread {thread_label!r} in Slot 3 Swarm Overview"
             assert "The team" in ov_text, "Expected 'The team' strip in Slot 3 Swarm Overview"
             page.evaluate("() => window.scrollTo(0, 0)")
             page.wait_for_timeout(350)
@@ -1052,7 +1085,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.62.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
+        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.63.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
     )
     parser.add_argument(
         "--output-dir",

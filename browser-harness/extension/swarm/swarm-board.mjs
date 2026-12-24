@@ -17,7 +17,18 @@ export const MAX_BUNDLE_MESSAGES = 5000;
 export const MAX_BUNDLE_MEMBERS = 200;
 export const MAX_BUNDLE_TASKS = 500;
 
-export const DEFAULT_LIVE_WORKER_CAP = 12;
+export const DEFAULT_CHANNELS = Object.freeze([
+  'main',
+  'intake',
+  'docs',
+  'cases',
+  'verify',
+  'review',
+  'patterns',
+]);
+
+export const DEFAULT_LIVE_WORKER_CAP = 32;
+export const MAX_LIVE_WORKER_CAP_OVERRIDE = 48;
 export const DEFAULT_HELPER_CAP = 2;
 
 export const BUNDLE_SCHEMA = 'zebra-swarm-bundle/v1';
@@ -28,8 +39,23 @@ const SWARM_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const WORKSPACE_URI_RE = /^swarm:\/\/[A-Za-z0-9_-]{1,64}\/[a-z0-9_-]{1,24}$/;
 const RESERVED_CHANNELS = new Set(['main', 'all', 'here']);
 const VALID_CONTROL_OPS = new Set(['create', 'archive', 'subscribe', 'unsubscribe']);
-const CREDENTIAL_KEY_RE =
-  /^(api[_-]?key|x-api-key|authorization|bearer|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|token|secret|client[_-]?secret|private[_-]?key|password|passwd|credential|credentials)$/i;
+export const CREDENTIAL_KEY_RE =
+  /(api[_-]?key|x-api-key|authorization|bearer|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|private[_-]?key|secret|password|passwd|credential|token)/i;
+export const NON_SECRET_TOKEN_COUNT_KEYS = Object.freeze(new Set([
+  'promptTokens',
+  'completionTokens',
+  'totalTokens',
+  'maxTokens',
+  'tokenCount',
+  'tokensTotal',
+  'tokensPrompt',
+  'tokensCompletion',
+  'inputTokens',
+  'outputTokens',
+]));
+const VERIFIER_ROLE_RE = /verifier|goldfish|cold[_-]?review|audit(?:or)?/i;
+const VERIFIER_NAME_RE = /^(?:verifier|goldfish|cold[-_]?review(?:er)?|audit(?:or)?)(?:[-_]|$)/i;
+const CASE_NAME_RE = /^case(?:[-_]|$)/i;
 const PROTO_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const TOOL_RESULTS_FORGE_RE = /TOOL_RESULTS\s+JSON\s*:/gi;
 const MENTION_PREFIX_BOUNDARY_RE = /[A-Za-z0-9_-]/;
@@ -114,6 +140,11 @@ export function stripProtoKeys(value, { maxDepth = MAX_CLONE_DEPTH } = {}) {
   return walk(value, 0);
 }
 
+function isCredentialKey(key) {
+  if (NON_SECRET_TOKEN_COUNT_KEYS.has(key)) return false;
+  return CREDENTIAL_KEY_RE.test(key);
+}
+
 export function stripCredentialKeys(value, { maxDepth = MAX_CLONE_DEPTH } = {}) {
   function walk(node, depth) {
     if (depth > maxDepth) {
@@ -125,7 +156,7 @@ export function stripCredentialKeys(value, { maxDepth = MAX_CLONE_DEPTH } = {}) 
     if (isPlainObject(node)) {
       const out = Object.create(null);
       for (const key of Object.keys(node)) {
-        if (PROTO_KEYS.has(key) || CREDENTIAL_KEY_RE.test(key)) continue;
+        if (PROTO_KEYS.has(key) || isCredentialKey(key)) continue;
         out[key] = walk(node[key], depth + 1);
       }
       return out;
@@ -133,6 +164,108 @@ export function stripCredentialKeys(value, { maxDepth = MAX_CLONE_DEPTH } = {}) 
     return node;
   }
   return walk(value, 0);
+}
+
+export function filterExportableTurns(turns = []) {
+  if (!Array.isArray(turns)) return [];
+  return turns
+    .filter(
+      t =>
+        t &&
+        t.private !== true &&
+        t.role !== 'user_dm' &&
+        t.role !== 'assistant_dm'
+    )
+    .map(t => toPlainObjectTree(stripCredentialKeys(t)));
+}
+
+export function isVerifierOrColdRole(input = {}) {
+  if (typeof input === 'string') {
+    return VERIFIER_ROLE_RE.test(input) || VERIFIER_NAME_RE.test(input);
+  }
+  const role = String(input?.role || '');
+  const name = String(input?.name || '');
+  return VERIFIER_ROLE_RE.test(role) || VERIFIER_NAME_RE.test(name);
+}
+
+export function isCaseAuditMember(memberOrName, members = null) {
+  const name =
+    typeof memberOrName === 'string' ? memberOrName : String(memberOrName?.name || '');
+  if (CASE_NAME_RE.test(name)) return true;
+  let role = typeof memberOrName === 'object' && memberOrName ? String(memberOrName.role || '') : '';
+  if (!role && Array.isArray(members)) {
+    const lower = name.toLowerCase();
+    const found = members.find(m => String(m?.name || '').toLowerCase() === lower);
+    role = String(found?.role || '');
+  }
+  const normRole = role.toLowerCase();
+  return normRole === 'case' || normRole === 'case-worker';
+}
+
+function isVerifierAuditMember(memberOrName, members = null) {
+  const name =
+    typeof memberOrName === 'string' ? memberOrName : String(memberOrName?.name || '');
+  let role = typeof memberOrName === 'object' && memberOrName ? String(memberOrName.role || '') : '';
+  if (!role && Array.isArray(members)) {
+    const lower = name.toLowerCase();
+    const found = members.find(m => String(m?.name || '').toLowerCase() === lower);
+    role = String(found?.role || '');
+  }
+  return isVerifierOrColdRole({ role, name });
+}
+
+function isBlindBoundaryPair(a, b, members = null) {
+  const aCase = isCaseAuditMember(a, members);
+  const bVer = isVerifierAuditMember(b, members);
+  if (aCase && bVer) return true;
+  const aVer = isVerifierAuditMember(a, members);
+  const bCase = isCaseAuditMember(b, members);
+  return aVer && bCase;
+}
+
+function isReviewPairActive(activeReviewPairs, a, b) {
+  if (!activeReviewPairs) return false;
+  const na = String(typeof a === 'string' ? a : a?.name || '').toLowerCase();
+  const nb = String(typeof b === 'string' ? b : b?.name || '').toLowerCase();
+  if (!na || !nb) return false;
+  const keys = [`${na}::${nb}`, `${nb}::${na}`, `${na}|${nb}`, `${nb}|${na}`];
+  if (activeReviewPairs instanceof Set) {
+    return keys.some(k => activeReviewPairs.has(k));
+  }
+  if (activeReviewPairs instanceof Map) {
+    if (keys.some(k => Boolean(activeReviewPairs.get(k)))) return true;
+    const listA = activeReviewPairs.get(na);
+    const listB = activeReviewPairs.get(nb);
+    const contains = (container, target) =>
+      container instanceof Set
+        ? container.has(target)
+        : Array.isArray(container)
+          ? container.some(v => String(v).toLowerCase() === target)
+          : false;
+    return contains(listA, nb) || contains(listB, na);
+  }
+  if (Array.isArray(activeReviewPairs)) {
+    return activeReviewPairs.some(entry => {
+      if (typeof entry === 'string') return keys.includes(entry.toLowerCase());
+      if (Array.isArray(entry) && entry.length >= 2) {
+        const ea = String(entry[0]).toLowerCase();
+        const eb = String(entry[1]).toLowerCase();
+        return (ea === na && eb === nb) || (ea === nb && eb === na);
+      }
+      return false;
+    });
+  }
+  if (isPlainObject(activeReviewPairs)) {
+    if (keys.some(k => Boolean(activeReviewPairs[k]))) return true;
+    const listA = activeReviewPairs[na];
+    const listB = activeReviewPairs[nb];
+    const contains = (container, target) =>
+      Array.isArray(container)
+        ? container.some(v => String(v).toLowerCase() === target)
+        : false;
+    return contains(listA, nb) || contains(listB, na);
+  }
+  return false;
 }
 
 function toPlainObjectTree(value) {
@@ -470,11 +603,14 @@ function channelContainsMember(entry, normMemberName) {
   return members.some(m => String(m).toLowerCase() === normMemberName);
 }
 
-function matchesMemberOrNumericGroup(candidateName, mention) {
-  if (candidateName === mention) return true;
-  const prefix = `${mention}-`;
-  if (!candidateName.startsWith(prefix)) return false;
-  return DIGIT_ONLY_RE.test(candidateName.slice(prefix.length));
+export function matchesMemberOrNumericGroup(candidateName, mention) {
+  const cand = String(candidateName || '').toLowerCase();
+  const tok = String(mention || '').toLowerCase();
+  if (!cand || !tok) return false;
+  if (cand === tok) return true;
+  const prefix = `${tok}-`;
+  if (!cand.startsWith(prefix)) return false;
+  return DIGIT_ONLY_RE.test(cand.slice(prefix.length));
 }
 
 export function mentionsMember(memberName, msg, channelRegistry = null) {
@@ -547,15 +683,32 @@ export function channelsAt(member, messages = [], atSeq = Number.MAX_SAFE_INTEGE
 
 export function seesMessage(ctx, member, msg) {
   if (!member || !msg) return false;
-  if (!msg.channel || msg.channel === 'main') return true;
   if (msg.agent === member.name) return true;
+  if (msg.kind !== 'control') {
+    const members = Array.isArray(ctx?.members) ? ctx.members : null;
+    if (isBlindBoundaryPair(msg.agent, member, members)) {
+      const msgCh = msg.channel || 'main';
+      if (
+        msgCh !== 'review' ||
+        !isReviewPairActive(ctx?.activeReviewPairs || null, msg.agent, member.name)
+      ) {
+        return false;
+      }
+    }
+  }
+  if (!msg.channel || msg.channel === 'main') return true;
   const chans = channelsAt(member, ctx?.messages || [], msg.seq);
   if (chans.includes('*') || chans.includes(msg.channel)) return true;
   if (mentionsMember(member.name, msg, ctx?.channelRegistry || null)) return true;
   return false;
 }
 
-export function checkMemberMentions(roster, channelRegistry, text) {
+export function checkMemberMentions(
+  roster,
+  channelRegistry,
+  text,
+  { senderName = '', rejectInvalid = false, activeReviewPairs = null, channel = '' } = {}
+) {
   const parsed = parseMentions(text);
   if (!parsed.ok) {
     return {
@@ -563,6 +716,9 @@ export function checkMemberMentions(roster, channelRegistry, text) {
       unknownMembers: [],
       killedMembers: [],
       invalidChannels: [],
+      selfMentions: [],
+      channelAsMemberMentions: [],
+      blindBarrierViolations: [],
       errorCode: parsed.errorCode,
       error: parsed.error,
     };
@@ -574,33 +730,203 @@ export function checkMemberMentions(roster, channelRegistry, text) {
       : Array.isArray(roster?.members)
         ? roster.members
         : [];
+  const senderLower = String(senderName || '').toLowerCase();
+  const senderObj = senderLower
+    ? memberList.find(m => String(m?.name || '').toLowerCase() === senderLower) || { name: senderLower }
+    : null;
+  const senderIsBlindParticipant =
+    Boolean(senderObj) &&
+    (isCaseAuditMember(senderObj, memberList) || isVerifierAuditMember(senderObj, memberList));
+
+  const knownChannelNames = new Set(DEFAULT_CHANNELS);
+  if (channelRegistry instanceof Map) {
+    for (const key of channelRegistry.keys()) knownChannelNames.add(String(key).toLowerCase());
+  } else if (isPlainObject(channelRegistry)) {
+    for (const key of Object.keys(channelRegistry)) knownChannelNames.add(String(key).toLowerCase());
+  }
+
   const unknownMembers = [];
   const killedMembers = [];
   const invalidChannels = [];
+  const selfMentions = [];
+  const channelAsMemberMentions = [];
+  const blindBarrierViolations = [];
+  const pushUnique = (arr, value) => {
+    if (!arr.includes(value)) arr.push(value);
+  };
+  const pairAllowed = target => {
+    if (channel && channel !== 'review') return false;
+    return isReviewPairActive(activeReviewPairs, senderObj.name, target?.name || target);
+  };
 
   for (const mention of parsed.memberMentions) {
     const matched = memberList.filter(m =>
       matchesMemberOrNumericGroup(String(m?.name || '').toLowerCase(), mention)
     );
+    if (mention === 'main' || (matched.length === 0 && knownChannelNames.has(mention))) {
+      pushUnique(channelAsMemberMentions, mention);
+      continue;
+    }
+    if (
+      senderLower &&
+      (mention === senderLower ||
+        (matched.length === 1 && String(matched[0]?.name || '').toLowerCase() === senderLower))
+    ) {
+      pushUnique(selfMentions, mention);
+    }
     if (matched.length === 0) {
-      unknownMembers.push(mention);
-    } else if (matched.every(m => m.phase === 'KILLED')) {
-      killedMembers.push(mention);
+      pushUnique(unknownMembers, mention);
+    } else {
+      if (matched.every(m => m.phase === 'KILLED')) {
+        pushUnique(killedMembers, mention);
+      }
+      if (
+        senderIsBlindParticipant &&
+        matched.some(m => isBlindBoundaryPair(senderObj, m, memberList) && !pairAllowed(m))
+      ) {
+        pushUnique(blindBarrierViolations, mention);
+      }
+    }
+  }
+
+  if (senderIsBlindParticipant && parsed.mentionsAll) {
+    if (memberList.some(m => isBlindBoundaryPair(senderObj, m, memberList) && !pairAllowed(m))) {
+      pushUnique(blindBarrierViolations, '@all');
     }
   }
 
   for (const ch of parsed.channelMentions) {
     const entry = getChannelEntry(channelRegistry, ch);
     if (!isChannelActive(entry)) {
-      invalidChannels.push(ch);
+      pushUnique(invalidChannels, ch);
+      if (
+        senderIsBlindParticipant &&
+        ((isCaseAuditMember(senderObj, memberList) && ch === 'verify') ||
+          (isVerifierAuditMember(senderObj, memberList) && ch === 'cases'))
+      ) {
+        pushUnique(blindBarrierViolations, `@#${ch}`);
+      }
+      continue;
+    }
+    if (senderIsBlindParticipant) {
+      if (
+        (isCaseAuditMember(senderObj, memberList) && ch === 'verify') ||
+        (isVerifierAuditMember(senderObj, memberList) && ch === 'cases')
+      ) {
+        pushUnique(blindBarrierViolations, `@#${ch}`);
+        continue;
+      }
+      const chMembers = Array.isArray(entry)
+        ? entry
+        : entry.members instanceof Set
+          ? [...entry.members]
+          : Array.isArray(entry.members)
+            ? entry.members
+            : [];
+      const leaksBlindPeer = chMembers.some(memberName => {
+        const target =
+          memberList.find(m => String(m?.name || '').toLowerCase() === String(memberName).toLowerCase()) || {
+            name: String(memberName),
+          };
+        return isBlindBoundaryPair(senderObj, target, memberList) && !pairAllowed(target);
+      });
+      if (leaksBlindPeer) {
+        pushUnique(blindBarrierViolations, `@#${ch}`);
+      }
+    }
+  }
+
+  if (rejectInvalid) {
+    if (blindBarrierViolations.length > 0) {
+      return {
+        ok: false,
+        errorCode: 'BLIND_BARRIER_VIOLATION',
+        error: `Cross-boundary Pass-1 mention blocked: ${blindBarrierViolations.join(', ')}.`,
+        unknownMembers,
+        killedMembers,
+        invalidChannels,
+        selfMentions,
+        channelAsMemberMentions,
+        blindBarrierViolations,
+      };
+    }
+    if (channelAsMemberMentions.length > 0) {
+      return {
+        ok: false,
+        errorCode: 'CHANNEL_AS_MEMBER_MENTION',
+        error: `Channel name cannot be mentioned as a member: ${channelAsMemberMentions.map(c => `@${c}`).join(', ')}.`,
+        unknownMembers,
+        killedMembers,
+        invalidChannels,
+        selfMentions,
+        channelAsMemberMentions,
+        blindBarrierViolations,
+      };
+    }
+    if (selfMentions.length > 0) {
+      return {
+        ok: false,
+        errorCode: 'SELF_MENTION_FORBIDDEN',
+        error: `Self-mention is forbidden: ${selfMentions.map(s => `@${s}`).join(', ')}.`,
+        unknownMembers,
+        killedMembers,
+        invalidChannels,
+        selfMentions,
+        channelAsMemberMentions,
+        blindBarrierViolations,
+      };
+    }
+    if (unknownMembers.length > 0) {
+      return {
+        ok: false,
+        errorCode: 'UNKNOWN_MENTION_TARGET',
+        error: `Unknown mention target(s): ${unknownMembers.map(u => `@${u}`).join(', ')}.`,
+        unknownMembers,
+        killedMembers,
+        invalidChannels,
+        selfMentions,
+        channelAsMemberMentions,
+        blindBarrierViolations,
+      };
+    }
+    if (killedMembers.length > 0) {
+      return {
+        ok: false,
+        errorCode: 'TARGET_KILLED',
+        error: `Mentioned target(s) already killed: ${killedMembers.map(k => `@${k}`).join(', ')}.`,
+        unknownMembers,
+        killedMembers,
+        invalidChannels,
+        selfMentions,
+        channelAsMemberMentions,
+        blindBarrierViolations,
+      };
+    }
+    if (invalidChannels.length > 0) {
+      return {
+        ok: false,
+        errorCode: 'INVALID_CHANNEL_MENTION',
+        error: `Invalid or archived channel mention(s): ${invalidChannels.map(c => `@#${c}`).join(', ')}.`,
+        unknownMembers,
+        killedMembers,
+        invalidChannels,
+        selfMentions,
+        channelAsMemberMentions,
+        blindBarrierViolations,
+      };
     }
   }
 
   return {
     ok: true,
+    errorCode: null,
+    error: null,
     unknownMembers,
     killedMembers,
     invalidChannels,
+    selfMentions,
+    channelAsMemberMentions,
+    blindBarrierViolations,
   };
 }
 
@@ -737,6 +1063,7 @@ export function repairMembersFromBriefs(
         wake_mode: 'mentions',
         wait_since: Math.max(0, msg.seq - 1),
         last_read_seq: Math.max(0, msg.seq - 1),
+        last_read_seq_by_channel: {},
         last_nudged_seq: 0,
         last_post_seq: 0,
         last_park_blocked_seq: 0,
@@ -796,6 +1123,7 @@ function defaultCoordinatorMember(swarmId, coordinatorModel, providerPreset, bas
     wake_mode: 'mentions',
     wait_since: 0,
     last_read_seq: 0,
+    last_read_seq_by_channel: {},
     last_nudged_seq: 0,
     last_post_seq: 0,
     last_park_blocked_seq: 0,
@@ -1749,6 +2077,10 @@ export function createSwarmStore({
     });
   }
 
+  /**
+   * Read a scratchpad record by base member name or composite key (e.g. "verifier-1::case-3").
+   * Returns `{ swarm_id, member, data, updated_at } | null`; callers must unwrap `.data`.
+   */
   async function getScratchpad(swarmId, memberName) {
     if (useMemory) {
       const out = await mem.runTx(['scratchpads'], 'readonly', tx => {
@@ -1768,12 +2100,65 @@ export function createSwarmStore({
     return row || null;
   }
 
+  async function listScratchpads(swarmId, memberPrefix = '') {
+    const prefix = String(memberPrefix || '');
+    const matchKey = key =>
+      !prefix || key === prefix || key.startsWith(`${prefix}::`);
+    if (useMemory) {
+      const out = await mem.runTx(['scratchpads'], 'readonly', tx => {
+        const box = { rows: [] };
+        tx.objectStore('scratchpads').getAll(swarmId).onsuccess = e => {
+          box.rows = (e.target.result || []).filter(
+            r => r.swarm_id === swarmId && matchKey(String(r.member || ''))
+          );
+        };
+        return box;
+      });
+      return out.rows;
+    }
+    const db = await openDb();
+    const tx = db.transaction(['scratchpads'], 'readonly');
+    const done = idbTxDone(tx);
+    const allRows = (await idbReq(tx.objectStore('scratchpads').getAll())) || [];
+    await done;
+    return allRows.filter(
+      r => r.swarm_id === swarmId && matchKey(String(r.member || ''))
+    );
+  }
+
   async function deleteScratchpad(swarmId, memberName) {
     return withMutex(async () => {
       await execTx(['scratchpads'], 'readwrite', tx => {
         tx.objectStore('scratchpads').delete([swarmId, memberName]);
       });
       return { ok: true };
+    });
+  }
+
+  async function deleteScratchpadsByMember(swarmId, baseMemberName) {
+    const base = String(baseMemberName || '');
+    const compositePrefix = `${base}::`;
+    return withMutex(async () => {
+      let deletedKeys = [];
+      await execTx(['scratchpads'], 'readwrite', (tx, holder) => {
+        const store = tx.objectStore('scratchpads');
+        const req = useMemory ? store.getAll(swarmId) : store.getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          const nextDeleted = [];
+          for (const row of rows) {
+            if (row.swarm_id !== swarmId) continue;
+            const key = String(row.member || '');
+            if (key === base || key.startsWith(compositePrefix)) {
+              store.delete([swarmId, key]);
+              nextDeleted.push(key);
+            }
+          }
+          deletedKeys = nextDeleted;
+          holder.value = { ok: true, deleted: nextDeleted };
+        };
+      });
+      return { ok: true, deleted: deletedKeys };
     });
   }
 
@@ -2035,7 +2420,9 @@ export function createSwarmStore({
     getTranscript,
     putScratchpad,
     getScratchpad,
+    listScratchpads,
     deleteScratchpad,
+    deleteScratchpadsByMember,
     setMeta,
     getMeta,
     recoverInterruptedSwarms,
@@ -2067,7 +2454,16 @@ export function exportSwarmBundle(snapshot) {
     })
   );
 
-  const sortedMessages = [...(snapshot.messages || [])].sort((a, b) => a.seq - b.seq);
+  const sortedMessages = [...(snapshot.messages || [])]
+    .filter(
+      msg =>
+        msg &&
+        msg.private !== true &&
+        msg.kind !== 'dm' &&
+        msg.role !== 'user_dm' &&
+        msg.role !== 'assistant_dm'
+    )
+    .sort((a, b) => a.seq - b.seq);
   const boardLines = sortedMessages.map(msg => {
     const clean = toPlainObjectTree(stripCredentialKeys(msg));
     delete clean.swarm_id;
@@ -2078,6 +2474,9 @@ export function exportSwarmBundle(snapshot) {
   const cleanMembers = (snapshot.members || []).map(m => {
     const row = toPlainObjectTree(stripCredentialKeys(m));
     delete row.swarm_id;
+    if (Array.isArray(row.transcript)) {
+      row.transcript = filterExportableTurns(row.transcript);
+    }
     return row;
   });
   const membersJsonObj = {
@@ -2158,9 +2557,26 @@ function validateStructuredTaskUrl(rawUrl, urlValidators) {
   return { ok: false, error: `Structured URL failed validation: ${baseWithoutFragment}` };
 }
 
-function reconstructChannelRegistry(messages) {
+export function reconstructChannelRegistry(messages = [], members = []) {
   const registry = Object.create(null);
-  const sorted = [...messages].sort((a, b) => a.seq - b.seq);
+  if (Array.isArray(members)) {
+    for (const m of members) {
+      if (!m || typeof m.name !== 'string' || !m.name) continue;
+      const initial = Array.isArray(m.initial_channels) ? m.initial_channels : [];
+      for (const rawCh of initial) {
+        const chName = String(rawCh || '');
+        if (!chName || chName === 'main' || chName === '*') continue;
+        if (!validateChannelName(chName).ok) continue;
+        if (!registry[chName]) {
+          registry[chName] = { name: chName, created_at: '', archived: false, members: [] };
+        }
+        if (!registry[chName].members.includes(m.name)) {
+          registry[chName].members.push(m.name);
+        }
+      }
+    }
+  }
+  const sorted = [...(Array.isArray(messages) ? messages : [])].sort((a, b) => a.seq - b.seq);
   for (const msg of sorted) {
     if (msg.kind !== 'control' || !msg.control) continue;
     const { op, member, next } = msg.control;
@@ -2497,7 +2913,7 @@ export async function importSwarmBundle(
     created_at: swarmObj.created_at || ts,
     updated_at: swarmObj.updated_at || ts,
   };
-  const channelRegistry = reconstructChannelRegistry(validatedMessages);
+  const channelRegistry = reconstructChannelRegistry(validatedMessages, repaired.roster.members);
   const metaRows = [
     { swarm_id: swarmId, key: 'channelRegistry', value: channelRegistry },
     { swarm_id: swarmId, key: 'quotaPauseAnchors', value: {} },

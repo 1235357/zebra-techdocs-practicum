@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.62.0 -->
+<!-- Zebra TechDocs Assistant v0.63.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -184,7 +184,7 @@
                     <div class="field-row-3col">
                       <div class="field-group">
                         <label class="field-label" for="input-max-cases">Max Questions</label>
-                        <input id="input-max-cases" type="number" min="1" max="25" value="10">
+                        <input id="input-max-cases" type="number" min="1" max="20" value="10">
                       </div>
                       <div class="field-group">
                         <label class="field-label" for="input-max-iter">Extra verification passes</label>
@@ -192,7 +192,7 @@
                       </div>
                       <div class="field-group">
                         <label class="field-label" for="input-max-calls">Max AI Steps</label>
-                        <input id="input-max-calls" type="number" min="4" max="120" value="32">
+                        <input id="input-max-calls" type="number" min="12" max="360" value="220">
                       </div>
                     </div>
 
@@ -621,7 +621,49 @@
               </details>
             </div>
 
-            <!-- CARD 2: APPEARANCE -->
+            <!-- CARD 2: INDEPENDENT VERIFIER MODEL -->
+            <div class="panel" id="settings-verifier-card">
+              <div class="panel-head">
+                <h2 id="heading-settings-verifier" class="studio-h2">Independent Verifier Model</h2>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="select-verifier-preset">Verifier Provider</label>
+                <select id="select-verifier-preset">
+                  <option value="same_as_primary" selected>Same as Primary Model</option>
+                  <option value="campus_c3dgx0">Northwestern Campus AI (Local Lab)</option>
+                  <option value="campus_alt_https">Northwestern HTTPS Gateway</option>
+                  <option value="google_gemini">Google Gemini (Cross-Model Check)</option>
+                  <option value="openai_api">OpenAI (GPT)</option>
+                  <option value="custom_openai">Custom Compatible Endpoint</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="input-verifier-api-key">Verifier API Key (Browser Memory Only)</label>
+                <input id="input-verifier-api-key" type="password" placeholder="Optional; leave blank to reuse same-origin primary key">
+              </div>
+
+              <details id="details-verifier-endpoint" class="advanced-details">
+                <summary>Verifier endpoint URL &amp; model name</summary>
+                <div class="advanced-details-body">
+                  <div class="field-group">
+                    <label class="field-label" for="input-verifier-base-url">Verifier Base URL</label>
+                    <input id="input-verifier-base-url" type="url" aria-describedby="err-verifier-base-url" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
+                    <div id="err-verifier-base-url" class="field-error-text" hidden></div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="input-verifier-model-id">Verifier Model Name</label>
+                    <input id="input-verifier-model-id" type="text" aria-describedby="err-verifier-model-id" placeholder="e.g. gemini-2.5-flash">
+                    <div id="err-verifier-model-id" class="field-error-text" hidden></div>
+                  </div>
+                </div>
+              </details>
+
+              <p class="muted">Used by independent reviewers in Swarm runs to prevent self-confirming checks. Keys are sent strictly to the matching endpoint origin.</p>
+            </div>
+
+            <!-- CARD 3: APPEARANCE -->
             <div class="panel" id="settings-appearance-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Appearance</h2>
@@ -664,7 +706,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.62.0</span>
+              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.63.0</span>
             </div>
 
             <p class="muted">

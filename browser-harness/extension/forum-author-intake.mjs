@@ -35,11 +35,140 @@ export function extractForumAuthorOnly(html,sourceUrl,doc=globalThis.document){
  return {sourceUrl:url,title,authorQuestion:body,versionMentions,versionStatus,provenance:'AUTHOR_BODY_ONLY_STATIC_HTML_NO_REPLIES'};
 }
 export async function createForumReceipt(html,url,doc=globalThis.document){const r=extractForumAuthorOnly(html,url,doc);const content=JSON.stringify(r);const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content)))].map(v=>v.toString(16).padStart(2,'0')).join('');return {...r,digest,capturedAt:new Date().toISOString()}}
-export async function fetchPublicForumHtml(input,{fetchFn=globalThis.fetch,signal}={}){
- const url=normalizeForumUrl(input),timeout=AbortSignal.timeout(15000),combined=signal?AbortSignal.any([signal,timeout]):timeout;
- const response=await fetchFn(url,{method:'GET',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:combined});
- if(!response.ok||response.url&&normalizeForumUrl(response.url)!==url)throw Error('Forum source unavailable or redirected; do not substitute another topic');
- if(!/^text\/html\b/i.test(response.headers.get('content-type')||''))throw Error('Forum source was not HTML');
- const reader=response.body.getReader(),decoder=new TextDecoder();let total=0,html='';try{while(true){const r=await reader.read();if(r.done)break;total+=r.value.byteLength;if(total>1500000){await reader.cancel();throw Error('Forum response exceeded local bound')}html+=decoder.decode(r.value,{stream:true})}html+=decoder.decode()}finally{reader.releaseLock()}
- return {url,html}
+function makeForumError(message, code, status = null) {
+  const err = new Error(message);
+  if (code) err.code = code;
+  if (status !== null) err.status = status;
+  return err;
+}
+
+const FORUM_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const FORUM_MAX_REDIRECT_HOPS = 3;
+
+function validateForumRedirectUrl(rawLocation, currentUrl, initialUrl) {
+  if (typeof rawLocation !== 'string' || !rawLocation.trim()) {
+    throw makeForumError('Forum redirect missing Location header', 'REDIRECT_MISSING_LOCATION');
+  }
+  const trimmed = rawLocation.trim();
+  if (/(?:^|\/)\.\.(?:\/|$)/.test(trimmed) || /%2e%2e/i.test(trimmed)) {
+    throw makeForumError('Forum redirect contains invalid path traversal', 'FORUM_REDIRECT_REJECTED');
+  }
+  let resolved;
+  try {
+    resolved = new URL(trimmed, currentUrl);
+  } catch {
+    throw makeForumError('Forum redirect URL is malformed', 'FORUM_REDIRECT_REJECTED');
+  }
+  if (
+    resolved.protocol !== 'https:' ||
+    resolved.hostname !== 'developer.zebra.com' ||
+    resolved.username ||
+    resolved.password ||
+    resolved.port ||
+    resolved.search ||
+    resolved.hash ||
+    /(?:^|\/)\.\.(?:\/|$)/.test(resolved.pathname)
+  ) {
+    throw makeForumError(
+      `Forum source redirected to disallowed target (${resolved.origin}${resolved.pathname})`,
+      'FORUM_REDIRECT_REJECTED'
+    );
+  }
+  let nextNorm;
+  try {
+    nextNorm = normalizeForumUrl(resolved.href);
+  } catch {
+    throw makeForumError(
+      `Forum source redirected outside exact topic URL (${resolved.href})`,
+      'FORUM_REDIRECT_REJECTED'
+    );
+  }
+  if (nextNorm !== initialUrl) {
+    throw makeForumError(
+      `Forum source redirected from ${initialUrl} to ${nextNorm}; do not substitute another topic`,
+      'FORUM_REDIRECT_REJECTED'
+    );
+  }
+  return nextNorm;
+}
+
+export async function fetchPublicForumHtml(input, { fetchFn = globalThis.fetch, signal } = {}) {
+  const initialUrl = normalizeForumUrl(input);
+  let currentUrl = initialUrl;
+  let response = null;
+
+  for (let hop = 0; hop <= FORUM_MAX_REDIRECT_HOPS; hop += 1) {
+    const timeout = AbortSignal.timeout(15000);
+    const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    response = await fetchFn(currentUrl, {
+      method: 'GET',
+      credentials: 'omit',
+      redirect: 'manual',
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+      signal: combined,
+    });
+    if (response.type === 'opaqueredirect') {
+      throw makeForumError(
+        'Browser blocked an opaque redirect for the forum topic; grant site access or capture the active tab.',
+        'OPAQUE_REDIRECT_REJECTED',
+        response.status || 0
+      );
+    }
+    if (FORUM_REDIRECT_STATUSES.has(response.status)) {
+      if (hop >= FORUM_MAX_REDIRECT_HOPS) {
+        throw makeForumError('Forum source exceeded max redirect hops (3)', 'REDIRECT_LIMIT_EXCEEDED', response.status);
+      }
+      const locHeader = response.headers?.get?.('location') ?? response.headers?.get?.('Location') ?? '';
+      currentUrl = validateForumRedirectUrl(locHeader, currentUrl, initialUrl);
+      continue;
+    }
+    break;
+  }
+
+  if (!response || !response.ok) {
+    throw makeForumError(
+      `Forum source unavailable${response?.status ? ` (HTTP ${response.status})` : ''}; do not substitute another topic`,
+      'HTTP_ERROR',
+      response?.status ?? null
+    );
+  }
+  if (response.redirected === true && !response.url) {
+    throw makeForumError('Forum source redirected without target URL', 'OPAQUE_REDIRECT_REJECTED', response.status);
+  }
+  if (response.url) {
+    let finalNorm;
+    try {
+      finalNorm = normalizeForumUrl(response.url);
+    } catch {
+      throw makeForumError('Forum source unavailable or redirected; do not substitute another topic', 'FORUM_REDIRECT_REJECTED', response.status);
+    }
+    if (finalNorm !== initialUrl) {
+      throw makeForumError('Forum source unavailable or redirected; do not substitute another topic', 'FORUM_REDIRECT_REJECTED', response.status);
+    }
+    currentUrl = finalNorm;
+  }
+  if (!/^text\/html\b/i.test(response.headers.get('content-type') || '')) {
+    throw makeForumError('Forum source was not HTML', 'INVALID_CONTENT_TYPE', response.status);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let html = '';
+  try {
+    while (true) {
+      const r = await reader.read();
+      if (r.done) break;
+      total += r.value.byteLength;
+      if (total > 1500000) {
+        await reader.cancel();
+        throw makeForumError('Forum response exceeded local bound', 'RESPONSE_TOO_LARGE', response.status);
+      }
+      html += decoder.decode(r.value, { stream: true });
+    }
+    html += decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+  return { url: currentUrl, html };
 }

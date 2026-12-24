@@ -1,0 +1,281 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.63.0",
+  "reviewRole": "gf-code-v63",
+  "reviewType": "EGM Phase 4 Mean Code Review (fresh-context, read-only on code)",
+  "verdict": "PASS",
+  "status": "PASS",
+  "counts": {
+    "BLOCKER": 0,
+    "MAJOR": 0,
+    "MINOR": 6
+  },
+  "baseCommit": "f3fa2cb",
+  "designSpec": "browser-harness/docs/DESIGN-v0.63.0-TRUE-AUTONOMOUS-GOOGLE-SWARM.md",
+  "designRevision": "3.1",
+  "designSha256": "ccbff2a1c15a0043dcc9592e136011f5347b5a33f7955d22caeda774824e2f2d",
+  "designLedger": "browser-harness/docs/DESIGN-LEDGER-v0.63.0.json",
+  "designLedgerSha256": "7278808375fa137fbafeee63469adb652b2d14a138368b07b2a261df7c78f758",
+  "gitDiffSummary": {
+    "filesChanged": 63,
+    "insertions": 12300,
+    "deletions": 3137,
+    "stagedFiles": 0,
+    "untrackedFiles": [
+      "browser-harness/cws-release/techdocs-research-harness-v0.63.0-cws.zip",
+      "browser-harness/cws-release/techdocs-research-harness-v0.63.0-firefox.zip",
+      "browser-harness/docs/CONCEPTS-v0.63.0.md",
+      "browser-harness/docs/DESIGN-LEDGER-v0.63.0.json",
+      "browser-harness/docs/DESIGN-v0.63.0-TRUE-AUTONOMOUS-GOOGLE-SWARM.md",
+      "browser-harness/tests/swarm-core-v63.test.mjs",
+      "browser-harness/tests/swarm-runtime-v63.test.mjs",
+      "browser-harness/tests/swarm-ui-v63.test.mjs"
+    ],
+    "strayScratchOrTempFiles": [],
+    "privateTranscriptsStaged": false,
+    "workingTreeCleanOfJunk": true
+  },
+  "securityAndPrivacyHygiene": {
+    "verdict": "PASS",
+    "unexpectedInnerHtmlHits": 0,
+    "templateParserInnerHtmlUses": [
+      "browser-harness/extension/forum-author-intake.mjs:27",
+      "browser-harness/extension/official-document-intake.mjs:35",
+      "browser-harness/extension/public-document-queue.mjs:11",
+      "browser-harness/extension/techdocs-scout.mjs:208",
+      "browser-harness/extension/techdocs-scout.mjs:286",
+      "browser-harness/extension/version-label-audit.mjs:21"
+    ],
+    "contentScriptOuterHtmlReads": [
+      "browser-harness/extension/background.js:25",
+      "browser-harness/extension/background.js:30"
+    ],
+    "htmlInlineStyleAttrHits": 0,
+    "setAttributeStyleHits": 0,
+    "styleCssTextHits": 0,
+    "evalOrNewFunctionHits": 0,
+    "documentWriteOrInsertAdjacentHtmlHits": 0,
+    "inlineEventHandlerHits": 0,
+    "swarmUiAsciiArrowLiteralHits": 0,
+    "forbiddenDevTokensChecked": [
+      "192.168.",
+      "c3dgx0",
+      "127.0.0.1",
+      "localhost",
+      "northwestern.edu",
+      "classic-harness.html"
+    ],
+    "cwsArchiveForbiddenDevTokenHits": 0,
+    "firefoxArchiveForbiddenDevTokenHits": 0,
+    "cwsManifestPermissions": [
+      "activeTab",
+      "scripting",
+      "storage",
+      "sidePanel"
+    ],
+    "cwsManifestOptionalHostPermissions": [
+      "https://techdocs.zebra.com/*",
+      "https://developer.zebra.com/*",
+      "https://generativelanguage.googleapis.com/*",
+      "https://api.openai.com/*"
+    ],
+    "cwsManifestCsp": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; connect-src 'self' https://techdocs.zebra.com https://developer.zebra.com https://generativelanguage.googleapis.com https://api.openai.com; frame-src 'none'; base-uri 'none'",
+    "cwsBackgroundAllowedPages": [
+      "/harness.html",
+      "/popup.html"
+    ],
+    "cwsClassicHarnessEntries": 0,
+    "cwsVerifierControlsSanitized": [
+      "select-verifier-preset",
+      "input-verifier-base-url",
+      "input-verifier-model-id",
+      "input-verifier-api-key"
+    ],
+    "cwsArchiveCrlfEntries": 0,
+    "keyFilesWithCrBytes": [],
+    "recordedRunAudit": {
+      "path": "browser-harness/extension/swarm/swarm-recorded-run.mjs",
+      "bytes": 99219,
+      "lines": 29,
+      "hasCr": false,
+      "swarmId": "bb3bf082-7300-43d6-9328-11b404ee01e0",
+      "status": "completed",
+      "headSeq": 116,
+      "boardMessages": 116,
+      "channels": {
+        "main": 50,
+        "intake": 2,
+        "docs": 5,
+        "cases": 10,
+        "verify": 13,
+        "review": 35,
+        "patterns": 1
+      },
+      "kindPostCount": 0,
+      "evidenceChannelCount": 0,
+      "members": 18,
+      "verifiers": [
+        "verifier-1",
+        "verifier-2",
+        "verifier-3"
+      ],
+      "threads": [
+        "Intake & Linting",
+        "Case Audits",
+        "Blind Verification",
+        "Synthesis & Drafts"
+      ],
+      "tasksTotal": 22,
+      "tasksDone": 18,
+      "forbiddenDevTokenHits": 0,
+      "secretKeyHits": 0,
+      "rawHtmlHits": 0,
+      "privateDmCount": 0,
+      "privateTranscriptTurnCount": 0,
+      "case6DmHits": 0,
+      "dmAckHits": 0,
+      "rfc1918Hits": 0,
+      "skKeyHits": 0,
+      "northwesternEmailHits": 0
+    }
+  },
+  "coreRuntimeGuarantees": {
+    "coordinatorLlmWired": {
+      "pass": true,
+      "evidence": "runCoordinatorLlmTurn invokes callRoleModelWithLoop({ role: 'COORDINATOR', ... }) at swarm-runtime.mjs:4697; spawnMemberDirect called only for bootstrap coordinator/monitor at :5463, :5471."
+    },
+    "createWakeEngineLive": {
+      "pass": true,
+      "evidence": "createWakeEngine invoked at swarm-runtime.mjs:5405 with processedSeqs/contiguousSeq/deferredCatchUps (swarm-wake.mjs:149-163, 282-317), non-blocking inFlightMembers flushNow (:420-476), atomic park() unread check (:480-528), last_read_seq_by_channel (:549-558, swarm-tools.mjs:1427-1475), and wakeStats (:152)."
+    },
+    "seesMessageBlindnessBarrier": {
+      "pass": true,
+      "evidence": "swarm-board.mjs:684-704 enforces isBlindBoundaryPair blocking non-control cross-boundary messages unless msg.channel === 'review' and isReviewPairActive(ctx.activeReviewPairs, msg.agent, member.name)."
+    },
+    "credentialKeyReUnanchoredAndAllowlist": {
+      "pass": true,
+      "evidence": "swarm-board.mjs:42-55 defines unanchored CREDENTIAL_KEY_RE matching token/api[_-]?key/secret/password/etc. with exact 10-key NON_SECRET_TOKEN_COUNT_KEYS allowlist; enforced in stripCredentialKeys (:144-148) and exportSwarmBundle (:2435-2492)."
+    },
+    "handleSwarmAddVerifierBulkRejection": {
+      "pass": true,
+      "evidence": "swarm-tools.mjs:603-612 returns VERIFIER_BULK_SPAWN_FORBIDDEN when tasks[] or n > 1 is passed with isVerifierOrColdRole({ role, name: args.name })."
+    },
+    "handleSwarmChannelAndKillConsistency": {
+      "pass": true,
+      "evidence": "handleSwarmChannel guards non-coordinator ops with FORBIDDEN_CHANNEL_OP (swarm-tools.mjs:1114); stopped_reason is null consistently in handleSwarmKill (:893) and swarmRuntime.killMember (swarm-runtime.mjs:5943)."
+    },
+    "enqueueLaneErrorCaptureAndPark": {
+      "pass": true,
+      "evidence": "swarm-runtime.mjs:4927-4972 logs LANE_EXCEPTION via recordRuntimeError, clears tool, and parks stuck working members in .catch(), with .finally() cleaning memberControllers, lane counter, and scheduling runNext(); all 8 role handlers (scout:3659, docs:3772, caseWorker:4171, verifier:4368, writer:4529, patterns:4592, coordinator:4855, dmReply:4911) park in their own finally blocks."
+    },
+    "finalizeOnCoordinatorCap": {
+      "pass": true,
+      "evidence": "swarm-runtime.mjs:4598-4657 marks coordinatorCapReached, releases unadjudicated cases as UNRESOLVED (COORDINATOR_TURN_CAP), runs writer/patterns if needed, builds grounded summary, posts closing message, and finishes COMPLETED."
+    },
+    "docLinterChecksRun8": {
+      "pass": true,
+      "evidence": "doc-linter.mjs:7-18 sets LINT_RULES_VERSION='0.63.0' and exactly 8 rule IDs; Rule 4 direction-field-conflict widened (:44-45, :624-642) preserving DIRECTION_WINDOW_MAX_CHARS=600 (:87)."
+    },
+    "rawHtmlByUrlClearedAfterDocsDone": {
+      "pass": true,
+      "evidence": "swarm-runtime.mjs:3756-3757 sets ds.docsDone = true and immediately calls ds.rawHtmlByUrl.clear()."
+    },
+    "swarmUiNodeListArrayFromFixes": {
+      "pass": true,
+      "evidence": "swarm-ui.mjs wraps NodeList/childNodes in Array.from(...) at L1912, L2299, L2778, L2789; zero remaining bare childNodes/querySelectorAll .map/.filter calls."
+    },
+    "scoutRedirectsAndActiveTabRelay": {
+      "pass": true,
+      "evidence": "official-document-intake.mjs:319-383, techdocs-scout.mjs:61-151, and forum-author-intake.mjs:45-147 use redirect:'manual' (max 3 hops) with fail-closed OPAQUE_REDIRECT_REJECTED / REDIRECT_MISSING_LOCATION / EDITION_REDIRECT_REJECTED / FORUM_REDIRECT_REJECTED; background.js:365-469 implements ZEBRA_CAPTURE_ACTIVE_TAB_HTML restricted to allowed Zebra HTTPS hosts and 1.5 MB double-read."
+    },
+    "privateDmIsolation": {
+      "pass": true,
+      "evidence": "swarm-runtime.mjs:3076-3078 excludes isPrivateDm turns from llmLedger and tags transcript turns private:true/assistant_dm (:3118-3119); swarm-board.mjs:175, 2461 excludes private/dm rows in filterExportableTurns and exportSwarmBundle."
+    },
+    "domainSkills6RuleGateAndTaxonomy": {
+      "pass": true,
+      "evidence": "domain-skills.mjs implements detectQuestionEditionMismatch (:321), verifyProposedRevisionDraft 6-rule gate (:1716-1985), and synthesizeCrossCasePatterns (:2103-2263) with groupByRootCauseKey, thirdPartyOnly exclusion, and negativeControls."
+    }
+  },
+  "packagingAndVerification": {
+    "nodeTestsCommand": "node --test tests/*.test.mjs (from browser-harness/)",
+    "nodeTestsResult": "157/157 pass, 0 fail (21230.85ms)",
+    "versionParityCommand": "python -B browser-harness/scripts/check_version_parity.py --expected 0.63.0",
+    "versionParityExitCode": 0,
+    "versionParityResult": "OK: version parity holds at 0.63.0 across all code, packages, portal, and docs.",
+    "cwsArchive": {
+      "path": "browser-harness/cws-release/techdocs-research-harness-v0.63.0-cws.zip",
+      "bytes": 468038,
+      "entries": 53,
+      "sha256": "6676080bdb37cee56d9e38010bd517e023444ba8ce4a18bc8c2d27ad2d78a57d",
+      "matchesSha256Sums": true,
+      "matchesBoard348": true
+    },
+    "firefoxArchive": {
+      "path": "browser-harness/cws-release/techdocs-research-harness-v0.63.0-firefox.zip",
+      "bytes": 468118,
+      "entries": 53,
+      "sha256": "39ffe31a06e76cab635bee589e8ef23a768997f4334c4cb60134bf353d3eef4b",
+      "matchesBoard348": true
+    },
+    "buildCwsReleaseAssertions": {
+      "exactEntriesCheckLine": "browser-harness/scripts/build_cws_release.py:673",
+      "slot3MenuClickLine": "browser-harness/scripts/build_cws_release.py:961",
+      "slot3ThreadAssertionsLine": "browser-harness/scripts/build_cws_release.py:967"
+    },
+    "ehsLifecycleLedger": {
+      "path": "research-platform/tests/test_ehs_lifecycle.py:1163-1189",
+      "priorLayersUntouched": true,
+      "readmeGitSha1": "0d905f506a00edb42892e60c7f1bb2641418a649",
+      "readmeSha1Matches": true,
+      "statusGitSha1": "0add96dc9890f2a13d0e429501fba02e2e4813cc",
+      "statusSha1Matches": true
+    },
+    "reviewManifestAllVerifiedMatch": true,
+    "reverifiedClaimVs348": "Matches #348 hashes, entry counts, recorded-run counts, parity exit 0, and Node 157/157 pass."
+  },
+  "minorFindings": [
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:4648-4655, 4766-4773",
+      "title": "Grounded closing summary posted under agent 'patterns' instead of 'coordinator'",
+      "detail": "Matches QA #345 observation (#116 posted under 'patterns'); content is accurate and grounded, attribution is minor."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:4945-4971",
+      "title": "enqueueLane() invokes wakeEngine.park() in .catch() rather than .finally()",
+      "detail": "All 8 current role handlers call wakeEngine.park() in their own finally blocks, so no current hang exists; moving/adding a defensive fallback in enqueueLane().finally() would harden against future handlers."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:100",
+      "title": "maxCoordinatorTurns default raised from design doc 32 to 60",
+      "detail": "Intentional post-design calibration after live QA Attempt 1 under cap 40 (documented in #345); update design doc note on next revision if desired."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:2420, 2424, 2466, 2655, 2675, 5376, 5673",
+      "title": "Non-scout empty catch {} blocks on best-effort store/callback/cleanup paths",
+      "detail": "Zero empty catch {} blocks remain in @scout network fetches (:3421, :3447, :3465, :3482, :3589 all record errors; only URL parse guard :3534 returns '')."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-ui.mjs:3720-3778",
+      "title": "Disabled Pause/Kill buttons remain visible in read-only member drawer",
+      "detail": "Properly guarded via disabled = readOnly || st === 'killed' (no mutation possible); matches #348 visual cold-read note."
+    },
+    {
+      "severity": "MINOR",
+      "location": "browser-harness/extension/swarm/swarm-runtime.mjs:3702",
+      "title": "Residual fullDoc.rawHtml fallback read in lint lookup",
+      "detail": "Safe because ds.rawHtmlByUrl.clear() executes at :3757 and zero rawHtml appears in exports or swarm-recorded-run.mjs."
+    }
+  ],
+  "honestQaCaveatsFrom345": [
+    "isCrossModel: false (single local model nvidia/Qwen3.8-Flash-Next-FP4-Local).",
+    "ADHOC-real-eb-btnbar1 (version 1.7) skipped as ARCHIVE_EMPTY_STUB.",
+    "ehs/2-8/guide/settings/ (ARCHIVE_REDIRECT_WITH_CONTENT) retained admittedAsAnswerEvidence: false in officialQuarantined per #345 item 6.",
+    "F-4793bb1b8c64 rootCauseKey/nonCausalityNote wording nuance noted in #345 item 4."
+  ]
+}

@@ -5,8 +5,46 @@
 import { selectIntentSections, splitSections } from './intent-section-selection.mjs';
 import { routeAuthorCases } from './forum-case-route.mjs';
 import { reviewClaimScope } from './claim-scope-skills.mjs';
+import { interpretReportedVersions } from './reported-version-timeline.mjs';
+import { computeWordDiffTokens } from './word-diff.mjs';
 
 export const DOMAIN_SKILL_CATALOG_VERSION = '2.3.0';
+export const CANONICAL_DRAFT_PREFIX =
+  '[DRAFT — REQUIRES MAINTAINER & ENGINEERING VERIFICATION] ';
+export const CORE_TASK_ANSWERABILITY_VALUES = Object.freeze([
+  'COMPLETE',
+  'PARTIAL',
+  'INSUFFICIENT',
+]);
+export const ROOT_CAUSE_KEYS = Object.freeze([
+  'copy-pasted-return-mismatch',
+  'direction-field-conflict',
+  'receiver-registration-prerequisite',
+  'api-casing-mismatch',
+  'trigger-behavior-ambiguity',
+  'android-export-flag-gap',
+  'third-party-wrapper-only',
+  'user-code-typo-or-env',
+  'version-edition-mismatch',
+  'doc-complete-no-defect',
+  'insufficient-evidence',
+  'other-doc-defect',
+]);
+const NON_DEFECT_ROOT_CAUSE_KEYS = new Set([
+  'third-party-wrapper-only',
+  'user-code-typo-or-env',
+  'doc-complete-no-defect',
+  'insufficient-evidence',
+]);
+export const WRITER_EDIT_TYPES = Object.freeze([
+  'FIX_RETURN_DESCRIPTION',
+  'FIX_DIRECTIONALITY',
+  'FIX_CASING',
+  'ADD_PREREQUISITE_NOTE',
+  'CLARIFY_BEHAVIOR',
+  'UPDATE_VERSION_SCOPE',
+  'OTHER_TARGETED_EDIT',
+]);
 export const EXCERPT_WINDOW_MAX_DEFAULT = 850;
 export const EXCERPT_WINDOW_MAX_SPECIAL = 1100;
 const excerptWindowForHeading = heading =>
@@ -250,6 +288,181 @@ const ADHOC_ALIAS_MAP = Object.freeze({
   dw: 'datawedge',
   sn: 'stagenow',
 });
+const ADHOC_INLINE_REVERSE_RE =
+  /\b(?:version|v)\s*(\d+(?:\.\d+){0,3})\s+of\s+(Enterprise\s+Home\s+Screen|Enterprise\s+Browser|EMDK\s+for\s+(?:Xamarin|Android|MAUI)|DataWedge|StageNow|EMDK|EHS)\b/gi;
+const ADHOC_SHORT_REVERSE_RE =
+  /\b(?:version|v)\s*(\d+(?:\.\d+){0,3})\s+of\s+(EB|DW|SN)\b/g;
+
+function normalizeVersionToken(rawVer) {
+  const v = String(rawVer ?? '').trim().replace(/^v(?:ersion)?\s*/i, '');
+  if (!v) return '';
+  return /^\d+$/.test(v) ? `${v}.0` : v;
+}
+
+function versionsReferToSameRelease(a, b) {
+  const na = normalizeVersionToken(a);
+  const nb = normalizeVersionToken(b);
+  if (!na || !nb) return false;
+  return na === nb;
+}
+
+function productMatchesScope(mentionProduct, canonicalProduct, slugProduct) {
+  if (!mentionProduct) return false;
+  if (mentionProduct === canonicalProduct) return true;
+  if (slugProduct && slugProduct.startsWith('emdk-')) {
+    return (
+      mentionProduct === 'emdk' ||
+      (slugProduct === 'emdk-for-xamarin' && mentionProduct === 'emdk for maui')
+    );
+  }
+  return false;
+}
+
+export function detectQuestionEditionMismatch({
+  title = '',
+  question = '',
+  product = '',
+  version = '',
+} = {}) {
+  const slug = String(product ?? '').trim().toLowerCase();
+  const canonicalProduct = SLUG_TO_CANONICAL_PRODUCT[slug] || slug;
+  const inputVersionRaw = String(version ?? '').trim();
+  const inputVersion = inputVersionRaw ? normalizeVersionToken(inputVersionRaw) : '';
+  const combined = `${String(title || '').trim()}\n${String(question || '').trim()}`.trim();
+
+  if (!combined || !inputVersion) {
+    return {
+      mismatch: false,
+      ambiguous: false,
+      inputVersion,
+      detectedVersions: [],
+      currentVersion: null,
+      historicalVersions: [],
+      reason: null,
+      timeline: null,
+    };
+  }
+
+  // Keep raw matched version strings (e.g., "2" instead of "2.0") so interpretReportedVersions matches inline text!
+  const rawMentionsMap = new Map();
+  const addRaw = (rawProd, rawVer) => {
+    const prodLow = String(rawProd || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const mappedProd = ADHOC_ALIAS_MAP[prodLow] || prodLow;
+    const rawCleanVer = String(rawVer || '').trim();
+    if (!rawCleanVer) return;
+    const key = `${mappedProd}|${rawCleanVer}`;
+    if (!rawMentionsMap.has(key)) {
+      rawMentionsMap.set(key, { product: mappedProd, version: rawCleanVer });
+    }
+  };
+  for (const m of combined.matchAll(ADHOC_INLINE_VERSION_RE)) addRaw(m[1], m[2]);
+  for (const m of combined.matchAll(ADHOC_SHORT_ALIAS_VERSION_RE)) addRaw(m[1], m[2]);
+  for (const m of combined.matchAll(ADHOC_INLINE_REVERSE_RE)) addRaw(m[2], m[1]);
+  for (const m of combined.matchAll(ADHOC_SHORT_REVERSE_RE)) addRaw(m[2], m[1]);
+
+  const matchedForProduct = [...rawMentionsMap.values()].filter(m =>
+    productMatchesScope(m.product, canonicalProduct, slug)
+  );
+  if (matchedForProduct.length === 0) {
+    return {
+      mismatch: false,
+      ambiguous: false,
+      inputVersion,
+      detectedVersions: [],
+      currentVersion: null,
+      historicalVersions: [],
+      reason: null,
+      timeline: null,
+    };
+  }
+
+  const timeline = interpretReportedVersions({
+    title: String(title || ''),
+    authorQuestion: String(question || ''),
+    versionMentions: matchedForProduct,
+  });
+
+  const detectedNormalized = [
+    ...new Set(matchedForProduct.map(m => normalizeVersionToken(m.version)).filter(Boolean)),
+  ];
+  const historicalVersions = [
+    ...new Set((timeline.historical || []).map(m => normalizeVersionToken(m.version)).filter(Boolean)),
+  ];
+  const currentVersion = timeline.current?.version
+    ? normalizeVersionToken(timeline.current.version)
+    : null;
+
+  const upgradeCue = /\b(?:upgrad(?:e|ed|ing)|migrat(?:e|ed|ing)|mov(?:e|ed|ing))\s+from\b/i.test(
+    combined
+  );
+
+  if (detectedNormalized.length === 1) {
+    const onlyVer = detectedNormalized[0];
+    if (!versionsReferToSameRelease(onlyVer, inputVersion)) {
+      return {
+        mismatch: true,
+        ambiguous: false,
+        inputVersion,
+        detectedVersions: detectedNormalized,
+        currentVersion: onlyVer,
+        historicalVersions: [],
+        reason: `Inline question references ${canonicalProduct || slug} ${onlyVer}, conflicting with input version ${inputVersion}.`,
+        timeline,
+      };
+    }
+    return {
+      mismatch: false,
+      ambiguous: false,
+      inputVersion,
+      detectedVersions: detectedNormalized,
+      currentVersion: onlyVer,
+      historicalVersions: [],
+      reason: null,
+      timeline,
+    };
+  }
+
+  if (
+    timeline.state === 'EXPLICIT_CURRENT_AND_HISTORICAL_REPORTED_VERSIONS' &&
+    currentVersion
+  ) {
+    if (!versionsReferToSameRelease(currentVersion, inputVersion)) {
+      return {
+        mismatch: true,
+        ambiguous: false,
+        inputVersion,
+        detectedVersions: detectedNormalized,
+        currentVersion,
+        historicalVersions,
+        reason: `Inline question indicates current version ${currentVersion} (historical: ${historicalVersions.join(', ')}), conflicting with input version ${inputVersion}.`,
+        timeline,
+      };
+    }
+    return {
+      mismatch: false,
+      ambiguous: false,
+      inputVersion,
+      detectedVersions: detectedNormalized,
+      currentVersion,
+      historicalVersions,
+      reason: null,
+      timeline,
+    };
+  }
+
+  return {
+    mismatch: true,
+    ambiguous: true,
+    inputVersion,
+    detectedVersions: detectedNormalized,
+    currentVersion: null,
+    historicalVersions,
+    reason: upgradeCue
+      ? `Upgrade/migration mentions multiple versions (${detectedNormalized.join(', ')}) alongside input ${inputVersion}; confirm target edition.`
+      : `Multiple versions (${detectedNormalized.join(', ')}) mentioned alongside input ${inputVersion} without clear current-version statement.`,
+    timeline,
+  };
+}
 
 export async function buildAdHocAuthorRecords(
   adHocQuestions = [],
@@ -635,6 +848,24 @@ export async function questionFingerprintSha256(title, authorQuestion) {
   return sha256Hex(normalized);
 }
 
+const VERSION_QUAD_PREFIX_RE =
+  /(?:\b(?:version|ver\.?|build|release|os|bsp|eb|dw|ehs|mx|emdk|stagenow|android|api|enterprise\s+browser|datawedge|enterprise\s+home\s+screen|lifeguard|update)\s*:?\s*v?|\bv)$/i;
+
+const IP_QUAD_PREFIX_RE =
+  /(?::\/\/|\b(?:ip(?:\s+address)?|host|server|address|gateway|dns|subnet|proxy|endpoint)\s*[:=#]?\s*)$/i;
+
+const RFC1918_OR_LOOPBACK_IP_RE =
+  /^(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
+
+const WRITER_UNSAFE_PRIVATE_IP_RE =
+  /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/;
+
+const WRITER_URI_CREDENTIAL_RE =
+  /[a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:[^/\s@]+@/i;
+
+const WRITER_SAMPLE_FILENAME_RE =
+  /\b[a-z0-9_-]*testfile[a-z0-9_.-]*\.(?:bin|txt|xml|zip|apk|csv|dat|jpg|png)\b/gi;
+
 export function redactQuestionForLlm(rawText) {
   return String(rawText ?? '')
     .replace(/\n(?:thanks|thank you|regards|best(?:\s+regards)?|sincerely)[^\n]*\n(?:\s*\n)*[^\n]{0,80}$/i, '\n[SIGNATURE OMITTED]')
@@ -642,7 +873,14 @@ export function redactQuestionForLlm(rawText) {
     .replace(/\b(?:Bearer\s+[A-Za-z0-9._~+/=-]{12,}|sk-[A-Za-z0-9_-]{16,})\b/g, '[CREDENTIAL_REDACTED]')
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[EMAIL REDACTED]')
     .replace(/\b(?:[0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/gi, '[MAC REDACTED]')
-    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[IP REDACTED]')
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, (match, offset, source) => {
+      const before = source.slice(Math.max(0, offset - 32), offset);
+      const after = source.slice(offset + match.length, offset + match.length + 12);
+      if (RFC1918_OR_LOOPBACK_IP_RE.test(match)) return '[IP REDACTED]';
+      if (IP_QUAD_PREFIX_RE.test(before) || /^:\d{1,5}\b/.test(after)) return '[IP REDACTED]';
+      if (VERSION_QUAD_PREFIX_RE.test(before)) return match;
+      return '[IP REDACTED]';
+    })
     .replace(/(?<!\w)(?:\+?\d{1,2}[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\w)/g, '[PHONE REDACTED]')
     .replace(/\b(?:serial(?:\s+number)?|imei|uuid|device\s*id)\s*[:#=]?\s*[A-Z0-9-]{6,}\b/gi, '[DEVICE IDENTIFIER REDACTED]')
     .replace(/\b\d{10,}\b/g, '[NUMERIC_IDENTIFIER_REDACTED]');
@@ -748,12 +986,57 @@ export function isSubstantiveQuote(quoteText) {
   return /[A-Za-z_$][A-Za-z0-9_$]*\.[A-Za-z_$][A-Za-z0-9_$]*\s*\(/.test(q);
 }
 
+export function getAllCaseEvidence(caseItem, officialDocsByDigest = null) {
+  const primary = Array.isArray(caseItem?.evidence) ? caseItem.evidence : [];
+  const supplementary = Array.isArray(caseItem?.supplementaryEvidence)
+    ? caseItem.supplementaryEvidence
+    : [];
+  const combined = [...primary, ...supplementary];
+  if (officialDocsByDigest && typeof officialDocsByDigest.get === 'function') {
+    const seenIds = new Set(combined.map(e => e?.id).filter(Boolean));
+    for (const adv of caseItem?.linterAdvisories || []) {
+      const id = String(adv?.evidenceId || '').trim();
+      if (!id || seenIds.has(id) || !/^DOC-[0-9a-f]{6}-\d+$/i.test(id)) continue;
+      const digest = adv?.sourceDigest;
+      const fullDoc = digest ? officialDocsByDigest.get(digest) : null;
+      if (!fullDoc) continue;
+      const blockIdx = Number(id.split('-')[2]);
+      const blk = fullDoc.blocks?.[blockIdx];
+      if (!blk) continue;
+      seenIds.add(id);
+      combined.push({
+        id,
+        url: adv.anchor ? `${fullDoc.url}#${adv.anchor}` : fullDoc.url,
+        facts: String(blk.text || ''),
+        sourceScope: caseItem?.evidenceMatchLevel === 'MINOR_LINE_PATCH'
+          ? 'MINOR_LINE_PATCH'
+          : 'EXACT_EDITION_CANDIDATE',
+        sourceDigest: fullDoc.digest,
+        sourceEdition: fullDoc.edition,
+        product: fullDoc.product,
+        sectionHeading: String(adv.sectionHeading || ''),
+        truncated: false,
+        excerptLocator: {
+          sectionIndex: null,
+          blockIndex: blockIdx,
+          docBlockIndex: blockIdx,
+          docBlockIndices: [blockIdx],
+          start: 0,
+          end: String(blk.text || '').length,
+        },
+        supplementary: true,
+      });
+    }
+  }
+  return combined;
+}
+
 export function verifyCaseClaimsAgainstEvidence(
   caseItem,
   claims,
   officialDocsByDigest = new Map()
 ) {
-  const evMap = new Map((caseItem?.evidence || []).map(e => [e.id, e]));
+  const evMap = new Map(getAllCaseEvidence(caseItem, officialDocsByDigest).map(e => [e.id, e]));
   if (!Array.isArray(claims) || claims.length > 20) {
     return {
       ok: false,
@@ -796,7 +1079,31 @@ export function verifyCaseClaimsAgainstEvidence(
         });
         continue;
       }
-      const mapped = mapNormalizedQuoteToRawOffsets(ev.facts, quote);
+      let mapped = mapNormalizedQuoteToRawOffsets(ev.facts, quote);
+      let matchedEvidence = ev;
+      let matchedVia = 'EXCERPT';
+      if (!mapped.matched && ev.sourceDigest) {
+        const readMatches = (Array.isArray(caseItem?.supplementaryEvidence)
+          ? caseItem.supplementaryEvidence
+          : []
+        ).filter(
+          cand =>
+            cand &&
+            cand.fromReadDocSection === true &&
+            cand.sourceDigest === ev.sourceDigest &&
+            typeof cand.facts === 'string' &&
+            cand.facts.length > 0
+        );
+        for (const readEv of readMatches) {
+          const readMapped = mapNormalizedQuoteToRawOffsets(readEv.facts, quote);
+          if (readMapped.matched) {
+            mapped = readMapped;
+            matchedEvidence = readEv;
+            matchedVia = 'READ_DOC_SECTION';
+            break;
+          }
+        }
+      }
       if (!mapped.matched) {
         verifiedCitations.push({
           evidenceId: ev.id,
@@ -807,13 +1114,15 @@ export function verifyCaseClaimsAgainstEvidence(
         continue;
       }
       let docBlockOffsets = null;
-      const fullDoc = ev.sourceDigest ? officialDocsByDigest.get(ev.sourceDigest) : null;
+      const fullDoc = matchedEvidence.sourceDigest
+        ? officialDocsByDigest.get(matchedEvidence.sourceDigest)
+        : null;
       const candidateDocIndices = [];
-      if (Number.isInteger(ev.excerptLocator?.docBlockIndex)) {
-        candidateDocIndices.push(ev.excerptLocator.docBlockIndex);
+      if (Number.isInteger(matchedEvidence.excerptLocator?.docBlockIndex)) {
+        candidateDocIndices.push(matchedEvidence.excerptLocator.docBlockIndex);
       }
-      if (Array.isArray(ev.excerptLocator?.docBlockIndices)) {
-        for (const idx of ev.excerptLocator.docBlockIndices) {
+      if (Array.isArray(matchedEvidence.excerptLocator?.docBlockIndices)) {
+        for (const idx of matchedEvidence.excerptLocator.docBlockIndices) {
           if (Number.isInteger(idx) && !candidateDocIndices.includes(idx)) {
             candidateDocIndices.push(idx);
           }
@@ -835,11 +1144,12 @@ export function verifyCaseClaimsAgainstEvidence(
       }
       verifiedCitations.push({
         evidenceId: ev.id,
+        ...(matchedVia === 'READ_DOC_SECTION' ? { matchedVia, readEvidenceId: matchedEvidence.id } : {}),
         quote,
         valid: true,
-        sourceScope: ev.sourceScope,
-        sourceDigest: ev.sourceDigest,
-        url: ev.url,
+        sourceScope: matchedEvidence.sourceScope,
+        sourceDigest: matchedEvidence.sourceDigest,
+        url: matchedEvidence.url,
         factsRawStart: mapped.rawStart,
         factsRawEnd: mapped.rawEnd,
         docBlockOffsets,
@@ -1329,28 +1639,85 @@ export async function buildHarnessCaseBatch(
 
 export function prepareColdCasePromptPayload(batchSlice) {
   // Physically strip all prior verdicts, concepts, authorDigest, and internal locators!
-  return batchSlice.map(c => ({
-    id: c.id,
-    edition: c.edition,
-    question: c.question,
-    questionTruncated: c.questionTruncated,
-    uninspectedSectionCount: c.uninspectedSectionCount,
-    evidence: c.evidence.map(e => ({
-      id: e.id,
-      url: e.url,
-      sourceScope: e.sourceScope,
-      sourceEdition: e.sourceEdition,
-      sectionHeading: e.sectionHeading,
-      truncated: Boolean(e.truncated),
-      facts: e.facts,
-    })),
-  }));
+  return batchSlice.map(c => {
+    const base = {
+      id: c.id,
+      edition: c.edition,
+      question: c.question,
+      questionTruncated: c.questionTruncated,
+      uninspectedSectionCount: c.uninspectedSectionCount,
+      evidence: (c.evidence || []).map(e => ({
+        id: e.id,
+        url: e.url,
+        sourceScope: e.sourceScope,
+        sourceEdition: e.sourceEdition,
+        sectionHeading: e.sectionHeading,
+        truncated: Boolean(e.truncated),
+        facts: e.facts,
+      })),
+    };
+    if (Array.isArray(c.supplementaryEvidence) && c.supplementaryEvidence.length > 0) {
+      base.supplementaryEvidence = c.supplementaryEvidence.map(e => ({
+        id: e.id,
+        url: e.url,
+        sourceScope: e.sourceScope,
+        sourceEdition: e.sourceEdition,
+        sectionHeading: e.sectionHeading,
+        truncated: Boolean(e.truncated),
+        facts: e.facts,
+      }));
+    }
+    return base;
+  });
 }
+
+function normalizeAnchorSlug(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^#/, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function normalizeWordList(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function hasSixWordOverlapOutsideExcerpt(replacementBody, missingContext, originalExcerpt) {
+  const replWords = normalizeWordList(replacementBody);
+  const missWords = normalizeWordList(missingContext);
+  if (replWords.length < 6 || missWords.length < 6) return false;
+  const origWords = normalizeWordList(originalExcerpt);
+  const origSix = new Set();
+  for (let i = 0; i <= origWords.length - 6; i += 1) {
+    origSix.add(origWords.slice(i, i + 6).join(' '));
+  }
+  const missSix = new Set();
+  for (let i = 0; i <= missWords.length - 6; i += 1) {
+    missSix.add(missWords.slice(i, i + 6).join(' '));
+  }
+  for (let i = 0; i <= replWords.length - 6; i += 1) {
+    const gram = replWords.slice(i, i + 6).join(' ');
+    if (missSix.has(gram) && !origSix.has(gram)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const BANNED_DRAFT_PHRASE_RE =
+  /\[draft|explicitly\s+resolve\s+the|clarify\s+adjacent\s+to|\btodo\b|\btbd\b|<insert\s|\[placeholder/i;
 
 export function verifyProposedRevisionDraft(
   caseLedgerEntry,
   draft,
-  officialDocsByDigest = new Map()
+  officialDocsByDigest = new Map(),
+  { sourceRole = 'legacy' } = {}
 ) {
   if (!draft || typeof draft !== 'object') {
     return { valid: false, draft: null, reason: 'NO_DRAFT_PROVIDED' };
@@ -1385,7 +1752,8 @@ export function verifyProposedRevisionDraft(
   }
   const normalizedTargetHref = parsedTarget.href;
   const cleanTarget = normalizedTargetHref.split('#')[0].replace(/\/?$/, '/');
-  const matchingEv = (caseLedgerEntry.evidence || []).filter(
+  const allEv = getAllCaseEvidence(caseLedgerEntry, officialDocsByDigest);
+  const matchingEv = allEv.filter(
     e =>
       isAdjudicableEvidence(e) &&
       String(e.url || '').split('#')[0].replace(/\/?$/, '/') === cleanTarget
@@ -1393,47 +1761,236 @@ export function verifyProposedRevisionDraft(
   if (!matchingEv.length) {
     return { valid: false, draft: null, reason: 'TARGET_URL_NOT_IN_EXACT_EDITION_EVIDENCE' };
   }
+
+  // Rule 1: ORIGINAL_EXCERPT_NOT_VERBATIM (supports multi-paragraph joined section blocks!)
   const originalExcerpt = String(draft.originalExcerpt || '').trim();
   if (!isSubstantiveQuote(originalExcerpt)) {
-    return { valid: false, draft: null, reason: 'ORIGINAL_EXCERPT_TOO_SHORT_OR_NON_SUBSTANTIVE' };
+    return { valid: false, draft: null, reason: 'ORIGINAL_EXCERPT_NOT_VERBATIM' };
   }
-
-  // Require verbatim match in OfficialDocumentStore blocks whenever document is loaded (HC-13c),
-  // falling back to single-block evidence facts only when fullDoc is absent.
   let matchedSource = null;
+  const seenDigests = new Set();
   for (const ev of matchingEv) {
-    const fullDoc = officialDocsByDigest.get(ev.sourceDigest);
+    const fullDoc = ev.sourceDigest ? officialDocsByDigest.get(ev.sourceDigest) : null;
     if (fullDoc) {
-      const hitBlock = fullDoc.blocks.find(
-        b => mapNormalizedQuoteToRawOffsets(b.text, originalExcerpt).matched
-      );
-      if (hitBlock) {
-        matchedSource = { sourceDigest: fullDoc.digest, edition: fullDoc.edition };
-        break;
+      if (!seenDigests.has(fullDoc.digest)) {
+        seenDigests.add(fullDoc.digest);
+        const sections = splitSections(fullDoc);
+        const hitSection = sections.find(sec => {
+          const joined = sec.blocks.join('\n');
+          return mapNormalizedQuoteToRawOffsets(joined, originalExcerpt).matched;
+        });
+        const hitBlock = !hitSection
+          ? fullDoc.blocks.find(
+              b => mapNormalizedQuoteToRawOffsets(b.text, originalExcerpt).matched
+            )
+          : null;
+        if (hitSection || hitBlock) {
+          matchedSource = {
+            sourceDigest: fullDoc.digest,
+            edition: fullDoc.edition,
+            matchedEvId: ev.id,
+            matchedAnchor: hitSection?.anchor || null,
+            matchedHeading: hitSection?.heading || ev.sectionHeading || '',
+          };
+          break;
+        }
       }
     } else {
       const inFacts = mapNormalizedQuoteToRawOffsets(ev.facts, originalExcerpt);
       if (inFacts.matched) {
-        matchedSource = { sourceDigest: ev.sourceDigest, edition: ev.sourceEdition };
+        matchedSource = {
+          sourceDigest: ev.sourceDigest,
+          edition: ev.sourceEdition,
+          matchedEvId: ev.id,
+          matchedAnchor: String(ev.url || '').includes('#')
+            ? String(ev.url).split('#')[1]
+            : null,
+          matchedHeading: ev.sectionHeading || '',
+        };
         break;
       }
     }
   }
   if (!matchedSource) {
-    return { valid: false, draft: null, reason: 'ORIGINAL_EXCERPT_NOT_VERBATIM_IN_SOURCE_DOC' };
+    return { valid: false, draft: null, reason: 'ORIGINAL_EXCERPT_NOT_VERBATIM' };
   }
 
-  const rawProposed = String(draft.proposedWording || '').trim();
+  // Rule 6: INVALID_EDIT_TYPE_OR_OVERSIZE
+  const rawInputProposed = String(draft.proposedWording ?? draft.replacementText ?? '').trim();
+  const replacementBody = rawInputProposed.startsWith(CANONICAL_DRAFT_PREFIX)
+    ? rawInputProposed.slice(CANONICAL_DRAFT_PREFIX.length).trim()
+    : rawInputProposed;
   const engQuestion = String(draft.engineeringVerificationQuestion || '').trim();
-  if (!rawProposed || rawProposed.length > 1500 || !engQuestion || engQuestion.length > 600) {
+  const rawEditType = String(draft.editType || '').trim();
+
+  if (
+    !replacementBody ||
+    replacementBody.length > 1500 ||
+    !engQuestion ||
+    engQuestion.length > 600
+  ) {
     return {
       valid: false,
       draft: null,
-      reason: 'MISSING_OR_OVERSIZE_PROPOSED_WORDING_OR_VERIFICATION_QUESTION',
+      reason: 'INVALID_EDIT_TYPE_OR_OVERSIZE',
     };
   }
-  const prefix = '[DRAFT — REQUIRES MAINTAINER & ENGINEERING VERIFICATION] ';
-  const proposedWording = rawProposed.startsWith('[DRAFT') ? rawProposed : prefix + rawProposed;
+  if (sourceRole === 'writer' && !WRITER_EDIT_TYPES.includes(rawEditType)) {
+    return {
+      valid: false,
+      draft: null,
+      reason: 'INVALID_EDIT_TYPE_OR_OVERSIZE',
+    };
+  }
+
+  // Rule 2: BANNED_TEMPLATE_PHRASE (after stripping ONLY the exact single canonical prefix!)
+  if (BANNED_DRAFT_PHRASE_RE.test(replacementBody)) {
+    return {
+      valid: false,
+      draft: null,
+      reason: 'BANNED_TEMPLATE_PHRASE',
+    };
+  }
+
+  // Rule 3: MISSING_CONTEXT_ECHO (>= 6 contiguous shared words NOT in originalExcerpt)
+  if (hasSixWordOverlapOutsideExcerpt(replacementBody, caseLedgerEntry.missingContext, originalExcerpt)) {
+    return {
+      valid: false,
+      draft: null,
+      reason: 'MISSING_CONTEXT_ECHO',
+    };
+  }
+
+  // Rule 4: NO_OP_OR_NON_CONCRETE_EDIT
+  const normBody = replacementBody.replace(/\s+/g, ' ').trim().toLowerCase();
+  const normOrig = originalExcerpt.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (
+    normBody === normOrig ||
+    replacementBody.length < 16 ||
+    /^confirm\s+whether\b/i.test(replacementBody) ||
+    (sourceRole === 'writer' &&
+      rawEditType !== 'OTHER_TARGETED_EDIT' &&
+      /^(?:what|why|when|where|who|which|how|is|are|does|do|can|should|could|would)\b[^.!]*\?$/i.test(
+        replacementBody.trim()
+      ))
+  ) {
+    return {
+      valid: false,
+      draft: null,
+      reason: 'NO_OP_OR_NON_CONCRETE_EDIT',
+    };
+  }
+
+  // Rule 4b (writer only): ban literal RFC1918 IPs, URI credentials, and ungrounded sample filenames in proposedWording
+  if (sourceRole === 'writer') {
+    if (
+      WRITER_UNSAFE_PRIVATE_IP_RE.test(replacementBody) ||
+      WRITER_URI_CREDENTIAL_RE.test(replacementBody)
+    ) {
+      return {
+        valid: false,
+        draft: null,
+        reason: 'UNSAFE_EXAMPLE_URI_OR_IP',
+      };
+    }
+    const sampleFiles = replacementBody.match(WRITER_SAMPLE_FILENAME_RE) || [];
+    if (sampleFiles.length > 0) {
+      const groundingCorpus = [
+        originalExcerpt,
+        ...matchingEv.map(e => String(e?.facts || '')),
+      ]
+        .join('\n')
+        .toLowerCase();
+      if (sampleFiles.some(fn => !groundingCorpus.includes(fn.toLowerCase()))) {
+        return {
+          valid: false,
+          draft: null,
+          reason: 'UNGROUNDED_EXAMPLE_LITERAL',
+        };
+      }
+    }
+  }
+
+  // Rule 5: ANCHOR_MISMATCH against agreed defectiveAnchor / defectiveEvidenceId / unrefuted HIGH advisories
+  const targetEvIds = new Set();
+  const targetAnchors = new Set();
+  const registerTargetEv = evId => {
+    if (!evId) return;
+    targetEvIds.add(evId);
+    const ev = allEv.find(e => e.id === evId);
+    if (ev) {
+      const hashIdx = String(ev.url || '').indexOf('#');
+      if (hashIdx >= 0) {
+        const na = normalizeAnchorSlug(String(ev.url).slice(hashIdx + 1));
+        if (na) targetAnchors.add(na);
+      }
+      const nh = normalizeAnchorSlug(ev.sectionHeading);
+      if (nh && nh !== 'documentintroduction') targetAnchors.add(nh);
+    }
+  };
+  if (caseLedgerEntry.defectiveEvidenceId) {
+    registerTargetEv(caseLedgerEntry.defectiveEvidenceId);
+  }
+  if (caseLedgerEntry.defectiveAnchor) {
+    const da = normalizeAnchorSlug(caseLedgerEntry.defectiveAnchor);
+    if (da && da !== 'documentintroduction') targetAnchors.add(da);
+  }
+  const refutationResponses = [
+    ...(Array.isArray(caseLedgerEntry.analystAssessment?.linterResponses)
+      ? caseLedgerEntry.analystAssessment.linterResponses
+      : []),
+    ...(Array.isArray(caseLedgerEntry.goldfishAssessment?.linterResponses)
+      ? caseLedgerEntry.goldfishAssessment.linterResponses
+      : []),
+  ];
+  for (const adv of caseLedgerEntry.linterAdvisories || []) {
+    if (adv?.severity !== 'HIGH') continue;
+    const advEv = allEv.find(e => e.id === adv.evidenceId);
+    const isRefuted = refutationResponses.some(r => {
+      if (
+        r?.ruleId !== adv.ruleId ||
+        r?.evidenceId !== adv.evidenceId ||
+        r?.verdict !== 'NOT_APPLICABLE' ||
+        !isSubstantiveQuote(r.refutationQuote)
+      ) {
+        return false;
+      }
+      if (!advEv) return false;
+      return mapNormalizedQuoteToRawOffsets(advEv.facts, r.refutationQuote).matched;
+    });
+    if (!isRefuted) {
+      registerTargetEv(adv.evidenceId);
+      const ah = normalizeAnchorSlug(adv.sectionHeading);
+      if (ah && ah !== 'documentintroduction') targetAnchors.add(ah);
+      if (adv.anchor) {
+        const aa = normalizeAnchorSlug(adv.anchor);
+        if (aa && aa !== 'documentintroduction') targetAnchors.add(aa);
+      }
+    }
+  }
+  if (targetEvIds.size > 0 || targetAnchors.size > 0) {
+    const draftHash = parsedTarget.hash ? normalizeAnchorSlug(parsedTarget.hash) : '';
+    const draftHeading = normalizeAnchorSlug(draft.sectionHeading || '');
+    const draftDefEvId = String(draft.defectiveEvidenceId || '').trim();
+    const evIdOk =
+      (draftDefEvId && targetEvIds.has(draftDefEvId)) ||
+      (!draftHash && targetEvIds.has(matchedSource.matchedEvId));
+    const anchorOk =
+      (draftHash && targetAnchors.has(draftHash)) ||
+      (!draftHash && draftHeading && draftHeading !== 'documentintroduction' && targetAnchors.has(draftHeading));
+    if (!evIdOk && !anchorOk) {
+      return {
+        valid: false,
+        draft: null,
+        reason: 'ANCHOR_MISMATCH',
+      };
+    }
+  }
+
+  const proposedWording =
+    sourceRole === 'writer' ? replacementBody : CANONICAL_DRAFT_PREFIX + replacementBody;
+  const diffTokens = computeWordDiffTokens(originalExcerpt, replacementBody);
+  const nonCausalityNote = String(draft.nonCausalityNote || '').trim().slice(0, 320);
 
   const verifiedDraft = {
     targetUrl: normalizedTargetHref,
@@ -1442,8 +1999,17 @@ export function verifyProposedRevisionDraft(
     sourceEdition: matchedSource.edition,
     originalExcerpt,
     proposedWording,
-    editType: String(draft.editType || 'CLARIFICATION_CANDIDATE').slice(0, 80),
+    editType: String(rawEditType || 'CLARIFICATION_CANDIDATE').slice(0, 80),
     engineeringVerificationQuestion: engQuestion,
+    diffTokens,
+    ...(sourceRole === 'writer'
+      ? {
+          requiresEngineeringVerification: true,
+          draftNotice: CANONICAL_DRAFT_PREFIX.trim(),
+        }
+      : {}),
+    ...(nonCausalityNote ? { nonCausalityNote } : {}),
+    ...(draft.defectiveEvidenceId ? { defectiveEvidenceId: String(draft.defectiveEvidenceId).trim() } : {}),
   };
   if (
     caseLedgerEntry.evidenceMatchLevel === 'MINOR_LINE_PATCH' &&
@@ -1519,7 +2085,26 @@ const THEME_LABELS = Object.freeze({
   UNRESOLVED_EVIDENCE_GAP: 'Unresolved / Runtime or Patch Context Needed',
 });
 
-export function synthesizeCrossCasePatterns(caseLedger = [], humanReviews = []) {
+const ROOT_CAUSE_LABELS = Object.freeze({
+  'copy-pasted-return-mismatch': 'Copy-Pasted Return Description Mismatch',
+  'direction-field-conflict': 'Upload / Download Field Directionality Conflict',
+  'receiver-registration-prerequisite': 'Missing Receiver Registration Prerequisite',
+  'api-casing-mismatch': 'API Symbol Casing Mismatch',
+  'trigger-behavior-ambiguity': 'Trigger / Ready-State Behavior Ambiguity',
+  'android-export-flag-gap': 'Android Exported / Receiver Flag Gap',
+  'third-party-wrapper-only': 'Third-Party Wrapper Issue (Non-Zebra Docs)',
+  'user-code-typo-or-env': 'Application Code Typo or Environment Issue',
+  'version-edition-mismatch': 'Version / Edition Applicability Mismatch',
+  'doc-complete-no-defect': 'Existing Documentation Sufficient',
+  'insufficient-evidence': 'Insufficient Evidence',
+  'other-doc-defect': 'Other Documentation Defect',
+});
+
+export function synthesizeCrossCasePatterns(
+  caseLedger = [],
+  humanReviews = [],
+  { groupByRootCauseKey = true } = {}
+) {
   // Deduplicate independent forum topics by BOTH canonical forum_url AND questionSha256 (HC-12)
   const seenUrls = new Set();
   const seenFingerprints = new Set();
@@ -1561,22 +2146,39 @@ export function synthesizeCrossCasePatterns(caseLedger = [], humanReviews = []) 
       reason: c.gateReason || c.missingContext || 'Insufficient exact-edition or runtime evidence.',
     }));
 
+  const eligibleCandidates = uniqueCases.filter(
+    c =>
+      c.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' &&
+      Boolean(c.proposedRevisionDraft) &&
+      c.thirdPartyOnly !== true &&
+      VALID_DEFECT_THEMES.includes(c.effectiveTheme)
+  );
+
+  const useRootCauseGrouping =
+    Boolean(groupByRootCauseKey) &&
+    eligibleCandidates.length > 0 &&
+    eligibleCandidates.every(
+      c =>
+        typeof c.rootCauseKey === 'string' &&
+        ROOT_CAUSE_KEYS.includes(c.rootCauseKey) &&
+        !NON_DEFECT_ROOT_CAUSE_KEYS.has(c.rootCauseKey)
+    );
+
   const candidateGroups = new Map();
-  for (const c of uniqueCases) {
-    if (c.effectiveDisposition !== 'DOCUMENTATION_REVIEW_CANDIDATE') continue;
-    if (!c.proposedRevisionDraft) continue;
-    if (!VALID_DEFECT_THEMES.includes(c.effectiveTheme)) continue;
-    const theme = c.effectiveTheme;
-    const arr = candidateGroups.get(theme) || [];
+  for (const c of eligibleCandidates) {
+    const groupKey = useRootCauseGrouping ? c.rootCauseKey : c.effectiveTheme;
+    const arr = candidateGroups.get(groupKey) || [];
     arr.push(c);
-    candidateGroups.set(theme, arr);
+    candidateGroups.set(groupKey, arr);
   }
 
   const patterns = [];
-  for (const [theme, cases] of candidateGroups.entries()) {
+  for (const [groupKey, cases] of candidateGroups.entries()) {
+    const theme = useRootCauseGrouping ? cases[0].effectiveTheme : groupKey;
     const pageLineages = new Set();
     const products = new Set();
     for (const c of cases) {
+      const allEv = getAllCaseEvidence(c);
       const citedExactIds = new Set(
         (c.verifiedClaims || [])
           .flatMap(vc => vc.citations || [])
@@ -1584,15 +2186,14 @@ export function synthesizeCrossCasePatterns(caseLedger = [], humanReviews = []) 
           .map(cit => cit.evidenceId)
       );
       const relevantEv = citedExactIds.size
-        ? (c.evidence || []).filter(
-            ev => isAdjudicableEvidence(ev) && citedExactIds.has(ev.id)
-          )
-        : (c.evidence || [])
-            .filter(ev => isAdjudicableEvidence(ev))
-            .slice(0, 1);
+        ? allEv.filter(ev => isAdjudicableEvidence(ev) && citedExactIds.has(ev.id))
+        : allEv.filter(ev => isAdjudicableEvidence(ev)).slice(0, 1);
       for (const ev of relevantEv) {
         pageLineages.add(canonicalTechDocsLineage(ev.url));
         if (ev.product) products.add(ev.product);
+      }
+      if (relevantEv.length === 0 && c.proposedRevisionDraft?.targetUrl) {
+        pageLineages.add(canonicalTechDocsLineage(c.proposedRevisionDraft.targetUrl));
       }
     }
     let patternScope = 'NO_PATTERN_ESTABLISHED';
@@ -1613,7 +2214,15 @@ export function synthesizeCrossCasePatterns(caseLedger = [], humanReviews = []) 
 
     patterns.push({
       theme,
-      themeLabel: THEME_LABELS[theme] || theme,
+      themeLabel: useRootCauseGrouping
+        ? ROOT_CAUSE_LABELS[groupKey] || THEME_LABELS[theme] || groupKey
+        : THEME_LABELS[theme] || theme,
+      ...(useRootCauseGrouping
+        ? {
+            rootCauseKey: groupKey,
+            rootCauseLabel: ROOT_CAUSE_LABELS[groupKey] || groupKey,
+          }
+        : {}),
       independentCaseCount: cases.length,
       distinctPageLineages: [...pageLineages],
       distinctProducts: [...products],

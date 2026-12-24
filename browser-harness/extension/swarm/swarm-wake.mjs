@@ -146,7 +146,21 @@ export function createWakeEngine({
 } = {}) {
   const pendingRing = new Map();
   const parkBlockedCounts = new Map();
-  let lastSeq = 0;
+  const processedSeqs = new Set();
+  const deferredCatchUps = new Map(); // seq -> Set<memberName> awaiting contiguousSeq drain
+  const inFlightMembers = new Set();
+  const wakeStats = {
+    eventsProcessed: 0,
+    ringsDelivered: 0,
+    parksCompleted: 0,
+    parkBlocks: 0,
+    parkGuardCaps: 0,
+    quotaPauses: 0,
+    stallAlerts: 0,
+    lastRingAt: null,
+    lastParkAt: null,
+  };
+  let contiguousSeq = 0;
   let flushTimer = null;
   let flushing = false;
   let disposed = false;
@@ -193,9 +207,17 @@ export function createWakeEngine({
       members: Array.isArray(st.members) ? st.members : [],
       messages,
       channelRegistry: st.channelRegistry || st.meta?.channelRegistry || {},
+      activeReviewPairs: st.activeReviewPairs || st.meta?.activeReviewPairs || null,
       headSeq,
       plan: st.plan || null,
     };
+  }
+
+  function hasDispatchablePending() {
+    for (const memberName of pendingRing.keys()) {
+      if (!inFlightMembers.has(memberName)) return true;
+    }
+    return false;
   }
 
   function strictCatchUp(member, msgSeq) {
@@ -212,7 +234,7 @@ export function createWakeEngine({
   }
 
   function armFlushTimer() {
-    if (disposed || flushTimer !== null || pendingRing.size === 0) return;
+    if (disposed || flushTimer !== null || !hasDispatchablePending()) return;
     flushTimer = setTimeout(() => {
       flushTimer = null;
       void flushNow();
@@ -221,6 +243,13 @@ export function createWakeEngine({
 
   function enqueueRing(memberName, entry) {
     const list = pendingRing.get(memberName) || [];
+    if (
+      entry &&
+      Number.isSafeInteger(entry.seq) &&
+      list.some(existing => existing?.seq === entry.seq && existing?.reason === entry.reason)
+    ) {
+      return;
+    }
     list.push(entry);
     pendingRing.set(memberName, list);
   }
@@ -247,75 +276,84 @@ export function createWakeEngine({
     return false;
   }
 
+  function drainContiguousCatchUps(touched) {
+    const st = readLiveState();
+    const memberByName = new Map(st.members.map(m => [m.name, m]));
+    while (processedSeqs.has(contiguousSeq + 1)) {
+      contiguousSeq += 1;
+      processedSeqs.delete(contiguousSeq);
+      const names = deferredCatchUps.get(contiguousSeq);
+      deferredCatchUps.delete(contiguousSeq);
+      if (!names || names.size === 0) continue;
+      for (const name of names) {
+        const base = touched.get(name) || memberByName.get(name);
+        if (!base || !isReachable(base, localNodeId)) continue;
+        const draft = touched.get(name) || structuredClone(base);
+        if (strictCatchUp(draft, contiguousSeq)) {
+          touched.set(name, draft);
+        }
+      }
+    }
+  }
+
   function evaluateLocked(msg) {
-    if (!msg || !Number.isSafeInteger(msg.seq) || msg.seq <= lastSeq) return;
-    lastSeq = msg.seq;
+    if (!msg || !Number.isSafeInteger(msg.seq) || msg.seq < 1) return;
+    if (msg.seq <= contiguousSeq || processedSeqs.has(msg.seq)) return;
+    processedSeqs.add(msg.seq);
+    wakeStats.eventsProcessed += 1;
 
     const st = readLiveState();
-    const visCtx = { messages: st.messages, channelRegistry: st.channelRegistry };
-    const touched = new Map();
-
-    const getMutable = m => {
-      if (!touched.has(m.name)) {
-        touched.set(m.name, structuredClone(m));
-      }
-      return touched.get(m.name);
+    const visCtx = {
+      messages: st.messages,
+      channelRegistry: st.channelRegistry,
+      members: st.members,
+      activeReviewPairs: st.activeReviewPairs,
     };
+    const touched = new Map();
+    const catchUpNames = new Set();
 
     const reachableMembers = st.members.filter(m => isReachable(m, localNodeId));
 
-    // Step 3: strict catchUp for author; for brief exclude isFirstBriefTarget;
-    // for control catchUp all reachable non-authors and return without waking.
+    // Defer strictCatchUp until contiguousSeq drains so out-of-order arrivals never stall wait_since.
     for (const m of reachableMembers) {
-      if (m.name === msg.agent) {
-        const draft = getMutable(m);
-        if (!strictCatchUp(draft, msg.seq)) touched.delete(m.name);
-        continue;
-      }
-      if (msg.kind === 'control') {
-        const draft = getMutable(m);
-        if (!strictCatchUp(draft, msg.seq)) touched.delete(m.name);
+      if (m.name === msg.agent || msg.kind === 'control') {
+        catchUpNames.add(m.name);
         continue;
       }
       if (msg.kind === 'brief' && !isFirstBriefTarget(m.name, msg)) {
-        const draft = getMutable(m);
-        if (!strictCatchUp(draft, msg.seq)) touched.delete(m.name);
+        catchUpNames.add(m.name);
       }
     }
 
-    if (msg.kind === 'control') {
-      if (touched.size > 0) {
-        mutateState(draftState => applyTouched(draftState, touched));
+    if (msg.kind !== 'control') {
+      // Step 4 & 5: visibility catchUp + enqueue pendingRing (never flip wake_mode here!).
+      for (const m of reachableMembers) {
+        if (m.name === msg.agent) continue;
+        if (!seesMessage(visCtx, m, msg)) {
+          catchUpNames.add(m.name);
+          continue;
+        }
+        if (concernedBy(m, msg, st.channelRegistry)) {
+          const draft = touched.get(m.name) || structuredClone(m);
+          draft.last_nudged_seq = Math.max(draft.last_nudged_seq || 0, msg.seq);
+          touched.set(m.name, draft);
+          enqueueRing(m.name, {
+            member: m.name,
+            seq: msg.seq,
+            reason: msg.kind === 'brief' ? 'brief' : 'mention',
+          });
+        }
       }
-      return;
     }
 
-    // Step 4 & 5: visibility catchUp + enqueue pendingRing (never flip wake_mode here!).
-    for (const m of reachableMembers) {
-      if (m.name === msg.agent) continue;
-      if (!seesMessage(visCtx, m, msg)) {
-        const draft = touched.get(m.name) || structuredClone(m);
-        const changed = strictCatchUp(draft, msg.seq);
-        if (changed) touched.set(m.name, draft);
-        continue;
-      }
-      if (concernedBy(m, msg, st.channelRegistry)) {
-        const draft = touched.get(m.name) || structuredClone(m);
-        draft.last_nudged_seq = Math.max(draft.last_nudged_seq || 0, msg.seq);
-        touched.set(m.name, draft);
-        enqueueRing(m.name, {
-          member: m.name,
-          seq: msg.seq,
-          reason: msg.kind === 'brief' ? 'brief' : 'mention',
-        });
-      }
-    }
+    deferredCatchUps.set(msg.seq, catchUpNames);
+    drainContiguousCatchUps(touched);
 
     if (touched.size > 0) {
       mutateState(draftState => applyTouched(draftState, touched));
     }
 
-    if (pendingRing.size > 0) {
+    if (hasDispatchablePending()) {
       armFlushTimer();
     }
   }
@@ -345,10 +383,37 @@ export function createWakeEngine({
     }
     const candidates = Array.isArray(ev.messages)
       ? ev.messages
-      : readLiveState().messages.filter(m => (m?.seq || 0) > lastSeq);
+      : readLiveState().messages.filter(
+          m => Number.isSafeInteger(m?.seq) && m.seq > contiguousSeq && !processedSeqs.has(m.seq)
+        );
     const sorted = [...candidates].sort((a, b) => (a?.seq || 0) - (b?.seq || 0));
     for (const msg of sorted) {
       evaluateLocked(msg);
+    }
+  }
+
+  async function dispatchMemberRing(memberName, popped) {
+    try {
+      const liveState = readLiveState();
+      const liveMember = liveState.members.find(m => m.name === memberName);
+      if (disposed || !isReachable(liveMember, localNodeId)) {
+        onDiagnostic({ type: 'ring_aborted_unreachable', member: memberName });
+        return;
+      }
+      wakeStats.ringsDelivered += 1;
+      wakeStats.lastRingAt = new Date().toISOString();
+      await ringFunc(memberName, popped);
+    } catch (err) {
+      onDiagnostic({
+        type: 'ring_error',
+        member: memberName,
+        error: String(err?.message || err),
+      });
+    } finally {
+      inFlightMembers.delete(memberName);
+      if (hasDispatchablePending() && !disposed) {
+        armFlushTimer();
+      }
     }
   }
 
@@ -363,6 +428,10 @@ export function createWakeEngine({
       const entries = [...pendingRing.entries()];
       for (const [memberName, batch] of entries) {
         if (!pendingRing.has(memberName)) continue;
+        if (inFlightMembers.has(memberName)) {
+          onDiagnostic({ type: 'pending_deferred_inflight', member: memberName, count: batch.length });
+          continue;
+        }
         const st = readLiveState();
         const liveMember = st.members.find(m => m.name === memberName);
 
@@ -379,7 +448,8 @@ export function createWakeEngine({
           continue;
         }
 
-        // Re-check reachability again after potential async idleProbe.
+        // Re-check reachability and in-flight status after potential async idleProbe.
+        if (inFlightMembers.has(memberName)) continue;
         const postProbeState = readLiveState();
         const postProbeMember = postProbeState.members.find(m => m.name === memberName);
         if (!isReachable(postProbeMember, localNodeId)) {
@@ -390,17 +460,20 @@ export function createWakeEngine({
 
         const popped = pendingRing.get(memberName);
         pendingRing.delete(memberName);
+        // Synchronously track in-flight BEFORE releasing flushing = false.
+        inFlightMembers.add(memberName);
         mutateState(draftState => {
           const target = draftState?.members?.find(m => m.name === memberName);
           if (target) {
             target.wake_mode = 'working';
           }
         });
-        await Promise.resolve(ringFunc(memberName, popped));
+        // Non-blocking dispatch: starts synchronously up to first await so ringFunc never stalls flushing.
+        void dispatchMemberRing(memberName, popped);
       }
     } finally {
       flushing = false;
-      if (pendingRing.size > 0 && !disposed) {
+      if (hasDispatchablePending() && !disposed) {
         armFlushTimer();
       }
     }
@@ -425,12 +498,35 @@ export function createWakeEngine({
         target.wait_since = nextWaitSince;
       }
     });
+    wakeStats.parksCompleted += 1;
+    wakeStats.lastParkAt = new Date().toISOString();
+
+    const updatedMember = { ...member, wake_mode: nextMode, wait_since: nextWaitSince };
+    const unread = isReachable(updatedMember, localNodeId)
+      ? findUnreadMatching(st, updatedMember)
+      : [];
+    let immediatelyQueued = false;
+    if (unread.length > 0) {
+      enqueueRing(memberName, {
+        member: memberName,
+        seq: unread[unread.length - 1].seq,
+        reason: 'park_unread',
+      });
+      immediatelyQueued = true;
+      // Avoid 25ms idleProbe busy-loop while current turn exits; finally drains pendingRing.
+      if (!inFlightMembers.has(memberName)) {
+        armFlushTimer();
+      }
+    }
+
     return {
       ok: true,
       data: {
         name: memberName,
         wake_mode: nextMode,
         wait_since: nextWaitSince,
+        immediatelyQueued,
+        unreadCount: unread.length,
       },
     };
   }
@@ -442,13 +538,25 @@ export function createWakeEngine({
   }
 
   function findUnreadMatching(st, member) {
-    const visCtx = { messages: st.messages, channelRegistry: st.channelRegistry };
+    const visCtx = {
+      messages: st.messages,
+      channelRegistry: st.channelRegistry,
+      members: st.members,
+      activeReviewPairs: st.activeReviewPairs,
+    };
     const cursor =
       member.wake_mode === 'working'
         ? (member.last_read_seq ?? 0)
         : (member.wait_since ?? 0);
+    const byChannel =
+      member.last_read_seq_by_channel && typeof member.last_read_seq_by_channel === 'object'
+        ? member.last_read_seq_by_channel
+        : null;
     return st.messages.filter(msg => {
-      if (!msg || !Number.isSafeInteger(msg.seq) || msg.seq <= cursor) return false;
+      if (!msg || !Number.isSafeInteger(msg.seq)) return false;
+      const ch = msg.channel || 'main';
+      const channelWatermark = Number.isInteger(byChannel?.[ch]) ? byChannel[ch] : 0;
+      if (msg.seq <= Math.max(cursor, channelWatermark)) return false;
       if (msg.agent === member.name || msg.kind === 'control') return false;
       if (!seesMessage(visCtx, member, msg)) return false;
       if (member.wake_mode === 'anything') return true;
@@ -472,6 +580,7 @@ export function createWakeEngine({
     if (currentCount < maxParkBlocked) {
       const nextCount = currentCount + 1;
       parkBlockedCounts.set(memberName, nextCount);
+      wakeStats.parkBlocks += 1;
       void persistCounts();
       mutateState(draftState => {
         const target = draftState?.members?.find(m => m.name === memberName);
@@ -482,6 +591,7 @@ export function createWakeEngine({
       const seqList = unread.map(m => `#${m.seq}`).join(', ');
       return {
         allow: false,
+        unread,
         blockedSeq: st.headSeq,
         blockCount: nextCount,
         prompt: `Unread message(s) awaiting attention (${seqList}). Call read_board before parking.`,
@@ -490,6 +600,7 @@ export function createWakeEngine({
 
     // PARK_GUARD_CAP reached: reset counter, park cleanly at headSeq, drop pending rings, alert @coordinator.
     parkBlockedCounts.delete(memberName);
+    wakeStats.parkGuardCaps += 1;
     void persistCounts();
     pendingRing.delete(memberName);
     mutateState(draftState => {
@@ -522,7 +633,9 @@ export function createWakeEngine({
     mutateState(draftState => {
       const target = draftState?.members?.find(m => m.name === memberName);
       if (target && target.phase !== 'KILLED') {
-        target.stopped_reason = reason;
+        if (!target.paused_for_quota) {
+          target.stopped_reason = reason;
+        }
         target.wake_mode = 'mentions';
       }
     });
@@ -531,6 +644,7 @@ export function createWakeEngine({
 
   async function pauseOnQuota(memberName, anchor = {}) {
     pendingRing.delete(memberName);
+    wakeStats.quotaPauses += 1;
     const savedAnchor = quotaTracker
       ? await quotaTracker.pauseOnQuota(memberName, anchor)
       : anchor;
@@ -552,7 +666,7 @@ export function createWakeEngine({
 
   function wakeMember(
     memberName,
-    { clearQuota = false, trigger = 'manual', resumeSeq = null } = {}
+    { forceDirect = false, clearQuota = false, trigger = 'manual', resumeSeq = null } = {}
   ) {
     const st = readLiveState();
     const member = st.members.find(m => m.name === memberName);
@@ -592,23 +706,34 @@ export function createWakeEngine({
       hasRunningOwnedTask(st.plan, memberName);
 
     let queued = false;
+    let ringEntry = null;
     if (unread.length > 0) {
-      enqueueRing(memberName, {
+      ringEntry = {
         member: memberName,
         seq: unread[unread.length - 1].seq,
         reason: `wake:${trigger}`,
-      });
-      queued = true;
+      };
     } else if (shouldResumeMidTurn) {
-      enqueueRing(memberName, {
+      ringEntry = {
         member: memberName,
         seq: resumeSeq,
         reason: `quota_resume:${trigger}`,
-      });
+      };
+    } else if (forceDirect) {
+      ringEntry = {
+        member: memberName,
+        seq: st.headSeq,
+        reason: `direct:${trigger}`,
+      };
+    }
+
+    if (ringEntry) {
+      enqueueRing(memberName, ringEntry);
       queued = true;
     }
 
-    if (queued) {
+    const deferredBusy = inFlightMembers.has(memberName);
+    if (queued && !deferredBusy) {
       armFlushTimer();
     }
 
@@ -618,10 +743,20 @@ export function createWakeEngine({
         name: memberName,
         trigger,
         queued,
+        deferredBusy,
         unreadCount: unread.length,
         resumedMidTurn: unread.length === 0 && shouldResumeMidTurn,
       },
     };
+  }
+
+  function recordStallAlert() {
+    wakeStats.stallAlerts += 1;
+    return wakeStats.stallAlerts;
+  }
+
+  function getStats() {
+    return { ...wakeStats };
   }
 
   function dispose() {
@@ -631,6 +766,9 @@ export function createWakeEngine({
       flushTimer = null;
     }
     pendingRing.clear();
+    deferredCatchUps.clear();
+    processedSeqs.clear();
+    inFlightMembers.clear();
   }
 
   return {
@@ -644,9 +782,17 @@ export function createWakeEngine({
     wakeMember,
     dropPendingRing,
     flushNow,
+    recordStallAlert,
+    getStats,
+    isInFlight: memberName => inFlightMembers.has(memberName),
     getPendingCount: memberName => (pendingRing.get(memberName) || []).length,
     getParkBlockedCount: memberName => parkBlockedCounts.get(memberName) || 0,
-    getLastSeq: () => lastSeq,
+    getContiguousSeq: () => contiguousSeq,
+    getLastSeq: () => {
+      let max = contiguousSeq;
+      for (const s of processedSeqs) if (s > max) max = s;
+      return max;
+    },
     dispose,
   };
 }

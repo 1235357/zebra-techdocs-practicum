@@ -47,7 +47,10 @@ import {
 } from './harness-hooks.mjs';
 import { scoutOfficialDocsForForumAuthors } from './techdocs-scout.mjs';
 import { createSwarmStore } from './swarm/swarm-board.mjs';
-import { createSwarmRuntime } from './swarm/swarm-runtime.mjs';
+import {
+  createSwarmRuntime,
+  getOrCreateSharedSwarmRuntime,
+} from './swarm/swarm-runtime.mjs';
 
 const WORKSPACE_STORE_LIMIT = 250;
 
@@ -259,6 +262,7 @@ export function createHarnessOrchestrator({
   let activeRunId = null;
   let activeSwarmRuntime = null;
   let activeSwarmId = null;
+  const lastSwarmRevisionEmitted = new Map();
 
   async function notifyEvent(run, eventObj) {
     if (typeof hooks.onEvent === 'function') {
@@ -2316,7 +2320,8 @@ export function createHarnessOrchestrator({
       verifierApiKey = '',
       verifierModelOverride = '',
       swarmStore = null,
-      swarmRuntimeFactory = createSwarmRuntime,
+      swarmRuntimeFactory = null,
+      scopeKey = 'browser-default',
     }) {
       if (activeRunId !== null) {
         throw new Error('A harness run is already active in this studio session.');
@@ -2343,13 +2348,24 @@ export function createHarnessOrchestrator({
       }
       const normalizedAdHoc = normalizeAdHocQuestions(adHocQuestions);
       const rawIter = Number(budget.maxGateIterations);
-      const defaultMaxCases = normalizedAdHoc.length > 0 ? Math.max(5, normalizedAdHoc.length) : 5;
+      const defaultMaxCases =
+        engine === 'swarm'
+          ? Math.min(20, normalizedAdHoc.length > 0 ? Math.max(10, normalizedAdHoc.length) : 10)
+          : normalizedAdHoc.length > 0
+          ? Math.max(5, normalizedAdHoc.length)
+          : 5;
       const cleanBudget = {
-        maxCases: Math.max(1, Math.min(25, Number(budget.maxCases) || defaultMaxCases)),
+        maxCases: Math.max(
+          1,
+          Math.min(engine === 'swarm' ? 20 : 25, Number(budget.maxCases) || defaultMaxCases)
+        ),
         maxGateIterations: Number.isFinite(rawIter)
           ? Math.max(0, Math.min(6, Math.trunc(rawIter)))
           : 1,
-        maxModelCalls: Math.max(4, Math.min(120, Number(budget.maxModelCalls) || 12)),
+        maxModelCalls:
+          engine === 'swarm'
+            ? Math.max(12, Math.min(360, Number(budget.maxModelCalls) || 220))
+            : Math.max(4, Math.min(360, Number(budget.maxModelCalls) || 12)),
       };
       activeRunId = '__PENDING__';
       try {
@@ -2361,32 +2377,72 @@ export function createHarnessOrchestrator({
           const signal = activeAbortController.signal;
           const stores = await openStores();
           let localSwarmStore = swarmStore;
-          const ownsSwarmStore = !swarmStore;
+          const usingExplicitFactory = typeof swarmRuntimeFactory === 'function';
+          let ownsSwarmStore = false;
+          let retainSwarmForFollowUp = false;
+          let unsubscribeSwarm = null;
+          let runFailed = false;
           try {
             if (engine === 'swarm') {
-              if (!localSwarmStore) {
-                localSwarmStore = await createSwarmStore({ indexedDB, locks });
+              const emitDedupedSwarmUpdate = async snap => {
+                if (typeof hooks.onSwarmUpdate !== 'function' || !snap) return;
+                const sid = snap.swarm_id || snap.anchor?.swarm_id || '';
+                const rev = snap.revision ?? snap.meta?.revision ?? null;
+                if (sid && rev !== null) {
+                  if (lastSwarmRevisionEmitted.get(sid) === rev) return;
+                  lastSwarmRevisionEmitted.set(sid, rev);
+                }
+                await hooks.onSwarmUpdate(snap);
+              };
+
+              let swarmRuntime;
+              if (usingExplicitFactory) {
+                if (!localSwarmStore) {
+                  localSwarmStore = await createSwarmStore({ indexedDB, locks });
+                  ownsSwarmStore = true;
+                }
+                swarmRuntime = swarmRuntimeFactory({
+                  store: localSwarmStore,
+                  fetchFn,
+                  providerConfig: validatedProvider,
+                  apiKey,
+                  verifierProviderConfig: validatedVerifier,
+                  verifierApiKey: isolatedVerifierKey,
+                  doc,
+                  officialStore: stores.officialStore,
+                  forumStore: stores.forumStore,
+                  auditStore: stores.auditStore,
+                  sourceStore: stores.sourceStore,
+                  onUpdate: emitDedupedSwarmUpdate,
+                  hooks,
+                });
+              } else {
+                swarmRuntime = getOrCreateSharedSwarmRuntime({
+                  scopeKey,
+                  indexedDB,
+                  locks,
+                  store: localSwarmStore || null,
+                  fetchFn,
+                  providerConfig: validatedProvider,
+                  apiKey,
+                  verifierProviderConfig: validatedVerifier,
+                  verifierApiKey: isolatedVerifierKey,
+                  doc,
+                  onUpdate: emitDedupedSwarmUpdate,
+                  hooks,
+                });
+                // Singleton owns its store; never close it in startRun()'s finally.
+                ownsSwarmStore = false;
               }
-              const swarmRuntime = swarmRuntimeFactory({
-                store: localSwarmStore,
-                fetchFn,
-                providerConfig: validatedProvider,
-                apiKey,
-                verifierProviderConfig: validatedVerifier,
-                verifierApiKey: isolatedVerifierKey,
-                doc,
-                officialStore: stores.officialStore,
-                forumStore: stores.forumStore,
-                auditStore: stores.auditStore,
-                sourceStore: stores.sourceStore,
-                onUpdate: async snap => {
-                  if (typeof hooks.onSwarmUpdate === 'function') {
-                    await hooks.onSwarmUpdate(snap);
-                  }
-                },
-                hooks,
-              });
+
               activeSwarmRuntime = swarmRuntime;
+              activeSwarmId = null;
+              if (!usingExplicitFactory && typeof swarmRuntime.subscribe === 'function') {
+                unsubscribeSwarm = swarmRuntime.subscribe(snap => {
+                  void emitDedupedSwarmUpdate(snap);
+                });
+              }
+
               const res = await swarmRuntime.startAuditSwarm({
                 goal,
                 productScope,
@@ -2400,12 +2456,28 @@ export function createHarnessOrchestrator({
                 autoScoutTechDocs,
                 allowRepeatRuns,
                 hookConfig: normalizeHookConfig(hookConfig || {}),
+                providerConfig: validatedProvider,
+                apiKey,
                 verifierModelOverride,
                 verifierProviderConfig: validatedVerifier,
                 verifierApiKey: isolatedVerifierKey,
+                doc,
+                officialStore: stores.officialStore,
+                forumStore: stores.forumStore,
+                auditStore: stores.auditStore,
+                sourceStore: stores.sourceStore,
+                onSwarmCreated: id => {
+                  activeSwarmId = id;
+                },
+                onRunUpdated: async patch => {
+                  if (typeof hooks.onRunUpdated === 'function') {
+                    await hooks.onRunUpdated(patch);
+                  }
+                },
                 signal,
               });
               if (!res?.ok) {
+                runFailed = true;
                 throw new Error(res?.error || 'Swarm execution failed.');
               }
               const bridgedRun = res.data.runRecord;
@@ -2417,6 +2489,13 @@ export function createHarnessOrchestrator({
                 draft.provenance = bridgedRun.provenance || 'LOCAL_BROWSER_MULTI_AGENT_SWARM';
                 draft.swarmSummary = bridgedRun.swarmSummary;
               });
+              if (
+                !signal.aborted &&
+                !usingExplicitFactory &&
+                String(res.data.snapshot?.anchor?.status || res.data.snapshot?.status || '').toUpperCase() === 'COMPLETED'
+              ) {
+                retainSwarmForFollowUp = true;
+              }
               await notifyCheckpoint(savedRun);
               await notifyEvent(savedRun, {
                 type: 'RUN_COMPLETED',
@@ -2453,8 +2532,15 @@ export function createHarnessOrchestrator({
               signal,
             });
           } finally {
-            activeSwarmRuntime = null;
-            activeSwarmId = null;
+            if (typeof unsubscribeSwarm === 'function') {
+              try {
+                unsubscribeSwarm();
+              } catch {}
+            }
+            if (!retainSwarmForFollowUp || runFailed) {
+              activeSwarmRuntime = null;
+              activeSwarmId = null;
+            }
             if (ownsSwarmStore && localSwarmStore) {
               try {
                 localSwarmStore.close?.();
@@ -2741,6 +2827,8 @@ export function createHarnessOrchestrator({
           activeSwarmRuntime.cancelSwarm?.(activeSwarmId);
         } catch {}
       }
+      activeSwarmRuntime = null;
+      activeSwarmId = null;
       if (activeAbortController) {
         activeAbortController.abort(new Error('Cancelled by user'));
       }

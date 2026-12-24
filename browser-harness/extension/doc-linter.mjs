@@ -1,12 +1,12 @@
-// Zero-key deterministic 8-rule guide checker for Zebra TechDocs Assistant v0.62.0.
+// Zero-key deterministic 8-rule guide checker for Zebra TechDocs Assistant.
 // Pure ES module: zero DOM globals required, zero network calls, zero external packages,
 // zero model key needed. Safe in browser popups, side panels, workers, and Node unit tests.
 
 import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
 
-export const LINT_RULES_VERSION = '0.62.0';
+export const LINT_RULES_VERSION = '0.63.0';
 
-const ALL_RULE_IDS = Object.freeze([
+export const ALL_RULE_IDS = Object.freeze([
   'symbol-name-mismatch',
   'edition-banner-mismatch',
   'unpinned-latest-link',
@@ -42,10 +42,16 @@ const URL_EOL_SKIP_RE = /migrat|upgrad|release|history|about/i;
 const SYMBOL_RE = /\bcom\.symbol\.([a-z0-9_.]+)\.([A-Z][A-Z0-9_]*)\b/g;
 
 const DIRECTION_TARGET_GLOBAL_RE =
-  /\b(?:Target|Destination|Remote)\s+(?:URI|Path|Folder|URL)\b[\s\S]{0,360}\bfrom\s+the\s+device\s+to\s+(?:a\s+|the\s+)?(?:remote\s+)?(?:server|host|computer|system)\b/gi;
+  /(?:\b(?:Target|Destination|Remote)\s+(?:URI|Path|Folder|URL)\b|#target-uri\b)[\s\S]{0,360}(?:\bfrom\s+the\s+device\s+to\s+(?:a\s+|the\s+)?(?:remote\s+)?(?:server|host|computer|system)\b|\bfile\s+action\s+is\s+["'“”]?upload\s+file(?:\(s\)|s)?["'“”]?|\bupload(?:ing|ed|s)?\s+(?:the\s+|a\s+)?file(?:\(s\)|s)?\b|\bto\s+a\s+remote\s+(?:server|host|computer|system|destination)\b)/gi;
 
 const SOURCE_RULE_GLOBAL_RE =
   /\b(?:(?:parm\s+)?value\s+input\s+rules?|input\s+rules?)\s*[:\-–]?\s*[^.]{0,120}\b(?:uri|path)\s+of\s+the\s+source\s+file\b|\bstring\s+containing\s+the\s+(?:uri|path)\s+of\s+the\s+source\s+file\b/gi;
+
+const SOURCE_PARAM_ROW_RE =
+  /\bSource\s+(?:URI|Path|File(?:\s+Spec)?|Folder|URL)\b/i;
+
+const TARGET_PARAM_ROW_RE =
+  /(?:\b(?:Target|Destination|Remote)\s+(?:URI|Path|Folder|URL)\b|#target-uri\b)/i;
 
 const CONTRAST_CLAUSE_RE =
   /\b(?:contrast\s+with|instead\s+of|unlike|whereas|compared\s+to)\b/i;
@@ -633,6 +639,17 @@ export function lintOfficialGuideText({
       if (spanLen > DIRECTION_WINDOW_MAX_CHARS) continue;
       const candidateSpan = fullBody.slice(spanStart, spanEnd);
       if (CONTRAST_CLAUSE_RE.test(candidateSpan)) continue;
+      // Exclude legitimate Source URI / Source Path parameter rows owning the source-file input rule.
+      if (d.start <= s.start) {
+        const betweenToSource = fullBody.slice(d.start, s.start);
+        if (SOURCE_PARAM_ROW_RE.test(betweenToSource)) continue;
+      } else {
+        const leadBeforeSource = fullBody.slice(Math.max(0, s.start - 240), s.start);
+        const lastSourceIdx = leadBeforeSource.search(/\bSource\s+(?:URI|Path|File(?:\s+Spec)?|Folder|URL)\b(?![\s\S]*\b(?:Target|Destination|Remote)\s+(?:URI|Path|Folder|URL)\b)/i);
+        if (lastSourceIdx >= 0 && !TARGET_PARAM_ROW_RE.test(leadBeforeSource.slice(lastSourceIdx))) {
+          continue;
+        }
+      }
       if (!bestPair || spanLen < bestPair.spanLen) {
         bestPair = { d, s, spanStart, spanEnd, spanLen };
       }

@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.63.0] — 2026-12-24
+
+### Added
+- **True Autonomous Google Swarm Multi-Agent Engine (`extension/swarm/swarm-board.mjs`, `swarm-wake.mjs`, `swarm-tools.mjs`, `swarm-runtime.mjs`)**: Added 7-channel semantic routing (`#main`, `#intake`, `#docs`, `#cases`, `#verify`, `#review`, `#patterns`), autonomous coordinator planning loop (`coordinatorLlmCalls` cap respected), blind sharded verifiers (`verifier-1..3`, separate `::blind`/`::review` transcript partitions, zero Pass-1 `#main` leakage), composite verifier scratchpads, `@docs` 8-rule cached-HTML linting (`20/20`, `7H/2M/0L`), `@writer` draft-gate quarantine (`ORIGINAL_EXCERPT_NOT_VERBATIM`), `@patterns` cross-case synthesis, live mid-run steering, off-board private DM isolation (`case-6::dm`), and independent Verifier Model Settings (`#settings-verifier-card`).
+- **Docked `Conversation | Swarm` Workbench UI (`extension/swarm/swarm-ui.mjs`, `swarm.css`, `studio-art.mjs`)**: Added resizable `#swarm-workbench` / `#splitter-swarm` split layout (`@container swarm-panel`, zero fixed `560px`/`480px` caps), deterministic pixel-bee sprites (`createPixelBeeSvg`), semantic blue Running/Done tokens (`--status-info`), 4 semantic threads (`Intake & Linting`, `Case Audits`, `Blind Verification`, `Synthesis & Drafts`), `⋯` overflow menu (`#swarm-btn-overflow-menu`), composer `@`/`/` autocomplete, `Members` live search (`#swarm-members-search`) + partition/scratchpad drawer, Graph pan/zoom/drag/tooltip with >22-char ellipsis, and inline safe `<del>/<ins>` diff rendering.
+- **Sanitized Live `v0.63.0-r4` Replay Bundle (`extension/swarm/swarm-recorded-run.mjs`)**: Embedded the real sanitized `v0.63.0-r4` autonomous Swarm trace (`116` board posts, `18` members, `22` tasks / `18 of 22` done across 4 semantic threads, `3` verifier shards, `20/20` 8-rule lint `7H/2M/0L`, `4 REVIEW / 1 NO_CHANGE / 4 UNRESOLVED`, `3` clean verified drafts + `1` quarantined `sn-filemgr`, `eb-btnbar1` `version: "1.7"` honestly skipped `ARCHIVE_EMPTY_STUB`, `isCrossModel: false`, `coordinatorLlmCalls: 44`, `liveSnapshotsCaptured: 638`, `wakeStats: 116/53/51/1/0/0/0`), zero forbidden dev tokens, zero `rawHtml`, zero private DMs.
+- **Exact-53 Packaging & Verifier CWS Sanitization (`build_cws_release.py`, `check_version_parity.py`)**: Extended CWS/Firefox `harness.html` sanitizer to scrub all 4 independent verifier controls (`select-verifier-preset`, `input-verifier-base-url`, `input-verifier-model-id`, `input-verifier-api-key`) and updated `retired_pat` to cover `0.55.0–0.62.0`.
+
+---
+
 ## [0.62.0] — 2026-12-23
 
 ### Added

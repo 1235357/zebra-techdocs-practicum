@@ -57,30 +57,123 @@ export function buildEditionHubUrl(product, editionSlug) {
   return `https://techdocs.zebra.com/${product}/${editionSlug}/guide/about/`;
 }
 
+const ROOT_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const ROOT_MAX_REDIRECT_HOPS = 3;
+
+function makeScoutError(message, code, status = null) {
+  const err = new Error(message);
+  if (code) err.code = code;
+  if (status !== null) err.status = status;
+  return err;
+}
+
+function validateProductRootRedirectUrl(rawLocation, currentUrl, slug) {
+  if (typeof rawLocation !== 'string' || !rawLocation.trim()) {
+    throw makeScoutError('Product-root redirect missing Location header', 'REDIRECT_MISSING_LOCATION');
+  }
+  const trimmed = rawLocation.trim();
+  if (/(?:^|\/)\.\.(?:\/|$)/.test(trimmed) || /%2e%2e/i.test(trimmed)) {
+    throw makeScoutError('Product-root redirect contains invalid path traversal', 'PRODUCT_ROOT_REDIRECT_REJECTED');
+  }
+  let resolved;
+  try {
+    resolved = new URL(trimmed, currentUrl);
+  } catch {
+    throw makeScoutError('Product-root redirect URL is malformed', 'PRODUCT_ROOT_REDIRECT_REJECTED');
+  }
+  if (
+    resolved.protocol !== 'https:' ||
+    resolved.hostname !== 'techdocs.zebra.com' ||
+    resolved.username ||
+    resolved.password ||
+    resolved.port ||
+    resolved.search ||
+    resolved.hash ||
+    /(?:^|\/)\.\.(?:\/|$)/.test(resolved.pathname) ||
+    !resolved.pathname.startsWith(`/${slug}/`)
+  ) {
+    throw makeScoutError(
+      `Product-root index redirected outside https://techdocs.zebra.com/${slug}/ (${resolved.href})`,
+      'PRODUCT_ROOT_REDIRECT_REJECTED'
+    );
+  }
+  return resolved.href;
+}
+
 export async function fetchProductRootIndexHtml(
   productSlug,
   { fetchFn = globalThis.fetch, signal } = {}
 ) {
   const slug = String(productSlug || '').trim().toLowerCase();
   if (!ALLOWED_PRODUCTS.includes(slug)) {
-    throw new Error(`Unsupported EMC product slug for product-root discovery: ${slug || '(empty)'}`);
+    throw makeScoutError(`Unsupported EMC product slug for product-root discovery: ${slug || '(empty)'}`, 'INVALID_PRODUCT');
   }
-  const url = `https://techdocs.zebra.com/${slug}/`;
-  const timeout = AbortSignal.timeout(15000);
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  const r = await fetchFn(url, {
-    method: 'GET',
-    credentials: 'omit',
-    redirect: 'error',
-    referrerPolicy: 'no-referrer',
-    cache: 'no-store',
-    signal: combined,
-  });
-  if (!r.ok || (r.url && r.url !== url)) {
-    throw new Error('Official product-root index unavailable');
+  let currentUrl = `https://techdocs.zebra.com/${slug}/`;
+  let r = null;
+
+  for (let hop = 0; hop <= ROOT_MAX_REDIRECT_HOPS; hop += 1) {
+    const timeout = AbortSignal.timeout(15000);
+    const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    r = await fetchFn(currentUrl, {
+      method: 'GET',
+      credentials: 'omit',
+      redirect: 'manual',
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+      signal: combined,
+    });
+    if (r.type === 'opaqueredirect') {
+      throw makeScoutError(
+        'Browser blocked an opaque redirect for product-root index; grant site access or capture the active tab.',
+        'OPAQUE_REDIRECT_REJECTED',
+        r.status || 0
+      );
+    }
+    if (ROOT_REDIRECT_STATUSES.has(r.status)) {
+      if (hop >= ROOT_MAX_REDIRECT_HOPS) {
+        throw makeScoutError('Product-root index exceeded max redirect hops (3)', 'REDIRECT_LIMIT_EXCEEDED', r.status);
+      }
+      const locHeader = r.headers?.get?.('location') ?? r.headers?.get?.('Location') ?? '';
+      currentUrl = validateProductRootRedirectUrl(locHeader, currentUrl, slug);
+      continue;
+    }
+    break;
+  }
+
+  if (!r || !r.ok) {
+    throw makeScoutError(
+      `Official product-root index unavailable${r?.status ? ` (HTTP ${r.status})` : ''}`,
+      'HTTP_ERROR',
+      r?.status ?? null
+    );
+  }
+  if (r.redirected === true && !r.url) {
+    throw makeScoutError('Product-root index redirected without target URL', 'OPAQUE_REDIRECT_REJECTED', r.status);
+  }
+  if (r.url) {
+    let finalParsed;
+    try {
+      finalParsed = new URL(r.url);
+    } catch {
+      throw makeScoutError('Official product-root index returned malformed final URL', 'PRODUCT_ROOT_REDIRECT_REJECTED', r.status);
+    }
+    if (
+      finalParsed.protocol !== 'https:' ||
+      finalParsed.hostname !== 'techdocs.zebra.com' ||
+      finalParsed.username ||
+      finalParsed.password ||
+      finalParsed.port ||
+      finalParsed.search ||
+      finalParsed.hash ||
+      !finalParsed.pathname.startsWith(`/${slug}/`) ||
+      finalParsed.href !== currentUrl
+    ) {
+      throw makeScoutError(`Official product-root index resolved to unexpected URL (${r.url})`, 'PRODUCT_ROOT_REDIRECT_REJECTED', r.status);
+    }
+    currentUrl = finalParsed.href;
   }
   if (!/^text\/html\b/i.test(r.headers.get('content-type') || '')) {
-    throw new Error('Product-root index response is not HTML');
+    throw makeScoutError('Product-root index response is not HTML', 'INVALID_CONTENT_TYPE', r.status);
   }
   const reader = r.body.getReader();
   const dec = new TextDecoder();
@@ -93,7 +186,7 @@ export async function fetchProductRootIndexHtml(
       n += x.value.byteLength;
       if (n > 1500000) {
         await reader.cancel();
-        throw new Error('Product-root index HTML too large');
+        throw makeScoutError('Product-root index HTML too large', 'RESPONSE_TOO_LARGE', r.status);
       }
       html += dec.decode(x.value, { stream: true });
     }
@@ -101,7 +194,7 @@ export async function fetchProductRootIndexHtml(
   } finally {
     reader.releaseLock();
   }
-  return { url, html };
+  return { url: currentUrl, html };
 }
 
 export function discoverLatestEditionFromProductRootHtml(html, productSlug, doc) {
@@ -416,6 +509,7 @@ export async function scoutOfficialDocsForForumAuthors({
   maxTotalFetches = 18,
   followupTermsByForumUrl = null,
   forceRescout = false,
+  onHtmlCaptured = null,
 } = {}) {
   if (!doc || !officialStore || !auditStore) {
     throw new Error('TECHDOCS_SCOUT requires inert DOM parser, officialStore, and auditStore.');
@@ -518,6 +612,8 @@ export async function scoutOfficialDocsForForumAuthors({
         failedFetches.push({
           url: loc.url,
           channel,
+          code: err?.code || 'FETCH_FAILED',
+          status: err?.status ?? null,
           error: String(err?.message || 'Scout HTML reload failed').slice(0, 160),
         });
         return { status: 'FETCH_FAILED', url: loc.url };
@@ -584,6 +680,11 @@ export async function scoutOfficialDocsForForumAuthors({
       priorOfficialDigestsByUrl.set(rec.url, priorOffSet);
       readyDocsByUrl.set(rec.url, rec);
       agreedUrls.add(rec.url);
+      if (typeof onHtmlCaptured === 'function') {
+        try {
+          onHtmlCaptured(rec.url, fetched.html);
+        } catch {}
+      }
       admittedDocs.push({
         url: rec.url,
         product: rec.product,
@@ -603,6 +704,8 @@ export async function scoutOfficialDocsForForumAuthors({
       failedFetches.push({
         url: loc.url,
         channel,
+        code: err?.code || 'FETCH_FAILED',
+        status: err?.status ?? null,
         error: msg,
       });
       return { status: 'FETCH_FAILED', url: loc.url };
@@ -636,6 +739,8 @@ export async function scoutOfficialDocsForForumAuthors({
               failedFetches.push({
                 url: `https://techdocs.zebra.com/${author.productSlug}/`,
                 channel: 'scout-product-root',
+                code: err?.code || 'FETCH_FAILED',
+                status: err?.status ?? null,
                 error: String(err?.message || 'Product-root discovery failed').slice(0, 160),
               });
             }

@@ -1,9 +1,9 @@
 """
-End-to-End Chromium MV3 Extension (v0.62.0 — Zebra TechDocs Assistant) Acceptance Suite.
+End-to-End Chromium MV3 Extension (v0.63.0 — Zebra TechDocs Assistant) Acceptance Suite.
 
 Supports two execution modes:
 - Offline Chromium UI + Quarantine + 3D Knowledge Map + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
-  Verifies v0.62.0 extension install, zero '!' action badge, classic workspace compatibility,
+  Verifies v0.63.0 extension install, zero '!' action badge, classic workspace compatibility,
   4-view human-first navigation (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`),
   Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
   unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 5 target widths
@@ -36,7 +36,7 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-VERSION = "0.62.0"
+VERSION = "0.63.0"
 
 CANONICAL_QUARANTINE_URLS = (
     ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
@@ -609,7 +609,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.62.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
+                # Open v0.63.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -630,7 +630,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_timeout(450)
                 page.screenshot(path=str(shot_dir / "v60_ask_audit_light.png"), full_page=False)
 
-                # Verify v0.62.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
+                # Verify v0.63.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
                 boot_pill = (page.locator("#run-status-pill").text_content() or "").strip()
                 assert boot_pill == "Preview · Sample Study", f"Expected 'Preview · Sample Study' pill on showcase boot, got {boot_pill!r}"
                 assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must stay hidden when idle"
@@ -720,13 +720,101 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                     page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
                     page.wait_for_timeout(150)
 
-                # Verify Settings view & default-collapsed #details-advanced-diagnostics
+                # Verify Settings view, verifier card controls & default-collapsed #details-advanced-diagnostics
                 page.click("#nav-settings")
                 page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
                 page.wait_for_timeout(200)
+                verifier_ids = page.evaluate(
+                    """() => ['settings-verifier-card', 'select-verifier-preset', 'input-verifier-base-url', 'input-verifier-model-id', 'input-verifier-api-key']
+                        .map((id) => ({ id, exists: Boolean(document.getElementById(id)) }))"""
+                )
+                assert all(x["exists"] for x in verifier_ids), f"Missing verifier controls: {verifier_ids}"
+                receipt["checks"]["settingsVerifierCard"] = verifier_ids
                 diag_open = page.evaluate("() => Boolean(document.getElementById('details-advanced-diagnostics')?.open)")
                 assert diag_open is False, "#details-advanced-diagnostics must start closed by default"
                 receipt["checks"]["jargonSettings"] = assert_no_visible_jargon(page, "settings")
+
+                # Verify v0.63.0 Swarm Workbench (docked split, overflow menu, r4 replay, Members search, Graph pan/zoom/tooltip, 360px stack)
+                page.set_viewport_size({"width": 1280, "height": 800})
+                page.click("#nav-swarm")
+                page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
+                page.wait_for_selector("#swarm-workbench", timeout=5000)
+                page.wait_for_selector("#splitter-swarm", timeout=5000)
+                page.click("#swarm-btn-overflow-menu")
+                page.wait_for_selector("#swarm-btn-preview-recorded:not([disabled])", timeout=5000)
+                page.click("#swarm-btn-preview-recorded")
+                page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
+                page.wait_for_timeout(250)
+                ov_text = page.locator("#swarm-panel-overview").text_content() or ""
+                assert "18 of 22" in ov_text, f"Expected '18 of 22' in v0.63.0 Swarm Overview, got {ov_text[:200]!r}"
+                for th_label in ("Intake & Linting", "Case Audits", "Blind Verification", "Synthesis & Drafts"):
+                    assert th_label in ov_text, f"Missing semantic thread {th_label!r} in Swarm Overview"
+                page.screenshot(path=str(shot_dir / "v63_swarm_overview_1280.png"), full_page=False)
+
+                page.click("#swarm-tab-board")
+                page.wait_for_selector("#swarm-panel-board:not([hidden]) .swarm-post", timeout=5000)
+                page.wait_for_timeout(200)
+                board_posts = page.locator("#swarm-panel-board .swarm-post").count()
+                assert board_posts == 116, f"Expected 116 board posts in v0.63.0-r4 replay, got {board_posts}"
+                page.screenshot(path=str(shot_dir / "v63_swarm_board_1280.png"), full_page=False)
+
+                # Switch to dark theme for Members screenshot + live search + drawer open
+                page.click("#nav-settings")
+                page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
+                page.click("#btn-scheme-dark")
+                page.wait_for_timeout(180)
+                page.click("#nav-swarm")
+                page.wait_for_selector("#view-swarm:not([hidden])", timeout=5000)
+                page.click("#swarm-tab-members")
+                page.wait_for_selector("#swarm-members-search", timeout=5000)
+                page.fill("#swarm-members-search", "verifier")
+                page.wait_for_timeout(180)
+                filtered_cards = page.locator("#swarm-panel-members .swarm-member-card").count()
+                assert filtered_cards == 3, f"Expected 3 verifier shard cards, got {filtered_cards}"
+                page.locator("#swarm-panel-members .swarm-member-card").first.locator("button:has-text('Inspect')").click()
+                page.wait_for_selector("#swarm-member-drawer", timeout=5000)
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(220)
+                page.screenshot(path=str(shot_dir / "v63_swarm_members_dark_1280.png"), full_page=False)
+                page.keyboard.press("Escape")
+                page.fill("#swarm-members-search", "")
+                page.wait_for_timeout(120)
+
+                # Restore light theme for Graph & 360px screenshots
+                page.click("#nav-settings")
+                page.click("#btn-scheme-light")
+                page.wait_for_timeout(180)
+                page.click("#nav-swarm")
+                page.click("#swarm-tab-graph")
+                page.wait_for_selector("#swarm-panel-graph:not([hidden]) .swarm-graph-node", timeout=5000)
+                zoom_in = page.locator("#swarm-panel-graph button[aria-label='Zoom in graph']")
+                if zoom_in.count() > 0:
+                    zoom_in.click()
+                    page.wait_for_timeout(100)
+                page.locator("#swarm-panel-graph button:has-text('Fit')").click()
+                page.wait_for_timeout(180)
+                page.locator("[data-graph-node='coordinator']").first.focus()
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(180)
+                page.screenshot(path=str(shot_dir / "v63_swarm_graph_1280.png"), full_page=False)
+
+                # 360px responsive stack check + screenshot
+                page.click("#swarm-tab-overview")
+                page.set_viewport_size({"width": 360, "height": 800})
+                page.evaluate("() => window.scrollTo(0, 0)")
+                page.wait_for_timeout(250)
+                ov_360 = page.evaluate("Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
+                assert ov_360 == 0, f"Swarm 360px horizontal overflow: {ov_360}px"
+                page.screenshot(path=str(shot_dir / "v63_swarm_360px.png"), full_page=False)
+                page.set_viewport_size({"width": 1460, "height": 940})
+                page.wait_for_timeout(150)
+                receipt["checks"]["swarmV63Workbench"] = {
+                    "boardPosts": board_posts,
+                    "verifierSearchCards": filtered_cards,
+                    "overflow360px": ov_360,
+                }
+                page.click("#nav-settings")
+                page.wait_for_selector("#view-settings:not([hidden])", timeout=5000)
 
                 # Open advanced diagnostics temporarily to verify 9-stage topology + idle metrics spacing
                 page.evaluate("() => { document.getElementById('details-advanced-diagnostics').open = true; }")
@@ -1040,7 +1128,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.62.0.")
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.63.0.")
     parser.add_argument(
         "--write-receipt",
         action="store_true",

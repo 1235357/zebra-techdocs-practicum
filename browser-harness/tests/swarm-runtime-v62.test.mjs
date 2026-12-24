@@ -502,6 +502,176 @@ test('createMonitorWatchdog tracks lastNonMonitorSeq, ignores no-op waiting repl
   watchdog.dispose();
 });
 
+function makeToolCallResponse(model, calls) {
+  return new Response(
+    JSON.stringify({
+      model,
+      choices: [
+        {
+          finish_reason: 'tool_calls',
+          message: {
+            content: null,
+            tool_calls: calls.map((c, i) => ({
+              id: c.id || `tc_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+              type: 'function',
+              function: { name: c.name, arguments: JSON.stringify(c.args || {}) },
+            })),
+          },
+        },
+      ],
+    }),
+    { status: 200 }
+  );
+}
+
+function makeCoordinatorReply(body) {
+  const userMsgs = body.messages.filter(m => m.role === 'user');
+  const statusUser = [...userMsgs].reverse().find(m => m.content?.includes('Autonomous Swarm Status JSON:'));
+  const m = statusUser?.content?.match(/Autonomous Swarm Status JSON:\s*(\{[\s\S]*?\})\nRecent wake event/);
+  const status = m ? JSON.parse(m[1]) : null;
+  const lastRole = body.messages[body.messages.length - 1]?.role;
+  // After executing tool calls, park cleanly via swarm_wait
+  if (lastRole === 'tool' || !status) {
+    return makeToolCallResponse(body.model, [
+      { name: 'swarm_wait', args: { since: 0, mentions_only: true } },
+    ]);
+  }
+  const pf = status.phaseFlags || {};
+  if (!pf.scoutDone) {
+    if (!status.members.some(x => x.name === 'scout')) {
+      return makeToolCallResponse(body.model, [
+        {
+          name: 'swarm',
+          args: {
+            action: 'add',
+            name: 'scout',
+            role: 'scout',
+            channels: ['main', 'intake'],
+            brief: 'Collect version-audited official TechDocs and author questions.',
+          },
+        },
+      ]);
+    }
+    return makeToolCallResponse(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+  }
+  if (!pf.docsDone) {
+    if (!status.members.some(x => x.name === 'docs')) {
+      return makeToolCallResponse(body.model, [
+        {
+          name: 'swarm',
+          args: {
+            action: 'add',
+            name: 'docs',
+            role: 'docs',
+            channels: ['main', 'docs', 'cases'],
+            brief: 'Run 8-rule docs linter on fetched official docs.',
+          },
+        },
+      ]);
+    }
+    return makeToolCallResponse(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+  }
+  if (!pf.casesSpawned || !pf.verifiersSpawned) {
+    const adds = [];
+    for (const item of status.batchSummary || []) {
+      if (!status.members.some(x => x.name === item.worker)) {
+        adds.push({
+          name: 'swarm',
+          args: {
+            action: 'add',
+            name: item.worker,
+            role: 'worker',
+            workspace: 'share',
+            channels: ['main', 'intake', 'docs', 'cases'],
+            brief: `Audit ${item.caseId} independently.`,
+          },
+        });
+      }
+    }
+    const shardCount = Math.max(1, status.recommendedShardCount || 1);
+    for (let sIdx = 1; sIdx <= shardCount; sIdx += 1) {
+      const vName = `verifier-${sIdx}`;
+      if (!status.members.some(x => x.name === vName)) {
+        adds.push({
+          name: 'swarm',
+          args: {
+            action: 'add',
+            name: vName,
+            role: 'verifier',
+            channels: ['main', 'intake', 'docs', 'verify'],
+            brief: `Run strictly blind Pass-1 audits for shard ${sIdx}.`,
+          },
+        });
+      }
+    }
+    if (adds.length > 0) return makeToolCallResponse(body.model, adds);
+    return makeToolCallResponse(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+  }
+  // Open #review debate for any disputed cases after barrier clears
+  const pendingReviewCalls = [];
+  for (const sh of status.shards || []) {
+    if (!sh.barrierCleared) continue;
+    for (const cid of sh.pendingReview || []) {
+      const item = (status.batchSummary || []).find(b => b.caseId === cid);
+      if (!item) continue;
+      pendingReviewCalls.push(
+        { name: 'swarm', args: { action: 'channel', op: 'subscribe', channel: 'review', member: item.worker } },
+        { name: 'swarm', args: { action: 'channel', op: 'subscribe', channel: 'review', member: sh.verifier } },
+        { name: 'post_message', args: { channel: 'review', text: `@${item.worker} Please address the Pass-1 disagreement on ${cid}.` } }
+      );
+    }
+  }
+  if (pendingReviewCalls.length > 0) {
+    return makeToolCallResponse(body.model, pendingReviewCalls);
+  }
+  if (pf.allCasesAdjudicated && !pf.writerDone) {
+    if (!status.members.some(x => x.name === 'writer')) {
+      return makeToolCallResponse(body.model, [
+        {
+          name: 'swarm',
+          args: {
+            action: 'add',
+            name: 'writer',
+            role: 'writer',
+            channels: ['main', 'docs', 'cases', 'verify', 'review'],
+            brief: 'Draft concrete verified edits for review candidates.',
+          },
+        },
+      ]);
+    }
+    return makeToolCallResponse(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+  }
+  if (pf.writerDone && !pf.patternsDone) {
+    if (!status.members.some(x => x.name === 'patterns')) {
+      return makeToolCallResponse(body.model, [
+        {
+          name: 'swarm',
+          args: {
+            action: 'add',
+            name: 'patterns',
+            role: 'patterns',
+            channels: ['main', 'cases', 'verify', 'review', 'patterns'],
+            brief: 'Synthesize cross-case root-cause patterns once after writer verification.',
+          },
+        },
+      ]);
+    }
+    return makeToolCallResponse(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+  }
+  if (pf.patternsDone) {
+    return makeToolCallResponse(body.model, [
+      {
+        name: 'post_message',
+        args: {
+          channel: 'main',
+          text: `[done] Completed ${status.batchSummary?.length || 0} case(s) with ${pf.candidateCount} candidate(s).`,
+        },
+      },
+    ]);
+  }
+  return makeToolCallResponse(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+}
+
 test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challenge, negative control, and bridges full runRecord', async () => {
   const idb = createMemoryIndexedDB();
   const doc = createMinimalDomDocument();
@@ -522,8 +692,8 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     <pre>WAITING\nSCANNING\nIDLE\nDISABLED\nCONNECTED\nDISCONNECTED</pre>
   </body></html>`;
 
-  const ebDocHtml = `<html><head><title>ButtonBar - Enterprise Browser 3.3</title></head><body>
-    <h1>Enterprise Browser 3.3</h1>
+  const ebDocHtml = `<html><head><title>ButtonBar - Enterprise Browser 1.7</title></head><body>
+    <h1>Enterprise Browser 1.7</h1>
     <h2 id="syntax">Syntax</h2>
     <p>e.g. buttonBar1.show();</p>
     <h2 id="parameters">Parameters</h2>
@@ -537,25 +707,70 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
   </body></html>`;
 
   let dwCalls = 0;
-  let verifierSawInvalidSibling = false;
+  let verifierSawWorkerClaims = false;
   let capturedVerifierSys = '';
   let capturedRound2WorkerUser = '';
+  let ebParametersEvId = null;
+  let dwReturnEvId = null;
+  let dwJavaEvId = null;
   const mockFetch = async (_url, opts) => {
     const body = JSON.parse(opts.body);
     const sys = body.messages[0].content;
-    const usr = body.messages[1].content;
+    if (sys.includes('You are @coordinator')) {
+      return makeCoordinatorReply(body);
+    }
+    if (sys.includes('You are @writer')) {
+      const lastUser = [...body.messages].reverse().find(m => m.role === 'user')?.content || '';
+      const drafts = [];
+      if (lastUser.includes('ADHOC-real-eb-btnbar1')) {
+        drafts.push({
+          caseId: 'ADHOC-real-eb-btnbar1',
+          defectiveEvidenceId: ebParametersEvId || 'E1',
+          targetUrl: 'https://techdocs.zebra.com/enterprise-browser/1-7/api/buttonbar/#parameters',
+          sectionHeading: 'Parameters',
+          originalExcerpt: 'When CustomButtonBar is enabled in Config.xml, the show method displays the configured bar',
+          replacementText: 'Set CustomButtonBar to 1 in Config.xml and invoke lowercase buttonBar1.show() rather than ButtonBar1.show().',
+          editType: 'FIX_CASING',
+          engineeringVerificationQuestion: 'Confirm case-sensitivity of buttonBar1 across EB 1.7 builds.',
+          writerGuidance: 'Clarify lowercase buttonBar1 instance casing.',
+        });
+      }
+      if (lastUser.includes('ADHOC-real-dw-getstatus')) {
+        drafts.push({
+          caseId: 'ADHOC-real-dw-getstatus',
+          defectiveEvidenceId: dwReturnEvId || 'E2',
+          targetUrl: 'https://techdocs.zebra.com/datawedge/14-0/guide/api/getscannerstatus/#return-values',
+          sectionHeading: 'Return Values',
+          originalExcerpt: 'Returns a String of the name of the active DataWedge Profile',
+          replacementText: 'Returns a String containing the current scanner status value (WAITING, SCANNING, IDLE, DISABLED, CONNECTED, or DISCONNECTED).',
+          editType: 'FIX_RETURN_DESCRIPTION',
+          engineeringVerificationQuestion: 'Verify exact scanner status enum returned on DataWedge 14.0.',
+          writerGuidance: 'Replace copy-pasted active profile wording on RESULT_SCANNER_STATUS.',
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          model: body.model,
+          choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ drafts }) } }],
+        }),
+        { status: 200 }
+      );
+    }
+
+    const usr = [...body.messages].reverse().find(m => m.role === 'user')?.content || body.messages[1].content;
     const isVerifier = sys.includes('You are @verifier');
     if (isVerifier && !capturedVerifierSys) capturedVerifierSys = sys;
-    if (!isVerifier && usr.includes('Verifier Challenge (Round 1)')) {
+    if (!isVerifier && usr.includes('#review Debate (Round 2)')) {
       capturedRound2WorkerUser = usr;
     }
 
     if (usr.includes('ADHOC-real-eb-btnbar1')) {
-      if (isVerifier && usr.includes('Fabricated sibling')) {
-        verifierSawInvalidSibling = true;
+      if (isVerifier && !usr.includes('#review Debate') && (usr.includes('Worker Proposed') || usr.includes('Fabricated sibling'))) {
+        verifierSawWorkerClaims = true;
       }
       const evMatch = usr.match(/"id":"(E\d+)"[^}]*CustomButtonBar/);
-      const evId = evMatch ? evMatch[1] : 'E2';
+      if (evMatch) ebParametersEvId = evMatch[1];
+      const evId = ebParametersEvId || 'E1';
       return new Response(
         JSON.stringify({
           model: body.model,
@@ -567,10 +782,15 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
                   id: 'ADHOC-real-eb-btnbar1',
                   humanFindApply: 'FRAGMENTED_MULTI_PAGE',
                   answerability: 'PARTIAL',
+                  coreTaskAnswerability: 'PARTIAL',
                   writerAction: 'REVIEW_CANDIDATE',
-                  primaryTheme: 'TASK_PATH_FINDABILITY',
+                  primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+                  rootCauseKey: 'api-casing-mismatch',
+                  defectiveEvidenceId: evId,
+                  defectiveAnchor: 'parameters',
                   cautiousAnswer: 'buttonBar1.show() requires CustomButtonBar enabled in Config.xml.',
                   missingContext: 'Runtime config.xml.',
+                  challengeReason: 'ButtonBar1 casing differs from lowercase buttonBar1 in EB 1.7 docs.',
                   claims: [
                     {
                       id: 'G1',
@@ -599,13 +819,14 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     if (usr.includes('ADHOC-real-dw-getstatus')) {
       const retEvMatch = usr.match(/"id":"(E\d+)"[^}]*active DataWedge Profile/);
       const javaEvMatch = usr.match(/"id":"(E\d+)"[^}]*sendBroadcast/);
-      const retEvId = retEvMatch ? retEvMatch[1] : 'E2';
-      const javaEvId = javaEvMatch ? javaEvMatch[1] : 'E1';
+      if (retEvMatch) dwReturnEvId = retEvMatch[1];
+      if (javaEvMatch) dwJavaEvId = javaEvMatch[1];
+      const retEvId = dwReturnEvId || 'E2';
+      const javaEvId = dwJavaEvId || 'E1';
 
       if (!isVerifier) {
         dwCalls += 1;
         if (dwCalls === 1) {
-          // Round 1: worker mistakenly proposes NO_CHANGE citing Java snippet E1!
           return new Response(
             JSON.stringify({
               model: body.model,
@@ -617,8 +838,10 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
                       id: 'ADHOC-real-dw-getstatus',
                       humanFindApply: 'DIRECT_AND_COMPLETE',
                       answerability: 'COMPLETE',
+                      coreTaskAnswerability: 'COMPLETE',
                       writerAction: 'NO_CHANGE',
                       primaryTheme: 'NO_DOCUMENTATION_CHANGE_NEEDED',
+                      rootCauseKey: 'doc-complete-no-defect',
                       cautiousAnswer: 'Java send/receive snippet works.',
                       missingContext: 'None.',
                       claims: [
@@ -643,7 +866,6 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
         }
       }
 
-      // Verifier (and worker Round 2) flag the HIGH copy-pasted-return-mismatch defect on Return Values!
       return new Response(
         JSON.stringify({
           model: body.model,
@@ -655,10 +877,15 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
                   id: 'ADHOC-real-dw-getstatus',
                   humanFindApply: 'TERMINOLOGY_OR_CONTRACT_CONFLICT',
                   answerability: 'PARTIAL',
+                  coreTaskAnswerability: 'PARTIAL',
                   writerAction: 'REVIEW_CANDIDATE',
                   primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+                  rootCauseKey: 'copy-pasted-return-mismatch',
+                  defectiveEvidenceId: retEvId,
+                  defectiveAnchor: 'return-values',
                   cautiousAnswer: 'Return Values text erroneously mentions active DataWedge Profile.',
                   missingContext: 'Runtime verification of return extra text.',
+                  challengeReason: 'Return Values says active DataWedge Profile for RESULT_SCANNER_STATUS.',
                   claims: [
                     {
                       id: 'D1',
@@ -687,7 +914,6 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
       );
     }
 
-    // Negative control: EHS 5.0
     return new Response(
       JSON.stringify({
         model: body.model,
@@ -699,8 +925,11 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
                 id: 'ADHOC-neg-ehs',
                 humanFindApply: 'DIRECT_AND_COMPLETE',
                 answerability: 'COMPLETE',
+                coreTaskAnswerability: 'COMPLETE',
                 writerAction: 'NO_CHANGE',
                 primaryTheme: 'NO_DOCUMENTATION_CHANGE_NEEDED',
+                rootCauseKey: 'doc-complete-no-defect',
+                coreSectionLocated: true,
                 cautiousAnswer: 'USB debugging is controlled explicitly via usb_debugging.',
                 missingContext: 'None.',
                 claims: [
@@ -736,12 +965,12 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     officialStore,
     forumStore,
     auditStore,
-    runtimeOptions: { monitorIntervalMs: 60000 },
+    runtimeOptions: { monitorIntervalMs: 60000, flushDelayMs: 5 },
   });
 
   try {
     const res = await runtime.startAuditSwarm({
-      goal: 'Verify eb-btnbar1, dw-getstatus, and clean EHS negative control',
+      goal: 'Verify eb-btnbar1 1.7, dw-getstatus, and clean EHS negative control',
       explicitConsent: true,
       autoScoutTechDocs: false,
       snapshotInputs: {
@@ -751,7 +980,7 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
             html: dwDocHtml,
           },
           {
-            url: 'https://techdocs.zebra.com/enterprise-browser/3-3/api/buttonbar/',
+            url: 'https://techdocs.zebra.com/enterprise-browser/1-7/api/buttonbar/',
             html: ebDocHtml,
           },
           {
@@ -764,8 +993,8 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
         {
           id: 'ADHOC-real-eb-btnbar1',
           product: 'enterprise-browser',
-          version: '3.3',
-          question: 'How does buttonBar1.show() work with CustomButtonBar in Config.xml?',
+          version: '1.7',
+          question: 'How does ButtonBar in EB 1.7 work with buttonBar1.show() and CustomButtonBar in Config.xml?',
         },
         {
           id: 'ADHOC-real-dw-getstatus',
@@ -783,11 +1012,11 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     });
 
     assert.equal(res.ok, true, res.error);
-    assert.equal(verifierSawInvalidSibling, false);
+    assert.equal(verifierSawWorkerClaims, false);
     assert.equal(dwCalls, 2);
     assert.ok(capturedVerifierSys.includes('"humanFindApply"'));
     assert.ok(capturedVerifierSys.includes('"challengeReason"'));
-    assert.ok(capturedVerifierSys.includes('Post plain concise prose to #main; put structured JSON only in your verdict payload.'));
+    assert.ok(capturedVerifierSys.includes('STRICTLY BLIND'));
     assert.ok(capturedRound2WorkerUser.includes('ENUM REMINDER'));
     for (const val of HUMAN_FIND_APPLY_VALUES) assert.ok(capturedRound2WorkerUser.includes(val));
     for (const val of PRIMARY_THEMES) assert.ok(capturedRound2WorkerUser.includes(val));
@@ -798,6 +1027,8 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     const ehs = runRecord.caseLedger.find(c => c.id === 'ADHOC-neg-ehs');
 
     assert.equal(eb.finalDisposition, 'DOCUMENTATION_REVIEW_CANDIDATE');
+    assert.ok(eb.proposedRevisionDraft, 'eb-btnbar1 should have verified writer LLM draft');
+    assert.ok(dw.proposedRevisionDraft, 'dw-getstatus should have verified writer LLM draft');
     assert.ok(eb.rejectedCitations.length >= 1);
     assert.equal(dw.finalDisposition, 'DOCUMENTATION_REVIEW_CANDIDATE');
     assert.equal(dw.primaryTheme, 'CONTRACT_TERMINOLOGY_CONSISTENCY');
@@ -854,12 +1085,12 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     const staticBridge = bridgeSwarmToRunRecord(snapshot);
     assert.equal(staticBridge.swarmSummary.bundleAvailable, false);
 
-    // Plan snapshot check (no empty 0/0 threads; review thread populated with real taskIds)
+    // Plan snapshot check (4 semantic threads: intake, cases, verify, synthesize)
     const planSnap = buildSwarmPlanSnapshot(snapshot);
     assert.equal(planSnap.version, 2);
-    assert.equal(planSnap.counts.done, 3);
+    assert.equal(planSnap.counts.done, 10);
     assert.equal(planSnap.concurrency, 3);
-    assert.ok(planSnap.threads.length >= 1);
+    assert.equal(planSnap.threads.length, 4);
     for (const th of planSnap.threads) {
       assert.ok(Array.isArray(th.taskIds) && th.taskIds.length > 0, `Thread ${th.id} must have real taskIds`);
     }
@@ -889,8 +1120,10 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     });
     const postSnap = await swarmStore.getSnapshot(swarmId);
     assert.equal(postSnap.messages.length, preLen);
-    const tr = await swarmStore.getTranscript(swarmId, 'case-1');
+    const tr = await swarmStore.getTranscript(swarmId, 'case-1::dm');
     assert.ok(tr.some(t => t.role === 'user_dm' && t.private === true && !t.content.includes('sk-primary-test-9999')));
+    const trMain = await swarmStore.getTranscript(swarmId, 'case-1');
+    assert.equal(trMain.some(t => t.role === 'user_dm' || t.role === 'assistant_dm'), false);
   } finally {
     runtime.dispose();
     officialStore.close();
@@ -911,7 +1144,12 @@ test('QUOTA_EXHAUSTED releases task cleanly as UNRESOLVED without retrying HTTP 
 
   const runtime = createSwarmRuntime({
     store: swarmStore,
-    fetchFn: async () => {
+    fetchFn: async (_url, opts) => {
+      const body = JSON.parse(opts.body);
+      const sys = body.messages[0].content;
+      if (sys.includes('You are @coordinator')) {
+        return makeCoordinatorReply(body);
+      }
       hits += 1;
       return new Response(
         JSON.stringify({ error: { code: 'insufficient_quota', message: 'Quota hit' } }),
@@ -924,7 +1162,7 @@ test('QUOTA_EXHAUSTED releases task cleanly as UNRESOLVED without retrying HTTP 
     officialStore,
     forumStore,
     auditStore,
-    runtimeOptions: { monitorIntervalMs: 60000 },
+    runtimeOptions: { monitorIntervalMs: 60000, flushDelayMs: 5 },
   });
 
   try {
@@ -950,10 +1188,14 @@ test('QUOTA_EXHAUSTED releases task cleanly as UNRESOLVED without retrying HTTP 
       ],
     });
     assert.equal(res.ok, true);
-    assert.equal(hits, 1);
+    // Worker + blind verifier each attempt once and stop with ZERO retries on HTTP 429!
+    assert.equal(hits, 2);
     assert.equal(res.data.runRecord.caseLedger[0].finalDisposition, 'UNRESOLVED');
     assert.match(res.data.runRecord.caseLedger[0].gateReason, /QUOTA_EXHAUSTED/);
-    assert.equal(res.data.snapshot.plan.tasks[0].status, 'unresolved');
+    assert.equal(
+      res.data.snapshot.plan.tasks.find(t => t.caseId === 'ADHOC-quota-1').status,
+      'unresolved'
+    );
   } finally {
     runtime.dispose();
     officialStore.close();
@@ -1277,8 +1519,9 @@ test('Wave 2B P0 verifierSys schema, Round-2 enum reminder, P1 empty thread prun
       assert.ok(rem.includes(val), `enum reminder missing enum value ${val}`);
     }
   }
-  assert.ok(vSys.includes('Post plain concise prose to #main; put structured JSON only in your verdict payload.'));
-  assert.ok(wSys.includes('Post plain concise prose to #main; put structured JSON only in your verdict payload.'));
+  assert.ok(vSys.includes('Post plain concise prose to #verify (or #review during debate); put structured JSON only in submit_verdict or your final verdict payload.'));
+  assert.ok(wSys.includes('Post plain concise prose to #cases (or #review during debate);'));
+  assert.ok(wSys.includes('Put structured JSON only in submit_verdict or your final verdict payload.'));
   assert.ok(vSys.includes('Never paste raw JSON or full verdicts into post_message.'));
   assert.ok(wSys.includes('Never paste raw JSON or full verdicts into post_message.'));
   assert.ok(vSys.includes('NEVER put a primaryTheme value in humanFindApply'));
@@ -1311,7 +1554,7 @@ test('Wave 2B P0 verifierSys schema, Round-2 enum reminder, P1 empty thread prun
   assert.ok(planSnap.title.length <= 80);
 });
 
-test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn and short-circuits after post_message', async () => {
+test('v0.63 regression: callRoleModelWithLoop keeps tools open after post_message and closes tools on final verdict turn', async () => {
   const idb = createMemoryIndexedDB();
   const doc = createMinimalDomDocument();
   const officialStore = await openOfficialDocumentStore(idb, { limit: 60 });
@@ -1331,6 +1574,9 @@ test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn an
   const mockFetch = async (_url, opts) => {
     const body = JSON.parse(opts.body);
     const sys = body.messages[0].content;
+    if (sys.includes('You are @coordinator')) {
+      return makeCoordinatorReply(body);
+    }
     const usr = body.messages[1].content;
     const isVerifier = sys.includes('You are @verifier');
     const caseId = usr.includes('ADHOC-loop-readboard') ? 'ADHOC-loop-readboard' : 'ADHOC-loop-postmsg';
@@ -1346,29 +1592,9 @@ test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn an
       const toolName = caseId === 'ADHOC-loop-postmsg' ? 'post_message' : 'read_board';
       const toolArgs =
         toolName === 'post_message'
-          ? { text: 'Concise finding ready for review.', channel: 'main' }
+          ? { text: 'Concise finding ready for review.', channel: isVerifier ? 'verify' : 'cases' }
           : { limit: 5 };
-      return new Response(
-        JSON.stringify({
-          model: body.model,
-          choices: [
-            {
-              finish_reason: 'tool_calls',
-              message: {
-                content: null,
-                tool_calls: [
-                  {
-                    id: `call_${seqCall}`,
-                    type: 'function',
-                    function: { name: toolName, arguments: JSON.stringify(toolArgs) },
-                  },
-                ],
-              },
-            },
-          ],
-        }),
-        { status: 200 }
-      );
+      return makeToolCallResponse(body.model, [{ id: `call_${seqCall}`, name: toolName, args: toolArgs }]);
     }
 
     // Tool-less final synthesis call: emit valid schema JSON with finish_reason: stop
@@ -1383,8 +1609,11 @@ test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn an
                 id: caseId,
                 humanFindApply: 'DIRECT_AND_COMPLETE',
                 answerability: 'COMPLETE',
+                coreTaskAnswerability: 'COMPLETE',
                 writerAction: 'NO_CHANGE',
                 primaryTheme: 'NO_DOCUMENTATION_CHANGE_NEEDED',
+                rootCauseKey: 'doc-complete-no-defect',
+                coreSectionLocated: true,
                 cautiousAnswer: 'USB debugging is controlled explicitly via usb_debugging.',
                 missingContext: 'None.',
                 claims: [
@@ -1421,12 +1650,12 @@ test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn an
     officialStore,
     forumStore,
     auditStore,
-    runtimeOptions: { monitorIntervalMs: 60000 },
+    runtimeOptions: { monitorIntervalMs: 60000, flushDelayMs: 5 },
   });
 
   try {
     const res = await runtime.startAuditSwarm({
-      goal: 'Verify tool-less final synthesis turn and post_message short-circuit',
+      goal: 'Verify open multi-turn tools after post_message and tool-less final turn',
       explicitConsent: true,
       autoScoutTechDocs: false,
       snapshotInputs: {
@@ -1453,7 +1682,7 @@ test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn an
     assert.equal(res.ok, true, res.error);
     const { runRecord } = res.data;
     const expectedClosePrompt =
-      'Tool calls are now closed. Return ONLY the final JSON verdict matching the exact schema above (no prose, no markdown fences, no tool calls).';
+      'Tool calls are now closed. Return ONLY the final JSON payload matching the exact schema above (no prose, no markdown fences, no tool calls).';
 
     for (const cid of ['ADHOC-loop-readboard', 'ADHOC-loop-postmsg']) {
       const entry = runRecord.caseLedger.find(c => c.id === cid);
@@ -1462,25 +1691,105 @@ test('r3 regression: callRoleModelWithLoop closes tools on final verdict turn an
       assert.equal(entry.goldfishAssessment.schemaValid, true);
     }
 
-    // Read-only tool loop caps at maxToolTurns (4 for maxTurnsPerWake=6), then omits tools & tool_choice on turn 5.
-    for (const roleTag of ['ADHOC-loop-readboard:worker', 'ADHOC-loop-readboard:verifier']) {
+    // With maxTurnsPerWake=8 and tools kept OPEN after post_message: 7 open tool turns + 1 tool-less final turn!
+    for (const roleTag of [
+      'ADHOC-loop-readboard:worker',
+      'ADHOC-loop-readboard:verifier',
+      'ADHOC-loop-postmsg:worker',
+      'ADHOC-loop-postmsg:verifier',
+    ]) {
       const calls = requestLog.filter(r => r.roleTag === roleTag);
-      assert.equal(calls.length, 5, `${roleTag} expected 4 tool turns + 1 tool-less verdict turn`);
-      assert.ok(calls.slice(0, 4).every(c => c.hasToolsField && c.hasToolChoiceField));
-      assert.equal(calls[4].hasToolsField, false, `${roleTag} final call must omit tools`);
-      assert.equal(calls[4].hasToolChoiceField, false, `${roleTag} final call must omit tool_choice`);
-      assert.equal(calls[4].lastUserMsg, expectedClosePrompt);
+      assert.equal(calls.length, 8, `${roleTag} expected 7 open tool turns + 1 tool-less verdict turn`);
+      assert.ok(calls.slice(0, 7).every(c => c.hasToolsField && c.hasToolChoiceField));
+      assert.equal(calls[7].hasToolsField, false, `${roleTag} final call must omit tools`);
+      assert.equal(calls[7].hasToolChoiceField, false, `${roleTag} final call must omit tool_choice`);
+      assert.equal(calls[7].lastUserMsg, expectedClosePrompt);
     }
+  } finally {
+    runtime.dispose();
+    officialStore.close();
+    forumStore.close();
+    auditStore.close();
+  }
+});
 
-    // post_message short-circuits immediately into the final tool-less verdict turn (2 calls total!).
-    for (const roleTag of ['ADHOC-loop-postmsg:worker', 'ADHOC-loop-postmsg:verifier']) {
-      const calls = requestLog.filter(r => r.roleTag === roleTag);
-      assert.equal(calls.length, 2, `${roleTag} must short-circuit after post_message`);
-      assert.equal(calls[0].hasToolsField, true);
-      assert.equal(calls[1].hasToolsField, false, `${roleTag} final call must omit tools`);
-      assert.equal(calls[1].hasToolChoiceField, false, `${roleTag} final call must omit tool_choice`);
-      assert.equal(calls[1].lastUserMsg, expectedClosePrompt);
-    }
+test('ADHOC-real-eb-btnbar1 submitted with version 3.3 triggers editionMismatch and holds UNRESOLVED without blaming EB 3.3', async () => {
+  const idb = createMemoryIndexedDB();
+  const doc = createMinimalDomDocument();
+  const officialStore = await openOfficialDocumentStore(idb, { limit: 60 });
+  const forumStore = await openForumAuthorStore(idb, { limit: 60 });
+  const auditStore = await openVersionAuditStore(idb, { limit: 60 });
+  const swarmStore = createSwarmStore({ inMemory: true });
+  const eb33Html = `<html><head><title>ButtonBar - Enterprise Browser 3.3</title></head><body><h1>Enterprise Browser 3.3</h1><h2 id="syntax">Syntax</h2><p>e.g. buttonBar1.show();</p></body></html>`;
+
+  const runtime = createSwarmRuntime({
+    store: swarmStore,
+    providerConfig: OPENAI_CFG,
+    apiKey: 'sk-primary-test-9999',
+    doc,
+    officialStore,
+    forumStore,
+    auditStore,
+    runtimeOptions: { monitorIntervalMs: 60000, flushDelayMs: 5 },
+    fetchFn: async (_u, opts) => {
+      const body = JSON.parse(opts.body);
+      const sys = body.messages[0].content;
+      if (sys.includes('You are @coordinator')) return makeCoordinatorReply(body);
+      return new Response(
+        JSON.stringify({
+          model: body.model,
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: {
+                content: JSON.stringify({
+                  id: 'ADHOC-real-eb-btnbar1',
+                  humanFindApply: 'TERMINOLOGY_OR_CONTRACT_CONFLICT',
+                  answerability: 'PARTIAL',
+                  coreTaskAnswerability: 'PARTIAL',
+                  writerAction: 'REVIEW_CANDIDATE',
+                  primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+                  rootCauseKey: 'api-casing-mismatch',
+                  defectiveEvidenceId: 'E1',
+                  defectiveAnchor: 'syntax',
+                  cautiousAnswer: 'Confirm edition.',
+                  missingContext: 'Edition mismatch.',
+                  challengeReason: 'Submitted version differs from inline EB 1.7 mention.',
+                  claims: [{ id: 'C1', text: 'Syntax shows buttonBar1.show().', citations: [{ evidenceId: 'E1', quote: 'e.g. buttonBar1.show();' }] }],
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    },
+  });
+
+  try {
+    const res = await runtime.startAuditSwarm({
+      goal: 'EB 3.3 vs inline EB 1.7 mismatch guard test',
+      explicitConsent: true,
+      autoScoutTechDocs: false,
+      snapshotInputs: {
+        officialSnapshots: [{ url: 'https://techdocs.zebra.com/enterprise-browser/3-3/api/buttonbar/', html: eb33Html }],
+      },
+      adHocQuestions: [
+        {
+          id: 'ADHOC-real-eb-btnbar1',
+          title: 'ButtonBar in EB 1.7',
+          product: 'enterprise-browser',
+          version: '3.3',
+          question: 'ButtonBar1.show() fails in EB 1.7.',
+        },
+      ],
+    });
+    assert.equal(res.ok, true, res.error);
+    assert.equal(res.data.snapshot.meta.editionMismatches.length, 1);
+    assert.equal(res.data.snapshot.meta.editionMismatches[0].caseId, 'ADHOC-real-eb-btnbar1');
+    assert.equal(res.data.runRecord.caseLedger[0].finalDisposition, 'UNRESOLVED');
+    assert.match(res.data.runRecord.caseLedger[0].gateReason, /Edition mismatch/);
+    assert.equal(res.data.runRecord.caseLedger[0].proposedRevisionDraft, null);
   } finally {
     runtime.dispose();
     officialStore.close();
@@ -1511,7 +1820,9 @@ test('Wave 1B hygiene: zero innerHTML, zero inline styles, zero forbidden dev to
       assert.equal(raw.includes(tok), false, `${fp} contains forbidden dev token`);
     }
   }
-  assert.equal(SWARM_RUNTIME_DEFAULTS.maxTurnsPerWake, 6);
+  assert.equal(SWARM_RUNTIME_DEFAULTS.maxTurnsPerWake, 8);
+  assert.equal(SWARM_RUNTIME_DEFAULTS.maxTotalLlmCalls, 220);
+  assert.equal(SWARM_RUNTIME_DEFAULTS.maxCoordinatorTurns, 60);
   assert.equal(SWARM_RUNTIME_DEFAULTS.turnTimeoutMs, 90000);
   assert.equal(SWARM_RUNTIME_DEFAULTS.maxMalformedJsonRetries, 2);
   assert.equal(SWARM_RUNTIME_DEFAULTS.maxPeerRounds, 2);

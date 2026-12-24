@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v0.62.0
+/* Zebra TechDocs Assistant — v0.63.0
  * Clean 4-view human-first interface with Sunlit Paper 2.0 / Midnight Ink 2.0 tokens,
  * interactive 3D Knowledge Map observatory, WCAG 2.1 AA contrast across all 8 (theme, scheme) modes,
  * Emil Kowalski 150ms motion craft, zero external requests, and zero inline styles. */
@@ -93,8 +93,8 @@
     --status-danger-bg: #fbeee8;
     --status-danger-hover-fg: #82361b;
     --status-danger-hover-bg: #f5dcd1;
-    --status-info: var(--brand);
-    --status-info-bg: var(--brand-soft);
+    --status-info: #2563eb;
+    --status-info-bg: #eff6ff;
 
     --radius-sm: 3px;
     --radius-md: 6px;
@@ -136,6 +136,8 @@
     --status-danger-bg: #331d17;
     --status-danger-hover-fg: #f2b09e;
     --status-danger-hover-bg: #42251d;
+    --status-info: #60a5fa;
+    --status-info-bg: #172554;
 
     --shadow-card: none;
   }

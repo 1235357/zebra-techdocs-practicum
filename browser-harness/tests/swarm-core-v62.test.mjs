@@ -410,42 +410,42 @@ test('mentions: code-skipping, word boundaries, @#main reject, numeric prefix, a
 test('channelsAt and 4-way seesMessage visibility', () => {
   const messages = [
     { seq: 1, agent: 'coordinator', channel: 'main', kind: '', text: 'hello' },
-    { seq: 2, agent: 'case-1', channel: 'cases', kind: '', text: 'before sub' },
+    { seq: 2, agent: 'worker-1', channel: 'cases', kind: '', text: 'before sub' },
     {
       seq: 3,
       agent: 'coordinator',
       channel: 'cases',
       kind: 'control',
-      text: 'Subscribed verifier to #cases',
-      control: { op: 'subscribe', member: 'verifier', prev: ['main'], next: ['main', 'cases'] },
+      text: 'Subscribed reviewer to #cases',
+      control: { op: 'subscribe', member: 'reviewer', prev: ['main'], next: ['main', 'cases'] },
     },
-    { seq: 4, agent: 'case-1', channel: 'cases', kind: '', text: 'after sub' },
+    { seq: 4, agent: 'worker-1', channel: 'cases', kind: '', text: 'after sub' },
     {
       seq: 5,
       agent: 'coordinator',
       channel: 'cases',
       kind: 'control',
-      text: 'Unsubscribed verifier from #cases',
-      control: { op: 'unsubscribe', member: 'verifier', prev: ['main', 'cases'], next: ['main'] },
+      text: 'Unsubscribed reviewer from #cases',
+      control: { op: 'unsubscribe', member: 'reviewer', prev: ['main', 'cases'], next: ['main'] },
     },
-    { seq: 6, agent: 'case-1', channel: 'cases', kind: '', text: 'after unsub' },
-    { seq: 7, agent: 'case-1', channel: 'cases', kind: '', text: 'ping @verifier' },
+    { seq: 6, agent: 'worker-1', channel: 'cases', kind: '', text: 'after unsub' },
+    { seq: 7, agent: 'worker-1', channel: 'cases', kind: '', text: 'ping @reviewer' },
   ];
-  const verifier = { name: 'verifier', role: 'verifier', initial_channels: ['main'] };
+  const reviewer = { name: 'reviewer', role: 'reviewer', initial_channels: ['main'] };
   const coord = { name: 'coordinator', role: 'coordinator', initial_channels: ['*'] };
   const monitor = { name: 'monitor', role: 'monitor', initial_channels: ['main'] };
-  const ctx = { messages, channelRegistry: { cases: { archived: false, members: ['case-1'] } } };
+  const ctx = { messages, channelRegistry: { cases: { archived: false, members: ['worker-1'] } } };
 
-  assert.deepEqual(channelsAt(verifier, messages, 2), ['main']);
-  assert.deepEqual(channelsAt(verifier, messages, 4), ['main', 'cases']);
-  assert.deepEqual(channelsAt(verifier, messages, 6), ['main']);
+  assert.deepEqual(channelsAt(reviewer, messages, 2), ['main']);
+  assert.deepEqual(channelsAt(reviewer, messages, 4), ['main', 'cases']);
+  assert.deepEqual(channelsAt(reviewer, messages, 6), ['main']);
   assert.deepEqual(channelsAt(monitor, messages, 1), ['*']); // role-based wildcard
-  assert.equal(seesMessage(ctx, verifier, messages[0]), true); // main
-  assert.equal(seesMessage(ctx, verifier, messages[1]), false); // not subbed yet
-  assert.equal(seesMessage(ctx, verifier, messages[3]), true); // subscribed
-  assert.equal(seesMessage(ctx, verifier, messages[5]), false); // unsubscribed
-  assert.equal(seesMessage(ctx, verifier, messages[6]), true); // direct mention
-  assert.equal(seesMessage(ctx, { name: 'case-1', role: 'worker' }, messages[1]), true); // author
+  assert.equal(seesMessage(ctx, reviewer, messages[0]), true); // main
+  assert.equal(seesMessage(ctx, reviewer, messages[1]), false); // not subbed yet
+  assert.equal(seesMessage(ctx, reviewer, messages[3]), true); // subscribed
+  assert.equal(seesMessage(ctx, reviewer, messages[5]), false); // unsubscribed
+  assert.equal(seesMessage(ctx, reviewer, messages[6]), true); // direct mention
+  assert.equal(seesMessage(ctx, { name: 'worker-1', role: 'worker' }, messages[1]), true); // author
   assert.equal(seesMessage(ctx, coord, messages[1]), true); // wildcard
 });
 
@@ -1053,7 +1053,7 @@ test('swarm-tools: 4-tool contract, fork ban on verifier, helperCap/liveWorkerCa
     'read_board',
     'swarm_wait',
   ]);
-  assert.equal(DEFAULT_LIVE_WORKER_CAP, 12);
+  assert.equal(DEFAULT_LIVE_WORKER_CAP, 32);
   assert.equal(DEFAULT_HELPER_CAP, 2);
   assert.equal(MAX_BRIEF_BYTES, 262144);
 
@@ -1121,8 +1121,8 @@ test('swarm-tools: 4-tool contract, fork ban on verifier, helperCap/liveWorkerCa
   assert.equal(h3.ok, false);
   assert.equal(h3.errorCode, 'HELPER_CAP_EXCEEDED');
 
-  // Live worker cap (12) enforced
-  const bulk = await executeSwarmTool(ctxCoord, 'swarm', { action: 'add', name: 'w', n: 10, brief: 'bulk' });
+  // Live worker cap (32) enforced
+  const bulk = await executeSwarmTool(ctxCoord, 'swarm', { action: 'add', name: 'w', n: 30, brief: 'bulk' });
   assert.equal(bulk.ok, false);
   assert.equal(bulk.errorCode, 'LIVE_WORKER_CAP_EXCEEDED');
 

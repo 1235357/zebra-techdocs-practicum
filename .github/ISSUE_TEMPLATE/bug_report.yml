@@ -12,7 +12,7 @@ body:
     attributes:
       label: Component
       options:
-        - Chrome Extension (Zebra TechDocs Assistant v0.62.0)
+        - Chrome Extension (Zebra TechDocs Assistant v0.63.0)
         - CWS Pure Packager / CI (build_cws_release.py)
         - Live Vercel Client Portal (research-platform)
         - Documentation / Assets

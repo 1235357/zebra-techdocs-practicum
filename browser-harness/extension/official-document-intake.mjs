@@ -174,6 +174,7 @@ export async function admitOrQuarantineOfficialHtml({
     const state = 'CHANGED_SOURCE_REVIEW_REQUIRED';
     return {
       admitted: false,
+      admittedAsAnswerEvidence: false,
       state,
       url: audit.url,
       audit,
@@ -185,6 +186,7 @@ export async function admitOrQuarantineOfficialHtml({
     const state = 'ARCHIVE_REDIRECT_STUB';
     return {
       admitted: false,
+      admittedAsAnswerEvidence: false,
       state,
       url: audit.url,
       audit,
@@ -195,6 +197,7 @@ export async function admitOrQuarantineOfficialHtml({
   if (audit.state !== 'PATH_CONTENT_VERSION_AGREE') {
     return {
       admitted: false,
+      admittedAsAnswerEvidence: false,
       state: audit.state,
       url: audit.url,
       audit,
@@ -209,6 +212,7 @@ export async function admitOrQuarantineOfficialHtml({
       const state = 'CHANGED_SOURCE_REVIEW_REQUIRED';
       return {
         admitted: false,
+        admittedAsAnswerEvidence: false,
         state,
         url: receipt.url,
         audit,
@@ -216,13 +220,18 @@ export async function admitOrQuarantineOfficialHtml({
         message: `Quarantined ${receipt.url}: version audit returned ${state} (excluded from answer evidence).`,
       };
     }
+    const isArchiveWithContent = audit.archiveKind === 'ARCHIVE_REDIRECT_WITH_CONTENT';
     return {
       admitted: true,
+      admittedAsAnswerEvidence: true,
+      archiveRedirectNotice: isArchiveWithContent,
       state: 'PATH_CONTENT_VERSION_AGREE',
       url: receipt.url,
       audit,
       receipt,
-      message: `Captured exact-edition TechDocs: ${receipt.title} (${receipt.edition})`,
+      message: isArchiveWithContent
+        ? `Captured exact-edition TechDocs (archive redirect with readable content): ${receipt.title} (${receipt.edition})`
+        : `Captured exact-edition TechDocs: ${receipt.title} (${receipt.edition})`,
     };
   } catch (err) {
     const errMsg = String(err?.message || '');
@@ -252,9 +261,152 @@ export async function admitOrQuarantineOfficialHtml({
   }
 }
 
-export async function fetchOfficialHtml(input,{fetchFn=globalThis.fetch,signal}={}){
- const {url}=officialLocator(input),timeout=AbortSignal.timeout(15000),combined=signal?AbortSignal.any([signal,timeout]):timeout;
- const r=await fetchFn(url,{method:'GET',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:combined});
- if(!r.ok||r.url&&r.url!==url)throw Error('Official source request unavailable');if(!/^text\/html\b/i.test(r.headers.get('content-type')||''))throw Error('Source response is not HTML');
- const reader=r.body.getReader(),dec=new TextDecoder();let n=0,html='';try{while(true){const x=await reader.read();if(x.done)break;n+=x.value.byteLength;if(n>1500000){await reader.cancel();throw Error('Source too large')}html+=dec.decode(x.value,{stream:true})}html+=dec.decode()}finally{reader.releaseLock()}return {url,html}
+function makeIntakeError(message, code, status = null) {
+  const err = new Error(message);
+  if (code) err.code = code;
+  if (status !== null) err.status = status;
+  return err;
+}
+
+function validateRedirectHopUrl(rawLocation, currentUrl, initialLoc) {
+  if (typeof rawLocation !== 'string' || !rawLocation.trim()) {
+    throw makeIntakeError('Official source redirect missing Location header', 'REDIRECT_MISSING_LOCATION');
+  }
+  const trimmed = rawLocation.trim();
+  if (/(?:^|\/)\.\.(?:\/|$)/.test(trimmed) || /%2e%2e/i.test(trimmed)) {
+    throw makeIntakeError('Official source redirect contains invalid path traversal', 'EDITION_REDIRECT_REJECTED');
+  }
+  let resolved;
+  try {
+    resolved = new URL(trimmed, currentUrl);
+  } catch {
+    throw makeIntakeError('Official source redirect URL is malformed', 'EDITION_REDIRECT_REJECTED');
+  }
+  if (
+    resolved.protocol !== 'https:' ||
+    resolved.hostname !== 'techdocs.zebra.com' ||
+    resolved.username ||
+    resolved.password ||
+    resolved.port ||
+    resolved.search ||
+    resolved.hash ||
+    /(?:^|\/)\.\.(?:\/|$)/.test(resolved.pathname)
+  ) {
+    throw makeIntakeError(
+      `Official source redirected to disallowed target (${resolved.origin}${resolved.pathname})`,
+      'EDITION_REDIRECT_REJECTED'
+    );
+  }
+  let nextLoc;
+  try {
+    nextLoc = officialLocator(resolved.href);
+  } catch {
+    throw makeIntakeError(
+      `Official source redirected outside exact-edition TechDocs path (${resolved.href})`,
+      'EDITION_REDIRECT_REJECTED'
+    );
+  }
+  if (nextLoc.product !== initialLoc.product || nextLoc.edition !== initialLoc.edition) {
+    throw makeIntakeError(
+      `Official source redirected from ${initialLoc.product}/${initialLoc.edition} to ${nextLoc.product}/${nextLoc.edition}`,
+      'EDITION_REDIRECT_REJECTED'
+    );
+  }
+  return nextLoc.url;
+}
+
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const MAX_REDIRECT_HOPS = 3;
+
+export async function fetchOfficialHtml(input, { fetchFn = globalThis.fetch, signal } = {}) {
+  const initialLoc = officialLocator(input);
+  let currentUrl = initialLoc.url;
+  let r = null;
+
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
+    const timeout = AbortSignal.timeout(15000);
+    const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+    r = await fetchFn(currentUrl, {
+      method: 'GET',
+      credentials: 'omit',
+      redirect: 'manual',
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+      signal: combined,
+    });
+    if (r.type === 'opaqueredirect') {
+      throw makeIntakeError(
+        'Browser blocked an opaque redirect for official TechDocs; grant site access or capture the active tab.',
+        'OPAQUE_REDIRECT_REJECTED',
+        r.status || 0
+      );
+    }
+    if (REDIRECT_STATUSES.has(r.status)) {
+      if (hop >= MAX_REDIRECT_HOPS) {
+        throw makeIntakeError('Official source exceeded max redirect hops (3)', 'REDIRECT_LIMIT_EXCEEDED', r.status);
+      }
+      const locHeader = r.headers?.get?.('location') ?? r.headers?.get?.('Location') ?? '';
+      currentUrl = validateRedirectHopUrl(locHeader, currentUrl, initialLoc);
+      continue;
+    }
+    break;
+  }
+
+  if (!r || !r.ok) {
+    throw makeIntakeError(
+      `Official source request unavailable${r?.status ? ` (HTTP ${r.status})` : ''}`,
+      'HTTP_ERROR',
+      r?.status ?? null
+    );
+  }
+  if (r.redirected === true && !r.url) {
+    throw makeIntakeError('Official source redirected without target URL', 'OPAQUE_REDIRECT_REJECTED', r.status);
+  }
+  if (r.url) {
+    let finalLoc;
+    try {
+      finalLoc = officialLocator(r.url);
+    } catch {
+      throw makeIntakeError(
+        `Official source returned unexpected final URL (${r.url})`,
+        'EDITION_REDIRECT_REJECTED',
+        r.status
+      );
+    }
+    if (
+      finalLoc.product !== initialLoc.product ||
+      finalLoc.edition !== initialLoc.edition ||
+      finalLoc.url !== currentUrl
+    ) {
+      throw makeIntakeError(
+        `Official source resolved to mismatched edition or URL (${r.url})`,
+        'EDITION_REDIRECT_REJECTED',
+        r.status
+      );
+    }
+    currentUrl = finalLoc.url;
+  }
+  if (!/^text\/html\b/i.test(r.headers.get('content-type') || '')) {
+    throw makeIntakeError('Source response is not HTML', 'INVALID_CONTENT_TYPE', r.status);
+  }
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let n = 0;
+  let html = '';
+  try {
+    while (true) {
+      const x = await reader.read();
+      if (x.done) break;
+      n += x.value.byteLength;
+      if (n > 1500000) {
+        await reader.cancel();
+        throw makeIntakeError('Source too large', 'RESPONSE_TOO_LARGE', r.status);
+      }
+      html += dec.decode(x.value, { stream: true });
+    }
+    html += dec.decode();
+  } finally {
+    reader.releaseLock();
+  }
+  return { url: currentUrl, html };
 }

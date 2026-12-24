@@ -70,14 +70,89 @@ class MockEl {
     this.placeholder = '';
     this.scrollTop = 0;
     this.scrollHeight = 0;
+    this.clientHeight = 0;
+    this.selectionStart = 0;
+    this.selectionEnd = 0;
     this.isContentEditable = false;
     this.attrs = {};
     this.dataset = {};
     this.childNodes = [];
     this.parentNode = null;
     this._listeners = new Map();
-    this.style = { setProperty() {}, removeProperty() {} };
+    this._cssVars = new Map();
+    this.style = {
+      setProperty: (k, v) => { this._cssVars.set(k, String(v)); },
+      removeProperty: (k) => { this._cssVars.delete(k); },
+      getPropertyValue: (k) => this._cssVars.get(k) || '',
+    };
     this.focused = false;
+    this._rect = { left: 0, top: 0, width: 1000, height: 600, right: 1000, bottom: 600 };
+    this._capturedPointers = new Set();
+  }
+  getBoundingClientRect() {
+    return { ...this._rect };
+  }
+  setPointerCapture(pointerId) {
+    this._capturedPointers.add(pointerId);
+  }
+  releasePointerCapture(pointerId) {
+    this._capturedPointers.delete(pointerId);
+  }
+  insertBefore(node, refNode) {
+    if (!node) return node;
+    const prevIdx = this.childNodes.indexOf(node);
+    if (prevIdx >= 0) this.childNodes.splice(prevIdx, 1);
+    const refIdx = refNode ? this.childNodes.indexOf(refNode) : -1;
+    node.parentNode = this;
+    if (refIdx < 0) this.childNodes.push(node);
+    else this.childNodes.splice(refIdx, 0, node);
+    if (node.nodeType === 1 && node.id) this.ownerDocument._byId.set(node.id, node);
+    return node;
+  }
+  replaceChild(newNode, oldNode) {
+    const idx = this.childNodes.indexOf(oldNode);
+    if (idx < 0) return oldNode;
+    newNode.parentNode = this;
+    oldNode.parentNode = null;
+    this.childNodes[idx] = newNode;
+    if (newNode.nodeType === 1 && newNode.id) this.ownerDocument._byId.set(newNode.id, newNode);
+    return oldNode;
+  }
+  closest(sel) {
+    let cur = this;
+    while (cur && cur.nodeType === 1) {
+      if (this._matchesSimple(cur, sel)) return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  contains(other) {
+    let cur = other;
+    while (cur) {
+      if (cur === this) return true;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+  setSelectionRange(start, end) {
+    this.selectionStart = Number(start) || 0;
+    this.selectionEnd = Number(end) || 0;
+  }
+  _matchesSimple(el, sel) {
+    if (!el || el.nodeType !== 1) return false;
+    const s = String(sel || '').trim();
+    if (!s) return false;
+    if (s.startsWith('#')) return el.id === s.slice(1);
+    if (s.startsWith('.')) return String(el.className || '').split(/\s+/).includes(s.slice(1));
+    if (s.startsWith('[') && s.endsWith(']')) {
+      const inner = s.slice(1, -1);
+      const eq = inner.indexOf('=');
+      if (eq < 0) return el.hasAttribute(inner);
+      const key = inner.slice(0, eq);
+      const val = inner.slice(eq + 1).replace(/^"|"$/g, '');
+      return el.getAttribute(key) === val;
+    }
+    return el.tagName === s.toUpperCase();
   }
   get firstChild() {
     return this.childNodes[0] || null;
@@ -179,24 +254,13 @@ class MockEl {
   }
   focus() {
     this.focused = true;
+    if (this.ownerDocument) this.ownerDocument.activeElement = this;
   }
   scrollIntoView() {}
   querySelectorAll(sel) {
+    const selectors = String(sel || '').split(',').map((s) => s.trim()).filter(Boolean);
     const results = [];
-    const match = (el) => {
-      if (el.nodeType !== 1) return false;
-      if (sel.startsWith('#')) return el.id === sel.slice(1);
-      if (sel.startsWith('.')) return String(el.className || '').split(/\s+/).includes(sel.slice(1));
-      if (sel.startsWith('[') && sel.endsWith(']')) {
-        const inner = sel.slice(1, -1);
-        const eq = inner.indexOf('=');
-        if (eq < 0) return el.hasAttribute(inner);
-        const key = inner.slice(0, eq);
-        const val = inner.slice(eq + 1).replace(/^"|"$/g, '');
-        return el.getAttribute(key) === val;
-      }
-      return el.tagName === sel.toUpperCase();
-    };
+    const match = (el) => selectors.some((s) => this._matchesSimple(el, s));
     const walk = (n) => {
       for (const c of n.childNodes) {
         if (c.nodeType === 1) {
@@ -280,6 +344,7 @@ function createMockDoc() {
   };
   doc.documentElement = new MockEl('html', doc);
   doc.body = new MockEl('body', doc);
+  doc.activeElement = doc.body;
   doc.documentElement.appendChild(doc.body);
   return doc;
 }
@@ -464,7 +529,7 @@ function extractStringLiterals(source) {
 
 // ---------- Tests ----------
 
-test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.62.0 parity', async () => {
+test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.63.0 parity', async () => {
   const files = [
     'swarm/swarm-ui.mjs',
     'swarm/swarm.css',
@@ -500,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v0.62.0'), 'Expected v0.62.0 in harness.html');
-  assert.ok(contents['console.css'].includes('v0.62.0'), 'Expected v0.62.0 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.62.0'"), 'Expected 0.62.0 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v0.63.0'), 'Expected v0.63.0 in harness.html');
+  assert.ok(contents['console.css'].includes('v0.63.0'), 'Expected v0.63.0 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.63.0'"), 'Expected 0.63.0 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');
@@ -539,9 +604,9 @@ test('Overview tab renders empty state then GOAL, Running, Progress ring, expand
     onStartNewAudit: () => { startedAudit = true; },
   });
 
-  // Empty state + enabled Preview button (single header button only, no duplicate in GOAL card)
+  // Empty state + enabled Preview button (single item inside overflow menu)
   const previewBtns = root.querySelectorAll('button').filter((b) => b.textContent === 'Preview Recorded Swarm');
-  assert.equal(previewBtns.length, 1, 'Preview Recorded Swarm must render once in header toolbar');
+  assert.equal(previewBtns.length, 1, 'Preview Recorded Swarm must render once inside overflow menu');
   assert.equal(previewBtns[0].disabled, false, 'Preview Recorded Swarm must be enabled with bundled R3 trace');
   const startBtn = root.querySelectorAll('button').find((b) => b.textContent === 'Start Live Swarm Audit');
   assert.ok(startBtn);
@@ -596,12 +661,19 @@ test('Board tab: unread New separator, Raw toggle, data-raw-evidence preservatio
   ctrl.setSnapshot(snap);
   ctrl.selectSubTab('board');
 
-  // Coordinator has last_read_seq=2 and head_seq=4 -> New separator MUST appear before #3!
+  // Fresh live run has userLastReadSeq=0 and head_seq=4 -> New separator MUST appear before #1!
   const sep = root.querySelector('.swarm-unread-divider');
-  assert.ok(sep, 'New unread separator must appear when last_read_seq < head_seq');
+  assert.ok(sep, 'New unread separator must appear when userLastReadSeq < head_seq');
   assert.equal(sep.getAttribute('role'), 'separator');
   assert.equal(sep.textContent, 'New');
-  assert.equal(sep.getAttribute('data-unread-after'), '2');
+  assert.equal(sep.getAttribute('data-unread-after'), '0');
+
+  // Viewing as coordinator (last_read_seq=2, head_seq=4) moves divider to after #2
+  ctrl.applyFilter({ viewingAs: 'coordinator' });
+  const sepCoord = root.querySelector('.swarm-unread-divider');
+  assert.ok(sepCoord);
+  assert.equal(sepCoord.getAttribute('data-unread-after'), '2');
+  ctrl.applyFilter({ viewingAs: '__all__' });
 
   // Verbatim URL, code span, and quoted TechDocs term live inside [data-raw-evidence="true"] untouched
   const rawLinks = root.querySelectorAll('.swarm-raw-link');
@@ -619,10 +691,10 @@ test('Board tab: unread New separator, Raw toggle, data-raw-evidence preservatio
   assert.equal(formatSwarmDisplayText('QUOTA_EXHAUSTED', { raw: false }), 'Paused: Rate Limit');
   assert.equal(formatSwarmDisplayText('QUOTA_EXHAUSTED', { raw: true }), 'QUOTA_EXHAUSTED');
 
-  // Show watchdog toggle updates Members tab count (4 live incl watchdog -> 3 live without)
-  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members4');
-  root.querySelector('#swarm-toggle-watchdog').click();
+  // showWatchdog defaults to false (3 live); toggling shows watchdog (4 live)
   assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members3');
+  root.querySelector('#swarm-toggle-watchdog').click();
+  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members4');
   root.querySelector('#swarm-toggle-watchdog').click();
 
   // Viewing as verifier (last_read_seq=4 === head_seq=4) hides New separator!
@@ -692,41 +764,43 @@ test('Members tab: groups, plain-English labels, Switch Model disable guard, Tra
   assert.ok(waitingCard.textContent.includes('Isolated Copy'));
   assert.ok(waitingCard.textContent.includes('Read #4 · Posted #4'));
 
-  // Switch Model disabled when working, enabled when waiting
-  const workingSwitchBtn = workingCard.querySelectorAll('button').find((b) => b.textContent === 'Switch Model');
-  const waitingSwitchBtn = waitingCard.querySelectorAll('button').find((b) => b.textContent === 'Switch Model');
-  assert.equal(workingSwitchBtn.disabled, true);
+  // Switch Model disabled when working, enabled when waiting (inside Member Drawer)
+  workingCard.querySelectorAll('button').find((b) => b.textContent === 'Inspect').click();
+  const workingDrawer = root.querySelector('#swarm-member-drawer');
+  assert.ok(workingDrawer);
+  assert.equal(workingDrawer.querySelectorAll('button').find((b) => b.textContent === 'Switch Model').disabled, true);
+  ctrl.closeActiveOverlay();
+
+  waitingCard.querySelectorAll('button').find((b) => b.textContent === 'Inspect').click();
+  await new Promise((r) => setTimeout(r, 15));
+  const waitingDrawer = root.querySelector('#swarm-member-drawer');
+  assert.ok(waitingDrawer && waitingDrawer.textContent.includes('Verified citation verbatim.'));
+  const waitingSwitchBtn = waitingDrawer.querySelectorAll('button').find((b) => b.textContent === 'Switch Model');
   assert.equal(waitingSwitchBtn.disabled, false);
   waitingSwitchBtn.click();
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(calls.some((c) => c[0] === 'model' && c[1].name === 'verifier'));
 
-  // Inspect isolated transcript drawer
-  const transBtn = waitingCard.querySelectorAll('button').find((b) => b.textContent === 'Inspect Transcript');
-  transBtn.click();
-  await new Promise((r) => setTimeout(r, 10));
-  const drawer = root.querySelector('#swarm-transcript-drawer');
-  assert.ok(drawer && drawer.textContent.includes('Verified citation verbatim.'));
-  ctrl.closeActiveOverlay();
-
-  // Direct message modal
-  const dmBtn = waitingCard.querySelectorAll('button').find((b) => b.textContent === 'Direct Message');
-  dmBtn.click();
-  const modal = root.querySelector('#swarm-dm-modal');
-  assert.ok(modal);
-  const ta = modal.querySelector('#swarm-dm-textarea');
-  ta.value = 'Check edition marker carefully';
-  ta.dispatch('input');
-  modal.querySelectorAll('button').find((b) => b.textContent === 'Send Direct Message').click();
+  // Private DM composer inside drawer
+  const dmTa = root.querySelector('#swarm-drawer-dm-textarea');
+  assert.ok(dmTa);
+  dmTa.value = 'Check edition marker carefully';
+  dmTa.dispatch('input');
+  root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Send Private DM').click();
   await new Promise((r) => setTimeout(r, 10));
   assert.ok(calls.some((c) => c[0] === 'dm' && c[1].memberName === 'verifier'));
+  ctrl.closeActiveOverlay();
 
-  // 2-click Kill (hidden for coordinator!)
+  // 2-click Kill inside drawer (hidden for coordinator!)
   const coordCard = root.querySelector('[data-member="coordinator"]');
-  assert.equal(coordCard.querySelectorAll('button').some((b) => b.textContent === 'Kill'), false);
-  const killBtn = root.querySelector('[data-member="verifier"]').querySelectorAll('button').find((b) => b.textContent === 'Kill');
+  coordCard.querySelectorAll('button').find((b) => b.textContent === 'Inspect').click();
+  assert.equal(root.querySelector('#swarm-member-drawer').querySelectorAll('button').some((b) => b.textContent === 'Kill'), false);
+  ctrl.closeActiveOverlay();
+
+  root.querySelector('[data-member="verifier"]').querySelectorAll('button').find((b) => b.textContent === 'Inspect').click();
+  const killBtn = root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Kill');
   killBtn.click();
-  const confirmBtn = root.querySelector('[data-member="verifier"]').querySelectorAll('button').find((b) => b.textContent === 'Confirm Kill');
+  const confirmBtn = root.querySelector('#swarm-member-drawer').querySelectorAll('button').find((b) => b.textContent === 'Confirm Kill');
   assert.ok(confirmBtn);
   confirmBtn.click();
   await new Promise((r) => setTimeout(r, 10));
@@ -979,7 +1053,7 @@ test('Wave 2B UI polish: 0/0 threads hidden, word-boundary title, completed read
   assert.equal(coordCard.querySelector('select'), null);
   assert.equal(coordCard.querySelectorAll('button').some((b) => b.textContent === 'Switch Model'), false);
   const case1Card = root.querySelector('[data-member="case-1"]');
-  assert.ok(case1Card.textContent.includes('Standing by'));
+  assert.ok(case1Card.textContent.includes('Done'));
   assert.equal(case1Card.textContent.includes('Working'), false);
   const membersPanel = root.querySelector('#swarm-panel-members');
   assert.equal(membersPanel.querySelectorAll('button').some((b) => b.textContent === 'Export Swarm Bundle'), false);
@@ -1002,13 +1076,16 @@ test('Wave 2B UI polish: 0/0 threads hidden, word-boundary title, completed read
   assert.ok(scoutNode.getAttribute('aria-label').includes('1 post,'));
   assert.ok(scoutNode.textContent.includes('1 post'));
   assert.equal(scoutNode.textContent.includes('1 posts'), false);
+  // Watchdog is hidden by default (showWatchdog: false); enable to inspect monitor node
+  assert.equal(root.querySelector('[data-graph-node="monitor"]'), null);
+  ctrl.applyFilter({ showWatchdog: true });
   const monitorNode = root.querySelector('[data-graph-node="monitor"]');
   assert.ok(monitorNode.textContent.includes('0 posts'));
 
   ctrl.dispose();
 });
 
-test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real 10-case R3 Swarm across all 4 tabs', async () => {
+test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real v0.63.0-r4 Swarm across all 4 tabs', async () => {
   const doc = createMockDoc();
   const root = doc.createElement('div');
   doc.body.appendChild(root);
@@ -1027,24 +1104,27 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real 10-cas
   await new Promise((r) => setTimeout(r, 30));
 
   assert.ok(lastSnapshot, 'Preview Recorded Swarm must emit loaded snapshot');
-  assert.equal(lastSnapshot.head_seq, 70);
-  assert.equal(lastSnapshot.messages.length, 70);
-  assert.equal(lastSnapshot.members.length, 16);
-  assert.equal(lastSnapshot.plan.tasks.length, 10);
+  assert.equal(lastSnapshot.head_seq, 116);
+  assert.equal(lastSnapshot.messages.length, 116);
+  assert.equal(lastSnapshot.members.length, 18);
+  assert.equal(lastSnapshot.plan.tasks.length, 22);
+  assert.equal(lastSnapshot.plan.threads.length, 4);
   assert.equal(lastSnapshot.readOnly, true);
 
-  // Overview: 10 of 10, Review & Verify, 16 team avatars (All + Coordinator + 15 others)
+  // Overview: 18 of 22, all 4 semantic threads, 17 team avatars (All + 16 visible non-coordinator members; showWatchdog: false hides monitor!)
   const ovText = root.querySelector('#swarm-panel-overview').textContent;
-  assert.ok(ovText.includes('10 of 10'), 'Overview must show 10 of 10 tasks done');
-  assert.ok(ovText.includes('Review & Verify'), 'Overview must show Review & Verify thread');
+  assert.ok(ovText.includes('18 of 22'), 'Overview must show 18 of 22 tasks done');
+  for (const label of ['Intake & Linting', 'Case Audits', 'Blind Verification', 'Synthesis & Drafts']) {
+    assert.ok(ovText.includes(label), `Overview must show semantic thread "${label}"`);
+  }
   assert.equal(ovText.includes('0/0'), false, 'Overview must not show empty 0/0 threads');
-  assert.equal(root.querySelectorAll('.swarm-avatar-tile-btn').length, 16, 'Overview team strip must show All + 15 non-coordinator members');
-  assert.equal(root.querySelector('#swarm-tab-board').textContent, 'Board70');
-  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members16');
+  assert.equal(root.querySelectorAll('.swarm-avatar-tile-btn').length, 17, 'Overview team strip hides watchdog by default');
+  assert.equal(root.querySelector('#swarm-tab-board').textContent, 'Board116');
+  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members17');
 
-  // Board: 70 posts, read-only composer disabled, zero NEW divider on completed read-only bundle
+  // Board: 116 posts, read-only composer disabled, zero NEW divider on completed read-only bundle
   ctrl.selectSubTab('board');
-  assert.equal(root.querySelectorAll('.swarm-post').length, 70);
+  assert.equal(root.querySelectorAll('.swarm-post').length, 116);
   assert.equal(root.querySelector('.swarm-unread-divider'), null);
   assert.equal(root.querySelector('#swarm-composer-input').disabled, true);
 
@@ -1055,11 +1135,11 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real 10-cas
   assert.equal(coordCard.querySelector('select'), null);
   assert.equal(coordCard.querySelectorAll('button').some((b) => b.textContent === 'Switch Model'), false);
 
-  // Graph: 16 nodes, zero pairwise overlap, Live #70
+  // Graph: 17 visible members (watchdog hidden by default) + 'user' mid-run steering node = 18, Live #116
   ctrl.selectSubTab('graph');
   const graphNodes = root.querySelectorAll('.swarm-graph-node');
-  assert.equal(graphNodes.length, 16);
-  assert.equal(root.querySelector('#swarm-replay-slider').getAttribute('aria-valuemax'), '70');
+  assert.equal(graphNodes.length, 18);
+  assert.equal(root.querySelector('#swarm-replay-slider').getAttribute('aria-valuemax'), '116');
 
   ctrl.dispose();
 });

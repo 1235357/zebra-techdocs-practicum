@@ -99,13 +99,159 @@ export function selectIntentSections(documents,query,limit=8){
 const API_SPEC_HEADING_RE=/^(?:return\s+values?|parameters?|result\s+codes?)$/i;
 const API_CONTRACT_KEY_RE=/\b(?:EXTRA[_\s]+(?:NAME|TYPE|DATA|VALUE)|ACTION\s*\[)/i;
 const API_CONTRACT_LEAD_RE=/\b(?:EXTRA[_\s]+(?:NAME|TYPE|DATA|VALUE)|ACTION\s*\[|RETURNS?\s+(?:A|AN|THE)\b|POSSIBLE\s+VALUES?)/i;
+const normAnchor=s=>String(s??'').replace(/^#/,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+function findingMatchesSection(finding,doc,section,secTextNorm){
+ if(!finding||typeof finding!=='object')return false;
+ const docId=doc?.docId??doc?.digest??'';
+ if(finding.docDigest&&doc?.digest&&finding.docDigest!==doc.digest)return false;
+ if(finding.digest&&doc?.digest&&finding.digest!==doc.digest)return false;
+ if(finding.docId&&docId&&finding.docId!==docId)return false;
+ if(finding.url&&doc?.url&&String(finding.url).split('#')[0]!==String(doc.url).split('#')[0])return false;
+ if(finding.anchor!==undefined&&finding.anchor!==null&&String(finding.anchor).trim()){
+  if(normAnchor(finding.anchor)&&normAnchor(finding.anchor)===normAnchor(section.anchor||section.heading))return true;
+ }
+ if(Number.isInteger(finding.docBlockIndex)&&Array.isArray(section.blockIndices)){
+  if(section.blockIndices.includes(finding.docBlockIndex))return true;
+ }
+ if(typeof finding.sectionHeading==='string'&&finding.sectionHeading.trim()){
+  if(finding.sectionHeading.trim().toLowerCase()===String(section.heading||'').trim().toLowerCase())return true;
+ }
+ const ev=typeof finding.verbatimEvidence==='string'?norm(finding.verbatimEvidence).replace(/\s+/g,' ').trim():'';
+ if(ev&&secTextNorm.includes(ev))return true;
+ return false;
+}
+
+export function listDocSections(doc,lintFindings=[]){
+ if(!doc||!Array.isArray(doc.blocks))return [];
+ const findings=Array.isArray(lintFindings)?lintFindings:[];
+ return splitSections(doc).map(sec=>{
+  const joined=sec.blocks.join('\n');
+  const secTextNorm=norm(joined).replace(/\s+/g,' ').trim();
+  const lintHitCount=findings.filter(f=>findingMatchesSection(f,doc,sec,secTextNorm)).length;
+  return {
+   anchor:sec.anchor??null,
+   heading:sec.heading,
+   level:sec.level,
+   charCount:joined.length,
+   blockCount:sec.blocks.length,
+   lintHitCount,
+  };
+ });
+}
+
+export function searchDocSections(docsArray,query,{limit=6}={}){
+ const docs=Array.isArray(docsArray)?docsArray:[];
+ const q=String(query||'').trim();
+ if(!docs.length||!q)return [];
+ const cappedLimit=Math.min(20,Math.max(1,Number.isInteger(limit)?limit:6));
+ const qNorm=norm(q).replace(/\s+/g,' ').trim();
+ const tokens=queryTokens(q);
+ const active=rules.filter(r=>r.trigger.test(q));
+ const candidates=[];
+ docs.forEach((doc,docOrder)=>{
+  if(!doc||!Array.isArray(doc.blocks))return;
+  const docId=doc.docId||doc.digest||doc.url||String(docOrder);
+  const url=doc.url||'';
+  splitSections(doc).forEach((sec,secIndex)=>{
+   const joined=sec.blocks.join('\n').replace(/\s+/g,' ').trim();
+   if(!joined)return;
+   const hNorm=norm(sec.heading);
+   const bNorm=norm(joined);
+   let score=0;
+   if(qNorm.length>=3&&hNorm.includes(qNorm))score+=16;
+   if(qNorm.length>=3&&bNorm.includes(qNorm))score+=8;
+   for(const t of tokens){
+    if(hNorm.includes(t))score+=4;
+    if(bNorm.includes(t))score+=2;
+   }
+   const facets={};
+   for(const f of active){
+    let fx=0;
+    for(const term of f.terms){
+     if(matches(hNorm,term))fx+=6;
+     if(matches(bNorm,term))fx+=2;
+    }
+    if(fx>0){facets[f.id]=fx;score+=fx;}
+   }
+   if(score>0){
+    candidates.push({docId,url,docOrder,secIndex,sec:{...sec,facets,text:joined},score});
+   }
+  });
+ });
+ candidates.sort((a,b)=>b.score-a.score||a.docOrder-b.docOrder||a.secIndex-b.secIndex);
+ return candidates.slice(0,cappedLimit).map(c=>{
+  const excerpt=relevantExcerpt(c.sec,active,tokens);
+  const snippetMax=600;
+  let snippet=excerpt.text;
+  let truncated=Boolean(excerpt.truncated);
+  if(snippet.length>snippetMax){
+   const lower=snippet.toLowerCase();
+   const pos=tokens.map(t=>lower.indexOf(t)).filter(p=>p>=0).sort((a,b)=>a-b)[0]??0;
+   const start=Math.max(0,Math.min(pos-120,snippet.length-snippetMax));
+   snippet=snippet.slice(start,start+snippetMax);
+   truncated=true;
+  }
+  return {
+   docId:c.docId,
+   url:c.url,
+   anchor:c.sec.anchor??null,
+   heading:c.sec.heading,
+   snippet,
+   blockIndex:excerpt.docBlockIndex??excerpt.blockIndex??0,
+   truncated,
+  };
+ });
+}
+
+export function readDocSection(doc,anchor,{offset=0,maxChars=4000}={}){
+ if(!doc||!Array.isArray(doc.blocks)){
+  return {ok:false,errorCode:'DOC_NOT_FOUND',error:'Document not found.'};
+ }
+ const sections=splitSections(doc);
+ let target=null;
+ if(anchor===null||anchor===''){
+  target=sections.find(s=>s.anchor===null||s.anchor===''||s.heading==='Document introduction')||null;
+ }else{
+  const rawAnchor=String(anchor).replace(/^#/,'');
+  target=
+   sections.find(s=>s.anchor===anchor||s.anchor===rawAnchor)||
+   sections.find(s=>s.anchor!==null&&normAnchor(s.anchor)===normAnchor(rawAnchor))||
+   sections.find(s=>normAnchor(s.heading)===normAnchor(rawAnchor))||
+   null;
+ }
+ if(!target){
+  return {ok:false,errorCode:'SECTION_NOT_FOUND',error:`Section "${String(anchor)}" not found.`};
+ }
+ const fullText=target.blocks.join('\n');
+ const totalChars=fullText.length;
+ const safeOffset=Math.max(0,Math.min(totalChars,Number.isInteger(offset)?offset:0));
+ const safeMax=Math.max(1,Math.min(4000,Number.isInteger(maxChars)?maxChars:4000));
+ const text=fullText.slice(safeOffset,safeOffset+safeMax);
+ const endPos=safeOffset+text.length;
+ const truncated=endPos<totalChars;
+ return {
+  ok:true,
+  docId:doc.docId||doc.digest||doc.url||'',
+  url:doc.url||'',
+  anchor:target.anchor??null,
+  heading:target.heading,
+  text,
+  offset:safeOffset,
+  totalChars,
+  nextOffset:truncated?endPos:null,
+  truncated,
+ };
+}
 
 // Preserve original source words, selecting a bounded contiguous window around strong intent terms.
 // For API Return Values / Parameters / Result Codes sections (or sections carrying EXTRA NAME/TYPE keys),
 // keep leading summary prose + contract key lines in document order so bullet scoring never drops them.
+// For general prose/parameter sections, expand a contiguous sibling window (following blocks first,
+// then preceding blocks) up to 1100 chars so short labels like "Shown if:" keep their rule text.
 function relevantExcerpt(section,active,tokens){
  const heading=String(section.heading||'').trim();
- const maxLen=/^(?:return\s+values?|parameters?|barcode\s+scanning)$/i.test(heading)?1100:850;
+ const maxLen=1100;
  const blocks=section.blocks.map((raw,index)=>({text:raw.replace(/\s+/g,' ').trim(),index})).filter(b=>b.text);
  if(blocks.length>1&&(API_SPEC_HEADING_RE.test(heading)||blocks.some(b=>API_CONTRACT_KEY_RE.test(b.text)))){
   const joinedAll=blocks.map(b=>b.text).join('\n');
@@ -171,9 +317,53 @@ function relevantExcerpt(section,active,tokens){
  const applicable=active.filter(f=>(section.facets[f.id]||0)>0);
  const terms=[...new Set(applicable.flatMap(f=>f.terms))];
  const scored=blocks.map(b=>{const t=norm(b.text);let score=0;for(const term of terms)if(matches(t,term))score+=term==='compileonly'||term==='viewportwidth'||term==='actual physical device width'?30:term==='weinre'||term==='remote debug inspector'?12:4;for(const token of tokens)if(t.includes(token))score++;return {...b,score};}).sort((a,b)=>b.score-a.score||a.index-b.index);
- const best=scored[0];if(!best){const raw0=(section.blocks[0]||section.text||'').replace(/\s+/g,' ').trim(),text0=raw0.slice(0,maxLen);return {text:text0,blockIndex:section.blocks.length?0:null,docBlockIndex:section.blockIndices?.length?section.blockIndices[0]:null,start:0,end:text0.length,truncated:raw0.length>text0.length};}
- const position=terms.map(t=>({t,p:best.text.toLowerCase().indexOf(t.toLowerCase())})).filter(x=>x.p>=0).sort((a,b)=>(b.t==='compileonly')-(a.t==='compileonly')||b.t.length-a.t.length)[0]?.p??0;
- const start=Math.max(0,Math.min(position-220,best.text.length-maxLen));
- const text=best.text.slice(start,start+maxLen);
- return {text,blockIndex:best.index,docBlockIndex:section.blockIndices?.[best.index]??best.index,start,end:start+text.length,truncated:start>0||start+text.length<best.text.length};
+ const best=scored[0];if(!best){const raw0=(section.blocks[0]||section.text||'').replace(/\s+/g,' ').trim(),text0=raw0.slice(0,maxLen);return {text:text0,blockIndex:section.blocks.length?0:null,docBlockIndex:section.blockIndices?.length?section.blockIndices[0]:null,docBlockIndices:section.blockIndices?.length?[section.blockIndices[0]]:[],start:0,end:text0.length,truncated:raw0.length>text0.length};}
+ if(best.text.length>maxLen){
+  const position=terms.map(t=>({t,p:best.text.toLowerCase().indexOf(t.toLowerCase())})).filter(x=>x.p>=0).sort((a,b)=>(b.t==='compileonly')-(a.t==='compileonly')||b.t.length-a.t.length)[0]?.p??0;
+  const start=Math.max(0,Math.min(position-220,best.text.length-maxLen));
+  const text=best.text.slice(start,start+maxLen);
+  const docIdx=section.blockIndices?.[best.index]??best.index;
+  return {text,blockIndex:best.index,endBlockIndex:best.index,docBlockIndex:docIdx,docBlockIndices:[docIdx],start,end:start+text.length,truncated:start>0||start+text.length<best.text.length};
+ }
+ const bestPos=blocks.findIndex(b=>b.index===best.index);
+ let lo=bestPos;
+ let hi=bestPos;
+ let usedLen=blocks[bestPos].text.length;
+ let pinLead0=false;
+ if(bestPos>0&&blocks[0].text.length<=220&&usedLen+1+blocks[0].text.length<=maxLen){
+  pinLead0=true;
+  usedLen+=1+blocks[0].text.length;
+  if(bestPos===1)lo=0;
+ }
+ // Expand following sibling blocks first so rule definitions after labels are preserved.
+ while(hi+1<blocks.length){
+  const addLen=1+blocks[hi+1].text.length;
+  if(usedLen+addLen>maxLen)break;
+  hi+=1;
+  usedLen+=addLen;
+ }
+ // Then expand preceding sibling blocks while budget remains.
+ const minLo=pinLead0?1:0;
+ while(lo-1>=minLo){
+  const addLen=1+blocks[lo-1].text.length;
+  if(usedLen+addLen>maxLen)break;
+  lo-=1;
+  usedLen+=addLen;
+ }
+ const includedPos=[];
+ if(pinLead0&&lo>0)includedPos.push(0);
+ for(let i=lo;i<=hi;i++)includedPos.push(i);
+ const text=includedPos.map(i=>blocks[i].text).join('\n');
+ const firstBlk=blocks[includedPos[0]];
+ const lastBlk=blocks[includedPos[includedPos.length-1]];
+ return {
+  text,
+  blockIndex:firstBlk.index,
+  endBlockIndex:lastBlk.index,
+  docBlockIndex:section.blockIndices?.[firstBlk.index]??firstBlk.index,
+  docBlockIndices:includedPos.map(i=>section.blockIndices?.[blocks[i].index]??blocks[i].index),
+  start:0,
+  end:text.length,
+  truncated:includedPos.length<blocks.length,
+ };
 }

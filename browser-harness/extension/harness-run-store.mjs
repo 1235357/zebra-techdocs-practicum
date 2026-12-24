@@ -70,11 +70,60 @@ export async function withExclusiveHarnessLock(
   return { acquired: true, value };
 }
 
+function normalizeWakeStats(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const nonNegInt = v => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+  return {
+    eventsProcessed: nonNegInt(raw.eventsProcessed),
+    ringsDelivered: nonNegInt(raw.ringsDelivered),
+    parksCompleted: nonNegInt(raw.parksCompleted),
+    parkBlocks: nonNegInt(raw.parkBlocks),
+    parkGuardCaps: nonNegInt(raw.parkGuardCaps),
+    quotaPauses: nonNegInt(raw.quotaPauses),
+    stallAlerts: nonNegInt(raw.stallAlerts),
+    lastRingAt: typeof raw.lastRingAt === 'string' ? raw.lastRingAt : null,
+    lastParkAt: typeof raw.lastParkAt === 'string' ? raw.lastParkAt : null,
+  };
+}
+
+function sanitizeTranscriptRows(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter(r => r && typeof r === 'object' && !r.private && r.role !== 'user_dm' && r.role !== 'assistant_dm')
+    .map(r => {
+      const out = {
+        role: String(r.role || 'assistant'),
+        content: r.content === null || r.content === undefined ? null : String(r.content),
+        time: typeof r.time === 'string' ? r.time : '',
+      };
+      if (Array.isArray(r.tool_calls)) {
+        out.tool_calls = r.tool_calls.map(tc => ({
+          id: String(tc?.id || ''),
+          type: 'function',
+          function: {
+            name: String(tc?.function?.name || tc?.name || ''),
+            arguments:
+              typeof tc?.function?.arguments === 'string'
+                ? tc.function.arguments
+                : JSON.stringify(tc?.function?.arguments ?? tc?.args ?? {}),
+          },
+        }));
+      }
+      if (typeof r.tool_call_id === 'string' && r.tool_call_id) {
+        out.tool_call_id = r.tool_call_id;
+      }
+      if (typeof r.model === 'string') out.model = r.model;
+      if (typeof r.ok === 'boolean') out.ok = r.ok;
+      if (typeof r.finishReason === 'string') out.finishReason = r.finishReason;
+      return out;
+    });
+}
+
 function normalizeSwarmSummary(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const swarmId = typeof raw.swarmId === 'string' ? raw.swarmId.trim().slice(0, 128) : '';
   if (!swarmId) return null;
-  return {
+  const out = {
     swarmId,
     title: String(raw.title || '').slice(0, 160),
     headSeq: Number.isSafeInteger(raw.headSeq) && raw.headSeq >= 0 ? raw.headSeq : 0,
@@ -82,6 +131,23 @@ function normalizeSwarmSummary(raw) {
     verifiedByCrossModel: Boolean(raw.verifiedByCrossModel),
     bundleAvailable: Boolean(raw.bundleAvailable),
   };
+  if (Number.isSafeInteger(raw.followUpCallsUsed) && raw.followUpCallsUsed >= 0) {
+    out.followUpCallsUsed = raw.followUpCallsUsed;
+  }
+  if (Number.isSafeInteger(raw.coordinatorLlmCalls) && raw.coordinatorLlmCalls >= 0) {
+    out.coordinatorLlmCalls = raw.coordinatorLlmCalls;
+  }
+  if (Number.isSafeInteger(raw.liveSnapshotsCaptured) && raw.liveSnapshotsCaptured >= 0) {
+    out.liveSnapshotsCaptured = raw.liveSnapshotsCaptured;
+  }
+  if (typeof raw.isCrossModel === 'boolean') {
+    out.isCrossModel = raw.isCrossModel;
+  }
+  const wakeStats = normalizeWakeStats(raw.wakeStats);
+  if (wakeStats) {
+    out.wakeStats = wakeStats;
+  }
+  return out;
 }
 
 function createInitialStages() {
@@ -537,7 +603,32 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           }
         }
       }
-      if (!Array.isArray(cloned.llmLedger)) cloned.llmLedger = [];
+      if (!Array.isArray(cloned.llmLedger)) {
+        cloned.llmLedger = [];
+      } else {
+        cloned.llmLedger = cloned.llmLedger.filter(
+          entry => entry && typeof entry === 'object' && !entry.private && entry.subStage !== 'PRIVATE_DM'
+        );
+      }
+      if (cloned.transcripts && typeof cloned.transcripts === 'object' && !Array.isArray(cloned.transcripts)) {
+        const sanitizedTranscripts = {};
+        for (const [key, rows] of Object.entries(cloned.transcripts)) {
+          if (typeof key !== 'string' || !key) continue;
+          sanitizedTranscripts[key] = sanitizeTranscriptRows(rows);
+        }
+        cloned.transcripts = sanitizedTranscripts;
+      }
+      if (cloned.scratchpads && typeof cloned.scratchpads === 'object' && !Array.isArray(cloned.scratchpads)) {
+        const sanitizedScratchpads = {};
+        for (const [key, val] of Object.entries(cloned.scratchpads)) {
+          if (typeof key !== 'string' || !/^[a-z0-9][a-z0-9_-]*(?:::[A-Za-z0-9_-]+)?$/i.test(key)) continue;
+          sanitizedScratchpads[key] = structuredClone(val);
+        }
+        cloned.scratchpads = sanitizedScratchpads;
+      }
+      if (cloned.meta && typeof cloned.meta === 'object' && Number.isSafeInteger(cloned.meta.followUpCallsUsed)) {
+        cloned.meta.followUpCallsUsed = Math.max(0, cloned.meta.followUpCallsUsed);
+      }
       if (!Array.isArray(cloned.humanReviews)) cloned.humanReviews = [];
       cloned.autoScoutTechDocs = Boolean(cloned.autoScoutTechDocs);
       const validScope = Array.isArray(cloned.productScope)

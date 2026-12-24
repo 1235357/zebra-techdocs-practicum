@@ -146,8 +146,8 @@ def check_version_parity(expected: str) -> list[str]:
                 f"SHA256SUMS mismatch: expected [{expected_line!r}], got {actual_lines!r}"
             )
 
-    # 4. Scan repository for retired 0.55.0 - 0.61.0 (and .x) strings outside allowlist
-    retired_pat = re.compile(r"(?<![0-9.])v?0\.(?:5[5-9]|6[01])\.(?:0|x)(?![0-9])")
+    # 4. Scan repository for retired 0.55.0 - 0.62.0 (and .x) strings outside allowlist
+    retired_pat = re.compile(r"(?<![0-9.])v?0\.(?:5[5-9]|6[012])\.(?:0|x)(?![0-9])")
     for p in sorted(REPO_ROOT.rglob("*")):
         if not p.is_file():
             continue
@@ -175,7 +175,7 @@ def check_version_parity(expected: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify repository-wide TechDocs Research Harness version parity.")
-    parser.add_argument("--expected", default="0.62.0", help="Expected semantic version (default: 0.62.0).")
+    parser.add_argument("--expected", default="0.63.0", help="Expected semantic version (default: 0.63.0).")
     args = parser.parse_args()
 
     errors = check_version_parity(args.expected)
