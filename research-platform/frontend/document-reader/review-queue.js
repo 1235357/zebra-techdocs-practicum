@@ -2251,10 +2251,24 @@
     buildComposedDraft();
 
     workbench.append(topTabs, tourPane, checkerPane, composerPane);
+    const extBanner = el("div", { className: "zux-ext-banner" }, [
+      el("div", { className: "zux-ext-copy" }, [
+        el("strong", { text: "Zebra TechDocs Assistant v0.63.0 (Chrome & Firefox)" }),
+        el("p", { text: "Optional browser extension with an 8-rule zero-key Quick Guide Check, 6 verified sample cases, interactive 3D Knowledge Map, and side-by-side wording diffs." }),
+      ]),
+      el("a", {
+        className: "zux-btn-primary-sm",
+        href: "https://1235357.github.io/zebra-public-site-archive/extension.html",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        text: "Get v0.63.0 Extension \u2197",
+      }),
+    ]);
     const staticDetails = el("details", { className: "research-detail zux-fallback-details" }, [
       el("summary", { text: "Read the text-only StageNow walkthrough & pilot readiness notes" }),
     ]);
     legacyBox.before(workbench);
+    legacyBox.before(extBanner);
     legacyBox.before(staticDetails);
     staticDetails.appendChild(legacyBox);
 
