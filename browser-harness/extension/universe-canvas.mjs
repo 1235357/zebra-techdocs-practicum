@@ -1,5 +1,6 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.59.0
-// Zero external dependencies, zero innerHTML, zero inline style attributes, strict single-active-canvas RAF lifecycle.
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.60.0
+// Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
+// noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
 const FOCAL = 4.2;
 const DEFAULT_YAW = -0.24;
@@ -12,24 +13,56 @@ const INERTIA = 0.14;
 
 export const UNIVERSE_CANVAS_PALETTES = Object.freeze({
   light: Object.freeze({
-    fixes: '#B83B0A',
-    ready: '#136B37',
-    info: '#8F4000',
-    analyzing: '#002FA7',
-    guide: '#002FA7',
-    quarantined: '#8F4000',
-    pattern: '#3A5200',
+    fixes: '#a84a28',
+    ready: '#1f6354',
+    info: '#8c5a18',
+    analyzing: '#002fa7',
+    guide: '#002fa7',
+    quarantined: '#8c5a18',
+    pattern: '#4e4480',
   }),
   dark: Object.freeze({
-    fixes: '#FF8F66',
-    ready: '#52E096',
-    info: '#FFC15E',
-    analyzing: '#7898FF',
-    guide: '#7898FF',
-    quarantined: '#FFC15E',
-    pattern: '#C8EC18',
+    fixes: '#e8957e',
+    ready: '#6fc7ae',
+    info: '#e5be73',
+    analyzing: '#8ab0ff',
+    guide: '#8ab0ff',
+    quarantined: '#e5be73',
+    pattern: '#b6addf',
   }),
 });
+
+// Keplerian observatory signal comet strictly inside outer orbit ring (aphelion = 0.56 * 1.54 = 0.8624 < 0.94)
+export const COMET_ORBIT_PARAMS = Object.freeze({
+  a: 0.56,
+  e: 0.54,
+  inclination: 0.30,
+  ascNode: 1.95,
+  staticMeanAnomaly: 0.85,
+  tailSamples: 7,
+});
+
+export function computeKeplerCometPosition(meanAnomaly = COMET_ORBIT_PARAMS.staticMeanAnomaly) {
+  const { a, e, inclination, ascNode } = COMET_ORBIT_PARAMS;
+  const M = ((Number(meanAnomaly) || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+  let E = M;
+  for (let i = 0; i < 5; i++) {
+    E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  }
+  const xOrb = a * (Math.cos(E) - e);
+  const zOrb = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const cosI = Math.cos(inclination);
+  const sinI = Math.sin(inclination);
+  const y1 = -zOrb * sinI;
+  const z1 = zOrb * cosI;
+  const cosA = Math.cos(ascNode);
+  const sinA = Math.sin(ascNode);
+  return {
+    x: xOrb * cosA - z1 * sinA,
+    y: y1,
+    z: xOrb * sinA + z1 * cosA,
+  };
+}
 
 // Deterministic subtle starfield seeds (zero Math.random visual jitter across frames)
 const STAR_SEEDS = Object.freeze(
@@ -96,12 +129,26 @@ function computeOrbitPosition(orbitR, inclination, ascNode, angle) {
 }
 
 function hexToRgba(hex, alpha) {
-  const clean = String(hex || '#002FA7').replace(/^#/, '');
+  const clean = String(hex || '#002fa7').replace(/^#/, '');
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return `rgba(0, 47, 167, ${alpha})`;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function drawPaperShadow(ctx, sx, sy, r, zCam, dark) {
+  const depthLift = 0.75 + 0.5 * clamp((zCam + 1) / 2, 0, 1);
+  const ox = r * 0.18 * depthLift;
+  const oy = r * 0.24 * depthLift;
+  ctx.fillStyle = dark ? 'rgba(0, 0, 0, 0.24)' : 'rgba(18, 20, 23, 0.10)';
+  ctx.beginPath();
+  if (typeof ctx.ellipse === 'function') {
+    ctx.ellipse(sx + ox, sy + oy, r * 0.92, r * 0.62, 0, 0, Math.PI * 2);
+  } else {
+    ctx.arc(sx + ox, sy + oy, r * 0.78, 0, Math.PI * 2);
+  }
+  ctx.fill();
 }
 
 function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -123,6 +170,24 @@ const COMPACT_LABEL_ALIASES = Object.freeze({
   'EMDK for .NET / Xamarin': 'EMDK (.NET)',
   'EMDK for Android': 'EMDK (Android)',
   'Enterprise Home Screen': 'Home Screen',
+  'StageNow 5.4 File Manager Target URI Input Rule': 'SN 5.4 · Target URI',
+  'DataWedge 15.0 Intent Output Delivery & SingleTop Setup': 'DW 15 · Intent Output',
+  'Removing a Default Web Link in Enterprise Home Screen': 'EHS · Default Web Link',
+  'DataWedge 15.0 Get Config Result Extra Name Conflict': 'DW 15 · Get Config Key',
+  'Enterprise Browser 3.3 Feature Demo Enable vs Start Behavior': 'EB 3.3 · Enable vs Start',
+  'DataWedge 15.0 Soft Scan Trigger Readiness & Result Codes Link': 'DW 15 · Soft Scan Link',
+  'Inconsistent API Terms': 'API Key Terms',
+  'State & Troubleshooting Steps': 'State & Status',
+});
+
+const FULL_LABEL_ALIASES = Object.freeze({
+  'StageNow 5.4 File Manager Target URI Input Rule': 'SN 5.4 · Target URI Rule',
+  'DataWedge 15.0 Intent Output Delivery & SingleTop Setup': 'DW 15 · Intent Output',
+  'Removing a Default Web Link in Enterprise Home Screen': 'EHS · Default Web Link',
+  'DataWedge 15.0 Get Config Result Extra Name Conflict': 'DW 15 · Get Config Key',
+  'Enterprise Browser 3.3 Feature Demo Enable vs Start Behavior': 'EB 3.3 · Enable vs Start',
+  'DataWedge 15.0 Soft Scan Trigger Readiness & Result Codes Link': 'DW 15 · Soft Scan Trigger',
+  'State & Troubleshooting Steps': 'State & Troubleshooting',
 });
 
 function formatNodeLabel(node, compact) {
@@ -131,8 +196,15 @@ function formatNodeLabel(node, compact) {
   if (compact && Object.prototype.hasOwnProperty.call(COMPACT_LABEL_ALIASES, raw)) {
     return COMPACT_LABEL_ALIASES[raw];
   }
-  const maxLen = compact ? 26 : 30;
-  return raw.length > maxLen ? `${raw.slice(0, maxLen - 1)}…` : raw;
+  if (!compact && Object.prototype.hasOwnProperty.call(FULL_LABEL_ALIASES, raw)) {
+    return FULL_LABEL_ALIASES[raw];
+  }
+  const maxLen = compact ? 24 : 28;
+  if (raw.length <= maxLen) return raw;
+  const sliced = raw.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace >= Math.floor(maxLen * 0.5) ? sliced.slice(0, lastSpace) : sliced;
+  return `${trimmed.trimEnd()}…`;
 }
 
 function boxesOverlap(a, b, pad = 3) {
@@ -160,9 +232,9 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
     lens: 'all',
     theme: {
       scheme: 'light',
-      brandColor: '#002FA7',
-      paperColor: '#FAFAF8',
-      inkColor: '#0A0A0A',
+      brandColor: '#002fa7',
+      paperColor: '#fdfdfb',
+      inkColor: '#121417',
     },
     yaw: DEFAULT_YAW,
     pitch: DEFAULT_PITCH,
@@ -183,6 +255,10 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
     destroyed: false,
     projected: [],
     outerRingBounds: null,
+    lastLinkCount: 0,
+    lastUsedCurvedLinks: false,
+    lastRenderedLabels: [],
+    cometPosition: computeKeplerCometPosition(COMET_ORBIT_PARAMS.staticMeanAnomaly),
   };
 
   let dragging = false;
@@ -289,36 +365,36 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
     const dpr = state.dpr;
     const dark = state.theme.scheme === 'dark';
     const pal = UNIVERSE_CANVAS_PALETTES[dark ? 'dark' : 'light'];
-    const paperColor = state.theme.paperColor || (dark ? '#1B1B1A' : '#FAFAF8');
-    const inkColor = state.theme.inkColor || (dark ? '#F3F3F0' : '#0A0A0A');
-    const brandColor = state.theme.brandColor || (dark ? '#7898FF' : '#002FA7');
+    const paperColor = state.theme.paperColor || (dark ? '#181b20' : '#fdfdfb');
+    const inkColor = state.theme.inkColor || (dark ? '#eceae4' : '#121417');
+    const brandColor = state.theme.brandColor || (dark ? '#8ab0ff' : '#002fa7');
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Opaque base + calm observatory sky backdrop (prevents alpha accumulation across frames)
-    ctx.fillStyle = dark ? '#0C0E14' : paperColor;
+    // 1. Opaque base + calm Sunlit Paper 2.0 / Midnight Ink 2.0 observatory backdrop
+    ctx.fillStyle = dark ? '#121417' : paperColor;
     ctx.fillRect(0, 0, w, h);
 
     const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 12, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
     if (dark) {
-      bgGrad.addColorStop(0, hexToRgba(brandColor, 0.2));
-      bgGrad.addColorStop(0.55, 'rgba(18, 22, 32, 0.72)');
-      bgGrad.addColorStop(1, 'rgba(12, 14, 20, 0.95)');
+      bgGrad.addColorStop(0, hexToRgba(brandColor, 0.18));
+      bgGrad.addColorStop(0.55, 'rgba(24, 27, 32, 0.72)');
+      bgGrad.addColorStop(1, 'rgba(18, 20, 23, 0.96)');
     } else {
-      bgGrad.addColorStop(0, hexToRgba(brandColor, 0.08));
-      bgGrad.addColorStop(0.55, 'rgba(250, 250, 248, 0.45)');
-      bgGrad.addColorStop(1, 'rgba(232, 231, 225, 0.82)');
+      bgGrad.addColorStop(0, hexToRgba(brandColor, 0.065));
+      bgGrad.addColorStop(0.55, 'rgba(253, 253, 251, 0.48)');
+      bgGrad.addColorStop(1, 'rgba(235, 235, 229, 0.78)');
     }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle deterministic stars / grid dots
+    // Subtle deterministic stars / mineral dust specks
     for (const s of STAR_SEEDS) {
       ctx.fillStyle = dark
-        ? `rgba(243, 243, 240, ${(s.o * 0.85).toFixed(2)})`
-        : `rgba(10, 10, 10, ${(s.o * 0.35).toFixed(2)})`;
+        ? `rgba(236, 234, 228, ${(s.o * 0.78).toFixed(2)})`
+        : `rgba(18, 20, 23, ${(s.o * 0.28).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
       ctx.fill();
@@ -397,54 +473,120 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       allProjected.push(item);
     }
 
-    // 4. Curved 3D quadratic Bézier edges + traveling pulses
-    const edges = Array.isArray(g.edges) ? g.edges : [];
+    // 4. Single-source elevated 3D curved constellation arcs + live travelling pulses (NEVER double-drawn)
+    const hasCurvedLinks = Array.isArray(g.curvedLinks) && g.curvedLinks.length > 0;
+    const links = hasCurvedLinks ? g.curvedLinks : (Array.isArray(g.edges) ? g.edges : []);
+    state.lastUsedCurvedLinks = hasCurvedLinks;
+    let drawnLinkCount = 0;
     const reduced = prefersReducedMotion();
-    for (let eIdx = 0; eIdx < edges.length; eIdx++) {
-      const edge = edges[eIdx];
-      const a = projMap.get(edge.from);
-      const b = projMap.get(edge.to);
+    for (let eIdx = 0; eIdx < links.length; eIdx++) {
+      const link = links[eIdx];
+      const a = projMap.get(link.from);
+      const b = projMap.get(link.to);
       if (!a || !b) continue;
 
-      const highlighted =
-        (a.matchesLens && b.matchesLens) ||
+      const touchedSelection =
         state.selectedId === a.id ||
-        state.selectedId === b.id;
-      const alpha = highlighted ? (dark ? 0.58 : 0.48) : 0.12;
+        state.selectedId === b.id ||
+        state.hoveredId === a.id ||
+        state.hoveredId === b.id;
+      const linkAllowedByLens =
+        state.lens === 'all' ||
+        (Array.isArray(link.lensTags) && link.lensTags.length > 0
+          ? link.lensTags.includes(state.lens)
+          : a.matchesLens && b.matchesLens);
+      if (!linkAllowedByLens && !touchedSelection) continue;
+
+      drawnLinkCount += 1;
+      const highlighted = linkAllowedByLens || touchedSelection;
+      const alpha = touchedSelection
+        ? (dark ? 0.82 : 0.72)
+        : highlighted
+        ? (dark ? 0.56 : 0.46)
+        : 0.14;
+      const lift = Number.isFinite(link.lift) ? link.lift : 0.11;
       const mx = (a.world.x + b.world.x) * 0.5;
-      const my = (a.world.y + b.world.y) * 0.5 - 0.11;
+      const my = (a.world.y + b.world.y) * 0.5 - lift;
       const mz = (a.world.z + b.world.z) * 0.5;
       const ctrl = projectPoint(mx, my, mz);
 
-      const edgeColor =
-        edge.kind === 'quarantine'
+      const linkColor =
+        link.colorKey && pal[link.colorKey]
+          ? pal[link.colorKey]
+          : link.kind === 'quarantine'
           ? pal.quarantined
-          : edge.kind === 'pattern'
+          : link.kind === 'pattern'
           ? pal.pattern
           : b.color;
 
       ctx.save();
-      if (edge.kind === 'quarantine') ctx.setLineDash([4, 4]);
+      if (link.dashed === true || link.kind === 'quarantine') ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(a.proj.sx, a.proj.sy);
       ctx.quadraticCurveTo(ctrl.sx, ctrl.sy, b.proj.sx, b.proj.sy);
-      ctx.strokeStyle = hexToRgba(edgeColor, alpha);
-      ctx.lineWidth = state.selectedId === a.id || state.selectedId === b.id ? 2 : 1.25;
+      ctx.strokeStyle = hexToRgba(linkColor, alpha);
+      ctx.lineWidth = touchedSelection ? 2.1 : 1.25;
       ctx.stroke();
 
-      // Traveling light pulse along active edges during running analyses
-      if ((g.isRunning || edge.activePulse) && !reduced && highlighted) {
-        const t = (state.simTime * 0.62 + eIdx * 0.19) % 1;
+      // Travelling mineral light bead along active arcs (paused cleanly under reduced-motion or pause)
+      if ((g.isRunning || link.activePulse) && !reduced && highlighted) {
+        const rate = g.isRunning ? 0.95 : 0.36;
+        const t = (state.simTime * rate + eIdx * 0.19) % 1;
         const u = 1 - t;
         const px = u * u * a.proj.sx + 2 * u * t * ctrl.sx + t * t * b.proj.sx;
         const py = u * u * a.proj.sy + 2 * u * t * ctrl.sy + t * t * b.proj.sy;
-        ctx.fillStyle = edgeColor;
+        ctx.fillStyle = hexToRgba(linkColor, dark ? 0.34 : 0.24);
         ctx.beginPath();
-        ctx.arc(px, py, compact ? 2.6 : 3.2, 0, Math.PI * 2);
+        ctx.arc(px, py, compact ? 4.4 : 5.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = linkColor;
+        ctx.beginPath();
+        ctx.arc(px, py, compact ? 2.3 : 2.9, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
+    state.lastLinkCount = drawnLinkCount;
+
+    // 4b. Keplerian signal comet strictly inside outer orbit ring (static pose at M=0.85 when paused/reduced)
+    const cometActive = state.isPlaying && !reduced;
+    const cometMeanAnomaly = cometActive
+      ? COMET_ORBIT_PARAMS.staticMeanAnomaly + state.simTime * (g.isRunning ? 0.95 : 0.38)
+      : COMET_ORBIT_PARAMS.staticMeanAnomaly;
+    const cometHead3 = computeKeplerCometPosition(cometMeanAnomaly);
+    state.cometPosition = cometHead3;
+    const cometHead2 = projectPoint(cometHead3.x, cometHead3.y, cometHead3.z);
+    const cometColor = dark ? pal.analyzing : brandColor;
+    const tailCount = COMET_ORBIT_PARAMS.tailSamples;
+    ctx.save();
+    for (let s = tailCount; s >= 1; s--) {
+      const pPrev = computeKeplerCometPosition(cometMeanAnomaly - (s * 0.095));
+      const pCurr = computeKeplerCometPosition(cometMeanAnomaly - ((s - 1) * 0.095));
+      const sp1 = projectPoint(pPrev.x, pPrev.y, pPrev.z);
+      const sp2 = projectPoint(pCurr.x, pCurr.y, pCurr.z);
+      const fade = 1 - s / (tailCount + 1);
+      ctx.beginPath();
+      ctx.moveTo(sp1.sx, sp1.sy);
+      ctx.lineTo(sp2.sx, sp2.sy);
+      ctx.strokeStyle = hexToRgba(cometColor, fade * (dark ? 0.65 : 0.52));
+      ctx.lineWidth = Math.max(0.8, (compact ? 2.2 : 2.8) * fade);
+      ctx.stroke();
+    }
+    const cometGlow = ctx.createRadialGradient(cometHead2.sx, cometHead2.sy, 0.5, cometHead2.sx, cometHead2.sy, compact ? 7 : 9);
+    cometGlow.addColorStop(0, hexToRgba(cometColor, dark ? 0.72 : 0.52));
+    cometGlow.addColorStop(1, hexToRgba(cometColor, 0));
+    ctx.fillStyle = cometGlow;
+    ctx.beginPath();
+    ctx.arc(cometHead2.sx, cometHead2.sy, compact ? 7 : 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = dark ? '#eceae4' : '#fdfdfb';
+    ctx.beginPath();
+    ctx.arc(cometHead2.sx, cometHead2.sy, compact ? 2.2 : 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = cometColor;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
 
     // 5. Painter's-order back-to-front depth sort (largest zCam = farthest)
     allProjected.sort((a, b) => b.proj.zCam - a.proj.zCam);
@@ -460,6 +602,11 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
 
       ctx.save();
       ctx.globalAlpha = alpha;
+
+      // Subtle directional paper drop shadow beneath Sun, Planets, and Pattern nodes (noopCtx-safe)
+      if (isSun || !item.node.parentId) {
+        drawPaperShadow(ctx, sx, sy, r, item.proj.zCam, dark);
+      }
 
       // Ambient halo for Sun, selected/hovered, or active running pulse
       if (isSun || isSelected || isHovered) {
@@ -559,14 +706,14 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
           ctx.font = `800 ${fontPx}px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#0A0A0A' : '#FFFFFF';
+          ctx.fillStyle = dark ? '#121417' : '#fdfdfb';
           ctx.fillText(glyph, sx, sy + 0.5);
         } else if (isQuarantined && r >= 5) {
           const fontPx = Math.round(clamp(r * 1.02, 7.5, 12));
           ctx.font = `800 ${fontPx}px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillStyle = dark ? '#0A0A0A' : '#FFFFFF';
+          ctx.fillStyle = dark ? '#121417' : '#fdfdfb';
           ctx.fillText('×', sx, sy + 0.5);
         }
       }
@@ -587,6 +734,13 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       };
     });
 
+    const isReadyAnswerNode = (n) =>
+      n?.kind === 'question' && (n.dispositionKey === 'ready' || n.colorKey === 'ready');
+    const isFixQuestionNode = (n) =>
+      n?.kind === 'question' && (n.dispositionKey === 'fixes' || n.colorKey === 'fixes');
+    const isPatternNode = (n) =>
+      n?.kind === 'pattern' || n?.kind === 'constellation';
+
     const labelCandidates = [...allProjected]
       .filter((it) => {
         if (!it.node.label) return false;
@@ -604,16 +758,23 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
             ? 1
             : it.id === state.hoveredId
             ? 2
-            : it.node.parentId
+            : isReadyAnswerNode(it.node)
+            ? 3
+            : isFixQuestionNode(it.node)
             ? 4
-            : 3;
+            : isPatternNode(it.node)
+            ? 5
+            : it.node.parentId
+            ? 7
+            : 6;
         return prio(a) - prio(b) || a.proj.zCam - b.proj.zCam;
       });
 
-    const maxLabels = compact ? 7 : 16;
+    const maxLabels = compact ? 10 : 18;
     const placedBoxes = [];
+    const renderedLabels = [];
     ctx.font = compact
-      ? '600 10.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+      ? '600 10px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
       : '600 11.5px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
@@ -624,13 +785,19 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       const text = formatNodeLabel(item.node, compact);
       if (!text) continue;
       const metrics = typeof ctx.measureText === 'function' ? ctx.measureText(text) : { width: text.length * 6.5 };
-      const padX = 7;
+      const padX = compact ? 6 : 7;
       const boxW = Math.ceil(metrics.width + padX * 2);
-      const boxH = compact ? 19 : 21;
+      const boxH = compact ? 18 : 21;
       const isSun = item.id === 'sun' || item.node.kind === 'sun';
-      const isPriority = isSun || item.id === state.selectedId || item.id === state.hoveredId;
+      const isPriority =
+        isSun ||
+        item.id === state.selectedId ||
+        item.id === state.hoveredId ||
+        isReadyAnswerNode(item.node) ||
+        isFixQuestionNode(item.node) ||
+        isPatternNode(item.node);
       const gap = 7;
-      const farGap = 20;
+      const farGap = compact ? 18 : 20;
 
       // Order candidate anchor slots radially away from the center Sun; include outer ring slots to clear satellite orbs
       const dyFromSun = sunItem ? item.proj.sy - sunItem.proj.sy : 1;
@@ -701,6 +868,7 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       }
 
       placedBoxes.push(chosen);
+      renderedLabels.push({ id: item.id, text });
       renderedCount += 1;
 
       ctx.save();
@@ -726,6 +894,7 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
       ctx.restore();
     }
 
+    state.lastRenderedLabels = renderedLabels;
     ctx.restore();
   }
 
@@ -1066,6 +1235,10 @@ export function createUniverseController(canvas, { onSelectNode = null, compact 
         destroyed: state.destroyed,
         projectedCount: state.projected.length,
         outerRingBounds: state.outerRingBounds,
+        lastLinkCount: state.lastLinkCount,
+        lastUsedCurvedLinks: state.lastUsedCurvedLinks,
+        lastRenderedLabels: state.lastRenderedLabels.slice(),
+        cometPosition: state.cometPosition,
       };
     },
 

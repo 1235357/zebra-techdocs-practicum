@@ -35,13 +35,13 @@ import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.59.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v0.60.0 adheres to strict MV3 CSP, required CWS icons, plain-English naming, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, 'Zebra TechDocs Assistant');
   assert.equal(manifest.short_name, 'TechDocs Helper');
-  assert.equal(manifest.version, '0.59.0');
+  assert.equal(manifest.version, '0.60.0');
   assert.equal(manifest.action?.default_title, 'Open Zebra TechDocs Assistant');
   assert.deepEqual(manifest.permissions, ['activeTab', 'scripting', 'storage', 'sidePanel']);
   assert.deepEqual(manifest.options_ui, { page: 'harness.html', open_in_tab: true });

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.59.0 -->
+<!-- Zebra TechDocs Assistant v0.60.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -60,6 +60,7 @@
           </section>
 
           <div class="console-grid">
+            <div class="console-left-col">
             <!-- LEFT WORKBENCH CARD -->
             <div class="panel workbench-panel">
               <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
@@ -67,10 +68,26 @@
                 <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Audit Forum Posts</button>
               </div>
 
+              <!-- SHARED CONSENT PROMPT (ALWAYS ABOVE SUBMIT IN BOTH MODES) -->
+              <label id="consent-callout-box" class="consent-banner">
+                <input id="input-public-consent" type="checkbox">
+                <span>Use public Zebra forum posts and public TechDocs only.</span>
+              </label>
+
+              <div id="inline-consent-prompt" class="alert-box alert-warn" hidden>
+                <div id="inline-consent-text">Confirm public Zebra sources above before starting.</div>
+                <div class="alert-inline-actions">
+                  <button id="btn-inline-confirm-consent" class="btn-primary btn-sm" type="button">Confirm &amp; Start →</button>
+                </div>
+              </div>
+
               <!-- MODE 1: ANSWER ONE QUESTION -->
               <section id="quick-triage-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-single">
                 <div class="field-group">
-                  <span class="field-label">Try a Sample Question</span>
+                  <div class="sample-header-row">
+                    <span class="field-label">Try a Sample Question</span>
+                    <button id="btn-instant-lint" class="btn-sm" type="button">Quick Guide Check (No Key)</button>
+                  </div>
                   <div id="quick-triage-samples" class="btn-row"></div>
                 </div>
 
@@ -85,14 +102,14 @@
                   </div>
                 </div>
 
-                <div class="field-group">
+                <div id="quick-triage-title-group" class="field-group" hidden>
                   <label class="field-label" for="quick-triage-title">Short Summary (Optional)</label>
                   <input id="quick-triage-title" type="text" placeholder="Auto-filled from your question if left blank">
                 </div>
 
                 <div class="field-group">
                   <label class="field-label" for="quick-triage-question">Question</label>
-                  <textarea id="quick-triage-question" rows="3" aria-describedby="err-quick-triage" placeholder="Ask any Zebra product, setup, or API question…"></textarea>
+                  <textarea id="quick-triage-question" rows="2" aria-describedby="err-quick-triage" placeholder="Ask any Zebra product, setup, or API question…"></textarea>
                   <div id="err-quick-triage" class="field-error-text" hidden></div>
                 </div>
 
@@ -107,6 +124,7 @@
                 <div class="field-group">
                   <span class="field-label">Sample Studies</span>
                   <div class="btn-row">
+                    <button id="btn-load-showcase" class="btn-sm" type="button">Explore 6-Case Verified Study</button>
                     <button id="btn-load-public-pack" class="btn-sm" type="button">Run 10-Post Zebra Sample Study</button>
                     <button id="btn-load-zero-url-scout" class="btn-ok btn-sm" type="button">Auto-Discover Sample (4 Posts)</button>
                   </div>
@@ -178,27 +196,36 @@
                 </div>
               </section>
 
-              <!-- SHARED CONSENT & FEEDBACK STRIP -->
-              <label id="consent-callout-box" class="consent-banner">
-                <input id="input-public-consent" type="checkbox">
-                <span>Use public Zebra forum posts and public TechDocs only.</span>
-              </label>
+              <div id="workbench-feedback" class="alert-box" hidden></div>
+            </div>
 
-              <div id="inline-consent-prompt" class="alert-box alert-warn" hidden>
-                <div id="inline-consent-text">Confirm public Zebra sources before starting.</div>
-                <div class="alert-inline-actions">
-                  <button id="btn-inline-confirm-consent" class="btn-primary btn-sm" type="button">Confirm &amp; Start →</button>
+            <!-- ZERO-KEY QUICK GUIDE CHECK (PROGRESSIVE DISCLOSURE) -->
+            <section id="instant-lint-card" class="panel instant-lint-card" hidden aria-label="Quick Guide Check">
+              <div class="panel-head">
+                <h2 class="studio-h2">Quick Guide Check</h2>
+                <div class="btn-row">
+                  <span id="instant-lint-status-pill" class="pill">Ready</span>
+                  <button id="btn-close-instant-lint" class="btn-sm" type="button">Close</button>
                 </div>
               </div>
-
-              <div id="workbench-feedback" class="alert-box" hidden></div>
+              <p class="muted">Run 4 instant local checks on an open TechDocs guide or sample — no AI key or network needed.</p>
+              <div class="btn-row">
+                <button id="btn-lint-open-tab" class="btn-primary btn-sm" type="button">Check Open TechDocs Tab</button>
+                <div id="instant-lint-samples" class="btn-row"></div>
+              </div>
+              <div id="instant-lint-meta" class="muted" hidden></div>
+              <div id="instant-lint-results" class="lint-findings-list"></div>
+              <div class="btn-row">
+                <button id="btn-copy-lint-checklist" class="btn-sm" type="button" disabled>Copy Writer Checklist</button>
+              </div>
+            </section>
             </div>
 
             <!-- RIGHT LIVE PROGRESS & MINI KNOWLEDGE MAP CARD -->
             <div id="live-universe-card" class="panel live-universe-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Live Progress &amp; Knowledge Map</h2>
-                <div class="btn-row">
+                <div id="run-transport-row" class="btn-row" hidden>
                   <button id="btn-pause-run" class="btn-sm" type="button" disabled>Pause</button>
                   <button id="btn-resume-run" class="btn-ok btn-sm" type="button" disabled>Resume</button>
                   <button id="btn-cancel-run" class="btn-danger btn-sm" type="button" disabled>Stop</button>
@@ -237,6 +264,7 @@
                 <span class="legend-item" role="listitem"><span class="legend-swatch legend-info" aria-hidden="true">?</span>Needs Device Info</span>
                 <span class="legend-item" role="listitem"><span class="legend-swatch legend-guide" aria-hidden="true"></span>Official Guide</span>
                 <span class="legend-item" role="listitem"><span class="legend-swatch legend-held" aria-hidden="true">×</span>Held for Version Check</span>
+                <span class="legend-item" role="listitem"><span class="legend-swatch legend-pattern" aria-hidden="true">◆</span>Pattern</span>
               </div>
               <div id="console-node-summary" class="muted">Hover or click any planet to inspect Zebra guides and questions.</div>
 
@@ -292,8 +320,13 @@
                   <span id="uni-node-badge" class="pill pill-info">Knowledge Hub</span>
                   <h3 id="uni-node-title" class="studio-h3">Zebra TechDocs</h3>
                 </div>
+                <div class="field-group sky-jump-group">
+                  <label class="field-label" for="select-uni-jump">Quick-Jump Item</label>
+                  <select id="select-uni-jump" aria-label="Jump to item in Knowledge Map"></select>
+                </div>
                 <p id="uni-node-summary" class="muted">Click any orbiting product, question, official guide, held page, or pattern to inspect verified findings here.</p>
                 <blockquote id="uni-node-quote" class="sky-quote" hidden></blockquote>
+                <div id="uni-node-diff" class="sky-diff-box" hidden></div>
                 <div class="btn-row">
                   <button id="btn-uni-copy-reply" class="btn-sm" type="button" hidden disabled>Copy Reply</button>
                   <a id="link-uni-guide" class="btn btn-sm" href="https://techdocs.zebra.com/" target="_blank" rel="noopener noreferrer" hidden>Open Official Guide ↗</a>
@@ -337,6 +370,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2 id="heading-cases" class="studio-h2">Questions, Ready Replies &amp; Suggested Doc Fixes</h2>
+              <span id="cases-sample-study-pill" class="pill pill-info pill-sample" hidden>Sample Study</span>
             </div>
 
             <div class="btn-row">
@@ -442,7 +476,7 @@
           <div class="panel">
             <div class="panel-head">
               <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.59.0</span>
+              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.60.0</span>
             </div>
 
             <p class="muted">

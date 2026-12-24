@@ -1,0 +1,230 @@
+{
+  "schema": "egm-code-ledger/v1",
+  "targetVersion": "0.60.0",
+  "reviewRound": 2,
+  "verdict": "VERIFIED_PASS",
+  "status": "VERIFIED_PASS",
+  "designSpec": "browser-harness/docs/DESIGN-v0.60.0-SUNLIT-OBSERVATORY-AND-CLIENT-SHOWCASE.md",
+  "designSha256": "2e5697e528c9c3d78568dd7b6bae5b5c072fb6ba45943b891de9caac9f936243",
+  "designLedger": "browser-harness/docs/DESIGN-LEDGER-v0.60.0.json",
+  "packages": {
+    "cwsPureZip": "browser-harness/cws-release/techdocs-research-harness-v0.60.0-cws.zip",
+    "cwsPureSha256": "42e8858e0ef90295fb29023fbfeae383430db8b792f1c45c9a78b5c65aaf7fb2",
+    "cwsPureBytes": 238340,
+    "cwsPureFiles": 41,
+    "firefoxZip": "browser-harness/cws-release/techdocs-research-harness-v0.60.0-firefox.zip",
+    "firefoxSha256": "a2e50428f01d12d2f89817544b27f46cda971c872d6826af14a337049388a30f",
+    "firefoxBytes": 238420,
+    "firefoxFiles": 41,
+    "sha256SumsMatchCws": true,
+    "forbiddenDevTokenHits": 0,
+    "archiveCrBytes": 0
+  },
+  "verification": {
+    "verifier": "gf-code-v60",
+    "meanCodeReviewVerdict": "NEEDS_FIX (0 BLOCKER, 2 MAJOR, 4 MINOR, 1 INFO)",
+    "round2Verifier": "gf-code-v60-r2",
+    "round2Verdict": "VERIFIED_PASS (0 BLOCKER, 0 MAJOR, 0 OPEN MINOR, 1 INFO env note; 6/6 Round-1 code findings RESOLVED)",
+    "readOnlyInvariants": {
+      "trackedModified": 0,
+      "originalDirModified": 0,
+      "deliverableReceiptUntouched": true,
+      "auditJsonUntouched": true,
+      "checkedPaths": 37,
+      "note": "DESIGN-v0.60.0 and DESIGN-LEDGER-v0.60.0.json are new untracked v0.60.0 files (SHA-256 verified exact). Round-2 git status confirmed deliverables/e2e_acceptance_receipt.json, deliverables/Zebra_EMC_Run_Audit.json, and original/** remain unmodified."
+    },
+    "hygieneChecks": {
+      "innerHtmlInCode": 0,
+      "innerHtmlCommentsOnly": 2,
+      "inlineStyleAttrs": 0,
+      "nonCommentAsciiArrows": 0,
+      "crlfBytesInReviewedFiles": 0,
+      "showcaseAndLinterDevTokens": 0,
+      "wcagAaFailuresAcross8Modes": 0,
+      "extraPaletteContrastFailures": 0,
+      "keplerCometMaxRadius360": 0.8624,
+      "keplerCometLimit": 0.94,
+      "curvedLinksSingleSourceDraw": true,
+      "noopCtx17Safe": true,
+      "softScanGenerateAndReceiveResultsAnchor": true,
+      "optionalDomNodeNullGuards": "7/7 guarded in console-ui.mjs",
+      "storeAssetsVerified": "8/8 (icon-128 RGBA, 2 promo RGB, 5x 1280x800 RGB)"
+    },
+    "automatedSuites": {
+      "browserHarnessNodeTests": "77/77 PASS (exit 0, 15.05s; Round-2 re-run)",
+      "round1BrowserHarnessNodeTests": "75/75 PASS (exit 0, 16.8s; Round-1 baseline)",
+      "versionParityCheck": "check_version_parity.py --expected 0.60.0 OK (exit 0; Round-2 re-run)",
+      "researchPlatformPythonTests": "NOT_RUN_ENV_MISSING_FASTAPI (default python 3.13.5 had 84 collection errors: ModuleNotFoundError: fastapi)"
+    },
+    "round2TargetedProbes": {
+      "lintM1RegexInlineCode": "NEEDS_REVIEW [symbol-name-mismatch], snippets=1",
+      "lintM1MultilineCode": "NEEDS_REVIEW [symbol-name-mismatch], snippets=1",
+      "lintM1Archive82065481162b3b362c7dfb28": "CLEAR original (inlineKept=true, notInSnip=true), mutated mismatch caught=true",
+      "lintM2ScriptHtmlCommentOpen": "NEEDS_REVIEW [symbol-name-mismatch]",
+      "lintM2StyleAndNoscriptHtmlCommentOpen": "NEEDS_REVIEW [symbol-name-mismatch]",
+      "lintM1DirectionReversedOrder": "NEEDS_REVIEW, verbatimEvidence len=98",
+      "lintM1Direction400CharSpan": "NEEDS_REVIEW, verbatimEvidence len=101, hasBoth=true",
+      "lintM1DirectionOver600Chars": "CLEAR []",
+      "lintM2MigrationTitle": "CLEAR",
+      "lintM2ParserDocDefaultViewDomParser": "domUsed=true, NEEDS_REVIEW, snippets=1",
+      "expM1EditorialHtmlTargetUrl": "cardRendered=true, jsBlocked=true, evilBlocked=true, httpBlocked=true, goodAllowed=true, goodAnchorAllowed=true",
+      "e2eM1ConsentAt380pxAndV60ShotNames": "e2e_chrome_campus.py:287-302 asserts consent bottom <= submit top + 2 at 380px; v59 hits=[]; v60_ shot lines=[302,509,624,857,964]",
+      "archiveCrCheck": "0 CR bytes across 10 inspected source/test/ledger files and both 41-file ZIP archives",
+      "archiveProbe691RawHtmls": "691 scanned, scripts_with_html_comment=0"
+    },
+    "archiveProbe691RawHtmls": {
+      "scanned": 691,
+      "scriptsWithHtmlCommentOpen": 0,
+      "inlineDataWedgeResultCodeTags": 2,
+      "confirmedInlineResultFile": "82065481162b3b362c7dfb28.html (Enumerate Workflows)"
+    },
+    "liveE2e": {
+      "note": "Round-1 live Windows Chromium + Campus c3dgx0 E2E evidence (not re-run with live LLM in Round-2; Round-2 offline UI/quarantine E2E reported PASS by impl-release-v60 in board #122).",
+      "timestamp": "2026-12-24T00:22:33Z",
+      "duration": "5m4s",
+      "mode": "live_llm",
+      "status": "ALL_E2E_ACCEPTANCE_CHECKS_PASSED",
+      "writeReceiptFlag": false,
+      "extensionId": "dakonaacalicdbammcemdfdiggpiagph",
+      "providerProbe": "Connected: nvidia/Qwen3.8-Flash-Next-FP4-Local responded in 9 ms.",
+      "actionBadgeClean": true,
+      "classicWorkspaceCompat": "PASS (0 errors)",
+      "showcaseBootAndConsentOrder": {
+        "statusPill": "Ready",
+        "transportHidden": true,
+        "consentAboveSubmit": true
+      },
+      "instantLintCard": [
+        {
+          "label": "Test StageNow 5.4 File Manager Sample",
+          "findings": 1,
+          "copyEnabled": true,
+          "jargonHits": 0
+        },
+        {
+          "label": "Test DataWedge 15.0 Get Config Sample",
+          "findings": 1,
+          "copyEnabled": true,
+          "jargonHits": 0
+        }
+      ],
+      "universeJumpAndDiff": {
+        "selectedValue": "case:SHOW-SN-FILEMGR",
+        "diffChars": 445
+      },
+      "consoleCanvasStandby": "705x260 (178 buckets, 6226 non-bg px)",
+      "universeCanvasStandby": "976x545 (169 buckets, 6061 non-bg px)",
+      "scenarioAUniverseCanvas": "976x545 (129 buckets, 6172 non-bg px)",
+      "responsiveLayoutChecks": "20/20 view x width pairs 0px overflow across 360/380/1280/1440/1460px; #btn-open-full-tab visible on all 20",
+      "openTabQuarantine4Urls": "0 Forum Posts · 1 Official Guides (3 Held for Version Check)",
+      "openTabLiveTechDocs": {
+        "datawedge14": "PATH_CONTENT_VERSION_AGREE",
+        "ehs28": "BODY_EDITION_MARKER_MISSING"
+      },
+      "singleQuestionRun": "Run: 9f5cb441 · Stage: DONE · AI Calls: 10/32 · Verify Passes: 2/2 · quoteHighlightedChars: 57",
+      "scenarioARun": "Run: c730ea07 · Stage: DONE · AI Calls: 9/18 · Verify Passes: 1/1 · Guides Found: 8",
+      "pauseReloadRecovery": {
+        "beforeReload": "Paused",
+        "afterReload": "Paused",
+        "consentPersisted": true
+      },
+      "live10CaseRun": "Run: b1dc505a · Stage: DONE · AI Calls: 4/28 · Verify Passes: 0/1 · Guides Found: 3 · quoteHighlightedChars: 66",
+      "diagnostics": {
+        "hookCards": 9,
+        "lockedSafetyHooks": 3,
+        "skillCards": 12,
+        "liveHookLedgerRows": 31
+      },
+      "exportsVerified": 6,
+      "workspaceBackupBytes": 1057310,
+      "jargonHits": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "screenshotsDir": "C:\\Users\\zye12\\.gemini\\antigravity\\brain\\7cf49df8-3a4c-4a72-9c2f-c36d313ff6dd\\e2e-shots"
+    }
+  },
+  "findings": [
+    {
+      "id": "LINT-M1",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "resolvedInRound": 2,
+      "file": "browser-harness/extension/doc-linter.mjs",
+      "lines": "174-194, 213-221, 263-280",
+      "summary": "Inline <code> symbols inside prose/tables are added to codeSnippets and then erased from proseOnly by subtractCodeSnippets(), causing silent CLEAR false negatives for symbol-name-mismatch.",
+      "evidence": "Round-1 synthetic probe wrapping GET_CONFIG_RESULT in inline <code> with RESULT_GET_CONFIG in <pre> returned CLEAR. 2/691 archived raw HTMLs wrap *RESULT* inline, incl. 82065481162b3b362c7dfb28.html.",
+      "fix": "Only populate codeSnippets from <pre> blocks (or multi-line <code> blocks), never stripping single-token inline <code> symbols from proseOnly.",
+      "resolutionEvidence": "Round-2 inspection & independent probes confirmed both DOMParser and regex paths push only <pre> and multiline <code> blocks into codeSnippets. Synthetic inline <code>GET_CONFIG_RESULT</code> vs <pre>RESULT_GET_CONFIG</pre>, multiline <code>, and real archived 82065481162b3b362c7dfb28.html (inlineKept=true, notInSnip=true, mutated mismatch caught=true) all pass."
+    },
+    {
+      "id": "LINT-M2",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "resolvedInRound": 2,
+      "file": "browser-harness/extension/doc-linter.mjs",
+      "lines": "55-61",
+      "summary": "stripNonVisibleMarkup() strips HTML comments (<!--...-->) BEFORE stripping <script>, <style>, and <noscript> blocks.",
+      "evidence": "Round-1 synthetic probe '<script>var s = \"<!--\";</script><p>...GET_CONFIG_RESULT</p><!-- tail --><pre>...RESULT_GET_CONFIG</pre>' swallowed <p> and returned CLEAR.",
+      "fix": "Strip <script>, <style>, and <noscript> blocks BEFORE stripping HTML comments.",
+      "resolutionEvidence": "Round-2 inspection confirmed stripNonVisibleMarkup() removes <script>, <style>, and <noscript> before /<!--[\\s\\S]*?-->/g. Independent probes for <script>var s = \"<!--\";</script> and <style>/<noscript> comment-open traps both returned NEEDS_REVIEW [symbol-name-mismatch]. Re-scanned 691 archive HTMLs: 0 scripts contain '<!--'."
+    },
+    {
+      "id": "LINT-m1",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "resolvedInRound": 2,
+      "file": "browser-harness/extension/doc-linter.mjs",
+      "lines": "20-27, 405-439",
+      "summary": "direction-field-conflict produces empty verbatimEvidence when 'URI of the source file' precedes 'Target URI', and false-positives when upload wording and source-file rule appear in unrelated sections far apart.",
+      "evidence": "Round-1 PROBE_3 returned empty verbatimEvidence; PROBE_5 fired across 500 words.",
+      "fix": "Scope SOURCE_URI_RULE_RE within a bounded window following the Target URI / upload match and guard slice(start, end) order.",
+      "resolutionEvidence": "Round-2 inspection & probes confirmed DIRECTION_WINDOW_MAX_CHARS=600 closest-pair matching with Math.min/Math.max bounds: reversed ordering returned NEEDS_REVIEW (verbatimEvidence len=98), 400-char span returned NEEDS_REVIEW (len=101, both sides preserved with '...'), and >600-char separation returned CLEAR."
+    },
+    {
+      "id": "LINT-m2",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "resolvedInRound": 2,
+      "file": "browser-harness/extension/doc-linter.mjs",
+      "lines": "25-26, 60, 311-323, 377-390",
+      "summary": "edition-banner-mismatch flags migration titles mentioning an older release first; extractLintInputFromHtml() accepts doc/parserDoc but ignores it; line 55 uses -\\x2d> escape instead of -->.",
+      "evidence": "Round-1 PROBE_6 on /datawedge/15-0/guide/about/ with <title>Migrating from DataWedge 14.0 to 15.0</title> flagged mismatch '15.0 vs 14.0'.",
+      "fix": "Prefer explicit bannerEdition / matching edition check when multiple versions appear in migration titles, and document or simplify parserDoc parameter.",
+      "resolutionEvidence": "Round-2 inspection & probes confirmed MIGRATION_TITLE_RE suppresses 'Migrating from DataWedge 14.0 to 15.0' (CLEAR), extractLintInputFromHtml() honors parserDoc.defaultView.DOMParser (domUsed=true, NEEDS_REVIEW, snippets=1), and line 60 uses literal /<!--[\\s\\S]*?-->/g with zero \\x2d escapes (verified by doc-linter.test.mjs)."
+    },
+    {
+      "id": "E2E-m1",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "resolvedInRound": 2,
+      "file": "browser-harness/tests/e2e_chrome_campus.py",
+      "lines": "287-302, 509, 624, 857, 964",
+      "summary": "consentRect.bottom <= submitRect.top is asserted at 1460px desktop viewport only (not explicitly inside the 380px overflow loop per DESIGN §4.3 AC-05), and saved screenshot filenames still carry v59_ prefixes.",
+      "evidence": "Round-1 assert_zero_overflow_widths checked overflow & #btn-open-full-tab only; v59_ shot names remained.",
+      "fix": "Add consent-above-submit assertion at 380px in assert_zero_overflow_widths and optionally rename v59_ screenshot filenames to v60_.",
+      "resolutionEvidence": "Round-2 disk inspection confirmed assert_zero_overflow_widths() asserts cr.bottom <= sr.top + 2 for #consent-callout-box above #btn-run-quick-triage when width == 380 and view_key == 'console' (L287-301), zero 'v59' hits remain in e2e_chrome_campus.py, and all 5 screenshot filenames use v60_ prefixes (L302, 509, 624, 857, 964). Offline UI & quarantine run reported PASS by impl-release-v60 in #122."
+    },
+    {
+      "id": "EXP-m1",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "resolvedInRound": 2,
+      "file": "browser-harness/extension/harness-exporter.mjs",
+      "lines": "177-195, 1000-1003",
+      "summary": "buildHarnessEditorialHtmlReport() inserts proposedRevisionDraft.targetUrl into href without validateSafeTechDocsHyperlink() filtering.",
+      "evidence": "Round-1 draftBlock only HTML-escaped targetUrl.",
+      "fix": "Validate draft.targetUrl through validateSafeTechDocsHyperlink() before rendering the anchor href.",
+      "resolutionEvidence": "Round-2 inspection & independent caseLedger probe confirmed validateSafeTechDocsHyperlink(c.proposedRevisionDraft?.targetUrl) gates the anchor: javascript:alert(1), https://evil.example/..., and http://techdocs.zebra.com/... are all omitted; https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/ and #target-uri anchor are allowed."
+    },
+    {
+      "id": "ENV-i1",
+      "severity": "INFO",
+      "status": "OPEN_ENV_NOTE",
+      "file": "research-platform/tests",
+      "lines": "N/A",
+      "summary": "Default Python 3.13.5 environment lacks fastapi, preventing independent re-execution of pytest research-platform/tests in this session (84 collection errors).",
+      "evidence": "ModuleNotFoundError: No module named 'fastapi'",
+      "fix": "Run pytest using the project virtualenv containing fastapi during Wave 2 / final CI verification."
+    }
+  ]
+}

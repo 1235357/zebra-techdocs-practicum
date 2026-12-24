@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.60.0] — 2026-12-23
+
+### Added
+- **Built-in Verified 6-Case Zebra Showcase (`showcase-run.mjs`)**: First-time users immediately explore 6 exact-edition, locally verbatim-verified Zebra TechDocs examples (`SHOW-SN-FILEMGR`, `SHOW-DW-INTENT15`, `SHOW-EHS-LINKREMOVAL`, `SHOW-DW-GETCONFIG`, `SHOW-EB-FEATUREDEMO`, `SHOW-DW-SOFTSCAN`) with 2 cross-product patterns (`4` suggested fixes, `1` docs already clear, `1` needs device info) and zero API key or network calls required. Auto-loads in memory on empty local storage (`#run-status-pill` stays neutral `"Ready"`, mutation controls disabled, review toggles kept in memory).
+- **Zero-Key Deterministic Quick Guide Check (`doc-linter.mjs` & `#instant-lint-card`)**: Runs 4 instant writer checks (`symbol-name-mismatch`, `edition-banner-mismatch`, `unpinned-latest-link`, `direction-field-conflict`) locally in the browser against an open TechDocs tab (reusing existing `CAPTURE_TECHDOCS_TAB` with zero new permissions) or 2 built-in offline samples (`StageNow 5.4 File Manager`, `DataWedge 15.0 Get Config`), with one-click **Copy Writer Checklist**.
+- **Sunlit Paper 2.0 / Midnight Ink 2.0 Visual System & Curved 3D Knowledge Observatory**: Upgraded all 8 `(klein|orange|lime|yellow) × (light|dark)` WCAG 2.1 AA palettes, mineral status tokens, `UNIVERSE_CANVAS_PALETTES`, elevated curved `3D` constellation arcs (`curvedLinks`) with animated signal pulses, Keplerian comet (`a=0.56, e=0.54`, aphelion `< 0.94`), `drawPaperShadow` shading, Quick-Jump item dropdown (`#select-uni-jump`), and inline before/after wording comparison (`#uni-node-diff`).
+- **2-Click `Ask & Audit` & Executive Brief Polish**: Moved public-source consent above submit buttons in both modes, tucked redundant summary title (`#quick-triage-title-group` with phantom-title clearing) and idle transport controls (`#run-transport-row`) out of the way, added 3-part Executive Takeaways (`vm.takeaways`), aligned `readyReplyCount` across brief/cards/HTML export (gating `UNRESOLVED` items from Copy Reply), added `formatHumanEditionLabel` and upgraded `formatPlainVerificationNote`, deduplicated/merged quote lists (top 3 upfront + nested `.more-quotes-details`), and updated `check_version_parity.py --expected 0.60.0` (retiring `v0.55–0.59`).
+- **Synchronized `v0.60.0` Store Packages, Store Visuals & Vercel Tab 4 Refresh**: Built deterministic `techdocs-research-harness-v0.60.0-{cws,firefox}.zip` + `SHA256SUMS` (bundling `showcase-run.mjs` & `doc-linter.mjs`), regenerated 7 store PNGs (`preserve_icons=True`) directly from the built-in 6-case showcase (Page 1 displaying all 3 verdicts together), added `--tab4-only` to `build_final_vercel_portal.py` (preserving locked Dec 7 PDF/XLSX/CSV/`style.css` byte-for-byte), and recaptured `docs/assets/vercel-{portal-hero,live-audit}.png`.
+
+---
+
 ## [0.59.0] — 2026-12-23
 
 ### Added

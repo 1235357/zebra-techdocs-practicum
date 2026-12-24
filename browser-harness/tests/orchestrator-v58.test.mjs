@@ -942,7 +942,7 @@ test('Ad-hoc export hygiene emits zero urn: strings across CSV/XLSX/MD/HTML (inc
   assert.ok(!csv.includes('ADHOC-L1/ADHOC-'));
   assert.ok(csv.includes('Ad-Hoc L1 / Developer Question — not an SPR'));
 
-  // buildExecutiveBriefViewModel contract verification (v0.59.0 plain-English copy)
+  // buildExecutiveBriefViewModel contract verification (v0.60.0 plain-English copy)
   assert.equal(buildExecutiveBriefViewModel(null), null);
   const brief = buildExecutiveBriefViewModel(adHocRun);
   assert.equal(brief.runIdShort, 'e986d35a');

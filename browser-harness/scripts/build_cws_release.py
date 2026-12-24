@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.59.0).
+Zebra TechDocs Assistant (v0.60.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (preserved when preserve_icons=True):
@@ -15,8 +15,8 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.59.0-cws.zip (--cws-pure + SHA256SUMS)
-   - techdocs-research-harness-v0.59.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
+   - techdocs-research-harness-v0.60.0-cws.zip (--cws-pure + SHA256SUMS)
+   - techdocs-research-harness-v0.60.0-firefox.zip (--firefox, preserves SHA256SUMS unless --write-sums)
      (Strict HTTPS-only optional_host_permissions & CSP; zero localhost/192.168/HTTP dev hosts;
       defaults to Google Gemini OpenAI-compatible API / OpenAI API for global reviewers & Zebra users)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -60,7 +60,7 @@ CWS_DIR = (REPO_ROOT / "browser-harness" / "cws-release").resolve()
 ASSETS_DIR = CWS_DIR / "store-assets"
 AUDIT_JSON_PATH = REPO_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
 
-VERSION = "0.59.0"
+VERSION = "0.60.0"
 
 
 def must_sub(
@@ -166,34 +166,42 @@ def build_promo_html(width: int, height: int, is_marquee: bool) -> str:
 body {{
   width: {width}px; height: {height}px; overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: linear-gradient(135deg, #091B3A 0%, #002FA7 62%, #0C4A8A 100%);
-  color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between;
-  padding: 26px 28px;
+  background: #FAFAF8; color: #121417;
+  border-top: 6px solid #002FA7;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 20px 24px 22px;
 }}
 .badge {{
-  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
-  text-transform: uppercase; padding: 4px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.36); color: #F8FAFC;
+  display: inline-block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; padding: 3px 8px;
+  background: #E5BE73; border: 1.5px solid #121417; color: #121417;
 }}
-h1 {{ font-size: 24px; line-height: 1.18; font-weight: 800; letter-spacing: -0.01em; margin-top: 10px; }}
-.sub {{ font-size: 13px; line-height: 1.45; color: #E2E8F0; margin-top: 8px; }}
-.pills {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }}
+h1 {{
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px; line-height: 1.14; font-weight: 700; letter-spacing: -0.02em; margin-top: 11px; color: #121417;
+}}
+.sub {{ font-size: 12.5px; line-height: 1.44; color: #2C3038; margin-top: 8px; }}
+.pills {{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 14px; }}
 .p {{
-  font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px;
-  background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #FFFFFF;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10.5px; font-weight: 700; padding: 6px 8px; text-align: center;
+  border: 1.5px solid #121417; background: #FDFDFB; color: #121417;
 }}
-.p-ok {{ background: #C8EC18; border-color: #C8EC18; color: #0D1400; font-weight: 700; }}
+.p-ikb {{ background: #002FA7; color: #FDFDFB; border-color: #002FA7; }}
+.p-ok {{ background: #1F6354; color: #FDFDFB; border-color: #1F6354; }}
+.p-orange {{ background: #A84A28; color: #FDFDFB; border-color: #A84A28; }}
 </style></head>
 <body>
   <div>
-    <span class="badge">Local Browser Storage · $0/Month · v{VERSION}</span>
+    <span class="badge">Independent Project · Not Official Zebra Docs</span>
     <h1>Zebra TechDocs Assistant</h1>
-    <p class="sub">Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, and spot docs that need clearer wording.</p>
+    <p class="sub">Start with 6 verified Zebra examples, No-Key Guide Checks, and a curved 3D Knowledge Map.</p>
   </div>
   <div class="pills">
-    <span class="p p-ok">Live 3D Knowledge Map</span>
-    <span class="p">Verified Replies</span>
-    <span class="p">Gemini &amp; OpenAI</span>
+    <span class="p p-ikb">6-Case Sample Study</span>
+    <span class="p p-ok">Zero AI Key Needed</span>
+    <span class="p p-orange">3D Knowledge Map</span>
     <span class="p">HTML / Excel / CSV</span>
   </div>
 </body></html>"""
@@ -204,7 +212,7 @@ h1 {{ font-size: 24px; line-height: 1.18; font-weight: 800; letter-spacing: -0.0
 body {{
   width: {width}px; height: {height}px; overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #FAFAF8; color: #0A0A0A;
+  background: #FAFAF8; color: #121417;
   border-top: 8px solid #002FA7;
   display: grid; grid-template-columns: 1.08fr 0.92fr; align-items: center;
   padding: 46px 60px; gap: 38px;
@@ -212,61 +220,62 @@ body {{
 .badge {{
   display: inline-block; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 5px 12px; border: 1.5px solid #0A0A0A; background: #FFD926; color: #0A0A0A;
+  padding: 5px 12px; border: 1.5px solid #121417; background: #E5BE73; color: #121417;
 }}
 h1 {{
   font-family: Georgia, "Times New Roman", serif;
   font-size: 46px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; margin-top: 16px;
 }}
-.sub {{ font-size: 17px; line-height: 1.5; color: #252524; margin-top: 14px; max-width: 580px; }}
+.sub {{ font-size: 17px; line-height: 1.5; color: #2C3038; margin-top: 14px; max-width: 580px; }}
+.nowrap {{ white-space: nowrap; }}
 .pills {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }}
 .p {{
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 11.5px; font-weight: 700; padding: 6px 11px;
-  border: 1.5px solid #0A0A0A; background: #FFFFFF; color: #0A0A0A;
+  border: 1.5px solid #121417; background: #FDFDFB; color: #121417;
 }}
-.p-ikb {{ background: #002FA7; color: #FFFFFF; border-color: #002FA7; }}
-.p-lime {{ background: #C8EC18; color: #0D1400; border-color: #0A0A0A; }}
-.p-orange {{ background: #A62B05; color: #FFFFFF; border-color: #A62B05; }}
+.p-ikb {{ background: #002FA7; color: #FDFDFB; border-color: #002FA7; }}
+.p-lime {{ background: #1F6354; color: #FDFDFB; border-color: #1F6354; }}
+.p-orange {{ background: #A84A28; color: #FDFDFB; border-color: #A84A28; }}
 .card-viz {{
-  background: #FFFFFF; color: #0A0A0A; border: 2px solid #0A0A0A;
+  background: #FDFDFB; color: #121417; border: 2px solid #121417;
   padding: 22px 24px;
 }}
 .viz-title {{
   font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
-  color: #0A0A0A; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid #D4D3CE;
+  color: #121417; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid #D5D5CE;
   display: flex; justify-content: space-between; align-items: center;
 }}
-.viz-pill {{ font-size: 11px; font-weight: 700; padding: 3px 9px; background: #E6ECFB; color: #002FA7; border: 1px solid #002FA7; }}
+.viz-pill {{ font-size: 11px; font-weight: 700; padding: 3px 9px; background: #EBF0FC; color: #002FA7; border: 1px solid #002FA7; }}
 .steps {{ display: grid; grid-template-columns: 1fr; gap: 8px; }}
 .step {{
   display: flex; align-items: center; gap: 11px;
-  border: 1px solid #D4D3CE; background: #FAFAF8; padding: 9px 12px;
+  border: 1px solid #D5D5CE; background: #FAFAF8; padding: 9px 12px;
 }}
 .step-num {{
   width: 24px; height: 24px; border-radius: 50%; flex: none;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 800; color: #FFFFFF; background: #002FA7;
+  font-size: 12px; font-weight: 800; color: #FDFDFB; background: #002FA7;
 }}
-.step-num.s-ok {{ background: #136B37; }}
-.step-num.s-fix {{ background: #B83B0A; }}
-.step b {{ display: block; font-size: 13px; color: #0A0A0A; }}
-.step span {{ display: block; font-size: 11.5px; color: #52524F; margin-top: 1px; }}
+.step-num.s-ok {{ background: #1F6354; }}
+.step-num.s-fix {{ background: #A84A28; }}
+.step b {{ display: block; font-size: 13px; color: #121417; }}
+.step span {{ display: block; font-size: 11.5px; color: #5A606D; margin-top: 1px; }}
 .quote-bar {{
-  margin-top: 14px; padding: 10px 12px; background: #F2F1ED;
-  border: 1px solid #D4D3CE; border-left: 4px solid #136B37; font-size: 12px; color: #252524;
+  margin-top: 14px; padding: 10px 12px; background: #F3F3EF;
+  border: 1px solid #D5D5CE; border-left: 4px solid #1F6354; font-size: 12px; color: #2C3038;
 }}
-.hl {{ background: #FFD926; color: #0A0A0A; padding: 1px 5px; font-weight: 700; }}
+.hl {{ background: #E5BE73; color: #121417; padding: 1px 5px; font-weight: 700; }}
 </style></head>
 <body>
   <div>
-    <span class="badge">Local Browser Storage · $0/Month · v{VERSION}</span>
+    <span class="badge">Independent Project · Not Official Zebra Docs</span>
     <h1>Zebra TechDocs Assistant</h1>
-    <p class="sub">Ask one question or audit public developer forum posts. Explore a live 3D Knowledge Map, copy verified replies, and spot docs that need clearer wording.</p>
+    <p class="sub">Start instantly with 6 verified Zebra examples and a Quick Guide Check <span class="nowrap">(Zero AI Key Needed).</span> Explore a curved 3D Knowledge Map and inline before/after wording diffs.</p>
     <div class="pills">
-      <span class="p p-ikb">Live 3D Knowledge Map</span>
-      <span class="p p-lime">Exact Version Check</span>
-      <span class="p p-orange">Suggested Doc Wording</span>
+      <span class="p p-ikb">6-Case Sample Study</span>
+      <span class="p p-lime">Quick Guide Check (No Key)</span>
+      <span class="p p-orange">Before / After Diffs</span>
       <span class="p">HTML / Excel / CSV</span>
     </div>
   </div>
@@ -276,14 +285,14 @@ h1 {{
       <span class="viz-pill">4-View Workspace</span>
     </div>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Answer a single question or audit public forum posts</span></div></div>
+      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 4 instant writer checks</span></div></div>
       <div class="step"><div class="step-num">2</div><div><b>Find Official Guides</b><span>Locate matching official Zebra TechDocs automatically</span></div></div>
       <div class="step"><div class="step-num">3</div><div><b>Match Exact Versions</b><span>Hold back pages whose version labels conflict</span></div></div>
-      <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word against official HTML</span></div></div>
-      <div class="step"><div class="step-num s-fix">5</div><div><b>Write Summary &amp; Replies</b><span>Copy ready answers or review before/after doc wording</span></div></div>
+      <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word against official TechDocs pages</span></div></div>
+      <div class="step"><div class="step-num s-fix">5</div><div><b>Write Summary</b><span>Side-by-side diff inspector, ready replies &amp; 60-second brief</span></div></div>
     </div>
     <div class="quote-bar">
-      Built-in privacy: <span class="hl">Public docs &amp; posts only · API key stays in memory</span>
+      Built-in privacy: <span class="hl">Public docs &amp; posts only · AI key stays local in browser</span>
     </div>
   </div>
 </body></html>"""
@@ -823,147 +832,108 @@ def verify_cws_zip_and_capture_1280x800_screenshots(
             page.set_viewport_size({"width": 1280, "height": 800})
             page.wait_for_timeout(150)
 
-            if AUDIT_JSON_PATH.is_file():
-                audit_json = json.loads(AUDIT_JSON_PATH.read_text(encoding="utf-8"))
-                # Sanitize dev-only providerSnapshot in-memory for CWS Pure public store screenshots (never modifies file on disk)
-                if isinstance(audit_json.get("providerSnapshot"), dict):
-                    audit_json["providerSnapshot"]["presetId"] = "google_gemini"
-                    audit_json["providerSnapshot"]["baseUrl"] = "https://generativelanguage.googleapis.com/v1beta/openai"
-                    audit_json["providerSnapshot"]["model"] = "gemini-2.5-flash"
-                for call_entry in audit_json.get("llmLedger") or []:
-                    if isinstance(call_entry, dict):
-                        call_entry["endpoint"] = "https://generativelanguage.googleapis.com/v1beta/openai"
-                        call_entry["model"] = "gemini-2.5-flash"
-                # Sanitize historical E2E test notes in-memory for clean public store/portal screenshots (never modifies disk JSON)
-                for hr in audit_json.get("humanReviews") or []:
-                    if isinstance(hr, dict) and isinstance(hr.get("note"), str):
-                        if "e2e" in hr["note"].lower() or "0.5" in hr["note"]:
-                            hr["note"] = ""
-                for ev in audit_json.get("events") or []:
-                    if isinstance(ev, dict) and isinstance(ev.get("detail"), str):
-                        if "e2e" in ev["detail"].lower() or "0.5" in ev["detail"]:
-                            ev["detail"] = re.sub(r"\s*\([^)]*(?:E2E|0\.5\d)[^)]*\)", "", ev["detail"], flags=re.IGNORECASE)
-                page.evaluate(
-                    """async (runObj) => {
-                        const mod = await import('./harness-run-store.mjs');
-                        const store = await mod.openHarnessRunStore(indexedDB);
-                        try {
-                            await store.importRun(runObj);
-                        } finally {
-                            store.close();
-                        }
-                    }""",
-                    audit_json,
-                )
-                page.reload(wait_until="domcontentloaded")
-                page.wait_for_selector("#nav-console", timeout=8000)
-                page.click("#nav-console")
-                page.wait_for_selector("#view-console:not([hidden])", timeout=8000)
-                page.wait_for_selector("#console-universe-canvas", timeout=8000)
-                page.wait_for_timeout(500)
+            # Return to Ask & Audit (#view-console) for fresh-boot built-in 6-case Zebra showcase (zero IDB seeding!)
+            page.click("#nav-console")
+            page.wait_for_selector("#view-console:not([hidden])", timeout=5000)
+            page.wait_for_selector("#console-universe-canvas", timeout=5000)
+            page.wait_for_timeout(200)
+            assert (page.locator("#run-status-pill").text_content() or "").strip() == "Ready", (
+                f"Expected neutral 'Ready' pill on built-in showcase boot, got {page.locator('#run-status-pill').text_content()!r}"
+            )
+            assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must be hidden when idle"
+            consent_box = page.locator("#consent-callout-box").bounding_box()
+            submit_box = page.locator("#btn-run-quick-triage").bounding_box()
+            assert consent_box and submit_box and consent_box["y"] + consent_box["height"] <= submit_box["y"] + 2, (
+                f"Consent banner must sit above submit button: consent={consent_box}, submit={submit_box}"
+            )
 
-                # Screenshot 1: View 1 Ask & Audit + 5-step stepper + mini 3D Knowledge Map
-                to_rgb_png(
-                    page.screenshot(),
-                    ASSETS_DIR / "screenshot-1-console-topology-1280x800.png",
-                    (1280, 800),
-                )
+            # Screenshot 1: View 1 Ask & Audit (fresh-boot 6-case showcase, consent above submit, Quick Guide Check open with StageNow 5.4 findings + mini 3D Knowledge Map)
+            page.click("#btn-instant-lint")
+            page.wait_for_selector("#instant-lint-card:not([hidden])", timeout=5000)
+            lint_samples = page.locator("#instant-lint-samples button")
+            if lint_samples.count() > 0:
+                lint_samples.first.click()
+                page.wait_for_timeout(180)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(450)
+            to_rgb_png(
+                page.screenshot(),
+                ASSETS_DIR / "screenshot-1-console-topology-1280x800.png",
+                (1280, 800),
+            )
+            page.click("#btn-close-instant-lint")
+            page.wait_for_timeout(120)
 
-                # Screenshot 2: View 2 Knowledge Map full .sky-shell 3D Observatory + real question selected in Node Inspector
-                page.click("#nav-universe")
-                page.wait_for_selector("#view-universe:not([hidden])", timeout=5000)
-                page.wait_for_selector("#universe-full-canvas", timeout=5000)
-                page.wait_for_timeout(550)
-                uni_box = page.locator("#universe-full-canvas").bounding_box()
-                if uni_box:
-                    selected_question = False
-                    for fy in (0.32, 0.42, 0.56, 0.66, 0.25, 0.72, 0.48):
-                        if selected_question:
-                            break
-                        for fx in (0.30, 0.40, 0.60, 0.70, 0.22, 0.78, 0.50):
-                            page.mouse.click(uni_box["x"] + uni_box["width"] * fx, uni_box["y"] + uni_box["height"] * fy)
-                            page.wait_for_timeout(60)
-                            insp_text = (page.locator("#universe-node-inspector").text_content() or "").strip()
-                            if (
-                                insp_text
-                                and "Current Analysis" not in insp_text[:60]
-                                and "Zebra TechDocs" not in insp_text[:60]
-                                and ("Question" in insp_text or "Jump to Full Report Card" in insp_text)
-                            ):
-                                selected_question = True
-                                break
-                    page.wait_for_timeout(200)
-                to_rgb_png(
-                    page.screenshot(),
-                    ASSETS_DIR / "screenshot-2-zero-url-scout-1280x800.png",
-                    (1280, 800),
-                )
+            # Screenshot 2: View 2 Knowledge Map full 3D Observatory with curved arcs + Keplerian comet + Quick-Jump SHOW-SN-FILEMGR + inline Before/After diff
+            page.click("#nav-universe")
+            page.wait_for_selector("#view-universe:not([hidden])", timeout=5000)
+            page.wait_for_selector("#universe-full-canvas", timeout=5000)
+            page.wait_for_selector("#select-uni-jump", timeout=5000)
+            page.wait_for_timeout(350)
+            jump_val = page.evaluate(
+                """() => {
+                    const sel = document.getElementById('select-uni-jump');
+                    if (!sel) return '';
+                    const opt = [...sel.options].find(o => o.value.includes('SHOW-SN-FILEMGR') || o.textContent.includes('StageNow 5.4 File Manager'));
+                    return opt ? opt.value : '';
+                }"""
+            )
+            assert jump_val, "Expected SHOW-SN-FILEMGR option inside #select-uni-jump"
+            page.select_option("#select-uni-jump", jump_val)
+            page.wait_for_selector("#uni-node-diff:not([hidden])", timeout=5000)
+            page.wait_for_timeout(550)
+            to_rgb_png(
+                page.screenshot(),
+                ASSETS_DIR / "screenshot-2-zero-url-scout-1280x800.png",
+                (1280, 800),
+            )
 
-                # Screenshot 3: View 3 Report & Replies — cleanly framed titled SVG charts + Recurring Writing Patterns
-                page.click("#nav-reports")
-                page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
-                page.wait_for_timeout(300)
-                page.evaluate(
-                    """() => {
-                        const target = document.getElementById('analytics-charts-wrap') || document.getElementById('editorial-preview-summary');
-                        if (target) {
-                            const top = target.getBoundingClientRect().top + window.scrollY;
-                            window.scrollTo(0, Math.max(0, top - 16));
-                        }
-                    }"""
-                )
-                page.wait_for_timeout(250)
-                to_rgb_png(
-                    page.screenshot(),
-                    ASSETS_DIR / "screenshot-3-analytics-charts-1280x800.png",
-                    (1280, 800),
-                )
+            # Screenshot 3: View 3 Report & Replies — topbar + nav + 3-part Executive Takeaways + 60-Second Summary KPIs
+            page.click("#nav-reports")
+            page.wait_for_selector("#view-reports:not([hidden])", timeout=5000)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(350)
+            to_rgb_png(
+                page.screenshot(),
+                ASSETS_DIR / "screenshot-3-analytics-charts-1280x800.png",
+                (1280, 800),
+            )
 
-                # Screenshot 4: View 3 — Page 2/2 starts with Docs Already Clear card (active Copy Reply + green badge) & has 4 cards so #heading-cases aligns cleanly to top (0 clipped charts)
-                next_btn = page.locator("button:has-text('Next')").first
-                if next_btn.count() > 0 and next_btn.is_enabled():
-                    next_btn.click()
-                    page.wait_for_timeout(200)
-                page.evaluate(
-                    """() => {
-                        const heading = document.getElementById('heading-cases');
-                        if (heading) {
-                            const top = heading.getBoundingClientRect().top + window.scrollY;
-                            window.scrollTo(0, Math.max(0, top - 14));
-                        }
-                    }"""
-                )
-                page.wait_for_timeout(250)
-                to_rgb_png(
-                    page.screenshot(),
-                    ASSETS_DIR / "screenshot-4-outcome-b-cases-1280x800.png",
-                    (1280, 800),
-                )
+            # Screenshot 4: View 3 — Page 1/2 showing all 3 verdicts together (Suggested Doc Fix diff, Docs Already Clear, Needs Device Info — NO Next click!)
+            page.evaluate(
+                """() => {
+                    const heading = document.getElementById('heading-cases');
+                    if (heading) {
+                        const top = heading.getBoundingClientRect().top + window.scrollY;
+                        window.scrollTo(0, Math.max(0, top - 14));
+                    }
+                }"""
+            )
+            page.wait_for_timeout(250)
+            to_rgb_png(
+                page.screenshot(),
+                ASSETS_DIR / "screenshot-4-outcome-b-cases-1280x800.png",
+                (1280, 800),
+            )
 
-                # Screenshot 5: Open first collapsed .case-quotes-details over cleanly framed card section -> #quote-inspector-modal[open]
-                quote_details = page.locator(".case-quotes-details")
-                if quote_details.count() > 0:
-                    quote_details.first.evaluate("el => { el.open = true; }")
-                    page.wait_for_timeout(150)
-                inspect_btns = page.locator(".case-quotes-details .claim-list button")
-                if inspect_btns.count() == 0:
-                    inspect_btns = page.locator(".claim-list button")
-                if inspect_btns.count() > 0:
-                    inspect_btns.first.click()
-                    page.wait_for_selector("#quote-inspector-modal[open]", timeout=5000)
-                    page.wait_for_timeout(200)
-                    to_rgb_png(
-                        page.screenshot(),
-                        ASSETS_DIR / "screenshot-5-quote-provenance-1280x800.png",
-                        (1280, 800),
-                    )
-                    page.click("#btn-close-inspector")
-            else:
-                to_rgb_png(
-                    page.screenshot(),
-                    ASSETS_DIR / "screenshot-1-console-topology-1280x800.png",
-                    (1280, 800),
-                )
+            # Screenshot 5: Open first collapsed .case-quotes-details -> #quote-inspector-modal[open] with verbatim showcase quote
+            quote_details = page.locator(".case-quotes-details")
+            if quote_details.count() > 0:
+                quote_details.first.evaluate("el => { el.open = true; }")
+                page.wait_for_timeout(150)
+            inspect_btns = page.locator(".case-quotes-details .claim-list button")
+            if inspect_btns.count() == 0:
+                inspect_btns = page.locator(".claim-list button")
+            assert inspect_btns.count() > 0, "Expected at least one inspect quote button on showcase Page 1"
+            inspect_btns.first.click()
+            page.wait_for_selector("#quote-inspector-modal[open]", timeout=5000)
+            page.wait_for_timeout(220)
+            to_rgb_png(
+                page.screenshot(),
+                ASSETS_DIR / "screenshot-5-quote-provenance-1280x800.png",
+                (1280, 800),
+            )
+            page.click("#btn-close-inspector")
 
             assert len(page_errors) == 0, f"CWS zip page errors: {page_errors}"
             assert len(console_errors) == 0, f"CWS zip console errors: {console_errors}"
@@ -1023,7 +993,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.59.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
+        help="Regenerate CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.60.0 CWS Pure zip without modifying extension icons, ZIP archives, or SHA256SUMS.",
     )
     parser.add_argument(
         "--output-dir",

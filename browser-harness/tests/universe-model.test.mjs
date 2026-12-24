@@ -13,14 +13,17 @@ import {
   buildKnowledgeUniverseGraph,
   computeHumanStepStates,
   formatHumanDisposition,
+  formatHumanEditionLabel,
   formatHumanPatternRow,
   formatHumanRunStatus,
+  formatPlainVerificationNote,
   sanitizeVisibleDisplayText,
 } from '../extension/universe-model.mjs';
 import {
   buildExecutiveBriefViewModel,
   buildHarnessEditorialHtmlReport,
 } from '../extension/harness-exporter.mjs';
+import { BUILTIN_ZEBRA_SHOWCASE_RUN, cloneBuiltinShowcaseRun } from '../extension/showcase-run.mjs';
 import { ALLOWED_PRODUCTS } from '../extension/domain-skills.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -363,4 +366,151 @@ test('AC-NO-JARGON holds across real Read-Only Zebra_EMC_Run_Audit.json in build
   assert.ok(!/<script\b/i.test(html), 'HTML report must contain zero <script> tags');
   const visibleHtmlText = stripHtmlVisibleText(html);
   assertZeroBannedJargon(visibleHtmlText, 'buildHarnessEditorialHtmlReport(Zebra_EMC_Run_Audit.json)');
+  assert.equal(brief.readyReplyCount, 1, 'Zebra_EMC_Run_Audit.json has 1 copyable reply (8 UNRESOLVED gated)');
+  assert.equal(brief.cards[0].value, '1 / 9');
+  assert.ok(html.includes('1 / 9'), 'HTML export must match Executive Brief readyReplyCount (1 / 9)');
+});
+
+test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisionDiff, and UNRESOLVED copy-reply gating work cleanly (v0.60.0)', () => {
+  // formatHumanEditionLabel
+  assert.equal(formatHumanEditionLabel(''), '');
+  assert.equal(formatHumanEditionLabel(null), '');
+  assert.equal(
+    formatHumanEditionLabel('Reported emdk 7.6.10; patch or platform family unverified'),
+    'EMDK 7.6.10 (exact patch/platform unconfirmed)'
+  );
+  assert.equal(
+    formatHumanEditionLabel('Unverified latest datawedge 15.0 (user omitted version)'),
+    'DataWedge 15.0 (version not stated — checked latest)'
+  );
+  assert.equal(
+    formatHumanEditionLabel('Reported emdk-for-xamarin 9.0'),
+    'EMDK for .NET / Xamarin 9.0'
+  );
+  assert.equal(
+    formatHumanEditionLabel('Reported enterprise-browser 3.3'),
+    'Enterprise Browser 3.3'
+  );
+  assert.equal(
+    formatHumanEditionLabel('Reported ehs 2.8'),
+    'Enterprise Home Screen 2.8'
+  );
+  assert.equal(
+    formatHumanEditionLabel('EMDK 7.6.10 (exact patch/platform unconfirmed)'),
+    'EMDK 7.6.10 (exact patch/platform unconfirmed)'
+  );
+
+  // formatPlainVerificationNote
+  assert.equal(
+    formatPlainVerificationNote('Goldfish counterexample verified.'),
+    'Independently verified against official TechDocs'
+  );
+  assert.equal(
+    formatPlainVerificationNote('Goldfish counterexample verified: E1 matches C2 and G1 on CC600.'),
+    'Independently verified against official TechDocs: source #1 matches claim #2 and rule #1 on CC600.'
+  );
+  assert.equal(
+    formatPlainVerificationNote('Analyst and stateless Goldfish Reviewer converged.'),
+    'Independently verified against official TechDocs.'
+  );
+  assert.equal(
+    formatPlainVerificationNote('Found 1 counterexample in E2.'),
+    'Found 1 conflicting quote in source #2.'
+  );
+  assert.equal(
+    formatPlainVerificationNote('independent check note verified'),
+    'Independently verified against official TechDocs'
+  );
+
+  // curvedLinks, colon edge IDs (zero ASCII ->), and revisionDiff on Question & Pattern nodes
+  const graph = buildKnowledgeUniverseGraph(BUILTIN_ZEBRA_SHOWCASE_RUN);
+  assert.ok(Array.isArray(graph.curvedLinks) && graph.curvedLinks.length > 0);
+  for (const e of graph.edges) {
+    assert.ok(!e.id.includes('->'), `edge id must use ":" not "->": ${e.id}`);
+  }
+  for (const l of graph.curvedLinks) {
+    assert.ok(!l.id.includes('->'), `curvedLink id must use ":" not "->": ${l.id}`);
+    assert.ok(['pattern', 'citation', 'quarantine', 'product'].includes(l.kind));
+    assert.equal(typeof l.lift, 'number');
+    assert.equal(typeof l.dashed, 'boolean');
+    assert.equal(typeof l.activePulse, 'boolean');
+    assert.ok(Array.isArray(l.lensTags));
+  }
+  const snNode = graph.nodes.find((n) => n.id === 'case:SHOW-SN-FILEMGR');
+  assert.ok(snNode.revisionDiff);
+  assert.equal(snNode.revisionDiff.sectionHeading, 'Target URI');
+  assert.ok(snNode.revisionDiff.engineeringQuestion.length > 0);
+  const dwClearNode = graph.nodes.find((n) => n.id === 'case:SHOW-DW-INTENT15');
+  assert.equal(dwClearNode.revisionDiff, null);
+  const patNode = graph.nodes.find((n) => n.id === 'pattern:CONTRACT_TERMINOLOGY_CONSISTENCY');
+  assert.ok(patNode.revisionDiff, 'Pattern node inherits revisionDiff from first supporting case');
+
+  // Standby curvedLinks
+  const standby = buildKnowledgeUniverseGraph(null);
+  assert.equal(standby.curvedLinks.filter((l) => l.kind === 'product').length, 6);
+  assert.ok(standby.curvedLinks.every((l) => l.activePulse === false));
+
+  // NEEDS_ENGINEERING_CHECK reviewer override maps effectiveDisposition -> UNRESOLVED and gates Copy Reply everywhere
+  const overridden = cloneBuiltinShowcaseRun();
+  overridden.humanReviews.push({
+    seq: 1,
+    caseId: 'SHOW-SN-FILEMGR',
+    decision: 'NEEDS_ENGINEERING_CHECK',
+    note: 'Check on hardware first.',
+    timestamp: '2026-12-23T01:00:00.000Z',
+  });
+  const ovBrief = buildExecutiveBriefViewModel(overridden);
+  const ovRow = ovBrief.caseRows.find((r) => r.caseId === 'SHOW-SN-FILEMGR');
+  assert.equal(ovRow.hasVerifiedCitations, false);
+  assert.equal(ovRow.copyableCitedReply, null);
+  assert.equal(ovBrief.readyReplyCount, 4);
+
+  const ovGraph = buildKnowledgeUniverseGraph(overridden);
+  const ovNode = ovGraph.nodes.find((n) => n.id === 'case:SHOW-SN-FILEMGR');
+  assert.equal(ovNode.hasVerifiedCitations, false);
+  assert.equal(ovNode.copyableCitedReply, null);
+  assert.equal(ovNode.revisionDiff, null);
+
+  const ovHtml = buildHarnessEditorialHtmlReport(overridden);
+  assert.ok(ovHtml.includes('4 / 6'));
+
+  // EXP-m1: buildHarnessEditorialHtmlReport validates proposedRevisionDraft.targetUrl via validateSafeTechDocsHyperlink
+  const unsafeRun = cloneBuiltinShowcaseRun();
+  unsafeRun.caseLedger[0].proposedRevisionDraft.targetUrl = 'javascript:alert(1)';
+  unsafeRun.caseLedger[3].proposedRevisionDraft.targetUrl = 'https://evil.example.com/spoof';
+  const unsafeHtml = buildHarnessEditorialHtmlReport(unsafeRun);
+  assert.ok(!unsafeHtml.includes('javascript:alert(1)'), 'Unsafe javascript: draft targetUrl must be omitted');
+  assert.ok(!unsafeHtml.includes('evil.example.com'), 'Non-TechDocs draft targetUrl must be omitted');
+  assert.ok(
+    unsafeHtml.includes('https://techdocs.zebra.com/enterprise-browser/3-3/guide/featuredemo/#barcodescanning'),
+    'Valid TechDocs draft targetUrl must remain linked'
+  );
+
+  // Visual MEDIUM #8: honest KPI & takeaway copy without contradicting 5/6
+  const showBrief = buildExecutiveBriefViewModel(BUILTIN_ZEBRA_SHOWCASE_RUN);
+  assert.equal(showBrief.takeaways[2].title, 'Ready Replies & When to Ask First');
+  assert.match(showBrief.cards[0].detail, /excludes version-unconfirmed holds/);
+  assert.equal(showBrief.cards[3].title, 'Recurring Patterns · Local Storage');
+  assert.match(showBrief.cards[3].detail, /2 recurring patterns · \$0\/mo browser storage \(AI provider fees billed separately\)\./);
+
+  // Visual MEDIUM #9: shortLabel values <= 24 chars on every showcase node
+  const expectedShort = {
+    'case:SHOW-SN-FILEMGR': 'SN 5.4 · Target URI',
+    'case:SHOW-DW-INTENT15': 'DW 15 · Intent Output',
+    'case:SHOW-EHS-LINKREMOVAL': 'EHS · Link Removal',
+    'case:SHOW-DW-GETCONFIG': 'DW 15 · Get Config',
+    'case:SHOW-EB-FEATUREDEMO': 'EB 3.3 · Feature Demo',
+    'case:SHOW-DW-SOFTSCAN': 'DW 15 · Soft Scan',
+    'pattern:CONTRACT_TERMINOLOGY_CONSISTENCY': 'API Key Terms',
+    'pattern:STATE_TROUBLESHOOTING_VERIFICATION': 'State & Status',
+  };
+  for (const [id, want] of Object.entries(expectedShort)) {
+    const n = graph.nodes.find((item) => item.id === id);
+    assert.ok(n, `Missing showcase node ${id}`);
+    assert.equal(n.shortLabel, want);
+  }
+  for (const n of [graph.sun, ...graph.nodes]) {
+    assert.ok(typeof n.shortLabel === 'string' && n.shortLabel.length > 0 && n.shortLabel.length <= 24, `shortLabel invalid on ${n.id}: "${n.shortLabel}"`);
+    assertZeroBannedJargon(n.shortLabel, `shortLabel ${n.id}`);
+  }
 });

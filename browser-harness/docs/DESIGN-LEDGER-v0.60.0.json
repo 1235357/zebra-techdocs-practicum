@@ -1,0 +1,318 @@
+{
+  "schema": "egm-design-ledger/v1",
+  "targetVersion": "0.60.0",
+  "document": "browser-harness/docs/DESIGN-v0.60.0-SUNLIT-OBSERVATORY-AND-CLIENT-SHOWCASE.md",
+  "documentSha256": "2e5697e528c9c3d78568dd7b6bae5b5c072fb6ba45943b891de9caac9f936243",
+  "reviewRound": 2,
+  "status": "ROUND_2_REVISED_WITH_DOC_LINTER_READY_FOR_RECHECK",
+  "round2Summary": {
+    "gf-ready-v60-r2": "PASS (0 BLOCKER, 0 MAJOR, 0 MINOR; Track C parity line notes cws-pure.test.mjs:38 & build_cws_release.py:63 incorporated)",
+    "gf-critic-v60-r2": "5 findings resolved (2 BLOCKER, 2 MAJOR, 1 MINOR) + industry-benchmark doc-linter.mjs & competitive matrix added"
+  },
+  "findings": [
+    {
+      "id": "COMP-B1",
+      "reviewer": "gf-comp-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2(3), §4.2",
+      "resolution": "Pinned exact Wave-1 cross-track contract on buildExecutiveBriefViewModel(): takeaways: [{ id: 'rules'|'clarifications'|'answers', title, detail }] (with explicit zero-count wording), readyReplyCount, isBuiltinShowcase, and showcaseLabel."
+    },
+    {
+      "id": "COMP-B2",
+      "reviewer": "gf-comp-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.3(2), §4.2",
+      "resolution": "Pinned exact Wave-1 cross-track curvedLinks schema { id, kind, from, to, lift, dashed, activePulse, colorKey, lensTags } across pattern, citation, quarantine, and standby product links, with missing-endpoint and lens-filter skip rules."
+    },
+    {
+      "id": "COMP-M1",
+      "reviewer": "gf-comp-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§1",
+      "resolution": "Expanded Part 1 (4 plain-English sentences, 0 acronyms/jargon) to explicitly cover contradictory summary totals, clunky version labels and verification notes, ungrouped quote lists, and calm high-contrast light/dark reading themes."
+    },
+    {
+      "id": "COMP-M2",
+      "reviewer": "gf-comp-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1(1)-(2)",
+      "resolution": "Pinned exact stages, scoutSummary.admittedDocs (5 exact-edition guides; EHS 2.8 retained as FAMILY_EDITION_UNVERIFIED), caseLedger[i], verifiedClaims, proposedRevisionDraft, questionSha256 derivation, and urn:zebra-adhoc rendering; grounded all 18 verbatim quotes against local archive paths and removed unquoted claims from proposedWording."
+    },
+    {
+      "id": "COMP-M3",
+      "reviewer": "gf-comp-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2(2)",
+      "resolution": "Added strict word-bounded case-sensitive \\bE(\\d+)\\b / \\bC(\\d+)\\b / \\bG(\\d+)\\b in formatPlainVerificationNote (preventing CC600 corruption), prevented :. punctuation collisions, and pinned formatHumanEditionLabel empty fallback (''), rule ordering, longest-first word-bounded product rules, and idempotency."
+    },
+    {
+      "id": "COMP-M4",
+      "reviewer": "gf-comp-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1(3), §2.2(1),(3), §2.3(1),(3)",
+      "resolution": "Pinned onLoadShowcase callback for [data-action='load-showcase'], showTransientToast() (#studio-live-toast) for in-memory showcase reviews, disabling #select-run-history/#btn-load-showcase while running, export vs backup/clear boundaries, distinctClaims.length + remaining count + sibling .more-quotes-details, #uni-node-diff sectionHeading/targetUrl/optional engineeringQuestion rendering, #select-uni-jump AC-03-clean optgroups + re-entry guard, and formatHumanDisposition Sunlit Paper 2.0 hexes."
+    },
+    {
+      "id": "COMP-M5",
+      "reviewer": "gf-comp-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.4, §4.2, §4.3",
+      "resolution": "Reconciled §2.4 with Track C (explicitly detailing --tab4-only portal sync, Playwright vercel-*.png captures, hero-banner-{dark,light}.svg, workflow studio-ui-v60.test.mjs addition, all 8 store-assets/*.png exact dimensions/modes, Repo 2/3 paths, 5->6 screenshot mappings, push/deploy gate, and tracking all modified tracked v0.60.0 files in HARNESS_V060_TRANSITIONS_20261223)."
+    },
+    {
+      "id": "COMP-m1",
+      "reviewer": "gf-comp-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§1",
+      "resolution": "Replaced 'external model key' with 'external connection key' and 'quick node jumping' with 'jumping straight to any item' in Part 1."
+    },
+    {
+      "id": "COMP-m2",
+      "reviewer": "gf-comp-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.0-§2.3, §4.2-§4.3",
+      "resolution": "Added studio-art.mjs to §2.0 read-only list; expanded ASCII '->' ban to all 6 UI/model/exporter/showcase files; aligned offline providerSnapshot (baseUrl: '', presetId: 'offline_showcase') + local deepFreeze helper; clarified href vs visible-text acronym scanning; added <label> tag, singular/plural cards[3].detail, NEEDS_ENGINEERING_CHECK disposition note, depthLift formula, static comet pose at M=0.85 rad under pause/reduced-motion, and parity exemptions."
+    },
+    {
+      "id": "READY-B1",
+      "reviewer": "gf-ready-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.0, §4.2 Track A",
+      "resolution": "Assigned browser-harness/tests/orchestrator-v58.test.mjs (L945 v0.59.0 -> v0.60.0) to Track A and enumerated every v0.59.0 comment/test-label bump across all owned files in §2.0 and §4.2."
+    },
+    {
+      "id": "READY-B2",
+      "reviewer": "gf-ready-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.2(3), §4.2",
+      "resolution": "Pinned exact Wave-1 cross-track contract on buildExecutiveBriefViewModel(): takeaways: [{ id, title, detail }], readyReplyCount, isBuiltinShowcase, and showcaseLabel."
+    },
+    {
+      "id": "READY-M1",
+      "reviewer": "gf-ready-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.3(2)",
+      "resolution": "Pinned curvedLinks schema, single-source non-double-draw rule (g.curvedLinks?.length ? g.curvedLinks : (g.edges || [])), and revisionDiff.engineeringQuestion mapping from proposedRevisionDraft.engineeringVerificationQuestion (null unless DOCUMENTATION_REVIEW_CANDIDATE)."
+    },
+    {
+      "id": "READY-M2",
+      "reviewer": "gf-ready-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2(3)",
+      "resolution": "Updated buildHarnessEditorialHtmlReport (harness-exporter.mjs:873) to use brief.readyReplyCount and apply formatHumanEditionLabel across HTML casesHtml/negControlsHtml."
+    },
+    {
+      "id": "READY-M3",
+      "reviewer": "gf-ready-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.4(1), §4.2",
+      "resolution": "Pinned (HARNESS_V059_ADDITIONS_20261223 - HARNESS_V060_REMOVALS_20261223) + isdisjoint algebra, all 8 newly added v0.60.0 files, all 3 assertion sites per chained test file, and pure LF newline requirement in §2.4(1)."
+    },
+    {
+      "id": "READY-M4",
+      "reviewer": "gf-ready-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.4(1), §4.2 Track C",
+      "resolution": "Specified --tab4-only CLI mode in build_final_vercel_portal.py skipping PDF/CSV/XLSX/CSS writes (protecting §4.1 Read-Only invariants), crop_top=0, L316 parity bump, and ephemeral local http.server Playwright capture for docs/assets/vercel-{portal-hero,live-audit}.png."
+    },
+    {
+      "id": "READY-M5",
+      "reviewer": "gf-ready-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1(3), §2.2(1)",
+      "resolution": "Disabled and handler-guarded #btn-retry-stage and #btn-append-followup on isBuiltinShowcase, populated #select-run-history showcase option even when indexedDB is undefined, short-circuited BUILTIN_SHOWCASE_RUN_ID before opening IDB, and null-guarded all 5 new DOM nodes for unmodified v58/v59 mock DOMs."
+    },
+    {
+      "id": "READY-m1",
+      "reviewer": "gf-ready-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.2(2)",
+      "resolution": "Retained \\bcounterexamples?\\b -> 'conflicting quote' in formatPlainVerificationNote, removed local duplicate in console-ui.mjs in favor of universe-model.mjs re-export, and pinned formatHumanEditionLabel('') -> ''."
+    },
+    {
+      "id": "READY-m2",
+      "reviewer": "gf-ready-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.1(1), §4.2 Track B",
+      "resolution": "Added plain-English goal, skillCatalogVersion, and events: [] to BUILTIN_ZEBRA_SHOWCASE_RUN, warned against FORBIDDEN_DEV_TOKENS even inside comments of showcase-run.mjs, and included showcase-run.mjs in the zero-ASCII-'->' test check."
+    },
+    {
+      "id": "READY-m3",
+      "reviewer": "gf-ready-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.4, §4.1",
+      "resolution": "Removed legacy AUDIT_JSON_PATH seed and Next-page click in build_cws_release.py, pinned Repo 3 staging clone + explicit 5->6 Repo 2/3 screenshot mappings; tracked browser-harness/docs/*v0.60.0* in §2.4 HARNESS_V060_ADDITIONS_20261223 without naming the internal concepts brief inside DESIGN-v0.60.0 to preserve EGM Goldfish isolation."
+    },
+    {
+      "id": "CRIT-B1",
+      "reviewer": "gf-critic-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.0, §4.2 Track A",
+      "resolution": "Assigned browser-harness/tests/orchestrator-v58.test.mjs (L945 v0.59.0 comment) to Track A so check_version_parity.py --expected 0.60.0 passes cleanly."
+    },
+    {
+      "id": "CRIT-B2",
+      "reviewer": "gf-critic-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1(2), §3",
+      "resolution": "Converted SHOW-SN-FILEMGR to an explicit-version ad-hoc question (urn:zebra-adhoc:ADHOC-show-sn-filemgr) targeting archived StageNow 5.4 (https://techdocs.zebra.com/stagenow/5-4/csp/file/) matching stagenow-filemgr54/original.html verbatim with zero exact-edition provenance contradiction."
+    },
+    {
+      "id": "CRIT-B3",
+      "reviewer": "gf-critic-v60",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.4(1), §4.2 Track C",
+      "resolution": "Specified --tab4-only CLI mode in build_final_vercel_portal.py so Read-Only PDF/CSV/XLSX/CSS files are never overwritten, bumped L316 for parity without regenerating locked PDF, and specified Playwright capture for docs/assets/vercel-{portal-hero,live-audit}.png."
+    },
+    {
+      "id": "CRIT-M1",
+      "reviewer": "gf-critic-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1(3), §2.2(1)",
+      "resolution": "Disabled and guarded #btn-retry-stage and #btn-append-followup on isBuiltinShowcase, populated #select-run-history showcase option without IDB + short-circuited BUILTIN_SHOWCASE_RUN_ID, and wired [data-action='load-showcase'] via optional onLoadShowcase callback."
+    },
+    {
+      "id": "CRIT-M2",
+      "reviewer": "gf-critic-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2(3)",
+      "resolution": "Exported readyReplyCount from buildExecutiveBriefViewModel(), used it in buildHarnessEditorialHtmlReport:873, and gated caseRow hasVerifiedCitations/copyableCitedReply on effectiveDisposition !== 'UNRESOLVED' so UNRESOLVED audit rows never contradict READY REPLIES: 1 / 9."
+    },
+    {
+      "id": "CRIT-M3",
+      "reviewer": "gf-critic-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.3(2)",
+      "resolution": "Pinned single-source fallback const links = Array.isArray(g.curvedLinks) && g.curvedLinks.length ? g.curvedLinks : (g.edges || []) in universe-canvas.mjs plus dashed and lensTags on curvedLinks so arcs never double-draw."
+    },
+    {
+      "id": "CRIT-M4",
+      "reviewer": "gf-critic-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2(1)",
+      "resolution": "Added phantom-title guard clearing hidden #quick-triage-title on #quick-triage-question input (and ignoring stale hidden sample titles on submit), and updated console-ui.mjs:957 consent prompt from 'below' to 'above'."
+    },
+    {
+      "id": "CRIT-M5",
+      "reviewer": "gf-critic-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.1(2), §2.4(1)",
+      "resolution": "Reordered BUILTIN_ZEBRA_SHOWCASE_RUN.caseLedger to [SHOW-SN-FILEMGR, SHOW-DW-INTENT15, SHOW-EHS-LINKREMOVAL, SHOW-DW-GETCONFIG, SHOW-EB-FEATUREDEMO, SHOW-DW-SOFTSCAN] so Page 1/2 (PAGE_SIZE=5) shows Suggested Doc Fix diff, Docs Already Clear Copy Reply, and Needs Device Info restraint together in Screenshot 4 without clicking Next."
+    },
+    {
+      "id": "CRIT-M6",
+      "reviewer": "gf-critic-v60",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.4(2)-(3), §4.3 AC-09",
+      "resolution": "Mandated plain-English v0.60.0 rewrite of Repo 2 docs/extension.html and plugin/README.md removing all stale v0.56 controls/'9-Role' jargon, explicit deletion of both v0.56.0-cws.zip archives, exact 5->6 screenshot mappings, and Repo 3 staging clone with core.autocrlf=false LF-preserving ZIP extraction."
+    },
+    {
+      "id": "CRIT-m1",
+      "reviewer": "gf-critic-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.4(1)",
+      "resolution": "Pinned (HARNESS_V059_ADDITIONS_20261223 - HARNESS_V060_REMOVALS_20261223) + isdisjoint + all newly added v0.60.0 files in test_ehs_lifecycle.py."
+    },
+    {
+      "id": "CRIT-m2",
+      "reviewer": "gf-critic-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.2(3)",
+      "resolution": "Merged distinct valid citations when deduplicating claims by normalized text in renderCaseCards and aligned both <summary> labels to distinctClaims.length."
+    },
+    {
+      "id": "CRIT-m3",
+      "reviewer": "gf-critic-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.3(1)-(2)",
+      "resolution": "Clamped Keplerian comet to a=0.56, e=0.54 (aphelion 0.8624 < 0.94 at all yaw/pitch angles) and aligned universe-canvas.mjs dark backdrop/glyphs (#121417) and all 6 stageVisualPalette statuses to verified Sunlit Paper 2.0 / Midnight Ink 2.0 tokens."
+    },
+    {
+      "id": "CRIT-m4",
+      "reviewer": "gf-critic-v60",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.2(2)",
+      "resolution": "Updated '; patch or platform family unverified' -> ' (exact patch/platform unconfirmed)' and enforced longest-first word-bounded product replacements in formatHumanEditionLabel."
+    },
+    {
+      "id": "CRIT-R2-B1",
+      "reviewer": "gf-critic-v60-r2",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1(1), §4.2 Track A",
+      "resolution": "Fixed STAGE_ORDER import in showcase-run.mjs to come from Read-Only ./harness-run-store.mjs:17 (verified zero top-level indexedDB evaluation), keeping DOMAIN_SKILL_CATALOG_VERSION imported from ./domain-skills.mjs."
+    },
+    {
+      "id": "CRIT-R2-B2",
+      "reviewer": "gf-critic-v60-r2",
+      "severity": "BLOCKER",
+      "status": "RESOLVED",
+      "section": "§2.1(1)-(2), §4.2 Track A",
+      "resolution": "Added mandatory evidence[j].product, evidence[j].sourceEdition, citations[k].sourceScope, and caseLedger[i].reportedProduct to the showcase schema (preserving CROSS_PRODUCT_PATTERN_CANDIDATE, quote-inspector Version display, and CSV/XLSX Feature/Component), and corrected verifyProposedRevisionDraft return assertion from .ok === true to .valid === true."
+    },
+    {
+      "id": "CRIT-R2-M1",
+      "reviewer": "gf-critic-v60-r2",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.2(3), §4.2 Track A/B",
+      "resolution": "Unified copy-reply gating across harness-exporter.mjs, universe-model.mjs:613, and console-ui.mjs:1828 to require eff.effectiveDisposition !== 'UNRESOLVED', and corrected the NEEDS_ENGINEERING_CHECK note (domain-skills.mjs:1316 maps NEEDS_ENGINEERING_CHECK to effectiveDisposition = 'UNRESOLVED')."
+    },
+    {
+      "id": "CRIT-R2-M2",
+      "reviewer": "gf-critic-v60-r2",
+      "severity": "MAJOR",
+      "status": "RESOLVED",
+      "section": "§2.0, §2.4(2), §4.2 Track A",
+      "resolution": "Instructed Track A to replace all 4 pre-existing ASCII '->' edge IDs in universe-model.mjs (L547,706,745,781) with ':' and use ':' in all curvedLinks IDs so studio-ui-v60.test.mjs zero-ASCII-'->' scan passes cleanly."
+    },
+    {
+      "id": "CRIT-R2-m1",
+      "reviewer": "gf-critic-v60-r2",
+      "severity": "MINOR",
+      "status": "RESOLVED",
+      "section": "§2.0, §2.1(2), §2.5(1)",
+      "resolution": "Cited unedited ehs28-original.html for SHOW-EHS-LINKREMOVAL, corrected .github/workflows/browser-harness-tests.yml line range to L45-70 (noting L46 already globs *.test.mjs), and explicitly added cws-pure.test.mjs:38 and build_cws_release.py:63 from #96."
+    },
+    {
+      "id": "USER-IND-01",
+      "reviewer": "coordinator",
+      "severity": "ENHANCEMENT",
+      "status": "RESOLVED",
+      "section": "§2.3, §3.1, §4.2, §4.3",
+      "resolution": "Added 2025-2026 Competitive Landscape & Mature-Pattern Synthesis Matrix in §3.1 (Kapa.ai, Intercom Fin, Promptless.ai, Vale/afdocs/Swimm, Mintlify/EkLine/Inkeep/Fern/Dosu/Scribe/Perplexity) and added Zero-Key Deterministic Quick Guide Checker (doc-linter.mjs + doc-linter.test.mjs + progressive-disclosure #btn-instant-lint / #instant-lint-card with 4 Zebra writer rules, offline StageNow 5.4 / DataWedge 15.0 samples, and 1-click Copy Writer Checklist); updated HARNESS_V060_ADDITIONS_20261223 count to 10 new files."
+    }
+  ]
+}

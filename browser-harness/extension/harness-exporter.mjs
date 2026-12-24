@@ -11,6 +11,7 @@ import {
 } from './domain-skills.mjs';
 import {
   formatHumanDisposition,
+  formatHumanEditionLabel,
   formatHumanPatternRow,
   formatHumanRunStatus,
   sanitizeVisibleDisplayText,
@@ -314,7 +315,10 @@ export function buildExecutiveBriefViewModel(run) {
     const validCitations = (c.verifiedClaims || []).flatMap((vc) =>
       (vc.citations || []).filter((cit) => cit.valid)
     );
-    const hasVerifiedCitations = validCitations.length > 0 && c.answerability !== 'INSUFFICIENT';
+    const hasVerifiedCitations =
+      validCitations.length > 0 &&
+      c.answerability !== 'INSUFFICIENT' &&
+      eff.effectiveDisposition !== 'UNRESOLVED';
     const uniqueValidCitations = [
       ...new Map(validCitations.map((cit) => [`${cit.url}|${cit.quote}`, cit])).values(),
     ];
@@ -362,7 +366,7 @@ export function buildExecutiveBriefViewModel(run) {
       isAdHoc,
       sourceBadge: isAdHoc ? 'Single Question' : 'Public Developer Forum',
       sourceUrl: isAdHoc ? null : c.forum_url || null,
-      edition: sanitizeVisibleDisplayText(c.edition || 'Official TechDocs Check'),
+      edition: formatHumanEditionLabel(c.edition) || 'Official TechDocs Check',
       plainVerdictLabel: disp.label,
       verdictTone: disp.tone,
       plainTakeaway: sanitizeVisibleDisplayText(
@@ -375,17 +379,61 @@ export function buildExecutiveBriefViewModel(run) {
     };
   });
 
+  const isBuiltinShowcase = Boolean(run.isBuiltinShowcase);
+  const showcaseLabel = isBuiltinShowcase
+    ? sanitizeVisibleDisplayText(run.showcaseLabel || 'Sample Study · 6 Verified Zebra Examples')
+    : null;
+  const establishedThemes = patterns.patterns
+    .filter((p) => p.patternScope !== 'NO_PATTERN_ESTABLISHED')
+    .map((p) => formatHumanPatternRow(p).themeLabel);
+  const hasCrossProductPattern = patterns.patterns.some(
+    (p) => p.patternScope === 'CROSS_PRODUCT_PATTERN_CANDIDATE'
+  );
+  const ruleWord = patterns.establishedCandidatePatterns === 1 ? 'rule' : 'rules';
+  const rulesDetail =
+    patterns.establishedCandidatePatterns > 0
+      ? `${patterns.establishedCandidatePatterns} recurring writing ${ruleWord}${hasCrossProductPattern ? ' across products' : ''}: ${establishedThemes.join(', ')}.`
+      : 'No cross-case writing patterns yet — verify more exact-version questions to spot shared trends.';
+  const clarificationsDetail =
+    patterns.reviewCandidateCount > 0
+      ? `${patterns.reviewCandidateCount} exact-version TechDocs section${patterns.reviewCandidateCount === 1 ? ' is' : 's are'} ready for side-by-side editorial review before any wording change is published.`
+      : 'No TechDocs wording edits proposed in this study.';
+  const totalLabel = patterns.totalUniqueCases === 1 ? '1 question' : `${patterns.totalUniqueCases} questions`;
+  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} ${patterns.noChangeCount === 1 ? 'is' : 'are'} already clearly answered (leave TechDocs unchanged), ${patterns.reviewCandidateCount} ${patterns.reviewCandidateCount === 1 ? 'has a' : 'have'} verified doc-fix suggestion${patterns.reviewCandidateCount === 1 ? '' : 's'} alongside cited partial replies, and ${patterns.unresolvedCount} ${patterns.unresolvedCount === 1 ? 'is' : 'are'} held until the installed version is confirmed.`;
+
+  const takeaways = [
+    {
+      id: 'rules',
+      title: 'Recurring Writing Rules',
+      detail: rulesDetail,
+    },
+    {
+      id: 'clarifications',
+      title: 'Pages to Clarify (Before vs. After)',
+      detail: clarificationsDetail,
+    },
+    {
+      id: 'answers',
+      title: 'Ready Replies & When to Ask First',
+      detail: answersDetail,
+    },
+  ];
+
   return {
     runIdShort: String(run.runId || '').slice(0, 8),
     modelLabel: String(run.providerSnapshot?.model || 'Configured AI Model'),
     operatingCostBadge: '$0/mo Local Browser Storage',
+    readyReplyCount: answerableCount,
+    isBuiltinShowcase,
+    showcaseLabel,
+    takeaways,
     cards: [
       {
         id: 'outcome-2-ready',
         eyebrow: 'READY REPLIES',
         value: `${answerableCount} / ${patterns.totalUniqueCases}`,
         title: 'Questions Answerable Today',
-        detail: 'Grounded in exact-version official quotes with ready-to-copy replies.',
+        detail: 'Quotes verified against exact-version guides (excludes version-unconfirmed holds).',
       },
       {
         id: 'outcome-1-action',
@@ -405,8 +453,8 @@ export function buildExecutiveBriefViewModel(run) {
         id: 'patterns-and-cost',
         eyebrow: 'PATTERNS & COST',
         value: `${patterns.establishedCandidatePatterns} · $0/mo`,
-        title: 'Recurring Patterns & Zero Storage Cost',
-        detail: `${patterns.unresolvedCount} question(s) need device or version confirmation.`,
+        title: 'Recurring Patterns · Local Storage',
+        detail: `${patterns.establishedCandidatePatterns} recurring pattern${patterns.establishedCandidatePatterns === 1 ? '' : 's'} · $0/mo browser storage (AI provider fees billed separately).`,
       },
     ],
     caseRows,
@@ -895,7 +943,14 @@ export function buildHarnessEditorialHtmlReport(
   const completedCalls = (run.llmLedger || []).filter((x) => x.status === 'COMPLETED').length;
   const isDark = colorScheme === 'dark';
 
-  const answerableCount = (brief?.caseRows || []).filter((r) => r.hasVerifiedCitations).length;
+  const answerableCount = brief?.readyReplyCount ?? 0;
+
+  const takeawaysHtml = (brief?.takeaways || [])
+    .map(
+      (t) =>
+        `<li><strong>${htmlEscape(t.title)}:</strong> ${htmlEscape(t.detail)}</li>`
+    )
+    .join('\n');
 
   const patternRowsHtml = patterns.patterns.length
     ? patterns.patterns
@@ -918,13 +973,13 @@ export function buildHarnessEditorialHtmlReport(
       const srcHtml = isAdHocSourceUrl(nc.forumUrl)
         ? '<span class="tag tag-muted">Single Question</span>'
         : `<a href="${htmlEscape(nc.forumUrl)}" target="_blank" rel="noopener noreferrer">View Forum Post ↗</a>`;
-      return `<li><span class="tag tag-ok">Docs Already Clear</span> <strong>${htmlEscape(nc.caseId)} (${htmlEscape(sanitizeVisibleDisplayText(nc.edition))})</strong> — ${htmlEscape(sanitizeVisibleDisplayText(nc.summary))} ${srcHtml}</li>`;
+      return `<li><span class="tag tag-ok">Docs Already Clear</span> <strong>${htmlEscape(nc.caseId)} (${htmlEscape(formatHumanEditionLabel(nc.edition) || 'Not specified')})</strong> — ${htmlEscape(sanitizeVisibleDisplayText(nc.summary))} ${srcHtml}</li>`;
     }),
     ...patterns.unresolvedCounterCases.map((uc) => {
       const srcHtml = isAdHocSourceUrl(uc.forumUrl)
         ? '<span class="tag tag-muted">Single Question</span>'
         : `<a href="${htmlEscape(uc.forumUrl)}" target="_blank" rel="noopener noreferrer">View Forum Post ↗</a>`;
-      return `<li><span class="tag tag-muted">Needs Device Info</span> <strong>${htmlEscape(uc.caseId)} (${htmlEscape(sanitizeVisibleDisplayText(uc.edition))})</strong> — ${htmlEscape(sanitizeVisibleDisplayText(uc.reason))} ${srcHtml}</li>`;
+      return `<li><span class="tag tag-muted">Needs Device Info</span> <strong>${htmlEscape(uc.caseId)} (${htmlEscape(formatHumanEditionLabel(uc.edition) || 'Not specified')})</strong> — ${htmlEscape(sanitizeVisibleDisplayText(uc.reason))} ${srcHtml}</li>`;
     }),
   ].join('\n');
 
@@ -943,6 +998,11 @@ export function buildHarnessEditorialHtmlReport(
         )
         .join('\n');
 
+      const safeDraftUrl = validateSafeTechDocsHyperlink(c.proposedRevisionDraft?.targetUrl);
+      const draftLinkHtml = safeDraftUrl
+        ? ` · <a href="${htmlEscape(safeDraftUrl)}" target="_blank" rel="noopener noreferrer">Open Official Guide ↗</a>`
+        : '';
+
       const draftBlock =
         c.proposedRevisionDraft && eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
           ? `<div class="diff-grid">
@@ -951,7 +1011,7 @@ export function buildHarnessEditorialHtmlReport(
                 <p>${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt))}</p>
               </div>
               <div class="diff-col diff-prop">
-                <div class="eyebrow">SUGGESTED CLEARER WORDING · <a href="${htmlEscape(c.proposedRevisionDraft.targetUrl || '')}" target="_blank" rel="noopener noreferrer">Open Official Guide ↗</a></div>
+                <div class="eyebrow">SUGGESTED CLEARER WORDING${draftLinkHtml}</div>
                 <p>${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.proposedWording))}</p>
                 <p class="verify-q"><strong>Confirm with Engineering:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion))}</p>
               </div>
@@ -972,7 +1032,7 @@ export function buildHarnessEditorialHtmlReport(
       return `<article class="case-card">
         <header class="case-head">
           <div>
-            <span class="eyebrow">[ ${htmlEscape(c.id)} · ${htmlEscape(sanitizeVisibleDisplayText(c.edition || 'Official TechDocs Check'))} ]</span>
+            <span class="eyebrow">[ ${htmlEscape(c.id)} · ${htmlEscape(formatHumanEditionLabel(c.edition) || 'Official TechDocs Check')} ]</span>
             <h3>${htmlEscape(sanitizeVisibleDisplayText(c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question')))}</h3>
           </div>
           <span class="tag tag-${dispTag}">${htmlEscape(disp.label)}</span>
@@ -991,18 +1051,21 @@ export function buildHarnessEditorialHtmlReport(
     .join('\n');
 
   const safeThemeAttr = htmlEscape(theme);
-  const bg = isDark ? '#111110' : '#f0f0ee';
-  const paper = isDark ? '#1b1b1a' : '#fafaf8';
-  const ink = isDark ? '#f2f2f0' : '#0a0a0a';
-  const muted = isDark ? '#b4b4b1' : '#525252';
-  const line = isDark ? '#3a3a38' : '#d4d4d2';
-  const accent = isDark ? '#5B7BFF' : '#002FA7';
-  const orange = isDark ? '#FF8759' : '#c74814';
-  const green = isDark ? '#52E096' : '#136B37';
+  const bg = isDark ? '#121417' : '#fafaf8';
+  const paper = isDark ? '#181b20' : '#fdfdfb';
+  const ink = isDark ? '#eceae4' : '#121417';
+  const muted = isDark ? '#9ca3b0' : '#5a606d';
+  const line = isDark ? '#2d323b' : '#d5d5ce';
+  const accent = isDark ? '#8ab0ff' : '#002fa7';
+  const orange = isDark ? '#e8957e' : '#a84a28';
+  const green = isDark ? '#6fc7ae' : '#1f6354';
 
   const heroTitle =
     sanitizeVisibleDisplayText(run.goal) || 'Zebra TechDocs Question & Guide Review';
   const heroSummary = `Checked ${patterns.totalUniqueCases} public question${patterns.totalUniqueCases === 1 ? '' : 's'} against exact-version official Zebra TechDocs: ${patterns.reviewCandidateCount} suggested doc fix${patterns.reviewCandidateCount === 1 ? '' : 'es'}, ${patterns.noChangeCount} already clear, and ${patterns.unresolvedCount} needing device or version confirmation.`;
+  const showcaseBadgeHtml = brief?.isBuiltinShowcase
+    ? `<span class="tag tag-info">${htmlEscape(brief.showcaseLabel || 'Sample Study')}</span>`
+    : '';
 
   return `<!doctype html>
 <html lang="en" data-theme="${safeThemeAttr}" data-scheme="${isDark ? 'dark' : 'light'}">
@@ -1034,7 +1097,10 @@ export function buildHarnessEditorialHtmlReport(
   .tag{display:inline-block;padding:2px 8px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;font-weight:700;border:1px solid ${line}}
   .tag-ok{color:${green};border-color:${green}}
   .tag-warn{color:${orange};border-color:${orange}}
+  .tag-info{color:${accent};border-color:${accent}}
   .tag-muted{color:${muted}}
+  .takeaways{margin:0;padding-left:20px}
+  .takeaways li{margin:6px 0}
   .case-card{border:1px solid ${line};padding:18px 20px;margin-bottom:16px}
   .case-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
   .case-meta{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:${muted};margin:10px 0}
@@ -1060,6 +1126,7 @@ export function buildHarnessEditorialHtmlReport(
     <h1>${htmlEscape(heroTitle)}</h1>
     <p>${htmlEscape(heroSummary)}</p>
     <div class="meta-line">
+      ${showcaseBadgeHtml}
       <span><strong>Run:</strong> <code>${htmlEscape(String(run.runId || '').slice(0, 8))}</code></span>
       <span><strong>Status:</strong> ${htmlEscape(statusInfo.label)}</span>
       <span><strong>AI Model:</strong> <code>${htmlEscape(run.providerSnapshot?.model || 'Configured AI Model')}</code></span>
@@ -1074,6 +1141,14 @@ export function buildHarnessEditorialHtmlReport(
     <div class="stat"><div class="stat-val">${patterns.noChangeCount}</div><div class="stat-lbl">Docs Already Clear</div></div>
     <div class="stat"><div class="stat-val">${patterns.unresolvedCount}</div><div class="stat-lbl">Needs Device Info</div></div>
     <div class="stat"><div class="stat-val">${answerableCount} / ${patterns.totalUniqueCases}</div><div class="stat-lbl">Answerable Today</div></div>
+  </section>
+
+  <section class="panel" aria-label="Executive Takeaways">
+    <div class="sec-head">
+      <h2>Executive Takeaways</h2>
+      <span class="eyebrow">[ PLAIN-ENGLISH SUMMARY ]</span>
+    </div>
+    <ul class="takeaways">${takeawaysHtml}</ul>
   </section>
 
   <section class="panel">

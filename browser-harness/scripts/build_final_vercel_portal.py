@@ -14,6 +14,7 @@ Reconciled against all 3 Zero-Context Goldfish Reviews (Doc Manager, Engineering
 5. Exact 4-page balanced Executive Report PDF + 4-Tab Workspace UI + canonical LF REVIEW_MANIFEST.json.
 """
 
+import argparse
 import hashlib
 import json
 import pathlib
@@ -313,7 +314,7 @@ def build_final_pdf_html() -> str:
   </div>
 
   <h2>6. Optional Reusable Chrome Extension — Cost, Privacy &amp; Upkeep</h2>
-  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.59.0</code>).</p>
+  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.60.0</code>).</p>
   <table>
     <thead>
       <tr><th style="width:27%">Operational Question</th><th style="width:37%">How It Works</th><th style="width:36%">Cost, Privacy &amp; Upkeep for Zebra</th></tr>
@@ -617,23 +618,23 @@ def build_upgraded_findings_section() -> str:
         '<li><strong>Check the document.</strong> For uploads, the Target URI rule calls the destination a source.<span role="img" aria-label="Upload from the device file to the remote server. Target URI identifies the destination." class="zux-direction-box"><span>Device file<br><strong>Source</strong></span><span aria-hidden="true" class="zux-direction-arrow">→</span><span>Remote server<br><strong>Target URI</strong></span></span> <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Inspect the proposed edit (StageNow 5.4).</a> This edit clarifies the upload direction. It leaves the address format and folder placement unresolved.</li>'
         '<li><strong>Review the decision.</strong> StageNow File Manager: priority documentation correction candidate, approval pending. The current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">5.14 Target URI section</a> describes an upload destination but calls it a source-file URI. <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Compare the original and proposed wording for StageNow 5.4</a>. Confirm the upload syntax for your version with engineering. No device behavior is verified. <a href="/document-reader/zebra-cases.xlsx" download>Optional: download all case evidence (.xlsx)</a>.</li>'
         '</ol>'
-        '<p><strong>For a new live analysis:</strong> <code>Zebra TechDocs Assistant v0.59.0</code> offers four plain-English views (<code>Ask &amp; Audit</code>, <code>Knowledge Map</code>, <code>Report &amp; Replies</code>, <code>Settings</code>), a live 3D Knowledge Map tracking progress across matching official TechDocs guides, and one-click cited replies with a 60-second report. It is a candidate package pending store review; independent installation and external-customer operation are not yet verified. A model connection, explicit authorization, and human review are needed. Do not assume campus infrastructure is available.</p>'
+        '<p><strong>For a new live analysis:</strong> <code>Zebra TechDocs Assistant v0.60.0</code> opens immediately with a built-in <strong>6-case verified Zebra sample study</strong>, a zero-AI-key <strong>Quick Guide Check</strong> (4 instant writer checks on an open TechDocs guide or built-in sample), high-contrast light and dark themes across four plain-English views (<code>Ask &amp; Audit</code>, <code>Knowledge Map</code>, <code>Report &amp; Replies</code>, <code>Settings</code>), a curved 3D Knowledge Map with Quick-Jump item selection and inline before/after wording diffs, and one-click cited replies with a 60-second report. It is a candidate package pending store review; independent installation and external-customer operation are not yet verified. A model connection, explicit authorization, and human review are needed for new live runs. Do not assume campus infrastructure is available.</p>'
         '</div>'
 
         '<h3 class="subhead-clean">Answers to Zebra\'s practical cost, privacy &amp; maintenance questions</h3>'
         '<div class="cost-grid" role="list">'
         '<div class="cost-row audit-head" aria-hidden="true"><span>Practical Question</span><span>How It Is Built</span><span>What It Means for Zebra</span></div>'
         '<div class="cost-row" role="listitem"><span><strong>Do we need a database or server?</strong></span><span>Local browser storage for the review workspace</span><span>No dedicated database or application server is designed for the pilot. Distribution, support, model usage and review still have costs.</span></div>'
-        '<div class="cost-row" role="listitem"><span><strong>What AI model &amp; data does it use, and what does it cost?</strong></span><span>Connects over HTTPS to Zebra\'s own <strong>Google Gemini</strong> or <strong>OpenAI</strong> API key (optional, customer-authorized)</span><span>Model charges depend on provider, token usage and configuration; the earlier estimate is not measured production cost. Pilot only on approved public forum and TechDocs content.</span></div>'
+        '<div class="cost-row" role="listitem"><span><strong>What AI model &amp; data does it use, and what does it cost?</strong></span><span>Connects over HTTPS with Zebra\'s own <strong>Google Gemini</strong> or <strong>OpenAI</strong> API key (optional, customer-authorized)</span><span>Model charges depend on provider, token usage and configuration; the earlier estimate is not measured production cost. Pilot only on approved public forum and TechDocs content.</span></div>'
         '<div class="cost-row" role="listitem"><span><strong>How does it avoid inventing unnecessary doc edits?</strong></span><span>Designed to retrieve version-specific TechDocs, check cited excerpts, and flag missing facts</span><span>Review the cited page and version before using a reply or accepting a proposed edit.</span></div>'
-        '<div class="cost-row" role="listitem"><span><strong>How much maintenance is involved, and how can we pilot it?</strong></span><span>Plain browser-standard JavaScript with <strong>zero third-party runtime packages</strong>; exports Excel (<code>.xlsx</code>), CSV, and Markdown directly</span><span>Maintenance includes site changes, provider changes, version coverage and review quality. Store publication and end-to-end acceptance are pending; the historical demo below is not an installation link.</span></div>'
+        '<div class="cost-row" role="listitem"><span><strong>How much maintenance is involved, and how can we pilot it?</strong></span><span>Plain browser-standard JavaScript with <strong>zero third-party runtime packages</strong>; exports <strong>HTML</strong>, Excel (<code>.xlsx</code>), CSV, Markdown, and <strong>JSON</strong> directly</span><span>Maintenance includes site changes, provider changes, version coverage and review quality. Store publication and end-to-end acceptance are pending; the historical demo below is not an installation link.</span></div>'
         '</div>'
 
         '<details class="research-detail">'
-        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.59.0)</summary>'
+        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.60.0)</summary>'
         '<div class="gallery-grid">'
-        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.59.0 interactive 3D Knowledge Map showing questions, official TechDocs guides, and writing patterns"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Interactive 3D Knowledge Map in Chrome &amp; Firefox:</strong> Ask one question or audit public forum posts, connect a Google Gemini or OpenAI API key, and inspect how questions, matching official TechDocs guides, and writing patterns connect in real time.</figcaption></figure>'
-        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.59.0 plain-English Report and Replies view showing ready-to-copy doc-cited forum answers and source verification"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>Plain-English replies &amp; quote verification:</strong> Highlights cases where existing docs already answer clearly, provides one-click copyable doc-cited replies, and presents verified official TechDocs excerpts for reviewer inspection.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.60.0 curved 3D Knowledge Map with Quick-Jump selector and inline before/after wording diff"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Curved 3D Knowledge Map &amp; inline diffs in Chrome &amp; Firefox:</strong> Opens straight into 6 verified Zebra examples with high-contrast clarity, curved 3D constellation arcs, Quick-Jump navigation, and side-by-side before/after wording comparisons directly inside the inspector.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.60.0 Report and Replies view showing suggested doc fix diffs, Docs Already Clear replies, and Needs Device Info restraint on Page 1"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>All three verdicts together on Page 1:</strong> Compare suggested doc fixes, one-click replies for pages that are already clear, and held items needing device info — alongside the zero-key Quick Guide Check and expandable source quotes.</figcaption></figure>'
         '</div>'
         '</details>'
 
@@ -1008,7 +1009,50 @@ def regenerate_review_manifest():
     print(f"[5/5] Regenerated research-platform/REVIEW_MANIFEST.json ({len(manifest)} files, canonical LF SHA-256).")
 
 
+def update_tab4_only():
+    """Update ONLY Tab 4 (#tab-panel-tool) in index.html and the two harness-*.png previews (crop_top=0)."""
+    optimize_screenshot(
+        BH_DIR / "cws-release" / "store-assets" / "screenshot-2-zero-url-scout-1280x800.png",
+        DR_DIR / "harness-console-topology.png",
+        crop_top=0,
+    )
+    optimize_screenshot(
+        BH_DIR / "cws-release" / "store-assets" / "screenshot-4-outcome-b-cases-1280x800.png",
+        DR_DIR / "harness-analytics-outcome-b.png",
+        crop_top=0,
+    )
+
+    new_findings = build_upgraded_findings_section()
+    m_new_tab4 = re.search(r'<div id="tab-panel-tool"[\s\S]*$', new_findings)
+    assert m_new_tab4 is not None, "Could not extract Tab 4 markup from build_upgraded_findings_section()"
+    new_tab4_html = m_new_tab4.group(0)
+    assert not re.search(r"[\u3400-\u9fff]", new_tab4_html), "Zero CJK characters permitted in client English HTML!"
+    assert "SPR Key" not in new_tab4_html, "SPR Key must not appear in index.html!"
+    assert "Methods and evidence" not in new_tab4_html, "Test invariant: avoid 'Methods and evidence' substring!"
+
+    idx_path = DR_DIR / "index.html"
+    orig_html = idx_path.read_text(encoding="utf-8")
+    m_old_tab4 = re.search(r'<div id="tab-panel-tool"[\s\S]*?(?=<section id="cases")', orig_html)
+    assert m_old_tab4 is not None, "Could not locate <div id='tab-panel-tool'> boundary in index.html"
+    updated_html = orig_html[: m_old_tab4.start()] + new_tab4_html + "\n" + orig_html[m_old_tab4.end() :]
+    byte_len = len(updated_html.replace("\r\n", "\n").encode("utf-8"))
+    assert byte_len < 512 * 1024, f"index.html exceeded 512KB cap: {byte_len}"
+    idx_path.write_text(updated_html, encoding="utf-8", newline="\n")
+    print(f"[tab4-only] Updated index.html Tab 4 ({byte_len / 1024:.1f} KB) + harness-*.png (crop_top=0); PDF/CSV/XLSX/style.css/REVIEW_MANIFEST untouched.")
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Build & package the Vercel client report portal.")
+    parser.add_argument(
+        "--tab4-only",
+        action="store_true",
+        help="Update only document-reader/index.html Tab 4 and the two harness-*.png previews (crop_top=0), leaving PDF/CSV/XLSX/style.css/manifest untouched.",
+    )
+    args = parser.parse_args()
+    if args.tab4_only:
+        update_tab4_only()
+        return
+
     # 1. Generate 4-Page Plain-English Executive PDF Report
     pdf_path = DR_DIR / "Zebra_Final_Findings_20261207.pdf"
     generate_pdf(pdf_path)

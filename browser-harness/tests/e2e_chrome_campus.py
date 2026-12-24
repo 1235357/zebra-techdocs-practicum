@@ -1,9 +1,9 @@
 """
-End-to-End Chromium MV3 Extension (v0.59.0 — Zebra TechDocs Assistant) Acceptance Suite.
+End-to-End Chromium MV3 Extension (v0.60.0 — Zebra TechDocs Assistant) Acceptance Suite.
 
 Supports two execution modes:
 - Offline Chromium UI + Quarantine + 3D Knowledge Map + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
-  Verifies v0.59.0 extension install, zero '!' action badge, classic workspace compatibility,
+  Verifies v0.60.0 extension install, zero '!' action badge, classic workspace compatibility,
   4-view human-first navigation (`Ask & Audit`, `Knowledge Map`, `Report & Replies`, `Settings`),
   Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
   unclipped `#btn-open-full-tab` in `.app-topbar`, 0px horizontal overflow across all 5 target widths
@@ -36,7 +36,7 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-VERSION = "0.59.0"
+VERSION = "0.60.0"
 
 CANONICAL_QUARANTINE_URLS = (
     ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
@@ -284,9 +284,22 @@ def assert_zero_overflow_widths(ctx, ext_id: str, screenshot_dir: pathlib.Path) 
                 )
                 assert ov["scrollW"] <= ov["clientW"], f"{view_key} {width}px horizontal overflow: {ov}"
                 assert ov["fullBtnVisible"], f"#btn-open-full-tab clipped/hidden on {view_key} at {width}px: {ov}"
+                if width == 380 and view_key == "console":
+                    consent_order = probe.evaluate(
+                        """() => {
+                            const c = document.getElementById('consent-callout-box');
+                            const s = document.getElementById('btn-run-quick-triage');
+                            if (!c || !s) return { ok: false };
+                            const cr = c.getBoundingClientRect();
+                            const sr = s.getBoundingClientRect();
+                            return { ok: cr.bottom <= sr.top + 2, consentBottom: cr.bottom, submitTop: sr.top };
+                        }"""
+                    )
+                    assert consent_order["ok"], f"380px consent callout must sit above submit: {consent_order}"
+                    ov["consentAboveSubmit"] = True
                 results[f"{view_key}_{width}px"] = ov
                 if width == 380 and view_key in ("console", "universe"):
-                    probe.screenshot(path=str(screenshot_dir / f"ux_v59_sidepanel_380px_{view_key}.png"), full_page=False)
+                    probe.screenshot(path=str(screenshot_dir / f"ux_v60_sidepanel_380px_{view_key}.png"), full_page=False)
     finally:
         probe.close()
     return results
@@ -493,7 +506,7 @@ def verify_reports_and_quote_modal(page, shot_dir: pathlib.Path | None = None) -
             highlighted = (page.locator("#inspector-excerpt mark.quote-highlight").text_content() or "").strip()
             assert len(highlighted) >= 12, f"Expected >=12-char highlighted quote, got {highlighted!r}"
             if shot_dir is not None:
-                page.screenshot(path=str(shot_dir / "v59_quote_inspector_modal.png"), full_page=False)
+                page.screenshot(path=str(shot_dir / "v60_quote_inspector_modal.png"), full_page=False)
             page.click("#btn-close-inspector")
     return {
         "executiveBriefChars": len(brief_text),
@@ -589,7 +602,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.59.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
+                # Open v0.60.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -608,13 +621,52 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_selector("#active-tab-context-bar", timeout=8000)
                 page.wait_for_selector("#console-universe-canvas", timeout=8000)
                 page.wait_for_timeout(450)
-                page.screenshot(path=str(shot_dir / "v59_ask_audit_light.png"), full_page=False)
+                page.screenshot(path=str(shot_dir / "v60_ask_audit_light.png"), full_page=False)
+
+                # Verify v0.60.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
+                boot_pill = (page.locator("#run-status-pill").text_content() or "").strip()
+                assert boot_pill == "Ready", f"Expected neutral 'Ready' pill on showcase boot, got {boot_pill!r}"
+                assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must stay hidden when idle"
+                consent_box = page.locator("#consent-callout-box").bounding_box()
+                submit_box = page.locator("#btn-run-quick-triage").bounding_box()
+                assert consent_box and submit_box and consent_box["y"] + consent_box["height"] <= submit_box["y"] + 2, (
+                    f"Consent callout must sit above submit button: consent={consent_box}, submit={submit_box}"
+                )
+                receipt["checks"]["showcaseBootAndConsentOrder"] = {
+                    "statusPill": boot_pill,
+                    "transportHidden": True,
+                    "consentAboveSubmit": True,
+                }
 
                 # Verify AC-NO-JARGON + non-blank mini 3D canvas on Ask & Audit
                 receipt["checks"]["jargonConsoleIdle"] = assert_no_visible_jargon(page, "console_idle")
                 receipt["checks"]["consoleCanvasStandby"] = assert_canvas_rendered(
                     page, "#console-universe-canvas", "Ask & Audit mini 3D canvas"
                 )
+
+                # Verify Zero-Key Quick Guide Check (#btn-instant-lint / #instant-lint-card) with StageNow 5.4 & DataWedge 15.0 samples
+                page.click("#btn-instant-lint")
+                page.wait_for_selector("#instant-lint-card:not([hidden])", timeout=5000)
+                lint_btns = page.locator("#instant-lint-samples button")
+                assert lint_btns.count() >= 2, f"Expected >=2 Quick Guide Check sample buttons, got {lint_btns.count()}"
+                lint_sample_checks = []
+                for idx in range(2):
+                    lint_btns.nth(idx).click()
+                    page.wait_for_timeout(160)
+                    copy_enabled = page.locator("#btn-copy-lint-checklist").is_enabled()
+                    assert copy_enabled, f"Copy Writer Checklist must be enabled after sample {idx}"
+                    lint_jargon = assert_no_visible_jargon(page, f"instant_lint_sample_{idx}")
+                    findings_count = page.locator("#instant-lint-results .lint-finding").count()
+                    assert findings_count >= 1, f"Expected >=1 lint finding for sample {idx}, got {findings_count}"
+                    lint_sample_checks.append({
+                        "label": (lint_btns.nth(idx).text_content() or "").strip(),
+                        "findings": findings_count,
+                        "copyEnabled": copy_enabled,
+                        "jargonHits": lint_jargon["hits"],
+                    })
+                page.click("#btn-close-instant-lint")
+                page.wait_for_timeout(100)
+                receipt["checks"]["instantLintCard"] = lint_sample_checks
 
                 # Verify Single-Question sample pill interaction
                 sample_btns = page.locator("#quick-triage-samples button")
@@ -628,7 +680,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                     "selectedVersion": page.input_value("#quick-triage-version"),
                 }
 
-                # Verify Knowledge Map view, non-blank 3D canvas, lens pills, controls & zero jargon
+                # Verify Knowledge Map view, non-blank 3D canvas, #select-uni-jump + #uni-node-diff, lens pills & zero jargon
                 page.click("#nav-universe")
                 page.wait_for_selector("#view-universe:not([hidden])", timeout=5000)
                 page.wait_for_selector("#universe-full-canvas", timeout=5000)
@@ -636,6 +688,20 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 receipt["checks"]["universeCanvasStandby"] = assert_canvas_rendered(
                     page, "#universe-full-canvas", "Knowledge Map full 3D canvas"
                 )
+                jump_val = page.evaluate(
+                    """() => {
+                        const sel = document.getElementById('select-uni-jump');
+                        if (!sel) return '';
+                        const opt = [...sel.options].find(o => o.value.includes('SHOW-SN-FILEMGR') || o.textContent.includes('StageNow 5.4 File Manager'));
+                        return opt ? opt.value : '';
+                    }"""
+                )
+                assert jump_val, "Expected SHOW-SN-FILEMGR option inside #select-uni-jump"
+                page.select_option("#select-uni-jump", jump_val)
+                page.wait_for_selector("#uni-node-diff:not([hidden])", timeout=5000)
+                diff_txt = (page.locator("#uni-node-diff").text_content() or "").strip()
+                assert len(diff_txt) > 30, f"Expected populated #uni-node-diff for SHOW-SN-FILEMGR, got {diff_txt!r}"
+                receipt["checks"]["universeJumpAndDiff"] = {"selectedValue": jump_val, "diffChars": len(diff_txt)}
                 receipt["checks"]["jargonUniverseStandby"] = assert_no_visible_jargon(page, "universe_standby")
                 page.click("#btn-uni-fit")
                 page.wait_for_timeout(120)
@@ -788,7 +854,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                     wait_for_run_completion(page, "Single Question", timeout_s=240)
                     receipt["checks"]["singleQuestionLiveMetrics"] = (page.locator("#metrics-bar").text_content() or "").strip()
                     receipt["checks"]["singleQuestionReports"] = verify_reports_and_quote_modal(page, shot_dir)
-                    page.screenshot(path=str(shot_dir / "v59_single_question_completed.png"), full_page=False)
+                    page.screenshot(path=str(shot_dir / "v60_single_question_completed.png"), full_page=False)
                     print(f"[4/11] Single Question live run completed! {receipt['checks']['singleQuestionLiveMetrics']}")
 
                     # [5/11] Scenario A: Auto-Discover Sample (4 Posts, 0 manual TechDocs URLs)
@@ -895,7 +961,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                     assert " · " in final_metrics, f"Expected spaced #metrics-bar, got {final_metrics!r}"
                     receipt["checks"]["live10CaseRunMetrics"] = final_metrics
                     receipt["checks"]["executiveBrief"] = verify_reports_and_quote_modal(page, shot_dir)
-                    page.screenshot(path=str(shot_dir / "v59_reports_light.png"), full_page=False)
+                    page.screenshot(path=str(shot_dir / "v60_reports_light.png"), full_page=False)
 
                     # [10/11] Export all 5 report files (.html/.md/.csv/.xlsx/.json) + Diagnostics Hooks/Skills + Workspace Backup
                     for btn_id, target_name in [
@@ -965,7 +1031,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.59.0.")
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.60.0.")
     parser.add_argument(
         "--write-receipt",
         action="store_true",

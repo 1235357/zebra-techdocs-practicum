@@ -1,6 +1,6 @@
-# Loading Zebra TechDocs Assistant (`v0.59.0`) Locally
+# Loading Zebra TechDocs Assistant (`v0.60.0`) Locally
 
-Use this guide to load **Zebra TechDocs Assistant (`v0.59.0`)** locally in Google Chrome / Microsoft Edge / Brave or Mozilla Firefox (`140+`) without waiting for store review.
+Use this guide to load **Zebra TechDocs Assistant (`v0.60.0`)** locally in Google Chrome / Microsoft Edge / Brave or Mozilla Firefox (`140+`) without waiting for store review.
 
 ---
 
@@ -18,12 +18,12 @@ Use this guide to load **Zebra TechDocs Assistant (`v0.59.0`)** locally in Googl
 
 ## 2. Option A — Chrome / Edge / Brave (CWS Pure Package — Recommended for Stakeholders)
 
-The `--cws-pure` build (`browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip`) contains strictly HTTPS Google Gemini and OpenAI presets, zero install-time host permissions, and zero campus/loopback development endpoints.
+The `--cws-pure` build (`browser-harness/cws-release/techdocs-research-harness-v0.60.0-cws.zip`) contains strictly HTTPS Google Gemini and OpenAI presets, zero install-time host permissions, and zero campus/loopback development endpoints.
 
-1. Unzip `browser-harness/cws-release/techdocs-research-harness-v0.59.0-cws.zip` to a local folder (verify its SHA-256 against `browser-harness/cws-release/SHA256SUMS` if desired).
+1. Unzip `browser-harness/cws-release/techdocs-research-harness-v0.60.0-cws.zip` to a local folder (verify its SHA-256 against `browser-harness/cws-release/SHA256SUMS` if desired).
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 3. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Click the extension toolbar icon (or press `Alt+Shift+Y`) to open **Zebra TechDocs Assistant (`v0.59.0`)**.
+4. Click the extension toolbar icon (or press `Alt+Shift+Y`) to open **Zebra TechDocs Assistant (`v0.60.0`)**.
 
 ---
 
@@ -38,12 +38,12 @@ The `--cws-pure` build (`browser-harness/cws-release/techdocs-research-harness-v
 
 ## 4. Option C — Mozilla Firefox (`140+` Temporary Add-on via `about:debugging`)
 
-The `--firefox` MV3 archive (`browser-harness/cws-release/techdocs-research-harness-v0.59.0-firefox.zip`) packages `background.scripts` (`type: "module"`), `sidebar_action`, and `browser_specific_settings.gecko` (`strict_min_version: "140.0"`, `data_collection_permissions.required: ["none"]`).
+The `--firefox` MV3 archive (`browser-harness/cws-release/techdocs-research-harness-v0.60.0-firefox.zip`) packages `background.scripts` (`type: "module"`), `sidebar_action`, and `browser_specific_settings.gecko` (`strict_min_version: "140.0"`, `data_collection_permissions.required: ["none"]`).
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox `140+`.
 2. Click **Load Temporary Add-on...**.
-3. Select `browser-harness/cws-release/techdocs-research-harness-v0.59.0-firefox.zip` (or the `manifest.json` inside an unzipped copy).
-4. Click the toolbar icon (or open the Firefox sidebar / press `Alt+Shift+H`) to launch **Zebra TechDocs Assistant (`v0.59.0`)**.
+3. Select `browser-harness/cws-release/techdocs-research-harness-v0.60.0-firefox.zip` (or the `manifest.json` inside an unzipped copy).
+4. Click the toolbar icon (or open the Firefox sidebar / press `Alt+Shift+H`) to launch **Zebra TechDocs Assistant (`v0.60.0`)**.
 
 ---
 
@@ -56,6 +56,6 @@ python browser-harness/scripts/build_cws_release.py --cws-pure
 # Build byte-deterministic Firefox 140+ MV3 ZIP (preserves SHA256SUMS)
 python browser-harness/scripts/build_cws_release.py --firefox
 
-# Verify repository-wide v0.59.0 version parity
-python browser-harness/scripts/check_version_parity.py --expected 0.59.0
+# Verify repository-wide v0.60.0 version parity
+python browser-harness/scripts/check_version_parity.py --expected 0.60.0
 ```
