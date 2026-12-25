@@ -136,16 +136,82 @@
       "description": "Separated Stack Overflow references; never mixed into Zebra forum counts."
     }
   ],
+  "forumFootprint": {
+    "snapshotDate": "2026-10-26",
+    "sourceArchive": "zebra-public-site-archive/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/MANIFEST.json",
+    "totalArchivedThreads": 2922,
+    "mobileComputingThreads": 634,
+    "multiLabelNote": "Counts are non-exclusive because a single thread often mentions multiple Zebra tools or friction topics (for example, configuring DataWedge via StageNow on Android 14).",
+    "liveObservation": "Live spot-check on developer.zebra.com/latest-discussions (Dec 25, 2026): the 6 most recent developer discussions—including a detailed DataWedge 15 PS30J question posted a week earlier—all had 0 replies.",
+    "products": [
+      {
+        "name": "EMDK (Android / Xamarin / MAUI)",
+        "threads": 274
+      },
+      {
+        "name": "DataWedge",
+        "threads": 244
+      },
+      {
+        "name": "StageNow / MX",
+        "threads": 116
+      },
+      {
+        "name": "Enterprise Browser",
+        "threads": 99
+      },
+      {
+        "name": "Enterprise Home Screen (EHS)",
+        "threads": 46
+      },
+      {
+        "name": "OEMConfig / OEMinfo",
+        "threads": 28
+      }
+    ],
+    "painTopics": [
+      {
+        "name": "Scanner trigger, soft scan, keys & beeps",
+        "threads": 302,
+        "sharePct": 47.6
+      },
+      {
+        "name": "Profiles, XML, StageNow & MDM deployment",
+        "threads": 248,
+        "sharePct": 39.1
+      },
+      {
+        "name": "Android OS upgrades, SDK & NuGet versions",
+        "threads": 243,
+        "sharePct": 38.3
+      },
+      {
+        "name": "Silent failures, missing callbacks & device state",
+        "threads": 153,
+        "sharePct": 24.1
+      },
+      {
+        "name": "Intent & BroadcastReceiver setup",
+        "threads": 104,
+        "sharePct": 16.4
+      },
+      {
+        "name": "Permissions, Access Manager & caller signatures",
+        "threads": 74,
+        "sharePct": 11.7
+      }
+    ]
+  },
   "liveSwarmHighlight": {
-    "sourceRunId": "swarm-run-507a69d5-v100-5waves",
+    "sourceRunId": "zebra-pilot-20case-v100",
     "extensionVersion": "v1.0.0",
     "sourceRunExtensionVersion": "v1.0.0",
-    "note": "Separate sanitized live autonomous Swarm replay (5 clean waves on a single-model local endpoint, nvidia/Qwen3.8-Flash-Next-FP4-Local, in Zebra TechDocs Assistant v1.0.0 — NOT summed into the 225 unique Zebra URL totals).",
+    "note": "Independent 20-question pilot run in Zebra TechDocs Assistant v1.0.0 using a local OpenAI-compatible model (counted separately from the 225-thread study above).",
     "curatedCases": 20,
-    "breakdown": "12 offline forum archive threads + 8 Direct TechDocs Audits across 5 waves (waveA 5, waveB1 3, waveB2 2, waveC 5, waveD 5)",
+    "breakdown": "12 public forum threads + 8 direct TechDocs API audits run in 5 batches",
     "evaluatedCases": 20,
     "skippedCases": 0,
-    "skippedReason": "None (0 skipped; 2 worker checks ended honestly as TIMED_OUT_RETRY: F-cc5fb3b6b44f, F-ebbdfb4fe37e)",
+    "skippedReason": "0 skipped; 2 checks timed out and were flagged cleanly for retry rather than guessed",
     "verifiedDrafts": 9,
     "quarantinedDrafts": 0,
     "noChangeControls": 5,
@@ -154,6 +220,7 @@
     "executionSpans": 696,
     "boardPosts": 320,
     "totalTokens": 7493652,
+    "tokensPer10Cases": 3746826,
     "wireCalls": 696,
     "httpErrors": 0,
     "independentCrossCasePatterns": 3,
@@ -161,58 +228,58 @@
     "templateLineageInflation": 0,
     "patternFindings": [
       {
-        "pattern": "copy-pasted-return-mismatch",
+        "pattern": "Copied return descriptions",
         "kind": "INDEPENDENT_CROSS_CASE",
         "cases": 2,
         "drafted": 2,
-        "caseIds": [
-          "ADHOC-DW15-GETSCANSTAT",
-          "ADHOC-DW15-ENUMSCAN"
+        "examples": [
+          "DataWedge 15.0 Get Scanner Status",
+          "DataWedge 15.0 Enumerate Scanners"
         ]
       },
       {
-        "pattern": "type-declaration-mismatch",
+        "pattern": "Parameter & return type mismatches",
         "kind": "INDEPENDENT_CROSS_CASE",
         "cases": 2,
         "drafted": 2,
-        "caseIds": [
-          "F-4793bb1b8c64",
-          "ADHOC-DW15-GETPROFILES"
+        "examples": [
+          "DataWedge 15.0 Get Profiles List",
+          "DataWedge 15.0 Get Profiles"
         ]
       },
       {
-        "pattern": "version-edition-mismatch",
+        "pattern": "Edition vs. package version mismatches",
         "kind": "INDEPENDENT_CROSS_CASE",
         "scope": "CROSS_PRODUCT",
         "cases": 2,
         "drafted": 1,
-        "caseIds": [
-          "F-6625afe56a9d",
-          "F-a08f4d88f813"
+        "examples": [
+          "EMDK for Xamarin 9.0 NuGet",
+          "Enterprise Browser edition scope"
         ]
       },
       {
-        "pattern": "symbol-name-mismatch",
+        "pattern": "Table vs. sample key name conflicts",
         "kind": "TEMPLATE_LINEAGE_SPREAD",
         "cases": 2,
         "drafted": 2,
-        "caseIds": [
-          "F-816cbd787dd6",
-          "ADHOC-DW15-GETCONFIG"
+        "examples": [
+          "DataWedge 15.0 Get Config",
+          "DataWedge 15.0 Cordova Intent"
         ]
       },
       {
-        "pattern": "direction-field-conflict",
+        "pattern": "Upload vs. source field wording",
         "kind": "TEMPLATE_LINEAGE_SPREAD",
         "cases": 2,
         "drafted": 2,
-        "caseIds": [
-          "F-2f8448b6c8e2",
-          "F-5664d4a06369"
+        "examples": [
+          "StageNow 5.14 File Manager Target URI",
+          "StageNow 5.14 SFTP Download"
         ]
       }
     ],
-    "honestCorrection": "5 genuine NO_CHANGE controls (F-d3757e96cb4c, F-1eeb6f405bc6, ADHOC-DW15-GETACTIVE, ADHOC-DW15-GETVER, and honestly reclassified ADHOC-DW15-SOFTSCAN: softscantrigger/ verified clean; raw waveD attached sibling getprofileslist/#returnvalues DOC-07ebc3-0, reclassified to NO_CHANGE_CANDIDATE/cross-page-sibling-bleed with draft cleared)."
+    "honestCorrection": "5 already-clear guides were honestly kept unchanged (including DataWedge Soft Scan Trigger after our review caught a false-positive citation from a neighboring API page and cleared its draft). 3 questions were held for missing device or OS details, and 2 timed out cleanly for retry."
   },
   "honestLimits": {
     "snapshotDate": "2026-10-26",
@@ -224,6 +291,10 @@
     "forumUrlsCaptured": 2886,
     "forumArticlesOk": 2870,
     "forumScreened": 2852,
+    "forumReaderPages": 2922,
+    "forumReaderExclusions": 40,
+    "forumDistinctBodyHashes": 2850,
+    "forumFunnelNote": "Oct 26 offline forum reader saved 2,922 topic pages (40 exclusions logged separately); Nov 26 strict extraction checked 2,886 capture records (2,870 OK articles, 16 capture failures) and admitted 2,852 unique author-question IDs (2,850 distinct body hashes; 16 no unique body, 1 empty, 1 duplicate).",
     "deviceValidation": "NOT_RUN",
     "hardwareTestedLabel": "0 / 57 hardware-tested",
     "outcomeA": "NOT_RUN",
@@ -369,22 +440,22 @@
     "uncheckedDec11": [
       {
         "id": "ZF-d19627eb162c4aee",
-        "title": "Notify — Notify api and tc21",
+        "title": "Notify — Notify API and TC21",
         "docsUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/notify/#resultcodes"
       },
       {
         "id": "ZF-9654d98532d21b1d",
-        "title": "Import Config — Import datawedge profile intent",
+        "title": "Import Config — Import DataWedge profile intent",
         "docsUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/importconfig/"
       },
       {
         "id": "ZF-152088f63120d0f2",
-        "title": "SET_CONFIG — Problem receiving broadcast intent tc21 and datawedge 13",
+        "title": "SET_CONFIG — Problem receiving broadcast intent TC21 and DataWedge 13",
         "docsUrl": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/#plugin_configbundle"
       },
       {
         "id": "ZF-309748b7f64d03ca",
-        "title": "Scanner Input Plug-in — Datawedge control when fast pauseresume power button",
+        "title": "Scanner Input Plug-in — DataWedge control when fast pause/resume power button",
         "docsUrl": "https://techdocs.zebra.com/datawedge/11-0/guide/api/scannerinputplugin/"
       },
       {

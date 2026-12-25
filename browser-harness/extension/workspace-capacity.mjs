@@ -28,11 +28,23 @@ export async function readBrowserCapacity(storageManager,local){
  }catch{}
  return {origin,checkpoint};
 }
+export function formatHumanBytes(bytes) {
+ const n=Number(bytes);
+ if(!Number.isFinite(n)||n<0)return 'not available';
+ if(n<1024)return `${Math.round(n)} B`;
+ if(n<1024*1024)return `${(n/1024).toFixed(1)} KB`;
+ if(n<1024*1024*1024)return `${(n/(1024*1024)).toFixed(1)} MB`;
+ return `${(n/(1024*1024*1024)).toFixed(1)} GB`;
+}
 export function browserCapacityText({origin,checkpoint}){
- const show=x=>x?x.usageBytes.toLocaleString('en-US')+' / '+x.quotaBytes.toLocaleString('en-US')+' bytes':'not available';
+ const show=x=>{
+  if(!x||!Number.isFinite(x.usageBytes)||!Number.isFinite(x.quotaBytes)||x.quotaBytes<=0)return 'not available';
+  const pct=(x.usageBytes/x.quotaBytes)*100;
+  const pctLabel=pct>0&&pct<1?'<1%':`${Math.round(pct)}%`;
+  return `${formatHumanBytes(x.usageBytes)} of ${formatHumanBytes(x.quotaBytes)} (${pctLabel})`;
+ };
  return [
-  'Browser-origin estimate (approximate; includes IndexedDB): '+show(origin),
-  'Chrome local-storage accounting: '+show(checkpoint),
-  'These measurements do not certify capacity for the complete corpus; application receipt limits remain separate.'
+  'Browser storage used: '+show(origin),
+  'Settings storage used: '+show(checkpoint),
  ].join('\n');
 }

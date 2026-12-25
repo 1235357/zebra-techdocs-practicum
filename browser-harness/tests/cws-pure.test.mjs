@@ -45,7 +45,7 @@ const BANNED_NEON_HEXES = [
 
 function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, '1.0.1');
   assert.equal(manifest.default_locale, 'en');
   assert.equal(manifest.name, '__MSG_extensionName__');
   assert.equal(manifest.description, '__MSG_extensionDescription__');
@@ -161,7 +161,7 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v1.0.0-cws.zip') && fs.existsSync(zipA), `Expected v1.0.0 CWS Pure ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v1.0.1-cws.zip') && fs.existsSync(zipA), `Expected v1.0.1 CWS Pure ZIP: ${zipA}`);
     assert.ok(fs.existsSync(path.join(scratchA, 'SHA256SUMS')), 'Expected SHA256SUMS alongside CWS ZIP');
 
     const shaA = crypto.createHash('sha256').update(fs.readFileSync(zipA)).digest('hex');
@@ -193,7 +193,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
   fs.mkdirSync(unpacked, { recursive: true });
 
   try {
-    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v1.0.0-cws.zip\n';
+    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v1.0.1-cws.zip\n';
     fs.writeFileSync(path.join(scratchA, 'SHA256SUMS'), sentinelSums, 'utf8');
 
     const script = path.join(harnessRoot, 'scripts', 'build_cws_release.py');
@@ -208,7 +208,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v1.0.0-firefox.zip') && fs.existsSync(zipA), `Expected v1.0.0 Firefox ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v1.0.1-firefox.zip') && fs.existsSync(zipA), `Expected v1.0.1 Firefox ZIP: ${zipA}`);
 
     // --firefox must NOT clobber existing SHA256SUMS or create one in scratchB
     assert.equal(fs.readFileSync(path.join(scratchA, 'SHA256SUMS'), 'utf8'), sentinelSums);

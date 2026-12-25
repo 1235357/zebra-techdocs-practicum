@@ -464,7 +464,7 @@ test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisio
   assert.equal(standby.curvedLinks.filter((l) => l.kind === 'product').length, 6);
   assert.ok(standby.curvedLinks.every((l) => l.activePulse === false));
 
-  // NEEDS_ENGINEERING_CHECK reviewer override maps effectiveDisposition -> UNRESOLVED and gates Copy Reply everywhere
+  // NEEDS_ENGINEERING_CHECK keeps doc-fix classification, diffs, and counts intact with pendingEngCheck: true
   const overridden = cloneBuiltinShowcaseRun();
   overridden.humanReviews.push({
     seq: 1,
@@ -475,18 +475,32 @@ test('formatHumanEditionLabel, formatPlainVerificationNote, curvedLinks, revisio
   });
   const ovBrief = buildExecutiveBriefViewModel(overridden);
   const ovRow = ovBrief.caseRows.find((r) => r.caseId === 'SHOW-SN-FILEMGR');
-  assert.equal(ovRow.hasVerifiedCitations, false);
-  assert.equal(ovRow.copyableCitedReply, null);
-  assert.equal(ovBrief.readyReplyCount, 4);
+  assert.equal(ovRow.pendingEngCheck, true);
+  assert.equal(ovRow.hasVerifiedCitations, true);
+  assert.ok(ovRow.copyableCitedReply);
+  assert.equal(ovBrief.readyReplyCount, 5);
 
   const ovGraph = buildKnowledgeUniverseGraph(overridden);
   const ovNode = ovGraph.nodes.find((n) => n.id === 'case:SHOW-SN-FILEMGR');
-  assert.equal(ovNode.hasVerifiedCitations, false);
-  assert.equal(ovNode.copyableCitedReply, null);
-  assert.equal(ovNode.revisionDiff, null);
+  assert.ok(ovNode.revisionDiff, 'NEEDS_ENGINEERING_CHECK must preserve Before -> After revisionDiff');
 
   const ovHtml = buildHarnessEditorialHtmlReport(overridden);
-  assert.ok(ovHtml.includes('4 / 6'));
+  assert.ok(ovHtml.includes('5 / 6'));
+
+  // DEFER_INSUFFICIENT (Needs More Info) maps effectiveDisposition -> UNRESOLVED and gates Copy Reply
+  const deferred = cloneBuiltinShowcaseRun();
+  deferred.humanReviews.push({
+    seq: 2,
+    caseId: 'SHOW-SN-FILEMGR',
+    decision: 'DEFER_INSUFFICIENT',
+    note: 'Missing exact device build.',
+    timestamp: '2026-12-23T01:05:00.000Z',
+  });
+  const defBrief = buildExecutiveBriefViewModel(deferred);
+  const defRow = defBrief.caseRows.find((r) => r.caseId === 'SHOW-SN-FILEMGR');
+  assert.equal(defRow.hasVerifiedCitations, false);
+  assert.equal(defRow.copyableCitedReply, null);
+  assert.equal(defBrief.readyReplyCount, 4);
 
   // EXP-m1: buildHarnessEditorialHtmlReport validates proposedRevisionDraft.targetUrl via validateSafeTechDocsHyperlink
   const unsafeRun = cloneBuiltinShowcaseRun();

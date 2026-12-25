@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v1.0.0 -->
+<!-- Zebra TechDocs Assistant v1.0.1 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -101,8 +101,8 @@
             </div>
           </section>
 
-          <details id="setup-strip-details" class="setup-strip-wrap" open>
-            <summary id="setup-strip-summary" class="setup-strip-summary">Quick Start: 3 Steps</summary>
+          <details id="setup-strip-details" class="setup-strip-wrap">
+            <summary id="setup-strip-summary" class="setup-strip-summary">Quick Start: 3 Steps · Try no-key preview or connect AI key</summary>
             <ol id="setup-onboarding-strip" class="setup-onboarding-strip" aria-label="First-run setup checklist">
               <li class="setup-step" id="setup-step-1" data-done="false">
                 <span class="setup-step-badge" id="setup-step-1-badge">1</span>
@@ -201,25 +201,6 @@
               <!-- MODE 2: AUDIT FORUM POSTS -->
               <section id="batch-audit-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-batch" hidden>
                 <div class="field-group">
-                  <span class="field-label">Sample Studies (No Key Required to Preview)</span>
-                  <div class="btn-row">
-                    <button id="btn-load-showcase" class="btn-sm" type="button">Explore 6-Case Verified Study</button>
-                    <button id="btn-load-swarm-preview-batch" class="btn-sm" type="button">Preview 20-Case Team Audit</button>
-                    <button id="btn-load-public-pack" class="btn-sm" type="button">Run 10-Post Zebra Sample Study</button>
-                    <button id="btn-load-zero-url-scout" class="btn-ok btn-sm" type="button">Auto-Discover Sample (4 Posts)</button>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <span class="field-label">From Your Open Browser Tabs</span>
-                  <div class="btn-row">
-                    <button id="btn-capture-forum-tab" class="btn-sm" type="button">Add Open Forum Post</button>
-                    <button id="btn-discover-forum-links" class="btn-sm" type="button">Find Links on Open Page</button>
-                    <button id="btn-capture-techdocs-tab" class="btn-sm" type="button">Check Open Guide</button>
-                  </div>
-                </div>
-
-                <div class="field-group">
                   <label class="field-label" for="input-forum-urls">Public Forum URLs (one per line)</label>
                   <textarea id="input-forum-urls" rows="3" placeholder="https://developer.zebra.com/content/..."></textarea>
                   <div id="url-upload-dropzone" class="url-dropzone" role="region" aria-label="Upload CSV or TXT URL list">
@@ -231,13 +212,34 @@
                 </div>
 
                 <div class="field-group">
-                  <span class="field-label">Zebra Products</span>
-                  <div id="product-chips" class="product-chips"></div>
+                  <span class="field-label">From Your Open Browser Tabs</span>
+                  <div class="btn-row">
+                    <button id="btn-capture-forum-tab" class="btn-sm" type="button">Add Open Forum Post</button>
+                    <button id="btn-discover-forum-links" class="btn-sm" type="button">Find Links on Open Page</button>
+                    <button id="btn-capture-techdocs-tab" class="btn-sm" type="button">Check Open Guide</button>
+                  </div>
                 </div>
 
+                <details id="details-sample-studies" class="sample-disclosure">
+                  <summary>Try a built-in sample study (no AI key needed)</summary>
+                  <div class="sample-disclosure-body">
+                    <div class="btn-row">
+                      <button id="btn-load-showcase" class="btn-sm" type="button">Explore 6-Case Verified Study</button>
+                      <button id="btn-load-swarm-preview-batch" class="btn-sm" type="button">Preview 20-Case Team Audit</button>
+                      <button id="btn-load-public-pack" class="btn-sm" type="button">Run 10-Post Zebra Sample Study</button>
+                      <button id="btn-load-zero-url-scout" class="btn-ok btn-sm" type="button">Auto-Discover Sample (4 Posts)</button>
+                    </div>
+                  </div>
+                </details>
+
                 <details id="details-advanced-scope" class="advanced-details">
-                  <summary>Official guide links &amp; scan limits</summary>
+                  <summary>Products, guide links &amp; scan limits</summary>
                   <div class="advanced-details-body">
+                    <div class="field-group">
+                      <span class="field-label">Zebra Products</span>
+                      <div id="product-chips" class="product-chips"></div>
+                    </div>
+
                     <div class="field-group">
                       <label class="field-label" for="input-goal">Analysis Goal</label>
                       <input id="input-goal" type="text" aria-describedby="err-goal" value="Compare public Zebra developer questions against matching official TechDocs guides, draft verified replies, identify recurring documentation gaps, and keep guides unchanged when published documentation is already clear.">
@@ -363,6 +365,8 @@
               <div class="panel-head">
                 <h2 class="studio-h2">Live Progress &amp; Knowledge Map</h2>
                 <div class="btn-row">
+                  <button id="btn-console-size-balanced" class="btn-sm btn-ghost" type="button" data-console-preset="46" title="Balanced split">Balanced</button>
+                  <button id="btn-console-size-map" class="btn-sm btn-ghost" type="button" data-console-preset="34" title="Larger Live Map">Wide Map</button>
                   <button id="btn-restore-console-left" class="btn-sm btn-ghost" type="button" hidden>Show Ask Panel</button>
                   <button id="btn-collapse-console-right" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="live-universe-card" aria-label="Collapse Live Progress panel">Collapse</button>
                   <div id="run-transport-row" class="btn-row" hidden>
@@ -525,7 +529,7 @@
             <div class="panel-head">
               <h2 id="heading-patterns-export" class="studio-h2">Executive Brief &amp; Ready Edits</h2>
               <div class="btn-row">
-                <button id="btn-download-patch-bundle" class="btn-sm" type="button" disabled>Download Consolidated Patch Bundle (.md)</button>
+                <button id="btn-download-patch-bundle" class="btn-sm" type="button" disabled title="Exports proposed TechDocs wording edits only (replies stay in CSV/Markdown/HTML)">Download Doc Fixes Bundle (.md)</button>
                 <button id="btn-print-pdf-brief" class="btn-primary btn-sm" type="button" disabled>Print / Save PDF Brief</button>
                 <button id="btn-maximize-summary" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
               </div>
@@ -758,7 +762,7 @@
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.0.0</span>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.0.1</span>
               </div>
 
               <p class="muted">

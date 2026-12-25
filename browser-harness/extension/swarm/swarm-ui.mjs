@@ -152,6 +152,9 @@ export function buildMemberHelperTree(members = []) {
 
   const ordered = [];
   const visited = new Set();
+  const naturalCmp = (a, b) => String(a?.name || '').localeCompare(String(b?.name || ''), undefined, { numeric: true });
+  roots.sort(naturalCmp);
+  for (const arr of childrenByParent.values()) arr.sort(naturalCmp);
   const walk = (member, depth, parentName) => {
     if (!member || visited.has(member.name)) return;
     visited.add(member.name);
@@ -174,22 +177,54 @@ export function buildMemberHelperTree(members = []) {
 }
 
 function buildEvidenceCardPreviewSvg(sn, doc) {
+  const truncateWord = (str, max) => {
+    const clean = String(str || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= max) return clean;
+    const cut = clean.slice(0, max);
+    const sp = cut.lastIndexOf(' ');
+    return `${(sp >= Math.floor(max * 0.55) ? cut.slice(0, sp) : cut).replace(/[\s.,;:/—–-]+$/, '')}…`;
+  };
+  const rawTitle = String(sn?.title || 'Finding').replace(/\s+/g, ' ').trim();
+  const cleanTitle = truncateWord(rawTitle.replace(/\b(?:ADHOC-[A-Za-z0-9_-]+|F-[0-9a-f]{6,16})\b/gi, 'TechDocs Check'), 30);
+  const kind = String(sn?.kind || 'evidence_diff');
+  const accent = kind === 'draft_held'
+    ? 'var(--status-warn, #7d5612)'
+    : (kind === 'already_clear' || kind === 'no_change')
+    ? 'var(--status-ok, #155e4a)'
+    : 'var(--status-danger, #9e3b28)';
+  const softBg = kind === 'draft_held'
+    ? 'var(--status-warn-bg, #f8f3e7)'
+    : (kind === 'already_clear' || kind === 'no_change')
+    ? 'var(--status-ok-bg, #edf6f3)'
+    : 'var(--status-danger-bg, #faf1ef)';
+  const statusLbl = kind === 'draft_held'
+    ? 'Held · Check'
+    : (kind === 'already_clear' || kind === 'no_change')
+    ? 'Clear'
+    : 'Doc Fix';
+  const prodMatch = rawTitle.match(/\b(DataWedge|StageNow|Enterprise\s+Browser|EMDK|EHS|Enterprise\s+Home\s+Screen)(?:\s+\d+(?:\.\d+)*)?/i);
+  const pillText = prodMatch ? prodMatch[0].slice(0, 18) : (sn?.edition ? String(sn.edition).slice(0, 18) : 'TechDocs');
+  const rawExcerpt = String(sn?.excerpt || sn?.afterSummary || sn?.beforeSummary || sn?.after || sn?.before || 'Linked to verified team board finding.')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*EXTRA NAME:[\s\S]*$/i, '')
+    .trim();
+  const excerpt = truncateWord(rawExcerpt, 38);
+  const pillW = Math.max(46, Math.min(96, pillText.length * 4.8 + 12));
+
   const svg = makeSvgEl('svg', {
     class: 'swarm-snapshot-svg-thumb',
     viewBox: '0 0 180 72',
     role: 'img',
-    'aria-label': `Evidence card preview for ${String(sn?.title || 'finding')}`,
+    'aria-label': `Evidence card preview for ${cleanTitle}`,
   }, null, doc);
-  svg.appendChild(makeSvgEl('rect', { x: '1', y: '1', width: '178', height: '70', rx: '6', fill: 'var(--swarm-elevated)', stroke: 'var(--swarm-line-ui)', 'stroke-width': '1' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '10', y: '10', width: '68', height: '6', rx: '3', fill: 'var(--text-muted)', opacity: '0.45' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '10', y: '24', width: '74', height: '38', rx: '4', fill: 'var(--status-danger-bg, #faf1ef)' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '16', y: '32', width: '56', height: '4', rx: '2', fill: 'var(--status-danger, #9e3b28)', opacity: '0.72' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '16', y: '41', width: '48', height: '4', rx: '2', fill: 'var(--status-danger, #9e3b28)', opacity: '0.45' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '16', y: '50', width: '36', height: '4', rx: '2', fill: 'var(--status-danger, #9e3b28)', opacity: '0.35' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '94', y: '24', width: '76', height: '38', rx: '4', fill: 'var(--status-ok-bg, #edf6f3)' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '100', y: '32', width: '60', height: '4', rx: '2', fill: 'var(--status-ok, #155e4a)', opacity: '0.75' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '100', y: '41', width: '52', height: '4', rx: '2', fill: 'var(--status-ok, #155e4a)', opacity: '0.5' }, null, doc));
-  svg.appendChild(makeSvgEl('rect', { x: '100', y: '50', width: '40', height: '4', rx: '2', fill: 'var(--status-ok, #155e4a)', opacity: '0.38' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '1', y: '1', width: '178', height: '70', rx: '6', fill: 'var(--paper, #fffefa)', stroke: 'var(--swarm-line-ui, #aba9a4)', 'stroke-width': '1' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '1', y: '1', width: '5', height: '70', rx: '2', fill: accent }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '12', y: '9', width: String(pillW), height: '14', rx: '7', fill: softBg }, null, doc));
+  svg.appendChild(makeSvgEl('text', { x: '18', y: '19', 'font-size': '7.4', 'font-weight': '700', fill: accent, 'font-family': 'var(--font-mono)' }, pillText, doc));
+  svg.appendChild(makeSvgEl('text', { x: '170', y: '19', 'text-anchor': 'end', 'font-size': '7', 'font-weight': '700', fill: accent, 'font-family': 'var(--font-mono)' }, statusLbl, doc));
+  svg.appendChild(makeSvgEl('text', { x: '12', y: '39', 'font-size': '8.8', 'font-weight': '700', fill: 'var(--ink, #181715)', 'font-family': 'var(--font-sans)' }, cleanTitle, doc));
+  svg.appendChild(makeSvgEl('line', { x1: '12', y1: '46', x2: '168', y2: '46', stroke: 'var(--line-subtle, #d8d6d2)', 'stroke-width': '0.8' }, null, doc));
+  svg.appendChild(makeSvgEl('text', { x: '12', y: '60', 'font-size': '7.1', fill: 'var(--text-muted, #585653)', 'font-family': 'var(--font-sans)' }, excerpt, doc));
   return svg;
 }
 
@@ -197,7 +232,8 @@ const SAFE_DATA_IMAGE_THUMB_RE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0
 
 function computeMemberLastPostStats(member, messages) {
   const name = String(member?.name || '');
-  let maxSeq = Number(member?.last_post_seq) || 0;
+  const isForked = String(member?.swarm_id || '').startsWith('fork-');
+  let maxSeq = isForked ? 0 : (Number(member?.last_post_seq) || 0);
   let postCount = 0;
   if (Array.isArray(messages)) {
     for (const m of messages) {
@@ -249,8 +285,42 @@ const SWARM_ENUM_DISPLAY = Object.freeze([
   [/\btemplate-lineage\s+spread\b/gi, 'shared source template'],
   [/\bHTTP\s+200\s+edition-bound\b/gi, 'exact edition verified'],
   [/(^|[\s(])#(\d{1,5})(?=[\s).,;:!?]|$)/g, '$1'],
-  [/\b(?:ADHOC-real-|ADHOC-sample-|SHOW-)[A-Za-z0-9_-]+/gi, 'question'],
+  [/\b(?:ADHOC-real-|ADHOC-sample-|ADHOC-DW15-|ADHOC-DW-LIVE-|SHOW-)[A-Za-z0-9_-]+/gi, 'TechDocs API check'],
   [/\bF-[0-9a-f]{6,16}\b/gi, 'forum question'],
+  [/\[done\]\s*Wave\s+[A-Z0-9]+\s+complete\s*[—–-]\s*/gi, 'Batch complete — '],
+  [/\[done\]\s*/gi, ''],
+  [/\bWave\s+[A-Z0-9]+\b/gi, 'Audit batch'],
+  [/\bclean\s+live\s+waves\b/gi, 'audit batches'],
+  [/\bEXACT_EDITION\b/g, 'exact edition'],
+  [/\bversion-edition-mismatch\b/gi, 'version/edition mismatch'],
+  [/\bPARTIAL\s+answerability\b/gi, 'partial answer'],
+  [/\s*after\s+blind\s+verification\s*\+\s*paired\s+#review\s+debates;\s*writer\s+drafts\s+posted;?/gi, ' (double-checked by independent verifier; draft edits ready).'],
+  [/\(cause\s+category\s+([^,)]+),\s*target\s+section\s+null,\s*edition\s+"Reported\s+([^"]+)"\)/gi, '($2 · $1)'],
+  [/\(cause\s+category\s+([^,)]+),\s*target\s+section\s+([^,)]+),\s*edition\s+"Reported\s+([^"]+)"\)/gi, '($3 · #$2 · $1)'],
+  [/\btarget\s+section\s+null\b/gi, 'page-level scope'],
+  [/\btarget\s+section\s+returnvalues\b/gi, 'Return Values section'],
+  [/\bBudget(?:\s+used)?:\s*\d+\/\d+\s*LLM\s+calls\.?/gi, ''],
+  [/\bverifier-2\s+shard\b/gi, 'post-barrier peer review'],
+  [/\bverifier\s+shard\b/gi, 'independent reviewers'],
+  [/\bPaired\s+post-barrier\s+debate\s+for\s+([^.(]+?)\s*\(post-barrier\s+peer\s+review\)/gi, 'Peer review debate for $1'],
+  [/\s*\(candidates=\d+\)/gi, ''],
+  [/\bSummary\s*\(authoritative;\s*full\s*drafts\s*in\s*full\s*written\s*report\):/gi, 'Batch Summary:'],
+  [/\bcause\s+category\b/gi, 'issue type'],
+  [/\bquarantined\b/gi, 'held for quote check'],
+  [/\bcaseId\b/gi, 'case'],
+  [/\bBarrier\s+cleared\b/gi, 'Review checkpoint reached'],
+  [/\bSpawning\s+writer\s+and\s+patterns\s+workers\b/gi, 'Starting draft summary'],
+  [/\bUNRESOLVED\s*\(needs\s+device\s+or\s+version\s+details,\s*no\s+claims\)/gi, 'Needs device details'],
+  [/\bno\s+RECEIVER_EXPORTED\s+citation\s+fabricated\b/gi, 'no unsupported Android flag claimed'],
+  [/\bMAUI-family\s+claims\s+treated\s+as\s+diagnostic\s+leads\s+only\b/gi, 'MAUI notes treated as leads only'],
+  [/\bReported\s+stagenow\b/gi, 'StageNow'],
+  [/\bReported\s+datawedge\b/gi, 'DataWedge'],
+  [/\bReported\s+enterprise\s+browser\b/gi, 'Enterprise Browser'],
+  [/\bReported\s+emdk\b/gi, 'EMDK'],
+  [/\bReported\s+ehs\b/gi, 'Enterprise Home Screen'],
+  [/@?case-(\d+)\.\.(\d+)/gi, (_m, a, b) => `cases ${Math.min(Number(a), Number(b))}–${Math.max(Number(a), Number(b))}`],
+  [/\bNuget\b/g, 'NuGet'],
+  [/\bGetScanStat\b/g, 'GetScannerStatus'],
   [/\b(?:list_doc_sections|search_doc_sections|read_doc_section)\b/gi, 'official guide lookup'],
   [/\b(?:post_message|read_board|update_plan|swarm_wait|write_scratchpad|read_scratchpad)\b/gi, 'team update'],
   [/\b(?:caseDone|verifierDone|docsDone|scoutDone|patternsDone)\b/gi, 'check complete'],
@@ -302,9 +372,10 @@ export function formatSwarmDisplayText(text, { raw = false } = {}) {
   const s = String(text ?? '');
   if (!s) return '';
   if (raw) return s;
-  // Preserve URLs and fenced/inline code tokens verbatim while sanitizing surrounding prose
+  // Normalize "(Fork #6)" → "(Fork from #6)" and preserve Fork labels, URLs, and code tokens verbatim
+  const normalized = s.replace(/\(Fork\s+#(\d+)\)/gi, '(Fork from #$1)');
   const preserved = [];
-  const masked = s.replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`]+`|https?:\/\/[^\s<>()"']+)/gi, (tok) => {
+  const masked = normalized.replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`]+`|https?:\/\/[^\s<>()"']+|Fork(?:ed)?\s+from\s+#\d+)/gi, (tok) => {
     const idx = preserved.push(tok) - 1;
     return `\uE000KEEP${idx}\uE001`;
   });
@@ -312,6 +383,8 @@ export function formatSwarmDisplayText(text, { raw = false } = {}) {
   for (const [re, rep] of SWARM_ENUM_DISPLAY) {
     out = out.replace(re, rep);
   }
+  // Collapse exact duplicate semicolon-separated phrases (e.g. repeated "forum question (...); forum question (...)")
+  out = out.replace(/([^;\n]{12,160})(?:\s*;\s*\1)+/gi, '$1');
   out = out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   return out.replace(/\uE000KEEP(\d+)\uE001/g, (_m, i) => preserved[Number(i)] || '');
 }
@@ -679,6 +752,8 @@ function extractOverviewSnapshots(snapshot, messages) {
       afterSummary: String(sn.afterSummary || ''),
       before: String(sn.beforeExcerpt || sn.before || sn.originalExcerpt || ''),
       after: String(sn.afterExcerpt || sn.after || sn.proposedWording || sn.note || sn.summary || ''),
+      excerpt: String(sn.excerpt || ''),
+      kind: String(sn.kind || 'evidence_diff'),
       statusLabel: String(sn.statusLabel || ''),
       time: String(sn.time || sn.timestamp || ''),
     });
@@ -1037,7 +1112,7 @@ export function computeMentionGraphEdges(messages, members, upToSeq, snapshot = 
     if (a.isCoordinator !== b.isCoordinator) return a.isCoordinator ? -1 : 1;
     if (a.name === 'user' || b.name === 'user') return a.name === 'user' ? -1 : 1;
     if (a.isWatchdog !== b.isWatchdog) return a.isWatchdog ? 1 : -1;
-    return a.name.localeCompare(b.name);
+    return a.name.localeCompare(b.name, undefined, { numeric: true });
   });
 
   // Clean layered topological layout (Coordinator top → Workers middle → Verifiers & Checks bottom)
@@ -1065,7 +1140,7 @@ export function computeMentionGraphEdges(messages, members, upToSeq, snapshot = 
   const topY = 66;
   const workerStartY = 166;
   const bottomY = workerStartY + workerRows * 76 + 34;
-  const viewHeight = Math.max(360, bottomY + 72);
+  const viewHeight = Math.max(420, bottomY + 100);
 
   placeRow(coordNodes, topY, viewWidth, 180);
   placeRow(workerNodes, workerStartY, viewWidth, 148);
@@ -1224,6 +1299,7 @@ export function createSwarmUiController({
 } = {}) {
   const uiState = {
     snapshot: null,
+    parentSnapshotBeforeFork: null,
     readOnly: false,
     sidePanelOpen: true,
     leftPanelCollapsed: false,
@@ -1834,8 +1910,9 @@ export function createSwarmUiController({
     }
     const newSnap = res.data?.snapshot;
     if (newSnap) {
+      uiState.parentSnapshotBeforeFork = uiState.snapshot;
       applyNewSnapshot(newSnap, { forceReadOnly: false });
-      setFeedback(`Forked into new isolated Swarm session from post ${seqNum}.`, 'ok');
+      setFeedback(`Forked into new isolated Swarm session from post #${seqNum}.`, 'ok');
     }
     return res;
   };
@@ -2514,6 +2591,21 @@ export function createSwarmUiController({
     forkOriginBadge.id = 'swarm-fork-origin-badge';
     forkOriginBadge.hidden = true;
     titleGroup.appendChild(forkOriginBadge);
+    const returnOrigBtn = makeEl('button', 'btn-sm btn-ghost swarm-fork-return-btn', '← Back to original run', doc);
+    returnOrigBtn.id = 'swarm-btn-return-original';
+    returnOrigBtn.type = 'button';
+    returnOrigBtn.hidden = true;
+    returnOrigBtn.addEventListener('click', () => {
+      if (uiState.parentSnapshotBeforeFork) {
+        const orig = uiState.parentSnapshotBeforeFork;
+        uiState.parentSnapshotBeforeFork = null;
+        applyNewSnapshot(orig, { forceReadOnly: Boolean(orig.read_only || orig.readOnly) });
+        setFeedback('Returned to original run.', 'ok');
+      } else {
+        triggerPreviewRecorded();
+      }
+    });
+    titleGroup.appendChild(returnOrigBtn);
     topRow.appendChild(titleGroup);
 
     const headerRight = makeEl('div', 'swarm-header-right', null, doc);
@@ -2851,6 +2943,7 @@ export function createSwarmUiController({
       shell,
       titleEl,
       forkOriginBadge,
+      returnOrigBtn,
       liveInd,
       liveDot,
       liveLabel,
@@ -2973,8 +3066,10 @@ export function createSwarmUiController({
       if (forkedFrom && Number(forkedFrom.seq) > 0) {
         refs.forkOriginBadge.textContent = `Forked from #${forkedFrom.seq}`;
         refs.forkOriginBadge.hidden = false;
+        if (refs.returnOrigBtn) refs.returnOrigBtn.hidden = false;
       } else {
         refs.forkOriginBadge.hidden = true;
+        if (refs.returnOrigBtn) refs.returnOrigBtn.hidden = true;
       }
     }
 
@@ -3174,6 +3269,12 @@ export function createSwarmUiController({
           if (m.isAutomatedCheck === true || isAutomatedCheckMember(m.agent) || m.agent === 'monitor') return false;
           if (m.agent === 'user') return true;
           if (m.agent === 'coordinator') {
+            if (!uiState.raw) {
+              const ch = String(m.channel || 'main');
+              if (ch !== 'main') return false;
+              const rawTxt = String(m.text || '');
+              if (/@monitor\s+the\s+stall\s+alert|spawned\s+as\s+blind\s+shard|quarantined|caseId|Barrier\s+cleared|Spawning\s+writer|Spawned\s+@case|Pass\s+1\s+barrier|paired\s+#review|verifier-2\s+shard/i.test(rawTxt)) return false;
+            }
             if (typeof m.summaryText === 'string' && m.summaryText.trim()) return true;
             return !RAW_DISPATCH_PROMPT_RE.test(String(m.text || ''));
           }
@@ -3213,7 +3314,7 @@ export function createSwarmUiController({
         const card = makeEl('article', `swarm-convo-msg${isUser ? ' is-user' : (isDm ? ' is-dm' : ' is-coordinator')}`, null, doc);
         const head = makeEl('div', 'swarm-convo-msg-head', null, doc);
         head.appendChild(makeEl('strong', '', isUser ? 'You' : (isDm ? `Private DM → @${m.target}` : 'Coordinator'), doc));
-        if (m.seq) head.appendChild(makeEl('span', 'mono-val', `#${m.seq}`, doc));
+        if (m.seq && (uiState.raw || uiState.devMode)) head.appendChild(makeEl('span', 'mono-val', `#${m.seq}`, doc));
         if (m.time) head.appendChild(makeEl('span', 'mono-val', String(m.time), doc));
         card.appendChild(head);
         const body = makeEl('div', 'swarm-convo-msg-body', null, doc);
@@ -3287,12 +3388,18 @@ export function createSwarmUiController({
       const empty = makeEl('div', 'swarm-empty-state', null, doc);
       empty.appendChild(makeEl('span', 'swarm-goal-eyebrow', 'GOAL', doc));
       empty.appendChild(makeEl('h3', 'swarm-goal-title', 'Ready for multi-agent verification', doc));
-      empty.appendChild(makeEl('p', 'swarm-goal-sub', 'Launch a live Swarm run from Ask & Audit, import a 4-file bundle, or open the recorded preview from the menu.', doc));
+      empty.appendChild(makeEl('p', 'swarm-goal-sub', 'Launch a live team audit from Ask & Audit, import a saved audit archive, or preview the recorded 20-case study.', doc));
       const actions = makeEl('div', 'btn-row', null, doc);
       const startBtn = makeEl('button', 'btn-primary btn-sm', 'Start Live Swarm Audit', doc);
       startBtn.type = 'button';
       startBtn.addEventListener('click', () => onStartNewAudit?.());
       actions.appendChild(startBtn);
+      if (RECORDED_SWARM_AVAILABLE) {
+        const previewEmptyBtn = makeEl('button', 'btn-sm', 'Preview Recorded Swarm', doc);
+        previewEmptyBtn.type = 'button';
+        previewEmptyBtn.addEventListener('click', () => triggerPreviewRecorded());
+        actions.appendChild(previewEmptyBtn);
+      }
       empty.appendChild(actions);
       panel.appendChild(empty);
       return;
@@ -3363,7 +3470,17 @@ export function createSwarmUiController({
     goalCard.setAttribute('aria-label', 'Swarm Goal');
     goalCard.appendChild(makeEl('span', 'swarm-goal-eyebrow', 'GOAL', doc));
     goalCard.appendChild(makeEl('h3', 'swarm-goal-title', formatSwarmDisplayText(model.goalTitle, { raw: uiState.raw }), doc));
-    goalCard.appendChild(makeEl('p', 'swarm-goal-sub', formatSwarmDisplayText(model.goalSubtitle, { raw: uiState.raw }), doc));
+    const forkedGoalSeq = Number(uiState.snapshot?.meta?.forkedFrom?.seq || uiState.snapshot?.anchor?.forked_from_seq || 0);
+    goalCard.appendChild(
+      makeEl(
+        'p',
+        'swarm-goal-sub',
+        forkedGoalSeq > 0
+          ? `Forked checkpoint at post #${forkedGoalSeq} (${messages.length} board ${messages.length === 1 ? 'post' : 'posts'} shown).`
+          : formatSwarmDisplayText(model.goalSubtitle, { raw: uiState.raw }),
+        doc
+      )
+    );
     panel.appendChild(goalCard);
 
     // 1b. CrewAI AMP-style Single-Row Execution Timeline (Intake → Audits → Verification → Drafts & Patterns)
@@ -3428,14 +3545,29 @@ export function createSwarmUiController({
     const gHead = makeEl('div', 'swarm-gantt-head', null, doc);
     gHead.appendChild(makeEl('span', 'swarm-goal-eyebrow', 'PARALLEL TIMELINE', doc));
     if (gantt.spans.length > 0) {
+      const totalSec = gantt.totalWallMs / 1000;
+      const wallLabel = totalSec >= 60
+        ? `${Math.floor(totalSec / 60)}m ${Math.round(totalSec % 60)}s`
+        : `${totalSec.toFixed(1)}s`;
       gHead.appendChild(
         makeEl(
           'span',
           'mono-val swarm-gantt-summary',
-          `Wall ${(gantt.totalWallMs / 1000).toFixed(1)}s · ${gantt.lanes.length} lanes · ${gantt.totalTokens.toLocaleString()} tok${gantt.bottleneckSpan ? ` · Slowest: @${gantt.bottleneckSpan.memberName} (${(gantt.bottleneckSpan.durationMs / 1000).toFixed(1)}s)` : ''}`,
+          `Wall ${wallLabel} · ${gantt.lanes.length} lanes · ${gantt.totalTokens.toLocaleString()} tokens${gantt.bottleneckSpan ? ` · Slowest: @${gantt.bottleneckSpan.memberName} (${(gantt.bottleneckSpan.durationMs / 1000).toFixed(1)}s)` : ''}`,
           doc
         )
       );
+      const ganttSizeBtn = makeEl('button', 'btn-sm', uiState.ganttTall ? 'Compact Height' : 'Expand Timeline', doc);
+      ganttSizeBtn.type = 'button';
+      ganttSizeBtn.setAttribute('aria-pressed', String(Boolean(uiState.ganttTall)));
+      ganttSizeBtn.addEventListener('click', () => {
+        uiState.ganttTall = !uiState.ganttTall;
+        ganttCard.classList.toggle('is-tall', Boolean(uiState.ganttTall));
+        ganttSizeBtn.textContent = uiState.ganttTall ? 'Compact Height' : 'Expand Timeline';
+        ganttSizeBtn.setAttribute('aria-pressed', String(Boolean(uiState.ganttTall)));
+      });
+      if (uiState.ganttTall) ganttCard.classList.add('is-tall');
+      gHead.appendChild(ganttSizeBtn);
     }
     ganttCard.appendChild(gHead);
     if (gantt.spans.length === 0) {
@@ -3487,10 +3619,17 @@ export function createSwarmUiController({
           detailBox.textContent = 'Select or focus a bar above to inspect timing, tokens, model, and status.';
           return;
         }
-        detailBox.appendChild(makeEl('strong', '', `@${sp.memberName}${sp.caseId ? ` · ${sp.caseId}` : ''}`, doc));
+        const cleanStatus = uiState.raw
+          ? String(sp.status || '')
+          : String(sp.status || '')
+              .replace(/\bTIMED_OUT_RETRY\b/gi, 'Timed out (retry needed)')
+              .replace(/\bCOMPLETED\b/gi, 'Completed')
+              .replace(/\bFAILED\b/gi, 'Needs retry');
+        const cleanModel = uiState.raw ? (sp.model || '') : formatSwarmDisplayText(sp.model || '', { raw: false });
+        detailBox.appendChild(makeEl('strong', '', `@${sp.memberName}${sp.caseId && uiState.raw ? ` · ${sp.caseId}` : ''}`, doc));
         detailBox.appendChild(
           doc.createTextNode(
-            ` · ${(sp.durationMs / 1000).toFixed(2)}s (offset ${(sp.offsetMs / 1000).toFixed(1)}s → ${((sp.offsetMs + sp.durationMs) / 1000).toFixed(1)}s) · ${sp.tokens.toLocaleString()} tok${sp.model ? ` · ${sp.model}` : ''} · ${sp.status}${sp.isSlowest ? ' · Slowest bottleneck' : ''}`
+            ` · ${(sp.durationMs / 1000).toFixed(2)}s (offset ${(sp.offsetMs / 1000).toFixed(1)}s → ${((sp.offsetMs + sp.durationMs) / 1000).toFixed(1)}s) · ${sp.tokens.toLocaleString()} tokens${cleanModel ? ` · ${cleanModel}` : ''} · ${cleanStatus}${sp.isSlowest ? ' · Slowest step' : ''}`
           )
         );
       };
@@ -3550,7 +3689,9 @@ export function createSwarmUiController({
         }
       });
 
-      ganttCard.appendChild(svg);
+      const ganttScroll = makeEl('div', 'swarm-gantt-scroll', null, doc);
+      ganttScroll.appendChild(svg);
+      ganttCard.appendChild(ganttScroll);
       const initialSpan = gantt.spans.find((s) => s.id === uiState.ganttSelectedSpanId) || gantt.bottleneckSpan;
       renderGanttDetail(initialSpan);
       ganttCard.appendChild(detailBox);
@@ -4112,6 +4253,16 @@ export function createSwarmUiController({
       });
     }
 
+    const DEFAULT_CHANNEL_TOPICS = {
+      main: 'Primary team coordination and milestone updates',
+      intake: 'Collect public forum questions and check links',
+      docs: 'Fetch official TechDocs pages and verify version labels',
+      cases: 'Independent case-by-case checks (blind Pass 1)',
+      verify: 'Independent citation and quote verification',
+      review: 'Post-barrier peer review and debate',
+      synthesize: 'Draft Before → After edits and executive summary',
+      patterns: 'Group recurring cross-case documentation issues',
+    };
     for (const ch of channels) {
       const row = makeEl('div', 'swarm-channel-mgr-row', null, doc);
       const info = makeEl('div', 'swarm-channel-mgr-info', null, doc);
@@ -4124,10 +4275,16 @@ export function createSwarmUiController({
         patchChannelsDrawer();
       });
       info.appendChild(switchBtn);
-      info.appendChild(makeEl('span', 'pill', `${Number(ch.subscriberCount) || 0} sub`, doc));
+      const memberCount = Number(ch.subscriberCount) || 0;
+      info.appendChild(makeEl('span', 'pill', `${memberCount} ${memberCount === 1 ? 'member' : 'members'}`, doc));
       if (ch.archived) info.appendChild(makeEl('span', 'pill pill-warn', 'Archived', doc));
-      if (ch.name === 'cases' || ch.name === 'verify') info.appendChild(makeEl('span', 'pill pill-info', 'Blind-protected', doc));
-      if (ch.topic) info.appendChild(makeEl('span', 'swarm-channel-topic', formatSwarmDisplayText(ch.topic, { raw: uiState.raw }), doc));
+      if (ch.name === 'cases' || ch.name === 'verify') {
+        const blindPill = makeEl('span', 'pill pill-info', 'Independent review', doc);
+        blindPill.title = 'Keeps initial audits isolated before peer review.';
+        info.appendChild(blindPill);
+      }
+      const topicText = formatSwarmDisplayText(ch.topic || DEFAULT_CHANNEL_TOPICS[ch.name] || 'Team discussion channel', { raw: uiState.raw });
+      if (topicText) info.appendChild(makeEl('span', 'swarm-channel-topic', topicText, doc));
       row.appendChild(info);
 
       if (!readOnly && !ch.archived && ch.name !== 'main') {
@@ -4394,9 +4551,10 @@ export function createSwarmUiController({
     const readOnly = getEffReadOnly();
     const isCompleted = isSwarmCompleted(uiState.snapshot);
 
-    // Truthful New divider: userLastReadSeq for All, member.last_read_seq for specific viewer
+    // Truthful New divider: userLastReadSeq for All, member.last_read_seq for specific viewer (suppress on fresh forks)
     let unreadAfterSeq = null;
-    if (visibleMessages.length > 0 && headSeq > 0 && !(readOnly && isCompleted && uiState.viewingAs === '__all__')) {
+    const isFreshFork = Boolean(uiState.snapshot?.meta?.forkedFrom || uiState.snapshot?.anchor?.forked_from_seq);
+    if (visibleMessages.length > 0 && headSeq > 0 && !(readOnly && isCompleted && uiState.viewingAs === '__all__') && !(isFreshFork && uiState.viewingAs === '__all__')) {
       let cursor = null;
       if (uiState.viewingAs !== '__all__') {
         const viewerObj = members.find((m) => m.name === uiState.viewingAs);
@@ -4543,7 +4701,7 @@ export function createSwarmUiController({
     stats.appendChild(makeEl('span', '', isCheck ? 'Deterministic Local Check ($0)' : formatWorkspaceLabel(member.workspace_mode, { raw: uiState.raw }), doc));
     const postedLabel = postStats.postCount > 0
       ? `Posted #${postStats.lastPostSeq} (${postStats.postCount})`
-      : `Posted #${postStats.lastPostSeq}`;
+      : (postStats.lastPostSeq > 0 ? `Posted #${postStats.lastPostSeq}` : 'No posts yet');
     stats.appendChild(makeEl('span', 'mono-val', `Read #${Number(member.last_read_seq) || 0} · ${postedLabel}`, doc));
     if (uiState.devMode) {
       const chs = safeChannelsAt(member, messages, getHeadSeq(uiState.snapshot, messages));

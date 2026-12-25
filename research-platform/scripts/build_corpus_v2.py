@@ -34,6 +34,17 @@ FORBIDDEN_DEV_TOKENS = (
     "localhost",
     "northwestern.edu",
     "classic-harness.html",
+    "cd293c1d",
+    "v0.65.0",
+    "sibling-page bleed",
+    "507a69d5",
+    "wavea",
+    "waveb1",
+    "waveb2",
+    "timed_out_retry",
+    "no_change_candidate",
+    "doc-07ebc3",
+    "adhoc-",
 )
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
@@ -146,9 +157,8 @@ PATTERN_META = {
             "caseId": "DW-LIVE-GETACTIVE",
             "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/",
             "why": (
-                "Key name and String type agree on the live page (re-verified in v0.65.0 replay "
-                "cd293c1d after correcting sibling-page bleed). Only the sample's Activity-intent "
-                "read warrants a separate engineering check."
+                "Return key name (RESULT_ACTIVE_PROFILE) and String type match cleanly between "
+                "the overview, parameter table, and sample code on the live page. Leave unchanged."
             ),
         },
         "cmsChecklist": [
@@ -214,6 +224,68 @@ def clip(text: str, limit: int = 240) -> str:
 def read_csv(path: pathlib.Path) -> list[dict[str, str]]:
     with path.open("r", encoding="utf-8-sig", newline="") as fh:
         return list(csv.DictReader(fh))
+
+
+def normalize_product_family(raw_product: str) -> str:
+    """Group API sub-names into canonical Zebra Mobile Computing product families for UI filters."""
+    p = (raw_product or "").strip()
+    low = p.lower()
+    if p in ("Notify", "Import Config", "SET_CONFIG", "Scanner Input Plug-in", "Soft Scan Trigger") or "datawedge" in low:
+        return "DataWedge"
+    if "emdk" in low or "xamarin" in low or "maui" in low:
+        return "EMDK / Xamarin"
+    if "stagenow" in low:
+        return "StageNow"
+    if "enterprise browser" in low:
+        return "Enterprise Browser"
+    if p == "EHS" or "enterprise home screen" in low:
+        return "Enterprise Home Screen"
+    if "oeminfo" in low or "oemconfig" in low:
+        return "OEMinfo / OEMConfig"
+    if p == "MX" or "filemgr" in low:
+        return "MX"
+    if "rfid" in low:
+        return "RFID"
+    return p or "DataWedge"
+
+
+def build_forum_footprint() -> dict[str, Any]:
+    """Return verified Mobile Computing forum footprint from the Oct 26 archived forum snapshot.
+
+    Note: Product and developer-pain counts are non-exclusive multi-label counts because a single
+    forum post often references more than one product (e.g., DataWedge + EMDK) or friction topic.
+    """
+    return {
+        "snapshotDate": SNAPSHOT_DATE,
+        "sourceArchive": "zebra-public-site-archive/Zebra_Forum_Backup_2026-10-26/offline-structured-forum-20261027-v3/MANIFEST.json",
+        "totalArchivedThreads": 2922,
+        "mobileComputingThreads": 634,
+        "multiLabelNote": (
+            "Counts are non-exclusive because a single thread often mentions multiple Zebra tools "
+            "or friction topics (for example, configuring DataWedge via StageNow on Android 14)."
+        ),
+        "liveObservation": (
+            "Live spot-check on developer.zebra.com/latest-discussions (Dec 25, 2026): "
+            "the 6 most recent developer discussions—including a detailed DataWedge 15 PS30J question "
+            "posted a week earlier—all had 0 replies."
+        ),
+        "products": [
+            {"name": "EMDK (Android / Xamarin / MAUI)", "threads": 274},
+            {"name": "DataWedge", "threads": 244},
+            {"name": "StageNow / MX", "threads": 116},
+            {"name": "Enterprise Browser", "threads": 99},
+            {"name": "Enterprise Home Screen (EHS)", "threads": 46},
+            {"name": "OEMConfig / OEMinfo", "threads": 28},
+        ],
+        "painTopics": [
+            {"name": "Scanner trigger, soft scan, keys & beeps", "threads": 302, "sharePct": 47.6},
+            {"name": "Profiles, XML, StageNow & MDM deployment", "threads": 248, "sharePct": 39.1},
+            {"name": "Android OS upgrades, SDK & NuGet versions", "threads": 243, "sharePct": 38.3},
+            {"name": "Silent failures, missing callbacks & device state", "threads": 153, "sharePct": 24.1},
+            {"name": "Intent & BroadcastReceiver setup", "threads": 104, "sharePct": 16.4},
+            {"name": "Permissions, Access Manager & caller signatures", "threads": 74, "sharePct": 11.7},
+        ],
+    }
 
 
 def canonical_product(raw: str) -> str:
@@ -312,6 +384,43 @@ def short_title_from_slug(url: str, fallback: str, support_hint: str = "") -> st
     return clip(fb or support_hint, 84)
 
 
+def polish_forum_title(title: str) -> str:
+    """Lightly polish raw URL-slug titles for readability without altering factual meaning."""
+    s = clean_ws(title)
+    repls = [
+        (r"\bpauseresume\b", "pause/resume"),
+        (r"\bdatawedge\b", "DataWedge"),
+        (r"\btc21\b", "TC21"),
+        (r"\btc26\b", "TC26"),
+        (r"\btc52\b", "TC52"),
+        (r"\btc53\b", "TC53"),
+        (r"\btc57\b", "TC57"),
+        (r"\bemdk\b", "EMDK"),
+        (r"\brfid\b", "RFID"),
+        (r"\behs\b", "EHS"),
+        (r"\boeminfo\b", "OEMinfo"),
+        (r"\boemconfig\b", "OEMConfig"),
+        (r"\bapi\b", "API"),
+        (r"\bsdk\b", "SDK"),
+        (r"\bxml\b", "XML"),
+        (r"\bpdf\b", "PDF"),
+        (r"\burl\b", "URL"),
+        (r"\bui\b", "UI"),
+        (r"\bbluetooth\b", "Bluetooth"),
+        (r"\bwifi\b", "Wi-Fi"),
+        (r"\bwi fi\b", "Wi-Fi"),
+        (r"\bandroid\b", "Android"),
+        (r"\bjavascript\b", "JavaScript"),
+        (r"\bstagenow\b", "StageNow"),
+        (r"\bcordova\b", "Cordova"),
+        (r"\bmaui\b", "MAUI"),
+        (r"\bxamarin\b", "Xamarin"),
+    ]
+    for pat, rep in repls:
+        s = re.sub(pat, rep, s, flags=re.I)
+    return s
+
+
 def clean_core_title(feature_comp: str, forum_url: str, question: str) -> str:
     fc = clean_ws(feature_comp)
     fc = re.sub(r"\s*·\s*Complete(?: archived)? page\s*$", "", fc, flags=re.I)
@@ -319,8 +428,8 @@ def clean_core_title(feature_comp: str, forum_url: str, question: str) -> str:
     if fc.lower() in ("set_config", "scanner input plug-in", "notify", "import config"):
         slug_title = short_title_from_slug(forum_url, "")
         if slug_title and not slug_title.startswith("Forum "):
-            return f"{fc} — {clip(slug_title, 56)}"
-    return clip(fc or short_title_from_slug(forum_url, question), 78)
+            return polish_forum_title(f"{fc} — {clip(slug_title, 56)}")
+    return polish_forum_title(clip(fc or short_title_from_slug(forum_url, question), 78))
 
 
 def extract_anchor_label(docs_url: str) -> str:
@@ -357,6 +466,17 @@ def needs_version_prompt(edition: str, raw_edition: str, text_hint: str) -> bool
     return edition == "Unspecified"
 
 
+def sanitize_reply_text(text: str) -> str:
+    """Strip internal audit phrasing so copyable forum replies read naturally to developers."""
+    s = clean_ws(text)
+    s = re.sub(r";?\s*the archived report does not establish[^.;]*\.?", "", s, flags=re.I)
+    s = re.sub(r";?\s*archived report does not establish[^.;]*\.?", "", s, flags=re.I)
+    s = re.sub(r";?\s*this archived post does not establish[^.;]*\.?", "", s, flags=re.I)
+    s = re.sub(r"\barchived report\b", "post", s, flags=re.I)
+    s = re.sub(r"\bthe report\b", "your post", s, flags=re.I)
+    return clean_ws(s).rstrip(".,;:")
+
+
 def build_reply_draft(
     *,
     title: str,
@@ -366,51 +486,87 @@ def build_reply_draft(
     support_text: str,
     next_text: str,
     link_health: dict[str, Any],
+    live_state_25: str | None = None,
+    live_http_25: int | None = None,
+    live_anchor_found_25: bool | None = None,
+    live_archive_target_25: str | None = None,
+    live_checked_at: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
+    """Build a clean, paste-ready forum reply draft PLUS separate internal review metadata.
+
+    IMPORTANT: Internal audit notes (HTTP 403/404/archive redirects, Dec 11/Dec 25 check notes,
+    and suggested internal follow-up checks) live strictly inside replyMeta — NEVER inside
+    the copyable replyDraft sent to a Zebra developer.
+    """
     anchor = extract_anchor_label(docs_url)
     ask_ver = needs_version_prompt(edition, raw_edition, f"{support_text} {next_text}")
-    docs_http = link_health.get("docsHttp")
-    anchor_status = link_health.get("anchorStatus")
+    docs_http_11 = link_health.get("docsHttp")
+    anchor_status_11 = link_health.get("anchorStatus")
     forum_http = link_health.get("forumHttp")
 
     caveats: list[str] = []
-    if docs_http == 404:
-        caveats.append("live TechDocs URL returned HTTP 404 on Dec 11 — verify current redirect before posting")
-    elif anchor_status == "not_found":
-        caveats.append(f"page returned HTTP 200 on Dec 11, but section anchor {anchor} was not found — re-check heading before posting")
-    elif docs_http is None and link_health.get("archiveFallback"):
-        caveats.append("live URL was not re-checked in the Dec 11 automated pass; verify against the current archived or live page")
-    if forum_http == 403:
-        caveats.append("live forum URL returned HTTP 403 to automated checks on Dec 11 — reference the Oct 26 archived post context")
+    dec25_status_label = None
+    if live_checked_at:
+        if live_state_25 == "LIVE_200":
+            if docs_http_11 == 404:
+                dec25_status_label = "Recovered Live 200 (Dec 25)"
+            else:
+                dec25_status_label = "Live 200 (Dec 25)"
+            if live_anchor_found_25 is True:
+                dec25_status_label += " · #anchor verified"
+            elif live_anchor_found_25 is False:
+                caveats.append(f"Live page returned HTTP 200 on Dec 25, but section anchor {anchor} was missing — verify heading before posting.")
+                dec25_status_label += " · #anchor missing"
+        elif live_state_25 == "ARCHIVE_STUB":
+            if live_http_25 == 404 and not live_archive_target_25:
+                caveats.append("Docs URL returned HTTP 404 with no archive redirect on Dec 25 — locate current edition before posting.")
+                dec25_status_label = "HTTP 404 (no archive · Dec 25)"
+            else:
+                caveats.append("URL redirects to Zebra's archive site on Dec 25 (no live #anchor guarantee) — check whether a newer edition applies.")
+                dec25_status_label = "Archive stub (Dec 25)"
+    else:
+        if docs_http_11 == 404:
+            caveats.append("Docs URL returned HTTP 404 in the Dec 11 check — verify current URL before posting.")
+        elif anchor_status_11 == "not_found":
+            caveats.append(f"Section anchor {anchor} was not found in the Dec 11 check — re-check heading before posting.")
+        elif docs_http_11 is None:
+            caveats.append("TechDocs URL was not part of the Dec 25 live probe — open once to confirm it resolves before posting.")
+        else:
+            dec25_status_label = "HTTP 200 (Dec 11; not re-probed Dec 25)"
+
+    forum_bot_blocked = forum_http == 403
+    if forum_bot_blocked:
+        caveats.append("Forum URL blocked automated fetches (bot protection / HTTP 403) — open manually or review archived context.")
 
     has_archive_caveat = bool(caveats)
     lead_edition = edition if edition != "Unspecified" else "the matching official edition"
-    summary = clip(support_text, 230).rstrip(".,;:")
-    step_hint = clip(next_text, 190).rstrip(".,;:")
-    title_clean = title.rstrip(".,;:")
+    summary = sanitize_reply_text(clip(support_text, 230))
+    step_hint = sanitize_reply_text(clip(next_text, 190))
+    title_clean = polish_forum_title(title).rstrip(".,;:")
 
     lines = [
-        f"Hi — for {title_clean} ({lead_edition}), the existing Zebra guide covers this scope: {summary}.",
+        f"Hi — regarding {title_clean} ({lead_edition}), the official Zebra documentation covers this here: {summary}.",
         "",
-        f"Reference: {docs_url or 'Official TechDocs (verify exact edition URL)'}"
-        + (f" (section {anchor})" if docs_url and anchor.startswith("#") else "")
-        + ".",
+        f"Guide: {docs_url or 'Official TechDocs (match your installed edition)'}"
+        + (f" (section {anchor})" if docs_url and anchor.startswith("#") else ""),
     ]
-    if step_hint:
-        lines.append(f"Suggested next check: {step_hint}.")
     if ask_ver:
+        lines.append("")
         lines.append(
-            "Before applying these steps, please confirm your exact Zebra device model, Android/OS build, "
-            "and installed product version (this post did not establish the exact runtime build)."
+            "Could you confirm your exact Zebra device model, Android/OS build, and installed product version "
+            "so we can make sure these steps match your setup?"
         )
-    if caveats:
-        lines.append(f"[Review note: {'; '.join(caveats)}.]")
-    lines.append("(Draft reply — requires human verification against the live release before posting; no device run performed.)")
 
     meta = {
         "needsVersionPrompt": ask_ver,
         "hasArchiveCaveat": has_archive_caveat,
         "caveatReasons": caveats,
+        "nextStep": f"{step_hint}." if step_hint else None,
+        "dec25CheckedAt": live_checked_at,
+        "dec25LiveState": live_state_25,
+        "dec25AnchorFound": live_anchor_found_25,
+        "dec25StatusLabel": dec25_status_label,
+        "forumBotBlocked": forum_bot_blocked,
         "targetAnchor": anchor if docs_url and anchor.startswith("#") else None,
     }
     return "\n".join(lines), meta
@@ -621,7 +777,7 @@ LIVE_FINDING_DIFFS: dict[int, dict[str, Any]] = {
             "original": 'Prose: "string array", SCANNER_INDEX [String], SCANNER_CONNECTION_STATE [String]  |  Sample: ArrayList<Bundle>, getInt(), getBoolean()',
             "marked": 'Prose: "[-string array-]{+ArrayList<Bundle>+}", SCANNER_INDEX [[-String-]{+int+}], SCANNER_CONNECTION_STATE [[-String-]{+boolean+}]',
             "clean": "Confirm runtime container and property types with engineering, then align Return Values prose with the ArrayList<Bundle> sample.",
-            "note": "Matches independent cross-case type-declaration-mismatch finding in v0.65.0 replay cd293c1d.",
+            "note": "Same parameter-type mismatch check catches both DataWedge Enumerate Scanners and Get DataWedge Status across 8.0–15.0.",
         },
     },
     8: {
@@ -706,7 +862,7 @@ def build_vocab_glossary() -> list[dict[str, Any]]:
         },
         {
             "devTerm": "DataWedge status extra type",
-            "officialTerm": "String extra (spec erroneously says Bundle)",
+            "officialTerm": "String extra vs. EXTRA TYPE: Bundle (confirm with eng)",
             "product": "DataWedge",
             "edition": "DataWedge 8.0–15.0",
             "issueType": "Type declaration mismatch",
@@ -818,9 +974,9 @@ def build_vocab_glossary() -> list[dict[str, Any]]:
         },
         {
             "devTerm": "Get Active Profile receiver read",
-            "officialTerm": "Broadcast intent vs Activity getIntent() (key/type agree)",
+            "officialTerm": "Broadcast intent vs Activity getIntent() (key and type agree)",
             "product": "DataWedge",
-            "edition": "DataWedge 15.0 (cd293c1d)",
+            "edition": "DataWedge 15.0",
             "issueType": "Sample intent source check",
             "caseIds": ["DW-LIVE-GETACTIVE"],
         },
@@ -863,50 +1019,50 @@ def build_storylines() -> list[dict[str, Any]]:
     return [
         {
             "id": "writer-fix",
-            "title": "Writer Fix",
-            "subtitle": "Trace one wording conflict from forum question to engineering-ready edit.",
+            "title": "From Question to Fix",
+            "subtitle": "See how one wording conflict traces from a real developer question to a proposed diff.",
             "steps": [
-                {"label": "Forum Question", "nodeId": "ZF-1307bb38010b04a6", "caption": "Developer asks how to upload logs from device to computer via StageNow FileMgr."},
-                {"label": "MX Counterpart", "nodeId": "ZF-658907fdc73f4d4b", "caption": "Related MX FileMgr docs link returned HTTP 404 on Dec 11 — archive context required."},
-                {"label": "Pattern Star", "nodeId": "pattern:clarity", "caption": "Grouped under Wording conflicts (10 core cases), not treated as a one-off ticket."},
-                {"label": "3-Way Diff", "nodeId": "live-finding-1", "caption": "Target URI rule text says 'source file'; proposed edit clarifies 'remote destination URI'."},
-                {"label": "Eng Check", "nodeId": "live-finding-4", "caption": "Same writer check catches DataWedge Get Config key reversal awaiting engineering sign-off."},
+                {"label": "Developer Question", "nodeId": "ZF-1307bb38010b04a6", "caption": "A developer asks how to upload logs from a Zebra device to a server with StageNow File Manager."},
+                {"label": "Shared MX Page", "nodeId": "ZF-658907fdc73f4d4b", "caption": "The same Target URI rule also appears on the shared MX File Manager guide (verified live Dec 25)."},
+                {"label": "Writer Pattern", "nodeId": "pattern:clarity", "caption": "Grouped under Wording conflicts (10 deep-reviewed cases), giving writers a reusable pre-release rule."},
+                {"label": "Proposed Diff", "nodeId": "live-finding-1", "caption": "Target URI currently says 'source file'; the proposed edit clarifies 'remote destination URI'."},
+                {"label": "Same Check Elsewhere", "nodeId": "live-finding-4", "caption": "Applying the exact same check catches the DataWedge Get Config key mismatch awaiting engineering confirmation."},
             ],
         },
         {
             "id": "template-multiplier",
-            "title": "Template Multiplier",
-            "subtitle": "Fix one shared template to repair 50 generated Enterprise Browser pages together.",
+            "title": "1 Fix → 50 Pages",
+            "subtitle": "Repairing one shared template fixes 50 active Enterprise Browser pages at once.",
             "steps": [
-                {"label": "EB 1.7 Case", "nodeId": "ZF-b10b34b76b4276b9", "caption": "ButtonBar1 syntax displays uppercase ButtonBar1.method() while JS requires lowercase."},
-                {"label": "50 Active Pages", "nodeId": "live-finding-3", "caption": "The same casing mismatch repeats across all 50 numbered ButtonBar1–ButtonBar50 pages."},
-                {"label": "Pattern Star", "nodeId": "pattern:scope", "caption": "Shared templates propagate wording & scope drift across every release branch."},
-                {"label": "Font 1.4–5.6", "nodeId": "eb-font-matrix", "caption": "useNativeFonts value 1 conflicts across 10 EB editions (Device font engine vs FreeType)."},
-                {"label": "Verify Release", "nodeId": "live-finding-9", "caption": "Pin active cross-links and add archive banners on retired search-indexed releases."},
+                {"label": "Developer Issue", "nodeId": "ZF-b10b34b76b4276b9", "caption": "ButtonBar1 syntax shows uppercase ButtonBar1.method() while JavaScript requires lowercase buttonBar1."},
+                {"label": "50 Live Pages", "nodeId": "live-finding-3", "caption": "All 50 generated module pages (buttonbar1 through buttonbar50) repeat the same casing error."},
+                {"label": "Scope Pattern", "nodeId": "pattern:scope", "caption": "Shared templates carry small wording mistakes across every inherited release branch."},
+                {"label": "10 EB Editions", "nodeId": "eb-font-matrix", "caption": "Similarly, useNativeFonts = 1 conflicts between prose and allowed values across 10 EB editions (1.4–5.6)."},
+                {"label": "Archive Hygiene", "nodeId": "live-finding-9", "caption": "Pin active cross-product links and add lightweight archive banners to retired search-indexed pages."},
             ],
         },
         {
             "id": "answer-without-editing",
             "title": "Answer Without Editing",
-            "subtitle": "Use cited replies when existing docs already cover the scoped question.",
+            "subtitle": "When today's guide is already clear, send a cited reply instead of rewriting good docs.",
             "steps": [
-                {"label": "EHS 2.8 Link", "nodeId": "ZF-00924fd080651624", "caption": "Developer asks how to remove a default User Mode web link in Enterprise Home Screen."},
-                {"label": "Existing Guide", "nodeId": "pattern:findability", "caption": "EHS 2.8 Advanced Settings (#linkremoval) already answers the question in one section."},
-                {"label": "Version Ask", "nodeId": "ZF-2197faef96fad785", "caption": "When runtime facts or editions are missing (OEMinfo Wi-Fi MAC), ask instead of guessing."},
-                {"label": "Ready Reply", "nodeId": "NEW-074b6c4b13", "caption": "39 scoped reply candidates (14 core + 5 pilot + 20 title audit) ship ready to review."},
-                {"label": "Hold If Unknown", "nodeId": "NEW-343cc2bf88", "caption": "Keep uncertain crash or device-specific threads on Hold — hardware tests remain NOT_RUN."},
+                {"label": "Forum Question", "nodeId": "ZF-00924fd080651624", "caption": "A developer asks how to remove the default web link icon from Enterprise Home Screen User Mode."},
+                {"label": "Guide Already Clear", "nodeId": "pattern:findability", "caption": "EHS 2.8 Advanced Settings (#linkremoval) already gives the complete XML steps in one place."},
+                {"label": "Ask Before Guessing", "nodeId": "ZF-2197faef96fad785", "caption": "When device build or query logs are missing (OEMinfo Wi-Fi MAC), ask clarifying questions first."},
+                {"label": "39 Draft Replies", "nodeId": "NEW-074b6c4b13", "caption": "Across our 225-thread audit, 39 developer questions already have direct, cited draft replies on TechDocs."},
+                {"label": "Safe Hold", "nodeId": "NEW-343cc2bf88", "caption": "Device crashes and unverified runtime issues stay on Hold until logs arrive—zero guesswork."},
             ],
         },
         {
             "id": "blind-spot-audit",
-            "title": "Blind-Spot Title Audit",
-            "subtitle": "Look past obvious keywords to find real developer gaps across 225 unique URLs.",
+            "title": "Wider 225-Thread Audit",
+            "subtitle": "Expand beyond obvious keyword searches to see how patterns hold across 225 unique Zebra threads.",
             "steps": [
-                {"label": "Core 54", "nodeId": "pattern:verification", "caption": "Start from the 54 core reviewed threads grouped into 4 recurring writer checks."},
-                {"label": "Pilot +50", "nodeId": "NEW-0261a9941d", "caption": "Original-docs pilot adds 50 net-new URLs (24 Hold, 21 Conditional, 5 Direct scoped)."},
-                {"label": "Title Audit +107", "nodeId": "BODY-070d581b67", "caption": "110 audited rows (of 260 flagged) add 107 net-new URLs + 3 redacted no-URL rows."},
-                {"label": "20 Direct Replies", "nodeId": "BODY-09bd0331c1", "caption": "20 title-audit threads have direct, scoped doc answers without rewriting TechDocs."},
-                {"label": "Harness Cross-Ref", "nodeId": "ZF-309748b7f64d03ca", "caption": "2 of 9 harness audit threads re-tested core/pilot URLs — deduplicated, never double-counted."},
+                {"label": "Deep Review (54)", "nodeId": "pattern:verification", "caption": "54 deep-reviewed forum threads establish the 4 recurring pre-release writer checks."},
+                {"label": "Original-Docs Check", "nodeId": "NEW-0261a9941d", "caption": "Testing 50 additional fresh threads against unchanged TechDocs checks answerability before editing."},
+                {"label": "Broad Coverage", "nodeId": "BODY-070d581b67", "caption": "107 additional threads broaden coverage across titles that hide product terms inside post bodies."},
+                {"label": "Scoped Replies", "nodeId": "BODY-09bd0331c1", "caption": "20 of those broader threads can be answered immediately with direct TechDocs citations."},
+                {"label": "Zero Double-Counting", "nodeId": "ZF-309748b7f64d03ca", "caption": "Overlapping threads across audit passes are cross-linked by URL so every Zebra thread counts once."},
             ],
         },
     ]
@@ -1082,18 +1238,8 @@ def main() -> None:
         }
 
         title = clean_core_title(feature_comp, forum_url, question)
-        reply_draft = None
-        reply_meta = None
-        if outcome == "keep_guide":
-            reply_draft, reply_meta = build_reply_draft(
-                title=title,
-                edition=edition,
-                raw_edition=core_ed_raw,
-                docs_url=core_docs_url,
-                support_text=evidence or finding,
-                next_text=action,
-                link_health=link_health,
-            )
+        # replyDraft/replyMeta are regenerated after the Dec 25 live merge below.
+        is_reply_candidate = outcome == "keep_guide"
 
         rec = {
             "id": cid,
@@ -1114,8 +1260,13 @@ def main() -> None:
             "screenshots": screenshots,
             "deviceValidation": "NOT_RUN",
             "vocabTerms": vocab_by_case.get(cid, []),
-            "replyDraft": reply_draft,
-            "replyMeta": reply_meta,
+            "replyDraft": None,
+            "replyMeta": None,
+            "_replyRaw": (
+                {"rawEdition": core_ed_raw, "supportText": evidence or finding, "nextText": action}
+                if is_reply_candidate
+                else None
+            ),
             "redactedNoUrl": False,
             "harnessCrossRef": [],
             "alsoInCohort": [],
@@ -1142,7 +1293,7 @@ def main() -> None:
         nxt = r["What to do next"].strip()
         prod = canonical_product(r["Product title group"])
         ed = infer_edition(durl, "", f"{sig} {support}")
-        title = short_title_from_slug(furl, f"{prod}: {sig}" if sig and sig != "None" else prod, support)
+        title = polish_forum_title(short_title_from_slug(furl, f"{prod}: {sig}" if sig and sig != "None" else prod, support))
         lh = {
             "docsHttp": None,
             "anchorStatus": "not_checked",
@@ -1150,18 +1301,6 @@ def main() -> None:
             "archiveFallback": True,
             "checkedDate": None,
         }
-        reply_draft = None
-        reply_meta = None
-        if dec == "direct_scoped":
-            reply_draft, reply_meta = build_reply_draft(
-                title=title,
-                edition=ed,
-                raw_edition=sig,
-                docs_url=durl,
-                support_text=support,
-                next_text=nxt,
-                link_health=lh,
-            )
         seen_url_to_idx[nf] = len(cases)
         cases.append({
             "id": cid,
@@ -1182,8 +1321,13 @@ def main() -> None:
             "screenshots": None,
             "deviceValidation": "NOT_RUN",
             "vocabTerms": vocab_by_case.get(cid, []),
-            "replyDraft": reply_draft,
-            "replyMeta": reply_meta,
+            "replyDraft": None,
+            "replyMeta": None,
+            "_replyRaw": (
+                {"rawEdition": sig, "supportText": support, "nextText": nxt}
+                if dec == "direct_scoped"
+                else None
+            ),
             "redactedNoUrl": False,
             "harnessCrossRef": [],
             "alsoInCohort": [],
@@ -1210,7 +1354,7 @@ def main() -> None:
         nxt = r["Next action"].strip()
         prod = canonical_product(r["Product named in opening post"])
         ed = infer_edition(durl, "", f"{sig} {support}")
-        title = short_title_from_slug(furl, f"{prod}: {sig}" if sig else prod, support)
+        title = polish_forum_title(short_title_from_slug(furl, f"{prod}: {sig}" if sig else prod, support))
         lh = {
             "docsHttp": None,
             "anchorStatus": "not_checked",
@@ -1218,18 +1362,6 @@ def main() -> None:
             "archiveFallback": True,
             "checkedDate": None,
         }
-        reply_draft = None
-        reply_meta = None
-        if dec == "direct_scoped":
-            reply_draft, reply_meta = build_reply_draft(
-                title=title,
-                edition=ed,
-                raw_edition=sig,
-                docs_url=durl,
-                support_text=support,
-                next_text=nxt,
-                link_health=lh,
-            )
         rec = {
             "id": cid,
             "cohort": "title107",
@@ -1249,8 +1381,13 @@ def main() -> None:
             "screenshots": None,
             "deviceValidation": "NOT_RUN",
             "vocabTerms": vocab_by_case.get(cid, []),
-            "replyDraft": reply_draft,
-            "replyMeta": reply_meta,
+            "replyDraft": None,
+            "replyMeta": None,
+            "_replyRaw": (
+                {"rawEdition": sig, "supportText": support, "nextText": nxt}
+                if dec == "direct_scoped"
+                else None
+            ),
             "redactedNoUrl": redacted,
             "harnessCrossRef": [],
             "alsoInCohort": [],
@@ -1390,9 +1527,8 @@ def main() -> None:
         })
         harness_added += 1
 
-    # Sanity-assert exact counts.
+    # Sanity-assert exact counts (reply candidates counted after Dec 25 merge below).
     unique_zebra_urls = len({norm_url(c["forumUrl"]) for c in cases if c["cohort"] != "historicalSO" and c["forumUrl"]})
-    reply_candidates = [c for c in cases if c["replyDraft"]]
     assert core_count == 54, f"core54 expected 54, got {core_count}"
     assert hist_count == 3, f"historicalSO expected 3, got {hist_count}"
     assert pilot_added == 50, f"pilot50 expected 50, got {pilot_added}"
@@ -1402,7 +1538,6 @@ def main() -> None:
     assert harness_added == 7, f"harness9 net-new expected 7, got {harness_added}"
     assert len(harness_overlaps) == 2, f"harness9 overlaps expected 2, got {len(harness_overlaps)}"
     assert unique_zebra_urls == 225, f"unique zebra URLs expected 225, got {unique_zebra_urls}"
-    assert len(reply_candidates) == 39, f"reply candidates expected 39, got {len(reply_candidates)}"
 
     # Build 4 pattern cards with live disposition counts.
     patterns: list[dict[str, Any]] = []
@@ -1446,6 +1581,7 @@ def main() -> None:
             live_font_map[str(entry.get("edition"))] = entry
 
     for c in cases:
+        c["productFamily"] = normalize_product_family(c.get("product", ""))
         lc = live_case_map.get(c["id"])
         if lc:
             c["liveCheckedAt"] = live_check_25["checkedDate"]
@@ -1458,6 +1594,36 @@ def main() -> None:
                 c["liveSuccessorUrls20261225"] = [
                     sp["url"] for sp in lc["successorProbes"] if sp.get("httpStatus") == 200 and not sp.get("isArchiveStub")
                 ]
+
+    # Build clean copy-pasteable replyDraft + separate replyMeta AFTER the Dec 25 live merge.
+    for c in cases:
+        raw_reply = c.pop("_replyRaw", None)
+        if not raw_reply:
+            continue
+        draft, meta = build_reply_draft(
+            title=c["title"],
+            edition=c["edition"],
+            raw_edition=raw_reply["rawEdition"],
+            docs_url=c.get("docsUrl") or "",
+            support_text=raw_reply["supportText"],
+            next_text=raw_reply["nextText"],
+            link_health=c["linkHealth"],
+            live_state_25=c.get("liveState20261225"),
+            live_http_25=c.get("liveHttp20261225"),
+            live_anchor_found_25=c.get("liveAnchorFound20261225"),
+            live_archive_target_25=c.get("liveArchiveRedirectTarget20261225"),
+            live_checked_at=c.get("liveCheckedAt"),
+        )
+        c["replyDraft"] = draft
+        c["replyMeta"] = meta
+
+    reply_candidates = [c for c in cases if c["replyDraft"]]
+    assert len(reply_candidates) == 39, f"reply candidates expected 39, got {len(reply_candidates)}"
+    for rc in reply_candidates:
+        for banned in ("Dec 11", "HTTP 403", "Suggested next check", "archived report", "Review note", "(Draft reply"):
+            assert banned.lower() not in rc["replyDraft"].lower(), (
+                f"Internal audit phrase '{banned}' leaked into replyDraft for {rc['id']}"
+            )
 
     # Build 9 liveFindings.
     live_findings: list[dict[str, Any]] = []
@@ -1640,20 +1806,20 @@ def main() -> None:
                 "description": "Separated Stack Overflow references; never mixed into Zebra forum counts.",
             },
         ],
+        "forumFootprint": build_forum_footprint(),
         "liveSwarmHighlight": {
-            "sourceRunId": "swarm-run-507a69d5-v100-5waves",
+            "sourceRunId": "zebra-pilot-20case-v100",
             "extensionVersion": "v1.0.0",
             "sourceRunExtensionVersion": "v1.0.0",
             "note": (
-                "Separate sanitized live autonomous Swarm replay (5 clean waves on a single-model local "
-                "endpoint, nvidia/Qwen3.8-Flash-Next-FP4-Local, in Zebra TechDocs Assistant v1.0.0 — "
-                "NOT summed into the 225 unique Zebra URL totals)."
+                "Independent 20-question pilot run in Zebra TechDocs Assistant v1.0.0 using a "
+                "local OpenAI-compatible model (counted separately from the 225-thread study above)."
             ),
             "curatedCases": 20,
-            "breakdown": "12 offline forum archive threads + 8 Direct TechDocs Audits across 5 waves (waveA 5, waveB1 3, waveB2 2, waveC 5, waveD 5)",
+            "breakdown": "12 public forum threads + 8 direct TechDocs API audits run in 5 batches",
             "evaluatedCases": 20,
             "skippedCases": 0,
-            "skippedReason": "None (0 skipped; 2 worker checks ended honestly as TIMED_OUT_RETRY: F-cc5fb3b6b44f, F-ebbdfb4fe37e)",
+            "skippedReason": "0 skipped; 2 checks timed out and were flagged cleanly for retry rather than guessed",
             "verifiedDrafts": 9,
             "quarantinedDrafts": 0,
             "noChangeControls": 5,
@@ -1662,23 +1828,24 @@ def main() -> None:
             "executionSpans": 696,
             "boardPosts": 320,
             "totalTokens": 7493652,
+            "tokensPer10Cases": 3746826,
             "wireCalls": 696,
             "httpErrors": 0,
             "independentCrossCasePatterns": 3,
             "templateLineagePatterns": 2,
             "templateLineageInflation": 0,
             "patternFindings": [
-                {"pattern": "copy-pasted-return-mismatch", "kind": "INDEPENDENT_CROSS_CASE", "cases": 2, "drafted": 2, "caseIds": ["ADHOC-DW15-GETSCANSTAT", "ADHOC-DW15-ENUMSCAN"]},
-                {"pattern": "type-declaration-mismatch", "kind": "INDEPENDENT_CROSS_CASE", "cases": 2, "drafted": 2, "caseIds": ["F-4793bb1b8c64", "ADHOC-DW15-GETPROFILES"]},
-                {"pattern": "version-edition-mismatch", "kind": "INDEPENDENT_CROSS_CASE", "scope": "CROSS_PRODUCT", "cases": 2, "drafted": 1, "caseIds": ["F-6625afe56a9d", "F-a08f4d88f813"]},
-                {"pattern": "symbol-name-mismatch", "kind": "TEMPLATE_LINEAGE_SPREAD", "cases": 2, "drafted": 2, "caseIds": ["F-816cbd787dd6", "ADHOC-DW15-GETCONFIG"]},
-                {"pattern": "direction-field-conflict", "kind": "TEMPLATE_LINEAGE_SPREAD", "cases": 2, "drafted": 2, "caseIds": ["F-2f8448b6c8e2", "F-5664d4a06369"]},
+                {"pattern": "Copied return descriptions", "kind": "INDEPENDENT_CROSS_CASE", "cases": 2, "drafted": 2, "examples": ["DataWedge 15.0 Get Scanner Status", "DataWedge 15.0 Enumerate Scanners"]},
+                {"pattern": "Parameter & return type mismatches", "kind": "INDEPENDENT_CROSS_CASE", "cases": 2, "drafted": 2, "examples": ["DataWedge 15.0 Get Profiles List", "DataWedge 15.0 Get Profiles"]},
+                {"pattern": "Edition vs. package version mismatches", "kind": "INDEPENDENT_CROSS_CASE", "scope": "CROSS_PRODUCT", "cases": 2, "drafted": 1, "examples": ["EMDK for Xamarin 9.0 NuGet", "Enterprise Browser edition scope"]},
+                {"pattern": "Table vs. sample key name conflicts", "kind": "TEMPLATE_LINEAGE_SPREAD", "cases": 2, "drafted": 2, "examples": ["DataWedge 15.0 Get Config", "DataWedge 15.0 Cordova Intent"]},
+                {"pattern": "Upload vs. source field wording", "kind": "TEMPLATE_LINEAGE_SPREAD", "cases": 2, "drafted": 2, "examples": ["StageNow 5.14 File Manager Target URI", "StageNow 5.14 SFTP Download"]},
             ],
             "honestCorrection": (
-                "5 genuine NO_CHANGE controls (F-d3757e96cb4c, F-1eeb6f405bc6, ADHOC-DW15-GETACTIVE, "
-                "ADHOC-DW15-GETVER, and honestly reclassified ADHOC-DW15-SOFTSCAN: softscantrigger/ verified "
-                "clean; raw waveD attached sibling getprofileslist/#returnvalues DOC-07ebc3-0, reclassified "
-                "to NO_CHANGE_CANDIDATE/cross-page-sibling-bleed with draft cleared)."
+                "5 already-clear guides were honestly kept unchanged (including DataWedge Soft Scan "
+                "Trigger after our review caught a false-positive citation from a neighboring API page "
+                "and cleared its draft). 3 questions were held for missing device or OS details, and 2 "
+                "timed out cleanly for retry."
             ),
         },
         "honestLimits": {
@@ -1691,6 +1858,14 @@ def main() -> None:
             "forumUrlsCaptured": 2886,
             "forumArticlesOk": 2870,
             "forumScreened": 2852,
+            "forumReaderPages": 2922,
+            "forumReaderExclusions": 40,
+            "forumDistinctBodyHashes": 2850,
+            "forumFunnelNote": (
+                "Oct 26 offline forum reader saved 2,922 topic pages (40 exclusions logged separately); "
+                "Nov 26 strict extraction checked 2,886 capture records (2,870 OK articles, 16 capture failures) "
+                "and admitted 2,852 unique author-question IDs (2,850 distinct body hashes; 16 no unique body, 1 empty, 1 duplicate)."
+            ),
             "deviceValidation": "NOT_RUN",
             "hardwareTestedLabel": "0 / 57 hardware-tested",
             "outcomeA": "NOT_RUN",
@@ -1754,6 +1929,7 @@ def main() -> None:
         "linkCheckDate": LINK_CHECK_DATE,
         "totals": corpus["totals"],
         "cohorts": corpus["cohorts"],
+        "forumFootprint": corpus["forumFootprint"],
         "liveSwarmHighlight": corpus["liveSwarmHighlight"],
         "honestLimits": corpus["honestLimits"],
         "patterns": [

@@ -3076,7 +3076,9 @@ export function buildSwarmViewSummary(snapshot, linkedRun = null) {
   }
   const stoppedMembers = members.filter(m => m && m.stopped_reason && m.stopped_reason !== 'QUOTA_EXHAUSTED' && m.phase !== 'KILLED');
   if (stoppedMembers.length > 0) {
-    bottlenecks.push(`Stopped/paused: ${stoppedMembers.map(m => `@${m.name} (${m.stopped_reason})`).join(', ')}.`);
+    const sample = stoppedMembers.slice(0, 3).map(m => `@${m.name}`).join(', ');
+    const extra = stoppedMembers.length - 3;
+    bottlenecks.push(extra > 0 ? `Paused: ${sample} (+${extra} more paused).` : `Paused: ${sample}.`);
   }
 
   // Honest limitations
@@ -3238,8 +3240,17 @@ export function forkSwarmFromCheckpoint(
     ? Math.max(...forkedMessages.map(m => Number(m.seq) || 0))
     : forkSeq;
   const forkedAt = formatLocalTimestamp();
-  const baseTitle = String(snapshot.title || origSwarmId || 'Swarm').replace(/\s*\(Fork #\d+\)\s*$/, '').trim();
-  const forkedTitle = String(title || `${baseTitle} (Fork #${forkSeq})`).slice(0, 120);
+  const baseTitle = String(snapshot.title || origSwarmId || 'Swarm').replace(/\s*\(Fork(?: from)? #\d+\)\s*$/, '').trim();
+  const forkedTitle = String(title || `${baseTitle} (Fork from #${forkSeq})`).slice(0, 120);
+
+  const forkedLastPostByAgent = new Map();
+  for (const fm of forkedMessages) {
+    if (fm && fm.agent && fm.kind !== 'control') {
+      const s = Number(fm.seq) || 0;
+      const prev = forkedLastPostByAgent.get(fm.agent) || 0;
+      if (s > prev) forkedLastPostByAgent.set(fm.agent, s);
+    }
+  }
 
   const forkedMembers = origMembers.map(m => {
     const cloned = toPlainObjectTree(stripCredentialKeys(m));
@@ -3256,7 +3267,7 @@ export function forkSwarmFromCheckpoint(
       workspace: `swarm://${forkedId}/${cloned.name}`,
       last_read_seq: clampSeq(cloned.last_read_seq),
       wait_since: clampSeq(cloned.wait_since),
-      last_post_seq: clampSeq(cloned.last_post_seq),
+      last_post_seq: forkedLastPostByAgent.get(cloned.name) || 0,
       last_read_seq_by_channel: clampedByChannel,
       paused_for_quota: false,
       stopped_reason: cloned.phase === 'KILLED' ? null : 'USER_PAUSED',
@@ -3290,12 +3301,17 @@ export function forkSwarmFromCheckpoint(
     forkedPlan.tasks = forkedPlan.tasks.map(t => {
       if (!t || typeof t !== 'object') return t;
       const tSeq = Number(t.seq || t.resultSeq || 0);
-      if (tSeq > forkSeq) {
+      if (tSeq > forkSeq || (forkSeq < maxSeq && tSeq === 0)) {
         return { ...t, status: 'pending', seq: 0 };
       }
       return { ...t };
     });
   }
+
+  const origEvidenceSnaps = Array.isArray(origMeta.evidenceSnapshots) ? origMeta.evidenceSnapshots : [];
+  const forkedEvidenceSnaps = forkSeq < maxSeq
+    ? origEvidenceSnaps.filter(sn => Number(sn?.seq || 0) > 0 && Number(sn.seq) <= forkSeq).map(sn => cloneSafe(sn))
+    : origEvidenceSnaps.map(sn => cloneSafe(sn));
 
   const forkedSnapshot = {
     swarm_id: forkedId,
@@ -3321,7 +3337,9 @@ export function forkSwarmFromCheckpoint(
       quotaPauseAnchors: {},
       parkBlockedCounts: {},
       lastNonMonitorSeq: forkedHeadSeq,
-      executionSpans: origSpans.filter(sp => Number(sp?.seq || 0) <= forkSeq || !sp?.seq).map(sp => cloneSafe(sp)),
+      userLastReadSeq: forkedHeadSeq,
+      evidenceSnapshots: forkedEvidenceSnaps,
+      executionSpans: origSpans.filter(sp => Number(sp?.seq || 0) <= forkSeq && Number(sp?.seq || 0) > 0).map(sp => cloneSafe(sp)),
     },
   };
   forkedSnapshot.meta.viewSummary = buildSwarmViewSummary(forkedSnapshot);

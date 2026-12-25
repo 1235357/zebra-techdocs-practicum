@@ -1,38 +1,45 @@
-/* Zebra TechDocs Knowledge Universe (Canvas 2D + Docked Inspector)
- * Crafted in the Sunlit Paper 2.0 grammar: calm paper orbits, mineral accents,
- * 4 Pattern Stars -> 8 Product Planets -> Live Findings -> Core 54 (+ toggleable cohorts).
- * Zero innerHTML, zero inline styles, zero fake edges.
+/* Zebra TechDocs Knowledge Universe (Sunlit Paper 2.0 · 3D-Tilted Observatory)
+ * Modeled on 1235357.github.io: calm elliptical paper orbits, 3-tier semantic zoom LOD,
+ * collision-aware non-overlapping pill solver, plain-English storylines, and collapsible inspector.
+ * Zero innerHTML, zero inline styles, zero internal jargon.
  */
 (function (root) {
   'use strict';
 
-  var NS_SVG = 'http://www.w3.org/2000/svg';
-
   var PRODUCT_GROUPS = [
     { key: 'DataWedge', label: 'DataWedge', match: ['DataWedge', 'Notify', 'Import Config', 'SET_CONFIG', 'Scanner Input Plug-in', 'Soft Scan Trigger'] },
-    { key: 'EMDK', label: 'EMDK / Xamarin', match: ['EMDK', 'EMDK (Xamarin/MAUI)'] },
+    { key: 'EMDK', label: 'EMDK / Xamarin', match: ['EMDK', 'EMDK (Xamarin/MAUI)', 'EMDK / Xamarin'] },
     { key: 'StageNow', label: 'StageNow', match: ['StageNow'] },
     { key: 'Enterprise Browser', label: 'Enterprise Browser', match: ['Enterprise Browser'] },
-    { key: 'EHS', label: 'EHS', match: ['EHS'] },
+    { key: 'EHS', label: 'Enterprise Home Screen', shortLabel: 'EHS', match: ['EHS', 'Enterprise Home Screen'] },
     { key: 'RFID', label: 'RFID', match: ['RFID'] },
     { key: 'MX', label: 'MX', match: ['MX'] },
-    { key: 'OEMinfo', label: 'OEMinfo / Config', match: ['OEMinfo', 'OEMConfig'] }
+    { key: 'OEMinfo', label: 'OEMinfo / Config', match: ['OEMinfo', 'OEMConfig', 'OEMinfo / OEMConfig'] }
   ];
 
   var OUTCOME_LABEL = {
-    candidate_edit: 'Candidate edit',
-    keep_guide: 'Keep guide (reply ready)',
-    needs_evidence: 'Needs more evidence',
-    draft_note_fix: 'Draft note correction',
-    direct_scoped: 'Direct scoped reply',
-    conditional: 'Conditional',
-    hold: 'Hold (facts needed)',
-    excluded: 'Excluded (off-scope)',
-    unresolved: 'Unresolved',
+    candidate_edit: 'Suggested doc fix',
+    keep_guide: 'Docs already clear',
+    needs_evidence: 'Needs device details',
+    draft_note_fix: 'Note correction',
+    direct_scoped: 'Reply ready',
+    conditional: 'Depends on edition',
+    hold: 'Needs details',
+    excluded: 'Outside scope',
+    unresolved: 'Needs details',
     clarify: 'Clarify scope',
-    no_change: 'No change (control)',
-    eligibility_unknown: 'Eligibility unknown',
-    historical: 'Historical SO'
+    no_change: 'Docs already clear',
+    eligibility_unknown: 'Scope unclear',
+    historical: 'Historical reference'
+  };
+
+  var COHORT_HUMAN = {
+    core54: 'Deep-reviewed 54',
+    pilot50: 'Original-docs pilot',
+    title107: 'Broad title audit',
+    targeted7: 'Targeted EB / EHS',
+    harness9: 'Assistant audit',
+    historicalSO: 'Historical Stack Overflow'
   };
 
   function el(tag, attrs) {
@@ -108,7 +115,7 @@
       muted: v('--muted', isDark ? '#9ca3b0' : '#555b68'),
       elevated: v('--elevated', isDark ? '#181b20' : '#fffefa'),
       line: v('--line', isDark ? '#2d323b' : '#d5d5ce'),
-      orbit: v('--canvas-orbit', isDark ? 'rgba(236,234,228,0.12)' : 'rgba(18,20,23,0.11)'),
+      orbit: v('--canvas-orbit', isDark ? 'rgba(236,234,228,0.13)' : 'rgba(18,20,23,0.11)'),
       accent: v('--accent', isDark ? '#8ab0ff' : '#002fa7'),
       ok: v('--ok', isDark ? '#6fc7ae' : '#155e4a'),
       warn: v('--warn', isDark ? '#e5be73' : '#7d5612'),
@@ -123,15 +130,39 @@
     };
   }
 
-  function linkHealthMeta(lh, redacted) {
-    if (redacted) return { label: 'Redacted · no URL', cls: 'is-neutral', ring: 'redacted' };
-    if (!lh || typeof lh !== 'object') return { label: 'Not checked Dec 11', cls: 'is-neutral', ring: 'unchecked' };
-    if (lh.docsHttp === 404) return { label: 'Docs HTTP 404', cls: 'is-danger', ring: 'danger' };
-    if (lh.anchorStatus === 'not_found') return { label: 'Broken #anchor', cls: 'is-warn', ring: 'warn' };
-    if (lh.docsHttp === 200 && lh.forumHttp === 403) return { label: 'Docs 200 · Forum 403 Archive', cls: 'is-ok', ring: 'ok' };
-    if (lh.docsHttp === 200) return { label: 'Docs HTTP 200', cls: 'is-ok', ring: 'ok' };
-    if (lh.forumHttp === 403) return { label: 'Forum 403 Archive', cls: 'is-warn', ring: 'warn' };
-    return { label: 'Archive snapshot', cls: 'is-neutral', ring: 'unchecked' };
+  function linkHealthMeta(lh, redacted, caseObj) {
+    if (redacted) return { label: 'Redacted thread', cls: 'is-neutral', ring: 'redacted' };
+    if (caseObj && caseObj.liveCheckedAt) {
+      if (caseObj.liveState20261225 === 'LIVE_200') {
+        if (lh && lh.docsHttp === 404) return { label: 'Recovered Live 200', cls: 'is-ok', ring: 'ok' };
+        return { label: caseObj.liveAnchorFound20261225 === true ? 'Live 200 · Anchor Verified' : (caseObj.liveAnchorFound20261225 === false ? 'Live 200 · Anchor Missing' : 'Live 200'), cls: caseObj.liveAnchorFound20261225 === false ? 'is-warn' : 'is-ok', ring: caseObj.liveAnchorFound20261225 === false ? 'warn' : 'ok' };
+      }
+      if (caseObj.liveState20261225 === 'ARCHIVE_STUB') {
+        if (caseObj.liveHttp20261225 === 404 && !caseObj.liveArchiveRedirectTarget20261225) {
+          return { label: 'HTTP 404 (no archive)', cls: 'is-danger', ring: 'danger' };
+        }
+        return { label: caseObj.liveAnchorFound20261225 === false ? 'Archive Stub (no anchor)' : 'Archive Stub', cls: 'is-warn', ring: 'warn' };
+      }
+    }
+    if (!lh || typeof lh !== 'object') return { label: 'Archived snapshot', cls: 'is-neutral', ring: 'unchecked' };
+    if (lh.docsHttp === 404) return { label: 'HTTP 404 (Dec 11)', cls: 'is-danger', ring: 'danger' };
+    if (lh.anchorStatus === 'not_found') return { label: 'Archive Stub', cls: 'is-warn', ring: 'warn' };
+    if (lh.docsHttp === 200) return { label: 'Live 200 (Dec 11)', cls: 'is-ok', ring: 'ok' };
+    return { label: 'Archived snapshot', cls: 'is-neutral', ring: 'unchecked' };
+  }
+
+  function rectsOverlap(a, b, pad) {
+    var p = pad || 0;
+    return !(a.x + a.w + p <= b.x || b.x + b.w + p <= a.x || a.y + a.h + p <= b.y || b.y + b.h + p <= a.y);
+  }
+
+  function rectHitsCircle(rect, cx, cy, r, pad) {
+    var closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+    var closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+    var dx = cx - closestX;
+    var dy = cy - closestY;
+    var rr = r + (pad || 0);
+    return (dx * dx + dy * dy) < (rr * rr);
   }
 
   function buildGraph(corpus) {
@@ -144,62 +175,63 @@
       nodeMap[n.id] = n;
     }
 
-    // 4 Pattern Stars orbiting calm central ring (radius ~98)
+    // 4 Pattern Stars placed symmetrically in 4 quadrants (radius 118)
     var patternOrder = ['verification', 'scope', 'findability', 'clarity'];
+    var patternAngles = [-Math.PI * 0.72, -Math.PI * 0.25, Math.PI * 0.28, Math.PI * 0.76];
     var patternsById = Object.create(null);
-    corpus.patterns.forEach(function (p) { patternsById[p.key] = p; });
+    (corpus.patterns || []).forEach(function (p) { patternsById[p.key] = p; });
     patternOrder.forEach(function (key, idx) {
       var p = patternsById[key];
       if (!p) return;
-      var angle = -Math.PI * 0.72 + idx * (Math.PI / 2);
-      var r = 98;
+      var angle = patternAngles[idx];
+      var r = 118;
       addNode({
         id: 'pattern:' + key,
         kind: 'pattern',
         patternKey: key,
         label: p.shortName || p.name,
         fullTitle: p.name,
-        subtitle: p.total + ' core cases · Writer check star',
+        subtitle: p.total + ' of 54 deep-reviewed threads · Writer check',
         summary: p.definition,
         baseX: Math.cos(angle) * r,
         baseY: Math.sin(angle) * r,
-        radius: 17 + Math.sqrt(p.total) * 1.4,
+        radius: 17 + Math.sqrt(p.total) * 1.25,
         orbitR: r,
         orbitAngle: angle,
-        orbitSpeed: 0.016,
+        orbitSpeed: 0.011,
         visibleDefault: true,
         raw: p
       });
     });
 
-    // 8 Product Planets (radius ~232, evenly spaced starting top-left-shifted for airy balance)
-    var productRingR = 232;
+    // 8 Product Planets on outer orbital ring (radius 272)
+    var productRingR = 272;
     PRODUCT_GROUPS.forEach(function (pg, idx) {
-      var angle = -Math.PI / 2 + (idx / PRODUCT_GROUPS.length) * Math.PI * 2;
+      var angle = -Math.PI * 0.52 + (idx / PRODUCT_GROUPS.length) * Math.PI * 2;
       addNode({
         id: 'product:' + pg.key,
         kind: 'product',
         productGroup: pg.key,
-        label: pg.label,
+        label: pg.shortLabel || pg.label,
         fullTitle: pg.label,
-        subtitle: 'Zebra product family',
-        summary: 'Product cluster connecting analyzed forum threads, recurring patterns, and live TechDocs findings.',
+        subtitle: 'Zebra Mobile Computing software',
+        summary: 'Product cluster linking analyzed developer questions, reusable writer checks, and confirmed live TechDocs disagreements.',
         baseX: Math.cos(angle) * productRingR,
         baseY: Math.sin(angle) * productRingR,
         radius: 11.5,
         orbitR: productRingR,
         orbitAngle: angle,
-        orbitSpeed: -0.006,
+        orbitSpeed: -0.0045,
         visibleDefault: true,
         raw: pg
       });
     });
 
-    // Live Finding + EB Matrix Diamond Hubs (radius ~168, staggered cleanly between stars & planets!)
+    // 9 Live TechDocs Findings (radius 196, cleanly staggered between stars & planets)
     var findings = corpus.liveFindings || [];
     findings.forEach(function (lf, idx) {
-      var angle = -Math.PI * 0.78 + (idx / findings.length) * Math.PI * 2;
-      var r = 168;
+      var angle = -Math.PI * 0.84 + (idx / Math.max(1, findings.length)) * Math.PI * 2;
+      var r = 196;
       var pKey = lf.patternKey || 'clarity';
       var pgKey = productGroupKey(lf.product);
       addNode({
@@ -214,10 +246,10 @@
         summary: lf.observed,
         baseX: Math.cos(angle) * r,
         baseY: Math.sin(angle) * r,
-        radius: lf.affectedCount >= 10 ? 11.5 : 9.2,
+        radius: lf.affectedCount >= 10 ? 11.5 : 9,
         orbitR: r,
         orbitAngle: angle,
-        orbitSpeed: 0.009,
+        orbitSpeed: 0.007,
         visibleDefault: true,
         raw: lf
       });
@@ -228,33 +260,32 @@
       });
     });
 
-    // Special EB Font Matrix hub node (referenced by Template Multiplier storyline)
+    // Enterprise Browser 10-edition Font Matrix hub
     addNode({
       id: 'eb-font-matrix',
       kind: 'finding',
       patternKey: 'clarity',
       productGroup: 'Enterprise Browser',
-      label: 'EB Font Matrix',
+      label: 'EB Font Matrix (10)',
       fullTitle: 'Enterprise Browser useNativeFonts Matrix (10 Editions)',
-      subtitle: 'EB 1.4–5.6 · cross-edition wording check',
+      subtitle: 'EB 1.4–5.6 · cross-edition check',
       summary: 'All 10 inspected Enterprise Browser editions describe value 1 as "Device font engine" in prose while listing "FreeType font library" in allowed values.',
-      baseX: -275,
-      baseY: -125,
-      radius: 10,
-      orbitR: 300,
-      orbitAngle: Math.atan2(-125, -275),
-      orbitSpeed: 0.005,
+      baseX: -240,
+      baseY: -175,
+      radius: 9.5,
+      orbitR: Math.hypot(-240, -175),
+      orbitAngle: Math.atan2(-175, -240),
+      orbitSpeed: 0.004,
       visibleDefault: true,
       raw: { matrix: true, url: '#live-techdocs-audit' }
     });
     edges.push({ from: 'eb-font-matrix', to: 'product:Enterprise Browser', kind: 'product' });
     edges.push({ from: 'eb-font-matrix', to: 'pattern:clarity', kind: 'pattern' });
 
-    // Case Satellites grouped gracefully around their Product Planet (and Pattern side for core54)
+    // Case satellites grouped cleanly around Product Planets (core54) and outer band (all 225)
     var cohortAngles = Object.create(null);
-    var cases = corpus.cases || [];
-    cases.forEach(function (c, idx) {
-      var pgKey = productGroupKey(c.product);
+    (corpus.cases || []).forEach(function (c, idx) {
+      var pgKey = productGroupKey(c.productFamily || c.product);
       var pNode = nodeMap['pattern:' + c.patternKey];
       var prodNode = nodeMap['product:' + pgKey];
       var jitter = deterministicHash(c.id);
@@ -264,45 +295,38 @@
 
       var bx = 0;
       var by = 0;
-      var radius = 4.6;
+      var radius = 4.4;
       if (c.cohort === 'core54' && prodNode) {
-        // Place core 54 in crisp flower halos around their Product Planet, nudged toward their Pattern Star
-        var theta = (k * 2.399963) + jitter * 0.45;
-        var dist = 24 + Math.sqrt(k + 1) * 10.5;
-        var anchorX = pNode ? (prodNode.baseX * 0.78 + pNode.baseX * 0.22) : prodNode.baseX;
-        var anchorY = pNode ? (prodNode.baseY * 0.78 + pNode.baseY * 0.22) : prodNode.baseY;
-        bx = anchorX + Math.cos(theta) * dist;
-        by = anchorY + Math.sin(theta) * dist;
-        radius = c.priority ? 7.2 : 5.4;
+        var theta = (k * 2.399963) + jitter * 0.5;
+        var dist = 24 + Math.sqrt(k + 1) * 9.5;
+        bx = prodNode.baseX + Math.cos(theta) * dist;
+        by = prodNode.baseY + Math.sin(theta) * dist;
+        radius = c.priority ? 6.6 : 4.8;
       } else {
-        // Outer cohort ring organized cleanly by product angle so toggling +50/+107 never collides with core
-        var ringBase = c.cohort === 'pilot50' ? 286 :
-                       c.cohort === 'title107' ? 338 :
-                       c.cohort === 'targeted7' ? 308 :
-                       c.cohort === 'harness9' ? 268 : 374;
         var prodIdx = 0;
         for (var pIdx = 0; pIdx < PRODUCT_GROUPS.length; pIdx++) {
           if (PRODUCT_GROUPS[pIdx].key === pgKey) { prodIdx = pIdx; break; }
         }
-        var spread = (deterministicHash(c.id + ':a') - 0.5) * 0.62;
-        var baseAng = -Math.PI / 2 + (prodIdx / PRODUCT_GROUPS.length) * Math.PI * 2 + spread;
-        if (c.cohort === 'historicalSO') baseAng = Math.PI * 0.78 + (k - 1) * 0.16;
-        var rr = ringBase + (jitter - 0.5) * 28;
+        var spread = (deterministicHash(c.id + ':a') - 0.5) * 0.65;
+        var baseAng = -Math.PI * 0.52 + (prodIdx / PRODUCT_GROUPS.length) * Math.PI * 2 + spread;
+        if (c.cohort === 'historicalSO') baseAng = Math.PI * 0.78 + (k - 1) * 0.14;
+        var ringBase = c.cohort === 'pilot50' ? 328 : (c.cohort === 'title107' ? 366 : 344);
+        var rr = ringBase + (jitter - 0.5) * 26;
         bx = Math.cos(baseAng) * rr;
         by = Math.sin(baseAng) * rr;
-        radius = c.cohort === 'historicalSO' ? 5.2 : (c.cohort === 'title107' ? 3.8 : 4.4);
+        radius = 3.7;
       }
 
-      var lh = linkHealthMeta(c.linkHealth, c.redactedNoUrl);
+      var lh = linkHealthMeta(c.linkHealth, c.redactedNoUrl, c);
       addNode({
         id: c.id,
         kind: 'case',
         cohort: c.cohort,
         patternKey: c.patternKey || null,
         productGroup: pgKey,
-        label: c.title.length > 34 ? c.title.slice(0, 32) + '…' : c.title,
+        label: c.title.length > 32 ? c.title.slice(0, 30) + '…' : c.title,
         fullTitle: c.title,
-        subtitle: c.product + (c.edition ? ' · ' + c.edition : ''),
+        subtitle: (c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + c.edition : ''),
         summary: c.plainCause || c.questionSummary || '',
         ring: lh.ring,
         lh: lh,
@@ -311,7 +335,7 @@
         radius: radius,
         orbitR: Math.hypot(bx, by),
         orbitAngle: Math.atan2(by, bx),
-        orbitSpeed: c.cohort === 'core54' ? 0.004 : 0.0025,
+        orbitSpeed: c.cohort === 'core54' ? 0.003 : 0.002,
         visibleDefault: c.cohort === 'core54',
         raw: c,
         idx: idx
@@ -320,7 +344,6 @@
       edges.push({ from: c.id, to: 'product:' + pgKey, kind: 'product' });
     });
 
-    // Keep only edges with valid endpoints
     var validEdges = edges.filter(function (e) { return nodeMap[e.from] && nodeMap[e.to]; });
     return { nodes: nodes, nodeMap: nodeMap, edges: validEdges };
   }
@@ -332,7 +355,7 @@
 
     var graph = buildGraph(corpus);
     var state = {
-      activeCohorts: { core54: true, pilot50: false, title107: false, targeted7: false, harness9: false, historicalSO: false },
+      showAllThreads: false,
       patternLens: 'all',
       selectedId: 'pattern:clarity',
       hoverId: null,
@@ -343,34 +366,37 @@
       panX: 0,
       panY: 0,
       zoom: 1,
+      tilt: 0.78,
       time: 0,
       theater: false,
+      inspectorHidden: false,
       dragging: false,
       dragMoved: false,
       dragStartX: 0,
       dragStartY: 0,
       panStartX: 0,
       panStartY: 0,
-      palette: readPalette()
+      palette: readPalette(),
+      lastPlacedLabels: [],
+      lastObstacles: []
     };
 
     var tourTimer = null;
     var rafId = null;
     var lastTs = 0;
 
-    // Build Observatory DOM
+    // Clean Observatory DOM (NO 5-row cohort jargon stack!)
     container.replaceChildren();
-    var countPill = el('span', { className: 'sky-count', id: 'sky-count-pill', text: '4 patterns · 8 products · 54 shown' });
+    var countPill = el('span', { className: 'sky-count', id: 'sky-count-pill', text: '4 patterns · 8 products · 54 deep-reviewed' });
     var lensWrap = el('div', { className: 'sky-lenses', role: 'group', 'aria-label': 'Filter map by pattern' });
     var lensButtons = {};
-    var lensSpecs = [
+    [
       { key: 'all', label: 'All' },
-      { key: 'verification', label: 'Verification', dot: 'dot-verification' },
-      { key: 'scope', label: 'Scope', dot: 'dot-scope' },
-      { key: 'findability', label: 'Findability', dot: 'dot-findability' },
-      { key: 'clarity', label: 'Clarity', dot: 'dot-clarity' }
-    ];
-    lensSpecs.forEach(function (ls) {
+      { key: 'verification', label: 'Verification Gap', dot: 'dot-verification' },
+      { key: 'scope', label: 'Scope & Version', dot: 'dot-scope' },
+      { key: 'findability', label: 'Scattered Steps', dot: 'dot-findability' },
+      { key: 'clarity', label: 'Wording Conflict', dot: 'dot-clarity' }
+    ].forEach(function (ls) {
       var btn = el('button', {
         type: 'button',
         className: 'chip-btn',
@@ -384,29 +410,6 @@
       lensWrap.appendChild(btn);
     });
 
-    var cohortWrap = el('div', { className: 'sky-cohorts', role: 'group', 'aria-label': 'Toggle case cohorts on map' });
-    var cohortButtons = {};
-    (corpus.cohorts || []).forEach(function (ch) {
-      var isCore = ch.key === 'core54';
-      var btn = el('button', {
-        type: 'button',
-        className: 'chip-btn is-cohort',
-        'aria-pressed': String(!!state.activeCohorts[ch.key]),
-        'aria-disabled': isCore ? 'true' : null
-      }, ch.label);
-      btn.addEventListener('click', function () {
-        if (isCore) return;
-        stopAutoTour();
-        state.activeCohorts[ch.key] = !state.activeCohorts[ch.key];
-        btn.setAttribute('aria-pressed', String(state.activeCohorts[ch.key]));
-        syncCountsAndSelect();
-        renderInspector();
-        draw();
-      });
-      cohortButtons[ch.key] = btn;
-      cohortWrap.appendChild(btn);
-    });
-
     var head = el('div', { className: 'sky-head' },
       el('div', { className: 'sky-head-copy' },
         el('h2', { id: 'sky-title', text: 'Knowledge Universe' }),
@@ -414,16 +417,12 @@
       ),
       lensWrap
     );
-    var cohortRow = el('div', { className: 'sky-cohort-row' },
-      el('span', { className: 'sky-kicker', text: 'Cohort overlay (Core 54 + 171 net-new URLs + 3 redacted + 3 SO)' }),
-      cohortWrap
-    );
 
-    // Storyline Bar
+    // Compact Storylines bar
     var storyPills = el('div', { className: 'sky-story-pills' });
     var storyPillBtns = {};
     var autoBtn = el('button', { type: 'button', className: 'sky-story-auto', 'aria-pressed': 'false', text: 'Auto-tour' });
-    var storyCaption = el('p', { className: 'sky-story-caption', text: 'Select any storyline to trace a real cross-case path, or click any star, planet, or thread.' });
+    var storyCaption = el('p', { className: 'sky-story-caption', text: 'Pick a guided storyline or click any star, product planet, or finding.' });
     var storySteps = el('div', { className: 'sky-story-steps' });
 
     function stopAutoTour() {
@@ -433,11 +432,12 @@
       if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
     }
 
-    function ensureCohortForNode(nodeId) {
+    function ensureVisibleForNode(nodeId) {
       var n = graph.nodeMap[nodeId];
-      if (n && n.kind === 'case' && n.cohort && !state.activeCohorts[n.cohort]) {
-        state.activeCohorts[n.cohort] = true;
-        if (cohortButtons[n.cohort]) cohortButtons[n.cohort].setAttribute('aria-pressed', 'true');
+      if (n && n.kind === 'case' && n.cohort !== 'core54' && !state.showAllThreads) {
+        state.showAllThreads = true;
+        allToggleBtn.setAttribute('aria-pressed', 'true');
+        allToggleBtn.textContent = 'Showing all 225';
         syncCountsAndSelect();
       }
     }
@@ -449,10 +449,11 @@
       });
       storySteps.replaceChildren();
       if (!story) {
-        storyCaption.textContent = 'Select a storyline to trace a real cross-case path, or click any star, planet, or thread dot.';
+        storyCaption.textContent = 'Pick a guided storyline or click any star, product planet, or finding.';
         return;
       }
-      storyCaption.textContent = story.subtitle || '';
+      var curStep = story.steps && story.steps[state.storyStepIdx];
+      storyCaption.textContent = (curStep && curStep.caption) || story.subtitle || '';
       (story.steps || []).forEach(function (st, idx) {
         var b = el('button', {
           type: 'button',
@@ -461,7 +462,7 @@
         b.addEventListener('click', function () {
           stopAutoTour();
           state.storyStepIdx = idx;
-          ensureCohortForNode(st.nodeId);
+          ensureVisibleForNode(st.nodeId);
           selectNode(st.nodeId, true);
           renderStoryBar();
         });
@@ -479,9 +480,15 @@
         } else {
           state.activeStoryId = s.id;
           state.storyStepIdx = 0;
+          if (s.id === 'blind-spot-audit' && !state.showAllThreads) {
+            state.showAllThreads = true;
+            allToggleBtn.setAttribute('aria-pressed', 'true');
+            allToggleBtn.textContent = 'Showing all 225';
+            syncCountsAndSelect();
+          }
           var first = s.steps && s.steps[0];
           if (first) {
-            ensureCohortForNode(first.nodeId);
+            ensureVisibleForNode(first.nodeId);
             selectNode(first.nodeId, true);
           }
         }
@@ -493,10 +500,7 @@
     });
 
     autoBtn.addEventListener('click', function () {
-      if (state.autoTour) {
-        stopAutoTour();
-        return;
-      }
+      if (state.autoTour) { stopAutoTour(); return; }
       if (!state.activeStoryId && corpus.storylines && corpus.storylines.length) {
         state.activeStoryId = corpus.storylines[0].id;
         state.storyStepIdx = 0;
@@ -506,17 +510,17 @@
       state.autoTour = true;
       autoBtn.setAttribute('aria-pressed', 'true');
       autoBtn.textContent = 'Stop tour';
-      ensureCohortForNode(story.steps[state.storyStepIdx].nodeId);
+      ensureVisibleForNode(story.steps[state.storyStepIdx].nodeId);
       selectNode(story.steps[state.storyStepIdx].nodeId, true);
       renderStoryBar();
       tourTimer = setInterval(function () {
         var cur = (corpus.storylines || []).find(function (s) { return s.id === state.activeStoryId; });
         if (!cur || !cur.steps || !cur.steps.length) { stopAutoTour(); return; }
         state.storyStepIdx = (state.storyStepIdx + 1) % cur.steps.length;
-        ensureCohortForNode(cur.steps[state.storyStepIdx].nodeId);
+        ensureVisibleForNode(cur.steps[state.storyStepIdx].nodeId);
         selectNode(cur.steps[state.storyStepIdx].nodeId, true);
         renderStoryBar();
-      }, 3200);
+      }, 3400);
     });
 
     var storyBar = el('div', { className: 'sky-story-bar' },
@@ -528,23 +532,25 @@
       el('div', { className: 'sky-story-caption-row' }, storyCaption, storySteps)
     );
 
-    // Canvas Stage + Toolbar
+    // Canvas Stage + Clean Single Toolbar
     var canvas = el('canvas', {
       id: 'sky-canvas',
       tabindex: '0',
       role: 'img',
-      'aria-label': 'Interactive constellation of 4 Zebra documentation patterns, 8 product families, 9 live findings, and analyzed forum threads.'
+      'aria-label': 'Interactive constellation of 4 Zebra documentation patterns, 8 product families, 9 live fixes, and studied developer forum threads.'
     });
-    var canvasBadge = el('span', { className: 'sky-canvas-badge', text: 'Drag to pan · Click node to inspect · Select dropdown for keyboard nav' });
+    var canvasBadge = el('span', { className: 'sky-canvas-badge', text: window.innerWidth < 520 ? 'Drag · Zoom · Tap node' : 'Drag to pan · Zoom in for live disagreements & thread titles · Click any node' });
     var skyWindow = el('div', { className: 'sky-window' }, canvas, canvasBadge);
 
     var pauseBtn = el('button', { type: 'button', text: state.paused ? 'Play' : 'Pause', 'aria-pressed': String(state.paused) });
     var zoomOutBtn = el('button', { type: 'button', text: '−', 'aria-label': 'Zoom out' });
     var zoomLbl = el('span', { className: 'sky-zoom-label', text: '100%' });
     var zoomInBtn = el('button', { type: 'button', text: '+', 'aria-label': 'Zoom in' });
+    var allToggleBtn = el('button', { type: 'button', className: 'sky-theater', 'aria-pressed': 'false', text: 'Show all 225 threads' });
+    var inspectorToggleBtn = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Hide panel' });
     var resetBtn = el('button', { type: 'button', text: 'Reset' });
     var theaterBtn = el('button', { type: 'button', className: 'sky-theater', 'aria-pressed': 'false', text: 'Full view' });
-    var toolbar = el('div', { className: 'sky-tools' }, pauseBtn, zoomOutBtn, zoomLbl, zoomInBtn, resetBtn, theaterBtn);
+    var toolbar = el('div', { className: 'sky-tools' }, pauseBtn, zoomOutBtn, zoomLbl, zoomInBtn, allToggleBtn, inspectorToggleBtn, resetBtn, theaterBtn);
 
     var stage = el('div', { className: 'sky-stage' }, storyBar, skyWindow, toolbar);
 
@@ -556,14 +562,14 @@
     });
 
     var legend = el('details', { className: 'sky-key' },
-      el('summary', { text: 'Map key (evidence state)' }),
+      el('summary', { text: 'Map legend' }),
       el('div', { className: 'sky-key-grid' },
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-star' }), 'Pattern star'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-planet' }), 'Product planet'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-finding' }), 'Live finding'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-ok' }), 'HTTP 200 verified'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-warn' }), 'Anchor / 403 archive'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-danger' }), 'Docs HTTP 404')
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-star' }), 'Writer pattern'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-planet' }), 'Zebra product'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-finding' }), 'Live disagreement'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-ok' }), 'Live 200 guide'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-warn' }), 'Archived redirect'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-danger' }), 'Broken link (404)')
       )
     );
 
@@ -571,7 +577,7 @@
     var inspector = el('aside', { className: 'sky-inspector', 'aria-label': 'Selected node details' },
       el('div', { className: 'sky-inspector-head' },
         el('h3', { text: 'Node Inspector' }),
-        el('small', { text: 'Live check · Dec 25' })
+        el('small', { text: 'Verified Dec 25' })
       ),
       jumpSelect,
       legend,
@@ -580,11 +586,32 @@
 
     var shell = el('div', { className: 'sky-shell' }, stage, inspector);
     container.appendChild(head);
-    container.appendChild(cohortRow);
     container.appendChild(shell);
 
+    allToggleBtn.addEventListener('click', function () {
+      stopAutoTour();
+      state.showAllThreads = !state.showAllThreads;
+      allToggleBtn.setAttribute('aria-pressed', String(state.showAllThreads));
+      allToggleBtn.textContent = state.showAllThreads ? 'Showing all 225' : 'Show all 225 threads';
+      syncCountsAndSelect();
+      renderInspector();
+      draw();
+    });
+
+    inspectorToggleBtn.addEventListener('click', function () {
+      state.inspectorHidden = !state.inspectorHidden;
+      shell.classList.toggle('is-inspector-hidden', state.inspectorHidden);
+      inspectorToggleBtn.setAttribute('aria-pressed', String(state.inspectorHidden));
+      inspectorToggleBtn.textContent = state.inspectorHidden ? 'Show panel' : 'Hide panel';
+      setTimeout(resize, 25);
+    });
+
     function isNodeVisible(n) {
-      if (n.kind === 'case') return !!state.activeCohorts[n.cohort];
+      if (n.kind === 'case') {
+        if (n.cohort === 'core54') return true;
+        if (n.cohort === 'historicalSO') return false;
+        return state.showAllThreads;
+      }
       return true;
     }
 
@@ -597,36 +624,28 @@
     }
 
     function syncCountsAndSelect() {
-      var visCases = 0;
       var visUrls = 0;
-      var visRedacted = 0;
-      var visSo = 0;
       graph.nodes.forEach(function (n) {
-        if (n.kind === 'case' && isNodeVisible(n)) {
-          visCases++;
-          if (n.cohort === 'historicalSO') visSo++;
-          else if (n.raw.redactedNoUrl) visRedacted++;
-          else visUrls++;
+        if (n.kind === 'case' && isNodeVisible(n) && !n.raw.redactedNoUrl && n.cohort !== 'historicalSO') {
+          visUrls++;
         }
       });
-      var parts = ['4 patterns', '8 products', visUrls + ' Zebra URLs'];
-      if (visRedacted) parts.push('+' + visRedacted + ' redacted');
-      if (visSo) parts.push('+' + visSo + ' SO');
-      countPill.textContent = parts.join(' · ');
+      countPill.textContent = state.showAllThreads
+        ? ('4 patterns · 8 products · ' + visUrls + ' Zebra threads')
+        : '4 patterns · 8 products · 54 deep-reviewed';
 
-      // Rebuild accessible select options grouped cleanly
       var curVal = state.selectedId;
       jumpSelect.replaceChildren();
       var groups = [
-        { label: 'Pattern Stars (4)', items: graph.nodes.filter(function (n) { return n.kind === 'pattern'; }) },
-        { label: 'Live TechDocs Findings & Matrix', items: graph.nodes.filter(function (n) { return n.kind === 'finding'; }) },
-        { label: 'Product Families (8)', items: graph.nodes.filter(function (n) { return n.kind === 'product'; }) },
-        { label: 'Visible Forum Cases (' + visCases + ')', items: graph.nodes.filter(function (n) { return n.kind === 'case' && isNodeVisible(n); }) }
+        { label: 'Recurring Patterns (4)', items: graph.nodes.filter(function (n) { return n.kind === 'pattern'; }) },
+        { label: 'Confirmed Live Disagreements', items: graph.nodes.filter(function (n) { return n.kind === 'finding'; }) },
+        { label: 'Zebra Products (8)', items: graph.nodes.filter(function (n) { return n.kind === 'product'; }) },
+        { label: 'Studied Forum Threads (' + visUrls + ')', items: graph.nodes.filter(function (n) { return n.kind === 'case' && isNodeVisible(n); }) }
       ];
       groups.forEach(function (g) {
         var og = el('optgroup', { label: g.label });
         g.items.forEach(function (item) {
-          og.appendChild(el('option', { value: item.id, text: item.fullTitle }));
+          og.appendChild(el('option', { value: item.id, text: item.fullTitle.length > 44 ? item.fullTitle.slice(0, 42) + '…' : item.fullTitle }));
         });
         jumpSelect.appendChild(og);
       });
@@ -639,16 +658,15 @@
       if (!n) return;
 
       var metaRow = el('div', { className: 'sky-meta-row' });
-      var kindLabel = n.kind === 'pattern' ? 'Pattern star' : n.kind === 'product' ? 'Product planet' : n.kind === 'finding' ? 'Live finding' : 'Forum case';
+      var kindLabel = n.kind === 'pattern' ? 'Writer pattern' : n.kind === 'product' ? 'Zebra product' : n.kind === 'finding' ? 'Confirmed disagreement' : 'Developer question';
       metaRow.appendChild(el('span', { className: 'pill is-accent', text: kindLabel }));
       if (n.kind === 'case') {
-        metaRow.appendChild(el('span', { className: 'pill is-neutral', text: n.cohort }));
-        metaRow.appendChild(el('span', { className: 'pill ' + n.lh.cls, text: n.lh.label }));
         metaRow.appendChild(el('span', { className: 'pill is-neutral', text: OUTCOME_LABEL[n.raw.outcome] || n.raw.outcome }));
+        metaRow.appendChild(el('span', { className: 'pill ' + n.lh.cls, text: n.lh.label }));
       } else if (n.kind === 'finding' && n.raw && n.raw.engConfirmNeeded) {
         metaRow.appendChild(el('span', { className: 'pill is-warn', text: 'Eng check needed' }));
       } else if (n.kind === 'pattern') {
-        metaRow.appendChild(el('span', { className: 'pill is-ok', text: n.raw.total + ' core cases' }));
+        metaRow.appendChild(el('span', { className: 'pill is-ok', text: n.raw.total + ' of 54 cases' }));
       }
 
       detailsBox.appendChild(metaRow);
@@ -656,16 +674,18 @@
       detailsBox.appendChild(el('p', { className: 'sky-node-sub', text: n.subtitle }));
       detailsBox.appendChild(el('p', { className: 'sky-node-summary', text: n.summary }));
 
+      if (n.kind === 'pattern' && n.raw.writerCheck) {
+        detailsBox.appendChild(el('p', { className: 'sky-node-summary' },
+          el('strong', { text: 'Pre-release habit: ' }),
+          n.raw.writerCheck
+        ));
+      }
+
       if (n.kind === 'pattern' && n.raw.leaveAloneExample) {
         var la = n.raw.leaveAloneExample;
-        if (typeof la === 'string') {
+        if (typeof la === 'object') {
           detailsBox.appendChild(el('p', { className: 'leave-alone' },
-            el('strong', { text: 'Leave alone: ' }),
-            la
-          ));
-        } else if (typeof la === 'object') {
-          detailsBox.appendChild(el('p', { className: 'leave-alone' },
-            el('strong', { text: 'Leave alone: ' }),
+            el('strong', { text: 'When NOT to edit: ' }),
             la.title && isSafeUrl(la.url)
               ? el('a', { href: la.url, target: '_blank', rel: 'noopener noreferrer', text: la.title })
               : (la.title ? el('strong', { text: la.title }) : null),
@@ -675,69 +695,43 @@
         }
       }
 
-      if (n.kind === 'case' && n.raw.screenshots && (isSafeUrl(n.raw.screenshots.forumReading) || isSafeUrl(n.raw.screenshots.docsReading))) {
-        var sc = n.raw.screenshots;
-        var shotsRow = el('div', { className: 'sky-shots' });
-        if (isSafeUrl(sc.forumReading || sc.forum)) {
-          var fUrl = sc.forumReading || sc.forum;
-          var fb = el('button', { type: 'button', className: 'shot-thumb-btn' },
-            el('img', { src: fUrl, alt: 'Archived forum excerpt for ' + n.fullTitle, loading: 'lazy' }),
-            el('span', { text: 'Forum excerpt ↗' })
-          );
-          fb.addEventListener('click', function () {
-            if (opts.onOpenLightbox) opts.onOpenLightbox(n.raw);
-          });
-          shotsRow.appendChild(fb);
-        }
-        if (isSafeUrl(sc.docsReading || sc.docs)) {
-          var dUrl = sc.docsReading || sc.docs;
-          var db = el('button', { type: 'button', className: 'shot-thumb-btn' },
-            el('img', { src: dUrl, alt: 'Highlighted TechDocs excerpt for ' + n.fullTitle, loading: 'lazy' }),
-            el('span', { text: 'TechDocs excerpt ↗' })
-          );
-          db.addEventListener('click', function () {
-            if (opts.onOpenLightbox) opts.onOpenLightbox(n.raw);
-          });
-          shotsRow.appendChild(db);
-        }
-        detailsBox.appendChild(shotsRow);
-      }
-
-      // Action buttons
       var actions = el('div', { className: 'sky-actions' });
       if (n.kind === 'pattern') {
-        var filterBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'View ' + n.raw.total + ' cases →' });
+        var filterBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Explore ' + n.raw.total + ' cases →' });
         filterBtn.addEventListener('click', function () {
           if (opts.onFilterCasesByPattern) opts.onFilterCasesByPattern(n.patternKey);
         });
         actions.appendChild(filterBtn);
       } else if (n.kind === 'finding') {
-        var jBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Jump to Diff →' });
+        var jBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Inspect 3-Way Diff →' });
         jBtn.addEventListener('click', function () {
           if (opts.onJumpToDiff) opts.onJumpToDiff(n.id);
         });
         actions.appendChild(jBtn);
       } else if (n.kind === 'case') {
         if (n.raw.replyDraft) {
-          var cpBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy Reply' });
+          var cpBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy Cited Reply' });
           cpBtn.addEventListener('click', function () {
             if (opts.onCopyReply) opts.onCopyReply(n.raw);
           });
           actions.appendChild(cpBtn);
         }
         if (isSafeUrl(n.raw.revisionUrl)) {
-          actions.appendChild(el('a', { className: 'btn-secondary btn-sm', href: n.raw.revisionUrl, text: 'Jump to Diff' }));
+          actions.appendChild(el('a', { className: 'btn-secondary btn-sm', href: n.raw.revisionUrl, text: 'Open Diff' }));
         }
         if (isSafeUrl(n.raw.docsUrl)) {
           actions.appendChild(el('a', { className: 'btn-secondary btn-sm', href: n.raw.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'TechDocs ↗' }));
         }
-        if (isSafeUrl(n.raw.forumUrl)) {
-          actions.appendChild(el('a', { className: 'btn-secondary btn-sm', href: n.raw.forumUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Forum Post ↗' }));
+        if (n.raw.screenshots && (isSafeUrl(n.raw.screenshots.forumReading) || isSafeUrl(n.raw.screenshots.docsReading))) {
+          var lbBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Screenshots' });
+          lbBtn.addEventListener('click', function () {
+            if (opts.onOpenLightbox) opts.onOpenLightbox(n.raw);
+          });
+          actions.appendChild(lbBtn);
         }
       }
       if (actions.childNodes.length) detailsBox.appendChild(actions);
 
-      // Connected neighbors
       var neighbors = [];
       var seenN = Object.create(null);
       graph.edges.forEach(function (e) {
@@ -750,7 +744,7 @@
       });
       if (neighbors.length) {
         detailsBox.appendChild(el('h5', { className: 'sky-neighbors-title', text: 'Connected (' + neighbors.length + ')' }));
-        neighbors.slice(0, 8).forEach(function (nb) {
+        neighbors.slice(0, 7).forEach(function (nb) {
           var nbBtn = el('button', { type: 'button', className: 'sky-neighbor-btn' },
             el('span', { text: nb.fullTitle.length > 42 ? nb.fullTitle.slice(0, 40) + '…' : nb.fullTitle }),
             el('span', { className: 'mono', text: '→' })
@@ -764,19 +758,9 @@
       }
 
       if (n.kind === 'case') {
-        var xref = n.raw.harnessCrossRef;
-        var crossStr = '';
-        if (typeof xref === 'string' && xref.trim()) crossStr = xref.trim();
-        else if (Array.isArray(xref) && xref.length) crossStr = xref.filter(Boolean).join(', ');
-        else if (xref && typeof xref === 'object' && xref.harnessId) crossStr = String(xref.harnessId);
-        var cross = crossStr ? ' · also in harness: ' + crossStr : '';
-        detailsBox.appendChild(el('p', { className: 'sky-node-hash', text: 'ID: ' + n.id + cross + ' · Hardware validation: NOT_RUN' }));
+        detailsBox.appendChild(el('p', { className: 'sky-node-hash', text: (COHORT_HUMAN[n.cohort] || n.cohort) + ' · Public forum thread' }));
       } else if (n.kind === 'finding') {
-        detailsBox.appendChild(el('p', { className: 'sky-node-hash' },
-          'Ref: ' + n.id + ' · Re-checked live ',
-          el('span', { className: 'nowrap-phrase', text: 'techdocs.zebra.com' }),
-          ' (Dec 25, 2026)'
-        ));
+        detailsBox.appendChild(el('p', { className: 'sky-node-hash', text: 'Re-checked live on techdocs.zebra.com (Dec 25, 2026) · 0 Zebra-approved edits' }));
       }
     }
 
@@ -788,21 +772,16 @@
     }
 
     function worldToScreen(wx, wy, w, h) {
-      var baseScale = Math.min(w, h) / 900;
+      var narrow = w < 520;
+      var maxExtentX = state.showAllThreads ? (narrow ? 880 : 815) : (narrow ? 760 : 700);
+      var maxExtentY = state.showAllThreads ? 690 : 570;
+      var topLift = state.showAllThreads ? 40 : 28;
+      var baseScale = Math.min(w / maxExtentX, (h - topLift) / maxExtentY);
       var s = baseScale * state.zoom;
       return {
         x: w * 0.5 + (wx + state.panX) * s,
-        y: (h - 24) * 0.5 + (wy + state.panY) * s,
+        y: (h - topLift) * 0.5 + (wy * state.tilt + state.panY) * s,
         s: s
-      };
-    }
-
-    function screenToWorld(sx, sy, w, h) {
-      var baseScale = Math.min(w, h) / 900;
-      var s = baseScale * state.zoom;
-      return {
-        x: (sx - w * 0.5) / s - state.panX,
-        y: (sy - (h - 24) * 0.5) / s - state.panY
       };
     }
 
@@ -810,6 +789,7 @@
       var rect = skyWindow.getBoundingClientRect();
       var w = Math.max(300, Math.round(rect.width));
       var h = Math.max(260, Math.round(rect.height));
+      canvasBadge.textContent = w < 520 ? 'Drag · Zoom · Tap node' : 'Drag to pan · Zoom in for live disagreements & thread titles · Click any node';
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
         canvas.width = w * dpr;
@@ -829,8 +809,8 @@
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Paper radial backdrop
-      var grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+      // Calm Sunlit Paper radial backdrop
+      var grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 24, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
       grad.addColorStop(0, pal.bgA);
       grad.addColorStop(0.74, pal.bgB);
       grad.addColorStop(1, pal.bgC);
@@ -840,56 +820,60 @@
       var center = worldToScreen(0, 0, w, h);
       var s = center.s;
 
-      // Subtle dashed concentric paper orbits
+      // Subtle 3D-tilted elliptical paper orbits (matching 1235357.github.io)
       ctx.strokeStyle = pal.orbit;
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 6]);
-      [98, 168, 232, 294, 344].forEach(function (r, idx) {
-        if (idx === 3 && !state.activeCohorts.pilot50 && !state.activeCohorts.targeted7 && !state.activeCohorts.harness9) return;
-        if (idx === 4 && !state.activeCohorts.title107) return;
+      var orbitRadii = state.showAllThreads ? [118, 196, 272, 348] : [118, 196, 272];
+      orbitRadii.forEach(function (r) {
         ctx.beginPath();
-        ctx.arc(center.x, center.y, r * s, 0, Math.PI * 2);
+        ctx.ellipse(center.x, center.y, r * s, r * s * state.tilt, 0, 0, Math.PI * 2);
         ctx.stroke();
       });
       ctx.setLineDash([]);
 
-      // Compute visible positions once
+      // Compute visible positions & node radii
       var posMap = Object.create(null);
+      var radiusMap = Object.create(null);
       graph.nodes.forEach(function (n) {
         if (!isNodeVisible(n)) return;
         var wp = nodePos(n);
         var sp = worldToScreen(wp.x, wp.y, w, h);
         posMap[n.id] = { x: sp.x, y: sp.y, wx: wp.x, wy: wp.y };
+        radiusMap[n.id] = Math.max(3.2, n.radius * Math.min(1.32, Math.max(0.76, s * 1.15)));
       });
 
-      // Faint structural edges
       var activeStory = (corpus.storylines || []).find(function (st) { return st.id === state.activeStoryId; });
-      ctx.lineWidth = 0.85;
+      var storyNodeSet = Object.create(null);
+      if (activeStory && activeStory.steps) {
+        activeStory.steps.forEach(function (st) { storyNodeSet[st.nodeId] = true; });
+      }
+
+      // Faint structural edges (highlight selected/hovered connections)
       graph.edges.forEach(function (e) {
         var p1 = posMap[e.from];
         var p2 = posMap[e.to];
         if (!p1 || !p2) return;
-        var connectedToSelected = e.from === state.selectedId || e.to === state.selectedId;
-        var connectedToHover = state.hoverId && (e.from === state.hoverId || e.to === state.hoverId);
-        if (!connectedToSelected && !connectedToHover && e.kind !== 'pattern') return;
-        if (!connectedToSelected && !connectedToHover && graph.nodeMap[e.from].kind === 'case' && graph.nodeMap[e.from].cohort !== 'core54') return;
+        var hot = e.from === state.selectedId || e.to === state.selectedId || (state.hoverId && (e.from === state.hoverId || e.to === state.hoverId));
+        if (!hot && e.kind !== 'pattern') return;
+        if (!hot && graph.nodeMap[e.from].kind === 'case' && graph.nodeMap[e.from].cohort !== 'core54') return;
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
-        if (connectedToSelected || connectedToHover) {
+        if (hot) {
           ctx.strokeStyle = pal.accent;
-          ctx.globalAlpha = 0.58;
-          ctx.lineWidth = 1.6;
+          ctx.globalAlpha = 0.52;
+          ctx.lineWidth = 1.5;
         } else {
           ctx.strokeStyle = pal.line;
-          ctx.globalAlpha = isNodeDimmed(graph.nodeMap[e.from]) ? 0.08 : 0.34;
-          ctx.lineWidth = 0.8;
+          ctx.globalAlpha = isNodeDimmed(graph.nodeMap[e.from]) ? 0.06 : 0.24;
+          ctx.lineWidth = 0.75;
         }
         ctx.stroke();
       });
       ctx.globalAlpha = 1;
 
-      // Highlighted storyline directed path arcs
+      // Active storyline curved path arcs
       if (activeStory && activeStory.steps && activeStory.steps.length > 1) {
         ctx.strokeStyle = pal.accent;
         ctx.lineWidth = 2.2;
@@ -898,9 +882,9 @@
           var a = posMap[activeStory.steps[si].nodeId];
           var b = posMap[activeStory.steps[si + 1].nodeId];
           if (!a || !b) continue;
-          var mx = (a.x + b.x) * 0.5 + (b.y - a.y) * 0.08;
-          var my = (a.y + b.y) * 0.5 - (b.x - a.x) * 0.08;
-          ctx.globalAlpha = si < state.storyStepIdx ? 0.9 : 0.42;
+          var mx = (a.x + b.x) * 0.5 + (b.y - a.y) * 0.09;
+          var my = (a.y + b.y) * 0.5 - (b.x - a.x) * 0.09;
+          ctx.globalAlpha = si < state.storyStepIdx ? 0.92 : 0.45;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.quadraticCurveTo(mx, my, b.x, b.y);
@@ -910,58 +894,43 @@
         ctx.globalAlpha = 1;
       }
 
-      // Draw nodes layered: cases -> products -> findings -> pattern stars
+      // Draw nodes back-to-front by kind + vertical depth
       var drawOrder = { case: 1, product: 2, finding: 3, pattern: 4 };
       var sortedNodes = graph.nodes.filter(isNodeVisible).sort(function (a, b) {
-        return drawOrder[a.kind] - drawOrder[b.kind];
+        return (drawOrder[a.kind] - drawOrder[b.kind]) || (posMap[a.id].y - posMap[b.id].y);
       });
-      var labelQueue = [];
 
-      function drawLabelPill(text, lx, ly, optsPill) {
-        ctx.save();
-        ctx.font = optsPill.font;
-        var metrics = ctx.measureText(text);
-        var padX = optsPill.padX || 6;
-        var padY = optsPill.padY || 2.5;
-        var lineH = optsPill.lineH || 13;
-        var bw = metrics.width + padX * 2;
-        var bh = lineH + padY * 2;
-        var bx = optsPill.align === 'left' ? lx - padX : (optsPill.align === 'right' ? lx - metrics.width - padX : lx - bw * 0.5);
-        var by = optsPill.baseline === 'bottom' ? ly - bh : (optsPill.baseline === 'middle' ? ly - bh * 0.5 : ly);
-        ctx.fillStyle = pal.elevated;
-        ctx.globalAlpha = optsPill.bgAlpha != null ? optsPill.bgAlpha : 0.92;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 5);
-        ctx.fill();
-        if (optsPill.border) {
-          ctx.globalAlpha = optsPill.borderAlpha != null ? optsPill.borderAlpha : 0.6;
-          ctx.strokeStyle = optsPill.border;
-          ctx.lineWidth = 0.85;
-          ctx.stroke();
+      // Collect obstacle circles (every star, product planet, and finding diamond so pills NEVER cover icons/numbers!)
+      var obstacles = [];
+      sortedNodes.forEach(function (n) {
+        var sp = posMap[n.id];
+        var r = radiusMap[n.id];
+        if (n.kind === 'pattern' || n.kind === 'product' || n.kind === 'finding') {
+          obstacles.push({ id: n.id, cx: sp.x, cy: sp.y, r: r + (n.kind === 'pattern' ? 5 : 3) });
         }
-        ctx.globalAlpha = optsPill.dimmed ? 0.28 : 1;
-        ctx.fillStyle = optsPill.color || pal.ink;
-        ctx.textAlign = optsPill.align || 'center';
-        ctx.textBaseline = 'middle';
-        var tx = optsPill.align === 'left' ? lx : (optsPill.align === 'right' ? lx : bx + bw * 0.5);
-        ctx.fillText(text, tx, by + bh * 0.5 + 0.5);
-        ctx.restore();
-      }
+      });
 
       sortedNodes.forEach(function (n) {
         var sp = posMap[n.id];
-        if (!sp) return;
+        var r = radiusMap[n.id];
         var dimmed = isNodeDimmed(n);
         var isSel = n.id === state.selectedId;
         var isHov = n.id === state.hoverId;
-        var r = Math.max(3, n.radius * Math.min(1.45, Math.max(0.72, s * 1.15)));
 
         ctx.save();
         ctx.globalAlpha = dimmed ? 0.16 : 1;
 
+        // Soft paper drop shadow for stars and planets
+        if (n.kind === 'pattern' || n.kind === 'product') {
+          ctx.beginPath();
+          ctx.arc(sp.x + 2, sp.y + 3, r, 0, Math.PI * 2);
+          ctx.fillStyle = pal.isDark ? 'rgba(0,0,0,0.32)' : 'rgba(18,20,23,0.09)';
+          ctx.fill();
+        }
+
         if (isSel || isHov) {
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r + 6, 0, Math.PI * 2);
+          ctx.arc(sp.x, sp.y, r + 6.5, 0, Math.PI * 2);
           ctx.fillStyle = pal.accent;
           ctx.globalAlpha = dimmed ? 0.12 : (isSel ? 0.18 : 0.12);
           ctx.fill();
@@ -970,190 +939,249 @@
 
         if (n.kind === 'pattern') {
           var pc = pal.patterns[n.patternKey] || pal.accent;
-          var halo = ctx.createRadialGradient(sp.x, sp.y, r * 0.2, sp.x, sp.y, r * 1.6);
-          halo.addColorStop(0, pc);
-          halo.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.globalAlpha = dimmed ? 0.1 : 0.22;
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r * 1.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.globalAlpha = dimmed ? 0.18 : 1;
-
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
           ctx.fillStyle = pc;
           ctx.fill();
-          ctx.lineWidth = isSel ? 2.8 : 1.5;
+          ctx.lineWidth = isSel ? 2.8 : 1.6;
           ctx.strokeStyle = pal.elevated;
           ctx.stroke();
 
-          ctx.font = '600 ' + Math.round(Math.max(10, Math.min(13, r * 0.54))) + 'px "Atkinson Hyperlegible Mono", monospace';
+          ctx.font = '600 ' + Math.round(Math.max(11, Math.min(13.5, r * 0.56))) + 'px "Atkinson Hyperlegible Mono", monospace';
           ctx.fillStyle = pal.isDark ? '#121417' : '#fffefa';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(String(n.raw.total), sp.x, sp.y + 0.5);
-
-          var pDx = sp.x - w * 0.5;
-          var pOutX = sp.x + (pDx < -8 ? -16 : (pDx > 8 ? 16 : 0));
-          var pOutY = sp.y + r + 8;
-          labelQueue.push({
-            order: 3,
-            text: n.label,
-            x: pOutX,
-            y: pOutY,
-            font: '600 12px "Newsreader", Georgia, serif',
-            lineH: 13,
-            padX: 6,
-            padY: 2.5,
-            align: 'center',
-            baseline: 'top',
-            color: pal.ink,
-            border: pal.line,
-            borderAlpha: 0.72,
-            bgAlpha: 0.94,
-            dimmed: dimmed
-          });
         } else if (n.kind === 'product') {
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
           ctx.fillStyle = pal.elevated;
           ctx.fill();
-          ctx.lineWidth = isSel ? 2.5 : 1.5;
+          ctx.lineWidth = isSel ? 2.6 : 1.5;
           ctx.strokeStyle = isSel ? pal.accent : pal.muted;
           ctx.stroke();
 
-          var dx = sp.x - w * 0.5;
-          var dy = sp.y - (h - 24) * 0.5;
-          var pLen = Math.hypot(dx, dy) || 1;
-          var ux = dx / pLen;
-          var uy = dy / pLen;
-          var lx = sp.x + ux * (r + 15);
-          var ly = sp.y + uy * (r + 13);
-          var pAlign = Math.abs(ux) < 0.35 ? 'center' : (ux > 0 ? 'left' : 'right');
-          var pBase = Math.abs(uy) < 0.35 ? 'middle' : (uy < 0 ? 'bottom' : 'top');
-          labelQueue.push({
-            order: 2,
-            text: n.label,
-            x: lx,
-            y: ly,
-            font: '600 10.5px "Atkinson Hyperlegible Next", system-ui, sans-serif',
-            lineH: 12,
-            padX: 5,
-            padY: 2,
-            align: pAlign,
-            baseline: pBase,
-            color: pal.ink,
-            border: pal.line,
-            borderAlpha: 0.55,
-            bgAlpha: 0.9,
-            dimmed: dimmed
-          });
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, r * 0.36, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? pal.accent : pal.muted;
+          ctx.fill();
         } else if (n.kind === 'finding') {
           ctx.save();
           ctx.translate(sp.x, sp.y);
           ctx.rotate(Math.PI / 4);
           ctx.fillStyle = pal.patterns[n.patternKey] || pal.accent;
           ctx.strokeStyle = pal.elevated;
-          ctx.lineWidth = isSel ? 2.4 : 1.3;
+          ctx.lineWidth = isSel ? 2.4 : 1.25;
           ctx.beginPath();
-          ctx.rect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7);
+          ctx.rect(-r * 0.84, -r * 0.84, r * 1.68, r * 1.68);
           ctx.fill();
           ctx.stroke();
           ctx.restore();
           if (n.pinText) {
-            ctx.font = '700 9px "Atkinson Hyperlegible Mono", monospace';
+            ctx.font = '700 8.5px "Atkinson Hyperlegible Mono", monospace';
             ctx.fillStyle = pal.isDark ? '#121417' : '#fffefa';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(n.pinText, sp.x, sp.y + 0.5);
           }
-          if (isSel || isHov) {
-            var fDx = sp.x - w * 0.5;
-            var fDy = sp.y - (h - 24) * 0.5;
-            var fRight = fDx > 15;
-            var fUpper = fDy < -20;
-            labelQueue.push({
-              order: 4,
-              text: n.label,
-              x: fRight && fUpper ? sp.x - r - 8 : sp.x,
-              y: fRight && fUpper ? sp.y - r - 2 : (fUpper ? sp.y - r - 9 : sp.y + r + 9),
-              font: '600 10px "Atkinson Hyperlegible Mono", monospace',
-              lineH: 12,
-              padX: 6,
-              padY: 2.5,
-              align: fRight && fUpper ? 'right' : 'center',
-              baseline: fUpper ? 'bottom' : 'top',
-              color: pal.accent,
-              border: pal.accent,
-              borderAlpha: 0.65,
-              bgAlpha: 0.96,
-              dimmed: false
-            });
-          }
         } else {
-          // Forum case dot ringed by honest live link-health evidence state
           var fill = n.patternKey ? (pal.patterns[n.patternKey] || pal.muted) : pal.muted;
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
           if (n.ring === 'danger') {
             ctx.fillStyle = pal.elevated;
             ctx.fill();
-            ctx.lineWidth = 2.2;
+            ctx.lineWidth = 2;
             ctx.strokeStyle = pal.danger;
             ctx.stroke();
           } else if (n.ring === 'warn') {
             ctx.fillStyle = pal.elevated;
             ctx.fill();
-            ctx.lineWidth = 1.9;
+            ctx.lineWidth = 1.7;
             ctx.strokeStyle = pal.warn;
             ctx.stroke();
-          } else if (n.ring === 'redacted') {
-            ctx.setLineDash([2, 2]);
-            ctx.fillStyle = pal.elevated;
-            ctx.fill();
-            ctx.lineWidth = 1.2;
-            ctx.strokeStyle = pal.muted;
-            ctx.stroke();
-            ctx.setLineDash([]);
           } else {
             ctx.fillStyle = fill;
             ctx.fill();
-            ctx.lineWidth = isSel ? 2.2 : 0.8;
+            ctx.lineWidth = isSel ? 2 : 0.7;
             ctx.strokeStyle = isSel ? pal.ink : pal.elevated;
             ctx.stroke();
           }
         }
-
         ctx.restore();
       });
 
-      // Render all pill-backed labels cleanly on top of shapes/lines so text never crosses star disks
-      labelQueue.sort(function (a, b) { return a.order - b.order; });
-      labelQueue.forEach(function (lbl) {
-        drawLabelPill(lbl.text, lbl.x, lbl.y, lbl);
+      // 3-Tier Semantic Zoom LOD + Multi-Pass Collision-Aware Pill Solver (Zero Overlap!)
+      var labelJobs = [];
+      var midZoom = state.zoom >= 1.28;
+      var deepZoom = state.zoom >= 1.85;
+      var deepCaseLabels = 0;
+
+      sortedNodes.forEach(function (n) {
+        var sp = posMap[n.id];
+        var r = radiusMap[n.id];
+        var isSel = n.id === state.selectedId;
+        var isHov = n.id === state.hoverId;
+        var isStory = !!storyNodeSet[n.id];
+        var dimmed = isNodeDimmed(n);
+
+        if (n.kind === 'pattern') {
+          labelJobs.push({
+            id: n.id, prio: isSel ? 0 : 1, cx: sp.x, cy: sp.y, r: r,
+            text: n.label, font: '600 12px "Newsreader", Georgia, serif',
+            padX: 7, padY: 3, lineH: 13, color: pal.ink,
+            border: isSel ? pal.accent : pal.line, bgAlpha: 0.96, dimmed: dimmed, mustShow: true
+          });
+        } else if (n.kind === 'product') {
+          labelJobs.push({
+            id: n.id, prio: isSel ? 0 : 2, cx: sp.x, cy: sp.y, r: r,
+            text: n.label, font: '600 10.5px "Atkinson Hyperlegible Next", system-ui, sans-serif',
+            padX: 6, padY: 2.5, lineH: 12, color: pal.ink,
+            border: isSel ? pal.accent : pal.line, bgAlpha: 0.94, dimmed: dimmed, mustShow: w >= 420
+          });
+        } else if (n.kind === 'finding' && (isSel || isHov || isStory || midZoom)) {
+          labelJobs.push({
+            id: n.id, prio: (isSel || isHov) ? 0 : 3, cx: sp.x, cy: sp.y, r: r,
+            text: n.label, font: '600 10px "Atkinson Hyperlegible Mono", monospace',
+            padX: 6, padY: 2.5, lineH: 11.5, color: pal.accent,
+            border: pal.accent, bgAlpha: 0.96, dimmed: dimmed, mustShow: isSel || isHov
+          });
+        } else if (n.kind === 'case' && (isSel || isHov || (deepZoom && deepCaseLabels < 10))) {
+          deepCaseLabels++;
+          labelJobs.push({
+            id: n.id, prio: (isSel || isHov) ? 0 : 4, cx: sp.x, cy: sp.y, r: r,
+            text: n.label, font: '500 10px "Atkinson Hyperlegible Next", system-ui, sans-serif',
+            padX: 5.5, padY: 2, lineH: 11.5, color: pal.ink,
+            border: pal.line, bgAlpha: 0.95, dimmed: dimmed, mustShow: isSel || isHov
+          });
+        }
       });
 
-      // Hover tooltip card drawn cleanly on canvas (zero inline styles!)
+      labelJobs.sort(function (a, b) { return a.prio - b.prio; });
+
+      var placedRects = [];
+      var placedDraws = [];
+      var edgePad = 8;
+      var bottomReserved = 46;
+
+      labelJobs.forEach(function (job) {
+        ctx.font = job.font;
+        var tw = ctx.measureText(job.text).width;
+        var bw = Math.ceil(tw + job.padX * 2);
+        var bh = Math.ceil(job.lineH + job.padY * 2);
+
+        // Build outward-first compass angles around the node
+        var outAng = Math.atan2(job.cy - center.y, job.cx - center.x);
+        var angleOffsets = [0, 0.35, -0.35, 0.72, -0.72, 1.15, -1.15, 1.57, -1.57, 2.2, -2.2, Math.PI];
+        var ringsDist = [job.r + 12, job.r + 24, job.r + 38];
+
+        var bestRect = null;
+        var bestDist = 0;
+
+        for (var rd = 0; rd < ringsDist.length && !bestRect; rd++) {
+          var dist = ringsDist[rd];
+          for (var ai = 0; ai < angleOffsets.length; ai++) {
+            var ang = outAng + angleOffsets[ai];
+            var anchorX = job.cx + Math.cos(ang) * dist;
+            var anchorY = job.cy + Math.sin(ang) * dist;
+            var rx = anchorX - bw * 0.5 + Math.cos(ang) * (bw * 0.28);
+            var ry = anchorY - bh * 0.5 + Math.sin(ang) * (bh * 0.25);
+
+            // Clamp inside canvas bounds
+            rx = Math.max(edgePad, Math.min(w - bw - edgePad, rx));
+            ry = Math.max(edgePad, Math.min(h - bh - bottomReserved, ry));
+            var cand = { x: rx, y: ry, w: bw, h: bh, id: job.id, text: job.text };
+
+            var hitLabel = false;
+            for (var pi = 0; pi < placedRects.length; pi++) {
+              if (rectsOverlap(cand, placedRects[pi], 5)) { hitLabel = true; break; }
+            }
+            if (hitLabel) continue;
+
+            var hitDisk = false;
+            for (var oi = 0; oi < obstacles.length; oi++) {
+              var ob = obstacles[oi];
+              if (rectHitsCircle(cand, ob.cx, ob.cy, ob.r, ob.id === job.id ? 2 : 3)) {
+                hitDisk = true;
+                break;
+              }
+            }
+            if (hitDisk) continue;
+
+            bestRect = cand;
+            bestDist = dist;
+            break;
+          }
+        }
+
+        if (!bestRect) return;
+        placedRects.push(bestRect);
+        placedDraws.push({ job: job, rect: bestRect, needsLeader: bestDist > job.r + 16 });
+      });
+
+      // Pass A: draw subtle dashed leader hairlines first
+      placedDraws.forEach(function (d) {
+        if (!d.needsLeader) return;
+        var mx = d.rect.x + d.rect.w * 0.5;
+        var my = d.rect.y + d.rect.h * 0.5;
+        ctx.save();
+        ctx.strokeStyle = pal.muted;
+        ctx.globalAlpha = d.job.dimmed ? 0.14 : 0.45;
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash([2.5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(d.job.cx, d.job.cy);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Pass B: draw crisp opaque rounded pill labels on top
+      placedDraws.forEach(function (d) {
+        var r = d.rect;
+        var job = d.job;
+        ctx.save();
+        ctx.fillStyle = pal.elevated;
+        ctx.globalAlpha = job.bgAlpha;
+        ctx.beginPath();
+        ctx.roundRect(r.x, r.y, r.w, r.h, 5);
+        ctx.fill();
+        if (job.border) {
+          ctx.globalAlpha = job.dimmed ? 0.25 : 0.72;
+          ctx.strokeStyle = job.border;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = job.dimmed ? 0.28 : 1;
+        ctx.font = job.font;
+        ctx.fillStyle = job.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(job.text, r.x + r.w * 0.5, r.y + r.h * 0.5 + 0.5);
+        ctx.restore();
+      });
+
+      state.lastPlacedLabels = placedRects;
+      state.lastObstacles = obstacles;
+
+      // Clean hover tooltip for case dots without clutter
       if (state.hoverId && posMap[state.hoverId]) {
         var hn = graph.nodeMap[state.hoverId];
         var hp = posMap[state.hoverId];
         var tipText = hn.fullTitle.length > 48 ? hn.fullTitle.slice(0, 46) + '…' : hn.fullTitle;
         var tipSub = hn.subtitle || '';
         ctx.font = '600 12px "Atkinson Hyperlegible Next", sans-serif';
-        var tw = Math.max(ctx.measureText(tipText).width, 110);
-        ctx.font = '500 10.5px "Atkinson Hyperlegible Mono", monospace';
-        tw = Math.max(tw, ctx.measureText(tipSub).width) + 20;
-        var th = tipSub ? 40 : 24;
-        var tx = Math.max(10, Math.min(w - tw - 10, hp.x - tw * 0.5));
-        var ty = hp.y - th - 16;
+        var tipW = Math.max(ctx.measureText(tipText).width, 110);
+        ctx.font = '500 10px "Atkinson Hyperlegible Mono", monospace';
+        tipW = Math.max(tipW, ctx.measureText(tipSub).width) + 20;
+        var tipH = tipSub ? 40 : 24;
+        var tx = Math.max(10, Math.min(w - tipW - 10, hp.x - tipW * 0.5));
+        var ty = hp.y - tipH - 16;
         if (ty < 10) ty = hp.y + 18;
-
         ctx.fillStyle = pal.isDark ? '#eceae4' : '#121417';
         ctx.beginPath();
-        ctx.roundRect(tx, ty, tw, th, 6);
+        ctx.roundRect(tx, ty, tipW, tipH, 6);
         ctx.fill();
-
         ctx.fillStyle = pal.isDark ? '#121417' : '#fffefa';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
@@ -1181,7 +1209,7 @@
         var wp = nodePos(n);
         var sp = worldToScreen(wp.x, wp.y, w, h);
         var dist = Math.hypot(sx - sp.x, sy - sp.y);
-        var hitR = Math.max(11, n.radius * sp.s * 1.35 + 4);
+        var hitR = Math.max(12, n.radius * sp.s * 1.3 + 4);
         if (dist <= hitR && dist < bestDist) {
           bestDist = dist;
           best = n;
@@ -1192,13 +1220,13 @@
 
     function selectNode(id, centerOn) {
       if (!graph.nodeMap[id]) return;
-      ensureCohortForNode(id);
+      ensureVisibleForNode(id);
       state.selectedId = id;
       jumpSelect.value = id;
       if (centerOn) {
         var wp = nodePos(graph.nodeMap[id]);
-        state.panX = -wp.x * 0.45;
-        state.panY = -wp.y * 0.45;
+        state.panX = -wp.x * 0.42;
+        state.panY = -wp.y * state.tilt * 0.42;
       }
       renderInspector();
       draw();
@@ -1213,12 +1241,11 @@
     }
 
     function setZoom(z) {
-      state.zoom = Math.max(0.62, Math.min(2.6, z));
+      state.zoom = Math.max(0.68, Math.min(2.8, z));
       zoomLbl.textContent = Math.round(state.zoom * 100) + '%';
       draw();
     }
 
-    // Pointer & Wheel events (never traps normal page scroll unless Ctrl/Shift or zoomed inside theater)
     canvas.addEventListener('pointerdown', function (ev) {
       stopAutoTour();
       state.dragging = true;
@@ -1237,7 +1264,7 @@
         var dx = ev.clientX - state.dragStartX;
         var dy = ev.clientY - state.dragStartY;
         if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
-        var baseScale = Math.min(rect.width, rect.height) / 760;
+        var baseScale = Math.min(rect.width / 680, rect.height / 540);
         var s = baseScale * state.zoom;
         state.panX = state.panStartX + dx / s;
         state.panY = state.panStartY + dy / s;
@@ -1272,7 +1299,6 @@
       setZoom(state.zoom * delta);
     }, { passive: false });
 
-    // Toolbar actions
     pauseBtn.addEventListener('click', function () {
       stopAutoTour();
       state.paused = !state.paused;
@@ -1303,7 +1329,6 @@
       if (ev.key === 'Escape' && state.theater) toggleTheater(false);
     });
 
-    // Animation loop (gentle ambient drift; honors Pause & prefers-reduced-motion)
     function tick(ts) {
       if (!lastTs) lastTs = ts;
       var dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -1327,20 +1352,24 @@
     resize();
     rafId = requestAnimationFrame(tick);
 
-    return {
+    var api = {
       selectNode: function (id) { selectNode(id, true); },
       setPatternLens: setPatternLens,
       resize: resize,
-      refreshTheme: function () {
-        state.palette = readPalette();
-        draw();
+      refreshTheme: function () { state.palette = readPalette(); draw(); },
+      getDebugSnapshot: function () {
+        return {
+          labels: state.lastPlacedLabels.slice(),
+          obstacles: state.lastObstacles.slice(),
+          zoom: state.zoom,
+          showAllThreads: state.showAllThreads
+        };
       },
-      destroy: function () {
-        stopAutoTour();
-        if (rafId) cancelAnimationFrame(rafId);
-      }
+      destroy: function () { stopAutoTour(); if (rafId) cancelAnimationFrame(rafId); }
     };
+    root.__zebraUniverseDebug = api.getDebugSnapshot;
+    return api;
   }
 
   root.ZebraKnowledgeUniverse = { mount: mount };
-})(typeof window !== 'undefined' ? window : globalThis);
+})(window);

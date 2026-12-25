@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [1.0.1] — 2026-12-25
+
+### Fixed
+- **Operator Audit Fixes (`browser-harness/`):**
+  - **`P0-1` · MV3 CSP-safe 2-Page PDF Executive Brief (`console-ui.mjs`, `console.css`, `harness-exporter.mjs`)**: Moved all print styles into `console.css` under `@media print` scoped to `:root.is-printing-brief #print-brief-host`; added `includeStyleTag: false` and defensive `<style>`/`style=` stripping before `DOMParser` so printing triggers `0` CSP errors and renders a styled exact 2-page PDF (`Page 1 of 2` / `Page 2 of 2`).
+  - **`P0-2` · `Needs Engineering Check` preserves doc fixes & counts (`domain-skills.mjs`, `console-ui.mjs`, `harness-exporter.mjs`)**: Keeps `DOCUMENTATION_REVIEW_CANDIDATE` classification, `Before → After` diffs, and executive counts intact with `pendingEngCheck: true` badge (`Pending Eng Check`).
+  - **`P1-1` · `popup.html` fits `380×560` without clipping (`popup.html`, `popup.css`, `popup.js`)**: Tightened card spacing with sticky footer actions so `Open Side Panel` and `↗ Full Tab` remain 100% visible on cold open.
+  - **`P1-2` · `Swarm` `Simple View` prose cleanup (`swarm/swarm-ui.mjs`, `swarm/swarm-recorded-run.mjs`)**: Scrubbed `Budget used:`, `quarantined`, `caseId`, backwards `@case-6..3` ranges, `#seq` headers in Simple View, duplicate semicolon phrases, and internal coordinator prompts; updated stale nested `5 need info` summary in `swarm-recorded-run.mjs`.
+  - **`P1-3` · Checkpoint `Fork` UX (`swarm/swarm-board.mjs`, `swarm/swarm-ui.mjs`)**: Preserved `(Fork from #N)` titles, computed true forked `last_post_seq` (`No posts yet` for silent members), filtered forked `evidenceSnapshots`/`executionSpans`, collapsed paused-agent bottleneck walls, suppressed stray `New` dividers on fresh forks, and added `← Back to original run`.
+  - **`P1-4` · Transparent CSV/TXT URL upload (`console-ui.mjs`)**: Reports added forum/TechDocs URLs, skipped duplicates, and ignored non-Zebra links; auto-expands `#details-advanced-scope` when TechDocs URLs are imported.
+  - **`P1-5` · Case-specific `Evidence Card Preview` SVGs (`swarm/swarm-ui.mjs`)**: Replaced generic placeholders with declarative case-specific SVG cards showing product/edition pill, outcome accent bar, short title, and 1-line finding excerpt.
+  - **`P1-6` · Plain-English `Channels ▾` drawer (`swarm/swarm-ui.mjs`)**: Added descriptions for all 8 default channels, scrubbed `verifier-2 shard`, replaced `sub` with `members`, and replaced `Blind-protected` with `Independent review`.
+  - **`P1-7` & `P1-8` · Honest Backup & Human Storage Readout (`console-ui.mjs`, `workspace-capacity.mjs`)**: Warns honestly instead of downloading an empty 427-byte JSON backup when local IndexedDB storage is empty; formats byte quotas as `KB / MB / GB`.
+  - **`P1-9`, `P1-11` & `P2` Polish**: Preserves Quick Start subtitle, fixes `"1 question needs"`, highlights `quick-triage-version` (not Question) with plain-English validation copy, adds active `aria-pressed` highlight on split presets, adds one-click `Revert to AI Draft`, uses natural numeric sorting in Members/Graph with generous `Agent Network` bottom margin, exposes `Preview Recorded Swarm` on empty Swarm view, and clears non-undo toasts on resize.
+
+---
+
 ## [1.0.0] — 2026-12-25
 
 ### Added

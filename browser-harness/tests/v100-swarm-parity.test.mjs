@@ -235,7 +235,7 @@ test('v1.0.0 Gantt execution timeline computes lanes, wall time, bottleneck, and
   assert.equal(bottleneckBars.length, 1);
   assert.equal(bottleneckBars[0].getAttribute('data-span-id'), 's2');
   const detail = ganttEl.querySelector('#swarm-gantt-detail');
-  assert.match(collectText(detail), /case-1.*Slowest bottleneck/s);
+  assert.match(collectText(detail), /case-1.*Slowest step/s);
   assert.equal(ganttEl.querySelectorAll('[style]').length, 0, 'Zero inline style attributes in Gantt');
 
   // Graceful empty state
@@ -328,7 +328,7 @@ test('v1.0.0 Channel Manager UI CRUD + #cases/#verify blind guardrails', async (
   const txt = collectText(drawer);
   assert.match(txt, /#triage/);
   assert.match(txt, /Archived/);
-  assert.match(txt, /Blind-protected/);
+  assert.match(txt, /Independent review/);
 });
 
 test('v1.0.0 Add Worker, VERIFIER_BULK_SPAWN_FORBIDDEN, Helper Tree, Bulk Model Switch & Watchdog toggle', async () => {
@@ -676,12 +676,12 @@ test('v1.0.0 F-06 prose scrub, F-07 failed Pause/Resume/Cancel feedback & F-08 2
   assert.equal(okFile.ok, true);
 
   // Version check & dual-entry SHA256SUMS check
-  assert.equal(STUDIO_VERSION, '1.0.0');
+  assert.equal(STUDIO_VERSION, '1.0.1');
   const sums = await fs.readFile(path.join(harnessRoot, 'cws-release', 'SHA256SUMS'), 'utf8');
   const lines = sums.trim().split(/\r?\n/).filter(Boolean);
   assert.equal(lines.length, 2, `Expected 2 SHA256SUMS entries (CWS + Firefox), got: ${lines.join(' | ')}`);
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.0-cws.zip')));
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.0-firefox.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.1-cws.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.1-firefox.zip')));
 });
 
 test('v1.0.0 ad-hoc role="worker" without case-N slice routes to generic_worker and does not stall', async () => {
@@ -877,4 +877,44 @@ test('v1.0.0 Goldfish regressions: F-100-01 lineage badge, F-100-02 PDF diff ded
   const qLabels = graph.nodes.filter((n) => n.kind === 'question').map((n) => n.shortLabel);
   assert.equal(qLabels.length, 20);
   assert.equal(new Set(qLabels).size, 20, `Duplicate question labels: ${qLabels.join(', ')}`);
+  assert.equal(qLabels.some((l) => /GetScanStat|Nuget/.test(l)), false, 'No GetScanStat or Nuget casing typos');
+});
+
+test('v1.0.0 Client-UX polish: Simple View scrubs Wave/Budget/ADHOC/EXACT_EDITION protocol dumps, filters #review from Conversation, and Gantt resize keeps zero inline styles', () => {
+  const sampleRaw = '[done] Wave B1 complete — 3/3 cases reviewed Suggested Doc Fix after blind verification + paired #review debates; writer drafts posted; ADHOC-DW15-GETCONFIG (cause category version-edition-mismatch, target section null, edition "Reported datawedge 15.0"). PARTIAL answerability against EXACT_EDITION. [done] Budget: 134/360 LLM calls.';
+  const plain = formatSwarmDisplayText(sampleRaw, { raw: false });
+  assert.equal(/\[done\]|Wave\s+B1|target\s+section\s+null|ADHOC-DW15|Budget:\s*134\/360|EXACT_EDITION|version-edition-mismatch|PARTIAL\s+answerability/.test(plain), false, `Leaked protocol token: ${plain}`);
+  assert.match(plain, /Batch complete/);
+  assert.match(plain, /exact edition/);
+  assert.equal(formatSwarmDisplayText(sampleRaw, { raw: true }), sampleRaw, 'Developer raw mode stays verbatim');
+
+  const { doc, root } = createInteractiveDom();
+  const ctrl = createSwarmUiController({ rootEl: root, doc });
+  ctrl.setSnapshot({
+    swarm_id: 'sw-gantt-resize',
+    title: 'Audit',
+    anchor: { swarm_id: 'sw-gantt-resize', status: 'COMPLETED' },
+    read_only: true,
+    head_seq: 2,
+    members: [{ name: 'coordinator', role: 'coordinator', phase: 'RUNNING' }],
+    messages: [
+      { seq: 1, agent: 'coordinator', channel: 'main', text: 'Done.' },
+      { seq: 2, agent: 'coordinator', channel: 'review', text: 'Internal shard review prompt should not appear in Simple View conversation.' },
+    ],
+    meta: {
+      executionSpans: [
+        { id: 'sp-1', memberName: 'coordinator', role: 'coordinator', startMs: 1000, endMs: 2500, tokens: 500, status: 'COMPLETED' },
+      ],
+    },
+  });
+  const convoText = collectText(root.querySelector('.swarm-convo-stream'));
+  assert.equal(/Internal shard review prompt/.test(convoText), false, 'Simple View conversation excludes #review channel posts');
+  const ganttEl = root.querySelector('#swarm-execution-gantt');
+  assert.ok(ganttEl);
+  assert.equal(ganttEl.querySelectorAll('[style]').length, 0, 'Zero inline styles inside Gantt');
+  const toggleBtn = ganttEl.querySelectorAll('button').find((b) => /Expand Timeline/i.test(collectText(b)));
+  assert.ok(toggleBtn, 'Gantt height toggle exists');
+  toggleBtn.dispatch('click');
+  assert.equal(ganttEl.classList.contains('is-tall'), true, 'Gantt expands cleanly via CSS class');
+  assert.equal(ganttEl.querySelectorAll('[style]').length, 0, 'Zero inline styles after expand toggle');
 });

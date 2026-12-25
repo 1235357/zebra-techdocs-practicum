@@ -634,7 +634,7 @@ test('v1.0.0 Jargon scrub, stale label fix, alarms permission, popup live strip,
   ]);
   const manifest = JSON.parse(manifestRaw);
 
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, '1.0.1');
   assert.ok(manifest.permissions.includes('alarms'));
   assert.equal(manifest.permissions.includes('notifications'), false);
   assert.ok(backgroundJs.includes('chrome.alarms'));

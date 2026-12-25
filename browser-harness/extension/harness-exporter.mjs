@@ -568,6 +568,7 @@ export function buildExecutiveBriefViewModel(run) {
       ),
       targetUrl,
       targetSection,
+      pendingEngCheck: Boolean(eff.pendingEngCheck),
       hasVerifiedCitations,
       copyableCitedReply,
       beforeExcerpt: c.proposedRevisionDraft?.originalExcerpt
@@ -1515,6 +1516,7 @@ export function buildConsolidatedPatchBundleMarkdown(run) {
       draft: c.proposedRevisionDraft,
       liveStatus,
       editTier,
+      pendingEngCheck: Boolean(eff.pendingEngCheck),
       pageUrl,
     });
     bucket.set(pageKey, list);
@@ -1551,7 +1553,7 @@ export function buildConsolidatedPatchBundleMarkdown(run) {
         const srcUrl = !isAdHocSourceUrl(item.caseEntry.forum_url) && item.caseEntry.forum_url
           ? item.caseEntry.forum_url
           : 'Direct TechDocs Audit';
-        lines.push(`#### ${heading} (${ed})`);
+        lines.push(`#### ${heading} (${ed})${item.pendingEngCheck ? ' [Pending Eng Check]' : ''}`);
         lines.push(`- **Edit Tier:** ${formatHumanEditTier(item.editTier)} | **Live Status:** ${formatHumanLiveStatus(item.liveStatus)} | **Source:** ${srcUrl}`);
         lines.push('');
         lines.push('```diff');
@@ -1584,7 +1586,7 @@ export function buildConsolidatedPatchBundleMarkdown(run) {
 
 export function buildHarnessPrintExecutiveBriefHtml(
   run,
-  { theme = 'light', colorScheme = 'light' } = {}
+  { theme = 'light', colorScheme = 'light', includeStyleTag = true } = {}
 ) {
   if (!run || typeof run !== 'object') {
     throw new Error('Valid HarnessRun object required to build 2-page executive brief.');
@@ -1704,7 +1706,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
 
   const diffsHtml = diffCandidates.length
     ? diffCandidates
-        .map(({ c, editTier, liveStatus }) => {
+        .map(({ c, eff, editTier, liveStatus }) => {
           const d = c.proposedRevisionDraft;
           const ed = formatHumanEditionLabel(c.edition) || 'Official Guide';
           const urlLower = String(d.targetUrl || '').toLowerCase();
@@ -1717,12 +1719,14 @@ export function buildHarnessPrintExecutiveBriefHtml(
           const after = truncateAtWord(cleanText(stripDraftPrefix(getEffectiveProposedWording(d))), 225);
           const engQ = truncateAtWord(cleanText(d.engineeringVerificationQuestion || ''), 148);
           const safeUrl = validateSafeTechDocsHyperlink(d.targetUrl);
+          const engBadge = eff.pendingEngCheck ? '<span class="badge badge-eng">Pending Eng Check</span>' : '';
           return `<article class="diff-item">
             <div class="diff-head">
               <strong>${htmlEscape(ed)} — ${htmlEscape(heading)}</strong>
-              <span>
+              <span class="diff-badges">
                 <span class="tier tier-${editTier === 'BLOCKING' ? 'blocking' : 'clarity'}">${htmlEscape(formatHumanEditTier(editTier))}</span>
                 <span class="badge">${htmlEscape(formatHumanLiveStatus(liveStatus))}</span>
+                ${engBadge}
               </span>
             </div>
             <div class="diff-cols">
@@ -1754,20 +1758,20 @@ export function buildHarnessPrintExecutiveBriefHtml(
   const needsInfoItem = `<li><strong>Needs Device Info (${summary.needsDeviceInfoCount}):</strong> Held honestly until exact device build, OS level, or product edition is confirmed.</li>`;
   const controlItem = `<li><strong>Clean Controls (${summary.noChangeCount}):</strong> Existing versioned TechDocs already answer these developer questions — no edit needed.</li>`;
 
+  const pendingEngCount = ledger.filter(c => computeEffectiveCaseDisposition(c, humanReviews).pendingEngCheck).length;
+  const pendingEngItem = pendingEngCount > 0
+    ? `<li><strong>Pending Engineering Check (${pendingEngCount}):</strong> Kept in Suggested Doc Fixes with full Before → After diffs until engineering confirms the exact behavior.</li>`
+    : '';
   const generatedDate = new Date().toISOString().slice(0, 10);
-
-  return `<!doctype html>
-<html lang="en" data-theme="${isForest ? 'forest' : 'light'}" data-scheme="light">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Executive Brief (2-Page) — ${htmlEscape(slug)}</title>
-<style>
+  const footerLabel = `Zebra TechDocs Assistant · ${generatedDate}`;
+  const styleBlock = includeStyleTag
+    ? `<style>
   @page{size:letter;margin:9mm 11mm}
   *,*::before,*::after{box-sizing:border-box}
   body{margin:0;background:${bg};color:${bodyInk};font-family:"Atkinson Hyperlegible Next","Segoe UI",sans-serif;font-size:8.8pt;line-height:1.34;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .brief-page{max-width:7.7in;margin:0 auto;padding:4px 0 2px;background:${bg}}
   .brief-page-1{page-break-after:always;break-after:page}
+  .brief-page-2{page-break-before:always;break-before:page}
   .masthead{border-top:3px solid ${accent};border-bottom:1px solid ${line};padding:6px 0 8px;margin-bottom:8px}
   .eyebrow{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:${muted};display:block;margin-bottom:2px}
   h1{font-family:"Newsreader",Georgia,serif;font-size:17.5pt;line-height:1.14;color:${ink};margin:0 0 4px}
@@ -1784,10 +1788,12 @@ export function buildHarnessPrintExecutiveBriefHtml(
   th{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:6.6pt;text-transform:uppercase;letter-spacing:.06em;color:${muted};background:${surface}}
   td.num{text-align:right;font-variant-numeric:tabular-nums}
   code{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:7.3pt;color:${ink}}
+  .diff-badges{white-space:nowrap}
   .tier,.badge{display:inline-block;font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:6.4pt;text-transform:uppercase;padding:1px 5px;border-radius:2px;margin-left:3px}
   .tier-blocking{background:${warn};color:#fffefa}
   .tier-clarity{background:${accent};color:#fffefa}
   .badge{background:${surface};color:${muted};border:1px solid ${line}}
+  .badge-eng{background:#f8f3e7;color:#7d5612;border-color:#7d5612}
   .diff-item{background:${paper};border-bottom:1px solid ${line};border-left:2.5px solid ${accent};padding:5px 8px;margin-bottom:5px;break-inside:avoid}
   .diff-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:8.3pt;margin-bottom:2px;color:${ink}}
   .diff-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:7.5pt;line-height:1.3}
@@ -1800,7 +1806,16 @@ export function buildHarnessPrintExecutiveBriefHtml(
   .muted{color:${muted}}
   .ok{color:${ok}}
   @media screen{body{padding:16px}.brief-page{box-shadow:0 1px 4px rgba(24,23,21,.08);padding:20px 24px;margin-bottom:16px}}
-</style>
+</style>`
+    : '';
+
+  return `<!doctype html>
+<html lang="en" data-theme="${isForest ? 'forest' : 'light'}" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Brief (2-Page) — ${htmlEscape(slug)}</title>
+${styleBlock}
 </head>
 <body>
 <section class="brief-page brief-page-1">
@@ -1833,7 +1848,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
   </table>
 
   <footer class="brief-footer">
-    <span>Page 1 of 2 · ${htmlEscape(slug)}</span>
+    <span>Page 1 of 2 · ${htmlEscape(footerLabel)}</span>
     <span>Independent cross-case patterns separated from edition template clones</span>
   </footer>
 </section>
@@ -1849,6 +1864,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
   <h2>Honest Limitations &amp; Engineering Checks</h2>
   <ul class="limits-list">
     ${controlItem}
+    ${pendingEngItem}
     ${needsInfoItem}
     ${timeoutItem}
     <li><strong>Verification Boundary:</strong> Public forum questions show where developers asked for help; they do not prove a developer read TechDocs first. Every proposed edit requires maintainer and engineering signoff before publishing.</li>
@@ -1857,7 +1873,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
   </ul>
 
   <footer class="brief-footer">
-    <span>Page 2 of 2 · ${htmlEscape(slug)}</span>
+    <span>Page 2 of 2 · ${htmlEscape(footerLabel)}</span>
     <span>Client-ready stakeholder brief · Local audit edition</span>
   </footer>
 </section>

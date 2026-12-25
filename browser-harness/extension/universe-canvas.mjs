@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.0.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.0.1
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -681,8 +681,8 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         drawPaperShadow(ctx, sx, sy, r, item.proj.zCam, dark);
       }
 
-      // Ambient halo for Sun, selected/hovered, or active running pulse
-      if (isSun || isSelected || isHovered) {
+      // Ambient halo for Sun, selected/hovered, or active running pulse (strict 17-method Canvas 2D safe)
+      if (isSun || isSelected || isHovered || item.node.isActive) {
         const haloR = r * (isSun ? 2.15 : 1.75);
         const halo = ctx.createRadialGradient(sx, sy, r * 0.35, sx, sy, haloR);
         halo.addColorStop(0, hexToRgba(item.color, isSun ? 0.34 : 0.28));
@@ -691,6 +691,15 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         ctx.beginPath();
         ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
         ctx.fill();
+        if ((item.node.isActive || (g.isRunning && isSun)) && !reduced) {
+          const pulsePhase = (state.simTime * 1.4) % 1;
+          const pulseR = r + 4 + pulsePhase * 10;
+          ctx.beginPath();
+          ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = hexToRgba(item.color, Math.max(0.08, (1 - pulsePhase) * 0.65));
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
       }
 
       if (item.node.kind === 'pattern' || item.node.kind === 'constellation') {
@@ -874,10 +883,16 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         isReadyAnswerNode(item.node) ||
         isFixQuestionNode(item.node) ||
         isPatternNode(item.node);
+      const isMustShow =
+        isSun ||
+        item.id === state.selectedId ||
+        isHovered ||
+        item.id === 'case:SHOW-DW-INTENT15';
       const gap = 7;
-      const farGap = compact ? 18 : 20;
+      const farGap = compact ? 18 : 22;
+      const extraGap = compact ? 28 : 34;
 
-      // Order candidate anchor slots radially away from the center Sun; include outer ring slots to clear satellite orbs
+      // Order candidate anchor slots radially away from the center Sun; include extended outer ring slots to avoid collisions
       const dyFromSun = sunItem ? item.proj.sy - sunItem.proj.sy : 1;
       const dxFromSun = sunItem ? item.proj.sx - sunItem.proj.sx : 0;
       const buildSlots = (gDist, outer) =>
@@ -915,7 +930,11 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         return cost;
       };
 
-      const slots = [...buildSlots(gap, false), ...(isPriority && !isSun ? buildSlots(farGap, true) : [])];
+      const slots = [
+        ...buildSlots(gap, false),
+        ...(!isSun ? buildSlots(farGap, true) : []),
+        ...(isPriority && !isSun ? buildSlots(extraGap, true) : []),
+      ];
       let chosen = null;
       let bestFallback = null;
       let bestFallbackCost = Infinity;
@@ -948,31 +967,30 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         }
       }
 
-      // Sun hub label is priority 0 and always renders (using best orb-clearing slot);
-      // non-sun priority labels run two push-apart passes (±12px per pass, max 24px) to clear Sun & collisions
+      // Sun hub & must-show labels always render (with push-apart passes); other nodes NEVER collide with placed pills
       if (!chosen && isSun && bestFallback) {
         chosen = bestFallback;
       } else if (!chosen && isPriority && !isSun && bestFallback) {
         let pushed = { ...bestFallback };
-        for (let pass = 0; pass < 2; pass++) {
+        for (let pass = 0; pass < 3; pass++) {
           let shiftX = 0;
           let shiftY = 0;
           if (sunLabelBox && boxesOverlap(pushed, sunLabelBox, 4)) {
             const cY = pushed.y + pushed.h / 2;
             const sY = sunLabelBox.y + sunLabelBox.h / 2;
-            shiftY += cY < sY ? -12 : 12;
+            shiftY += cY < sY ? -14 : 14;
           }
           for (const b of placedBoxes) {
             if (!boxesOverlap(pushed, b, 4)) continue;
             const dx = pushed.x + pushed.w / 2 - (b.x + b.w / 2);
             const dy = pushed.y + pushed.h / 2 - (b.y + b.h / 2);
-            if (Math.abs(dy) >= Math.abs(dx)) shiftY += dy < 0 ? -12 : 12;
-            else shiftX += dx < 0 ? -12 : 12;
+            if (Math.abs(dy) >= Math.abs(dx)) shiftY += dy < 0 ? -14 : 14;
+            else shiftX += dx < 0 ? -14 : 14;
           }
           if (shiftX === 0 && shiftY === 0) break;
           const next = {
-            x: clamp(pushed.x + clamp(shiftX, -12, 12), edgePad, Math.max(edgePad, w - boxW - edgePad)),
-            y: clamp(pushed.y + clamp(shiftY, -12, 12), edgePad, Math.max(edgePad, h - boxH - bottomPad)),
+            x: clamp(pushed.x + clamp(shiftX, -14, 14), edgePad, Math.max(edgePad, w - boxW - edgePad)),
+            y: clamp(pushed.y + clamp(shiftY, -14, 14), edgePad, Math.max(edgePad, h - boxH - bottomPad)),
             w: boxW,
             h: boxH,
             outer: true,
@@ -981,7 +999,10 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
             pushed = next;
           }
         }
-        chosen = pushed;
+        const stillHitsLabel = placedBoxes.some((b) => boxesOverlap(pushed, b, 2));
+        if (!stillHitsLabel || isMustShow || state.zoom >= 1.35) {
+          chosen = pushed;
+        }
       }
 
       if (!chosen) continue;
@@ -1460,7 +1481,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   return api;
 }
 
-// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.0.0) ----------
+// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.0.1) ----------
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

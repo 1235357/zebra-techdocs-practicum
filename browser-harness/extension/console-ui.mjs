@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v1.0.0
+// Zebra TechDocs Assistant Controller — v1.0.1
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -103,7 +103,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '1.0.0';
+export const STUDIO_VERSION = '1.0.1';
 export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
 
 export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
@@ -509,6 +509,8 @@ export function applyLayoutToDom(layout = state.layout, { save = false } = {}) {
   $('btn-collapse-console-left')?.setAttribute?.('aria-expanded', String(!norm.consoleLeftCollapsed));
   $('btn-collapse-console-right')?.setAttribute?.('aria-expanded', String(!norm.consoleRightCollapsed));
   $('btn-collapse-sky-inspector')?.setAttribute?.('aria-expanded', String(!norm.skyInspectorCollapsed));
+  $('btn-console-size-balanced')?.setAttribute?.('aria-pressed', String(norm.consoleSplitPct === 46 && !norm.consoleLeftCollapsed && !norm.consoleRightCollapsed));
+  $('btn-console-size-map')?.setAttribute?.('aria-pressed', String(norm.consoleSplitPct === 34 && !norm.consoleLeftCollapsed && !norm.consoleRightCollapsed));
 
   if ($('select-density')) $('select-density').value = norm.uiDensity;
   for (const b of document.querySelectorAll?.('[data-font-scale-choice]') || []) {
@@ -899,15 +901,20 @@ function openHarnessPrintBriefPreview(run) {
     harnessExporterMod.buildHarnessPrintExecutiveBriefHtml ||
     harnessExporterMod.buildHarnessPrintBriefHtml ||
     null;
-  const html = typeof printBuilder === 'function'
-    ? printBuilder(run, { theme: state.theme, colorScheme: 'light' })
+  const rawHtml = typeof printBuilder === 'function'
+    ? printBuilder(run, { theme: state.theme, colorScheme: 'light', includeStyleTag: false })
     : buildHarnessEditorialHtmlReport(run, { theme: state.theme, colorScheme: 'light' });
+  // Strip any <style>, <script>, or inline style attributes before DOMParser so MV3 style-src 'self' logs 0 errors.
+  const cspSafeHtml = String(rawHtml || '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
 
   const host = $('print-brief-host');
   if (host && typeof globalThis.DOMParser === 'function') {
     clearChildren(host);
     try {
-      const parsed = new globalThis.DOMParser().parseFromString(String(html || ''), 'text/html');
+      const parsed = new globalThis.DOMParser().parseFromString(cspSafeHtml, 'text/html');
       const body = parsed?.body;
       if (body) {
         const importSafeNode = (node) => {
@@ -994,6 +1001,16 @@ function hideTransientToast() {
 
 function scheduleToastDismiss(durationMs) {
   if (toastClearTimer) clearTimeout(toastClearTimer);
+  const finishToastSetup = () => {
+    const toast = $('studio-live-toast');
+    if (toast && !toast.dataset?.resizeBound) {
+      if (toast.dataset) toast.dataset.resizeBound = 'true';
+      globalThis.window?.addEventListener?.('resize', () => {
+        if (!state.toastUndoEntry) hideTransientToast();
+      });
+    }
+  };
+  finishToastSetup();
   toastClearTimer = setTimeout(() => {
     if (!state.toastTimerPaused) hideTransientToast();
   }, durationMs);
@@ -1136,8 +1153,10 @@ export function extractPublicZebraUrlsFromText(rawText) {
   const officialUrls = [];
   const seenForum = new Set();
   const seenOfficial = new Set();
-  const urlRe = /https?:\/\/(?:developer|techdocs)\.zebra\.com\/[^\s"'<>(),;]+/gi;
-  for (const hit of text.matchAll(urlRe)) {
+  let duplicateCount = 0;
+  let nonZebraCount = 0;
+  const anyUrlRe = /https?:\/\/[^\s"'<>(),;]+/gi;
+  for (const hit of text.matchAll(anyUrlRe)) {
     const cleaned = hit[0].replace(/[.,;:!?)\]]+$/, '');
     try {
       const parsed = new URL(cleaned);
@@ -1149,17 +1168,23 @@ export function extractPublicZebraUrlsFromText(rawText) {
         if (!seenForum.has(out)) {
           seenForum.add(out);
           forumUrls.push(out);
+        } else {
+          duplicateCount += 1;
         }
       } else if (parsed.hostname === 'techdocs.zebra.com') {
         const out = parsed.href;
         if (!seenOfficial.has(out)) {
           seenOfficial.add(out);
           officialUrls.push(out);
+        } else {
+          duplicateCount += 1;
         }
+      } else {
+        nonZebraCount += 1;
       }
     } catch {}
   }
-  return { forumUrls, officialUrls };
+  return { forumUrls, officialUrls, duplicateCount, nonZebraCount };
 }
 
 function updateTopbarProviderPill() {
@@ -1307,7 +1332,9 @@ function syncOnboardingStrip() {
   }
   const summary = $('setup-strip-summary');
   if (summary) {
-    summary.textContent = doneCount === 3 ? 'Setup checklist (3/3 complete)' : `Quick Start: ${doneCount}/3 steps done`;
+    summary.textContent = doneCount === 3
+      ? 'Quick Start: 3/3 steps done'
+      : `Quick Start: Try no-key preview or connect AI key (${doneCount}/3 done)`;
   }
   if (doneCount === 3 && !state.setupAutoCollapsed) {
     state.setupAutoCollapsed = true;
@@ -2130,9 +2157,10 @@ function verifyReadyToLaunchOrPrompt(
     navigateToView('settings');
     $('select-provider-preset')?.focus?.();
     setProviderAlert(
-      `${capturedContextLabel}. Offline Quick Guide Check is active — choose Google Gemini or OpenAI above and enter an API key to run full AI analysis (or use Quick Guide Check for $0 offline linting).`,
+      `${capturedContextLabel}. Offline Quick Guide Check is active — choose Google Gemini or OpenAI above and enter an API key to run full AI analysis (or return to Ask & Audit to use Quick Guide Check for free offline checks).`,
       'warn'
     );
+    showTransientToast('Opened Settings to add an AI key (your question is saved).');
     return null;
   }
   if (cfg.isExternalCloud && !apiKey) {
@@ -2141,9 +2169,10 @@ function verifyReadyToLaunchOrPrompt(
     keyEl?.focus?.();
     keyEl?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     setProviderAlert(
-      `${capturedContextLabel}. Paste your AI API key above (stored in memory only) to begin.`,
+      `${capturedContextLabel}. Paste your AI API key above (stored in memory only) to begin, or return to Ask & Audit.`,
       'warn'
     );
+    showTransientToast('Opened Settings to paste your AI key (your question is saved).');
     return null;
   }
 
@@ -3281,7 +3310,7 @@ export function renderExecutiveBriefDom(
       value: String(infoCount),
       title: 'Missing Version / Context',
       detail: infoCount > 0
-        ? `${infoCount} question${infoCount === 1 ? '' : 's'} need device, OS, or version details from the developer.`
+        ? `${infoCount} question${infoCount === 1 ? '' : 's'} ${infoCount === 1 ? 'needs' : 'need'} device, OS, or version details from the developer.`
         : 'All questions had sufficient product context.',
       pressed: state.caseFilter === 'UNRESOLVED' && state.caseAnswerabilityFilter === 'ALL',
       onClick: () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true }),
@@ -4019,7 +4048,11 @@ export function renderCaseCards(run) {
     if (liveBadge) {
       badges.appendChild(makeEl('span', `live-status-pill ${liveBadge.cls}`, liveBadge.label));
     }
-    if (c._eff.humanReviewed) {
+    if (c._eff.pendingEngCheck) {
+      const engPill = makeEl('span', '');
+      setStatusPill(engPill, 'Pending Eng Check', 'warn');
+      badges.appendChild(engPill);
+    } else if (c._eff.humanReviewed) {
       const hPill = makeEl('span', '');
       setStatusPill(hPill, `Reviewed: ${HUMAN_DECISION_LABELS[c._eff.humanDecision] || 'Updated'}`, 'info');
       badges.appendChild(hPill);
@@ -4237,6 +4270,16 @@ export function renderCaseCards(run) {
       const dActions = makeEl('div', 'btn-row');
       if (hasEditedDraft) {
         dActions.appendChild(makeEl('span', 'pill pill-ok', 'Edited'));
+        const quickRevertBtn = makeEl('button', 'btn-sm btn-ghost', 'Revert to AI Draft');
+        quickRevertBtn.type = 'button';
+        quickRevertBtn.addEventListener('click', async () => {
+          try {
+            await applyCaseWordingEditAction(run, c.id, { revertField: 'proposedWording' });
+          } catch (err) {
+            setWorkbenchFeedback(`Could not revert doc fix: ${err.message}`, 'danger');
+          }
+        });
+        dActions.appendChild(quickRevertBtn);
       }
       if (propCleaned.stripped) {
         dActions.appendChild(makeEl('span', 'pill pill-draft', 'Draft · verify before publishing'));
@@ -5429,6 +5472,7 @@ async function handleActiveTabCtaClick() {
 async function handleRunQuickTriageClick() {
   if (state.activeRun?.status === 'RUNNING') return;
   clearFieldInvalid('quick-triage-question', 'err-quick-triage');
+  clearFieldInvalid('quick-triage-version', 'err-quick-triage');
 
   const rawTitle = String($('quick-triage-title')?.value || '').trim();
   const titleHidden = Boolean($('quick-triage-title-group')?.hidden);
@@ -5447,8 +5491,10 @@ async function handleRunQuickTriageClick() {
       },
     ]);
   } catch (err) {
-    setFieldInvalid('quick-triage-question', 'err-quick-triage', err.message);
-    $('quick-triage-question')?.focus?.();
+    const isVersionErr = /version number/i.test(String(err?.message || ''));
+    const targetId = isVersionErr ? 'quick-triage-version' : 'quick-triage-question';
+    setFieldInvalid(targetId, 'err-quick-triage', err.message);
+    $(targetId)?.focus?.();
     return;
   }
 
@@ -6247,6 +6293,13 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     el.addEventListener('pointercancel', (ev) => finishDrag(ev, false));
   };
 
+  $('btn-console-size-balanced')?.addEventListener('click', () => {
+    applyLayoutToDom({ ...state.layout, consoleSplitPct: 46, consoleLeftCollapsed: false, consoleRightCollapsed: false }, { save: true });
+  });
+  $('btn-console-size-map')?.addEventListener('click', () => {
+    applyLayoutToDom({ ...state.layout, consoleSplitPct: 34, consoleLeftCollapsed: false, consoleRightCollapsed: false }, { save: true });
+  });
+
   bindSplitter('splitter-console', {
     orientation: 'vertical',
     min: 32,
@@ -6392,6 +6445,9 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   });
   $('btn-active-tab-cta')?.addEventListener('click', handleActiveTabCtaClick);
 
+  $('quick-triage-version')?.addEventListener('input', () => {
+    clearFieldInvalid('quick-triage-version', 'err-quick-triage');
+  });
   $('quick-triage-question')?.addEventListener('input', () => {
     clearFieldInvalid('quick-triage-question', 'err-quick-triage');
     if ($('quick-triage-title')) $('quick-triage-title').value = '';
@@ -6402,6 +6458,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     if ($('quick-triage-title')) $('quick-triage-title').value = '';
     if ($('quick-triage-question')) $('quick-triage-question').value = '';
     state.lastLoadedSampleTitle = '';
+    clearFieldInvalid('quick-triage-version', 'err-quick-triage');
     clearFieldInvalid('quick-triage-question', 'err-quick-triage');
     showTransientToast('Cleared question inputs.');
   });
@@ -6616,25 +6673,44 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   });
 
   const ingestUrlFileText = (rawText, fileName = 'file') => {
-    const { forumUrls, officialUrls } = extractPublicZebraUrlsFromText(rawText);
+    const { forumUrls, officialUrls, duplicateCount = 0, nonZebraCount = 0 } = extractPublicZebraUrlsFromText(rawText);
     const statusEl = $('url-upload-status');
+    const existingForum = parseUrlLinesSync('input-forum-urls');
+    const existingForumSet = new Set(existingForum);
+    const newForum = forumUrls.filter((u) => !existingForumSet.has(u));
+    const skippedExistingForum = forumUrls.length - newForum.length;
+
+    const existingOff = parseUrlLinesSync('input-official-urls');
+    const existingOffSet = new Set(existingOff);
+    const newOff = officialUrls.filter((u) => !existingOffSet.has(u));
+    const skippedExistingOff = officialUrls.length - newOff.length;
+
+    const totalDuplicates = duplicateCount + skippedExistingForum + skippedExistingOff;
+
     if (forumUrls.length === 0 && officialUrls.length === 0) {
       if (statusEl) {
-        statusEl.textContent = `No public developer.zebra.com or techdocs.zebra.com URLs found in ${fileName}.`;
+        const extra = nonZebraCount > 0 ? ` (${nonZebraCount} non-Zebra link${nonZebraCount === 1 ? '' : 's'} ignored)` : '';
+        statusEl.textContent = `No public developer.zebra.com or techdocs.zebra.com URLs found in ${fileName}${extra}.`;
         statusEl.hidden = false;
       }
       return;
     }
-    if (forumUrls.length > 0 && $('input-forum-urls')) {
-      const existing = parseUrlLinesSync('input-forum-urls');
-      $('input-forum-urls').value = [...new Set([...existing, ...forumUrls])].join('\n');
+    if (newForum.length > 0 && $('input-forum-urls')) {
+      $('input-forum-urls').value = [...existingForum, ...newForum].join('\n');
     }
-    if (officialUrls.length > 0 && $('input-official-urls')) {
-      const existingOff = parseUrlLinesSync('input-official-urls');
-      $('input-official-urls').value = [...new Set([...existingOff, ...officialUrls])].join('\n');
+    if (newOff.length > 0 && $('input-official-urls')) {
+      $('input-official-urls').value = [...existingOff, ...newOff].join('\n');
+      const advScope = $('details-advanced-scope');
+      if (advScope) advScope.open = true;
     }
     if (statusEl) {
-      statusEl.textContent = `Imported ${forumUrls.length} forum URL${forumUrls.length === 1 ? '' : 's'}${officialUrls.length ? ` and ${officialUrls.length} TechDocs link${officialUrls.length === 1 ? '' : 's'}` : ''} from ${fileName} (local only).`;
+      const parts = [
+        `Added ${newForum.length} forum URL${newForum.length === 1 ? '' : 's'}`,
+        `${newOff.length} TechDocs URL${newOff.length === 1 ? '' : 's'}`,
+      ];
+      if (totalDuplicates > 0) parts.push(`${totalDuplicates} duplicate${totalDuplicates === 1 ? '' : 's'} skipped`);
+      if (nonZebraCount > 0) parts.push(`${nonZebraCount} non-Zebra link${nonZebraCount === 1 ? '' : 's'} ignored`);
+      statusEl.textContent = `${parts.join(' · ')} from ${fileName} (local only).`;
       statusEl.hidden = false;
     }
     updateLaunchButtonsDisabledState();
@@ -7334,8 +7410,22 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       ]);
       try {
         const [off, frm] = await Promise.all([officialStore.read(), forumStore.read()]);
-        $('storage-status-box').textContent =
-          `${browserCapacityText(cap)} · Official Guides: ${off.rows.length}/${WORKSPACE_LIMIT} · Forum Posts: ${frm.rows.length}/${WORKSPACE_LIMIT}`;
+        const box = $('storage-status-box');
+        if (box) {
+          clearChildren(box);
+          const wrap = makeEl('div', 'storage-status-wrap');
+          for (const ln of browserCapacityText(cap).split('\n')) {
+            wrap.appendChild(makeEl('div', '', ln));
+          }
+          wrap.appendChild(
+            makeEl('div', 'muted', `Saved sources: ${off.rows.length} of ${WORKSPACE_LIMIT} official guides · ${frm.rows.length} of ${WORKSPACE_LIMIT} forum posts`)
+          );
+          const tech = makeEl('details', 'storage-status-tech');
+          tech.appendChild(makeEl('summary', '', 'Storage notes'));
+          tech.appendChild(makeEl('p', 'muted', 'Browser estimates include local databases and caches. Application receipt limits stay separate.'));
+          wrap.appendChild(tech);
+          box.appendChild(wrap);
+        }
       } finally {
         officialStore.close();
         forumStore.close();
@@ -7359,6 +7449,18 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         auditStore,
         runStore: runStoreInstance,
       });
+      const totalSaved =
+        (bundle.counts?.harnessRuns || 0) +
+        (bundle.counts?.officialReceipts || 0) +
+        (bundle.counts?.forumReceipts || 0) +
+        (bundle.counts?.versionAuditReceipts || 0);
+      if (totalSaved === 0) {
+        const msg =
+          'No saved runs or captured sources in local storage yet (sample previews are not stored as backup records). Run an analysis first, or use Report & Replies → More Exports to download the active preview.';
+        if ($('storage-status-box')) $('storage-status-box').textContent = msg;
+        showTransientToast('Backup skipped: no saved local records yet.');
+        return;
+      }
       triggerDownload(
         `zebra-techdocs-backup-${new Date().toISOString().slice(0, 10)}.json`,
         JSON.stringify(bundle, null, 2),

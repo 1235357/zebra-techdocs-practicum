@@ -1,0 +1,1429 @@
+{
+  "schema": "zebra-techdocs-census/v1",
+  "generatedDateUtc": "2026-12-25",
+  "snapshotDate": "2026-10-26",
+  "modelProvenance": "local OpenAI-compatible model (Qwen3.8-Flash-Next-FP4)",
+  "tierLegend": {
+    "core54": "Core 54 (Deep Audited — human-reviewed evidence packets; 0 Zebra-approved edits)",
+    "existingOtherMcSw": "Existing Corpus-v2 Non-Core (Pilot 50 / Title 107 / Targeted 7 / Harness 7 — AI pattern overlay only; original dispositions preserved in corpus-v2.json)",
+    "ai_census": "Full-Scope AI Screening (not manually reviewed by Zebra)"
+  },
+  "funnel": {
+    "baselineCaptureFunnel": {
+      "readerPages": 2922,
+      "readerExclusions": 40,
+      "captureRecords": 2886,
+      "readableArticles": 2870,
+      "captureGaps": 16,
+      "uniqueQuestionIds": 2852,
+      "distinctBodyHashes": 2850
+    },
+    "censusReaderReconciliation": {
+      "readerPages": 2922,
+      "readerExclusions": 40,
+      "uniqueCanonUrls": 2921,
+      "distinctBodyThreads": 2917,
+      "bodyDuplicatesCollapsed": 4,
+      "preScreenedExcluded": 2268,
+      "preScreenedExcludedBreakdown": {
+        "RFID Hardware / SDK Only": 198,
+        "Printers / Link-OS": 569,
+        "General / Account / Other": 917,
+        "Fixed Scanners / Industrial Vision": 87,
+        "Other Android / Mobile (no SW SDK named)": 497
+      },
+      "inScopeCandidates": 649,
+      "inScopeCore6Unique": 631,
+      "inScopeExtendedOnly": 18,
+      "discoverySource": {
+        "core6_first_post": 494,
+        "core6_reply_mention_only": 137,
+        "extended_mc_sw_first_post": 18
+      },
+      "core6MultiLabel": {
+        "DataWedge": 216,
+        "StageNow / MX": 109,
+        "Enterprise Browser": 87,
+        "OEMinfo / OEMConfig": 21,
+        "EMDK / Xamarin / MAUI": 270,
+        "Enterprise Home Screen": 42
+      },
+      "aiOutOfScope": 38,
+      "finalInScopeConfirmed": 611
+    }
+  },
+  "reconciliation": {
+    "corpusV2TotalZebraUrls": 225,
+    "corpusV2McSwInCensus": 192,
+    "corpusV2McSwByCohort": {
+      "core54": 54,
+      "title107": 76,
+      "pilot50": 48,
+      "harness9": 7,
+      "targeted7": 7
+    },
+    "corpusV2RfidOutsideMcSw": 33,
+    "corpusV2RfidByFamily": {
+      "RFID": 33
+    },
+    "netNewThreadsScreened": 457,
+    "netNewInScopeConfirmed": 425,
+    "netNewAiOutOfScope": 32,
+    "combinedUniqueZebraThreads": 682
+  },
+  "passStats": {
+    "threadsEvaluatedByModel": 595,
+    "netNewEvaluated": 457,
+    "existingOverlayEvaluated": 138,
+    "pass1Outcomes": {
+      "out_of_scope": 38,
+      "needs_evidence": 522,
+      "candidate_edit": 15,
+      "keep_guide": 20
+    },
+    "pass1Errors": 0,
+    "pass2Checked": 35,
+    "pass2Passed": 28,
+    "pass2Downgraded": 7,
+    "pass2DowngradeRatePct": 20.0,
+    "topDowngradeReasons": [
+      {
+        "reason": "Snippet discusses version interchangeability, not Maven/JCenter availability. Claim is unsupported...",
+        "count": 1
+      },
+      {
+        "reason": "Missing package attribute is not the cause of INSTALL_FAILED_MISSING_SHARED_LIBRARY; snippet does...",
+        "count": 1
+      },
+      {
+        "reason": "Snippet discusses DataWedge profiles, not SimulScan templates; path mismatch is user error, not...",
+        "count": 1
+      },
+      {
+        "reason": "Snippet recommends Secure Storage Manager over legacy /enterprise partition, contradicting the...",
+        "count": 1
+      },
+      {
+        "reason": "Snippet covers Data Formatting, not MSR capture. Link is generic 'Getting Started', not specific...",
+        "count": 1
+      },
+      {
+        "reason": "Snippet covers app/browser links, not local file intents; claim invents missing video launch...",
+        "count": 1
+      },
+      {
+        "reason": "Snippet only shows receiver registration, not the missing trigger intent logic.",
+        "count": 1
+      }
+    ],
+    "totalTokens": 877848,
+    "elapsedSec": 982.7,
+    "localTechDocsIndexed": 490,
+    "localTechDocsTotalQueued": 3603
+  },
+  "productPatternMatrix": {
+    "totalInScope": 611,
+    "core54Authoritative": 54,
+    "aiScreenedInScope": 557,
+    "columnTotals": {
+      "verification": 55,
+      "scope": 31,
+      "findability": 131,
+      "clarity": 36,
+      "no_doc_gap": 14,
+      "insufficient_info": 344
+    },
+    "columnPct": {
+      "verification": 9.0,
+      "scope": 5.1,
+      "findability": 21.4,
+      "clarity": 5.9,
+      "no_doc_gap": 2.3,
+      "insufficient_info": 56.3
+    },
+    "rows": [
+      {
+        "productFamily": "EMDK / Xamarin / MAUI",
+        "total": 189,
+        "sharePct": 30.9,
+        "patterns": {
+          "verification": 14,
+          "scope": 14,
+          "findability": 29,
+          "clarity": 10,
+          "no_doc_gap": 3,
+          "insufficient_info": 119
+        },
+        "patternPct": {
+          "verification": 7.4,
+          "scope": 7.4,
+          "findability": 15.3,
+          "clarity": 5.3,
+          "no_doc_gap": 1.6,
+          "insufficient_info": 63.0
+        },
+        "outcomes": {
+          "candidate_edit": 13,
+          "keep_guide": 7,
+          "needs_evidence": 169
+        }
+      },
+      {
+        "productFamily": "DataWedge",
+        "total": 137,
+        "sharePct": 22.4,
+        "patterns": {
+          "verification": 23,
+          "scope": 6,
+          "findability": 41,
+          "clarity": 10,
+          "no_doc_gap": 6,
+          "insufficient_info": 51
+        },
+        "patternPct": {
+          "verification": 16.8,
+          "scope": 4.4,
+          "findability": 29.9,
+          "clarity": 7.3,
+          "no_doc_gap": 4.4,
+          "insufficient_info": 37.2
+        },
+        "outcomes": {
+          "candidate_edit": 13,
+          "keep_guide": 11,
+          "needs_evidence": 113
+        }
+      },
+      {
+        "productFamily": "StageNow / MX",
+        "total": 65,
+        "sharePct": 10.6,
+        "patterns": {
+          "verification": 3,
+          "scope": 5,
+          "findability": 15,
+          "clarity": 8,
+          "no_doc_gap": 2,
+          "insufficient_info": 32
+        },
+        "patternPct": {
+          "verification": 4.6,
+          "scope": 7.7,
+          "findability": 23.1,
+          "clarity": 12.3,
+          "no_doc_gap": 3.1,
+          "insufficient_info": 49.2
+        },
+        "outcomes": {
+          "candidate_edit": 6,
+          "keep_guide": 2,
+          "needs_evidence": 57
+        }
+      },
+      {
+        "productFamily": "Enterprise Browser",
+        "total": 65,
+        "sharePct": 10.6,
+        "patterns": {
+          "verification": 2,
+          "scope": 3,
+          "findability": 14,
+          "clarity": 3,
+          "no_doc_gap": 0,
+          "insufficient_info": 43
+        },
+        "patternPct": {
+          "verification": 3.1,
+          "scope": 4.6,
+          "findability": 21.5,
+          "clarity": 4.6,
+          "no_doc_gap": 0.0,
+          "insufficient_info": 66.2
+        },
+        "outcomes": {
+          "candidate_edit": 5,
+          "keep_guide": 1,
+          "needs_evidence": 59
+        }
+      },
+      {
+        "productFamily": "Enterprise Home Screen",
+        "total": 37,
+        "sharePct": 6.1,
+        "patterns": {
+          "verification": 5,
+          "scope": 1,
+          "findability": 10,
+          "clarity": 4,
+          "no_doc_gap": 2,
+          "insufficient_info": 15
+        },
+        "patternPct": {
+          "verification": 13.5,
+          "scope": 2.7,
+          "findability": 27.0,
+          "clarity": 10.8,
+          "no_doc_gap": 5.4,
+          "insufficient_info": 40.5
+        },
+        "outcomes": {
+          "candidate_edit": 3,
+          "keep_guide": 5,
+          "needs_evidence": 29
+        }
+      },
+      {
+        "productFamily": "OEMinfo / OEMConfig",
+        "total": 18,
+        "sharePct": 2.9,
+        "patterns": {
+          "verification": 8,
+          "scope": 1,
+          "findability": 6,
+          "clarity": 0,
+          "no_doc_gap": 0,
+          "insufficient_info": 3
+        },
+        "patternPct": {
+          "verification": 44.4,
+          "scope": 5.6,
+          "findability": 33.3,
+          "clarity": 0.0,
+          "no_doc_gap": 0.0,
+          "insufficient_info": 16.7
+        },
+        "outcomes": {
+          "candidate_edit": 2,
+          "keep_guide": 2,
+          "needs_evidence": 14
+        }
+      },
+      {
+        "productFamily": "Mobility DNA / Other MC SW",
+        "total": 100,
+        "sharePct": 16.4,
+        "patterns": {
+          "verification": 0,
+          "scope": 1,
+          "findability": 16,
+          "clarity": 1,
+          "no_doc_gap": 1,
+          "insufficient_info": 81
+        },
+        "patternPct": {
+          "verification": 0.0,
+          "scope": 1.0,
+          "findability": 16.0,
+          "clarity": 1.0,
+          "no_doc_gap": 1.0,
+          "insufficient_info": 81.0
+        },
+        "outcomes": {
+          "candidate_edit": 0,
+          "keep_guide": 4,
+          "needs_evidence": 96
+        }
+      }
+    ]
+  },
+  "core54VsFullComparison": {
+    "core54DocGapTotal": 54,
+    "fullDocGapTotal": 253,
+    "patterns": [
+      {
+        "patternKey": "verification",
+        "core54Count": 19,
+        "core54Pct": 35.2,
+        "fullCount": 55,
+        "fullPct": 9.0,
+        "deltaPctPoints": -26.2,
+        "core54ShareAmong4GapPct": 35.2,
+        "fullShareAmong4GapPct": 21.7,
+        "deltaAmong4GapPts": -13.5
+      },
+      {
+        "patternKey": "scope",
+        "core54Count": 14,
+        "core54Pct": 25.9,
+        "fullCount": 31,
+        "fullPct": 5.1,
+        "deltaPctPoints": -20.8,
+        "core54ShareAmong4GapPct": 25.9,
+        "fullShareAmong4GapPct": 12.3,
+        "deltaAmong4GapPts": -13.6
+      },
+      {
+        "patternKey": "findability",
+        "core54Count": 11,
+        "core54Pct": 20.4,
+        "fullCount": 131,
+        "fullPct": 21.4,
+        "deltaPctPoints": 1.0,
+        "core54ShareAmong4GapPct": 20.4,
+        "fullShareAmong4GapPct": 51.8,
+        "deltaAmong4GapPts": 31.4
+      },
+      {
+        "patternKey": "clarity",
+        "core54Count": 10,
+        "core54Pct": 18.5,
+        "fullCount": 36,
+        "fullPct": 5.9,
+        "deltaPctPoints": -12.6,
+        "core54ShareAmong4GapPct": 18.5,
+        "fullShareAmong4GapPct": 14.2,
+        "deltaAmong4GapPts": -4.3
+      },
+      {
+        "patternKey": "no_doc_gap",
+        "core54Count": 0,
+        "core54Pct": 0.0,
+        "fullCount": 14,
+        "fullPct": 2.3,
+        "deltaPctPoints": 2.3
+      },
+      {
+        "patternKey": "insufficient_info",
+        "core54Count": 0,
+        "core54Pct": 0.0,
+        "fullCount": 344,
+        "fullPct": 56.3,
+        "deltaPctPoints": 56.3
+      }
+    ]
+  },
+  "outcomeBreakdown": {
+    "core54": {
+      "candidate_edit": {
+        "count": 32,
+        "pct": 59.3
+      },
+      "keep_guide": {
+        "count": 14,
+        "pct": 25.9
+      },
+      "needs_evidence": {
+        "count": 8,
+        "pct": 14.8
+      },
+      "out_of_scope": {
+        "count": 0,
+        "pct": 0.0
+      }
+    },
+    "existingOtherMcSwAiOverlay": {
+      "candidate_edit": {
+        "count": 2,
+        "pct": 1.4
+      },
+      "keep_guide": {
+        "count": 3,
+        "pct": 2.2
+      },
+      "needs_evidence": {
+        "count": 127,
+        "pct": 92.0
+      },
+      "out_of_scope": {
+        "count": 6,
+        "pct": 4.3
+      }
+    },
+    "netNewAiCensus": {
+      "candidate_edit": {
+        "count": 8,
+        "pct": 1.8
+      },
+      "keep_guide": {
+        "count": 15,
+        "pct": 3.3
+      },
+      "needs_evidence": {
+        "count": 402,
+        "pct": 88.0
+      },
+      "out_of_scope": {
+        "count": 32,
+        "pct": 7.0
+      }
+    },
+    "fullInScopeCombined": {
+      "candidate_edit": {
+        "count": 42,
+        "pct": 6.9
+      },
+      "keep_guide": {
+        "count": 32,
+        "pct": 5.2
+      },
+      "needs_evidence": {
+        "count": 537,
+        "pct": 87.9
+      },
+      "out_of_scope": {
+        "count": 0,
+        "pct": 0.0
+      }
+    }
+  },
+  "coverageGapLeaderboard": {
+    "matchedDocThreads": 434,
+    "unmatchedDocThreads": 177,
+    "uniqueTechDocsPagesMatched": 181,
+    "top15TotalThreads": 159,
+    "top15ShareOfMatchedPct": 36.6,
+    "top15ShareOfInScopePct": 26.0,
+    "pages": [
+      {
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted",
+        "title": "Get Started",
+        "product": "datawedge",
+        "totalThreads": 24,
+        "shareOfInScopePct": 3.9,
+        "shareOfMatchedPct": 5.5,
+        "candidateEdit": 1,
+        "keepGuide": 2,
+        "needsEvidence": 21,
+        "core54Count": 0,
+        "netNewCount": 19,
+        "overlayCount": 5,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-bf1b5c8a22",
+          "AC-00fc157069",
+          "AC-16660e095f",
+          "AC-1d2f6f7217"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/guide/setup",
+        "title": "Zebra EMDK Setup",
+        "product": "emdk-for-android",
+        "totalThreads": 13,
+        "shareOfInScopePct": 2.1,
+        "shareOfMatchedPct": 3.0,
+        "candidateEdit": 2,
+        "keepGuide": 1,
+        "needsEvidence": 10,
+        "core54Count": 0,
+        "netNewCount": 10,
+        "overlayCount": 3,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-dee1721a4f",
+          "F-32da8c867373",
+          "NEW-26fbb7be98",
+          "AC-2e1f17bc39"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/settings",
+        "title": "Zebra EHS Advanced Settings",
+        "product": "ehs",
+        "totalThreads": 13,
+        "shareOfInScopePct": 2.1,
+        "shareOfMatchedPct": 3.0,
+        "candidateEdit": 0,
+        "keepGuide": 0,
+        "needsEvidence": 13,
+        "core54Count": 0,
+        "netNewCount": 8,
+        "overlayCount": 5,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-b2a8fa097b",
+          "AC-ce2d6f8590",
+          "AC-b344d5bc7a",
+          "AC-0f685a557d"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/tutorial/tutbluetoothscannerapi",
+        "title": "Using Bluetooth Scanner API",
+        "product": "emdk-for-android",
+        "totalThreads": 13,
+        "shareOfInScopePct": 2.1,
+        "shareOfMatchedPct": 3.0,
+        "candidateEdit": 0,
+        "keepGuide": 0,
+        "needsEvidence": 13,
+        "core54Count": 0,
+        "netNewCount": 11,
+        "overlayCount": 2,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-92eaae104a",
+          "AC-e8c4e281dc",
+          "BODY-5b9e915ca6",
+          "AC-968381188f"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/oeminfo/consume",
+        "title": "Consuming Data",
+        "product": "oeminfo",
+        "totalThreads": 12,
+        "shareOfInScopePct": 2.0,
+        "shareOfMatchedPct": 2.8,
+        "candidateEdit": 1,
+        "keepGuide": 2,
+        "needsEvidence": 9,
+        "core54Count": 4,
+        "netNewCount": 7,
+        "overlayCount": 1,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": true,
+        "exampleCaseIds": [
+          "ZF-2197faef96fad785",
+          "ZF-5197f094a8e9da62",
+          "ZF-5965f7a7e1cb97d0",
+          "ZF-7e32105dc98575db"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/faq",
+        "title": "Frequently Asked Questions",
+        "product": "datawedge",
+        "totalThreads": 12,
+        "shareOfInScopePct": 2.0,
+        "shareOfMatchedPct": 2.8,
+        "candidateEdit": 0,
+        "keepGuide": 2,
+        "needsEvidence": 10,
+        "core54Count": 0,
+        "netNewCount": 10,
+        "overlayCount": 2,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-7cc2d259ac",
+          "AC-f6f01797ef",
+          "AC-a5529c9c13",
+          "BODY-2470ea803a"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/programmers-guides/dw-programming",
+        "title": "DataWedge Programmer's Guide",
+        "product": "datawedge",
+        "totalThreads": 12,
+        "shareOfInScopePct": 2.0,
+        "shareOfMatchedPct": 2.8,
+        "candidateEdit": 0,
+        "keepGuide": 1,
+        "needsEvidence": 11,
+        "core54Count": 0,
+        "netNewCount": 8,
+        "overlayCount": 4,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "BODY-33fd6f1670",
+          "AC-b6cc3361cf",
+          "AC-90a8c64d2b",
+          "BODY-14bb1b92bb"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/stagingprofiles",
+        "title": "Profiles",
+        "product": "stagenow",
+        "totalThreads": 10,
+        "shareOfInScopePct": 1.6,
+        "shareOfMatchedPct": 2.3,
+        "candidateEdit": 0,
+        "keepGuide": 0,
+        "needsEvidence": 10,
+        "core54Count": 0,
+        "netNewCount": 6,
+        "overlayCount": 4,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "BODY-309fd81da2",
+          "AC-91ed03476b",
+          "AC-98cc5271fb",
+          "AC-c628a7459e"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/6-9",
+        "title": "About EMDK For Android",
+        "product": "emdk-for-android",
+        "totalThreads": 8,
+        "shareOfInScopePct": 1.3,
+        "shareOfMatchedPct": 1.8,
+        "candidateEdit": 2,
+        "keepGuide": 0,
+        "needsEvidence": 6,
+        "core54Count": 0,
+        "netNewCount": 7,
+        "overlayCount": 1,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-259fd1c503",
+          "BODY-4a72075d08",
+          "AC-74427487e2",
+          "AC-15aff38864"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/setup",
+        "title": "Zebra EHS Setup",
+        "product": "ehs",
+        "totalThreads": 8,
+        "shareOfInScopePct": 1.3,
+        "shareOfMatchedPct": 1.8,
+        "candidateEdit": 1,
+        "keepGuide": 0,
+        "needsEvidence": 7,
+        "core54Count": 0,
+        "netNewCount": 4,
+        "overlayCount": 4,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "NEW-32b24789dc",
+          "BODY-96170c0854",
+          "AC-6b4454115b",
+          "BODY-fb5a8313c5"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/input/workflow",
+        "title": "Workflow Input",
+        "product": "datawedge",
+        "totalThreads": 8,
+        "shareOfInScopePct": 1.3,
+        "shareOfMatchedPct": 1.8,
+        "candidateEdit": 0,
+        "keepGuide": 0,
+        "needsEvidence": 8,
+        "core54Count": 0,
+        "netNewCount": 8,
+        "overlayCount": 0,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-0c57338e1f",
+          "AC-16e8ae12dd",
+          "AC-3af76745a7",
+          "AC-b1424593d0"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/features",
+        "title": "Zebra EHS Special Features",
+        "product": "ehs",
+        "totalThreads": 7,
+        "shareOfInScopePct": 1.1,
+        "shareOfMatchedPct": 1.6,
+        "candidateEdit": 0,
+        "keepGuide": 1,
+        "needsEvidence": 6,
+        "core54Count": 0,
+        "netNewCount": 1,
+        "overlayCount": 6,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "BODY-4116898956",
+          "NEW-63f7ff7d6c",
+          "BODY-6dc1a55637",
+          "NEW-29e27a52ac"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/troubleshooting",
+        "title": "StageNow Troubleshooting",
+        "product": "stagenow",
+        "totalThreads": 7,
+        "shareOfInScopePct": 1.1,
+        "shareOfMatchedPct": 1.6,
+        "candidateEdit": 0,
+        "keepGuide": 1,
+        "needsEvidence": 6,
+        "core54Count": 0,
+        "netNewCount": 6,
+        "overlayCount": 1,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-f28e7b19c3",
+          "AC-986df37235",
+          "AC-61f5144552",
+          "AC-5b6838a13c"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig",
+        "title": "Set Config",
+        "product": "datawedge",
+        "totalThreads": 6,
+        "shareOfInScopePct": 1.0,
+        "shareOfMatchedPct": 1.4,
+        "candidateEdit": 1,
+        "keepGuide": 0,
+        "needsEvidence": 5,
+        "core54Count": 0,
+        "netNewCount": 4,
+        "overlayCount": 2,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "NEW-1819c07f5d",
+          "NEW-2871b04c46",
+          "AC-6a9b55d789",
+          "AC-88c7de9c05"
+        ]
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/api/tutorials",
+        "title": "DataWedge Intent Example",
+        "product": "datawedge",
+        "totalThreads": 6,
+        "shareOfInScopePct": 1.0,
+        "shareOfMatchedPct": 1.4,
+        "candidateEdit": 0,
+        "keepGuide": 0,
+        "needsEvidence": 6,
+        "core54Count": 0,
+        "netNewCount": 4,
+        "overlayCount": 2,
+        "liveState": "LIVE_200",
+        "liveHttpStatus": 200,
+        "isArchiveStub": false,
+        "anchorVerified": null,
+        "exampleCaseIds": [
+          "AC-b96a807b64",
+          "AC-8044e9e127",
+          "BODY-6b6f5e0033",
+          "AC-6030e8035f"
+        ]
+      }
+    ]
+  },
+  "liveCheckTop20": {
+    "checkedDate": "2026-12-25",
+    "totalChecked": 20,
+    "countsByState": {
+      "LIVE_200": 19,
+      "ARCHIVE_STUB": 1
+    },
+    "entries": [
+      {
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/guide/setup",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/settings",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/tutorial/tutbluetoothscannerapi",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/programmers-guides/dw-programming",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/faq",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/stagingprofiles",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/setup",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/input/workflow",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/6-9",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/features",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/troubleshooting",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/datawedge/latest/guide/api/tutorials",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-xamarin/5-0",
+        "httpStatus": 200,
+        "liveState": "ARCHIVE_STUB",
+        "isArchiveStub": true,
+        "archiveTarget": "https://zebra-techdocs-archive.netlify.app",
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/help",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/keymappingmgr",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/programming-guides",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/mx/enterprisekeyboardmgr",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      },
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/gettingstarted",
+        "httpStatus": 200,
+        "liveState": "LIVE_200",
+        "isArchiveStub": false,
+        "archiveTarget": null,
+        "anchorFound": null
+      }
+    ]
+  },
+  "rankedVocabulary": [
+    {
+      "devTerm": "EB",
+      "officialTerm": "Enterprise Browser",
+      "count": 8,
+      "productFamily": "Enterprise Browser",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-4e93676497",
+        "AC-d713a24907",
+        "AC-f155ddc3be",
+        "AC-4e4716c263"
+      ]
+    },
+    {
+      "devTerm": "AccessMgr",
+      "officialTerm": "Access Manager",
+      "count": 2,
+      "productFamily": "OEMinfo / OEMConfig",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "BODY-2e4b769d0e",
+        "AC-e7c343f25a"
+      ]
+    },
+    {
+      "devTerm": "ButtonBar1.method() JavaScript call",
+      "officialTerm": "buttonBar1.method() (lowercase JS object)",
+      "count": 2,
+      "productFamily": "Enterprise Browser",
+      "source": "core54_glossary",
+      "exampleCaseIds": [
+        "ZF-b10b34b76b4276b9",
+        "live-finding-3"
+      ]
+    },
+    {
+      "devTerm": "hide keyboard picker icon (nav bar)",
+      "officialTerm": "Virtual Keyboard Show/Hide (soft KB; SN 3.2 said Gear...",
+      "count": 2,
+      "productFamily": "StageNow / MX",
+      "source": "core54_glossary",
+      "exampleCaseIds": [
+        "ZF-9e956c2e5922f219",
+        "ZF-679c2e28308240c6"
+      ]
+    },
+    {
+      "devTerm": "jcenter",
+      "officialTerm": "Maven",
+      "count": 2,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-22a00dd964",
+        "AC-6d5e8b54dd"
+      ]
+    },
+    {
+      "devTerm": "simulscan",
+      "officialTerm": "NG SimulScan Plus",
+      "count": 2,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-3af76745a7",
+        "AC-ab2c248670"
+      ]
+    },
+    {
+      "devTerm": "Simulscan",
+      "officialTerm": "SimulScan Plus",
+      "count": 2,
+      "productFamily": "Mobility DNA / Other MC SW",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-b1424593d0",
+        "AC-5ca216c62d"
+      ]
+    },
+    {
+      "devTerm": "Soft Scan Trigger",
+      "officialTerm": "Soft Trigger",
+      "count": 2,
+      "productFamily": "Mobility DNA / Other MC SW",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-16660e095f",
+        "AC-e56af1578a"
+      ]
+    },
+    {
+      "devTerm": "upload destination / Target URI for upload",
+      "officialTerm": "Target URI (rule says \"source file\")",
+      "count": 2,
+      "productFamily": "StageNow / MX",
+      "source": "core54_glossary",
+      "exampleCaseIds": [
+        "ZF-1307bb38010b04a6",
+        "ZF-658907fdc73f4d4b"
+      ]
+    },
+    {
+      "devTerm": "/enterprise/device/settings/datawedge/template",
+      "officialTerm": "DataWedge folders on internal or external.",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-8d4eab245b"
+      ]
+    },
+    {
+      "devTerm": "11.0.134",
+      "officialTerm": "EMDK-A 13.0",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-bcf0e6c203"
+      ]
+    },
+    {
+      "devTerm": "2D barcode imager",
+      "officialTerm": "Imager",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-1a8914eed9"
+      ]
+    },
+    {
+      "devTerm": "2DScanner + MSR snapON",
+      "officialTerm": "Magnetic Stripe Reader (MSR)",
+      "count": 1,
+      "productFamily": "Mobility DNA / Other MC SW",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-1876b0f926"
+      ]
+    },
+    {
+      "devTerm": "4.0.0.3 EMDK",
+      "officialTerm": "EMDK for Xamarin Visual Studio extension.",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-11ece5a3c8"
+      ]
+    },
+    {
+      "devTerm": "activate imager",
+      "officialTerm": "enable Barcode Scanner",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "BODY-47e61c35d5"
+      ]
+    },
+    {
+      "devTerm": "adb push",
+      "officialTerm": "EMM deployment",
+      "count": 1,
+      "productFamily": "Enterprise Home Screen",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-6b4454115b"
+      ]
+    },
+    {
+      "devTerm": "AIM_TYPE_CONTINUOUS_READ",
+      "officialTerm": "ContinuousRead",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-d4ae2dba06"
+      ]
+    },
+    {
+      "devTerm": "aimType Presentation mode",
+      "officialTerm": "ScannerConfig.AimType.PRESENTATION",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-1a27121136"
+      ]
+    },
+    {
+      "devTerm": "All Dangerous Permissions",
+      "officialTerm": "PermissionAccessPermissionName",
+      "count": 1,
+      "productFamily": "StageNow / MX",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-e7b80ad7c2"
+      ]
+    },
+    {
+      "devTerm": "Android Intent",
+      "officialTerm": "DataWedge intent-based APIs",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-0f8a2acbb4"
+      ]
+    },
+    {
+      "devTerm": "Android Link tool",
+      "officialTerm": "R8",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-0314f622d5"
+      ]
+    },
+    {
+      "devTerm": "app for Zebra RFD2000",
+      "officialTerm": "DataWedge profile",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-ad24a4e228"
+      ]
+    },
+    {
+      "devTerm": "AppManger",
+      "officialTerm": "App Manager",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "NEW-26fbb7be98"
+      ]
+    },
+    {
+      "devTerm": "auto lunch",
+      "officialTerm": "AutoLaunch",
+      "count": 1,
+      "productFamily": "Enterprise Home Screen",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-dbeebc4c30"
+      ]
+    },
+    {
+      "devTerm": "auto_launch",
+      "officialTerm": "Auto-Start",
+      "count": 1,
+      "productFamily": "Enterprise Home Screen",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-d09f066c94"
+      ]
+    },
+    {
+      "devTerm": "barcode reader feature",
+      "officialTerm": "DataWedge",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-4d181c3887"
+      ]
+    },
+    {
+      "devTerm": "barcode scanner",
+      "officialTerm": "Barcode Scanner SDK for Windows",
+      "count": 1,
+      "productFamily": "Mobility DNA / Other MC SW",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-1f38c5fb9f"
+      ]
+    },
+    {
+      "devTerm": "barcode scanner",
+      "officialTerm": "internal imager",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-e822b33d45"
+      ]
+    },
+    {
+      "devTerm": "big yellow key",
+      "officialTerm": "Alert Button",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-76a3fd92ee"
+      ]
+    },
+    {
+      "devTerm": "bin file",
+      "officialTerm": "Js*.bin binary file",
+      "count": 1,
+      "productFamily": "StageNow / MX",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "BODY-3668e2889b"
+      ]
+    },
+    {
+      "devTerm": "Blazor MAUI",
+      "officialTerm": "MAUI",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-472beb0089"
+      ]
+    },
+    {
+      "devTerm": "bottom navigation bar",
+      "officialTerm": "Navigation Bar",
+      "count": 1,
+      "productFamily": "Enterprise Home Screen",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "BODY-6dc1a55637"
+      ]
+    },
+    {
+      "devTerm": "broadcast receiver",
+      "officialTerm": "DataWedge result receiver",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-7467e0f2a0"
+      ]
+    },
+    {
+      "devTerm": "BT connection",
+      "officialTerm": "Bluetooth SPP",
+      "count": 1,
+      "productFamily": "Mobility DNA / Other MC SW",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-336d941e0e"
+      ]
+    },
+    {
+      "devTerm": "build in TC26/27 scanner",
+      "officialTerm": "Integrated Scanner",
+      "count": 1,
+      "productFamily": "EMDK / Xamarin / MAUI",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-fbcc830479"
+      ]
+    },
+    {
+      "devTerm": "built-in scanner",
+      "officialTerm": "DataWedge",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-b69647ef2a"
+      ]
+    },
+    {
+      "devTerm": "built-in scanner",
+      "officialTerm": "DataWedge profile",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-bd27317149"
+      ]
+    },
+    {
+      "devTerm": "Caller Signature returns serial number",
+      "officialTerm": "Caller Signature credential vs build_serial query",
+      "count": 1,
+      "productFamily": "Mobility DNA / Other MC SW",
+      "source": "core54_glossary",
+      "exampleCaseIds": [
+        "ZF-5197f094a8e9da62"
+      ]
+    },
+    {
+      "devTerm": "camera for scanning only",
+      "officialTerm": "internal imager",
+      "count": 1,
+      "productFamily": "DataWedge",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-785fc708cd"
+      ]
+    },
+    {
+      "devTerm": "Camera Icon",
+      "officialTerm": "User Mode Apps",
+      "count": 1,
+      "productFamily": "Enterprise Home Screen",
+      "source": "ai_census",
+      "exampleCaseIds": [
+        "AC-5be4c0c271"
+      ]
+    }
+  ],
+  "honestLimits": [
+    "All 457 net-new threads (and 138 pattern overlays on non-Core-54 corpus-v2 threads) are automated AI screening outputs ('Full-Scope AI Screening'), NOT manually audited by Zebra engineers.",
+    "0 Zebra-approved edits and 0 hardware-tested fixes; every candidate_edit and keep_guide draft requires human engineering verification before publishing.",
+    "Only the developer's first post was sent to the model (zero reply leakage). Threads marked core6_reply_mention_only (137) were routed because a reply named a Core 6 SDK, then judged strictly from the first post.",
+    "Local retrieval covers 490 unique non-redirect TechDocs pages from the 3,603-page crawl queue; missing local pages can cause genuine gaps to fall into needs_evidence.",
+    "Versions are extracted only when explicitly stated in the thread title or first post; never inferred or guessed."
+  ]
+}

@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.0.0 */
+/* Zebra TechDocs Assistant v1.0.1 */
 /* Zebra TechDocs Assistant — Lean Toolbar Popup Stylesheet
  * Canonical Wave-12 Qingzhi 2.0 (Sunlit Paper + Forest Ink) and optional Midnight Ink 2.0.
  * Self-hosted OFL variable fonts, zero external requests, zero inline styles, 380px-safe. */
@@ -274,6 +274,14 @@ body {
   color: var(--text-body);
 }
 
+body::before {
+  content: "";
+  display: block;
+  inline-size: 100%;
+  block-size: 3px;
+  background: linear-gradient(90deg, var(--brand) 0% 28%, #9e3b28 28% 52%, #155e4a 52% 76%, #7d5612 76% 100%);
+}
+
 h1,
 h2,
 p,
@@ -306,27 +314,27 @@ kbd {
 }
 
 .popup-shell {
-  padding: 14px;
+  padding: 9px 12px 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
   border-block-start: 2px solid var(--brand);
   min-inline-size: 0;
 }
 
 .popup-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   min-inline-size: 0;
 }
 
 .popup-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-inline-size: 0;
 }
 
@@ -341,14 +349,18 @@ kbd {
 
 .popup-title {
   font-family: var(--font-serif);
-  font-size: 1.04rem;
-  line-height: 1.2;
+  font-size: 0.94rem;
+  line-height: 1.15;
   font-weight: 600;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .popup-subtitle {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
+  line-height: 1.25;
   color: var(--text-muted);
 }
 
@@ -405,18 +417,18 @@ kbd {
 /* Flat tonal surface cards (Wave-12 zero box soup) */
 .popup-hero,
 .popup-card {
-  padding: 12px;
+  padding: 8px 10px;
   border-radius: var(--radius-md);
   background-color: var(--paper);
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   min-inline-size: 0;
 }
 
 .popup-hero {
-  gap: 5px;
+  gap: 4px;
 }
 
 .popup-hero-top {
@@ -485,13 +497,13 @@ kbd {
 .popup-input {
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 36px;
-  padding: 6px 10px;
+  min-block-size: 32px;
+  padding: 4px 9px;
   border: 1px solid var(--line-ui);
   border-radius: var(--radius-sm);
   background-color: var(--paper-2);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .popup-input:focus-visible {
@@ -536,13 +548,13 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-block-size: 36px;
-  padding: 6px 12px;
+  min-block-size: 32px;
+  padding: 4px 10px;
   border: 1px solid var(--line-ui);
   border-radius: var(--radius-sm);
   background-color: var(--paper);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
@@ -569,9 +581,9 @@ kbd {
 }
 
 .btn-sm {
-  min-block-size: 30px;
-  padding: 4px 10px;
-  font-size: 0.8rem;
+  min-block-size: 28px;
+  padding: 3px 9px;
+  font-size: 0.78rem;
 }
 
 .btn-block {
@@ -635,10 +647,10 @@ kbd {
 }
 
 .popup-details {
-  padding: 9px 11px;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
   background-color: var(--paper-2);
-  font-size: 0.8rem;
+  font-size: 0.77rem;
   color: var(--text-body);
 }
 
@@ -658,14 +670,19 @@ kbd {
 
 .popup-shortcuts {
   margin-block-start: 6px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
 .popup-actions {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  background-color: var(--ground);
+  padding-block: 4px 2px;
 }
 
 .popup-footer {
@@ -673,18 +690,18 @@ kbd {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 8px;
-  padding-block-start: 6px;
+  gap: 4px 8px;
+  padding-block-start: 5px;
   border-block-start: 1px solid var(--line-strong);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 
 .popup-live-strip {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-block-start: 6px;
+  gap: 4px;
+  padding-block-start: 4px;
   border-block-start: 1px solid var(--line-strong);
 }
 

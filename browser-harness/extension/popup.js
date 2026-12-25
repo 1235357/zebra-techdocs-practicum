@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.0.0
+// Zebra TechDocs Assistant v1.0.1
 // Lightweight MV3 toolbar popup controller for Zebra TechDocs Assistant.
 // Strict minimal import boundary: imports ONLY ./doc-linter.mjs (zero LLM/UI bundle overhead).
 // Zero innerHTML, zero inline style attributes, gesture-safe pre-fetched windowId/activeTabId.
@@ -308,7 +308,7 @@ function renderLiveStatusSnapshot(snap) {
   const openSwarmBtn = $('btn-popup-open-swarm');
   if (!snap || typeof snap !== 'object') {
     setPill(keyPill, 'No AI Key', 'neutral');
-    if (swarmLabel) swarmLabel.textContent = 'Swarm idle';
+    if (swarmLabel) swarmLabel.textContent = 'No team audit running';
     if (prog) prog.hidden = true;
     return;
   }
@@ -321,25 +321,25 @@ function renderLiveStatusSnapshot(snap) {
   const done = Math.max(0, Number(snap.completedCases) || 0);
   const total = Math.max(0, Number(snap.totalCases) || 0);
   if (st === 'RUNNING') {
-    if (swarmLabel) swarmLabel.textContent = total > 0 ? `Auditing ${done}/${total} cases…` : 'Swarm running…';
+    if (swarmLabel) swarmLabel.textContent = total > 0 ? `Auditing ${done}/${total} cases…` : 'Team audit running…';
     if (prog) {
       prog.hidden = total <= 0;
       prog.max = Math.max(1, total);
       prog.value = Math.min(done, Math.max(1, total));
     }
-    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Live Swarm →';
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Team Audit →';
   } else if (st === 'PAUSED') {
-    if (swarmLabel) swarmLabel.textContent = total > 0 ? `Paused (${done}/${total})` : 'Swarm paused';
+    if (swarmLabel) swarmLabel.textContent = total > 0 ? `Paused (${done}/${total})` : 'Team audit paused';
     if (prog) {
       prog.hidden = total <= 0;
       prog.max = Math.max(1, total);
       prog.value = Math.min(done, Math.max(1, total));
     }
-    if (openSwarmBtn) openSwarmBtn.textContent = 'Resume Swarm →';
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Resume Team Audit →';
   } else if (st === 'QUOTA_EXHAUSTED' || st === 'RATE_LIMITED') {
-    if (swarmLabel) swarmLabel.textContent = 'Rate limit hit — Retry in Swarm';
+    if (swarmLabel) swarmLabel.textContent = 'Rate limit hit — Retry';
     if (prog) prog.hidden = true;
-    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Live Swarm →';
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Team Audit →';
   } else if (st === 'COMPLETED' && total > 0) {
     if (swarmLabel) swarmLabel.textContent = `Last run complete (${done}/${total})`;
     if (prog) {
@@ -347,11 +347,11 @@ function renderLiveStatusSnapshot(snap) {
       prog.max = total;
       prog.value = done;
     }
-    if (openSwarmBtn) openSwarmBtn.textContent = 'View Swarm Run →';
+    if (openSwarmBtn) openSwarmBtn.textContent = 'View Team Audit →';
   } else {
-    if (swarmLabel) swarmLabel.textContent = 'Swarm ready';
+    if (swarmLabel) swarmLabel.textContent = 'No team audit running';
     if (prog) prog.hidden = true;
-    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Live Swarm →';
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Team Audit →';
   }
 }
 

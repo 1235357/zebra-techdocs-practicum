@@ -42,7 +42,7 @@ test('manifest.json v1.0.0 adheres to strict MV3 CSP, required CWS icons, i18n n
   assert.equal(manifest.default_locale, 'en');
   assert.equal(manifest.name, '__MSG_extensionName__');
   assert.equal(manifest.short_name, 'TechDocs Helper');
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, '1.0.1');
   assert.equal(manifest.description, '__MSG_extensionDescription__');
   assert.equal(manifest.action?.default_popup, 'popup.html');
   assert.equal(manifest.action?.default_title, '__MSG_actionTitle__');

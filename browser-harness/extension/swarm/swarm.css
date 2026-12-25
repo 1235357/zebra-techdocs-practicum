@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.0.0 */
+/* Zebra TechDocs Assistant v1.0.1 */
 /* Swarm Workbench, Knowledge Universe, Display/Filters Popovers & Executive Brief Print Styles
  * Wave-12 Sunlit Paper / Forest Ink / optional Midnight Ink tokens.
  * Unboxed flat-surface hierarchy: <= 15 literal `1px solid` rules, <= 2 scroll containers,
@@ -1388,8 +1388,9 @@
 
   .swarm-title-group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px 8px;
     min-inline-size: 0;
     flex: 1 1 200px;
   }
@@ -2418,7 +2419,7 @@
     .swarm-member-card.is-focused { outline: 2px solid Highlight; }
   }
 
-  /* v1.0.0 Narrator Brief, Parallel Gantt Timeline, Channel Manager, Helper Tree, Fork UI & Evidence Thumbnails */
+  /* v1.0.1 Narrator Brief, Parallel Gantt Timeline, Channel Manager, Helper Tree, Fork UI & Evidence Thumbnails */
   .swarm-narrator-card {
     display: flex;
     flex-direction: column;
@@ -2445,6 +2446,8 @@
   .swarm-narrator-limit-list { margin: 4px 0 0; padding-inline-start: 18px; font-size: 0.8rem; color: var(--text-muted); }
 
   .swarm-gantt-card { display: flex; flex-direction: column; gap: 8px; }
+  .swarm-gantt-scroll { inline-size: 100%; overflow-x: auto; overflow-y: auto; max-block-size: 250px; }
+  .swarm-gantt-card.is-tall .swarm-gantt-scroll { max-block-size: none; overflow-y: visible; }
   .swarm-gantt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .swarm-gantt-summary { font-size: 0.8rem; color: var(--text-muted); }
   .swarm-gantt-svg { inline-size: 100%; block-size: auto; display: block; overflow: visible; }
@@ -2487,7 +2490,10 @@
   .swarm-post-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: 4px; }
   .swarm-fork-btn { opacity: 0.72; font-size: 0.8rem; }
   .swarm-post:hover .swarm-fork-btn, .swarm-post:focus-within .swarm-fork-btn, .swarm-fork-btn:focus { opacity: 1; }
-  .swarm-fork-origin-badge { font-size: 0.8rem; }
+  .swarm-fork-origin-badge { font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
+  .swarm-fork-return-btn { font-size: 0.78rem; white-space: nowrap; }
+  .swarm-menu-sep:has(+ .swarm-menu-sep) { display: none; }
+  .swarm-graph-svg { inline-size: 100%; block-size: auto; min-block-size: 380px; display: block; }
 
   .swarm-member-card.is-helper-depth-1 { margin-inline-start: 18px; border-inline-start: 2px solid var(--swarm-line-ui); }
   .swarm-member-card.is-helper-depth-2 { margin-inline-start: 36px; border-inline-start: 2px solid var(--swarm-line-ui); }

@@ -1341,6 +1341,39 @@ HARNESS_V100_ADDITIONS_20261224 = frozenset({
 })
 HARNESS_V100_PLATFORM_ADDITIONS_20261224 = frozenset(p for p in HARNESS_V100_ADDITIONS_20261224 if p.startswith("research-platform/"))
 
+# Exact v1.0.1 Zebra TechDocs Assistant & 682-thread full-census portal release transitions; prior layers remain immutable.
+HARNESS_V101_TRANSITIONS_20261225 = (
+    ('README.md', '671b80ebe1bef90c6471168378cc73b7be5a1bda', '4c839ef712871d28fec78d12d1cecc621cd92e80'),
+    ('STATUS.md', 'b2f13d186afa4c65848ec1415b2d18f4fe185bba', '61053d375750ad834cf82a5e896fb4a4e377ba9e'),
+    ('research-platform/backend/app.py', 'd1910e4f4869d6f6bc0b76bf5849429e7f6551d6', '1baf556ee4a0c66ed9bf81963df4f396796bdad6'),
+    ('research-platform/tests/test_android_integration.py', '4f387613440e7494ba5725314b6c3d77ae59f901', 'e5fb77b47b4241bad8a129f0e9e77682e38202c0'),
+    ('research-platform/tests/test_device_readiness.py', '56882dc18a3dc05069ffb924516e54c078ddb5d5', 'e3214a4c6026f46a0af38a50492eb66256373307'),
+)
+
+def apply_harness_v101_transition(expected):
+    result = dict(expected)
+    for path, before, after in HARNESS_V101_TRANSITIONS_20261225:
+        if result.get(path) != before:
+            raise ValueError('Transition after mismatch: ' + path)
+        result[path] = after
+    return result
+
+HARNESS_V101_REMOVALS_20261225 = frozenset({
+    'browser-harness/cws-release/techdocs-research-harness-v1.0.0-cws.zip',
+    'browser-harness/cws-release/techdocs-research-harness-v1.0.0-firefox.zip',
+})
+HARNESS_V101_ADDITIONS_20261225 = frozenset({
+    'browser-harness/cws-release/techdocs-research-harness-v1.0.1-cws.zip',
+    'browser-harness/cws-release/techdocs-research-harness-v1.0.1-firefox.zip',
+    'browser-harness/docs/CODE-LEDGER-v1.0.1.json',
+    'browser-harness/tests/v101-ops-fixes.test.mjs',
+    'research-platform/frontend/document-reader/corpus-census-rows.json',
+    'research-platform/frontend/document-reader/corpus-census-summary.json',
+    'research-platform/frontend/document-reader/live-browse-20261225.json',
+    'research-platform/scripts/build_full_census_634.py',
+})
+HARNESS_V101_PLATFORM_ADDITIONS_20261225 = frozenset(p for p in HARNESS_V101_ADDITIONS_20261225 if p.startswith("research-platform/"))
+
 # Exact v0.62.0 Zebra TechDocs Assistant release transitions; prior layers remain immutable.
 HARNESS_V062_TRANSITIONS_20261224 = (
     ('README.md', '724b0403d6656915714cbb61aaa9ce793ee69a5f', '0b1f84576ab6eaf6ce89f705882001abe6be8776'),
@@ -1470,7 +1503,8 @@ def preservation_expectations_public_reader_20261113(historical, tc21, public_re
     expected = apply_harness_v065_transition(expected)
     expected = apply_harness_v066_transition(expected)
     expected = apply_harness_v100_transition(expected)
-    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209} | {path for path, _, _ in HARNESS_V059_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V060_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V061_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V062_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V063_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V064_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V065_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V066_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V100_TRANSITIONS_20261224}
+    expected = apply_harness_v101_transition(expected)
+    seen = {entry['path'] for rows in (historical, tc21, public_reader) for entry in rows} | {path for path, _, _ in PRIORITY_WEB_TRANSITIONS} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209} | {path for path, _, _ in HARNESS_V059_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V060_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V061_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V062_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V063_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V064_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V065_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V066_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V100_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V101_TRANSITIONS_20261225}
     for path, wanted in expected.items():
         raw = (root / path).read_bytes()
         actual = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
@@ -2008,8 +2042,8 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {p.relative_to(PLATFORM).as_posix(): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts and '.pytest_cache' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_PLATFORM_ADDITIONS_20261209) + len(HARNESS_V065_PLATFORM_ADDITIONS_20261224) + len(HARNESS_V066_PLATFORM_ADDITIONS_20261224) + len(HARNESS_V100_PLATFORM_ADDITIONS_20261224))
-        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES | INTEGRATED_REPORT_FILES_20261130 | EXPORT_RECONCILIATION_FILES_20261203 | FINAL_REPORT_PLATFORM_ADDITIONS_20261209 | HARNESS_V065_PLATFORM_ADDITIONS_20261224 | HARNESS_V066_PLATFORM_ADDITIONS_20261224 | HARNESS_V100_PLATFORM_ADDITIONS_20261224} <= set(manifest))
+        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_PLATFORM_ADDITIONS_20261209) + len(HARNESS_V065_PLATFORM_ADDITIONS_20261224) + len(HARNESS_V066_PLATFORM_ADDITIONS_20261224) + len(HARNESS_V100_PLATFORM_ADDITIONS_20261224) + len(HARNESS_V101_PLATFORM_ADDITIONS_20261225))
+        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES | INTEGRATED_REPORT_FILES_20261130 | EXPORT_RECONCILIATION_FILES_20261203 | FINAL_REPORT_PLATFORM_ADDITIONS_20261209 | HARNESS_V065_PLATFORM_ADDITIONS_20261224 | HARNESS_V066_PLATFORM_ADDITIONS_20261224 | HARNESS_V100_PLATFORM_ADDITIONS_20261224 | HARNESS_V101_PLATFORM_ADDITIONS_20261225} <= set(manifest))
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
@@ -2045,9 +2079,11 @@ class EHSLifecycleTests(unittest.TestCase):
         self.assertTrue(files.isdisjoint(HARNESS_V066_REMOVALS_20261224))
         self.assertTrue((HARNESS_V066_ADDITIONS_20261224 - HARNESS_V100_REMOVALS_20261224) <= files)
         self.assertTrue(files.isdisjoint(HARNESS_V100_REMOVALS_20261224))
-        self.assertTrue(HARNESS_V100_ADDITIONS_20261224 <= files)
-        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES - INTEGRATED_REPORT_FILES_20261130 - EXPORT_RECONCILIATION_FILES_20261203 - (FINAL_REPORT_ADDITIONS_20261209 - HARNESS_V059_REMOVALS_20261223) - RECONCILIATION_ADDITIONS_20261209 - (HARNESS_V059_ADDITIONS_20261223 - HARNESS_V060_REMOVALS_20261223) - (HARNESS_V060_ADDITIONS_20261223 - HARNESS_V061_REMOVALS_20261224) - (HARNESS_V061_ADDITIONS_20261224 - HARNESS_V062_REMOVALS_20261224) - (HARNESS_V062_ADDITIONS_20261224 - HARNESS_V063_REMOVALS_20261224) - (HARNESS_V063_ADDITIONS_20261224 - HARNESS_V064_REMOVALS_20261224) - (HARNESS_V064_ADDITIONS_20261224 - HARNESS_V065_REMOVALS_20261224) - (HARNESS_V065_ADDITIONS_20261224 - HARNESS_V066_REMOVALS_20261224) - (HARNESS_V066_ADDITIONS_20261224 - HARNESS_V100_REMOVALS_20261224) - HARNESS_V100_ADDITIONS_20261224)
-        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_ADDITIONS_20261209 - HARNESS_V059_REMOVALS_20261223) + len(RECONCILIATION_ADDITIONS_20261209) + len(HARNESS_V059_ADDITIONS_20261223 - HARNESS_V060_REMOVALS_20261223) + len(HARNESS_V060_ADDITIONS_20261223 - HARNESS_V061_REMOVALS_20261224) + len(HARNESS_V061_ADDITIONS_20261224 - HARNESS_V062_REMOVALS_20261224) + len(HARNESS_V062_ADDITIONS_20261224 - HARNESS_V063_REMOVALS_20261224) + len(HARNESS_V063_ADDITIONS_20261224 - HARNESS_V064_REMOVALS_20261224) + len(HARNESS_V064_ADDITIONS_20261224 - HARNESS_V065_REMOVALS_20261224) + len(HARNESS_V065_ADDITIONS_20261224 - HARNESS_V066_REMOVALS_20261224) + len(HARNESS_V066_ADDITIONS_20261224 - HARNESS_V100_REMOVALS_20261224) + len(HARNESS_V100_ADDITIONS_20261224))
+        self.assertTrue((HARNESS_V100_ADDITIONS_20261224 - HARNESS_V101_REMOVALS_20261225) <= files)
+        self.assertTrue(files.isdisjoint(HARNESS_V101_REMOVALS_20261225))
+        self.assertTrue(HARNESS_V101_ADDITIONS_20261225 <= files)
+        validate_r62_inventory(files - PROJECT_SHIFT_FILES - PRIORITY_EXPORT_FILES - EDITORIAL_REVIEW_FILES - INTEGRATED_REPORT_FILES_20261130 - EXPORT_RECONCILIATION_FILES_20261203 - (FINAL_REPORT_ADDITIONS_20261209 - HARNESS_V059_REMOVALS_20261223) - RECONCILIATION_ADDITIONS_20261209 - (HARNESS_V059_ADDITIONS_20261223 - HARNESS_V060_REMOVALS_20261223) - (HARNESS_V060_ADDITIONS_20261223 - HARNESS_V061_REMOVALS_20261224) - (HARNESS_V061_ADDITIONS_20261224 - HARNESS_V062_REMOVALS_20261224) - (HARNESS_V062_ADDITIONS_20261224 - HARNESS_V063_REMOVALS_20261224) - (HARNESS_V063_ADDITIONS_20261224 - HARNESS_V064_REMOVALS_20261224) - (HARNESS_V064_ADDITIONS_20261224 - HARNESS_V065_REMOVALS_20261224) - (HARNESS_V065_ADDITIONS_20261224 - HARNESS_V066_REMOVALS_20261224) - (HARNESS_V066_ADDITIONS_20261224 - HARNESS_V100_REMOVALS_20261224) - (HARNESS_V100_ADDITIONS_20261224 - HARNESS_V101_REMOVALS_20261225) - HARNESS_V101_ADDITIONS_20261225)
+        self.assertEqual(len(files), 836 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_ADDITIONS_20261209 - HARNESS_V059_REMOVALS_20261223) + len(RECONCILIATION_ADDITIONS_20261209) + len(HARNESS_V059_ADDITIONS_20261223 - HARNESS_V060_REMOVALS_20261223) + len(HARNESS_V060_ADDITIONS_20261223 - HARNESS_V061_REMOVALS_20261224) + len(HARNESS_V061_ADDITIONS_20261224 - HARNESS_V062_REMOVALS_20261224) + len(HARNESS_V062_ADDITIONS_20261224 - HARNESS_V063_REMOVALS_20261224) + len(HARNESS_V063_ADDITIONS_20261224 - HARNESS_V064_REMOVALS_20261224) + len(HARNESS_V064_ADDITIONS_20261224 - HARNESS_V065_REMOVALS_20261224) + len(HARNESS_V065_ADDITIONS_20261224 - HARNESS_V066_REMOVALS_20261224) + len(HARNESS_V066_ADDITIONS_20261224 - HARNESS_V100_REMOVALS_20261224) + len(HARNESS_V100_ADDITIONS_20261224 - HARNESS_V101_REMOVALS_20261225) + len(HARNESS_V101_ADDITIONS_20261225))
 
 
 CHANGE_SCOPE = {
@@ -2547,7 +2583,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
             reads.append(path)
             return original_read(path)
         with patch.object(Path, 'read_bytes', new=observe):
-            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_harness_v100_transition(apply_harness_v066_transition(apply_harness_v065_transition(apply_harness_v064_transition(apply_harness_v063_transition(apply_harness_v062_transition(apply_harness_v061_transition(apply_harness_v060_transition(apply_harness_v059_transition(apply_customer_walkthrough_routing_transition(apply_customer_readme_transition(apply_preview_report_transition(apply_final_report_transition(apply_integrated_report_transition(apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+            self.assertEqual(preservation_expectations_20261111(TRANSITIONS_20261111), apply_harness_v101_transition(apply_harness_v100_transition(apply_harness_v066_transition(apply_harness_v065_transition(apply_harness_v064_transition(apply_harness_v063_transition(apply_harness_v062_transition(apply_harness_v061_transition(apply_harness_v060_transition(apply_harness_v059_transition(apply_customer_walkthrough_routing_transition(apply_customer_readme_transition(apply_preview_report_transition(apply_final_report_transition(apply_integrated_report_transition(apply_editorial_review_transition(apply_priority_web_transition(apply_inline_figure_transition(apply_project_shift_transition(apply_r62_transition(apply_r61_transition(apply_r60_transition(apply_r59_transition(apply_r58_transition(apply_r56_transition(apply_r55_transition(apply_r54_transition(apply_r53_transition(apply_r52_transition(apply_r50_transition(apply_r49_transition(apply_r48_transition(apply_r47_transition(apply_r46_transition(apply_r45_transition(apply_r44_transition(apply_r43_transition(apply_r41_transition(apply_r40_transition(apply_eb56_rhofile_transition(apply_oeminfo_batch_transition(apply_eb16_printer_transition(apply_xamarin80_transition(apply_emdk13_et51ce_transition(apply_dw73_suspend_transition(apply_stagenow32_lki_transition(apply_emdk73_barcode_transition(apply_oemconfig135_transition(apply_original_media_transition(apply_rfid82_transition(apply_cradle74_transition(apply_licensing81_transition(apply_ocr112_transition(apply_rs6100_transition(apply_rfid_bank_transition(apply_et40_result_transition(apply_dw15_faq_transition(apply_eb_listener_transition(apply_tc78_proxy_transition(apply_sam_sample_transition(apply_keystroke_startup_transition(apply_intent_receiver_transition(apply_rfid_reporting_transition(apply_stagenow_target_transition(apply_emdk_scan_lifecycle_transition(apply_soft_scan_trigger_transition(apply_emdk_setup_transition(apply_oem_table_transition(apply_table_transition(current))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
         self.assertEqual(len(reads), len(BASELINE_BLOBS))
         self.assertEqual(set(reads), {ROOT / path for path in BASELINE_BLOBS})
         rows = copy.deepcopy(list(TRANSITIONS_TC21_20261111))
@@ -2563,7 +2599,7 @@ class TC21PreservationTests20261111(unittest.TestCase):
         self.assertEqual(BASELINE_BLOBS, original)
         self.assertEqual(set(current), set(original))
         self.assertEqual({p for p in original if current[p] != original[p]},
-                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209} | {path for path, _, _ in HARNESS_V059_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V060_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V061_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V062_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V063_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V064_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V065_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V066_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V100_TRANSITIONS_20261224})
+                         {r['path'] for r in TRANSITIONS_20261111 + TRANSITIONS_TC21_20261111 + TRANSITIONS_PUBLIC_READER_20261113} | {path for path, _, _ in ORIGINAL_MEDIA_TRANSITIONS} | {'.github/workflows/research-platform-tests.yml'} | {path for path, _, _ in FINAL_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in PREVIEW_REPORT_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_README_TRANSITIONS_20261209} | {path for path, _, _ in CUSTOMER_WALKTHROUGH_ROUTING_TRANSITIONS_20261209} | {path for path, _, _ in HARNESS_V059_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V060_TRANSITIONS_20261223} | {path for path, _, _ in HARNESS_V061_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V062_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V063_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V064_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V065_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V066_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V100_TRANSITIONS_20261224} | {path for path, _, _ in HARNESS_V101_TRANSITIONS_20261225})
 
     def test_second_layer_metadata_and_chain_mutations(self):
         changes = ({'algorithm': 'sha256'}, {'release': 'wrong'}, {'baseline': '0' * 40},

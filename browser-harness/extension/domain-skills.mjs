@@ -270,7 +270,7 @@ export function normalizeAdHocVersion(rawVersion) {
   const v = String(rawVersion ?? '').trim().replace(/^v(?:ersion)?\s*/i, '');
   if (!v) return '';
   if (!/^\d+(?:\.\d+){0,3}$/.test(v)) {
-    throw new Error(`Invalid ad-hoc product version "${v}"; use digits like "14.0" or leave blank.`);
+    throw new Error(`Enter a version number like "14.0" (digits and dots only), or leave blank.`);
   }
   return /^\d+$/.test(v) ? `${v}.0` : v;
 }
@@ -2155,10 +2155,12 @@ export function computeEffectiveCaseDisposition(entry, humanReviews = []) {
       humanDecision: null,
       humanNote: '',
       humanTimestamp: null,
+      pendingEngCheck: false,
     };
   }
   let effectiveDisposition = entry.finalDisposition;
   let effectiveTheme = entry.primaryTheme;
+  let pendingEngCheck = false;
   if (latest.decision === 'APPROVE_CANDIDATE') {
     const canApprove = isAdjudicableEvidence(entry) && Boolean(entry.proposedRevisionDraft);
     if (!canApprove) {
@@ -2169,6 +2171,7 @@ export function computeEffectiveCaseDisposition(entry, humanReviews = []) {
         humanDecision: null,
         humanNote: '',
         humanTimestamp: null,
+        pendingEngCheck: false,
         blockedApprovalReason: 'NO_PROPOSED_DRAFT',
       };
     }
@@ -2179,10 +2182,10 @@ export function computeEffectiveCaseDisposition(entry, humanReviews = []) {
   } else if (latest.decision === 'RETAIN_CURRENT_DOCS') {
     effectiveDisposition = 'NO_CHANGE_CANDIDATE';
     effectiveTheme = 'NO_DOCUMENTATION_CHANGE_NEEDED';
-  } else if (
-    latest.decision === 'NEEDS_ENGINEERING_CHECK' ||
-    latest.decision === 'DEFER_INSUFFICIENT'
-  ) {
+  } else if (latest.decision === 'NEEDS_ENGINEERING_CHECK') {
+    // Keep doc-fix classification, diffs, and executive counts intact while flagging engineering sign-off.
+    pendingEngCheck = true;
+  } else if (latest.decision === 'DEFER_INSUFFICIENT') {
     effectiveDisposition = 'UNRESOLVED';
   }
   return {
@@ -2192,6 +2195,7 @@ export function computeEffectiveCaseDisposition(entry, humanReviews = []) {
     humanDecision: latest.decision,
     humanNote: latest.note || '',
     humanTimestamp: latest.timestamp || null,
+    pendingEngCheck,
   };
 }
 

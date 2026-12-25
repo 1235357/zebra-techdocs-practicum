@@ -565,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v1.0.0'), 'Expected v1.0.0 in harness.html');
-  assert.ok(contents['console.css'].includes('v1.0.0'), 'Expected v1.0.0 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.0'"), 'Expected 1.0.0 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v1.0.1'), 'Expected v1.0.1 in harness.html');
+  assert.ok(contents['console.css'].includes('v1.0.1'), 'Expected v1.0.1 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.1'"), 'Expected 1.0.1 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');
@@ -604,9 +604,9 @@ test('Overview tab renders empty state then GOAL, Running, Progress ring, expand
     onStartNewAudit: () => { startedAudit = true; },
   });
 
-  // Empty state + enabled Preview button (single item inside overflow menu)
+  // Empty state + enabled Preview button (present in overflow menu and empty-state CTA)
   const previewBtns = root.querySelectorAll('button').filter((b) => b.textContent === 'Preview Recorded Swarm');
-  assert.equal(previewBtns.length, 1, 'Preview Recorded Swarm must render once inside overflow menu');
+  assert.ok(previewBtns.length >= 1, 'Preview Recorded Swarm must be accessible on cold-empty state');
   assert.equal(previewBtns[0].disabled, false, 'Preview Recorded Swarm must be enabled with bundled R3 trace');
   const startBtn = root.querySelectorAll('button').find((b) => b.textContent === 'Start Live Swarm Audit');
   assert.ok(startBtn);

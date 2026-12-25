@@ -204,6 +204,8 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\bADHOC-real-ehs-links\b/gi, 'Enterprise Home Screen link removal'],
   [/\bADHOC-real-eb-btnbar1\b/gi, 'Enterprise Browser ButtonBar'],
   [/\bADHOC-real-[A-Za-z0-9_-]+\b/gi, 'Single Question'],
+  [/\bNuget\b/g, 'NuGet'],
+  [/\bGetScanStat\b/g, 'GetScannerStatus'],
   // Internal Swarm tool & RPC names
   [/\blist_doc_sections\b/gi, 'guide section list'],
   [/\bsearch_doc_sections\b/gi, 'guide section search'],
@@ -598,11 +600,11 @@ function truncateShortLabel(raw, maxLen = 22) {
 
 const ADHOC_SHORT_QUESTION_LABELS = Object.freeze({
   'ADHOC-DW-LIVE-GETCONFIG': 'DW 15 · GetConfig',
-  'ADHOC-DW-LIVE-GETSCANSTAT': 'DW 15 · GetScanStat',
+  'ADHOC-DW-LIVE-GETSCANSTAT': 'DW 15 · ScannerStatus',
   'ADHOC-DW-LIVE-ENUMSCAN': 'DW 15 · EnumScanners',
   'ADHOC-DW-LIVE-GETACTIVE': 'DW 15 · GetActiveProfile',
   'ADHOC-DW15-GETCONFIG': 'DW 15 · GetConfig',
-  'ADHOC-DW15-GETSCANSTAT': 'DW 15 · GetScanStat',
+  'ADHOC-DW15-GETSCANSTAT': 'DW 15 · ScannerStatus',
   'ADHOC-DW15-ENUMSCAN': 'DW 15 · EnumScanners',
   'ADHOC-DW15-GETACTIVE': 'DW 15 · GetActiveProfile',
   'ADHOC-DW15-SOFTSCAN': 'DW 15 · SoftScan',

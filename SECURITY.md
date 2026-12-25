@@ -10,7 +10,7 @@
 
 ---
 
-## Built-In Security & Privacy Guarantees (`v1.0.0`)
+## Built-In Security & Privacy Guarantees (`v1.0.1`)
 
 1. **Zero Backend Server & Zero External Database:** All captured public documentation snapshots, version audits, and run checkpoints live exclusively in browser-local Chrome `IndexedDB` and `chrome.storage`.
 2. **RAM-Only API Key Isolation:** Optional user-supplied Google Gemini or OpenAI API keys are stored strictly in volatile `chrome.storage.session`, transmitted directly from the user's browser over HTTPS to the chosen endpoint, never written to `IndexedDB` or exported files, and cleared automatically when Chrome closes.
