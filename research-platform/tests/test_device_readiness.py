@@ -1997,8 +1997,8 @@ class DeviceReadinessTests(unittest.TestCase):
                              {'status': 'ok', 'mode': 'PUBLIC_READ_ONLY', 'persistentStorage': False})
             response = client.get('/')
             self.assertEqual(response.status_code, 200)
-            self.assertIn('How we reached these recommendations', response.text)
-            self.assertIn('Try the review in three steps', response.text)
+            self.assertIn('Fix the pattern, not fifty threads.', response.text)
+            self.assertIn('Turn this exact audit workflow into a browser assistant', response.text)
             self.assertEqual(client.post('/api/analyses', json={}).status_code, 403)
         with no_database_or_network(), patch.object(mobile_evidence, '_report_assets',
                 side_effect=AssertionError('Untrusted host read report assets')), TestClient(
