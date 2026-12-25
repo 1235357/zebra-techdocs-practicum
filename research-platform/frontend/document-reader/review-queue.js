@@ -395,7 +395,20 @@
       return svg;
     }
 
-    const trimKey = (k) => (k.length > 31 ? "\u2026" + k.slice(-30) : k);
+    const trimKey = (k) => {
+      if (k.length <= 31) return k;
+      const parts = k.split(".");
+      if (parts.length > 2) {
+        let tail = parts[parts.length - 1];
+        for (let i = parts.length - 2; i >= 0; i--) {
+          const candidate = parts[i] + "." + tail;
+          if (candidate.length + 1 <= 31) tail = candidate;
+          else break;
+        }
+        if (tail.length + 1 <= 31) return "\u2026" + tail;
+      }
+      return "\u2026" + k.slice(-30);
+    };
     entries.slice(0, 5).forEach((row, idx) => {
       const y = 64 + idx * 28;
       svg.appendChild(svgEl("rect", { x: 20, y, width: 256, height: 22, fill: row.bg, stroke: row.color, "stroke-width": 1 }));
@@ -2029,10 +2042,7 @@
     const celebration = el("div", { className: "zux-wb-complete", hidden: true });
     tourPane.append(
       el("div", { className: "zux-wb-header" }, [
-        el("div", {}, [
-          el("h3", { className: "zux-wb-title", text: "One-screen walkthrough: Question \u2192 TechDocs proof \u2192 Action & prevention" }),
-          el("p", { className: "zux-wb-sub", text: "Click each of the 3 real Zebra cases below to see the complete flow at a glance." }),
-        ]),
+        el("h3", { className: "zux-wb-title", text: "One-screen walkthrough: Question \u2192 TechDocs proof \u2192 Action & prevention" }),
         exploredBadge,
       ]),
       scenarioTabs,
@@ -2326,6 +2336,7 @@
       if (t === "tour" || t === "checker" || t === "composer") {
         activeWbTab = t;
         renderTopTabs();
+        if (t === "tour") renderWorkbench(true);
       }
       if (typeof detail.sampleIdx === "number" && checkerSamples[detail.sampleIdx]) {
         const s = checkerSamples[detail.sampleIdx];
@@ -2351,9 +2362,9 @@
       }
     });
 
-    function renderWorkbench() {
+    function renderWorkbench(recordView = false) {
       const sc = scenarios[activeScenarioIdx];
-      markExplored(sc.id);
+      if (recordView) markExplored(sc.id);
       const exploredCount = scenarios.filter((s) => Boolean(explored[s.id])).length;
       exploredBadge.textContent = exploredCount === scenarios.length ? "\u2713 3 / 3 demo cases viewed" : exploredCount + " / 3 demo cases viewed";
       exploredBadge.classList.toggle("is-complete", exploredCount === scenarios.length);
@@ -2367,7 +2378,7 @@
             "aria-selected": String(idx === activeScenarioIdx),
             className: "zux-wb-tab" + (idx === activeScenarioIdx ? " is-active" : "") + (explored[item.id] ? " is-done" : ""),
             text: (explored[item.id] ? "\u2713 " : "") + item.tabLabel,
-            onClick: () => { activeScenarioIdx = idx; renderWorkbench(); },
+            onClick: () => { activeScenarioIdx = idx; renderWorkbench(true); },
           })
         )
       );
@@ -2492,7 +2503,7 @@
             type: "button",
             className: "zux-btn-primary-sm",
             text: "Next demo: " + scenarios[nextIdx].tabLabel + " \u2192",
-            onClick: () => { activeScenarioIdx = nextIdx; renderWorkbench(); },
+            onClick: () => { activeScenarioIdx = nextIdx; renderWorkbench(true); },
           }),
           tryCheckerBtn,
           dlSvgBtn,
@@ -2509,8 +2520,20 @@
       }
     }
 
+    const syncTab4Visit = () => {
+      if (window.location.hash === "#agent-progress" && activeWbTab === "tour") {
+        renderWorkbench(true);
+      }
+    };
+    window.addEventListener("hashchange", syncTab4Visit);
+    document.querySelectorAll('.portal-tab[href="#agent-progress"]').forEach((tabEl) => {
+      tabEl.addEventListener("click", () => {
+        if (activeWbTab === "tour") renderWorkbench(true);
+      });
+    });
+
     renderTopTabs();
-    renderWorkbench();
+    renderWorkbench(window.location.hash === "#agent-progress");
   })();
 
   /* =========================================================================
