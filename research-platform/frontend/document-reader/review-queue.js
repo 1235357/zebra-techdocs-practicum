@@ -321,7 +321,7 @@
     svg.appendChild(svgTextBlock(32, 85, spec.leftText, { maxChars: spec.leftMono ? 34 : 37, maxLines: 4, size: 11.5, lineHeight: 16.5, mono: Boolean(spec.leftMono) }));
 
     const relText = spec.relation || "DISAGREES";
-    const pillW = Math.max(96, Math.min(118, Math.round(relText.length * 6.8 + 18)));
+    const pillW = Math.max(78, Math.min(102, Math.round(relText.length * 6.4 + 16)));
     const lineAttrs = { x1: 298, y1: 106, x2: 422, y2: 106, stroke: midColor, "stroke-width": 2 };
     if (tone !== "keep") lineAttrs["stroke-dasharray"] = "5 4";
     svg.appendChild(svgEl("line", lineAttrs));
@@ -2578,7 +2578,7 @@
             tone: "hold",
             leftKicker: "DEVELOPER QUESTION",
             leftText: question,
-            relation: "CHECKED AGAINST",
+            relation: "SCOPE CHECK",
             rightKicker: "EVIDENCE & SCOPE BOUNDARY",
             rightText: limits,
             footer: "Live diagram generated locally from the opened document.",
