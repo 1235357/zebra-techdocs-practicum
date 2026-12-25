@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.65.0 -->
+<!-- Zebra TechDocs Assistant v0.66.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -101,6 +101,36 @@
             </div>
           </section>
 
+          <details id="setup-strip-details" class="setup-strip-wrap" open>
+            <summary id="setup-strip-summary" class="setup-strip-summary">Quick Start: 3 Steps</summary>
+            <ol id="setup-onboarding-strip" class="setup-onboarding-strip" aria-label="First-run setup checklist">
+              <li class="setup-step" id="setup-step-1" data-done="false">
+                <span class="setup-step-badge" id="setup-step-1-badge">1</span>
+                <div class="setup-step-copy">
+                  <strong>Site Access or No-Key Check</strong>
+                  <span class="muted">Allow Zebra site access or try the instant check.</span>
+                </div>
+                <button id="btn-setup-step-1" class="btn-sm" type="button">Allow Access</button>
+              </li>
+              <li class="setup-step" id="setup-step-2" data-done="false">
+                <span class="setup-step-badge" id="setup-step-2-badge">2</span>
+                <div class="setup-step-copy">
+                  <strong>Connect AI Key</strong>
+                  <span class="muted">Add a Gemini or OpenAI key in Settings (optional).</span>
+                </div>
+                <button id="btn-setup-step-2" class="btn-sm" type="button">Open Settings</button>
+              </li>
+              <li class="setup-step" id="setup-step-3" data-done="false">
+                <span class="setup-step-badge" id="setup-step-3-badge">3</span>
+                <div class="setup-step-copy">
+                  <strong>Paste URLs &amp; Audit</strong>
+                  <span class="muted">Paste or upload forum links and click Start Audit.</span>
+                </div>
+                <button id="btn-setup-step-3" class="btn-primary btn-sm" type="button">Audit Posts</button>
+              </li>
+            </ol>
+          </details>
+
           <div class="console-grid" id="console-grid">
             <div class="console-left-col" id="console-left-col">
             <!-- LEFT WORKBENCH CARD -->
@@ -174,7 +204,7 @@
                   <span class="field-label">Sample Studies (No Key Required to Preview)</span>
                   <div class="btn-row">
                     <button id="btn-load-showcase" class="btn-sm" type="button">Explore 6-Case Verified Study</button>
-                    <button id="btn-load-swarm-preview-batch" class="btn-sm" type="button">Preview 9-Case Team Audit</button>
+                    <button id="btn-load-swarm-preview-batch" class="btn-sm" type="button">Preview 14-Case Team Audit</button>
                     <button id="btn-load-public-pack" class="btn-sm" type="button">Run 10-Post Zebra Sample Study</button>
                     <button id="btn-load-zero-url-scout" class="btn-ok btn-sm" type="button">Auto-Discover Sample (4 Posts)</button>
                   </div>
@@ -190,12 +220,23 @@
                 </div>
 
                 <div class="field-group">
+                  <label class="field-label" for="input-forum-urls">Public Forum URLs (one per line)</label>
+                  <textarea id="input-forum-urls" rows="3" placeholder="https://developer.zebra.com/content/..."></textarea>
+                  <div id="url-upload-dropzone" class="url-dropzone" role="region" aria-label="Upload CSV or TXT URL list">
+                    <span class="muted">Drop a .csv or .txt list (stays local in your browser)</span>
+                    <button id="btn-upload-url-file" class="btn-sm" type="button">Import .csv / .txt URLs</button>
+                    <input id="input-url-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden>
+                  </div>
+                  <div id="url-upload-status" class="muted" hidden></div>
+                </div>
+
+                <div class="field-group">
                   <span class="field-label">Zebra Products</span>
                   <div id="product-chips" class="product-chips"></div>
                 </div>
 
                 <details id="details-advanced-scope" class="advanced-details">
-                  <summary>Custom forum URLs &amp; scan limits</summary>
+                  <summary>Official guide links &amp; scan limits</summary>
                   <div class="advanced-details-body">
                     <div class="field-group">
                       <label class="field-label" for="input-goal">Analysis Goal</label>
@@ -208,21 +249,15 @@
                       <span>Search official TechDocs automatically when guide links are blank.</span>
                     </label>
 
-                    <div class="field-row-2col">
-                      <div class="field-group">
-                        <label class="field-label" for="input-forum-urls">Public Forum URLs (one per line)</label>
-                        <textarea id="input-forum-urls" placeholder="https://developer.zebra.com/content/..."></textarea>
-                      </div>
-                      <div class="field-group">
-                        <label class="field-label" for="input-official-urls">Official TechDocs URLs (optional)</label>
-                        <textarea id="input-official-urls" placeholder="https://techdocs.zebra.com/datawedge/11-0/..."></textarea>
-                      </div>
+                    <div class="field-group">
+                      <label class="field-label" for="input-official-urls">Official TechDocs URLs (optional)</label>
+                      <textarea id="input-official-urls" placeholder="https://techdocs.zebra.com/datawedge/11-0/..."></textarea>
                     </div>
 
                     <div class="field-row-3col">
                       <div class="field-group">
                         <label class="field-label" for="input-max-cases">Max Questions</label>
-                        <input id="input-max-cases" type="number" min="1" max="20" value="10">
+                        <input id="input-max-cases" type="number" min="1" max="100" value="10">
                       </div>
                       <div class="field-group">
                         <label class="field-label" for="input-max-iter">Extra verification passes</label>
@@ -251,8 +286,9 @@
 
                 <div id="batch-version-queue" class="version-queue-box" hidden aria-label="Confirm Product Versions"></div>
 
-                <div class="btn-row">
+                <div class="btn-row launch-cta-row">
                   <button id="btn-launch-run" class="btn-primary" type="button" disabled>Start Audit →</button>
+                  <span id="launch-blocker-hint" class="muted launch-blocker-hint" role="status" aria-live="polite">Confirm public-source checkbox to start.</span>
                 </div>
               </section>
 
@@ -648,20 +684,22 @@
               <div class="btn-row">
                 <button id="btn-save-provider" class="btn-primary" type="button">Save Connection</button>
                 <button id="btn-probe-provider" type="button">Test Connection</button>
+                <button id="btn-run-connection-check" type="button">Run Connection Check</button>
               </div>
 
               <div id="provider-alert" class="alert-box alert-ok">Offline Quick Guide Check is ready ($0/month). Choose Google Gemini or OpenAI above to run full AI audits.</div>
+              <div id="connection-check-card" class="connection-check-card" role="status" aria-live="polite" hidden></div>
 
               <details id="details-custom-endpoint" class="advanced-details">
-                <summary>Academic / Custom Endpoint</summary>
+                <summary>Academic / Custom Server URL</summary>
                 <div class="advanced-details-body">
                   <div class="field-group">
                     <label class="field-label" for="select-academic-preset">Academic or Custom Preset</label>
                     <select id="select-academic-preset">
-                      <option value="" selected>Choose an academic or custom endpoint…</option>
-                      <option value="custom_openai">Custom OpenAI-Compatible Endpoint</option>
-                      <option value="academic_http">Academic Research Endpoint (HTTP)</option>
-                      <option value="academic_https">Academic Research Endpoint (HTTPS)</option>
+                      <option value="" selected>Choose an academic or custom server URL…</option>
+                      <option value="custom_openai">Custom OpenAI-Compatible Server URL</option>
+                      <option value="academic_http">Academic Research Server URL (HTTP)</option>
+                      <option value="academic_https">Academic Research Server URL (HTTPS)</option>
                     </select>
                   </div>
                   <div class="field-group">
@@ -720,7 +758,7 @@
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.65.0</span>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.66.0</span>
               </div>
 
               <p class="muted">

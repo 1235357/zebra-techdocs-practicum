@@ -1,0 +1,338 @@
+{
+  "schema": "zebra-techdocs-corpus-summary/v2",
+  "generatedDateUtc": "2026-12-25",
+  "snapshotDate": "2026-10-26",
+  "linkCheckDate": "2026-12-11",
+  "totals": {
+    "uniqueZebraUrls": 225,
+    "redactedNoUrlRows": 3,
+    "historicalSO": 3,
+    "totalDistinctCases": 231,
+    "replyCandidates": 39,
+    "replyBreakdown": {
+      "core54_keep_guide": 14,
+      "pilot50_direct_scoped": 5,
+      "title107_direct_scoped": 20
+    },
+    "rawLayerRows": {
+      "core54": 54,
+      "pilot50": 50,
+      "title107": 110,
+      "targeted7": 10,
+      "harness9": 9,
+      "historicalSO": 3
+    },
+    "netNewCounts": {
+      "core54": 54,
+      "pilot50": 50,
+      "title107_urls": 107,
+      "title107_redacted": 3,
+      "targeted7": 7,
+      "harness9": 7,
+      "historicalSO": 3
+    },
+    "overlapsDeduplicated": {
+      "targetedInTitle107": [
+        {
+          "targetedId": "BODY-48d7329ce0",
+          "canonicalId": "BODY-48d7329ce0",
+          "forumUrl": "https://developer.zebra.com/content/internal-web-application-able-call-camera-api-tc72-capture-image-be-saved-web-application"
+        },
+        {
+          "targetedId": "BODY-6dc1a55637",
+          "canonicalId": "BODY-6dc1a55637",
+          "forumUrl": "https://developer.zebra.com/content/hiding-bottom-navigation-bar-ps20"
+        },
+        {
+          "targetedId": "BODY-7058be34c8",
+          "canonicalId": "BODY-7058be34c8",
+          "forumUrl": "https://developer.zebra.com/forum/25926"
+        }
+      ],
+      "harnessInPriorLayers": [
+        {
+          "harnessId": "F-ef2c9ab175b8",
+          "canonicalId": "ZF-309748b7f64d03ca",
+          "canonicalCohort": "core54",
+          "forumUrl": "https://developer.zebra.com/content/datawedge-control-when-fast-pauseresume-power-button"
+        },
+        {
+          "harnessId": "F-feb775660261",
+          "canonicalId": "NEW-343cc2bf88",
+          "canonicalCohort": "pilot50",
+          "forumUrl": "https://developer.zebra.com/content/enterprise-browser-crashes-multiple-times-day"
+        }
+      ]
+    },
+    "deduplicationNote": "Raw layers contain 233 Zebra rows + 3 historical Stack Overflow refs. Deduplicating by canonical developer.zebra.com URL yields 225 strictly unique public Zebra URLs (54 core + 50 pilot + 107 title-audit + 7 targeted + 7 net-new harness), plus 3 redacted/omitted-URL title-audit rows (BODY-25920a0f27, BODY-5ff25e09ad, BODY-695116814a), 3 separated historical Stack Overflow references, and 2 cross-layer harness re-runs linked onto ZF-309748b7f64d03ca and NEW-343cc2bf88. Zero URLs are double-counted; no public ID is an internal Zebra SPR ticket.",
+    "liveFindings": 9,
+    "ebFontEditions": 10,
+    "vocabGlossary": 24,
+    "storylines": 4,
+    "coreDispositions": {
+      "candidate_edit": 31,
+      "needs_evidence": 8,
+      "keep_guide": 14,
+      "draft_note_fix": 1
+    },
+    "pilotDispositions": {
+      "conditional": 21,
+      "hold": 24,
+      "direct_scoped": 5
+    },
+    "titleDispositions": {
+      "hold": 41,
+      "conditional": 26,
+      "direct_scoped": 20,
+      "eligibility_unknown": 5,
+      "excluded": 18
+    }
+  },
+  "cohorts": [
+    {
+      "key": "core54",
+      "label": "Core 54",
+      "count": 54,
+      "defaultVisible": true,
+      "description": "Reviewed public Zebra forum posts mapped to 4 recurring patterns and 54 paired archived screenshots."
+    },
+    {
+      "key": "pilot50",
+      "label": "+50 Pilot",
+      "count": 50,
+      "defaultVisible": false,
+      "description": "Original-docs pilot across 6 product families (24 Hold, 21 Conditional, 5 Direct scoped)."
+    },
+    {
+      "key": "title107",
+      "label": "+107 Title Audit",
+      "count": 107,
+      "extraRedacted": 3,
+      "defaultVisible": false,
+      "description": "Blind-spot title-screen audit (110 rows of 260 flagged: 107 unique URLs + 3 redacted no-URL rows)."
+    },
+    {
+      "key": "targeted7",
+      "label": "+7 Targeted EB/EHS",
+      "count": 7,
+      "overlapCount": 3,
+      "defaultVisible": false,
+      "description": "Targeted Enterprise Browser & EHS sample (10 rows; 3 shared with Title Audit linked, not doubled)."
+    },
+    {
+      "key": "harness9",
+      "label": "+7 Harness Audit",
+      "count": 7,
+      "overlapCount": 2,
+      "rawCount": 9,
+      "defaultVisible": false,
+      "description": "Dec 7 multi-agent audit run (9 rows: 7 net-new URLs + 2 cross-layer re-runs linked to core/pilot)."
+    },
+    {
+      "key": "historicalSO",
+      "label": "3 Historical SO",
+      "count": 3,
+      "defaultVisible": false,
+      "description": "Separated Stack Overflow references; never mixed into Zebra forum counts."
+    }
+  ],
+  "liveSwarmHighlight": {
+    "sourceRunId": "cd293c1d-0968-4113-859c-ed57f2fd8d5e",
+    "extensionVersion": "v0.65.0",
+    "note": "Separate sanitized live autonomous Swarm replay (NOT summed into the 225 unique Zebra URL totals).",
+    "curatedCases": 14,
+    "breakdown": "10 offline forum archive threads + 4 Direct TechDocs Audits",
+    "evaluatedCases": 12,
+    "skippedCases": 2,
+    "skippedReason": "Duplicate-digest conflict (fixed in v0.65.0)",
+    "wireCalls": 355,
+    "httpErrors": 0,
+    "independentCrossCasePatterns": 2,
+    "templateLineageInflation": 0,
+    "patternFindings": [
+      {
+        "pattern": "type-declaration-mismatch",
+        "cases": 2,
+        "drafted": 2
+      },
+      {
+        "pattern": "symbol-name-mismatch",
+        "cases": 2,
+        "drafted": 2
+      }
+    ],
+    "honestCorrection": "Reclassified DW-LIVE-GETACTIVE honestly due to cross-page sibling bleed (target getactiveprofile/ has 0 defects; raw run cited getscannerstatus/#returnvalues)."
+  },
+  "honestLimits": {
+    "snapshotDate": "2026-10-26",
+    "techDocsCaptured": 691,
+    "techDocsQueued": 3603,
+    "techDocsPending": 2871,
+    "techDocsFailed": 39,
+    "techDocsPolicyRefused": 2,
+    "forumUrlsCaptured": 2886,
+    "forumArticlesOk": 2870,
+    "forumScreened": 2852,
+    "deviceValidation": "NOT_RUN",
+    "hardwareTestedLabel": "0 / 57 hardware-tested",
+    "outcomeA": "NOT_RUN",
+    "outcomeB": "NOT_RUN",
+    "linkCheckDate": "2026-12-11",
+    "linkHealthSummary": {
+      "docsHttp200": 43,
+      "docsHttp404": 2,
+      "docsUnchecked": 9,
+      "docsAnchorFound": 37,
+      "docsAnchorNotFound": 5,
+      "docsAnchorNotRequested": 1,
+      "docsAnchorBlank": 11,
+      "forumHttp403": 43,
+      "forumUnchecked": 11,
+      "docsScreenshotsHighlighted": 54,
+      "forumScreenshotsHighlighted": 47
+    },
+    "brokenDocs404": [
+      {
+        "id": "ZF-2dd3a3d61dccff00",
+        "title": "EMDK for Android · Barcode sample",
+        "docsUrl": "https://techdocs.zebra.com/emdk-for-android/7-3/samples/barcode/#usingsampleapp"
+      },
+      {
+        "id": "ZF-658907fdc73f4d4b",
+        "title": "MX 15.4 · File Manager (FileMgr)",
+        "docsUrl": "https://techdocs.zebra.com/mx/filemgr/#file-action"
+      }
+    ],
+    "brokenAnchors": [
+      {
+        "id": "ZF-fbf5a630bfcb9f4f",
+        "title": "Enterprise Home Screen config",
+        "docsUrl": "https://techdocs.zebra.com/enterprise-browser/1-8/guide/ehs/#massdeployment"
+      },
+      {
+        "id": "ZF-679c2e28308240c6",
+        "title": "StageNow · UI Manager · Large Key Indicator",
+        "docsUrl": "https://techdocs.zebra.com/stagenow/3-2/csp/ui/#lki-enabledisable"
+      },
+      {
+        "id": "ZF-a66938f00b7d3d57",
+        "title": "Enterprise Browser · Printer App",
+        "docsUrl": "https://techdocs.zebra.com/enterprise-browser/1-6/guide/samples/#printerapp"
+      },
+      {
+        "id": "ZF-b10b34b76b4276b9",
+        "title": "Enterprise Browser · ButtonBar1",
+        "docsUrl": "https://techdocs.zebra.com/enterprise-browser/1-7/api/re2x/buttonbar/buttonbar1/#syntax"
+      },
+      {
+        "id": "ZF-2d4d077ffd880919",
+        "title": "DataWedge 6.2 · Intent Output",
+        "docsUrl": "https://techdocs.zebra.com/datawedge/6-2/guide/setup/#intentoutput"
+      }
+    ],
+    "uncheckedDec11": [
+      {
+        "id": "ZF-d19627eb162c4aee",
+        "title": "Notify — Notify api and tc21",
+        "docsUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/notify/#resultcodes"
+      },
+      {
+        "id": "ZF-9654d98532d21b1d",
+        "title": "Import Config — Import datawedge profile intent",
+        "docsUrl": "https://techdocs.zebra.com/datawedge/15-0/guide/api/importconfig/"
+      },
+      {
+        "id": "ZF-152088f63120d0f2",
+        "title": "SET_CONFIG — Problem receiving broadcast intent tc21 and datawedge 13",
+        "docsUrl": "https://techdocs.zebra.com/datawedge/13-0/guide/api/setconfig/#plugin_configbundle"
+      },
+      {
+        "id": "ZF-309748b7f64d03ca",
+        "title": "Scanner Input Plug-in — Datawedge control when fast pauseresume power button",
+        "docsUrl": "https://techdocs.zebra.com/datawedge/11-0/guide/api/scannerinputplugin/"
+      },
+      {
+        "id": "ZF-87952b19266547c4",
+        "title": "EMDK for MAUI/Xamarin · Setup",
+        "docsUrl": "https://techdocs.zebra.com/emdk-for-xamarin/9-0/guide/nuget/#emdk-setup"
+      },
+      {
+        "id": "ZF-5197f094a8e9da62",
+        "title": "OEMinfo · Caller Signature",
+        "docsUrl": "https://techdocs.zebra.com/oeminfo/consume/#tograntaccessusingaccessmanagerandstagenow"
+      },
+      {
+        "id": "ZF-1307bb38010b04a6",
+        "title": "StageNow · File Manager",
+        "docsUrl": "https://techdocs.zebra.com/stagenow/5-4/csp/file/#target-uri"
+      },
+      {
+        "id": "ZF-9e956c2e5922f219",
+        "title": "StageNow · UI Manager · Virtual Keyboard Show/Hide",
+        "docsUrl": "https://techdocs.zebra.com/stagenow/3-2/csp/ui/#virtual-keyboard-showhide"
+      },
+      {
+        "id": "ZF-d3fe7791128cec41",
+        "title": "Enterprise Browser 3.3 · Feature Demo",
+        "docsUrl": "https://techdocs.zebra.com/enterprise-browser/3-3/guide/featuredemo/#barcodescanning"
+      }
+    ],
+    "notOfficialZebra": true,
+    "notSprTickets": true,
+    "clientApprovedEdits": 0
+  },
+  "patterns": [
+    {
+      "key": "verification",
+      "name": "Missing verification step",
+      "shortName": "Verification Gap",
+      "colorHex": "#155e4a",
+      "total": 19,
+      "outcomes": {
+        "candidate_edit": 10,
+        "keep_guide": 5,
+        "needs_evidence": 4,
+        "draft_note_fix": 0
+      }
+    },
+    {
+      "key": "scope",
+      "name": "Applicability unclear",
+      "shortName": "Scope & Version",
+      "colorHex": "#8c5a18",
+      "total": 14,
+      "outcomes": {
+        "candidate_edit": 9,
+        "keep_guide": 2,
+        "needs_evidence": 2,
+        "draft_note_fix": 1
+      }
+    },
+    {
+      "key": "findability",
+      "name": "Scattered instructions",
+      "shortName": "Scattered Steps",
+      "colorHex": "#4e4480",
+      "total": 11,
+      "outcomes": {
+        "candidate_edit": 4,
+        "keep_guide": 5,
+        "needs_evidence": 2,
+        "draft_note_fix": 0
+      }
+    },
+    {
+      "key": "clarity",
+      "name": "Wording conflicts",
+      "shortName": "Wording Conflict",
+      "colorHex": "#002fa7",
+      "total": 10,
+      "outcomes": {
+        "candidate_edit": 8,
+        "keep_guide": 2,
+        "needs_evidence": 0,
+        "draft_note_fix": 0
+      }
+    }
+  ]
+}

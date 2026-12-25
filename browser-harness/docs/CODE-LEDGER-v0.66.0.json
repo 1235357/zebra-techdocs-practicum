@@ -1,0 +1,170 @@
+{
+  "schema": "zebra-techdocs-code-ledger/v1",
+  "version": "0.66.0",
+  "reviewer": "gf-dual-v66",
+  "reviewed_at": "2026-12-25T04:45:00Z",
+  "visual_verdict": "no_blockers",
+  "code_verdict": "PASS",
+  "summary": "Independent fresh-context Phase 4 Goldfish dual review of Deliverable 1 (Flagship Report Portal + 2-page Executive Brief PDF) and Deliverable 2 (v0.66.0 Browser Extension + 86.6s Narrated Demo Video). Pass 1 blind pixel cold read of all 20 rendered PNGs completed before inspecting source bytes. Result: 0 BLOCKER, 0 MAJOR, 8 MINOR, 3 NOTE. All core integrity, arithmetic, XSS/CSP, P0 quota retry, P0 real pauseSwarm, 100-case batching, safe local CSV/TXT import, inline Edit wording propagation, permissions ('alarms' only), version parity (EXIT=0), 61-entry CWS/Firefox ZIP hygiene, pure UTF-8 LF encoding, and 4.30 MB MP4 checks PASS.",
+  "open_severity_counts": {
+    "BLOCKER": 0,
+    "MAJOR": 0,
+    "MINOR": 8,
+    "NOTE": 3
+  },
+  "gate_a_images_inspected": [
+    "d1_portal_verify/01_brief_light.png",
+    "w3_verify/d1_universe_storyline_polished.png",
+    "d1_portal_verify/03_brief_forest.png",
+    "d1_portal_verify/04_brief_dark.png",
+    "d1_portal_verify/06_live_diffs.png",
+    "d1_portal_verify/07_cases_cards.png",
+    "d1_portal_verify/09_replies.png",
+    "d1_portal_verify/10_glossary.png",
+    "w3_verify/d1_extension_tab.png",
+    "d1_portal_verify/12_mobile_brief.png",
+    "d1_pdf_check/page_1.png",
+    "d1_pdf_check/page_2.png",
+    "v66_verify/01b_ask_audit_csv_upload_1440x900.png",
+    "v66_verify/02_swarm_overview_1440x900.png",
+    "v66_verify/03_swarm_board_simple_1440x900.png",
+    "v66_verify/07_report_edited_wording_1440x900.png",
+    "w3_verify/d2_swarm_mobile_360.png",
+    "w3_verify/d2_settings_storage.png",
+    "v66_verify/10_popup_380x600.png",
+    "v66_verify/vid_s5_edit_final.png"
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/index.html",
+      "image_ref": "07_cases_cards.png; 09_replies.png; 10_glossary.png",
+      "summary": "Download buttons read 'Core 57 CSV' / 'Core 57 XLSX' (pointing to existing zebra-cases.csv, 57 rows = 54 Zebra + 3 SO, and zebra-cases.xlsx) without an inline caption or tooltip explaining why 57 differs from the adjacent 'Core 54' pill. Consistent with PDF '0/57 hardware-tested', but mildly ambiguous for a first-time manager.",
+      "status": "open"
+    },
+    {
+      "id": "F-02",
+      "gate": "Gate B",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/corpus-v2.json",
+      "image_ref": null,
+      "summary": "liveSwarmHighlight.skippedReason states 'Duplicate-digest conflict (fixed in v0.65.0)', whereas swarm-recorded-run.mjs records machine reason 'AUTHOR_SOURCE_CHANGED_REVIEW_REQUIRED' ('Dropped in live run cd293c1d before v0.65.0 fix stopped live re-fetch when snapshotInputs.forumSnapshots already supplied the URL.'). Align phrasing with the recorded run provenance.",
+      "status": "open"
+    },
+    {
+      "id": "F-03",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/knowledge-universe.js",
+      "image_ref": "01_brief_light.png; 03_brief_forest.png; 04_brief_dark.png; d1_universe_storyline_polished.png",
+      "summary": "Knowledge Universe header pill shows '54 Zebra URLs' in 01_brief_light.png vs '225 Zebra URLs · +3 redacted · +3 SO' in 03_brief_forest.png and 04_brief_dark.png while 'Core 54' appears active in all three (capture-state variance). In d1_universe_storyline_polished.png, the inspector Ref line breaks mid-domain ('live t' / 'echdocs.zebra.com').",
+      "status": "open"
+    },
+    {
+      "id": "F-04",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/index.html; Zebra_Executive_Brief_2p.pdf",
+      "image_ref": "06_live_diffs.png; page_2.png",
+      "summary": "Finding 1 Marked diff renders an extra space before the trailing period ('upload .'). On PDF p2, row 1 of the Developer -> Official glossary table leaves a tight gap between '\"source' and 'SN 5.4-5.14 · MX'.",
+      "status": "open"
+    },
+    {
+      "id": "F-05",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/index.html",
+      "image_ref": "d1_extension_tab.png",
+      "summary": "Captured screenshot of the embedded <video> element at 0:00 shows a black buffering arc and inner scrollbar; verified harness-console-topology.png itself is clean with no baked spinner (artifact of headless video buffering at capture time).",
+      "status": "open"
+    },
+    {
+      "id": "F-06",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs; swarm/swarm-recorded-run.mjs",
+      "image_ref": "02_swarm_overview_1440x900.png; 03_swarm_board_simple_1440x900.png",
+      "summary": "Even with 'Simple View' selected, the left Conversation replay pane and Goal card display verbatim protocol/technical strings ('[review-done case]', 'DOC-0b5d0b-0', 'linter HIGH', 'template-lineage spread', 'HTTP 200 edition-bound') and the Board search placeholder references '#seq'. Acceptable for read-only recorded replay, though mildly jargon-heavy for non-AI stakeholders.",
+      "status": "open"
+    },
+    {
+      "id": "F-07",
+      "gate": "Gate B",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs:1790-1798,2295-2312",
+      "image_ref": null,
+      "summary": "Pause/Resume/Cancel menu buttons and slash commands call runtime?.pauseSwarm?.(sid) (etc.) and unconditionally display green 'ok' feedback without checking res?.ok or verifying the runtime method exists. (Contrast: Quota Retry at lines 2638-2672 strictly checks runtime?.wakeMember and res?.ok with danger feedback on failure.)",
+      "status": "open"
+    },
+    {
+      "id": "F-08",
+      "gate": "Gate B",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/console-ui.mjs:6584-6615; browser-harness/cws-release/SHA256SUMS",
+      "image_ref": null,
+      "summary": "Local .csv/.txt upload and drag-drop handlers read the entire file via file.text() without an explicit byte-size cap. Also, cws-release/SHA256SUMS lists only techdocs-research-harness-v0.66.0-cws.zip (omitting techdocs-research-harness-v0.66.0-firefox.zip, matching build_cws_release.py:19).",
+      "status": "open"
+    },
+    {
+      "id": "F-09",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/cws-release/techdocs-research-harness-v0.66.0-{cws,firefox}.zip (swarm/swarm-recorded-run.mjs)",
+      "image_ref": null,
+      "summary": "Both 61-entry shipped ZIPs contain 62 references to 'Qwen3.8-Flash-Next-FP4-Local' strictly as historical model provenance metadata for recorded run cd293c1d. Zero campus hosts (c3dgx0, 192.168.51.18), API keys, local paths, or neon hexes exist in either ZIP; optional_host_permissions and CSP are strictly scoped to techdocs.zebra.com, developer.zebra.com, generativelanguage.googleapis.com, and api.openai.com.",
+      "status": "acknowledged"
+    },
+    {
+      "id": "F-10",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/{forum-author-intake,official-document-intake,techdocs-scout,version-label-audit}.mjs",
+      "image_ref": null,
+      "summary": "Shipped v0.66.0 ZIPs retain 5 detached inert <template>.innerHTML parser lines across 4 files (forum-author-intake.mjs:27, official-document-intake.mjs:35, techdocs-scout.mjs:208,286, version-label-audit.mjs:21). Regex hits for style=\"\" in console-ui.mjs, domain-skills.mjs, studio-art.mjs, and swarm/swarm-ui.mjs are comments only (zero active inline HTML styles).",
+      "status": "acknowledged"
+    },
+    {
+      "id": "F-11",
+      "gate": "Gate A + Gate B",
+      "severity": "NOTE",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/corpus-v2.json; index.html",
+      "image_ref": "d1_extension_tab.png",
+      "summary": "liveSwarmHighlight.extensionVersion is 'v0.65.0' (accurate provenance of recorded run cd293c1d), while index.html embeds the v0.66.0 narrated demo video. wireCalls (355) matches the run log text while executionSpans length is 345 (10 non-span calls/retries). Hardware tests remain honestly NOT_RUN (0/57).",
+      "status": "acknowledged"
+    }
+  ],
+  "checks_verified": [
+    "D1 corpus-v2.json exact counts: 231 distinct records = 225 unique normalized public developer.zebra.com URLs (54 core54 + 50 pilot50 + 107 title107 URLs + 7 targeted7 + 7 harness9; 0 duplicates) + 3 redactedNoUrl title107 rows + 3 historicalSO refs.",
+    "D1 corpus-v2.json replies & glossary: 39 non-empty replyDraft entries (14 core54 + 5 pilot50 + 20 title107), 73 Hold/needs-evidence across those layers (8 + 24 + 41 = 73), 24 vocabGlossary terms, 9 liveFindings, 4 Core 54 patterns (19+14+11+10=54; 31+14+8+1=54).",
+    "D1 Zebra_Executive_Brief_2p.pdf: 957,538 B, exactly 2 pages verified via pypdf; Core 54 bars, 9 findings, 225 corpus map, and honest Dec 11 link-health ledger (43+2+9=54) match corpus-v2.json.",
+    "D1 portal static hygiene (portal-v2.js, knowledge-universe.js, index.html, style.css): 0 .innerHTML, 0 .outerHTML, 0 insertAdjacentHTML, 0 document.write, 0 eval/new Function, 0 style='', 0 setAttribute('style'), 0 <style>, 0 CJK, 0 CRLF, 0 BOM.",
+    "D1 portal download links: all local /document-reader/ download hrefs resolve to existing files (zebra-cases.csv = 57 rows, 82,811 B; zebra-cases.xlsx = 37,588 B; Zebra_Executive_Brief_2p.pdf = 957,538 B; harness CSV/XLSX & legacy PDFs exist).",
+    "D1 backend/app.py CSP: '/' allows img-src 'self' data: https://1235357.github.io and media-src 'self' https://1235357.github.io with script-src 'self', style-src 'self', font-src 'self', connect-src 'self', object-src 'none', frame-ancestors 'none'; PDF uses frame-ancestors 'self' + connect-src 'none'; legacy subpages keep connect-src 'none', img-src 'self', font-src 'self'.",
+    "D2 P0 Quota Retry: swarm-ui.mjs:2638-2672 passes { clearQuota: true, trigger: 'user_retry', forceDirect: true } via swarmRuntimeProxy.wakeMember (console-ui.mjs:4971 forwards 3rd opts arg) to swarm-runtime.mjs:6722, which clears quotaTracker anchor and updates member state; UI emits danger feedback on missing runtime or !res?.ok (never fake green).",
+    "D2 P0 real pauseSwarm(): swarm-runtime.mjs:6587 sets pausedSwarms + userPaused=true, stops monitor, calls wakeEngine.pauseDispatch() (swarm-wake.mjs:260 stops flush/scheduling), aborts all memberControllers with AbortError code='USER_PAUSED', clears map, marks anchor PAUSED and members USER_PAUSED, and persists status.",
+    "D2 100-case batching & local .csv/.txt parser: maxCases capped at 100 across agent-orchestrator.mjs:2360, console-ui.mjs:6829, swarm-runtime.mjs:128/5996; extractPublicZebraUrlsFromText (console-ui.mjs:1106) restricts hostnames strictly to developer.zebra.com and techdocs.zebra.com, forces https:, strips fragments, writes via .value and textContent (0 XSS); harness-exporter.mjs uses csvCell formula-injection neutralization.",
+    "D2 inline Edit wording: applyCaseWordingEditToDraft (domain-skills.mjs:2093) preserves aiOriginalWording and aiOriginalDraft; console-ui.mjs:3791 handles isBuiltinShowcase / isRecordedSwarmStudy / missing indexedDB cleanly in-session; harness-run-store.mjs:651 persists live edits; harness-exporter.mjs propagates edits via getEffectiveProposedWording (7 refs) and getEffectiveReplyText (6 refs).",
+    "D2 permissions: manifest.json in source, CWS ZIP, and Firefox ZIP includes 'alarms' and has 0 'notifications' or chrome.notifications references.",
+    "D2 release ZIPs & SHA256SUMS: techdocs-research-harness-v0.66.0-cws.zip (61 entries, 857,447 B, sha256=aadf5e01a251db4f9ff0fa7fdace17aef9efc88ba1371a1179490ee601d5bca0, matches SHA256SUMS) and techdocs-research-harness-v0.66.0-firefox.zip (61 entries, 857,533 B, sha256=97901037fd2072a2888d1bda39699ddcae6f275ca22cb39531ded5957e47d20c, gecko strict_min_version=140.0) have 0 BOM, 0 CR/CRLF, 0 UTF-8 decode errors, 0 neon hexes, 0 campus hosts/keys/paths.",
+    "D2 version parity: python browser-harness/scripts/check_version_parity.py --expected 0.66.0 -> EXIT=0.",
+    "D2 demo video: browser-harness/deliverables/zebra-extension-v0.66.0-demo.mp4 exists, 4,504,271 B (4.30 MB <= 8 MB), h264 1280x720 25fps + aac audio, duration 86.586s."
+  ],
+  "limitations": [
+    "Automated unit/integration suites (JS, frontend, Python) were not re-executed in this read-only audit; verification focused on direct pixel cold read, static/byte inspection, ZIP/hash/LF checks, ffprobe, and check_version_parity.py.",
+    "External video URL (https://1235357.github.io/zebra-public-site-archive/docs/extension/zebra-extension-v0.66.0-demo.mp4) and live Zebra URLs were not fetched over the network; local deliverable MP4 and corpus-v2.json snapshot metadata were verified directly.",
+    "Hardware device testing remains NOT_RUN (0/57); single-model replay cd293c1d has isCrossModel=false."
+  ]
+}

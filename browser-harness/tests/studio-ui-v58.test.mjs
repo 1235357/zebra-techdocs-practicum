@@ -353,10 +353,10 @@ function createStudioMockDom() {
   return { doc, byId };
 }
 
-// ---------- Preserved v0.58 Invariants Updated for v0.65.0 ----------
+// ---------- Preserved v0.58 Invariants Updated for v0.66.0 ----------
 
-test('AC-02: MV3 CSP hygiene, v0.65.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
-  assert.equal(STUDIO_VERSION, '0.65.0');
+test('AC-02: MV3 CSP hygiene, v0.66.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
+  assert.equal(STUDIO_VERSION, '0.66.0');
   assert.equal(STORAGE_PUBLIC_CONSENT_KEY, 'zebra_studio_public_consent_v1');
 
   const [html, css, uiJs, artJs, canvasJs] = await Promise.all([
@@ -367,8 +367,8 @@ test('AC-02: MV3 CSP hygiene, v0.65.0 DOM IDs, studio-art exports & Emil CSS mot
     fs.readFile(path.join(extDir, 'universe-canvas.mjs'), 'utf8'),
   ]);
 
-  assert.ok(html.includes('v0.65.0'), 'harness.html must carry literal v0.65.0 marker');
-  assert.ok(css.includes('v0.65.0'), 'console.css header must show v0.65.0');
+  assert.ok(html.includes('v0.66.0'), 'harness.html must carry literal v0.66.0 marker');
+  assert.ok(css.includes('v0.66.0'), 'console.css header must show v0.66.0');
   assert.ok(!/\sstyle\s*=/i.test(html), 'harness.html must contain zero inline style="" attributes');
   for (const [name, src] of [
     ['console-ui.mjs', uiJs],
@@ -899,7 +899,7 @@ test('AC-02: Pure-DOM 60-Second Executive Brief renders 4 cards, zero urn links 
   const vm = renderExecutiveBriefDom(host, sampleRun, { doc, clipboard: mockClipboard });
   assert.ok(vm, 'View model must be returned');
   assert.equal(host.querySelectorAll('.exec-brief-card').length, 4, 'Must render 4 clickable takeaway cards');
-  assert.equal(host.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row list removed in v0.65.0');
+  assert.equal(host.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row list removed in v0.66.0');
 
   for (const a of host.querySelectorAll('a')) {
     assert.equal(String(a.href || '').startsWith('urn:'), false, `Found illegal urn: anchor href: ${a.href}`);

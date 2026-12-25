@@ -1,8 +1,8 @@
-# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.65.0`)
+# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.66.0`)
 
-> **Active `v0.65.0` Release Packages:**
-> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
-> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.65.0-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
+> **Active `v0.66.0` Release Packages:**
+> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.66.0-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
+> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.66.0-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
 > - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
@@ -28,7 +28,7 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 2. Click the top-right **`...` (More)** menu -> **Unpublish** (keep your colleague's newer `Agent Continue` in Slot #1!).
 3. Unpublishing frees **Slot #2 immediately** so **+ New item** becomes active.
 4. Click **Package -> Upload new package** (or **+ New item**) and upload:
-   `browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip`
+   `browser-harness/cws-release/techdocs-research-harness-v0.66.0-cws.zip`
 
 ---
 
@@ -105,6 +105,7 @@ TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into
   - **`scripting`**: `Executes a read-only DOM extraction function on the user-opened public documentation or forum tab (only upon explicit button click) to extract the author's initial forum post or official TechDocs HTML without mutating the page.`
   - **`storage`**: `Stores non-sensitive LLM endpoint preferences in chrome.storage.local and stores optional user-supplied API keys strictly in volatile RAM-only chrome.storage.session (cleared when the browser closes).`
   - **`sidePanel`**: `Displays the multi-agent research console inside Chrome's built-in Side Panel alongside documentation or forum tabs.`
+  - **`alarms`**: `Schedules a lightweight local watchdog alarm during an active multi-agent audit so the extension toolbar badge updates accurately if a browser service worker suspends and restarts (zero notifications permission, zero background network calls).`
   - **Host Permissions (`optional_host_permissions` only — zero install-time host permissions, zero wildcards)**: `Dynamically requested at runtime via chrome.permissions.request() only when the user initiates fetching public TechDocs (techdocs.zebra.com), capturing public developer forum topics (developer.zebra.com), or connecting their chosen HTTPS LLM API (generativelanguage.googleapis.com or api.openai.com).`
 
 - **Are you using remote code?**

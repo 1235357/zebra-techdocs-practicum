@@ -63,7 +63,7 @@ function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-test('v0.65.0 tokens/sunlit-paper.json ships Wave-12 light + forest + optional dark with WCAG AA & 1.4.11 contrast', async () => {
+test('v0.66.0 tokens/sunlit-paper.json ships Wave-12 light + forest + optional dark with WCAG AA & 1.4.11 contrast', async () => {
   const raw = await fs.readFile(path.join(extDir, 'tokens/sunlit-paper.json'), 'utf8');
   assert.ok(!raw.includes('\r'), 'tokens/sunlit-paper.json must use LF line endings');
   const doc = JSON.parse(raw);
@@ -136,7 +136,7 @@ test('v0.65.0 tokens/sunlit-paper.json ships Wave-12 light + forest + optional d
   }
 });
 
-test('v0.65.0 console.css meets unbox budgets, --line-strong / --line-ui discipline, Wave-12 classes, and print rules', async () => {
+test('v0.66.0 console.css meets unbox budgets, --line-strong / --line-ui discipline, Wave-12 classes, and print rules', async () => {
   const [tokensRaw, consoleCss] = await Promise.all([
     fs.readFile(path.join(extDir, 'tokens/sunlit-paper.json'), 'utf8'),
     fs.readFile(path.join(extDir, 'console.css'), 'utf8'),
@@ -210,7 +210,7 @@ test('v0.65.0 console.css meets unbox budgets, --line-strong / --line-ui discipl
   assert.ok(printBlockMatch[1].includes('view-transition-name: none'), '@media print must disable view transitions');
 });
 
-test('v0.65.0 console.css collapses .exec-takeaways-list to single column below 900px inside @layer components', async () => {
+test('v0.66.0 console.css collapses .exec-takeaways-list to single column below 900px inside @layer components', async () => {
   const consoleCss = await fs.readFile(path.join(extDir, 'console.css'), 'utf8');
   const compStart = consoleCss.indexOf('@layer components {');
   const utilStart = consoleCss.indexOf('@layer utilities {');
@@ -233,7 +233,7 @@ test('v0.65.0 console.css collapses .exec-takeaways-list to single column below 
   );
 });
 
-test('v0.65.0 popup.css fixes 380px horizontal overflow and matches Wave-12 Forest Ink tokens', async () => {
+test('v0.66.0 popup.css fixes 380px horizontal overflow and matches Wave-12 Forest Ink tokens', async () => {
   const [tokensRaw, popupCss, popupHtml] = await Promise.all([
     fs.readFile(path.join(extDir, 'tokens/sunlit-paper.json'), 'utf8'),
     fs.readFile(path.join(extDir, 'popup.css'), 'utf8'),
@@ -255,7 +255,7 @@ test('v0.65.0 popup.css fixes 380px horizontal overflow and matches Wave-12 Fore
   assert.ok(popupHtml.includes('name="viewport"'), 'popup.html must include responsive viewport meta');
 });
 
-test('v0.65.0 Wave 1A files stay pure LF with zero banned hexes, remote fonts, transition:all, or dev tokens', async () => {
+test('v0.66.0 Wave 1A files stay pure LF with zero banned hexes, remote fonts, transition:all, or dev tokens', async () => {
   const files = [
     'tokens/sunlit-paper.json',
     'console.css',

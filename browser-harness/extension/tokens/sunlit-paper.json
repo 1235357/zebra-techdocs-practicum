@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Sunlit Paper 2.0 (light), Forest Ink (Wave 12), and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v0.65.0.",
+  "$description": "Sunlit Paper 2.0 (light), Forest Ink (Wave 12), and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v0.66.0.",
   "theme": {
     "light": {
       "$description": "Qingzhi 2.0 (Variant A) — warm cotton archival paper with International Klein Blue and printmaking mineral inks.",

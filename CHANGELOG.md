@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.66.0] — 2026-12-25
+
+### Added
+- **Flagship Deliverable 1 Report Portal (`Sunlit Paper 2.0`, `Forest Ink`, `Midnight Ink` & Knowledge Universe — `research-platform/`)**: Rebuilt the live report portal with 5 self-hosted `.woff2` fonts (`Newsreader` normal/italic, `Atkinson Hyperlegible Next` normal/italic, `Atkinson Hyperlegible Mono`), interactive Canvas 2D Knowledge Universe (`4` Pattern Stars → `8` Product Planets → `9` Finding Diamonds + EB Matrix → `Core 54` + toggleable cohorts up to `225` unique Zebra URLs + `3` redacted + `3` SO) with pill-backed non-overlapping labels, 4 Writer Check cards with linked `Leave alone` counterexamples, 3-way inline CMS diffs, unified `228`-row Cards/Table explorer, `39` Ready Replies, `24`-term Glossary, local `Zebra_Executive_Brief_2p.pdf` preview modal, and Tab 4 embedded narrated & captioned `v0.66.0` walkthrough video (`87s`, synthesized English voiceover).
+- **Deliverable 2 First-Person UX Fixes, Polish & Deterministic Packaging (`browser-harness/`)**: Fixed `Save Edit` on the recorded 14-case replay (`isRecordedSwarmStudy`), disambiguated `#select-uni-jump` labels (`34/34` unique), expanded Simple View Swarm conversation jargon scrubbing (`adjudications`/`adjudication`/`adjudicate`/`verdicts` while keeping raw Developer Log untouched), prevented `360×800` mid-word nav wraps (`"Knowledge Map"`), formatted Settings `Browser Storage` as a compact `Measured` pill with wrapping detail, shipped deterministic `61`-entry `v0.66.0` Chrome Web Store Pure & Firefox MV3 ZIPs (`"alarms"` permission only, updated `SHA256SUMS`), and recorded `browser-harness/deliverables/zebra-extension-v0.66.0-demo.mp4` (`4.30 MB`, `86.59s`, H.264/AAC + burned-in captions + synthesized English voiceover).
+- **Repository-Wide `0.66.0` Parity & Preservation Chain**: Advanced `check_version_parity.py --expected 0.66.0` to `EXIT=0` (keeping immutable historical `v0.65.0` `cd293c1d` replay provenance honestly labeled), aligned `test_document_reader.py` / `test_case_table.py` to v2 routes and CSP (`media-src` on `/`, `connect-src 'none'` on legacy subpages), chained `HARNESS_V066_TRANSITIONS_20261224` across all 3 preservation tests, and regenerated pure-LF `research-platform/REVIEW_MANIFEST.json`.
+
+---
+
 ## [0.65.0] — 2026-12-25
 
 ### Added

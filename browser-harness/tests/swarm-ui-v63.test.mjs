@@ -294,7 +294,7 @@ function makeV63Snapshot({ status = 'RUNNING', readOnly = false } = {}) {
   };
 }
 
-test('v0.65.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
+test('v0.66.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
   const consoleCss = await fs.readFile(path.join(extDir, 'console.css'), 'utf8');
   const swarmCss = await fs.readFile(path.join(extDir, 'swarm/swarm.css'), 'utf8');
   const html = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
@@ -319,7 +319,7 @@ test('v0.65.0 CSS tokens, caps, Settings verifier card, and hygiene invariants',
   assert.equal(/transition\s*:[^;]*\bbackground\s+/i.test(swarmCss), false);
 
   // harness.html caps + Settings verifier card + zero inline style=""
-  assert.ok(/id="input-max-cases"[^>]*max="20"/.test(html));
+  assert.ok(/id="input-max-cases"[^>]*max="100"/.test(html));
   assert.ok(/id="input-max-calls"[^>]*max="480"[^>]*value="220"/.test(html));
   for (const id of ['select-verifier-preset', 'input-verifier-base-url', 'input-verifier-model-id', 'input-verifier-api-key']) {
     assert.ok(html.includes(`id="${id}"`), `Missing #${id}`);

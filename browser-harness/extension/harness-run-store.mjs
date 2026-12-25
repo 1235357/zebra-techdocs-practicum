@@ -6,6 +6,7 @@ import {
   ALLOWED_PRODUCTS,
   DOMAIN_SKILL_CATALOG_VERSION,
   HUMAN_DECISION_VALUES,
+  applyCaseWordingEditToDraft,
   isAdHocSourceUrl,
   isAdjudicableEvidence,
   normalizeAdHocQuestions,
@@ -640,6 +641,24 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           'CASE_ADJUDICATED',
           `${caseId} — ${decision}${cleanNote ? ' (' + cleanNote.slice(0, 80) + ')' : ''}`
         );
+      });
+    },
+
+    async recordHumanWordingEdit(runId, { caseId, proposedWording = undefined, replyDraft = undefined, revertField = null }) {
+      return mutateRun(runId, draft => {
+        const idx = draft.caseLedger.findIndex(c => c.id === caseId);
+        if (idx < 0) throw new Error(`Case ${caseId} not found in run ${runId}.`);
+        draft.caseLedger[idx] = applyCaseWordingEditToDraft(draft.caseLedger[idx], {
+          proposedWording,
+          replyDraft,
+          revertField,
+        });
+        const label = revertField
+          ? `Reverted ${revertField}`
+          : proposedWording !== undefined
+          ? 'Edited suggested doc fix'
+          : 'Edited forum reply draft';
+        appendEventSync(draft, 'HUMAN_REVIEW', 'WORDING_EDITED', `${caseId} — ${label}`);
       });
     },
 

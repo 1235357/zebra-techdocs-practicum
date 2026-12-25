@@ -31,6 +31,14 @@
       </div>
       <p id="popup-tab-summary" class="popup-hero-summary">Checking the current browser tab for an official Zebra guide.</p>
       <p id="popup-bg-note" class="popup-note" hidden></p>
+      <div class="popup-live-strip" id="popup-live-status" aria-label="AI Key and Swarm Status">
+        <div class="popup-live-row">
+          <span id="popup-key-pill" class="pill">No AI Key</span>
+          <span id="popup-swarm-label" class="popup-live-label">Swarm idle</span>
+        </div>
+        <progress id="popup-swarm-progress" class="popup-progress" max="1" value="0" hidden></progress>
+        <button id="btn-popup-open-swarm" class="btn btn-sm btn-block" type="button">Open Live Swarm →</button>
+      </div>
     </section>
 
     <section class="popup-card" aria-labelledby="popup-lint-heading">

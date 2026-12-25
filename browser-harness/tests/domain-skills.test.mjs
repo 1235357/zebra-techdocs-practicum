@@ -292,7 +292,7 @@ test('Uninspected-block counterexample scanner & edition-stripped pattern synthe
   assert.ok(redacted.includes('12345678'));
 });
 
-test('v0.65.0: synthesizeCrossCasePatterns preserves undrafted converged candidates and tracks draftCoverage', () => {
+test('v0.66.0: synthesizeCrossCasePatterns preserves undrafted converged candidates and tracks draftCoverage', () => {
   const baseEv = (url, product) => [
     {
       id: 'E1',

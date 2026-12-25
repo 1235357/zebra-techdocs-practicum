@@ -1761,7 +1761,7 @@ test('v0.63 kathy-raj pilot fixes: grounded executiveSummary, hard maxCoordinato
   }
 });
 
-test('v0.65.0: per-case @writer maxTokens=6000 batching, persisted executionSpans, and honest skippedCases', async () => {
+test('v0.66.0: per-case @writer maxTokens=6000 batching, persisted executionSpans, and honest skippedCases', async () => {
   const doc = createMinimalDomDocument();
   const idb = createMemoryIndexedDB();
   const officialStore = await openOfficialDocumentStore(idb);
@@ -1815,7 +1815,7 @@ test('v0.65.0: per-case @writer maxTokens=6000 batching, persisted executionSpan
           return makeToolResp(body.model, [{ name: 'swarm', args: { action: 'add', name: 'patterns', role: 'patterns', channels: ['main', 'cases', 'verify', 'review', 'patterns'], brief: 'Patterns' } }]);
         }
         if (st.phaseFlags.patternsDone) {
-          return makeToolResp(body.model, [{ name: 'post_message', args: { channel: 'main', text: '[done] v0.65.0 test complete.' } }]);
+          return makeToolResp(body.model, [{ name: 'post_message', args: { channel: 'main', text: '[done] v0.66.0 test complete.' } }]);
         }
         return makeToolResp(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
       }
@@ -1882,7 +1882,7 @@ test('v0.65.0: per-case @writer maxTokens=6000 batching, persisted executionSpan
 
   try {
     const res = await rt.startAuditSwarm({
-      goal: 'Verify v0.65.0 writer batching, executionSpans, and skippedCases',
+      goal: 'Verify v0.66.0 writer batching, executionSpans, and skippedCases',
       explicitConsent: true,
       autoScoutTechDocs: false,
       forumUrls: [missingUrl],

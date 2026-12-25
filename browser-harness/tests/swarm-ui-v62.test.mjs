@@ -529,7 +529,7 @@ function extractStringLiterals(source) {
 
 // ---------- Tests ----------
 
-test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.65.0 parity', async () => {
+test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.66.0 parity', async () => {
   const files = [
     'swarm/swarm-ui.mjs',
     'swarm/swarm.css',
@@ -565,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v0.65.0'), 'Expected v0.65.0 in harness.html');
-  assert.ok(contents['console.css'].includes('v0.65.0'), 'Expected v0.65.0 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.65.0'"), 'Expected 0.65.0 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v0.66.0'), 'Expected v0.66.0 in harness.html');
+  assert.ok(contents['console.css'].includes('v0.66.0'), 'Expected v0.66.0 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.66.0'"), 'Expected 0.66.0 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');

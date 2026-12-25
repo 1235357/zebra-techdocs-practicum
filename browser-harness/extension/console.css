@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v0.65.0
+/* Zebra TechDocs Assistant — v0.66.0
  * Wave-12 Qingzhi 2.0 (Sunlit Paper + Forest Ink) and optional Midnight Ink 2.0 tokens,
  * flat unboxed editorial surface rhythm, self-hosted OFL variable fonts (Newsreader,
  * Atkinson Hyperlegible Next/Mono), Match System scheme, WCAG 2.1 AA + 1.4.11 contrast,
@@ -3146,11 +3146,12 @@
     .app-nav-btn {
       font-size: 0.72rem;
       line-height: 1.15;
-      padding: 5px 2px;
+      padding: 5px 1px;
       min-inline-size: 0;
       white-space: normal;
-      overflow-wrap: anywhere;
-      word-break: normal;
+      overflow-wrap: normal;
+      word-break: keep-all;
+      hyphens: none;
       text-align: center;
       flex-direction: column;
       gap: 2px;
@@ -3159,7 +3160,8 @@
     .nav-label {
       flex-direction: column;
       gap: 2px;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      word-break: keep-all;
     }
 
     .human-stepper {
@@ -3447,5 +3449,147 @@
   :root[data-density="detailed"] .case-card {
     padding: 16px 18px;
     gap: 10px;
+  }
+
+  /* v0.66.0 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
+  .setup-strip-wrap {
+    background-color: var(--paper-2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-block-end: 10px;
+  }
+
+  .setup-strip-summary {
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .setup-onboarding-strip {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .setup-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-xs);
+    background-color: var(--paper);
+    min-inline-size: 0;
+  }
+
+  .setup-step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: var(--radius-pill);
+    background-color: var(--brand-soft);
+    color: var(--brand);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .setup-step[data-done="true"] .setup-step-badge {
+    background-color: var(--status-ok-bg);
+    color: var(--status-ok);
+  }
+
+  .setup-step-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    font-size: 0.82rem;
+  }
+
+  .url-dropzone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-start: 6px;
+    padding: 8px 10px;
+    border-radius: var(--radius-xs);
+    border: 1px dashed var(--line-strong);
+    background-color: var(--paper-2);
+    font-size: 0.82rem;
+  }
+
+  .url-dropzone.is-dragover {
+    background-color: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .launch-cta-row {
+    align-items: center;
+  }
+
+  .launch-blocker-hint {
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .inline-edit-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-block-start: 6px;
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--line-subtle);
+  }
+
+  .inline-edit-drawer textarea {
+    inline-size: 100%;
+    min-block-size: 72px;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .connection-check-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--paper-2);
+    font-size: 0.84rem;
+  }
+
+  .connection-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+  }
+
+  .connection-check-detail {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.42;
+    color: var(--ink-muted);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 900px) {
+    .setup-onboarding-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }

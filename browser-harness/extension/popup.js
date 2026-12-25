@@ -5,6 +5,7 @@
 import { extractLintInputFromHtml, lintOfficialGuideText } from './doc-linter.mjs';
 
 const STORAGE_APPEARANCE_KEY = 'zebra_studio_appearance_v1';
+const STORAGE_LIVE_STATUS_KEY = 'zebra_studio_live_status_v1';
 const MAX_POPUP_QUESTION_LEN = 500;
 const PRODUCT_LABELS = Object.freeze({
   datawedge: 'DataWedge',
@@ -299,8 +300,78 @@ function openSidePanelSynchronously() {
   openExtensionPage('harness.html');
 }
 
+function renderLiveStatusSnapshot(snap) {
+  const keyPill = $('popup-key-pill');
+  const swarmLabel = $('popup-swarm-label');
+  const prog = $('popup-swarm-progress');
+  const openSwarmBtn = $('btn-popup-open-swarm');
+  if (!snap || typeof snap !== 'object') {
+    setPill(keyPill, 'No AI Key', 'neutral');
+    if (swarmLabel) swarmLabel.textContent = 'Swarm idle';
+    if (prog) prog.hidden = true;
+    return;
+  }
+  const hasKey = Boolean(snap.hasKey);
+  const offline = Boolean(snap.isOfflineMode);
+  const provLabel = String(snap.providerLabel || (offline ? 'Quick Check Only' : hasKey ? 'AI Connected' : 'No AI Key'));
+  setPill(keyPill, provLabel, hasKey ? 'ok' : offline ? 'neutral' : 'warn');
+
+  const st = String(snap.swarmStatus || 'IDLE').toUpperCase();
+  const done = Math.max(0, Number(snap.completedCases) || 0);
+  const total = Math.max(0, Number(snap.totalCases) || 0);
+  if (st === 'RUNNING') {
+    if (swarmLabel) swarmLabel.textContent = total > 0 ? `Auditing ${done}/${total} cases…` : 'Swarm running…';
+    if (prog) {
+      prog.hidden = total <= 0;
+      prog.max = Math.max(1, total);
+      prog.value = Math.min(done, Math.max(1, total));
+    }
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Live Swarm →';
+  } else if (st === 'PAUSED') {
+    if (swarmLabel) swarmLabel.textContent = total > 0 ? `Paused (${done}/${total})` : 'Swarm paused';
+    if (prog) {
+      prog.hidden = total <= 0;
+      prog.max = Math.max(1, total);
+      prog.value = Math.min(done, Math.max(1, total));
+    }
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Resume Swarm →';
+  } else if (st === 'QUOTA_EXHAUSTED' || st === 'RATE_LIMITED') {
+    if (swarmLabel) swarmLabel.textContent = 'Rate limit hit — Retry in Swarm';
+    if (prog) prog.hidden = true;
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Live Swarm →';
+  } else if (st === 'COMPLETED' && total > 0) {
+    if (swarmLabel) swarmLabel.textContent = `Last run complete (${done}/${total})`;
+    if (prog) {
+      prog.hidden = false;
+      prog.max = total;
+      prog.value = done;
+    }
+    if (openSwarmBtn) openSwarmBtn.textContent = 'View Swarm Run →';
+  } else {
+    if (swarmLabel) swarmLabel.textContent = 'Swarm ready';
+    if (prog) prog.hidden = true;
+    if (openSwarmBtn) openSwarmBtn.textContent = 'Open Live Swarm →';
+  }
+}
+
+function hydrateLiveStatus() {
+  try {
+    chrome.storage?.local?.get?.(STORAGE_LIVE_STATUS_KEY, (res) => {
+      renderLiveStatusSnapshot(res?.[STORAGE_LIVE_STATUS_KEY] || null);
+    });
+    chrome.storage?.onChanged?.addListener?.((changes, areaName) => {
+      if (areaName === 'local' && changes?.[STORAGE_LIVE_STATUS_KEY]) {
+        renderLiveStatusSnapshot(changes[STORAGE_LIVE_STATUS_KEY].newValue || null);
+      }
+    });
+  } catch {
+    renderLiveStatusSnapshot(null);
+  }
+}
+
 function initPopup() {
   applyStoredAppearance();
+  hydrateLiveStatus();
 
   for (const btn of document.querySelectorAll('[data-scheme-choice]')) {
     btn.addEventListener('click', () => {
@@ -344,6 +415,9 @@ function initPopup() {
     openExtensionPage('harness.html?view=console&paste=1');
   });
   $('btn-popup-sidepanel')?.addEventListener('click', openSidePanelSynchronously);
+  $('btn-popup-open-swarm')?.addEventListener('click', () => {
+    openExtensionPage('harness.html?view=swarm');
+  });
   $('btn-popup-fulltab')?.addEventListener('click', () => {
     openExtensionPage('harness.html?view=reports');
   });

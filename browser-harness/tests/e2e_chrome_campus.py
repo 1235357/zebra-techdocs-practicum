@@ -1,9 +1,9 @@
 """
-End-to-End Chromium MV3 Extension (v0.65.0 — Zebra TechDocs Assistant) Acceptance Suite.
+End-to-End Chromium MV3 Extension (v0.66.0 — Zebra TechDocs Assistant) Acceptance Suite.
 
 Supports two execution modes:
 - Offline Chromium UI + Quarantine + 3D Knowledge Map + Swarm Knowledge Universe + Zero-Jargon mode (`HARNESS_E2E_SKIP_LIVE_LLM=1`):
-  Verifies v0.65.0 extension install, zero '!' action badge, classic workspace compatibility,
+  Verifies v0.66.0 extension install, zero '!' action badge, classic workspace compatibility,
   calm status-hero `popup.html`, Variant A Qingzhi 2.0 / Midnight Ink 2.0 offline `.woff2` typography,
   5-view navigation (`Ask & Audit`, `Swarm`, `Knowledge Map`, `Report & Replies`, `Settings`),
   Active-Tab context bar, 2-mode workbench (`#mode-btn-single` / `#mode-btn-batch`),
@@ -37,7 +37,7 @@ from playwright.sync_api import sync_playwright
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 EXT_DIR = (REPO_ROOT / "browser-harness" / "extension").resolve()
 DELIVERABLES_DIR = (REPO_ROOT / "browser-harness" / "deliverables").resolve()
-VERSION = "0.65.0"
+VERSION = "0.66.0"
 
 CANONICAL_QUARANTINE_URLS = (
     ("https://techdocs.zebra.com/ehs/2-8/guide/settings/", "PATH_CONTENT_VERSION_AGREE"),
@@ -624,7 +624,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 classic_page.close()
                 receipt["checks"]["classicWorkspaceCompat"] = "PASS (0 errors)"
 
-                # Open v0.65.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
+                # Open v0.66.0 Zebra TechDocs Assistant in Full-Tab mode (default view: #view-console)
                 page = ctx.new_page()
                 console_errors = []
                 page_errors = []
@@ -645,7 +645,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_timeout(450)
                 page.screenshot(path=str(shot_dir / "v60_ask_audit_light.png"), full_page=False)
 
-                # Verify v0.65.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
+                # Verify v0.66.0 fresh-boot built-in 6-case showcase, consent-above-submit & hidden idle transport
                 boot_pill = (page.locator("#run-status-pill").text_content() or "").strip()
                 assert boot_pill == "Preview · Sample Study", f"Expected 'Preview · Sample Study' pill on showcase boot, got {boot_pill!r}"
                 assert page.locator("#run-transport-row").is_hidden(), "#run-transport-row must stay hidden when idle"
@@ -749,7 +749,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 assert diag_open is False, "#details-advanced-diagnostics must start closed by default"
                 receipt["checks"]["jargonSettings"] = assert_no_visible_jargon(page, "settings")
 
-                # Verify v0.65.0 Swarm Workbench (Qingzhi 2.0 light, clean left Conversation, 4 threads, Snapshot reel,
+                # Verify v0.66.0 Swarm Workbench (Qingzhi 2.0 light, clean left Conversation, 4 threads, Snapshot reel,
                 # live Knowledge Universe default in Graph, linked 9-case Report & Replies, Midnight Ink 2.0 dark Members
                 # chat-bubble drawer, 360x780 mobile <=110px sticky header + Swarm | Chat switcher, and clean popup.html)
                 page.click("#btn-scheme-light")
@@ -765,7 +765,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
                 page.wait_for_selector("#swarm-panel-overview .swarm-team-strip", timeout=5000)
                 page.wait_for_timeout(300)
                 ov_text = page.locator("#swarm-panel-overview").text_content() or ""
-                assert "16 of 16" in ov_text, f"Expected '16 of 16' in v0.65.0 Swarm Overview, got {ov_text[:240]!r}"
+                assert "16 of 16" in ov_text, f"Expected '16 of 16' in v0.66.0 Swarm Overview, got {ov_text[:240]!r}"
                 for th_label in ("Intake & Linting", "Case Audits", "Blind Verification", "Synthesis & Drafts"):
                     assert th_label in ov_text, f"Missing semantic thread {th_label!r} in Swarm Overview"
                 conv_text = page.locator("#swarm-conversation-pane").text_content() or ""
@@ -1210,7 +1210,7 @@ def run_e2e(*, write_receipt: bool = False, screenshot_dir: pathlib.Path | None 
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.65.0.")
+    parser = argparse.ArgumentParser(description="Run Chromium MV3 E2E acceptance suite for v0.66.0.")
     parser.add_argument(
         "--write-receipt",
         action="store_true",

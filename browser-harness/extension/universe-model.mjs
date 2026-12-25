@@ -1,5 +1,5 @@
 // Pure data projection, plain-English formatters, display sanitizer, and 3D Knowledge Map
-// graph builder for Zebra TechDocs Assistant v0.65.0.
+// graph builder for Zebra TechDocs Assistant v0.66.0.
 // Zero DOM, zero Canvas, zero window globals — safe in browsers, workers, and Node tests.
 
 import {

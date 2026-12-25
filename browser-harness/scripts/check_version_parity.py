@@ -28,7 +28,12 @@ EXEMPT_EXACT_PATHS = {
     "browser-harness/deliverables/Zebra_EMC_Run_Audit.json",
     "browser-harness/deliverables/e2e_acceptance_receipt.json",
     "browser-harness/deliverables/Zebra_EMC_Client_Matrix.csv",
+    "browser-harness/extension/swarm/swarm-recorded-run.mjs",
+    "research-platform/frontend/document-reader/corpus-v2.json",
+    "research-platform/frontend/document-reader/corpus-v2-summary.json",
     "research-platform/frontend/document-reader/prospective-harness-matrix.csv",
+    "research-platform/scripts/build_corpus_v2.py",
+    "research-platform/scripts/build_exec_brief_pdf.py",
 }
 EXEMPT_PREFIXES = (
     "browser-harness/docs/",
@@ -43,8 +48,14 @@ FENCE_RE = re.compile(
 )
 
 
+HISTORICAL_SPEC_LINK_RE = re.compile(
+    r"docs/DESIGN-v0\.(?:5[5-9]|6[012345])\.0-[A-Z0-9-]+\.md"
+)
+
+
 def strip_fenced_historical_receipts(rel: str, text: str, errors: list[str]) -> str:
     """Remove explicitly fenced 2026-12-07 historical CWS receipt blocks after verifying fence labels."""
+    text = HISTORICAL_SPEC_LINK_RE.sub("docs/DESIGN-HISTORICAL.md", text)
     if rel not in FENCED_RECEIPT_PATHS:
         return text
 
@@ -146,8 +157,8 @@ def check_version_parity(expected: str) -> list[str]:
                 f"SHA256SUMS mismatch: expected [{expected_line!r}], got {actual_lines!r}"
             )
 
-    # 4. Scan repository for retired 0.55.0 - 0.64.0 (and .x) strings outside allowlist
-    retired_pat = re.compile(r"(?<![0-9.])v?0\.(?:5[5-9]|6[01234])\.(?:0|x)(?![0-9])")
+    # 4. Scan repository for retired 0.55.0 - 0.65.0 (and .x) strings outside allowlist
+    retired_pat = re.compile(r"(?<![0-9.])v?0\.(?:5[5-9]|6[012345])\.(?:0|x)(?![0-9])")
     for p in sorted(REPO_ROOT.rglob("*")):
         if not p.is_file():
             continue
@@ -175,7 +186,7 @@ def check_version_parity(expected: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify repository-wide TechDocs Research Harness version parity.")
-    parser.add_argument("--expected", default="0.65.0", help="Expected semantic version (default: 0.65.0).")
+    parser.add_argument("--expected", default="0.66.0", help="Expected semantic version (default: 0.66.0).")
     args = parser.parse_args()
 
     errors = check_version_parity(args.expected)

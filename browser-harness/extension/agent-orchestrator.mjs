@@ -2350,14 +2350,14 @@ export function createHarnessOrchestrator({
       const rawIter = Number(budget.maxGateIterations);
       const defaultMaxCases =
         engine === 'swarm'
-          ? Math.min(20, normalizedAdHoc.length > 0 ? Math.max(10, normalizedAdHoc.length) : 10)
+          ? Math.min(100, normalizedAdHoc.length > 0 ? Math.max(10, normalizedAdHoc.length) : 10)
           : normalizedAdHoc.length > 0
           ? Math.max(5, normalizedAdHoc.length)
           : 5;
       const cleanBudget = {
         maxCases: Math.max(
           1,
-          Math.min(engine === 'swarm' ? 20 : 25, Number(budget.maxCases) || defaultMaxCases)
+          Math.min(100, Number(budget.maxCases) || defaultMaxCases)
         ),
         maxGateIterations: Number.isFinite(rawIter)
           ? Math.max(0, Math.min(6, Math.trunc(rawIter)))

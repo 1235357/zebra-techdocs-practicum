@@ -109,9 +109,24 @@ const SWARM_ENUM_DISPLAY = Object.freeze([
   [/\bRECOVERED_AFTER_RELOAD\b/gi, 'Paused After Reload'],
   [/\bUSER_PAUSED\b/gi, 'Paused'],
   [/\bUNRESOLVED_EVIDENCE_GAP\b/gi, 'Needs device info'],
-  [/\bNO_CHANGE_CANDIDATE\b/gi, 'No doc change needed'],
-  [/\bNO_CHANGE\b/gi, 'No doc change needed'],
+  [/\bNO_CHANGE_CANDIDATE\b/gi, 'Already Clear'],
+  [/\bNO_CHANGE\b/gi, 'Already Clear'],
   [/\bDOCUMENTATION_REVIEW_CANDIDATE\b/gi, 'Suggested doc fix'],
+  [/\bdocumentation review candidate\b/gi, 'suggested doc fix'],
+  [/\bcross-model verifier:\s*same model\b/gi, 'double-check: same AI model'],
+  [/\bstrict cause category grouping\b/gi, 'grouped by shared root cause'],
+  [/\bGrounded Run Summary\b/gi, 'Summary'],
+  [/\bdraft held for quote check\b/gi, 'needs manual quote check'],
+  [/\badjudications\b/gi, 'reviews'],
+  [/\badjudication\b/gi, 'review'],
+  [/\badjudicated\b/gi, 'reviewed'],
+  [/\badjudicate\b/gi, 'review'],
+  [/\bverdicts\b/gi, 'AI suggestions'],
+  [/\bverdict\b/gi, 'AI suggestion'],
+  [/\bendpoint\b/gi, 'server URL'],
+  [/\bPass-1\b/gi, 'first check'],
+  [/\bRound-2\b/gi, 'peer review'],
+  [/\bZebra\s+EMC\b/gi, 'Zebra TechDocs'],
   [/\bINSUFFICIENT_EVIDENCE\b/gi, 'Needs device info'],
   [/\bDIRECT_AND_COMPLETE\b/gi, 'clear and complete'],
   [/\bFRAGMENTED_MULTI_PAGE\b/gi, 'spread across multiple pages'],
@@ -2622,8 +2637,41 @@ export function createSwarmUiController({
         retryBtn.addEventListener('click', async () => {
           const sid = getCurrentSwarmId();
           if (!sid) return;
-          for (const qm of quotaMembers) await runtime?.wakeMember?.(sid, qm.name);
-          setFeedback('Resumed rate-limited team member(s).', 'ok');
+          if (typeof runtime?.wakeMember !== 'function') {
+            setFeedback('Could not retry right now — runtime unavailable.', 'danger');
+            return;
+          }
+          retryBtn.disabled = true;
+          const failures = [];
+          let resumedCount = 0;
+          try {
+            for (const qm of quotaMembers) {
+              try {
+                const res = await runtime.wakeMember(sid, qm.name, {
+                  clearQuota: true,
+                  trigger: 'user_retry',
+                  forceDirect: true,
+                });
+                if (!res?.ok) {
+                  failures.push(`@${qm.name}: ${res?.error || res?.errorCode || 'Could not clear rate-limit pause.'}`);
+                } else {
+                  resumedCount += 1;
+                }
+              } catch (err) {
+                failures.push(`@${qm.name}: ${err?.message || 'Retry failed.'}`);
+              }
+            }
+          } finally {
+            retryBtn.disabled = false;
+          }
+          if (failures.length > 0) {
+            const prefix = resumedCount > 0 ? `Resumed ${resumedCount}, but failed on ` : 'Retry failed: ';
+            setFeedback(`${prefix}${failures.join(' · ')}`, 'danger');
+          } else if (resumedCount > 0) {
+            setFeedback(`Resumed ${resumedCount} rate-limited team member${resumedCount === 1 ? '' : 's'}.`, 'ok');
+          } else {
+            setFeedback('No rate-limited team members were resumed.', 'danger');
+          }
         });
         const switchBtn = makeEl('button', 'btn-sm', 'Switch Model', doc);
         switchBtn.type = 'button';

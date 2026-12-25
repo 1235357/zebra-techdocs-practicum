@@ -1,4 +1,4 @@
-// True event-driven autonomous Google Swarm runtime (v0.65.0).
+// True event-driven autonomous Google Swarm runtime (v0.66.0).
 // Single shared runtime registry, shadow-cache + serialized write-through queue,
 // live hardened WakeEngine, real LLM @coordinator, blind sharded @verifier-1..v,
 // sequential #review debate, @writer LLM w/ 6-rule anti-fluff gate, single-pass @patterns,
@@ -105,6 +105,30 @@ import {
   getToolDefinitionsForRole,
   parseFallbackToolCalls,
 } from './swarm-tools.mjs';
+
+export function chunkCasesForWaves(items = [], waveSize = 12) {
+  const list = Array.isArray(items) ? items : [];
+  const size = Math.max(1, Math.min(15, Number.isInteger(waveSize) ? waveSize : 12));
+  const waves = [];
+  for (let i = 0; i < list.length; i += size) {
+    waves.push(list.slice(i, i + size));
+  }
+  return waves;
+}
+
+export function resolveScaledSwarmTimeoutMs({
+  maxCases = 10,
+  explicitTimeoutMs = null,
+  waveSize = 12,
+} = {}) {
+  const explicit = Number(explicitTimeoutMs);
+  if (Number.isFinite(explicit) && explicit > 0) {
+    return Math.round(explicit);
+  }
+  const safeCases = Math.max(1, Math.min(100, Number(maxCases) || 10));
+  const waveCount = Math.max(1, Math.ceil(safeCases / Math.max(1, Math.min(15, waveSize))));
+  return Math.max(SWARM_RUNTIME_DEFAULTS.overallSwarmTimeoutMs, waveCount * 600000);
+}
 
 export const SWARM_RUNTIME_DEFAULTS = Object.freeze({
   maxTurnsPerWake: 8,
@@ -2715,6 +2739,7 @@ export function createSwarmRuntime({
     metaOut.executionSpans = Array.isArray(swarmCtx.executionSpans)
       ? structuredClone(swarmCtx.executionSpans)
       : [];
+    metaOut.pausedByUser = Boolean(sh.meta?.pausedByUser || swarmCtx.userPaused);
     const linkedRunId = sh.linked_run_id || sh.anchor?.linked_run_id || null;
     return {
       swarm_id: sh.swarm_id,
@@ -3441,6 +3466,10 @@ export function createSwarmRuntime({
         fetchFn,
         signal: combined,
       });
+      if (!res.ok && (swarmCtx.userPaused || signal?.reason?.code === 'USER_PAUSED')) {
+        updateMemberTool(swarmCtx, memberName, null);
+        return { ok: false, errorCode: 'USER_PAUSED', error: 'Swarm paused by user.' };
+      }
       const endedMs = Date.now();
       if (!isPrivateDm && Array.isArray(swarmCtx.executionSpans)) {
         swarmCtx.executionSpans.push({
@@ -5403,6 +5432,10 @@ export function createSwarmRuntime({
       }
 
       if (!res.ok && !isFollowUp) {
+        if (res.errorCode === 'USER_PAUSED' || swarmCtx.userPaused) {
+          coordHandled = true;
+          return;
+        }
         if (
           res.errorCode === 'BUDGET_EXHAUSTED' ||
           swarmCtx.budget.coordinatorLlmCalls >= swarmCtx.budget.maxCoordinatorTurns
@@ -5464,7 +5497,7 @@ export function createSwarmRuntime({
       }
     } finally {
       updateMemberTool(swarmCtx, 'coordinator', null);
-      if (!coordHandled && !swarmCtx.failed && !swarmCtx.cancelled) {
+      if (!coordHandled && !swarmCtx.failed && !swarmCtx.cancelled && !swarmCtx.userPaused) {
         const coord = swarmCtx.shadow.members.find(m => m.name === 'coordinator');
         if (coord && coord.phase !== 'KILLED' && !coord.paused_for_quota) {
           swarmCtx.wakeEngine?.park('coordinator', {
@@ -5531,11 +5564,13 @@ export function createSwarmRuntime({
         swarmCtx.shadow.revision += 1;
         scheduleEmitSnapshot(swarmCtx.swarmId);
       }
-      const nextMode = prevWakeMode === 'anything' ? false : true;
-      swarmCtx.wakeEngine?.park?.(memberName, {
-        since: prevWaitSince,
-        mentionsOnly: nextMode,
-      });
+      if (!swarmCtx.userPaused) {
+        const nextMode = prevWakeMode === 'anything' ? false : true;
+        swarmCtx.wakeEngine?.park?.(memberName, {
+          since: prevWaitSince,
+          mentionsOnly: nextMode,
+        });
+      }
     }
   }
 
@@ -5544,6 +5579,7 @@ export function createSwarmRuntime({
     const cap = priority ? 1 : swarmCtx.workerConcurrency;
     return new Promise((resolveDone) => {
       const runNext = () => {
+        if (swarmCtx.userPaused || pausedSwarms.has(swarmCtx.swarmId)) return;
         const activeCount = priority ? swarmCtx.priorityLaneActive : swarmCtx.workerLaneActive;
         if (activeCount >= cap || queue.length === 0) return;
         const item = queue.shift();
@@ -5558,6 +5594,15 @@ export function createSwarmRuntime({
         Promise.resolve()
           .then(() => item.fn(combinedSig))
           .catch(err => {
+            const abortReason = memberCtl.signal.reason;
+            const isUserPauseAbort =
+              swarmCtx.userPaused ||
+              err?.code === 'USER_PAUSED' ||
+              abortReason?.code === 'USER_PAUSED';
+            if (isUserPauseAbort) {
+              updateMemberTool(swarmCtx, item.memberName, null);
+              return;
+            }
             recordRuntimeError(swarmCtx, {
               memberName: item.memberName,
               errorCode: 'LANE_EXCEPTION',
@@ -5570,6 +5615,7 @@ export function createSwarmRuntime({
               stuck.phase !== 'KILLED' &&
               !stuck.paused_for_quota &&
               !swarmCtx.cancelled &&
+              !swarmCtx.userPaused &&
               stateOf(stuck) === 'working'
             ) {
               swarmCtx.wakeEngine?.park?.(item.memberName, {
@@ -5578,13 +5624,18 @@ export function createSwarmRuntime({
             }
           })
           .finally(() => {
-            swarmCtx.memberControllers.delete(item.memberName);
+            if (swarmCtx.memberControllers.get(item.memberName) === memberCtl) {
+              swarmCtx.memberControllers.delete(item.memberName);
+            }
             if (priority) swarmCtx.priorityLaneActive -= 1;
             else swarmCtx.workerLaneActive -= 1;
             item.resolveDone();
-            runNext();
+            if (!swarmCtx.userPaused && !pausedSwarms.has(swarmCtx.swarmId)) {
+              runNext();
+            }
           });
       };
+      swarmCtx.drainLaneRunners.add(runNext);
       queue.push({ memberName, fn, resolveDone });
       runNext();
     });
@@ -5771,6 +5822,9 @@ export function createSwarmRuntime({
       workerLaneQueue: [],
       priorityLaneActive: 0,
       priorityLaneQueue: [],
+      drainLaneRunners: new Set(),
+      userPaused: false,
+      pausedInterruptedMembers: new Set(),
       liveSnapshotsCaptured: 0,
       lastEmittedRev: -1,
       snapshotTimer: null,
@@ -5939,7 +5993,17 @@ export function createSwarmRuntime({
       );
       const maxCases = Math.max(
         1,
-        Math.min(20, Number(budget.maxCases) || Math.max(10, normalizedAdHoc.length || 10))
+        Math.min(100, Number(budget.maxCases) || Math.max(10, normalizedAdHoc.length || 10))
+      );
+      const waveBatchSize = Math.max(1, Math.min(15, Number(budget.waveBatchSize) || 12));
+      const effectiveOverallTimeoutMs = resolveScaledSwarmTimeoutMs({
+        maxCases,
+        explicitTimeoutMs: runtimeOptions.overallSwarmTimeoutMs ?? budget.overallTimeoutMs ?? null,
+        waveSize: waveBatchSize,
+      });
+      const plannedWaves = chunkCasesForWaves(
+        Array.from({ length: maxCases }, (_, i) => i),
+        waveBatchSize
       );
       const phaseReserve = Math.min(Math.floor(maxTotalLlmCalls * 0.5), Math.max(24, Math.ceil(maxTotalLlmCalls * 0.25)));
 
@@ -6074,13 +6138,19 @@ export function createSwarmRuntime({
       const overallTimer = setTimeout(() => {
         if (!swarmCtx.completed && !swarmCtx.failed && !swarmCtx.cancelled) {
           swarmCtx.rootController.abort(new Error('Swarm overall timeout reached'));
-          swarmCtx.finishSwarm('FAILED', `Overall timeout (${overallSwarmTimeoutMs}ms) reached`);
+          swarmCtx.finishSwarm('FAILED', `Overall timeout (${effectiveOverallTimeoutMs}ms) reached`);
         }
-      }, overallSwarmTimeoutMs);
+      }, effectiveOverallTimeoutMs);
 
       try {
         await realStore.setMeta(swarmId, 'channelRegistry', swarmCtx.shadow.channelRegistry);
         await realStore.setMeta(swarmId, 'lastNonMonitorSeq', 0);
+        await realStore.setMeta(swarmId, 'wavePlan', {
+          maxCases,
+          waveBatchSize,
+          totalWaves: plannedWaves.length,
+          overallTimeoutMs: effectiveOverallTimeoutMs,
+        });
 
         // Bootstrap ONLY coordinator and monitor via spawnMemberDirect; all others flow via handleSwarmAdd!
         await spawnMemberDirect(swarmCtx, {
@@ -6517,17 +6587,91 @@ export function createSwarmRuntime({
     pauseSwarm(swarmId) {
       pausedSwarms.add(swarmId);
       const swarmCtx = swarmContexts.get(swarmId);
-      if (swarmCtx?.monitor) swarmCtx.monitor.stop();
-      if (swarmCtx) scheduleEmitSnapshot(swarmId, { immediate: true });
-      return { ok: true, data: { swarmId, paused: true } };
+      const abortedMembers = [];
+      if (swarmCtx) {
+        swarmCtx.userPaused = true;
+        swarmCtx.monitor?.stop?.();
+        swarmCtx.wakeEngine?.pauseDispatch?.();
+
+        const pauseErr = Object.assign(new Error('Swarm paused by user'), {
+          name: 'AbortError',
+          code: 'USER_PAUSED',
+        });
+        for (const [name, ctl] of swarmCtx.memberControllers.entries()) {
+          abortedMembers.push(name);
+          swarmCtx.pausedInterruptedMembers.add(name);
+          try {
+            ctl.abort(pauseErr);
+          } catch {}
+        }
+        swarmCtx.memberControllers.clear();
+
+        applyStateMutation(swarmCtx, draft => {
+          if (draft.anchor && !swarmCtx.completed && !swarmCtx.cancelled && !swarmCtx.failed) {
+            draft.anchor.status = 'PAUSED';
+          }
+          draft.meta.pausedByUser = true;
+          draft.meta.pausedAt = new Date().toISOString();
+          for (const m of draft.members || []) {
+            if (!m || m.phase === 'KILLED' || m.paused_for_quota) continue;
+            if (abortedMembers.includes(m.name) || m.wake_mode === 'working') {
+              m.stopped_reason = 'USER_PAUSED';
+              m.wake_mode = 'mentions';
+            }
+          }
+        });
+        void enqueueWrite(swarmCtx, async () => {
+          try {
+            await swarmCtx.realStore.setSwarmStatus(swarmId, 'paused');
+            await swarmCtx.realStore.setMeta(swarmId, 'pausedByUser', true);
+          } catch {}
+        });
+        scheduleEmitSnapshot(swarmId, { immediate: true });
+      }
+      return { ok: true, data: { swarmId, paused: true, abortedMembers } };
     },
 
     resumeSwarm(swarmId) {
       pausedSwarms.delete(swarmId);
       const swarmCtx = swarmContexts.get(swarmId);
-      if (swarmCtx?.monitor && !swarmCtx.completed) swarmCtx.monitor.start();
       if (swarmCtx) {
-        swarmCtx.wakeEngine?.flushNow?.();
+        swarmCtx.userPaused = false;
+        const interrupted = [...(swarmCtx.pausedInterruptedMembers || [])];
+        swarmCtx.pausedInterruptedMembers?.clear?.();
+        applyStateMutation(swarmCtx, draft => {
+          if (draft.anchor && !swarmCtx.completed && !swarmCtx.cancelled && !swarmCtx.failed) {
+            draft.anchor.status = 'RUNNING';
+          }
+          draft.meta.pausedByUser = false;
+          for (const m of draft.members || []) {
+            if (m && m.stopped_reason === 'USER_PAUSED') {
+              m.stopped_reason = null;
+            }
+          }
+        });
+        void enqueueWrite(swarmCtx, async () => {
+          try {
+            if (!swarmCtx.completed && !swarmCtx.cancelled && !swarmCtx.failed) {
+              await swarmCtx.realStore.setSwarmStatus(swarmId, 'running');
+            }
+            await swarmCtx.realStore.setMeta(swarmId, 'pausedByUser', false);
+          } catch {}
+        });
+        swarmCtx.wakeEngine?.resumeDispatch?.();
+        for (const memberName of interrupted) {
+          swarmCtx.wakeEngine?.wakeMember?.(memberName, {
+            forceDirect: true,
+            clearQuota: false,
+            trigger: 'user_resume',
+          });
+        }
+        if (swarmCtx.monitor && !swarmCtx.completed) swarmCtx.monitor.start();
+        for (const runNext of [...(swarmCtx.drainLaneRunners || [])]) {
+          try {
+            runNext();
+          } catch {}
+        }
+        void swarmCtx.wakeEngine?.flushNow?.();
         scheduleEmitSnapshot(swarmId, { immediate: true });
       }
       return { ok: true, data: { swarmId, paused: false } };
@@ -6575,26 +6719,64 @@ export function createSwarmRuntime({
       return { ok: true, data: { swarmId, name, stopped_reason: reason } };
     },
 
-    async wakeMember(swarmId, name) {
+    async wakeMember(
+      swarmId,
+      name,
+      { clearQuota = false, trigger = 'manual', forceDirect = false } = {}
+    ) {
       const swarmCtx = swarmContexts.get(swarmId);
       if (swarmCtx) {
-        const res = swarmCtx.wakeEngine?.wakeMember(name, { clearQuota: false, trigger: 'manual' });
+        const member = swarmCtx.shadow.members.find(m => m.name === name);
+        if (!member) {
+          return { ok: false, errorCode: 'UNKNOWN_MEMBER', error: `Unknown member "${name}".` };
+        }
+        if (member.paused_for_quota && !clearQuota) {
+          return {
+            ok: false,
+            errorCode: 'QUOTA_PAUSE_ACTIVE',
+            error: `Member "${name}" is quota-paused; resume requires explicit Retry, user_dm, or model_switch.`,
+          };
+        }
+        const anchor = swarmCtx.quotaTracker?.getAnchor?.(name) || null;
+        if (clearQuota && anchor && swarmCtx.quotaTracker?.clearPause) {
+          await swarmCtx.quotaTracker.clearPause(name);
+        }
+        const res = swarmCtx.wakeEngine?.wakeMember(name, {
+          clearQuota: Boolean(clearQuota),
+          forceDirect: Boolean(forceDirect || clearQuota),
+          trigger,
+          resumeSeq: clearQuota ? (anchor?.pausedAtSeq ?? null) : null,
+        });
         if (res && !res.ok) return res;
         await swarmCtx.store.updateMember(swarmId, name, m => ({
           ...m,
-          stopped_reason: m.paused_for_quota ? m.stopped_reason : null,
+          stopped_reason: clearQuota ? null : (m.paused_for_quota ? m.stopped_reason : null),
+          paused_for_quota: clearQuota ? false : Boolean(m.paused_for_quota),
           wake_mode: 'mentions',
         }));
+        if (clearQuota && !swarmCtx.userPaused && !pausedSwarms.has(swarmId)) {
+          void swarmCtx.wakeEngine?.flushNow?.();
+        }
         scheduleEmitSnapshot(swarmId, { immediate: true });
-        return { ok: true, data: { swarmId, name, awake: true } };
+        return { ok: true, data: { swarmId, name, awake: true, clearedQuota: Boolean(clearQuota) } };
       }
       const s = await ensureStore();
+      const snap = await s.getSnapshot?.(swarmId);
+      const existing = snap?.members?.find(m => m.name === name);
+      if (existing?.paused_for_quota && !clearQuota) {
+        return {
+          ok: false,
+          errorCode: 'QUOTA_PAUSE_ACTIVE',
+          error: `Member "${name}" is quota-paused; resume requires explicit Retry, user_dm, or model_switch.`,
+        };
+      }
       await s.updateMember(swarmId, name, m => ({
         ...m,
-        stopped_reason: m.paused_for_quota ? m.stopped_reason : null,
+        stopped_reason: clearQuota ? null : (m.paused_for_quota ? m.stopped_reason : null),
+        paused_for_quota: clearQuota ? false : Boolean(m.paused_for_quota),
         wake_mode: 'mentions',
       }));
-      return { ok: true, data: { swarmId, name, awake: true } };
+      return { ok: true, data: { swarmId, name, awake: true, clearedQuota: Boolean(clearQuota) } };
     },
 
     async killMember(swarmId, name, reason = 'USER_KILLED') {

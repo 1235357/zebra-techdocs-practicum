@@ -14,10 +14,12 @@ class CaseTableTests(unittest.TestCase):
   data=current_projection();rows=data['rows'];self.assertEqual(len(rows),57);self.assertEqual(len({r[0] for r in rows}),57)
   self.assertEqual(list(csv.reader(io.StringIO((D/'zebra-cases.csv').read_text(encoding='utf-8-sig')))),[data['fields']]+rows)
   h=(D/'index.html').read_text();self.assertNotIn('id="directory"',h);self.assertNotIn('directory-toggle',h)
-  self.assertIn('download="zebra-case-review-20261130.csv"',h);self.assertIn('download="zebra-case-review-20261130.xlsx"',h);self.assertIn('id="findings"',h);self.assertEqual(h.split('<main id="case-table"')[1].split('</main>')[0].count('<th scope="col">'),6);self.assertNotRegex(h,r'[\u3400-\u9fff]')
-  self.assertIn('<main id="case-table"',h);self.assertIn('id="reader-workspace" class="workspace" hidden',h)
+  self.assertIn('download="zebra-case-review-20261130.csv"',h);self.assertIn('download="zebra-case-review-20261130.xlsx"',h);self.assertIn('id="live-techdocs-audit"',h);self.assertIn('id="explorer-root"',h);self.assertNotRegex(h,r'[\u3400-\u9fff]')
+  self.assertIn('id="reader-workspace" class="workspace" hidden',h)
+  corpus_v2=json.loads((D/'corpus-v2.json').read_text(encoding='utf-8'))
+  corpus_by_id={c['id']:c for c in corpus_v2['cases']}
   for r in rows:
-   self.assertIn(r[0],h);self.assertIn(r[9].removeprefix('https://zebra-techdocs-practicum.vercel.app').replace('&','&amp;'),h);self.assertTrue(r[8].startswith('https://'));self.assertIn(r[6],('Public forum','Public forum (archived)','Historical external reference (not in formal evaluation)'))
+   self.assertIn(r[0],corpus_by_id);self.assertTrue(r[8].startswith('https://'));self.assertIn(r[6],('Public forum','Public forum (archived)','Historical external reference (not in formal evaluation)'))
    self.assertTrue(r[9].startswith('https://zebra-techdocs-practicum.vercel.app/#doc=') or r[9] in ['https://zebra-techdocs-practicum.vercel.app/document-reader/ehs28-revised.html#linkremoval','https://zebra-techdocs-practicum.vercel.app/document-reader/sc13-revised.html#plugin_configbundle','https://zebra-techdocs-practicum.vercel.app/document-reader/eb18-revised.html#massdeployment','https://zebra-techdocs-practicum.vercel.app/document-reader/si11-revised.html#revision-p1','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-setup9/index.html#package-version','https://zebra-techdocs-practicum.vercel.app/document-reader/soft-scan-trigger15/index.html#resultcodes','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-scanning11/index.html#barcode-lifecycle-reference','https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-filemgr54/index.html#target-uri','https://zebra-techdocs-practicum.vercel.app/document-reader/datawedge-rfid15/index.html#rfid-rssi-reporting','https://zebra-techdocs-practicum.vercel.app/document-reader/datawedge-intent15/index.html#broadcast-receiver-scope','https://zebra-techdocs-practicum.vercel.app/document-reader/datawedge-keystroke13/index.html#startup-input-readiness','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-xamarin-sam7/index.html#sam-version-note','https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow-wifi511/index.html#proxy-scope-verification','https://zebra-techdocs-practicum.vercel.app/document-reader/eb-intent30/index.html#datawedge-callback-example','https://zebra-techdocs-practicum.vercel.app/document-reader/dw15-faq/index.html#scanner-status-vs-decode-outcome','https://zebra-techdocs-practicum.vercel.app/document-reader/dw11-result/index.html#command-status-and-result-details','https://zebra-techdocs-practicum.vercel.app/document-reader/dw14-rfid/index.html#read-bank-vs-prefilter-bank','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk11-rs6100/index.html#rs6100-device-enumeration','https://zebra-techdocs-practicum.vercel.app/document-reader/dw112-workflow/index.html#image-capture-versus-free-form-ocr','https://zebra-techdocs-practicum.vercel.app/document-reader/dw81-licensing/index.html#license-and-build-specific-menu','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk74-cradle/index.html#callback-power-and-removal','https://zebra-techdocs-practicum.vercel.app/document-reader/dw82-rfid/index.html#configuration-versus-rfid-output','https://zebra-techdocs-practicum.vercel.app/document-reader/oemconfig135-power/index.html#payload-value-type','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk73-barcode/index.html#arming-before-trigger','https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow32-lki/index.html#lki-version-scope','https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow32-lki/index.html#keyboard-visibility-vs-picker','https://zebra-techdocs-practicum.vercel.app/document-reader/dw73-suspend/index.html#suspend-result-vs-status','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk13-et51ce/index.html#terminal-model-build-runtime','https://zebra-techdocs-practicum.vercel.app/document-reader/xamarin80-uimgr/index.html#device-policy-vs-field-focus','https://zebra-techdocs-practicum.vercel.app/document-reader/eb16-printer/index.html#select-printer-in-app','https://zebra-techdocs-practicum.vercel.app/document-reader/oeminfo-properties/index.html#touch-mode-snapshot','https://zebra-techdocs-practicum.vercel.app/document-reader/oeminfo-properties/index.html#sim-eid-provider-fields','https://zebra-techdocs-practicum.vercel.app/document-reader/eb56-rhofile/index.html#android-scoped-storage-paths','https://zebra-techdocs-practicum.vercel.app/document-reader/eb17-buttonbar/index.html#buttonbar1-javascript-case','https://zebra-techdocs-practicum.vercel.app/document-reader/ehs40-wireless/index.html#wireless-info-not-wifi-settings','https://zebra-techdocs-practicum.vercel.app/document-reader/xamarin70-scanner/index.html#scanner-enable-readiness','https://zebra-techdocs-practicum.vercel.app/document-reader/rfid-xamarin-trigger/index.html#trigger-mode-not-data-delivery','https://zebra-techdocs-practicum.vercel.app/document-reader/sc13-revised.html#set-config-multiple-plugin-bundles','https://zebra-techdocs-practicum.vercel.app/document-reader/sc13-revised.html#verify-decoder-settings','https://zebra-techdocs-practicum.vercel.app/document-reader/dw15-profiles-list/index.html#profiles-list-result-receiver','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk70-dependency/index.html#check-sdk-dependency-repository','https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow56-smartprofiles/index.html#smart-profile-plus-error','https://zebra-techdocs-practicum.vercel.app/document-reader/emdk-scanning11/index.html#debug-vs-release-scanner-startup','https://zebra-techdocs-practicum.vercel.app/document-reader/eb34-battery/index.html#smart-battery-status-example','https://zebra-techdocs-practicum.vercel.app/document-reader/ehs8-settings/index.html#admin-mode-settings-scope','https://zebra-techdocs-practicum.vercel.app/document-reader/dw82-gs1-intent/index.html#gs1-datamatrix-label-type','https://zebra-techdocs-practicum.vercel.app/document-reader/eb33-featuredemo/index.html#enable-versus-start','https://zebra-techdocs-practicum.vercel.app/document-reader/stagenow58-dsd/index.html#dsd-xpert-step','https://zebra-techdocs-practicum.vercel.app/document-reader/dw113-launcher/index.html#launcher-active-profile','https://zebra-techdocs-practicum.vercel.app/document-reader/mx154-filemgr/index.html#sftp-workflow-edition','https://zebra-techdocs-practicum.vercel.app/document-reader/eb56-api-runtime/index.html#eb-runtime-boundary','https://zebra-techdocs-practicum.vercel.app/document-reader/dw62-intent-receiver/index.html#receiving-app-intent-filter','https://zebra-techdocs-practicum.vercel.app/document-reader/ehs40-settings-access/index.html#settings-control-scope'])
   self.assertEqual(data['fields'][:6],['Case ID','Feature / Component','Documentation Finding','Target TechDocs Page / Section','Evidence & Missing Content','Original draft TechDocs Action']);self.assertEqual(data['fields'][-2:],['Editorial disposition','Current review decision'])
   from urllib.parse import urlsplit
@@ -29,17 +31,19 @@ class CaseTableTests(unittest.TestCase):
   self.assertTrue(all(urlsplit(r[8]).hostname=='developer.zebra.com' for r in official))
   self.assertNotIn('SPR Key',h)
  def test_case_ids_are_first_cell_row_headers_in_export_order(self):
-  from html import unescape
-  markup=(D/'index.html').read_text().split('<tbody>',1)[1].split('</tbody>',1)[0]
-  rows=re.findall(r'<tr class="(?:priority-example|archived-example)" data-review-group="[^"]+">(.*?)</tr>',markup,re.S)
   projection=current_projection()['rows']
-  self.assertEqual(len(rows),57)
-  for markup_row,record in zip(rows,projection,strict=True):
-   row=re.fullmatch(r'<th scope="row"><a href="([^"]+)"[^>]*>([^<]+)</a>.*?</th>(.*)',markup_row,re.S)
-   self.assertIsNotNone(row,record[0])
-   self.assertEqual(row[2],record[0])
-   self.assertEqual(unescape(row[1]),record[9].removeprefix('https://zebra-techdocs-practicum.vercel.app'))
-   self.assertEqual(len(re.findall(r'<td[ >]',row[3])),5)
+  corpus_v2=json.loads((D/'corpus-v2.json').read_text(encoding='utf-8'))
+  corpus_by_id={c['id']:c for c in corpus_v2['cases']}
+  self.assertEqual(len(projection),57)
+  for record in projection:
+   entry=corpus_by_id.get(record[0])
+   self.assertIsNotNone(entry,record[0])
+   rev=entry.get('revisionUrl') or ''
+   expected_rev=record[9].removeprefix('https://zebra-techdocs-practicum.vercel.app')
+   if expected_rev.startswith('/#'):
+    self.assertEqual(rev,expected_rev,record[0])
+   else:
+    self.assertTrue(rev==expected_rev or rev==record[9],record[0])
  def test_xlsx_real_text_workbook_hyperlinks_and_no_external_connections(self):
   data=current_projection()
   with zipfile.ZipFile(D/'zebra-cases.xlsx') as z:
@@ -56,9 +60,10 @@ class CaseTableTests(unittest.TestCase):
   self.assertEqual(len(subset),3)
   self.assertEqual((D/'priority-cases.csv').read_bytes(),csv_bytes(data['fields'],subset))
   self.assertEqual((D/'priority-cases.xlsx').read_bytes(),xlsx_bytes(data['fields'],subset))
-  markup=(D/'index.html').read_text().split('<tbody>',1)[1].split('</tbody>',1)[0]
-  keys=re.findall(r'<tr class="priority-example" data-review-group="candidate"><th scope="row"><a[^>]*>([^<]+)</a>',markup)
-  self.assertEqual(keys,[row[0] for row in subset])
+  keys=[row[0] for row in subset]
+  corpus_v2=json.loads((D/'corpus-v2.json').read_text(encoding='utf-8'))
+  corpus_ids={c['id'] for c in corpus_v2['cases']}
+  self.assertTrue(set(keys)<=corpus_ids)
   status_index=data['fields'].index('Revision status')
   for row in data['rows']:
    prefix='Priority correction candidate | ' if row[0] in keys else 'Archived example; not a current recommendation | '

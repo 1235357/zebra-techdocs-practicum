@@ -280,8 +280,9 @@ export function normalizeAdHocQuestions(rawList = []) {
   if (!Array.isArray(rawList)) {
     throw new Error('adHocQuestions must be an array.');
   }
-  if (rawList.length > 25) {
-    throw new Error('adHocQuestions supports at most 25 questions per run.');
+  const maxAdHoc = 100;
+  if (rawList.length > maxAdHoc) {
+    throw new Error(`adHocQuestions supports at most ${maxAdHoc} questions per run.`);
   }
   return rawList.map((item, idx) => {
     const product = String(item?.product ?? '').trim().toLowerCase();
@@ -1323,8 +1324,8 @@ export async function buildHarnessCaseBatch(
     targetedTermsByCaseId = new Map(),
   } = {}
 ) {
-  if (!Number.isInteger(maxCases) || maxCases < 1 || maxCases > 25) {
-    throw new Error('maxCases must be an integer between 1 and 25.');
+  if (!Number.isInteger(maxCases) || maxCases < 1 || maxCases > 100) {
+    throw new Error('maxCases must be an integer between 1 and 100.');
   }
   const allowedProducts = new Set(productScope);
   const conflictUrls = new Set((versionAudits?.conflicts || []).map(c => c.url));
@@ -2068,6 +2069,79 @@ export function verifyProposedRevisionDraft(
     reason: 'VERIFIED_AGAINST_EXACT_EDITION_SOURCE',
     draft: verifiedDraft,
   };
+}
+
+export function getEffectiveProposedWording(draft) {
+  if (!draft || typeof draft !== 'object') return '';
+  if (typeof draft.humanEditedWording === 'string' && draft.humanEditedWording.trim().length > 0) {
+    return draft.humanEditedWording;
+  }
+  return String(draft.proposedWording || '');
+}
+
+export function getEffectiveReplyText(caseEntry) {
+  if (!caseEntry || typeof caseEntry !== 'object') return '';
+  if (typeof caseEntry.humanEditedReply === 'string' && caseEntry.humanEditedReply.trim().length > 0) {
+    return caseEntry.humanEditedReply;
+  }
+  if (typeof caseEntry.replyDraft === 'string' && caseEntry.replyDraft.trim().length > 0) {
+    return caseEntry.replyDraft;
+  }
+  return String(caseEntry.cautiousAnswer || '');
+}
+
+export function applyCaseWordingEditToDraft(caseEntry, {
+  proposedWording = undefined,
+  replyDraft = undefined,
+  revertField = null,
+  editedAt = new Date().toISOString(),
+} = {}) {
+  if (!caseEntry || typeof caseEntry !== 'object') {
+    throw new Error('Valid case entry required to save wording edit.');
+  }
+  const target = structuredClone(caseEntry);
+  if (revertField === 'proposedWording') {
+    if (target.proposedRevisionDraft && typeof target.proposedRevisionDraft === 'object') {
+      if (typeof target.proposedRevisionDraft.aiOriginalWording === 'string') {
+        target.proposedRevisionDraft.proposedWording = target.proposedRevisionDraft.aiOriginalWording;
+      }
+      delete target.proposedRevisionDraft.humanEditedWording;
+      delete target.proposedRevisionDraft.humanEditedAt;
+    }
+    return target;
+  }
+  if (revertField === 'replyDraft') {
+    if (typeof target.aiOriginalDraft === 'string') {
+      target.cautiousAnswer = target.aiOriginalDraft;
+    }
+    delete target.humanEditedReply;
+    delete target.replyDraft;
+    delete target.humanEditedReplyAt;
+    return target;
+  }
+  if (proposedWording !== undefined) {
+    const clean = String(proposedWording ?? '').trim();
+    if (!clean) throw new Error('Suggested doc wording cannot be empty.');
+    if (!target.proposedRevisionDraft || typeof target.proposedRevisionDraft !== 'object') {
+      throw new Error('No suggested doc fix exists on this case to edit.');
+    }
+    if (typeof target.proposedRevisionDraft.aiOriginalWording !== 'string') {
+      target.proposedRevisionDraft.aiOriginalWording = String(target.proposedRevisionDraft.proposedWording || '');
+    }
+    target.proposedRevisionDraft.humanEditedWording = clean;
+    target.proposedRevisionDraft.humanEditedAt = editedAt;
+  }
+  if (replyDraft !== undefined) {
+    const clean = String(replyDraft ?? '').trim();
+    if (!clean) throw new Error('Forum reply draft cannot be empty.');
+    if (typeof target.aiOriginalDraft !== 'string') {
+      target.aiOriginalDraft = String(target.cautiousAnswer || '');
+    }
+    target.humanEditedReply = clean;
+    target.replyDraft = clean;
+    target.humanEditedReplyAt = editedAt;
+  }
+  return target;
 }
 
 export function computeEffectiveCaseDisposition(entry, humanReviews = []) {

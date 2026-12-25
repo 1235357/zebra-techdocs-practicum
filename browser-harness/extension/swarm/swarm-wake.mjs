@@ -37,7 +37,11 @@ function mapToPlainObject(map) {
   return out;
 }
 
-export function createQuotaPauseTracker({ loadAnchors = null, saveAnchors = null } = {}) {
+export function createQuotaPauseTracker({
+  loadAnchors = null,
+  saveAnchors = null,
+  allowBoardPostResume = false,
+} = {}) {
   const anchors = new Map();
   let hydrated = false;
 
@@ -88,10 +92,21 @@ export function createQuotaPauseTracker({ loadAnchors = null, saveAnchors = null
     return structuredClone(anchor);
   }
 
+  /**
+   * Determines whether a quota-paused member may resume.
+   * Blind audit runs keep allowBoardPostResume=false by default so unrelated
+   * board chatter cannot burn retry budget; explicit user Retry (`user_retry`),
+   * direct messages (`user_dm`), and model switches (`model_switch`) always clear.
+   */
   function canResume(memberName, { trigger = '', newModel = '', newBaseUrl = '' } = {}) {
     const anchor = anchors.get(memberName);
     if (!anchor) return true;
-    if (trigger === 'user_dm') return true;
+    if (trigger === 'user_dm' || trigger === 'user_retry' || trigger === 'manual_retry') {
+      return true;
+    }
+    if (allowBoardPostResume && trigger === 'board_post') {
+      return true;
+    }
     if (trigger === 'model_switch') {
       const modelChanged =
         typeof newModel === 'string' && newModel.length > 0 && newModel !== anchor.pausedModel;
@@ -163,6 +178,7 @@ export function createWakeEngine({
   let contiguousSeq = 0;
   let flushTimer = null;
   let flushing = false;
+  let dispatchPaused = false;
   let disposed = false;
   let rosterCache = null;
 
@@ -234,11 +250,32 @@ export function createWakeEngine({
   }
 
   function armFlushTimer() {
-    if (disposed || flushTimer !== null || !hasDispatchablePending()) return;
+    if (disposed || dispatchPaused || flushTimer !== null || !hasDispatchablePending()) return;
     flushTimer = setTimeout(() => {
       flushTimer = null;
       void flushNow();
     }, Math.max(0, flushDelayMs));
+  }
+
+  function pauseDispatch() {
+    dispatchPaused = true;
+    if (flushTimer !== null) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    let pendingCount = 0;
+    for (const list of pendingRing.values()) pendingCount += list.length;
+    return { ok: true, paused: true, pendingCount };
+  }
+
+  function resumeDispatch() {
+    dispatchPaused = false;
+    let pendingCount = 0;
+    for (const list of pendingRing.values()) pendingCount += list.length;
+    if (!disposed && hasDispatchablePending()) {
+      armFlushTimer();
+    }
+    return { ok: true, paused: false, pendingCount };
   }
 
   function enqueueRing(memberName, entry) {
@@ -418,7 +455,7 @@ export function createWakeEngine({
   }
 
   async function flushNow() {
-    if (disposed || flushing) return;
+    if (disposed || dispatchPaused || flushing) return;
     if (flushTimer !== null) {
       clearTimeout(flushTimer);
       flushTimer = null;
@@ -427,6 +464,7 @@ export function createWakeEngine({
     try {
       const entries = [...pendingRing.entries()];
       for (const [memberName, batch] of entries) {
+        if (dispatchPaused) break;
         if (!pendingRing.has(memberName)) continue;
         if (inFlightMembers.has(memberName)) {
           onDiagnostic({ type: 'pending_deferred_inflight', member: memberName, count: batch.length });
@@ -680,7 +718,7 @@ export function createWakeEngine({
       return {
         ok: false,
         errorCode: 'QUOTA_PAUSE_ACTIVE',
-        error: `Member "${memberName}" is quota-paused; resume requires user_dm or model_switch.`,
+        error: `Member "${memberName}" is quota-paused; resume requires explicit Retry, user_dm, or model_switch.`,
       };
     }
 
@@ -779,6 +817,9 @@ export function createWakeEngine({
     resetParkBlocked,
     pauseMember,
     pauseOnQuota,
+    pauseDispatch,
+    resumeDispatch,
+    isDispatchPaused: () => dispatchPaused,
     wakeMember,
     dropPendingRing,
     flushNow,

@@ -126,7 +126,7 @@
   }
 
   .display-popover-label {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -307,7 +307,7 @@
   }
 
   .report-outcome-eyebrow {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.03em;
     color: var(--text-muted);
@@ -377,7 +377,7 @@
 
   .kapa-gap-label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
     margin-block-end: 2px;
@@ -413,7 +413,7 @@
   }
 
   .fern-vocab-table th {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -427,7 +427,7 @@
     align-items: center;
     padding: 2px 9px;
     border-radius: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     white-space: nowrap;
     background-color: var(--swarm-surface-2);
@@ -491,7 +491,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--ink);
   }
@@ -524,7 +524,7 @@
   }
 
   .timeline-stage-meta {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -647,7 +647,7 @@
   }
 
   .swarm-pane-bar-title {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -707,7 +707,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
@@ -729,7 +729,7 @@
   }
 
   .swarm-convo-meta-line {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
@@ -789,13 +789,13 @@
 
   .swarm-ac-token {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--swarm-brand);
   }
 
   .swarm-ac-desc {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -862,7 +862,7 @@
     border: 0;
     background-color: var(--swarm-elevated);
     color: var(--text-body);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -887,7 +887,7 @@
   }
 
   .swarm-readonly-note {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
@@ -921,7 +921,7 @@
     border-radius: 5px;
     background-color: transparent;
     color: var(--text-muted);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -1066,7 +1066,7 @@
     border-radius: 6px;
     background-color: var(--swarm-surface-2);
     color: var(--status-neutral, #495163);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
   }
 
@@ -1102,7 +1102,7 @@
     border-radius: 5px;
     background-color: transparent;
     color: var(--text-muted);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -1140,7 +1140,7 @@
     gap: 6px 14px;
     padding: 6px 10px;
     background-color: var(--swarm-surface);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-muted);
   }
@@ -1159,7 +1159,7 @@
     inline-size: 14px;
     block-size: 14px;
     border-radius: 999px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 800;
     line-height: 1;
     color: var(--brand-on, #fffefa);
@@ -1269,7 +1269,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -1335,7 +1335,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
   }
@@ -1346,7 +1346,7 @@
     border-radius: 6px;
     background-color: var(--swarm-elevated);
     padding: 5px 9px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
 
   .swarm-tool-pill > summary,
@@ -1360,7 +1360,7 @@
   .swarm-raw-body {
     margin-block-start: 6px;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--text-body);
@@ -1420,7 +1420,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-muted);
     padding: 3px 9px;
@@ -1550,7 +1550,7 @@
 
   .swarm-tab-count {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
@@ -1608,7 +1608,7 @@
 
   .swarm-kbd {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
@@ -1628,7 +1628,7 @@
   }
 
   .swarm-goal-eyebrow {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -1682,7 +1682,7 @@
 
   .swarm-running-copy { display: flex; flex-direction: column; gap: 2px; }
   .swarm-running-title { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
-  .swarm-running-sub { font-size: 0.78rem; color: var(--text-muted); }
+  .swarm-running-sub { font-size: 0.8rem; color: var(--text-muted); }
 
   .swarm-worker-pill {
     display: inline-flex;
@@ -1694,7 +1694,7 @@
     background-color: var(--swarm-surface-2);
     color: var(--text-body);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -1765,13 +1765,13 @@
   .swarm-thread-main { display: flex; flex-direction: column; gap: 3px; flex: 1 1 200px; }
   .swarm-thread-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .swarm-thread-title { font-size: 0.88rem; font-weight: 700; color: var(--ink); }
-  .swarm-thread-phase { font-size: 0.78rem; color: var(--text-muted); }
+  .swarm-thread-phase { font-size: 0.8rem; color: var(--text-muted); }
   .swarm-thread-summary { font-size: 0.8rem; color: var(--text-muted); padding-inline-start: 15px; }
   .swarm-thread-now { font-size: 0.8rem; color: var(--text-body); padding-inline-start: 15px; }
   .swarm-thread-now-label { font-weight: 700; color: var(--ink); margin-inline-end: 6px; }
   .swarm-thread-progress { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .swarm-seg-bar-svg { inline-size: 64px; block-size: 6px; display: block; }
-  .swarm-thread-fraction { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+  .swarm-thread-fraction { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
   .swarm-thread-chevron { font-size: 0.9rem; color: var(--text-muted); transition: transform var(--transition-fast); }
   .swarm-thread-header[aria-expanded="true"] .swarm-thread-chevron { transform: rotate(90deg); }
 
@@ -1873,7 +1873,7 @@
   .swarm-avatar-caption {
     display: block;
     inline-size: 100%;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     max-inline-size: 66px;
     text-align: center;
@@ -1923,7 +1923,7 @@
     background-color: var(--swarm-surface);
     color: var(--text-body);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -1939,7 +1939,7 @@
     border-radius: 6px;
     background-color: var(--swarm-surface);
     color: var(--text-body);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -1957,7 +1957,7 @@
     gap: 10px;
     padding-block: 4px;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--status-danger, #9e3b28);
   }
@@ -2004,7 +2004,7 @@
     background-color: var(--swarm-brand-soft);
     color: var(--swarm-brand);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -2014,14 +2014,14 @@
     background-color: var(--swarm-surface);
     color: var(--swarm-brand);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 4px;
     cursor: pointer;
   }
 
-  .swarm-post-time { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+  .swarm-post-time { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
 
   .swarm-post-body {
     font-size: 0.86rem;
@@ -2090,7 +2090,7 @@
   .swarm-member-meta-col { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; }
   .swarm-member-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .swarm-member-name { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 700; color: var(--ink); }
-  .swarm-member-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.78rem; color: var(--text-muted); }
+  .swarm-member-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.8rem; color: var(--text-muted); }
   .swarm-member-snippet { font-size: 0.82rem; color: var(--text-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .swarm-member-card-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
@@ -2105,7 +2105,7 @@
 
   /* Graph Tab */
   .swarm-graph-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-  .swarm-graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.78rem; color: var(--text-muted); }
+  .swarm-graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 0.8rem; color: var(--text-muted); }
 
   .swarm-graph-wrap {
     position: relative;
@@ -2309,9 +2309,9 @@
     .app-subtitle, #provider-pill, #run-status-pill { display: none; }
     .app-title { font-size: 0.9rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .topbar-actions { flex-wrap: nowrap; flex-shrink: 0; gap: 4px; }
-    #btn-open-full-tab { display: inline-flex; min-block-size: 28px; padding: 3px 8px; font-size: 0.78rem; white-space: nowrap; }
+    #btn-open-full-tab { display: inline-flex; min-block-size: 28px; padding: 3px 8px; font-size: 0.8rem; white-space: nowrap; }
     .app-nav { padding: 3px 4px; gap: 2px; min-block-size: 36px; }
-    .app-nav-btn { min-block-size: 32px; padding: 3px 4px; font-size: 0.72rem; line-height: 1.15; }
+    .app-nav-btn { min-block-size: 32px; padding: 3px 4px; font-size: 0.75rem; line-height: 1.15; }
     .app-nav-btn .ui-icon-svg, .app-nav-btn .nav-count { display: none; }
     .swarm-header-right { inline-size: 100%; max-inline-size: 100%; }
     .timeline-strip { grid-template-columns: minmax(0, 1fr); }

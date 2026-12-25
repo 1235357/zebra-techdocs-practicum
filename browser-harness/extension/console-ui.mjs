@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v0.65.0
+// Zebra TechDocs Assistant Controller — v0.66.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -9,8 +9,11 @@ import {
   DOMAIN_SKILL_CATALOG_VERSION,
   ENRICHED_DOMAIN_SKILLS,
   SAMPLE_L1_TRIAGE_QUESTIONS,
+  applyCaseWordingEditToDraft,
   computeEffectiveCaseDisposition,
   createInertHtmlDocument,
+  getEffectiveProposedWording,
+  getEffectiveReplyText,
   isAdHocSourceUrl,
   mapNormalizedQuoteToRawOffsets,
   normalizeAdHocQuestions,
@@ -100,7 +103,8 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.65.0';
+export const STUDIO_VERSION = '0.66.0';
+const STORAGE_LIVE_STATUS_KEY = 'zebra_studio_live_status_v1';
 export const VALID_VIEWS = Object.freeze(['console', 'swarm', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
 export const STORAGE_LAYOUT_KEY = 'zebra_studio_layout_v1';
@@ -1040,6 +1044,97 @@ function hideInlineConsentPrompt() {
   pendingInlineLaunchFn = null;
 }
 
+function publishLiveStatusSnapshot(snapshotOverride = undefined) {
+  let cfg = state.providerConfig;
+  try {
+    cfg = readProviderFormSync({ silent: true }) || cfg;
+  } catch {}
+  const isOfflineMode = Boolean(cfg?.isOfflineMode);
+  const isExternalCloud = Boolean(cfg?.isExternalCloud);
+  const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
+  const providerLabel = isOfflineMode
+    ? 'No AI Key (Quick Check)'
+    : hasKey
+      ? (cfg?.presetId === 'google_gemini' ? 'Gemini Connected' : cfg?.presetId === 'openai_api' ? 'OpenAI Connected' : 'AI Connected')
+      : isExternalCloud
+        ? 'AI Key Needed'
+        : 'Local Server Ready';
+
+  const snap = snapshotOverride !== undefined ? snapshotOverride : state.activeSwarmSnapshot;
+  let swarmStatus = 'IDLE';
+  let completedCases = 0;
+  let totalCases = 0;
+  if (snap) {
+    const rawStatus = String(snap?.anchor?.status || snap?.status || '').toUpperCase();
+    const members = Array.isArray(snap?.members) ? snap.members : [];
+    const hasQuota = members.some((m) => m?.paused_for_quota || m?.stopped_reason === 'QUOTA_EXHAUSTED');
+    swarmStatus = hasQuota && rawStatus !== 'COMPLETED' ? 'QUOTA_EXHAUSTED' : (rawStatus || 'IDLE');
+    const tasks = Array.isArray(snap?.plan?.tasks) ? snap.plan.tasks : [];
+    const caseTasks = tasks.filter((t) => String(t?.thread_id || t?.threadId || '') === 'cases');
+    totalCases = caseTasks.length || (Array.isArray(state.activeRun?.caseLedger) ? state.activeRun.caseLedger.length : 0);
+    completedCases = caseTasks.filter((t) => String(t?.status || '').toLowerCase() === 'completed' || String(t?.status || '').toLowerCase() === 'done').length;
+    if (swarmStatus === 'COMPLETED' && totalCases > 0 && completedCases === 0) {
+      completedCases = totalCases;
+    }
+  } else if (state.activeRun && !state.activeRun.isBuiltinShowcase) {
+    swarmStatus = state.activeRun.status === 'RUNNING' ? 'RUNNING' : state.activeRun.status === 'PAUSED' ? 'PAUSED' : 'IDLE';
+    totalCases = Array.isArray(state.activeRun.caseLedger) ? state.activeRun.caseLedger.length : 0;
+    completedCases = state.activeRun.status === 'COMPLETED_PENDING_HUMAN_REVIEW' ? totalCases : 0;
+  }
+
+  const payload = {
+    providerLabel,
+    hasKey,
+    isOfflineMode,
+    swarmStatus,
+    completedCases,
+    totalCases,
+    updatedAt: new Date().toISOString(),
+  };
+  try {
+    globalThis.chrome?.storage?.local?.set?.({ [STORAGE_LIVE_STATUS_KEY]: payload });
+  } catch {}
+  try {
+    if (globalThis.chrome?.runtime?.sendMessage) {
+      globalThis.chrome.runtime.sendMessage({ type: 'SWARM_STATUS_UPDATE', input: payload }, () => {
+        void globalThis.chrome?.runtime?.lastError;
+      });
+    }
+  } catch {}
+}
+
+export function extractPublicZebraUrlsFromText(rawText) {
+  const text = String(rawText || '');
+  const forumUrls = [];
+  const officialUrls = [];
+  const seenForum = new Set();
+  const seenOfficial = new Set();
+  const urlRe = /https?:\/\/(?:developer|techdocs)\.zebra\.com\/[^\s"'<>(),;]+/gi;
+  for (const hit of text.matchAll(urlRe)) {
+    const cleaned = hit[0].replace(/[.,;:!?)\]]+$/, '');
+    try {
+      const parsed = new URL(cleaned);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') continue;
+      parsed.protocol = 'https:';
+      parsed.hash = '';
+      if (parsed.hostname === 'developer.zebra.com') {
+        const out = parsed.href.replace(/\/$/, '');
+        if (!seenForum.has(out)) {
+          seenForum.add(out);
+          forumUrls.push(out);
+        }
+      } else if (parsed.hostname === 'techdocs.zebra.com') {
+        const out = parsed.href;
+        if (!seenOfficial.has(out)) {
+          seenOfficial.add(out);
+          officialUrls.push(out);
+        }
+      }
+    } catch {}
+  }
+  return { forumUrls, officialUrls };
+}
+
 function updateTopbarProviderPill() {
   const pill = $('provider-pill');
   if (!pill) return;
@@ -1066,6 +1161,8 @@ function updateTopbarProviderPill() {
   } else {
     setStatusPill(pill, 'AI Connected', 'ok');
   }
+  publishLiveStatusSnapshot();
+  syncOnboardingStrip();
 }
 
 function parseUrlLinesSync(textareaId) {
@@ -1146,11 +1243,89 @@ function readProviderFormSync({ silent = false } = {}) {
   return validateProviderConfig({ presetId, baseUrl, model });
 }
 
+function syncOnboardingStrip() {
+  const stripDetails = $('setup-strip-details');
+  if (!stripDetails) return;
+  const step1Done = Boolean(state.setupSiteChecked || state.lastLintResult || state.detectedTab?.activeTabMatch || state.readyForumReceipts.length > 0);
+  let isExternal = false;
+  let isOffline = false;
+  try {
+    const cfg = readProviderFormSync({ silent: true });
+    isExternal = Boolean(cfg?.isExternalCloud);
+    isOffline = Boolean(cfg?.isOfflineMode);
+  } catch {
+    isExternal = Boolean(state.providerConfig?.isExternalCloud);
+    isOffline = Boolean(state.providerConfig?.isOfflineMode);
+  }
+  const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
+  const step2Done = Boolean(hasKey || (isOffline && state.providerProbedOk !== false && state.lastLintResult));
+  const forumUrls = parseUrlLinesSync('input-forum-urls');
+  const step3Done = Boolean(
+    forumUrls.length > 0 ||
+    state.runsList.some((r) => !r?.isBuiltinShowcase) ||
+    (state.activeRun && !state.activeRun.isBuiltinShowcase)
+  );
+  const items = [
+    [1, step1Done],
+    [2, step2Done],
+    [3, step3Done],
+  ];
+  let doneCount = 0;
+  for (const [n, done] of items) {
+    if (done) doneCount += 1;
+    const row = $(`setup-step-${n}`);
+    const badge = $(`setup-step-${n}-badge`);
+    if (row) row.dataset.done = String(done);
+    if (badge) badge.textContent = done ? '✓' : String(n);
+  }
+  const summary = $('setup-strip-summary');
+  if (summary) {
+    summary.textContent = doneCount === 3 ? 'Setup checklist (3/3 complete)' : `Quick Start: ${doneCount}/3 steps done`;
+  }
+  if (doneCount === 3 && !state.setupAutoCollapsed) {
+    state.setupAutoCollapsed = true;
+    stripDetails.open = false;
+  }
+}
+
 function updateLaunchButtonsDisabledState() {
   const isRunning = Boolean(state.runningRunId || state.activeRun?.status === 'RUNNING');
   const consentChecked = Boolean($('input-public-consent')?.checked);
   const launchBtn = $('btn-launch-run');
   if (launchBtn) launchBtn.disabled = isRunning || !consentChecked;
+
+  const blockerHint = $('launch-blocker-hint');
+  if (blockerHint) {
+    let cfg = null;
+    try {
+      cfg = readProviderFormSync({ silent: true });
+    } catch {
+      cfg = state.providerConfig;
+    }
+    const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
+    const forumUrls = parseUrlLinesSync('input-forum-urls');
+    const autoScout = Boolean($('input-auto-scout')?.checked);
+    if (isRunning) {
+      blockerHint.textContent = 'Audit currently running…';
+      blockerHint.hidden = false;
+    } else if (!consentChecked) {
+      blockerHint.textContent = 'Confirm public-source checkbox to start.';
+      blockerHint.hidden = false;
+    } else if (cfg?.isExternalCloud && !hasKey) {
+      blockerHint.textContent = 'Add a Gemini/OpenAI key in Settings or paste at least 1 URL.';
+      blockerHint.hidden = false;
+    } else if (forumUrls.length === 0 && !autoScout) {
+      blockerHint.textContent = 'Add a Gemini/OpenAI key in Settings or paste at least 1 URL.';
+      blockerHint.hidden = false;
+    } else if (forumUrls.length === 0) {
+      blockerHint.textContent = 'Paste a Zebra forum URL above, import a .csv/.txt file, or pick a sample study.';
+      blockerHint.hidden = false;
+    } else {
+      blockerHint.textContent = '';
+      blockerHint.hidden = true;
+    }
+  }
+
   const triageBtn = $('btn-run-quick-triage');
   if (triageBtn) triageBtn.disabled = isRunning;
   const activeCta = $('btn-active-tab-cta');
@@ -1159,6 +1334,7 @@ function updateLaunchButtonsDisabledState() {
   if (historySel) historySel.disabled = isRunning;
   const loadShowcaseBtn = $('btn-load-showcase');
   if (loadShowcaseBtn) loadShowcaseBtn.disabled = isRunning;
+  syncOnboardingStrip();
 }
 
 async function requestOriginsFromGesture(patterns) {
@@ -1255,19 +1431,55 @@ function populateUniverseJumpSelector(graph) {
   state.suppressJumpChange = true;
   try {
     clearChildren(sel);
+    const nodes = Array.isArray(graph.nodes) ? graph.nodes : [];
+    const allNodes = [
+      ...(graph.sun ? [graph.sun] : []),
+      ...nodes,
+    ];
+    const labelCounts = new Map();
+    for (const node of allNodes) {
+      const base = sanitizeVisibleDisplayText(node.label || node.shortLabel || node.id);
+      labelCounts.set(base, (labelCounts.get(base) || 0) + 1);
+    }
+    const usedLabels = new Set();
+    const resolveUniqueJumpLabel = (node) => {
+      const base = sanitizeVisibleDisplayText(node.label || node.shortLabel || node.id);
+      let candidate = base;
+      if ((labelCounts.get(base) || 0) > 1 && node.shortLabel) {
+        candidate = sanitizeVisibleDisplayText(node.shortLabel);
+      }
+      if (usedLabels.has(candidate)) {
+        const alt = sanitizeVisibleDisplayText(node.shortLabel || '');
+        if (alt && !usedLabels.has(alt)) {
+          candidate = alt;
+        } else {
+          const parent = node.parentId ? nodes.find((n) => n.id === node.parentId) : null;
+          const pTag = parent ? sanitizeVisibleDisplayText(parent.shortLabel || parent.label || '') : '';
+          if (pTag) candidate = `${base} (${pTag.split('·').pop().trim().slice(0, 18)})`;
+        }
+      }
+      let finalLabel = candidate;
+      let suffix = 2;
+      while (usedLabels.has(finalLabel)) {
+        finalLabel = `${candidate} (${suffix})`;
+        suffix += 1;
+      }
+      usedLabels.add(finalLabel);
+      return finalLabel;
+    };
+
     const addGroup = (label, items) => {
       if (!items.length) return;
       const grp = makeEl('optgroup', '');
       grp.label = label;
       for (const node of items) {
-        const opt = makeEl('option', '', sanitizeVisibleDisplayText(node.label || node.shortLabel || node.id));
+        const opt = makeEl('option', '', resolveUniqueJumpLabel(node));
         opt.value = node.id;
         grp.appendChild(opt);
       }
       sel.appendChild(grp);
     };
 
-    const nodes = Array.isArray(graph.nodes) ? graph.nodes : [];
     if (graph.sun) addGroup('Overview', [graph.sun]);
     addGroup('Recurring Writing Rules', nodes.filter((n) => n.kind === 'pattern' || n.kind === 'constellation'));
     addGroup('Questions', nodes.filter((n) => n.kind === 'question'));
@@ -3347,7 +3559,7 @@ function openQuoteInspectorModal(caseEntry, citation) {
     clearChildren(diffWrap);
     const eff = safeComputeEffective(caseEntry, state.activeRun?.humanReviews);
     if (caseEntry?.proposedRevisionDraft && eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE') {
-      const propCleaned = stripDraftVerificationPrefix(caseEntry.proposedRevisionDraft.proposedWording || '');
+      const propCleaned = stripDraftVerificationPrefix(getEffectiveProposedWording(caseEntry.proposedRevisionDraft));
       const origRaw = sanitizeVisibleDisplayText(caseEntry.proposedRevisionDraft.originalExcerpt || '');
       const grid = makeEl('div', 'revision-diff-grid');
       const colOrig = makeEl('div', 'diff-col diff-col-original');
@@ -3549,7 +3761,7 @@ async function applyCaseReviewDecision(run, caseIds, decision, note = '', label 
     await applyRunToUi(next);
     showTransientToast(
       isUndo
-        ? `Reset ${uniqueIds.length} decision${uniqueIds.length === 1 ? '' : 's'} to assistant verdict (this session only).`
+        ? `Reset ${uniqueIds.length} decision${uniqueIds.length === 1 ? '' : 's'} to AI suggestion (this session only).`
         : `Saved "${label}" in this sample preview (this session only).`,
       isUndo ? {} : { undoEntry: { runId: next.runId, caseIds: uniqueIds } }
     );
@@ -3565,10 +3777,40 @@ async function applyCaseReviewDecision(run, caseIds, decision, note = '', label 
     await applyRunToUi(updated);
     showTransientToast(
       isUndo
-        ? `Reset ${uniqueIds.length} decision${uniqueIds.length === 1 ? '' : 's'} to assistant verdict.`
+        ? `Reset ${uniqueIds.length} decision${uniqueIds.length === 1 ? '' : 's'} to AI suggestion.`
         : `Saved review decision: ${label}${uniqueIds.length > 1 ? ` (${uniqueIds.length} items)` : ''}.`,
       isUndo ? {} : { undoEntry: { runId: updated.runId, caseIds: uniqueIds } }
     );
+  } finally {
+    runStore.close();
+  }
+}
+
+async function applyCaseWordingEditAction(run, caseId, editPayload) {
+  if (!run || !caseId) return null;
+  if (run.isBuiltinShowcase || run.isRecordedSwarmStudy || typeof globalThis.indexedDB === 'undefined') {
+    const next = structuredClone(run);
+    const idx = next.caseLedger.findIndex((x) => x.id === caseId);
+    if (idx < 0) throw new Error(`Case ${caseId} not found.`);
+    next.caseLedger[idx] = applyCaseWordingEditToDraft(next.caseLedger[idx], editPayload);
+    await applyRunToUi(next);
+    showTransientToast(
+      editPayload.revertField
+        ? 'Reverted wording to the original AI draft (this session only).'
+        : 'Saved edited wording — exports & copy buttons updated (this session only).'
+    );
+    return next;
+  }
+  const runStore = await openHarnessRunStore(indexedDB);
+  try {
+    const updated = await runStore.recordHumanWordingEdit(run.runId, { caseId, ...editPayload });
+    await applyRunToUi(updated);
+    showTransientToast(
+      editPayload.revertField
+        ? 'Reverted wording to the original AI draft.'
+        : 'Saved edited wording — exports & copy buttons updated.'
+    );
+    return updated;
   } finally {
     runStore.close();
   }
@@ -3834,12 +4076,22 @@ export function renderCaseCards(run) {
     );
     replyActions.appendChild(ansPill);
 
+    const effectiveReplyRaw = getEffectiveReplyText(c);
+    const hasEditedReply = Boolean(c.humanEditedReply && c.humanEditedReply.trim());
+    if (hasEditedReply) {
+      replyActions.appendChild(makeEl('span', 'pill pill-ok', 'Edited'));
+    }
+    const editReplyBtn = makeEl('button', 'btn-sm', 'Edit wording');
+    editReplyBtn.type = 'button';
+    editReplyBtn.dataset.action = 'edit-reply-wording';
+    replyActions.appendChild(editReplyBtn);
+
     if (canCopyReply) {
       const origLabel = copyBtn.textContent;
       copyBtn.addEventListener('click', async () => {
         const citedUrls = [...new Set(validCitations.map((cit) => cit.url).filter(Boolean))].slice(0, 3);
         const draftPayload = [
-          sanitizeVisibleDisplayText(c.cautiousAnswer || ''),
+          sanitizeVisibleDisplayText(effectiveReplyRaw),
           allowDraftCopy ? '\n\n[Draft: confirm exact device/version details before sending.]' : '',
           citedUrls.length ? `\nOfficial TechDocs References:\n- ${citedUrls.join('\n- ')}` : '',
         ]
@@ -3861,13 +4113,61 @@ export function renderCaseCards(run) {
     replyHdr.appendChild(replyActions);
     replyBox.appendChild(replyHdr);
     replyBox.appendChild(
-      makeEl('p', '', sanitizeVisibleDisplayText(c.cautiousAnswer || 'Not enough matching documentation was found yet.'))
+      makeEl('p', '', sanitizeVisibleDisplayText(effectiveReplyRaw || 'Not enough matching documentation was found yet.'))
     );
+    const replyEditDrawer = makeEl('div', 'inline-edit-drawer');
+    replyEditDrawer.hidden = true;
+    const replyEditArea = makeEl('textarea', '');
+    replyEditArea.rows = 3;
+    replyEditArea.value = effectiveReplyRaw;
+    replyEditArea.setAttribute('aria-label', 'Edit forum reply wording');
+    const replyEditBtns = makeEl('div', 'btn-row');
+    const saveReplyEditBtn = makeEl('button', 'btn-primary btn-sm', 'Save Edit');
+    saveReplyEditBtn.type = 'button';
+    saveReplyEditBtn.addEventListener('click', async () => {
+      try {
+        await applyCaseWordingEditAction(run, c.id, { replyDraft: replyEditArea.value });
+      } catch (err) {
+        setWorkbenchFeedback(`Could not save wording edit: ${err.message}`, 'danger');
+      }
+    });
+    const revertReplyBtn = makeEl('button', 'btn-sm', 'Revert to AI Draft');
+    revertReplyBtn.type = 'button';
+    revertReplyBtn.disabled = !hasEditedReply;
+    revertReplyBtn.addEventListener('click', async () => {
+      try {
+        await applyCaseWordingEditAction(run, c.id, { revertField: 'replyDraft' });
+      } catch (err) {
+        setWorkbenchFeedback(`Could not revert wording: ${err.message}`, 'danger');
+      }
+    });
+    const cancelReplyEditBtn = makeEl('button', 'btn-sm', 'Cancel');
+    cancelReplyEditBtn.type = 'button';
+    cancelReplyEditBtn.addEventListener('click', () => {
+      replyEditDrawer.hidden = true;
+      editReplyBtn.setAttribute('aria-expanded', 'false');
+    });
+    replyEditBtns.appendChild(saveReplyEditBtn);
+    replyEditBtns.appendChild(revertReplyBtn);
+    replyEditBtns.appendChild(cancelReplyEditBtn);
+    replyEditDrawer.appendChild(replyEditArea);
+    replyEditDrawer.appendChild(replyEditBtns);
+    editReplyBtn.setAttribute('aria-expanded', 'false');
+    editReplyBtn.addEventListener('click', () => {
+      const next = replyEditDrawer.hidden;
+      replyEditDrawer.hidden = !next;
+      editReplyBtn.setAttribute('aria-expanded', String(next));
+      if (next) replyEditArea.focus?.();
+    });
+    replyBox.appendChild(replyEditDrawer);
     card.appendChild(replyBox);
 
     // Side-by-Side Pure-DOM LCS Word-Level Diff
     if (c.proposedRevisionDraft && c._eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE') {
-      const propCleaned = stripDraftVerificationPrefix(c.proposedRevisionDraft.proposedWording || '');
+      const hasEditedDraft = Boolean(
+        c.proposedRevisionDraft.humanEditedWording && c.proposedRevisionDraft.humanEditedWording.trim()
+      );
+      const propCleaned = stripDraftVerificationPrefix(getEffectiveProposedWording(c.proposedRevisionDraft));
       const origClean = sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt || '');
       const dBox = makeEl('div', 'draft-box');
       const dHdr = makeEl('div', 'case-card-header');
@@ -3879,9 +4179,17 @@ export function renderCaseCards(run) {
         )
       );
       const dActions = makeEl('div', 'btn-row');
+      if (hasEditedDraft) {
+        dActions.appendChild(makeEl('span', 'pill pill-ok', 'Edited'));
+      }
       if (propCleaned.stripped) {
         dActions.appendChild(makeEl('span', 'pill pill-draft', 'Draft · verify before publishing'));
       }
+      const editDraftBtn = makeEl('button', 'btn-sm', 'Edit wording');
+      editDraftBtn.type = 'button';
+      editDraftBtn.dataset.action = 'edit-draft-wording';
+      editDraftBtn.setAttribute('aria-expanded', 'false');
+      dActions.appendChild(editDraftBtn);
       const copyPropBtn = makeEl('button', 'btn-sm', 'Copy Proposed');
       copyPropBtn.type = 'button';
       copyPropBtn.addEventListener('click', async () => {
@@ -3923,6 +4231,50 @@ export function renderCaseCards(run) {
       diffGrid.appendChild(propCol);
 
       dBox.appendChild(diffGrid);
+      const draftEditDrawer = makeEl('div', 'inline-edit-drawer');
+      draftEditDrawer.hidden = true;
+      const draftEditArea = makeEl('textarea', '');
+      draftEditArea.rows = 4;
+      draftEditArea.value = propCleaned.text;
+      draftEditArea.setAttribute('aria-label', 'Edit suggested TechDocs wording');
+      const draftEditBtns = makeEl('div', 'btn-row');
+      const saveDraftEditBtn = makeEl('button', 'btn-primary btn-sm', 'Save Edit');
+      saveDraftEditBtn.type = 'button';
+      saveDraftEditBtn.addEventListener('click', async () => {
+        try {
+          await applyCaseWordingEditAction(run, c.id, { proposedWording: draftEditArea.value });
+        } catch (err) {
+          setWorkbenchFeedback(`Could not save doc fix edit: ${err.message}`, 'danger');
+        }
+      });
+      const revertDraftBtn = makeEl('button', 'btn-sm', 'Revert to AI Draft');
+      revertDraftBtn.type = 'button';
+      revertDraftBtn.disabled = !hasEditedDraft;
+      revertDraftBtn.addEventListener('click', async () => {
+        try {
+          await applyCaseWordingEditAction(run, c.id, { revertField: 'proposedWording' });
+        } catch (err) {
+          setWorkbenchFeedback(`Could not revert doc fix: ${err.message}`, 'danger');
+        }
+      });
+      const cancelDraftEditBtn = makeEl('button', 'btn-sm', 'Cancel');
+      cancelDraftEditBtn.type = 'button';
+      cancelDraftEditBtn.addEventListener('click', () => {
+        draftEditDrawer.hidden = true;
+        editDraftBtn.setAttribute('aria-expanded', 'false');
+      });
+      draftEditBtns.appendChild(saveDraftEditBtn);
+      draftEditBtns.appendChild(revertDraftBtn);
+      draftEditBtns.appendChild(cancelDraftEditBtn);
+      draftEditDrawer.appendChild(draftEditArea);
+      draftEditDrawer.appendChild(draftEditBtns);
+      editDraftBtn.addEventListener('click', () => {
+        const next = draftEditDrawer.hidden;
+        draftEditDrawer.hidden = !next;
+        editDraftBtn.setAttribute('aria-expanded', String(next));
+        if (next) draftEditArea.focus?.();
+      });
+      dBox.appendChild(draftEditDrawer);
       const engQText = sanitizeVisibleDisplayText(
         c.proposedRevisionDraft.engineeringVerificationQuestion || c.proposedRevisionDraft.engineeringQuestion || ''
       );
@@ -4068,7 +4420,7 @@ export function renderCaseCards(run) {
     }
 
     if (c._eff.humanReviewed) {
-      const undoBtn = makeEl('button', 'btn-sm', 'Undo / Reset to AI Verdict');
+      const undoBtn = makeEl('button', 'btn-sm', 'Undo / Reset to AI Recommendation');
       undoBtn.type = 'button';
       undoBtn.addEventListener('click', async () => {
         try {
@@ -4578,6 +4930,7 @@ function handleSwarmSnapshotUpdate(snapshot) {
   }
   state.activeSwarmSnapshot = snapshot || null;
   updateSwarmNavBadge(snapshot || null);
+  publishLiveStatusSnapshot(snapshot || null);
   swarmUiCtrl?.setSnapshot(snapshot || null);
 }
 
@@ -4615,7 +4968,7 @@ const swarmRuntimeProxy = {
   sendDirectMessage: (args) => ensureLiveSwarmRuntime()?.sendDirectMessage(args),
   switchMemberModel: (args) => ensureLiveSwarmRuntime()?.switchMemberModel(args),
   pauseMember: (swarmId, name) => ensureLiveSwarmRuntime()?.pauseMember(swarmId, name),
-  wakeMember: (swarmId, name) => ensureLiveSwarmRuntime()?.wakeMember(swarmId, name),
+  wakeMember: (swarmId, name, opts) => ensureLiveSwarmRuntime()?.wakeMember(swarmId, name, opts),
   killMember: (swarmId, name) => ensureLiveSwarmRuntime()?.killMember(swarmId, name),
   pauseSwarm: (swarmId) => ensureLiveSwarmRuntime()?.pauseSwarm?.(swarmId),
   resumeSwarm: (swarmId) => ensureLiveSwarmRuntime()?.resumeSwarm?.(swarmId),
@@ -6179,8 +6532,170 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     }
   });
 
+  $('btn-setup-step-1')?.addEventListener('click', async () => {
+    state.setupSiteChecked = true;
+    const granted = await requestOriginsFromGesture(['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*']);
+    if (granted) {
+      showTransientToast('Zebra site access ready.');
+    } else if ($('instant-lint-card')) {
+      $('instant-lint-card').hidden = false;
+      showTransientToast('Opened no-key Quick Guide Check instead.');
+    }
+    syncOnboardingStrip();
+  });
+  $('btn-setup-step-2')?.addEventListener('click', () => {
+    navigateToView('settings');
+    $('input-api-key')?.focus?.();
+  });
+  $('btn-setup-step-3')?.addEventListener('click', () => {
+    navigateToView('console');
+    setWorkbenchMode('batch');
+    $('input-forum-urls')?.focus?.();
+  });
+
+  const ingestUrlFileText = (rawText, fileName = 'file') => {
+    const { forumUrls, officialUrls } = extractPublicZebraUrlsFromText(rawText);
+    const statusEl = $('url-upload-status');
+    if (forumUrls.length === 0 && officialUrls.length === 0) {
+      if (statusEl) {
+        statusEl.textContent = `No public developer.zebra.com or techdocs.zebra.com URLs found in ${fileName}.`;
+        statusEl.hidden = false;
+      }
+      return;
+    }
+    if (forumUrls.length > 0 && $('input-forum-urls')) {
+      const existing = parseUrlLinesSync('input-forum-urls');
+      $('input-forum-urls').value = [...new Set([...existing, ...forumUrls])].join('\n');
+    }
+    if (officialUrls.length > 0 && $('input-official-urls')) {
+      const existingOff = parseUrlLinesSync('input-official-urls');
+      $('input-official-urls').value = [...new Set([...existingOff, ...officialUrls])].join('\n');
+    }
+    if (statusEl) {
+      statusEl.textContent = `Imported ${forumUrls.length} forum URL${forumUrls.length === 1 ? '' : 's'}${officialUrls.length ? ` and ${officialUrls.length} TechDocs link${officialUrls.length === 1 ? '' : 's'}` : ''} from ${fileName} (local only).`;
+      statusEl.hidden = false;
+    }
+    updateLaunchButtonsDisabledState();
+  };
+
+  $('btn-upload-url-file')?.addEventListener('click', () => {
+    $('input-url-file')?.click?.();
+  });
+  $('input-url-file')?.addEventListener('change', async (ev) => {
+    const file = ev.target?.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      ingestUrlFileText(text, file.name || 'file');
+    } catch (err) {
+      setWorkbenchFeedback(`Could not read URL file: ${err.message}`, 'danger');
+    } finally {
+      ev.target.value = '';
+    }
+  });
+  const dropzone = $('url-upload-dropzone');
+  dropzone?.addEventListener('dragover', (ev) => {
+    ev.preventDefault();
+    dropzone.classList?.add?.('is-dragover');
+  });
+  dropzone?.addEventListener('dragleave', () => {
+    dropzone.classList?.remove?.('is-dragover');
+  });
+  dropzone?.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dropzone.classList?.remove?.('is-dragover');
+    const file = ev.dataTransfer?.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      ingestUrlFileText(text, file.name || 'file');
+    } catch (err) {
+      setWorkbenchFeedback(`Could not read dropped file: ${err.message}`, 'danger');
+    }
+  });
+
+  $('btn-run-connection-check')?.addEventListener('click', async () => {
+    const card = $('connection-check-card');
+    if (!card) return;
+    clearChildren(card);
+    card.hidden = false;
+    card.appendChild(makeEl('strong', '', 'Running local connection check…'));
+    const addRow = (label, statusText, tone, detailText = '') => {
+      const row = makeEl('div', 'connection-check-row');
+      row.appendChild(makeEl('span', '', label));
+      const p = makeEl('span', '');
+      setStatusPill(p, statusText, tone);
+      row.appendChild(p);
+      if (detailText) {
+        row.appendChild(makeEl('p', 'connection-check-detail', detailText));
+      }
+      card.appendChild(row);
+    };
+    try {
+      clearChildren(card);
+      card.appendChild(makeEl('strong', '', 'Connection Check Summary'));
+      // 1. AI provider / key check
+      let cfg = null;
+      try {
+        cfg = readProviderFormSync({ silent: true });
+      } catch {
+        cfg = state.providerConfig;
+      }
+      const key = String($('input-api-key')?.value || state.apiKey || '').trim();
+      if (!cfg || cfg.isOfflineMode) {
+        addRow('AI Provider', 'No AI Key · Quick Check Ready', 'ok');
+      } else if (cfg.isExternalCloud && !key) {
+        addRow('AI Provider', 'Key Missing in Settings', 'warn');
+      } else {
+        try {
+          const probe = await probeProviderConnection({ config: cfg, apiKey: key, consent: true });
+          if (probe.state === 'EXPECTED_MODEL_LISTED') {
+            addRow(`AI Provider (${cfg.model})`, `Connected (${probe.elapsedMs} ms)`, 'ok');
+          } else if (probe.state === 'EXPECTED_MODEL_NOT_LISTED') {
+            addRow(`AI Provider (${cfg.model})`, 'Reachable · Model Not Listed', 'warn');
+          } else {
+            addRow('AI Provider', probe.errorMessage || `HTTP ${probe.httpStatus || 'Error'}`, 'danger');
+          }
+        } catch (err) {
+          addRow('AI Provider', err.message || 'Unreachable', 'danger');
+        }
+      }
+      // 2. Zebra host permissions
+      let hasZebraAccess = false;
+      try {
+        if (globalThis.chrome?.permissions?.contains) {
+          hasZebraAccess = await new Promise((resolve) => {
+            chrome.permissions.contains(
+              { origins: ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'] },
+              (ok) => resolve(Boolean(ok))
+            );
+          });
+        }
+      } catch {}
+      addRow(
+        'Zebra Host Permissions',
+        hasZebraAccess ? 'Granted' : 'Optional (Grant when fetching)',
+        hasZebraAccess ? 'ok' : 'warn'
+      );
+      // 3. Browser storage quota
+      try {
+        const cap = await readBrowserCapacity(navigator.storage, globalThis.chrome?.storage?.local);
+        addRow('Browser Storage', 'Measured', 'ok', browserCapacityText(cap));
+      } catch {
+        addRow('Browser Storage', 'Unavailable in this context', 'warn');
+      }
+    } catch (err) {
+      clearChildren(card);
+      card.appendChild(makeEl('strong', '', `Connection check error: ${err.message}`));
+    }
+  });
+
   $('input-forum-urls')?.addEventListener('input', () => {
     syncBatchVersionQueueFromReceipts(state.readyForumReceipts);
+    updateLaunchButtonsDisabledState();
+  });
+  $('input-auto-scout')?.addEventListener('change', () => {
+    updateLaunchButtonsDisabledState();
   });
 
   $('btn-capture-forum-tab')?.addEventListener('click', async () => {
@@ -6311,7 +6826,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         resolvedForumVersionsByUrl: resolvedVersionsCopy,
         snapshotInputs: { forumSnapshots: matchingSnapshots },
         budget: {
-          maxCases: Math.min(20, Math.max(1, Number($('input-max-cases').value) || 10)),
+          maxCases: Math.min(100, Math.max(1, Number($('input-max-cases').value) || 10)),
           maxGateIterations: Number($('input-max-iter').value),
           maxModelCalls: Math.min(480, Math.max(12, Number($('input-max-calls').value) || 220)),
         },

@@ -12,6 +12,8 @@ import {
   computeEffectiveCaseDisposition,
   extractVocabularyMismatches,
   getCanonicalPatternSummary,
+  getEffectiveProposedWording,
+  getEffectiveReplyText,
   isAdHocSourceUrl,
   isAdjudicableEvidence,
   isTimedOutRetryEntry,
@@ -421,7 +423,7 @@ function buildClientMatrixRows(run) {
     const suggestedEdit =
       eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
         ? c.proposedRevisionDraft
-          ? sanitizeVisibleDisplayText(stripDraftPrefix(c.proposedRevisionDraft.proposedWording))
+          ? sanitizeVisibleDisplayText(stripDraftPrefix(getEffectiveProposedWording(c.proposedRevisionDraft)))
           : heldDraftNote || 'Draft held — inspect official source section before editing.'
         : eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE'
         ? 'No documentation change needed — current TechDocs page already covers this question.'
@@ -438,7 +440,7 @@ function buildClientMatrixRows(run) {
       : '';
 
     const readyForumReply = formatDeveloperFacingReply({
-      cleanAnswer: c.cautiousAnswer || '',
+      cleanAnswer: getEffectiveReplyText(c),
       editionDisplay,
       safeLink,
       missingContext: c.missingContext,
@@ -508,7 +510,7 @@ export function buildExecutiveBriefViewModel(run) {
     const uniqueValidCitations = [
       ...new Map(validCitations.map((cit) => [`${cit.url}|${cit.quote}`, cit])).values(),
     ];
-    const cleanAnswer = sanitizeVisibleDisplayText(c.cautiousAnswer || '');
+    const cleanAnswer = sanitizeVisibleDisplayText(getEffectiveReplyText(c));
     const copyableCitedReply = hasVerifiedCitations
       ? `${cleanAnswer}\n\nVerified Zebra TechDocs References:\n` +
         uniqueValidCitations
@@ -562,7 +564,7 @@ export function buildExecutiveBriefViewModel(run) {
       plainVerdictLabel: disp.label,
       verdictTone: disp.tone,
       plainTakeaway: sanitizeVisibleDisplayText(
-        c.cautiousAnswer || c.writerGuidance || disp.shortAction
+        getEffectiveReplyText(c) || c.writerGuidance || disp.shortAction
       ),
       targetUrl,
       targetSection,
@@ -571,8 +573,8 @@ export function buildExecutiveBriefViewModel(run) {
       beforeExcerpt: c.proposedRevisionDraft?.originalExcerpt
         ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt)
         : null,
-      suggestedEdit: c.proposedRevisionDraft?.proposedWording
-        ? sanitizeVisibleDisplayText(stripDraftPrefix(c.proposedRevisionDraft.proposedWording))
+      suggestedEdit: c.proposedRevisionDraft
+        ? sanitizeVisibleDisplayText(stripDraftPrefix(getEffectiveProposedWording(c.proposedRevisionDraft)))
         : null,
       engineeringQuestion: c.proposedRevisionDraft?.engineeringVerificationQuestion
         ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion)
@@ -797,7 +799,7 @@ export function buildHarnessMarkdownReport(run) {
     if (!isAdHoc && c.forum_url) {
       lines.push(`- **Forum Post:** <${c.forum_url}>`);
     }
-    lines.push(`- **Ready Forum Reply:** ${sanitizeVisibleDisplayText(c.cautiousAnswer || disp.shortAction)}`);
+    lines.push(`- **Ready Forum Reply:** ${sanitizeVisibleDisplayText(getEffectiveReplyText(c) || disp.shortAction)}`);
     if (c.missingContext) {
       lines.push(`- **Details to Confirm:** ${sanitizeVisibleDisplayText(c.missingContext)}`);
     }
@@ -820,7 +822,7 @@ export function buildHarnessMarkdownReport(run) {
       lines.push('- **Suggested Doc Edit:**');
       lines.push(`  - **Official TechDocs Section:** <${d.targetUrl}> — *${sanitizeVisibleDisplayText(d.sectionHeading)}*`);
       lines.push(`  - **Before Excerpt:** *"${sanitizeVisibleDisplayText(d.originalExcerpt)}"*`);
-      lines.push(`  - **Clean Copy-Paste Edit:** ${sanitizeVisibleDisplayText(stripDraftPrefix(d.proposedWording))}`);
+      lines.push(`  - **Clean Copy-Paste Edit:** ${sanitizeVisibleDisplayText(stripDraftPrefix(getEffectiveProposedWording(d)))}`);
       lines.push(`  - **Question for Engineering:** ${sanitizeVisibleDisplayText(d.engineeringVerificationQuestion)}`);
       if (d.nonCausalityNote) {
         lines.push(`  - **Scope Note:** ${sanitizeVisibleDisplayText(d.nonCausalityNote)}`);
@@ -1250,7 +1252,7 @@ export function buildHarnessEditorialHtmlReport(
               </div>
               <div class="diff-col diff-prop">
                 <div class="eyebrow">CLEAN COPY-PASTE EDIT${draftLinkHtml}</div>
-                <p>${htmlEscape(sanitizeVisibleDisplayText(stripDraftPrefix(c.proposedRevisionDraft.proposedWording)))}</p>
+                <p>${htmlEscape(sanitizeVisibleDisplayText(stripDraftPrefix(getEffectiveProposedWording(c.proposedRevisionDraft))))}</p>
                 <p class="verify-q"><strong>Question for Engineering:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion))}</p>
                 ${c.proposedRevisionDraft.nonCausalityNote ? `<p class="verify-q"><strong>Scope Note:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.proposedRevisionDraft.nonCausalityNote))}</p>` : ''}
               </div>
@@ -1283,7 +1285,7 @@ export function buildHarnessEditorialHtmlReport(
           <span><strong>Recommended Action:</strong> ${htmlEscape(disp.shortAction)}</span>
         </div>
         ${clearDocBanner}
-        <p class="answer-box"><strong>Ready Reply:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.cautiousAnswer || disp.shortAction))}</p>
+        <p class="answer-box"><strong>Ready Reply:</strong> ${htmlEscape(sanitizeVisibleDisplayText(getEffectiveReplyText(c) || disp.shortAction))}</p>
         ${c.patchNote ? `<p><span class="tag tag-info">${htmlEscape(sanitizeVisibleDisplayText(c.patchNote))}</span></p>` : ''}
         ${c.archiveRedirectNotice ? `<p><span class="tag tag-warn">Live browsers redirect this page to the TechDocs archive site.</span></p>` : ''}
         ${c.missingContext ? `<p><strong>Details to Confirm:</strong> ${htmlEscape(sanitizeVisibleDisplayText(c.missingContext))}</p>` : ''}
@@ -1534,7 +1536,7 @@ export function buildConsolidatedPatchBundleMarkdown(run) {
       for (const item of items) {
         const heading = stripInternalHashIds(sanitizeVisibleDisplayText(item.draft.sectionHeading || 'Target Section'));
         const orig = sanitizeVisibleDisplayText(item.draft.originalExcerpt || '').trim();
-        const prop = sanitizeVisibleDisplayText(stripDraftPrefix(item.draft.proposedWording || '')).trim();
+        const prop = sanitizeVisibleDisplayText(stripDraftPrefix(getEffectiveProposedWording(item.draft))).trim();
         const engQ = sanitizeVisibleDisplayText(item.draft.engineeringVerificationQuestion || '').trim();
         const ed = formatHumanEditionLabel(item.caseEntry.edition) || 'Official Guide';
         const srcUrl = !isAdHocSourceUrl(item.caseEntry.forum_url) && item.caseEntry.forum_url
@@ -1692,7 +1694,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
             : cleanText(d.sectionHeading || c.title || 'Target Section');
           const heading = truncateAtWord(baseHeading, 64);
           const before = truncateAtWord(cleanText(d.originalExcerpt || ''), 168);
-          const after = truncateAtWord(cleanText(stripDraftPrefix(d.proposedWording || '')), 225);
+          const after = truncateAtWord(cleanText(stripDraftPrefix(getEffectiveProposedWording(d))), 225);
           const engQ = truncateAtWord(cleanText(d.engineeringVerificationQuestion || ''), 148);
           const safeUrl = validateSafeTechDocsHyperlink(d.targetUrl);
           return `<article class="diff-item">

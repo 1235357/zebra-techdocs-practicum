@@ -87,7 +87,7 @@ test('hygiene: LF-only, zero innerHTML, zero inline styles, zero forbidden dev t
   assert.equal(/^\s*import\s+/m.test(boardRaw), false, 'swarm-board.mjs must remain import-free');
 });
 
-test('swarm-board v0.65.0: 7 channels, caps, matchesMemberOrNumericGroup, unanchored CREDENTIAL_KEY_RE + 10-key allowlist', () => {
+test('swarm-board v0.66.0: 7 channels, caps, matchesMemberOrNumericGroup, unanchored CREDENTIAL_KEY_RE + 10-key allowlist', () => {
   assert.deepEqual(DEFAULT_CHANNELS, [
     'main',
     'intake',
@@ -165,7 +165,7 @@ test('swarm-board v0.65.0: 7 channels, caps, matchesMemberOrNumericGroup, unanch
   }
 });
 
-test('swarm-board v0.65.0: Pass-1 blindness barrier in seesMessage and checkMemberMentions (rejectInvalid)', () => {
+test('swarm-board v0.66.0: Pass-1 blindness barrier in seesMessage and checkMemberMentions (rejectInvalid)', () => {
   const members = [
     { name: 'coordinator', role: 'coordinator', phase: 'RUNNING', initial_channels: ['*'] },
     { name: 'docs', role: 'docs', phase: 'RUNNING', initial_channels: ['main', 'docs', 'cases'] },
@@ -277,7 +277,7 @@ test('swarm-board v0.65.0: Pass-1 blindness barrier in seesMessage and checkMemb
   );
 });
 
-test('swarm-board v0.65.0: reconstructChannelRegistry seeds initial_channels, private DM export filter, composite scratchpads', async () => {
+test('swarm-board v0.66.0: reconstructChannelRegistry seeds initial_channels, private DM export filter, composite scratchpads', async () => {
   const store = createSwarmStore({ inMemory: true });
   await store.createSwarm({ swarmId: 'sw-v63-board', title: 'V63 Board', coordinatorModel: 'm1' });
   await store.addMembers('sw-v63-board', [
@@ -346,7 +346,7 @@ test('swarm-board v0.65.0: reconstructChannelRegistry seeds initial_channels, pr
   assert.equal((await store.getScratchpad('sw-v63-board', 'case-1')).data.keep, true);
 });
 
-test('swarm-wake v0.65.0: out-of-order seqs + deferred strictCatchUp, atomic park, non-blocking flushNow, forceDirect, last_read_seq_by_channel, wakeStats', async () => {
+test('swarm-wake v0.66.0: out-of-order seqs + deferred strictCatchUp, atomic park, non-blocking flushNow, forceDirect, last_read_seq_by_channel, wakeStats', async () => {
   const state = {
     head_seq: 0,
     channelRegistry: {
@@ -520,7 +520,7 @@ test('swarm-wake v0.65.0: out-of-order seqs + deferred strictCatchUp, atomic par
   qEngine.dispose();
 });
 
-test('swarm-tools v0.65.0: 4-tool core export, role-scoped tools, fallback allowedTools isolation, dual channel/role guards, doc tools, update_plan, submit_verdict, applyStateMutation', async () => {
+test('swarm-tools v0.66.0: 4-tool core export, role-scoped tools, fallback allowedTools isolation, dual channel/role guards, doc tools, update_plan, submit_verdict, applyStateMutation', async () => {
   // Core export remains exact 4 tools
   assert.deepEqual(SWARM_TOOL_DEFINITIONS.map(t => t.function.name), [
     'swarm',
@@ -716,7 +716,7 @@ test('swarm-tools v0.65.0: 4-tool core export, role-scoped tools, fallback allow
   assert.ok(toolEvents.length > 0);
 });
 
-test('intent-section-selection v0.65.0: contiguous sibling relevantExcerpt up to 1100 chars + list/search/read doc tools', () => {
+test('intent-section-selection v0.66.0: contiguous sibling relevantExcerpt up to 1100 chars + list/search/read doc tools', () => {
   const doc = {
     docId: 'stagenow-file',
     digest: 'abc123def456',
@@ -807,7 +807,7 @@ test('intent-section-selection v0.65.0: contiguous sibling relevantExcerpt up to
   assert.ok(multiHits.some(h => h.docId === 'long1'));
 });
 
-test('swarm-tools v0.65.0: liveWorkerCap override ceiling clamped to 48, auditor fork ban, channel archive/unsub guards, cross-channel last_read_seq', async () => {
+test('swarm-tools v0.66.0: liveWorkerCap override ceiling clamped to 48, auditor fork ban, channel archive/unsub guards, cross-channel last_read_seq', async () => {
   const store = createSwarmStore({ inMemory: true });
   await store.createSwarm({ swarmId: 'sw-cap', title: 'Cap Test', coordinatorModel: 'm1' });
   const ctxCoord = { store, swarmId: 'sw-cap', caller: 'coordinator' };
@@ -836,7 +836,7 @@ test('swarm-tools v0.65.0: liveWorkerCap override ceiling clamped to 48, auditor
   assert.equal(w1.last_read_seq_by_channel.review, rMsg.data.message.seq);
 });
 
-test('swarm-tools v0.65.0 QA-r1 fixes: VERIFIER_BULK_SPAWN_FORBIDDEN and #main Pass-1 rationale leak guard', async () => {
+test('swarm-tools v0.66.0 QA-r1 fixes: VERIFIER_BULK_SPAWN_FORBIDDEN and #main Pass-1 rationale leak guard', async () => {
   const store = createSwarmStore({ inMemory: true });
   await store.createSwarm({ swarmId: 'sw-qar1', title: 'QA R1 Guards', coordinatorModel: 'm1' });
   const ctxCoord = { store, swarmId: 'sw-qar1', caller: 'coordinator' };
@@ -969,7 +969,7 @@ test('swarm-tools v0.65.0 QA-r1 fixes: VERIFIER_BULK_SPAWN_FORBIDDEN and #main P
   );
 });
 
-test('swarm-tools v0.65.0 re-audit fix: verifier #main Round-2 / verdict leak guard', async () => {
+test('swarm-tools v0.66.0 re-audit fix: verifier #main Round-2 / verdict leak guard', async () => {
   const store = createSwarmStore({ inMemory: true });
   await store.createSwarm({ swarmId: 'sw-vmain', title: 'Verifier Main Guard', coordinatorModel: 'm1' });
   const ctxCoord = { store, swarmId: 'sw-vmain', caller: 'coordinator' };

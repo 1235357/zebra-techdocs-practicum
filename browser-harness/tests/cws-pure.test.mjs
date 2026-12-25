@@ -45,7 +45,7 @@ const BANNED_NEON_HEXES = [
 
 function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.version, '0.65.0');
+  assert.equal(manifest.version, '0.66.0');
   assert.equal(manifest.default_locale, 'en');
   assert.equal(manifest.name, '__MSG_extensionName__');
   assert.equal(manifest.description, '__MSG_extensionDescription__');
@@ -142,7 +142,7 @@ function assertCommonStoreBundle(unpackedDir, manifest) {
   assert.ok(html.includes('gemini-2.5-flash'));
 }
 
-test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.65.0 MV3 compliance', () => {
+test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfies strict v0.66.0 MV3 compliance', () => {
   const scratchA = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-a-'));
   const scratchB = fs.mkdtempSync(path.join(os.tmpdir(), 'zebra-cws-pure-b-'));
   const unpacked = path.join(scratchA, 'ext');
@@ -161,7 +161,7 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v0.65.0-cws.zip') && fs.existsSync(zipA), `Expected v0.65.0 CWS Pure ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.66.0-cws.zip') && fs.existsSync(zipA), `Expected v0.66.0 CWS Pure ZIP: ${zipA}`);
     assert.ok(fs.existsSync(path.join(scratchA, 'SHA256SUMS')), 'Expected SHA256SUMS alongside CWS ZIP');
 
     const shaA = crypto.createHash('sha256').update(fs.readFileSync(zipA)).digest('hex');
@@ -175,7 +175,7 @@ test('Chrome Web Store Pure build (--cws-pure) is byte-deterministic and satisfi
     const manifest = JSON.parse(fs.readFileSync(path.join(unpacked, 'manifest.json'), 'utf8'));
 
     assertCommonStoreBundle(unpacked, manifest);
-    assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'scripting', 'sidePanel', 'storage']);
+    assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'alarms', 'scripting', 'sidePanel', 'storage']);
     assert.equal(manifest.background?.service_worker, 'background.js');
     assert.equal(manifest.side_panel?.default_path, 'harness.html');
     assert.equal(manifest.browser_specific_settings, undefined);
@@ -193,7 +193,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
   fs.mkdirSync(unpacked, { recursive: true });
 
   try {
-    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.65.0-cws.zip\n';
+    const sentinelSums = '0'.repeat(64) + '  techdocs-research-harness-v0.66.0-cws.zip\n';
     fs.writeFileSync(path.join(scratchA, 'SHA256SUMS'), sentinelSums, 'utf8');
 
     const script = path.join(harnessRoot, 'scripts', 'build_cws_release.py');
@@ -208,7 +208,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
 
     const zipA = outA.split(/\r?\n/).pop().trim();
     const zipB = outB.split(/\r?\n/).pop().trim();
-    assert.ok(zipA.endsWith('v0.65.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.65.0 Firefox ZIP: ${zipA}`);
+    assert.ok(zipA.endsWith('v0.66.0-firefox.zip') && fs.existsSync(zipA), `Expected v0.66.0 Firefox ZIP: ${zipA}`);
 
     // --firefox must NOT clobber existing SHA256SUMS or create one in scratchB
     assert.equal(fs.readFileSync(path.join(scratchA, 'SHA256SUMS'), 'utf8'), sentinelSums);
@@ -222,7 +222,7 @@ test('Firefox 140+ MV3 build (--firefox) is byte-deterministic, satisfies Gecko 
     const manifest = JSON.parse(fs.readFileSync(path.join(unpacked, 'manifest.json'), 'utf8'));
 
     assertCommonStoreBundle(unpacked, manifest);
-    assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'scripting', 'storage']);
+    assert.deepEqual([...manifest.permissions].sort(), ['activeTab', 'alarms', 'scripting', 'storage']);
     assert.deepEqual(manifest.background, { scripts: ['background.js'], type: 'module' });
     assert.equal(manifest.side_panel, undefined);
     assert.equal(manifest.minimum_chrome_version, undefined);

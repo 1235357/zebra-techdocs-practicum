@@ -159,12 +159,81 @@ function classifyZebraTab(tab) {
   return null;
 }
 
+const SWARM_STATUS_STORAGE_KEY = 'zebra_studio_live_status_v1';
+const SWARM_WATCHDOG_ALARM = 'zebra-swarm-watchdog';
+
+function applySwarmStatusBadge(statusSnap) {
+  const action = chrome.action;
+  if (!action?.setBadgeText) return;
+  const st = String(statusSnap?.swarmStatus || '').toUpperCase();
+  const done = Number(statusSnap?.completedCases) || 0;
+  const total = Number(statusSnap?.totalCases) || 0;
+  let text = '';
+  let color = '#002fa7';
+  if (st === 'RUNNING') {
+    text = total > 0 ? `${Math.min(done, total)}/${total}` : 'RUN';
+    color = '#002fa7';
+  } else if (st === 'PAUSED') {
+    text = 'PAUS';
+    color = '#7d5612';
+  } else if (st === 'QUOTA_EXHAUSTED' || st === 'RATE_LIMITED') {
+    text = 'LIM';
+    color = '#9e3b28';
+  } else if (st === 'COMPLETED' && total > 0) {
+    text = 'DONE';
+    color = '#155e4a';
+  }
+  Promise.resolve(action.setBadgeText({ text })).catch(() => {});
+  if (text && action.setBadgeBackgroundColor) {
+    Promise.resolve(action.setBadgeBackgroundColor({ color })).catch(() => {});
+  }
+}
+
+function syncWatchdogAlarm(statusSnap) {
+  const alarms = chrome.alarms;
+  if (!alarms?.create) return;
+  const st = String(statusSnap?.swarmStatus || '').toUpperCase();
+  if (st === 'RUNNING') {
+    alarms.create(SWARM_WATCHDOG_ALARM, { periodInMinutes: 1 });
+  } else if (alarms.clear) {
+    Promise.resolve(alarms.clear(SWARM_WATCHDOG_ALARM)).catch(() => {});
+  }
+}
+
+function refreshBadgeFromStorage() {
+  try {
+    chrome.storage?.local?.get?.(SWARM_STATUS_STORAGE_KEY, (res) => {
+      const snap = res?.[SWARM_STATUS_STORAGE_KEY];
+      if (!snap || typeof snap !== 'object') {
+        Promise.resolve(chrome.action?.setBadgeText?.({ text: '' })).catch(() => {});
+        return;
+      }
+      applySwarmStatusBadge(snap);
+      syncWatchdogAlarm(snap);
+    });
+  } catch {
+    Promise.resolve(chrome.action?.setBadgeText?.({ text: '' })).catch(() => {});
+  }
+}
+
 function configureStudioActionSurface() {
-  Promise.resolve(chrome.action?.setBadgeText?.({ text: '' })).catch(() => {});
+  refreshBadgeFromStorage();
 }
 configureStudioActionSurface();
 chrome.runtime?.onInstalled?.addListener(configureStudioActionSurface);
 chrome.runtime?.onStartup?.addListener(configureStudioActionSurface);
+chrome.alarms?.onAlarm?.addListener((alarm) => {
+  if (alarm?.name === SWARM_WATCHDOG_ALARM) {
+    refreshBadgeFromStorage();
+  }
+});
+chrome.storage?.onChanged?.addListener((changes, areaName) => {
+  if (areaName === 'local' && changes?.[SWARM_STATUS_STORAGE_KEY]) {
+    const next = changes[SWARM_STATUS_STORAGE_KEY].newValue || null;
+    applySwarmStatusBadge(next);
+    syncWatchdogAlarm(next);
+  }
+});
 
 chrome.commands?.onCommand?.addListener((command) => {
   if (command === 'open-studio-tab') {
@@ -343,6 +412,22 @@ async function handle(message) {
       const evidence = packet.snapshots.find(s => s.id === message.input?.snapshotId);
       if (!evidence || !await verifySnapshot(evidence)) throw new Error('Snapshot integrity check failed.');
       return store.append('reviews', review(message.input, evidence));
+    }
+    case 'SWARM_STATUS_UPDATE': {
+      const raw = message.input && typeof message.input === 'object' ? message.input : {};
+      const snapshot = {
+        providerLabel: String(raw.providerLabel || 'No AI Key').slice(0, 64),
+        hasKey: Boolean(raw.hasKey),
+        isOfflineMode: Boolean(raw.isOfflineMode),
+        swarmStatus: String(raw.swarmStatus || 'IDLE').slice(0, 32).toUpperCase(),
+        completedCases: Math.max(0, Math.min(1000, Number(raw.completedCases) || 0)),
+        totalCases: Math.max(0, Math.min(1000, Number(raw.totalCases) || 0)),
+        updatedAt: new Date().toISOString(),
+      };
+      await chrome.storage?.local?.set?.({ [SWARM_STATUS_STORAGE_KEY]: snapshot });
+      applySwarmStatusBadge(snapshot);
+      syncWatchdogAlarm(snapshot);
+      return snapshot;
     }
     case 'EXPORT': {
       const packet = await store.read();

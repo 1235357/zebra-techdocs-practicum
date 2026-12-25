@@ -679,6 +679,34 @@ kbd {
   color: var(--text-muted);
 }
 
+.popup-live-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--line-strong);
+}
+
+.popup-live-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.popup-live-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.popup-progress {
+  inline-size: 100%;
+  block-size: 6px;
+  accent-color: var(--brand);
+}
+
 .popup-shortcut-inline {
   overflow-wrap: anywhere;
 }
