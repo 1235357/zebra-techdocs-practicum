@@ -1252,6 +1252,7 @@ HARNESS_V065_REMOVALS_20261224 = frozenset({
 HARNESS_V065_ADDITIONS_20261224 = frozenset({
     'browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip',
     'browser-harness/cws-release/techdocs-research-harness-v0.65.0-firefox.zip',
+    'browser-harness/docs/CODE-LEDGER-v0.65.0.json',
     'browser-harness/docs/DESIGN-v0.65.0-UNBOXED-REAL-PATTERNS.md',
     'browser-harness/tests/design-tokens-v65.test.mjs',
     'research-platform/frontend/document-reader/AtkinsonHyperlegibleMono-Variable.woff2',
@@ -1259,6 +1260,7 @@ HARNESS_V065_ADDITIONS_20261224 = frozenset({
     'research-platform/frontend/document-reader/favicon.svg',
     'research-platform/frontend/document-reader/newsreader-normal.woff2',
 })
+HARNESS_V065_PLATFORM_ADDITIONS_20261224 = frozenset(p for p in HARNESS_V065_ADDITIONS_20261224 if p.startswith("research-platform/"))
 
 # Exact v0.62.0 Zebra TechDocs Assistant release transitions; prior layers remain immutable.
 HARNESS_V062_TRANSITIONS_20261224 = (
@@ -1925,8 +1927,8 @@ class EHSLifecycleTests(unittest.TestCase):
         manifest = json.loads(raw)
         actual = {p.relative_to(PLATFORM).as_posix(): digest(p.read_bytes()) for p in PLATFORM.rglob('*') if p.is_file() and p.name != 'REVIEW_MANIFEST.json' and '__pycache__' not in p.parts and '.pytest_cache' not in p.parts}
         self.assertEqual(manifest, actual)
-        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_PLATFORM_ADDITIONS_20261209))
-        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES | INTEGRATED_REPORT_FILES_20261130 | EXPORT_RECONCILIATION_FILES_20261203 | FINAL_REPORT_PLATFORM_ADDITIONS_20261209} <= set(manifest))
+        self.assertEqual(len(manifest), 779 + len(PROJECT_SHIFT_FILES) + len(PRIORITY_EXPORT_FILES) + len(EDITORIAL_REVIEW_FILES) + len(INTEGRATED_REPORT_FILES_20261130) + len(EXPORT_RECONCILIATION_FILES_20261203) + len(FINAL_REPORT_PLATFORM_ADDITIONS_20261209) + len(HARNESS_V065_PLATFORM_ADDITIONS_20261224))
+        self.assertTrue({x.removeprefix("research-platform/") for x in PRIORITY_EXPORT_FILES | EDITORIAL_REVIEW_FILES | INTEGRATED_REPORT_FILES_20261130 | EXPORT_RECONCILIATION_FILES_20261203 | FINAL_REPORT_PLATFORM_ADDITIONS_20261209 | HARNESS_V065_PLATFORM_ADDITIONS_20261224} <= set(manifest))
         self.assertEqual(raw, (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode())
         self.assertNotIn('REVIEW_MANIFEST.json', manifest)
 
