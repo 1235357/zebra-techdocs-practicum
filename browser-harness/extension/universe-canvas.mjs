@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.64.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.65.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -20,7 +20,16 @@ export const UNIVERSE_CANVAS_PALETTES = Object.freeze({
     analyzing: '#002fa7',
     guide: '#334268',
     quarantined: '#7d5612',
-    pattern: '#4e4480',
+    pattern: '#002fa7',
+  }),
+  forest: Object.freeze({
+    fixes: '#9e3b28',
+    ready: '#155e4a',
+    info: '#7d5612',
+    analyzing: '#1d3b2a',
+    guide: '#2d4c3e',
+    quarantined: '#7d5612',
+    pattern: '#1d3b2a',
   }),
   dark: Object.freeze({
     fixes: '#e8957e',
@@ -29,7 +38,7 @@ export const UNIVERSE_CANVAS_PALETTES = Object.freeze({
     analyzing: '#8ab0ff',
     guide: '#9db0d4',
     quarantined: '#e5be73',
-    pattern: '#b6addf',
+    pattern: '#8ab0ff',
   }),
 });
 
@@ -45,8 +54,22 @@ const KU_SURFACE_TOKENS = Object.freeze({
     ink: '#181715',
     body: '#2b2926',
     muted: '#585653',
-    line: '#c7c4c0',
+    line: '#aba9a4',
     lineUi: '#85827c',
+  }),
+  forest: Object.freeze({
+    secondary: '#2d4c3e',
+    slate: '#455449',
+    brassCore: '#eef1e4',
+    brassRing: '#6c5a1e',
+    sheet: '#f8f9f5',
+    elevated: '#fcfdf9',
+    surface: '#f0f3eb',
+    ink: '#1d3b2a',
+    body: '#233c2e',
+    muted: '#4d6054',
+    line: '#9ca89d',
+    lineUi: '#6e7f72',
   }),
   dark: Object.freeze({
     secondary: '#8fb5ec',
@@ -59,7 +82,7 @@ const KU_SURFACE_TOKENS = Object.freeze({
     ink: '#f4f3ef',
     body: '#e2e0da',
     muted: '#b9b7b2',
-    line: '#393833',
+    line: '#4a4842',
     lineUi: '#7d7a73',
   }),
 });
@@ -310,6 +333,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   let lastPointerX = 0;
   let lastPointerY = 0;
   let resizeObserver = null;
+  let themeObserver = null;
   let pendingResizeRaf = 0;
   const listenerAbort = new AbortController();
 
@@ -406,18 +430,20 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     const w = state.width;
     const h = state.height;
     const dpr = state.dpr;
-    const dark = state.theme.scheme === 'dark';
-    const pal = UNIVERSE_CANVAS_PALETTES[dark ? 'dark' : 'light'];
-    const paperColor = state.theme.paperColor || (dark ? '#161513' : '#fffefa');
-    const inkColor = state.theme.inkColor || (dark ? '#f4f3ef' : '#181715');
-    const brandColor = state.theme.brandColor || (dark ? '#8ab0ff' : '#002fa7');
+    const rawScheme = state.theme.scheme === 'forest' ? 'forest' : (state.theme.scheme === 'dark' ? 'dark' : 'light');
+    const dark = rawScheme === 'dark';
+    const isForest = rawScheme === 'forest';
+    const pal = UNIVERSE_CANVAS_PALETTES[rawScheme];
+    const paperColor = state.theme.paperColor || (dark ? '#161513' : (isForest ? '#fcfdf9' : '#fffefa'));
+    const inkColor = state.theme.inkColor || (dark ? '#f4f3ef' : (isForest ? '#1d3b2a' : '#181715'));
+    const brandColor = state.theme.brandColor || (dark ? '#8ab0ff' : (isForest ? '#1d3b2a' : '#002fa7'));
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Opaque base + calm Sunlit Paper 2.0 (Variant A) / Midnight Ink 2.0 observatory backdrop
-    ctx.fillStyle = dark ? '#100f0d' : '#fbfaf8';
+    // 1. Opaque base + calm Wave-12 Sunlit Paper / Forest Ink / optional Midnight Ink backdrop
+    ctx.fillStyle = dark ? '#100f0d' : (isForest ? '#f8f9f5' : '#fbfaf8');
     ctx.fillRect(0, 0, w, h);
 
     const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 12, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
@@ -425,6 +451,10 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
       bgGrad.addColorStop(0, '#1f1e1b');
       bgGrad.addColorStop(0.55, '#141311');
       bgGrad.addColorStop(1, '#100f0d');
+    } else if (isForest) {
+      bgGrad.addColorStop(0, '#fcfdf9');
+      bgGrad.addColorStop(0.55, '#f0f3eb');
+      bgGrad.addColorStop(1, '#f8f9f5');
     } else {
       bgGrad.addColorStop(0, '#fffefa');
       bgGrad.addColorStop(0.55, '#f5f4f1');
@@ -784,12 +814,15 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     const isPatternNode = (n) =>
       n?.kind === 'pattern' || n?.kind === 'constellation';
 
+    const isNarrowViewport = w < 500;
     const labelCandidates = [...allProjected]
       .filter((it) => {
         if (!it.node.label) return false;
         if (it.id === state.selectedId || it.id === state.hoveredId) return true;
         if (it.id === 'sun' || it.node.kind === 'sun') return true;
         if (!it.matchesLens) return false;
+        // Suppress dense outer labels below 500px width to avoid 360px pill pileups
+        if (isNarrowViewport && (it.node.parentId || it.node.kind === 'guide')) return false;
         if (compact && it.node.parentId) return false;
         return true;
       })
@@ -813,7 +846,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         return prio(a) - prio(b) || a.proj.zCam - b.proj.zCam;
       });
 
-    const maxLabels = compact ? 10 : 18;
+    const maxLabels = isNarrowViewport ? 3 : (compact ? 10 : 18);
     const placedBoxes = [];
     const renderedLabels = [];
     let sunLabelBox = null;
@@ -887,10 +920,12 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
       let bestFallback = null;
       let bestFallbackCost = Infinity;
 
+      const edgePad = isNarrowViewport ? 12 : 6;
+      const bottomPad = isNarrowViewport ? 18 : edgePad;
       for (const rawSlot of slots) {
         const cand = {
-          x: clamp(rawSlot.x, 6, Math.max(6, w - boxW - 6)),
-          y: clamp(rawSlot.y, 6, Math.max(6, h - boxH - 6)),
+          x: clamp(rawSlot.x, edgePad, Math.max(edgePad, w - boxW - edgePad)),
+          y: clamp(rawSlot.y, edgePad, Math.max(edgePad, h - boxH - bottomPad)),
           w: boxW,
           h: boxH,
           outer: rawSlot.outer,
@@ -936,8 +971,8 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
           }
           if (shiftX === 0 && shiftY === 0) break;
           const next = {
-            x: clamp(pushed.x + clamp(shiftX, -12, 12), 6, Math.max(6, w - boxW - 6)),
-            y: clamp(pushed.y + clamp(shiftY, -12, 12), 6, Math.max(6, h - boxH - 6)),
+            x: clamp(pushed.x + clamp(shiftX, -12, 12), edgePad, Math.max(edgePad, w - boxW - edgePad)),
+            y: clamp(pushed.y + clamp(shiftY, -12, 12), edgePad, Math.max(edgePad, h - boxH - bottomPad)),
             w: boxW,
             h: boxH,
             outer: true,
@@ -1251,6 +1286,24 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     resizeObserver.observe(canvas.parentElement);
   }
 
+  // Observe DOM data-scheme / data-theme mutations for instant canvas repaints
+  if (typeof globalThis.MutationObserver === 'function' && globalThis.document?.documentElement) {
+    const rootEl = globalThis.document.documentElement;
+    themeObserver = new globalThis.MutationObserver(() => {
+      if (state.destroyed) return;
+      const domScheme = String(rootEl.getAttribute?.('data-scheme') || rootEl.dataset?.scheme || 'light');
+      const nextScheme = domScheme === 'dark' ? 'dark' : (domScheme === 'forest' ? 'forest' : 'light');
+      if (nextScheme !== state.theme.scheme) {
+        state.theme.scheme = nextScheme;
+        state.theme.paperColor = '';
+        state.theme.inkColor = '';
+        state.theme.brandColor = '';
+      }
+      if (state.isActive) drawFrame();
+    });
+    themeObserver.observe(rootEl, { attributes: true, attributeFilter: ['data-scheme', 'data-theme'] });
+  }
+
   const api = {
     setGraph(graph) {
       state.graph = graph || null;
@@ -1276,10 +1329,12 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
     },
 
     setTheme({ scheme, brandColor, paperColor, inkColor } = {}) {
-      if (scheme) state.theme.scheme = scheme === 'dark' ? 'dark' : 'light';
-      if (brandColor) state.theme.brandColor = brandColor;
-      if (paperColor) state.theme.paperColor = paperColor;
-      if (inkColor) state.theme.inkColor = inkColor;
+      if (scheme) {
+        state.theme.scheme = scheme === 'dark' ? 'dark' : (scheme === 'forest' ? 'forest' : 'light');
+      }
+      if (brandColor !== undefined) state.theme.brandColor = brandColor;
+      if (paperColor !== undefined) state.theme.paperColor = paperColor;
+      if (inkColor !== undefined) state.theme.inkColor = inkColor;
       if (state.isActive && !state.destroyed) {
         drawFrame();
       }
@@ -1395,6 +1450,8 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
       onHoverNode?.(null, null, state.graph);
       resizeObserver?.disconnect?.();
       resizeObserver = null;
+      themeObserver?.disconnect?.();
+      themeObserver = null;
       listenerAbort.abort();
       state.projected = [];
     },
@@ -1403,7 +1460,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   return api;
 }
 
-// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v0.64.0) ----------
+// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v0.65.0) ----------
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1809,10 +1866,12 @@ function normalizeKuInputModel(model) {
 
 export function createKnowledgeUniverseSvg(model, opts = {}) {
   const doc = opts.doc || globalThis.document;
-  const dark = opts.scheme === 'dark';
+  const rawScheme = opts.scheme === 'forest' ? 'forest' : (opts.scheme === 'dark' ? 'dark' : 'light');
+  const dark = rawScheme === 'dark';
+  const isForest = rawScheme === 'forest';
   const pal = {
-    ...KU_SURFACE_TOKENS[dark ? 'dark' : 'light'],
-    ...UNIVERSE_CANVAS_PALETTES[dark ? 'dark' : 'light'],
+    ...KU_SURFACE_TOKENS[rawScheme],
+    ...UNIVERSE_CANVAS_PALETTES[rawScheme],
   };
   const compact = Boolean(opts.compact);
   const lens = ['all', 'fixes', 'ready', 'guides', 'patterns'].includes(opts.lens) ? opts.lens : 'all';
@@ -1835,7 +1894,7 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
     ? Math.min(w / (2.5 * rxScale), h * 0.39)
     : Math.min(w / (3.15 * rxScale), h * 0.395);
 
-  const gradId = `ku-paper-bg-${compact ? 'c' : 'f'}-${dark ? 'd' : 'l'}`;
+  const gradId = `ku-paper-bg-${compact ? 'c' : 'f'}-${dark ? 'd' : (isForest ? 'f' : 'l')}`;
   const effW = w / zoom;
   const effH = h / zoom;
   const vx = (w - effW) / 2;
@@ -1856,9 +1915,9 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
 
   const defs = kuSvgEl('defs', {}, null, doc);
   const radGrad = kuSvgEl('radialGradient', { id: gradId, cx: '50%', cy: '50%', r: '68%' }, null, doc);
-  radGrad.appendChild(kuSvgEl('stop', { offset: '0%', 'stop-color': dark ? '#1f1e1b' : '#fffefa' }, null, doc));
-  radGrad.appendChild(kuSvgEl('stop', { offset: '58%', 'stop-color': dark ? '#141311' : '#f5f4f1' }, null, doc));
-  radGrad.appendChild(kuSvgEl('stop', { offset: '100%', 'stop-color': dark ? '#100f0d' : '#fbfaf8' }, null, doc));
+  radGrad.appendChild(kuSvgEl('stop', { offset: '0%', 'stop-color': dark ? '#1f1e1b' : (isForest ? '#fcfdf9' : '#fffefa') }, null, doc));
+  radGrad.appendChild(kuSvgEl('stop', { offset: '58%', 'stop-color': dark ? '#141311' : (isForest ? '#f0f3eb' : '#f5f4f1') }, null, doc));
+  radGrad.appendChild(kuSvgEl('stop', { offset: '100%', 'stop-color': dark ? '#100f0d' : (isForest ? '#f8f9f5' : '#fbfaf8') }, null, doc));
   defs.appendChild(radGrad);
   svg.appendChild(defs);
 

@@ -1,4 +1,4 @@
-// True event-driven autonomous Google Swarm runtime (v0.64.0).
+// True event-driven autonomous Google Swarm runtime (v0.65.0).
 // Single shared runtime registry, shadow-cache + serialized write-through queue,
 // live hardened WakeEngine, real LLM @coordinator, blind sharded @verifier-1..v,
 // sequential #review debate, @writer LLM w/ 6-rule anti-fluff gate, single-pass @patterns,
@@ -20,6 +20,8 @@ import {
   WRITER_EDIT_TYPES,
   buildAdHocAuthorRecords,
   buildHarnessCaseBatch,
+  classifyEditTier,
+  classifyLiveStatus,
   computeSkillCatalogDigest,
   detectQuestionEditionMismatch,
   extractJsonPayload,
@@ -27,6 +29,7 @@ import {
   isAdHocSourceUrl,
   isAdjudicableEvidence,
   isSubstantiveQuote,
+  isTimedOutRetryEntry,
   mapNormalizedQuoteToRawOffsets,
   normalizeAdHocQuestions,
   prepareColdCasePromptPayload,
@@ -131,10 +134,37 @@ const TERMINAL_UNRESOLVED_REASONS = Object.freeze(
     'QUOTA_EXHAUSTED',
     'PARK_GUARD_CAP',
     'ERROR',
+    'TIMED_OUT_RETRY',
+    'TOOL_TIMEOUT',
+    'TIMEOUT',
+    'HTTP_ABORT',
+    'COORDINATOR_TURN_CAP',
     'RECOVERED_AFTER_RELOAD',
     'CANCELLED',
   ])
 );
+
+function classifyRuntimeTerminalOutcome(reasonOrCode, errorMessage = '') {
+  const code = String(reasonOrCode || '').trim().toUpperCase();
+  const msg = String(errorMessage || '');
+  if (code === 'QUOTA_EXHAUSTED') return 'QUOTA_EXHAUSTED';
+  if (code === 'CANCELLED') return 'CANCELLED';
+  if (
+    code === 'TIMED_OUT_RETRY' ||
+    code === 'TIMEOUT' ||
+    code === 'TOOL_TIMEOUT' ||
+    code === 'HTTP_TIMEOUT' ||
+    code === 'HTTP_ABORT' ||
+    code === 'ABORT' ||
+    code === 'TURN_CAP' ||
+    code === 'COORDINATOR_TURN_CAP' ||
+    code === 'ERROR' ||
+    /timeout|timed?\s*out|abort(?:ed)?|turn\s+cap/i.test(msg)
+  ) {
+    return 'TIMED_OUT_RETRY';
+  }
+  return 'ERROR';
+}
 
 const ALLOWED_CANONICAL_PRODUCTS = new Set(Object.values(SLUG_TO_CANONICAL_PRODUCT));
 const RESOLVED_VERSION_RE = /^\d+(?:\.\d+){0,3}$/;
@@ -1010,7 +1040,10 @@ export function adjudicatePeerVerdicts({
 
   if (terminalReason) {
     finalDisposition = 'UNRESOLVED';
-    gateReason = `Coordinator released case as UNRESOLVED (${terminalReason}).`;
+    const isTimeoutOrRuntimeLimit = isTimedOutRetryEntry({ terminalReason });
+    gateReason = isTimeoutOrRuntimeLimit
+      ? `AI worker check timed out or hit a runtime limit (${terminalReason}) — retry required.`
+      : `Coordinator released case as UNRESOLVED (${terminalReason}).`;
   } else if (editionMismatch && editionMismatch.mismatch !== false) {
     finalDisposition = 'UNRESOLVED';
     finalHumanFindApply = 'APPLICABILITY_UNCLEAR';
@@ -1226,24 +1259,53 @@ function buildGroundedExecutiveSummary({
 }) {
   const candidates = (caseLedger || []).filter(c => c?.finalDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE');
   const negatives = (caseLedger || []).filter(c => c?.finalDisposition === 'NO_CHANGE_CANDIDATE');
-  const unresolved = (caseLedger || []).filter(c => c?.finalDisposition === 'UNRESOLVED');
-  const candSummary = candidates.length
-    ? ` Review candidates: ${candidates.map(c => `${c.id} (${c.rootCauseKey || 'other-doc-defect'}${c.defectiveAnchor ? ` #${c.defectiveAnchor}` : ''})`).join(', ')}.`
-    : '';
-  const negSummary = negatives.length
-    ? ` Negative controls: ${negatives.map(c => c.id).join(', ')}.`
-    : '';
-  const unrSummary = unresolved.length
-    ? ` Unresolved: ${unresolved.map(c => c.id).join(', ')}.`
-    : '';
+  const timedOut = (caseLedger || []).filter(
+    c => c?.finalDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c)
+  );
+  const needsInfo = (caseLedger || []).filter(
+    c => c?.finalDisposition === 'UNRESOLVED' && !isTimedOutRetryEntry(c)
+  );
+  const totalCases = patterns?.totalUniqueCases ?? caseLedger.length;
+  const candCount = patterns?.reviewCandidateCount ?? candidates.length;
+  const negCount = patterns?.noChangeCount ?? negatives.length;
+  const infoCount = patterns?.needsDeviceInfoCount ?? needsInfo.length;
+  const timeoutCount = patterns?.timedOutRetryCount ?? timedOut.length;
+  const recurringCount = patterns?.establishedCandidatePatterns ?? 0;
+  const indepCount = patterns?.independentCrossCasePatternCount ?? 0;
+  const lineageCount = patterns?.templateLineagePatternCount ?? 0;
+  const qWord = totalCases === 1 ? 'question' : 'questions';
+  const draftWord = verifiedDraftCount === 1 ? 'draft' : 'drafts';
+  const patternSentence =
+    recurringCount > 0
+      ? `Found ${recurringCount} recurring documentation ${recurringCount === 1 ? 'pattern' : 'patterns'} (${indepCount} cross-case, ${lineageCount} shared template lineage), pending maintainer signoff.`
+      : 'No recurring cross-case pattern reached 2 independent questions; individual suggestions are single-page reviews.';
+  const timeoutClause =
+    timeoutCount > 0
+      ? `, and ${timeoutCount} timed out (retry needed — not missing device info)`
+      : '';
+  const heldClause =
+    quarantinedCount > 0 ? `; ${quarantinedCount} held for quote verification` : '';
   return [
-    `Swarm evaluated ${patterns?.totalUniqueCases ?? caseLedger.length} unique public Zebra EMC case(s) under ${primaryModel} (cross-model verifier: ${isCrossModel ? verifierModel : 'same model'}).`,
-    `Outcomes: ${patterns?.reviewCandidateCount ?? candidates.length} documentation review candidate(s), ${patterns?.noChangeCount ?? negatives.length} negative control(s), and ${patterns?.unresolvedCount ?? unresolved.length} unresolved case(s).`,
-    (patterns?.establishedCandidatePatterns || 0) > 0
-      ? `${patterns.establishedCandidatePatterns} structural root-cause pattern(s) reached >=2 independent cases (pending maintainer signoff).`
-      : 'Zero cross-case patterns established (<2 independent cases converged on the same root cause); isolated candidates remain single-page reviews.',
-    `Verified revision drafts: ${verifiedDraftCount}; quarantined drafts: ${quarantinedCount}.`,
-  ].join(' ') + candSummary + negSummary + unrSummary;
+    `Reviewed ${totalCases} public Zebra developer ${qWord} against exact-version official TechDocs.`,
+    `Outcomes: ${candCount} suggested doc ${candCount === 1 ? 'fix' : 'fixes'}, ${negCount} already clear, ${infoCount} needing device or version details${timeoutClause}.`,
+    patternSentence,
+    `Ready before-and-after edits: ${verifiedDraftCount} verified ${draftWord}${heldClause}.`,
+  ].join(' ');
+}
+
+function buildTechnicalVerificationMeta({
+  primaryModel = 'unknown',
+  verifierModel = '',
+  isCrossModel = false,
+}) {
+  return {
+    primaryModel: String(primaryModel || 'unknown'),
+    verifierModel: String(verifierModel || primaryModel || 'unknown'),
+    isCrossModel: Boolean(isCrossModel),
+    verifierModeLabel: isCrossModel
+      ? `Cross-model verification (${verifierModel || 'separate verifier'})`
+      : 'Same-model independent verifier pass',
+  };
 }
 
 function buildInitialStagesForBridge(status, completedAt) {
@@ -1386,6 +1448,7 @@ export function buildSwarmWorkerSystemPrompt(workerName) {
     `You are @${workerName}, a case reviewer in a Zebra TechDocs Swarm. ` +
     SHARED_DATA_BOUNDARY_RULE +
     ' Exact doc tool names: list_doc_sections, search_doc_sections (plural), read_doc_section — use them whenever sections are truncated or uninspected. Verbatim quotes from sections you fetch via read_doc_section on the same official doc are verified automatically; when you locate and read the core section covering the user question, set "coreSectionLocated": true. ' +
+    'Write cautiousAnswer directly TO the developer asking the question (for example: "To fix this on DataWedge 15.0, read RESULT_SCANNER_STATUS..." and cite the TechDocs URL), NOT as an internal bug note like "This TechDocs page has a bug". ' +
     'Post plain concise prose to #cases (or #review during debate); on #main post ONLY neutral milestones like "Pass-1 complete for <caseId>." (NO verdict labels, NO rationale, NO citations on #main!). ' +
     'Put structured JSON only in submit_verdict or your final verdict payload. ' +
     'Never paste raw JSON or full verdicts into post_message. ' +
@@ -1399,6 +1462,7 @@ export function buildSwarmVerifierSystemPrompt(verifierName = 'verifier') {
     `You are @${verifierName}, a fresh-context independent verifier. ` +
     SHARED_DATA_BOUNDARY_RULE +
     ' Exact doc tool names: list_doc_sections, search_doc_sections (plural), read_doc_section. Verbatim quotes from sections you fetch via read_doc_section on the same official doc are verified automatically; when you locate and read the core section covering the user question, set "coreSectionLocated": true. ' +
+    'Write cautiousAnswer directly TO the developer asking the question with concrete next steps and the cited TechDocs URL (NOT "This TechDocs page has a bug"). ' +
     'In Pass 1 you are STRICTLY BLIND to case-worker verdicts and claims: evaluate frozen case evidence, supplementary DOC-* blocks, and #docs linter advisories independently. ' +
     'NEVER accept NO_CHANGE while an unrefuted HIGH linter contradiction exists on an adjudicable evidence block; cite the exact ruleId and evidenceId to challenge. ' +
     'Use type-declaration-mismatch (NOT copy-pasted-return-mismatch) when EXTRA TYPE [String] conflicts with getStringArrayExtra(). For Cordova/Ionic intentShim plugin questions, attribute silent receivers to third-party wrapper integration and NEVER cite Android 14 RECEIVER_EXPORTED flags unless Android 14 or registerReceiver appears in the question or admitted guide. ' +
@@ -1674,7 +1738,28 @@ export function bridgeSwarmToRunRecord(
   const createdAt = anchor.created_at || baseMeta.createdAt || now;
   const updatedAt = anchor.updated_at || now;
   const caseLedger = Array.isArray(baseMeta.caseLedger || bridgeState.caseLedger)
-    ? structuredClone(baseMeta.caseLedger || bridgeState.caseLedger)
+    ? structuredClone(baseMeta.caseLedger || bridgeState.caseLedger).map(c => {
+        if (!c || typeof c !== 'object') return c;
+        const timedOut =
+          c.finalDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c);
+        const sourceKind =
+          c.sourceKind ||
+          (isAdHocSourceUrl(c.forum_url) ? 'DIRECT_TECHDOCS_AUDIT' : 'FORUM');
+        const outcomeStatus =
+          c.outcomeStatus ||
+          (timedOut
+            ? 'TIMED_OUT_RETRY'
+            : c.finalDisposition === 'UNRESOLVED'
+            ? 'NEEDS_DEVICE_INFO'
+            : c.finalDisposition);
+        return {
+          ...c,
+          sourceKind,
+          outcomeStatus,
+          editTier: c.editTier || classifyEditTier(c, outcomeStatus),
+          liveStatus: c.liveStatus || classifyLiveStatus(c),
+        };
+      })
     : [];
   const humanReviews = Array.isArray(baseMeta.humanReviews)
     ? structuredClone(baseMeta.humanReviews)
@@ -1703,9 +1788,16 @@ export function bridgeSwarmToRunRecord(
     baseMeta.writerReport ||
     bridgeState.writerReport || {
       synthesizedBy: 'SWARM_WRITER_LLM',
-      executiveSummary: `Swarm completed ${caseLedger.length} case(s).`,
+      executiveSummary: `Reviewed ${caseLedger.length} public Zebra developer ${caseLedger.length === 1 ? 'question' : 'questions'}.`,
       verifiedDraftCount: caseLedger.filter(c => Boolean(c.proposedRevisionDraft)).length,
       quarantinedDrafts: [],
+      technicalVerificationMeta: buildTechnicalVerificationMeta({
+        primaryModel: providerSnap.model,
+        verifierModel: baseMeta.verifierModel || meta.verifierModel || providerSnap.model,
+        isCrossModel: Boolean(
+          baseMeta.verifiedByCrossModel ?? bridgeState.verifiedByCrossModel ?? meta.isCrossModel
+        ),
+      }),
       generatedAt: updatedAt,
     };
   const events = messages.slice(-600).map((m, idx) => ({
@@ -1732,6 +1824,16 @@ export function bridgeSwarmToRunRecord(
   const isCrossModel = Boolean(
     baseMeta.verifiedByCrossModel ?? bridgeState.verifiedByCrossModel ?? meta.isCrossModel
   );
+
+  const spansRaw =
+    Array.isArray(meta.executionSpans) && meta.executionSpans.length > 0
+      ? meta.executionSpans
+      : Array.isArray(baseMeta.executionSpans) && baseMeta.executionSpans.length > 0
+      ? baseMeta.executionSpans
+      : Array.isArray(bridgeState.executionSpans)
+      ? bridgeState.executionSpans
+      : [];
+  const executionSpans = structuredClone(spansRaw);
 
   return {
     schema: 'zebra-egm-harness-run/v1',
@@ -1802,6 +1904,9 @@ export function bridgeSwarmToRunRecord(
       title: String(swarmSnapshot?.title || '').slice(0, 160),
       headSeq,
       memberCount: members.length,
+      llmAgentCount: members.filter(m => !isAutomatedCheckMember(m) && m.phase !== 'KILLED').length,
+      automatedCheckCount: members.filter(m => isAutomatedCheckMember(m) && m.phase !== 'KILLED').length,
+      executionSpans,
       verifiedByCrossModel: isCrossModel,
       isCrossModel,
       bundleAvailable: Boolean(bundleAvailable),
@@ -2597,10 +2702,19 @@ export function createSwarmRuntime({
       runtimeErrors: structuredClone(swarmCtx.runtimeErrors || []),
       evidenceSnapshots: structuredClone(sh.meta?.evidenceSnapshots || []),
     };
-    const projectedMembers = structuredClone(sh.members || []).map(m => projectRosterMember(m));
+    const projectedMembers = structuredClone(sh.members || []).map(m =>
+      projectRosterMember(m, sh.messages || [])
+    );
     const projectedMessages = structuredClone(sh.messages || []).map(msg =>
       projectBoardMessage(msg, projectedMembers)
     );
+    const llmAgentCount = projectedMembers.filter(m => !m.isAutomatedCheck && m.phase !== 'KILLED').length;
+    const automatedCheckCount = projectedMembers.filter(m => m.isAutomatedCheck && m.phase !== 'KILLED').length;
+    metaOut.llmAgentCount = llmAgentCount;
+    metaOut.automatedCheckCount = automatedCheckCount;
+    metaOut.executionSpans = Array.isArray(swarmCtx.executionSpans)
+      ? structuredClone(swarmCtx.executionSpans)
+      : [];
     const linkedRunId = sh.linked_run_id || sh.anchor?.linked_run_id || null;
     return {
       swarm_id: sh.swarm_id,
@@ -3203,6 +3317,7 @@ export function createSwarmRuntime({
     isFollowUp = false,
     parseJsonFinal = true,
     allowTools = true,
+    maxTokensOverride = null,
     onToolResultHook = null,
     verdictAcceptedFn = () => false,
   }) {
@@ -3303,8 +3418,16 @@ export function createSwarmRuntime({
 
       const timeoutSignal = AbortSignal.timeout(turnTimeoutMs);
       const combined = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
-      const started = new Date().toISOString();
+      const startedMs = Date.now();
+      const started = new Date(startedMs).toISOString();
       const callId = `swarm:${role}:${memberName}:${crypto.randomUUID().slice(0, 8)}`;
+
+      const effectiveMaxTokens =
+        maxTokensOverride != null && Number.isFinite(Number(maxTokensOverride))
+          ? Math.min(8192, Math.max(64, Math.floor(Number(maxTokensOverride))))
+          : role === 'WRITER'
+          ? Math.min(8192, Math.max(Number(cfg.maxTokens) || 6000, 6000))
+          : Math.min(Number(cfg.maxTokens) || 2400, 3200);
 
       const res = await invokeChatCompletion({
         config: cfg,
@@ -3313,11 +3436,29 @@ export function createSwarmRuntime({
         messages: reqMessages,
         tools: roleTools,
         toolChoice: toolsOpen ? 'auto' : undefined,
-        maxTokens: Math.min(cfg.maxTokens, 3200),
+        maxTokens: effectiveMaxTokens,
         consent: true,
         fetchFn,
         signal: combined,
       });
+      const endedMs = Date.now();
+      if (!isPrivateDm && Array.isArray(swarmCtx.executionSpans)) {
+        swarmCtx.executionSpans.push({
+          id: callId,
+          memberName,
+          role,
+          isAutomatedCheck: false,
+          startedAtMs: startedMs,
+          endedAtMs: endedMs,
+          tokensUsed: Number(res.usage?.totalTokens) || 0,
+          status: res.ok
+            ? 'COMPLETED'
+            : classifyRuntimeTerminalOutcome(res.errorCode, res.errorMessage),
+        });
+        if (swarmCtx.executionSpans.length > 400) {
+          swarmCtx.executionSpans.splice(0, swarmCtx.executionSpans.length - 400);
+        }
+      }
 
       // Private DMs are STRICTLY excluded from llmLedger & board/exports!
       if (!isPrivateDm) {
@@ -3650,6 +3791,7 @@ export function createSwarmRuntime({
         activeSourceStore,
       } = swarmCtx.runInputs;
 
+      const snapshotOfficialUrls = new Set();
       if (activeOfficialStore && activeDoc) {
         for (const snap of snapshotInputs?.officialSnapshots || []) {
           try {
@@ -3661,6 +3803,7 @@ export function createSwarmRuntime({
               auditStore: activeAuditStore,
               officialStore: activeOfficialStore,
             });
+            snapshotOfficialUrls.add(snapUrl.replace(/\/$/, '').toLowerCase());
             if (intake?.admitted && typeof snap.html === 'string' && snap.html.length > 0) {
               ds.rawHtmlByUrl.set(String(intake.url || snapUrl).split('#')[0], snap.html);
             } else if (intake && intake.admitted === false) {
@@ -3687,6 +3830,9 @@ export function createSwarmRuntime({
           if (signal?.aborted) break;
           try {
             const loc = safeStripFragmentForOfficialLocator(rawUrl);
+            if (snapshotOfficialUrls.has(String(loc.url || '').split('#')[0].replace(/\/$/, '').toLowerCase())) {
+              continue;
+            }
             const fetched = await fetchOfficialHtml(loc.url, { fetchFn, signal });
             const intake = await admitOrQuarantineOfficialHtml({
               html: fetched.html,
@@ -3719,11 +3865,13 @@ export function createSwarmRuntime({
         }
       }
 
+      const snapshotForumUrls = new Set();
       if (activeForumStore && activeDoc) {
         for (const snap of snapshotInputs?.forumSnapshots || []) {
           try {
             const cleanUrl = normalizeForumUrl(String(snap.url || '').split('#')[0]);
             await activeForumStore.append(snap.html, cleanUrl, activeDoc);
+            snapshotForumUrls.add(cleanUrl.replace(/\/$/, '').toLowerCase());
           } catch (err) {
             const entry = normalizeErrorEntry(snap?.url, err);
             ds.scoutErrors.push(entry);
@@ -3739,6 +3887,8 @@ export function createSwarmRuntime({
           if (signal?.aborted) break;
           try {
             const u = normalizeForumUrl(rawUrl.split('#')[0]);
+            // Avoid re-fetching URLs already provided via offline snapshots (prevents duplicate-digest conflicts).
+            if (snapshotForumUrls.has(u.replace(/\/$/, '').toLowerCase())) continue;
             const fetched = await fetchPublicForumHtml(u, { fetchFn, signal });
             await activeForumStore.append(fetched.html, fetched.url, activeDoc);
           } catch (err) {
@@ -3787,7 +3937,8 @@ export function createSwarmRuntime({
         }
       }
 
-      const forumState = activeForumStore ? await activeForumStore.read() : { ready: [] };
+      const forumState = activeForumStore ? await activeForumStore.read() : { ready: [], conflicts: [] };
+      const canonUrl = u => String(u || '').split('#')[0].replace(/\/$/, '').toLowerCase();
       const requestedForumSet = new Set(
         forumUrls
           .map(u => {
@@ -3808,8 +3959,48 @@ export function createSwarmRuntime({
         : forumUrls.length > 0
         ? forumState.ready.filter(f => requestedForumSet.has(f.sourceUrl))
         : forumState.ready;
+      const intakeSkipped = [];
+      const conflictUrlSet = new Set();
+      for (const cf of forumState.conflicts || []) {
+        if (!cf?.url) continue;
+        if (forumUrls.length === 0 || requestedForumSet.has(cf.url)) {
+          conflictUrlSet.add(canonUrl(cf.url));
+          intakeSkipped.push({
+            forumUrl: cf.url,
+            reason: cf.status || 'AUTHOR_SOURCE_CHANGED_REVIEW_REQUIRED',
+          });
+        }
+      }
+      if (!adHocOnly && forumUrls.length > 0) {
+        const matchedReadySet = new Set(forumCandidatesRaw.map(f => canonUrl(f.sourceUrl)));
+        for (const reqUrl of requestedForumSet) {
+          const k = canonUrl(reqUrl);
+          if (!matchedReadySet.has(k) && !conflictUrlSet.has(k)) {
+            intakeSkipped.push({
+              forumUrl: reqUrl,
+              reason: 'FORUM_SOURCE_UNAVAILABLE_OR_SKIPPED',
+            });
+          }
+        }
+      }
       const forumCandidates = resolveForumVersions(forumCandidatesRaw, resolvedForumVersionsByUrl);
-      const candidateAuthors = [...forumCandidates, ...adHocAuthors].slice(0, maxCases);
+      const resolvedForumUrlSet = new Set(forumCandidates.map(f => canonUrl(f.sourceUrl)));
+      for (const rawF of forumCandidatesRaw) {
+        if (!resolvedForumUrlSet.has(canonUrl(rawF.sourceUrl))) {
+          intakeSkipped.push({
+            forumUrl: rawF.sourceUrl,
+            reason: 'VERSION_MAP_SKIPPED',
+          });
+        }
+      }
+      const allCandidateAuthors = [...forumCandidates, ...adHocAuthors];
+      const candidateAuthors = allCandidateAuthors.slice(0, maxCases);
+      for (const dropped of allCandidateAuthors.slice(maxCases)) {
+        intakeSkipped.push({
+          forumUrl: dropped.sourceUrl || `urn:zebra-adhoc:${dropped.adHocId || 'unknown'}`,
+          reason: 'MAX_CASES_LIMIT',
+        });
+      }
 
       if (
         autoScoutTechDocs &&
@@ -3874,7 +4065,14 @@ export function createSwarmRuntime({
         { productScope, maxCases }
       );
       ds.batch = built.batch || [];
-      ds.skippedCases = built.skipped || [];
+      const seenSkip = new Set();
+      ds.skippedCases = [...intakeSkipped, ...(built.skipped || [])].filter(item => {
+        const key = `${canonUrl(item?.forumUrl)}|${item?.reason || ''}`;
+        if (seenSkip.has(key)) return false;
+        seenSkip.add(key);
+        return true;
+      });
+      await swarmCtx.store.setMeta(swarmCtx.swarmId, 'skippedCases', ds.skippedCases);
       ds.scoutDone = true;
 
       // Assign deterministic shards of <= 4 cases per verifier-1..v
@@ -4110,6 +4308,36 @@ export function createSwarmRuntime({
         (wRec?.check?.scopeFlags?.length || 0) + (vRec?.check?.scopeFlags?.length || 0),
       linterAdvisories: advisories,
       finalDisposition: adj.finalDisposition,
+      sourceKind: isAdHocSourceUrl(caseItem.forum_url) ? 'DIRECT_TECHDOCS_AUDIT' : 'FORUM',
+      terminalReason: terminalReason || wRec?.terminalReason || vRec?.terminalReason || null,
+      outcomeStatus:
+        adj.finalDisposition === 'UNRESOLVED' &&
+        isTimedOutRetryEntry({
+          terminalReason: terminalReason || wRec?.terminalReason || vRec?.terminalReason || null,
+          gateReason: adj.gateReason,
+        })
+          ? 'TIMED_OUT_RETRY'
+          : adj.finalDisposition === 'UNRESOLVED'
+          ? 'NEEDS_DEVICE_INFO'
+          : adj.finalDisposition,
+      needsRetry:
+        adj.finalDisposition === 'UNRESOLVED' &&
+        isTimedOutRetryEntry({
+          terminalReason: terminalReason || wRec?.terminalReason || vRec?.terminalReason || null,
+          gateReason: adj.gateReason,
+        }),
+      editTier: classifyEditTier(
+        {
+          rootCauseKey: adj.rootCauseKey,
+          terminalReason: terminalReason || wRec?.terminalReason || vRec?.terminalReason || null,
+          gateReason: adj.gateReason,
+        },
+        adj.finalDisposition
+      ),
+      liveStatus: classifyLiveStatus({
+        ...caseItem,
+        effectiveDisposition: adj.finalDisposition,
+      }),
       humanFindApply: adj.finalHumanFindApply,
       answerability: adj.finalAnswerability,
       primaryTheme: adj.primaryTheme,
@@ -4379,7 +4607,7 @@ export function createSwarmRuntime({
       });
 
       if (!res.ok) {
-        const tReason = res.errorCode === 'QUOTA_EXHAUSTED' ? 'QUOTA_EXHAUSTED' : res.errorCode === 'CANCELLED' ? 'CANCELLED' : 'ERROR';
+        const tReason = classifyRuntimeTerminalOutcome(res.errorCode, res.error);
         recordRuntimeError(swarmCtx, {
           memberName: workerName,
           tool: 'llm_turn',
@@ -4389,10 +4617,12 @@ export function createSwarmRuntime({
         cs.terminalFailedCases.add(`worker:${caseItem.id}`);
         cs.pass1Verdicts.set(`worker:${caseItem.id}`, { verdict: null, check: null, terminalReason: tReason });
         setPlanTaskStatus(swarmCtx, `case-${idx + 1}`, 'unresolved', { stopped_reason: tReason });
+        const workerFailLabel =
+          tReason === 'TIMED_OUT_RETRY' ? 'Timed Out / Retry Needed' : `UNRESOLVED (${tReason})`;
         await postSystemMessage(
           swarmCtx,
           'coordinator',
-          `Released ${caseItem.id} (@${workerName}) as UNRESOLVED due to ${tReason}.`,
+          `Released ${caseItem.id} (@${workerName}) as ${workerFailLabel}.`,
           { channel: 'cases' }
         );
       } else if (res.data) {
@@ -4569,7 +4799,7 @@ export function createSwarmRuntime({
         });
 
         if (!res.ok) {
-          const tReason = res.errorCode === 'QUOTA_EXHAUSTED' ? 'QUOTA_EXHAUSTED' : res.errorCode === 'CANCELLED' ? 'CANCELLED' : 'ERROR';
+          const tReason = classifyRuntimeTerminalOutcome(res.errorCode, res.error);
           recordRuntimeError(swarmCtx, {
             memberName: verifierName,
             tool: 'llm_turn',
@@ -4644,9 +4874,22 @@ export function createSwarmRuntime({
     const cs = swarmCtx.caseRuntimeState;
     setPlanTaskStatus(swarmCtx, 'synth-writer', 'running');
     try {
-      const candidates = [...cs.finalCaseEntries.values()].filter(
+      const allCandidates = [...cs.finalCaseEntries.values()].filter(
         c => c.finalDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && isAdjudicableEvidence(c)
       );
+      const candidates = allCandidates.filter(c => !c.proposedRevisionDraft);
+
+      if (allCandidates.length === 0) {
+        cs.writerDone = true;
+        setPlanTaskStatus(swarmCtx, 'synth-writer', 'done');
+        await postSystemMessage(
+          swarmCtx,
+          'writer',
+          '@coordinator Writer skipped LLM drafting (0 documentation review candidates).',
+          { channel: 'main' }
+        );
+        return;
+      }
 
       if (candidates.length === 0) {
         cs.writerDone = true;
@@ -4654,7 +4897,7 @@ export function createSwarmRuntime({
         await postSystemMessage(
           swarmCtx,
           'writer',
-          '@coordinator Writer skipped LLM drafting (0 documentation review candidates).',
+          `@coordinator Writer already verified ${cs.verifiedDraftCount} draft(s); 0 remaining to draft.`,
           { channel: 'main' }
         );
         return;
@@ -4719,31 +4962,48 @@ export function createSwarmRuntime({
         return { retriesNeeded, rejectionMap };
       };
 
-      const pass1Res = await callRoleModelWithLoop({
-        swarmCtx,
-        memberName: 'writer',
-        partitionKey: 'writer',
-        role: 'WRITER',
-        cfg,
-        key,
-        systemPrompt: sys,
-        userPrompt: `Draft edits for confirmed candidates JSON: ${JSON.stringify(buildPayload(candidates))}`,
-        signal,
-        iteration: 0,
-      });
-
-      let retries = candidates;
-      let rejectionMap = {};
-      if (pass1Res.ok && pass1Res.data) {
-        const v1 = verifyAndApply(candidates, pass1Res.data.drafts || []);
-        retries = v1.retriesNeeded;
-        rejectionMap = v1.rejectionMap;
-      } else {
-        for (const c of candidates) rejectionMap[c.id] = pass1Res.errorCode || 'WRITER_LLM_ERROR';
+      // Draft 1 candidate per @writer LLM call with maxTokensOverride=6000 so @writer never truncates at length!
+      const writerMaxTokens = Math.min(8192, Math.max(Number(cfg.maxTokens) || 6000, 6000));
+      let retries = [];
+      const rejectionMap = {};
+      for (const candidate of candidates) {
+        if (signal?.aborted) {
+          rejectionMap[candidate.id] = 'CANCELLED';
+          retries.push(candidate);
+          continue;
+        }
+        const pass1Res = await callRoleModelWithLoop({
+          swarmCtx,
+          memberName: 'writer',
+          partitionKey: 'writer',
+          role: 'WRITER',
+          cfg,
+          key,
+          systemPrompt: sys,
+          userPrompt: `Draft edits for confirmed candidate JSON (return {"drafts":[{...}]} with exactly 1 draft): ${JSON.stringify(buildPayload([candidate]))}`,
+          signal,
+          iteration: 0,
+          maxTokensOverride: writerMaxTokens,
+        });
+        if (pass1Res.ok && pass1Res.data) {
+          const v1 = verifyAndApply([candidate], pass1Res.data.drafts || []);
+          if (v1.retriesNeeded.length > 0) {
+            retries.push(...v1.retriesNeeded);
+            Object.assign(rejectionMap, v1.rejectionMap);
+          }
+        } else {
+          rejectionMap[candidate.id] = pass1Res.errorCode || 'WRITER_LLM_ERROR';
+          retries.push(candidate);
+        }
       }
 
-      // Single targeted retry passing exact rejection reason code!
-      if (retries.length > 0 && !signal?.aborted) {
+      // Single targeted retry per rejected candidate passing exact rejection reason code!
+      const stillRejected = [];
+      for (const retryCandidate of retries) {
+        if (signal?.aborted) {
+          stillRejected.push(retryCandidate);
+          continue;
+        }
         const pass2Res = await callRoleModelWithLoop({
           swarmCtx,
           memberName: 'writer',
@@ -4753,17 +5013,24 @@ export function createSwarmRuntime({
           key,
           systemPrompt: sys,
           userPrompt:
-            `Retry ONLY rejected draft(s). Fix every previousRejectionReason strictly:\n` +
-            JSON.stringify(buildPayload(retries, rejectionMap)),
+            `Retry ONLY this rejected draft. Fix previousRejectionReason strictly (return {"drafts":[{...}]} with exactly 1 draft):\n` +
+            JSON.stringify(buildPayload([retryCandidate], rejectionMap)),
           signal,
           iteration: 1,
+          maxTokensOverride: writerMaxTokens,
         });
         if (pass2Res.ok && pass2Res.data) {
-          const v2 = verifyAndApply(retries, pass2Res.data.drafts || []);
-          retries = v2.retriesNeeded;
-          Object.assign(rejectionMap, v2.rejectionMap);
+          const v2 = verifyAndApply([retryCandidate], pass2Res.data.drafts || []);
+          if (v2.retriesNeeded.length > 0) {
+            stillRejected.push(...v2.retriesNeeded);
+            Object.assign(rejectionMap, v2.rejectionMap);
+          }
+        } else {
+          if (pass2Res.errorCode) rejectionMap[retryCandidate.id] = pass2Res.errorCode;
+          stillRejected.push(retryCandidate);
         }
       }
+      retries = stillRejected;
 
       // Quarantine any drafts failing retry with plain-English explanation
       const formatDraftHoldNote = reasonCode => {
@@ -4778,6 +5045,11 @@ export function createSwarmRuntime({
         }
         return `Draft held: automated verification check did not pass (${sanitizeVisibleDisplayText(reasonCode || 'review required', { raw: false })}).`;
       };
+      const retryIds = new Set(retries.map(q => q.id));
+      cs.quarantinedDrafts = cs.quarantinedDrafts.filter(q => {
+        const entry = cs.finalCaseEntries.get(q.caseId);
+        return !entry?.proposedRevisionDraft && !retryIds.has(q.caseId);
+      });
       for (const qEntry of retries) {
         const reasonCode = rejectionMap[qEntry.id] || 'REJECTED_BY_GATE';
         const plainNote = formatDraftHoldNote(reasonCode);
@@ -4795,7 +5067,7 @@ export function createSwarmRuntime({
       const evidenceSnapshots = [];
       const snapTime = formatLocalTimestamp();
       const baseSeq = swarmCtx.shadow.head_seq || 0;
-      candidates.forEach((cEntry, sIdx) => {
+      allCandidates.forEach((cEntry, sIdx) => {
         if (cEntry.proposedRevisionDraft) {
           const d = cEntry.proposedRevisionDraft;
           evidenceSnapshots.push({
@@ -4895,21 +5167,31 @@ export function createSwarmRuntime({
       cs.writerReport = {
         synthesizedBy: 'SWARM_WRITER_LLM',
         executiveSummary: execSummary,
+        technicalVerificationMeta: buildTechnicalVerificationMeta({
+          primaryModel: swarmCtx.configSnapshot.primary.model,
+          verifierModel: swarmCtx.configSnapshot.verifier.model,
+          isCrossModel: swarmCtx.configSnapshot.isCrossModel,
+        }),
         verifiedDraftCount: cs.verifiedDraftCount,
         quarantinedDrafts: [...cs.quarantinedDrafts],
         generatedAt: new Date().toISOString(),
       };
 
       const patternLines = (patterns.patterns || []).map(
-        p => `- [${p.patternScope}] ${p.rootCauseKey || p.theme}: ${p.independentCaseCount} case(s) (${p.supportingCaseIds.join(', ')})`
+        p =>
+          `- [${p.patternKind === 'TEMPLATE_LINEAGE_SPREAD' ? 'Template Lineage' : p.patternScope === 'NO_PATTERN_ESTABLISHED' ? 'Single Question' : 'Independent Cross-Case'}] ${p.rootCauseLabel || p.themeLabel || p.theme}: ${p.independentCaseCount} questions${p.templateLineageSpread > 0 ? ` (+${p.templateLineageSpread} edition variants)` : ''} (${p.supportingCaseIds.join(', ')})`
       );
       const negLines = (patterns.negativeControls || []).map(
-        nc => `- [Negative Control] ${nc.caseId}: ${nc.edition}`
+        nc => `- [Docs Already Clear] ${nc.caseId}: ${nc.edition}`
+      );
+      const timeoutLines = (patterns.timedOutRetryCases || []).map(
+        tc => `- [Timed Out / Retry Needed] ${tc.caseId}: ${tc.terminalReason}`
       );
       const body = [
-        `Cross-case synthesis: ${patterns.establishedCandidatePatterns} established pattern(s), ${patterns.noChangeCount} negative control(s), ${patterns.unresolvedCount} unresolved.`,
+        `Cross-case pattern check: ${patterns.establishedCandidatePatterns} recurring (${patterns.independentCrossCasePatternCount || 0} independent, ${patterns.templateLineagePatternCount || 0} template lineage), ${patterns.noChangeCount} already clear, ${patterns.needsDeviceInfoCount ?? patterns.unresolvedCount} needing device info, ${patterns.timedOutRetryCount || 0} timed out (retry needed).`,
         ...patternLines,
         ...negLines,
+        ...timeoutLines,
       ].join('\n');
 
       await postSystemMessage(swarmCtx, 'patterns', body, { channel: 'patterns' });
@@ -5480,6 +5762,7 @@ export function createSwarmRuntime({
         writerReport: null,
       },
       runtimeErrors: [],
+      executionSpans: [],
       llmLedger: [],
       rootController: new AbortController(),
       memberControllers: new Map(),
@@ -5648,7 +5931,7 @@ export function createSwarmRuntime({
       const skillCatalogSha256 = await computeSkillCatalogDigest();
       const maxTotalLlmCalls = Math.max(
         12,
-        Math.min(360, Number(budget.maxModelCalls ?? budget.maxTotalLlmCalls) || SWARM_RUNTIME_DEFAULTS.maxTotalLlmCalls)
+        Math.min(480, Number(budget.maxModelCalls ?? budget.maxTotalLlmCalls) || SWARM_RUNTIME_DEFAULTS.maxTotalLlmCalls)
       );
       const maxCoordinatorTurns = Math.max(
         8,
@@ -5852,6 +6135,18 @@ export function createSwarmRuntime({
           await swarmCtx.store.setMeta(swarmId, 'followUpCallsUsed', swarmCtx.budget.followUpCallsUsed);
           await swarmCtx.store.setMeta(swarmId, 'wakeStats', wakeStats);
           await swarmCtx.store.setMeta(swarmId, 'runtimeErrors', swarmCtx.runtimeErrors);
+          await swarmCtx.store.setMeta(
+            swarmId,
+            'executionSpans',
+            Array.isArray(swarmCtx.executionSpans) ? structuredClone(swarmCtx.executionSpans) : []
+          );
+          await swarmCtx.store.setMeta(
+            swarmId,
+            'skippedCases',
+            Array.isArray(swarmCtx.docState.skippedCases)
+              ? structuredClone(swarmCtx.docState.skippedCases)
+              : []
+          );
           await swarmCtx.writeQueue;
         }
 
@@ -5914,6 +6209,11 @@ export function createSwarmRuntime({
             verifiedDraftCount: swarmCtx.caseRuntimeState.verifiedDraftCount,
             quarantinedCount: swarmCtx.caseRuntimeState.quarantinedDrafts.length,
           }),
+          technicalVerificationMeta: buildTechnicalVerificationMeta({
+            primaryModel: cfgPair.primary.model,
+            verifierModel: cfgPair.verifier.model,
+            isCrossModel: cfgPair.isCrossModel,
+          }),
           verifiedDraftCount: swarmCtx.caseRuntimeState.verifiedDraftCount,
           quarantinedDrafts: [...swarmCtx.caseRuntimeState.quarantinedDrafts],
           generatedAt: new Date().toISOString(),
@@ -5933,13 +6233,28 @@ export function createSwarmRuntime({
         await swarmCtx.store.setMeta(swarmId, 'scoutErrors', swarmCtx.docState.scoutErrors);
         await swarmCtx.store.setMeta(swarmId, 'editionMismatches', swarmCtx.docState.editionMismatches);
         await swarmCtx.store.setMeta(swarmId, 'coordinatorLlmCalls', swarmCtx.budget.coordinatorLlmCalls);
+        const persistedSpans = Array.isArray(swarmCtx.executionSpans)
+          ? structuredClone(swarmCtx.executionSpans)
+          : [];
+        const persistedSkipped = Array.isArray(swarmCtx.docState.skippedCases)
+          ? structuredClone(swarmCtx.docState.skippedCases)
+          : [];
+        await swarmCtx.store.setMeta(swarmId, 'executionSpans', persistedSpans);
+        await swarmCtx.store.setMeta(swarmId, 'skippedCases', persistedSkipped);
+        await swarmCtx.store.setMeta(swarmId, 'runtimeErrors', swarmCtx.runtimeErrors);
+        await swarmCtx.store.setMeta(
+          swarmId,
+          'wakeStats',
+          swarmCtx.wakeEngine?.getStats ? swarmCtx.wakeEngine.getStats() : emptyWakeStats()
+        );
         await swarmCtx.store.setMeta(swarmId, 'isCrossModel', cfgPair.isCrossModel);
         await swarmCtx.store.setMeta(swarmId, 'bridgeState', {
           caseLedger: finalizedLedger,
           patterns: finalPatterns,
           writerReport,
           batch: swarmCtx.docState.batch,
-          skippedCases: swarmCtx.docState.skippedCases,
+          skippedCases: persistedSkipped,
+          executionSpans: persistedSpans,
           llmLedger: swarmCtx.llmLedger,
           verifiedByCrossModel: cfgPair.isCrossModel,
           providerSnapshot: cfgPair.primary,
@@ -5980,7 +6295,8 @@ export function createSwarmRuntime({
             executiveSummary: writerReport.executiveSummary,
             writerReport,
             batch: swarmCtx.docState.batch,
-            skippedCases: swarmCtx.docState.skippedCases,
+            skippedCases: persistedSkipped,
+            executionSpans: persistedSpans,
             llmLedger: swarmCtx.llmLedger,
             verifiedByCrossModel: cfgPair.isCrossModel,
             coordinatorLlmCalls: swarmCtx.budget.coordinatorLlmCalls,
@@ -6017,6 +6333,18 @@ export function createSwarmRuntime({
           await swarmCtx.store.setMeta(swarmId, 'followUpCallsUsed', swarmCtx.budget.followUpCallsUsed);
           await swarmCtx.store.setMeta(swarmId, 'wakeStats', wakeStats);
           await swarmCtx.store.setMeta(swarmId, 'runtimeErrors', swarmCtx.runtimeErrors);
+          await swarmCtx.store.setMeta(
+            swarmId,
+            'executionSpans',
+            Array.isArray(swarmCtx.executionSpans) ? structuredClone(swarmCtx.executionSpans) : []
+          );
+          await swarmCtx.store.setMeta(
+            swarmId,
+            'skippedCases',
+            Array.isArray(swarmCtx.docState.skippedCases)
+              ? structuredClone(swarmCtx.docState.skippedCases)
+              : []
+          );
           await swarmCtx.writeQueue;
         } catch {}
       }

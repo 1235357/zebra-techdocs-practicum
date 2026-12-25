@@ -2364,8 +2364,8 @@ export function createHarnessOrchestrator({
           : 1,
         maxModelCalls:
           engine === 'swarm'
-            ? Math.max(12, Math.min(360, Number(budget.maxModelCalls) || 220))
-            : Math.max(4, Math.min(360, Number(budget.maxModelCalls) || 12)),
+            ? Math.max(12, Math.min(480, Number(budget.maxModelCalls) || 220))
+            : Math.max(4, Math.min(480, Number(budget.maxModelCalls) || 12)),
       };
       activeRunId = '__PENDING__';
       try {

@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_extensionName__",
   "short_name": "TechDocs Helper",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "minimum_chrome_version": "120",
   "description": "__MSG_extensionDescription__",
   "author": "Zhentong Ye",

@@ -4,7 +4,7 @@
 
 import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
 
-export const LINT_RULES_VERSION = '0.64.0';
+export const LINT_RULES_VERSION = '0.65.0';
 
 export const ALL_RULE_IDS = Object.freeze([
   'symbol-name-mismatch',

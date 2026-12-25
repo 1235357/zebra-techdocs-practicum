@@ -314,7 +314,7 @@ def build_final_pdf_html() -> str:
   </div>
 
   <h2>6. Optional Reusable Chrome Extension — Cost, Privacy &amp; Upkeep</h2>
-  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.64.0</code>).</p>
+  <p>You do <strong>not</strong> need to install anything to use this report, the 40+ side-by-side diffs, or the Excel workbooks. If Zebra wants to check <em>new</em> public forum posts—or draft doc-cited replies like Section 5—we packaged our workflow into an optional Chrome &amp; Firefox extension (<code>Zebra TechDocs Assistant v0.65.0</code>).</p>
   <table>
     <thead>
       <tr><th style="width:27%">Operational Question</th><th style="width:37%">How It Works</th><th style="width:36%">Cost, Privacy &amp; Upkeep for Zebra</th></tr>
@@ -618,7 +618,7 @@ def build_upgraded_findings_section() -> str:
         '<li><strong>Check the document.</strong> For uploads, the Target URI rule calls the destination a source.<span role="img" aria-label="Upload from the device file to the remote server. Target URI identifies the destination." class="zux-direction-box"><span>Device file<br><strong>Source</strong></span><span aria-hidden="true" class="zux-direction-arrow">→</span><span>Remote server<br><strong>Target URI</strong></span></span> <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Inspect the proposed edit (StageNow 5.4).</a> This edit clarifies the upload direction. It leaves the address format and folder placement unresolved.</li>'
         '<li><strong>Review the decision.</strong> StageNow File Manager: priority documentation correction candidate, approval pending. The current <a href="https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri">5.14 Target URI section</a> describes an upload destination but calls it a source-file URI. <a href="/document-reader/stagenow-filemgr54/index.html#target-uri">Compare the original and proposed wording for StageNow 5.4</a>. Confirm the upload syntax for your version with engineering. No device behavior is verified. <a href="/document-reader/zebra-cases.xlsx" download>Optional: download all case evidence (.xlsx)</a>.</li>'
         '</ol>'
-        '<p><strong>Try a new review locally in Chrome or Firefox:</strong> <code>Zebra TechDocs Assistant v0.64.0</code> runs completely in your browser with no server or database. Open it from the toolbar popup to explore a built-in 6-case Zebra example, run a zero-key Quick Guide Check on any open TechDocs page, or preview a recorded 9-case team audit with an interactive Knowledge Map and before/after wording diffs. Connect a personal Google Gemini or OpenAI API key in Settings only when you want to analyze new public forum posts; every draft reply and suggested wording edit requires human review before use. Chrome Web Store review is pending and external customer deployment is not yet verified.</p>'
+        '<p><strong>Try a new review locally in Chrome or Firefox:</strong> <code>Zebra TechDocs Assistant v0.65.0</code> runs completely in your browser with no server or database. Styled in calm editorial paper (<strong>Sunlit Paper 2.0</strong>, <strong>Forest Ink</strong>, and optional <strong>Midnight Ink</strong>), it opens from the toolbar popup to explore a built-in 6-case Zebra example, run a zero-key Quick Guide Check on any open TechDocs page, or preview a recorded multi-agent team audit with an interactive Knowledge Map. It groups recurring cross-case patterns across independent questions, surfaces developer-vs-official vocabulary mismatches, tags suggested diffs by edit priority (Blocking / Clarity / No Change) with a consolidated Markdown patch bundle export, separates timed-out retries from missing device info, and prints a real 2-page PDF Executive Brief. Connect a personal Google Gemini or OpenAI API key in Settings only when analyzing new public forum posts; every draft reply and suggested edit requires human review before use. Chrome Web Store review is pending and external customer deployment is not yet verified.</p>'
         '</div>'
 
         '<h3 class="subhead-clean">Answers to Zebra\'s practical cost, privacy &amp; maintenance questions</h3>'
@@ -631,10 +631,10 @@ def build_upgraded_findings_section() -> str:
         '</div>'
 
         '<details class="research-detail">'
-        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.64.0)</summary>'
+        '<summary>Extension workspace previews (Zebra TechDocs Assistant v0.65.0)</summary>'
         '<div class="gallery-grid">'
-        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.64.0 Knowledge Map with Quick-Jump selector and inline before/after wording diff"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Knowledge Map &amp; inline wording diffs in Chrome &amp; Firefox:</strong> Opens straight into 6 verified Zebra examples on calm editorial paper, with Quick-Jump navigation and side-by-side before/after wording comparisons directly inside the inspector.</figcaption></figure>'
-        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.64.0 Report and Replies view showing scannable outcome cards, wording diffs, search filters, and reviewer controls"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>Scannable Report &amp; Replies with wording diffs and exports:</strong> Review recurring writing patterns, suggested doc fixes, and ready cited replies side by side, inspect verified source quotes, and export clean HTML, Excel, CSV, Markdown, or print-ready PDF briefs.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-console-topology.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v0.65.0 Knowledge Map with Quick-Jump selector and inline before/after wording diff"><span class="zux-shot-cta">Open full-size Knowledge Map screenshot (new tab)</span></a><figcaption><strong>Knowledge Map &amp; inline wording diffs in Chrome &amp; Firefox:</strong> Opens straight into 6 verified Zebra examples on calm Sunlit Paper 2.0 (with Forest Ink &amp; Midnight Ink display options), Quick-Jump navigation, and side-by-side before/after wording comparisons directly inside the inspector.</figcaption></figure>'
+        '<figure class="shot-card"><a href="/document-reader/harness-analytics-outcome-b.png" target="_blank" rel="noopener" class="zux-shot-link"><img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v0.65.0 Report and Replies view showing recurring writing rules, vocabulary mismatches, Blocking/Clarity diffs, and exports"><span class="zux-shot-cta">Open full-size Report &amp; Replies screenshot (new tab)</span></a><figcaption><strong>Scannable Report &amp; Replies with real patterns, diffs &amp; 2-page PDF Brief:</strong> Review recurring writing rules, developer-vs-official vocabulary checks, Blocking/Clarity wording diffs, and cited replies side by side, then export a consolidated Markdown patch bundle, 14-column CSV/Excel, HTML, or a real 2-page print/PDF Executive Brief.</figcaption></figure>'
         '</div>'
         '</details>'
 
@@ -963,6 +963,23 @@ def append_new_css(css_path: pathlib.Path):
         ".zux-fallback-details{margin-bottom:1.25rem}\n"
         "@media(max-width:640px){.zux-workbench{padding:.9rem}.zux-triage-bar{padding:.85rem}}\n"
         "@media print{.zux-toast,.zux-quick-actions,.zux-checklist-bar,.zux-triage-bar,.zux-card-toolbar,.zux-search-bar,.zux-chip-row,.zux-col-scroll-bar,.zux-box-actions,.zux-row-actions,.zux-workbench{display:none!important}}\n"
+        "\n/* Wave-12 Sunlit Paper 2.0 typography (self-hosted OFL) & CSP-safe extracted quote styles */\n"
+        "/* Newsreader: Copyright 2020 The Newsreader Project Authors (SIL OFL 1.1) */\n"
+        "/* Atkinson Hyperlegible Next/Mono: Copyright 2020-2024 The Atkinson Hyperlegible Project Authors (SIL OFL 1.1) */\n"
+        '@font-face{font-family:"Newsreader";font-style:normal;font-weight:400 700;font-display:swap;src:url("/document-reader/newsreader-normal.woff2") format("woff2")}\n'
+        '@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;src:url("/document-reader/AtkinsonHyperlegibleNext-Variable.woff2") format("woff2")}\n'
+        '@font-face{font-family:"Atkinson Hyperlegible Mono";font-style:normal;font-weight:200 800;font-display:swap;src:url("/document-reader/AtkinsonHyperlegibleMono-Variable.woff2") format("woff2")}\n'
+        ':root{--paper:#fbfaf8;--ink:#181715;--body:#2b2926;--soft:#f5f4f1;--muted:#585653;--accent:#002fa7;--line-strong:#aba9a4;font-family:"Atkinson Hyperlegible Next",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--paper);color:var(--body)}\n'
+        '#findings{--paper:#fbfaf8;--ink:#181715;--soft:#f5f4f1;--muted:#585653;--accent:#002fa7;color:var(--body);font-family:"Atkinson Hyperlegible Next",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}\n'
+        '#findings h1,#findings .report-block h2,#case-table #cases .table-toolbar h2{font-family:"Newsreader",Georgia,"Source Serif 4",serif;color:var(--ink)}\n'
+        'code,pre{font-family:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Consolas,monospace}\n'
+        '.zdoc-c-green{color:#27AE60}\n'
+        '.zdoc-c-orange{color:#FFA500}\n'
+        '.zdoc-c-cyan{color:#45AED6}\n'
+        '.zdoc-c-red{color:#FF0000}\n'
+        '.zdoc-c-ink{color:#030201}\n'
+        '.zdoc-img-h350{height:350px}\n'
+        '.zdoc-w40{width:40%}\n'
     )
     css_path.write_text(css + addition, encoding="utf-8", newline="\n")
 

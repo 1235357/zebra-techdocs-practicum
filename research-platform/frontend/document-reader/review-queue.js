@@ -1879,7 +1879,7 @@
     const h2El = agentSection.querySelector("h2");
     const introEl = agentSection.querySelector(".section-intro");
     if (eyebrowEl) eyebrowEl.textContent = "INTERACTIVE LIVE DEMO \u00b7 NO INSTALL OR AI KEY REQUIRED";
-    if (h2El) h2El.textContent = "See how TechDocs review works \u2014 3 real cases, live checker & v0.64.0 extension";
+    if (h2El) h2El.textContent = "See how TechDocs review works \u2014 3 real cases, live checker & v0.65.0 extension";
     if (introEl) {
       introEl.textContent = "Inspect all three review outcomes side by side on one screen, test your own TechDocs draft in the live diagram checker, or get the optional Chrome & Firefox extension below.";
     }
@@ -2271,7 +2271,7 @@
     workbench.append(topTabs, tourPane, checkerPane, composerPane);
     const extBanner = el("div", { className: "zux-ext-banner" }, [
       el("div", { className: "zux-ext-copy" }, [
-        el("strong", { text: "Zebra TechDocs Assistant v0.64.0 (Chrome & Firefox)" }),
+        el("strong", { text: "Zebra TechDocs Assistant v0.65.0 (Chrome & Firefox)" }),
         el("p", { text: "Optional browser extension with an 8-rule zero-key Quick Guide Check, 6 verified sample cases, interactive 3D Knowledge Map, and side-by-side wording diffs." }),
       ]),
       el("a", {
@@ -2279,7 +2279,7 @@
         href: "https://1235357.github.io/zebra-public-site-archive/extension.html",
         target: "_blank",
         rel: "noopener noreferrer",
-        text: "Get v0.64.0 Extension \u2197",
+        text: "Get v0.65.0 Extension \u2197",
       }),
     ]);
     const staticDetails = el("details", { className: "research-detail zux-fallback-details" }, [

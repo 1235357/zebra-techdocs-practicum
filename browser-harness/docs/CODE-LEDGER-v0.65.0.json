@@ -1,0 +1,167 @@
+{
+  "schema": "zebra-techdocs-code-ledger/v1",
+  "version": "0.65.0",
+  "round": 2,
+  "reviewer": "gf-accept-v65",
+  "reviewed_at": "2026-12-25T03:00:00Z",
+  "visual_verdict": "no_blockers",
+  "code_verdict": "PASS",
+  "summary": "Round 2 re-verification PASS (0 BLOCKER, 0 open MAJOR, 1 residual MINOR on 360px Knowledge Map bottom pill overlap, 3 acknowledged NOTEs). All 3 r1 MAJOR defects (F-01 Knowledge Map 7+1+3+1=12, F-02 DW-LIVE-GETACTIVE amber Cross-Page Match Held + explanation + Copy Draft Reply while EHS 2.8 stays green Verified Control, F-03 EMDK 9.0 lightbox chrome stripped with 0 hits in swarm-recorded-run.mjs and clean diffs in Report + PDF p2) and F-05/F-06/F-07 are resolved and verified pixel-for-pixel. Final deterministic 61-entry CWS & Firefox ZIPs match SHA-256 hashes and SHA256SUMS, 0 forbidden dev tokens, 68/68 pure UTF-8 LF text files, and check_version_parity.py --expected 0.65.0 EXIT=0.",
+  "open_severity_counts": {
+    "BLOCKER": 0,
+    "MAJOR": 0,
+    "MINOR": 1,
+    "NOTE": 3
+  },
+  "historical_r1_severity_counts": {
+    "BLOCKER": 0,
+    "MAJOR": 3,
+    "MINOR": 4,
+    "NOTE": 3
+  },
+  "gate_a_r1_images_inspected": [
+    "v65_ask_desktop_1440.png",
+    "v65_swarm_overview_1440.png",
+    "v65_swarm_overview_forest_1440.png",
+    "v65_swarm_overview_360.png",
+    "v65_swarm_board_1440.png",
+    "v65_knowledge_map_1440.png",
+    "v65_knowledge_map_360.png",
+    "v65_reports_top_1440.png",
+    "v65_reports_mid_1440.png",
+    "v65_reports_bottom_1440.png",
+    "v65_reports_360.png",
+    "v65_pdf_brief_p1.png",
+    "v65_pdf_brief_p2.png",
+    "v65_settings_1440.png",
+    "v65_popup_380.png",
+    "v65_portal_tab4_1440.png"
+  ],
+  "gate_a_r2_images_inspected": [
+    "v65_swarm_overview_1440.png",
+    "v65_knowledge_map_1440.png",
+    "v65_knowledge_map_360.png",
+    "v65_reports_top_1440.png",
+    "v65_reports_mid_1440.png",
+    "v65_reports_bottom_1440.png",
+    "v65_pdf_brief_p1.png",
+    "v65_pdf_brief_p2.png",
+    "v65_settings_1440.png"
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "gate": "Gate A + Gate B",
+      "severity": "MAJOR",
+      "file": "browser-harness/extension/universe-model.mjs:1167",
+      "image_ref": "v65_knowledge_map_1440.png",
+      "summary": "Knowledge Map hub summary now prints 'Checked 12 questions: 7 suggested doc fixes, 1 already clear, 3 needing device or version details, and 1 timed-out check.' (7+1+3+1=12). Verified in both rendered pixels and source.",
+      "status": "resolved"
+    },
+    {
+      "id": "F-02",
+      "gate": "Gate A + Gate B",
+      "severity": "MAJOR",
+      "file": "browser-harness/extension/console-ui.mjs:754,3766-3835",
+      "image_ref": "v65_reports_bottom_1440.png",
+      "summary": "ADHOC-DW-LIVE-GETACTIVE now replaces green 'Verified Control' with amber 'Cross-Page Match Held' + 'Cross-page sibling match held for review' + plain-English explanation ('Target page (getactiveprofile/) shows no defect; an earlier pass pulled text from sibling getscannerstatus/#returnvalues. Held for review rather than claiming a doc defect or clean pass.') and enables 'Copy Draft Reply', while EHS 2.8 retains authentic green 'Verified Control' and blue 'Copy Reply'.",
+      "status": "resolved"
+    },
+    {
+      "id": "F-03",
+      "gate": "Gate A + Gate B",
+      "severity": "MAJOR",
+      "file": "browser-harness/extension/swarm/swarm-recorded-run.mjs; browser-harness/extension/official-document-intake.mjs:11; browser-harness/extension/harness-exporter.mjs:1610-1611",
+      "image_ref": "v65_reports_mid_1440.png; v65_pdf_brief_p2.png",
+      "summary": "All 19 scraped 'Click to enlarge; ESC to exit.' occurrences removed from swarm-recorded-run.mjs (0 hits verified). The 4 'click to enlarge' regex hits inside CWS/Firefox ZIPs are strictly defensive strippers in official-document-intake.mjs:11 and harness-exporter.mjs:1610-1611. EMDK 9.0 Before/After diff renders as clean CMS prose in both Report & Replies and PDF Brief p2.",
+      "status": "resolved"
+    },
+    {
+      "id": "F-04",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "file": "browser-harness/extension/universe-model.mjs; browser-harness/extension/universe-canvas.mjs",
+      "image_ref": "v65_knowledge_map_1440.png (clean); v65_knowledge_map_360.png (bottom edge)",
+      "summary": "Desktop 1440px disambiguates 'DW · Cordova Profile' and 'DW · GetActiveProfile' cleanly (0 duplicate labels). Residual minor on 360px mobile default zoom: 'EHS 2.8 · R...' is still partially overlapped horizontally/vertically by 'DW 15 · GetConfig' near the bottom canvas border (zero horizontal page overflow).",
+      "status": "residual_minor"
+    },
+    {
+      "id": "F-05",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "file": "browser-harness/extension/swarm/swarm-recorded-run.mjs (plan.goal)",
+      "image_ref": "v65_swarm_overview_1440.png",
+      "summary": "Goal card now clarifies '14 public Zebra URLs queued: 12 evaluated, 2 skipped (unavailable/duplicate).' reconciling the 14-Case title with Audits 12/12 and Report & Replies 12. (Minor nuance: skippedCases machine reason is AUTHOR_SOURCE_CHANGED_REVIEW_REQUIRED, slightly more specific than 'unavailable/duplicate'.)",
+      "status": "resolved"
+    },
+    {
+      "id": "F-06",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "file": "browser-harness/extension/harness-exporter.mjs",
+      "image_ref": "v65_pdf_brief_p1.png; v65_pdf_brief_p2.png",
+      "summary": "All 5 PDF p2 diff cards display distinct API headings (GetProfilesList, Windows, GetConfig, GetScannerStatus, EnumerateScanners); EMDK 9.0 After completes cleanly to 'Symbol.MauiEMDK package instead.'; Engineering check links use clean ' · TechDocs' separator; plurals fixed ('2 independent cross-case patterns', '5 verified drafts'); footer reads 'Client-ready stakeholder brief · Local audit edition'; exact 2 balanced pages, 0 mid-word cuts.",
+      "status": "resolved"
+    },
+    {
+      "id": "F-07",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "file": "browser-harness/extension/harness.html; browser-harness/extension/console-ui.mjs; browser-harness/extension/universe-model.mjs",
+      "image_ref": "v65_reports_top_1440.png; v65_settings_1440.png; v65_knowledge_map_1440.png",
+      "summary": "Renamed 'Maximize Table' -> 'Expand Section', '63 Cited Guides' -> '63 Cited Excerpts', and 'EHS 2.8 · remove' -> 'EHS 2.8 · Remove'. Non-blocking r1 aesthetic footnotes (Forest Ink blue Read-Only/@mention chips, Ask defaulting to Sample Study 6 vs 12) remain acceptable.",
+      "status": "resolved"
+    },
+    {
+      "id": "F-08",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "file": "browser-harness/docs/DESIGN-v0.65.0-UNBOXED-REAL-PATTERNS.md (G5); browser-harness/extension/swarm/swarm-recorded-run.mjs",
+      "image_ref": null,
+      "summary": "Honest scope delta vs DESIGN G5 blueprint: shipped verbatim recorded run audits 12 active cases (14 queued, 2 skipped with AUTHOR_SOURCE_CHANGED_REVIEW_REQUIRED), yielding 2 independent recurring patterns (2 cases each, 2/2 drafted, 0 template-lineage inflation), 1 NO_CHANGE control (EHS 2.8), 1 reclassified bleed control (DW-LIVE-GETACTIVE), 3 UNRESOLVED/Needs Device Info, and 1 TIMED_OUT_RETRY (vs G5 target 20 / >=3 / 3 / 2). Zero fabricated metrics.",
+      "status": "ACKNOWLEDGED"
+    },
+    {
+      "id": "F-09",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "file": "browser-harness/extension/{forum-author-intake,official-document-intake,public-document-queue,techdocs-scout,version-label-audit}.mjs; campus-*.mjs; llm-provider.mjs",
+      "image_ref": null,
+      "summary": "extension/ source tree has 6 detached inert <template>.innerHTML lines across 5 files; shipped CWS/Firefox ZIPs contain 5 lines across 4 files (forum-author-intake.mjs:1, official-document-intake.mjs:1, techdocs-scout.mjs:2, version-label-audit.mjs:1; public-document-queue.mjs excluded). Zero inline HTML style='', zero setAttribute('style'), zero insertAdjacentHTML/document.write/eval. Dev campus tokens exist only in excluded dev files: 0 forbidden dev tokens verified in both shipped 61-entry ZIPs.",
+      "status": "ACKNOWLEDGED"
+    },
+    {
+      "id": "F-10",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "file": "research-platform/frontend/document-reader/{eb18,ehs28,sc13}-*.html",
+      "image_ref": null,
+      "summary": "Active portal files index.html (332,346 B) and review-queue.js (121,782 B) have 0 style='', 0 <style>, and 0 .innerHTML. Pre-existing archived snapshot HTML files under document-reader/ retain unchanged static style='' attributes.",
+      "status": "ACKNOWLEDGED"
+    }
+  ],
+  "checks_verified": {
+    "version_parity": "check_version_parity.py --expected 0.65.0 -> EXIT=0",
+    "cws_zip": "techdocs-research-harness-v0.65.0-cws.zip: 61 entries, 846,733 B, sha256=45ee75c345deb0a19213984c369682885ed884f80e6f7aeed4cd69e3afef6f58 (matches SHA256SUMS), 0 forbidden dev tokens, 5 inert <template>.innerHTML lines across 4 files, 0 leaked 'Click to enlarge' prose (2 regex strippers only)",
+    "firefox_zip": "techdocs-research-harness-v0.65.0-firefox.zip: 61 entries, 846,816 B, sha256=91cdae2d4fe7d747723228d0edb2e69cc0b00b26b74fbc5a604b994f87ad0450, 0 forbidden dev tokens, 5 inert <template>.innerHTML lines across 4 files",
+    "encoding_utf8_lf": "68 modified/untracked text files checked: 0 BOM, 0 CRLF/CR, 0 UTF-8 decode errors",
+    "xss_and_inline_style": "extension/: 0 HTML style='', 0 setAttribute('style'), 0 insertAdjacentHTML, 0 document.write, 0 eval/new Function; portal index.html & review-queue.js: 0 style='', 0 <style>, 0 .innerHTML",
+    "css_unbox_budget": "Verified in r1: console.css (12x 1px solid, 2x scroll) + swarm.css (15x 1px solid, 2x scroll) = 27/35 1px-solid, 4/4 scroll regions (PASS)",
+    "design_tokens_v65_test": "Verified in r1: node --test browser-harness/tests/design-tokens-v65.test.mjs -> 5/5 PASS",
+    "canonical_patterns": "Verified in r1: 2 INDEPENDENT_CROSS_CASE patterns (2 cases each, 2/2 drafted, 0 spread); 3 SINGLE_CASE; 0 template-lineage inflation",
+    "answers_detail": "Verified in r1: 1 already clear + 7 doc-fix suggestions + 3 needing device info + 1 timed-out check = 12 (1 ready to send + 7 partial cited replies)",
+    "execution_spans": "Verified in r1: 345 real spans in run.swarmSummary.executionSpans (isCrossModel=false)",
+    "skipped_cases": "Verified in r1: 2 skippedCases (AUTHOR_SOURCE_CHANGED_REVIEW_REQUIRED) surfaced via #skipped-cases-disclosure",
+    "pdf_brief_r2": "Exact 2 balanced pages, distinct API headings across all 5 diffs, clean EMDK 9.0 Before/After, ' · TechDocs' separator, fixed plurals, clean footer, 0 mid-word cuts",
+    "python_preservation_chain": "Verified in r1: REVIEW_MANIFEST.json 806 entries + HARNESS_V065_* across all 3 Python suites",
+    "cited_full_suite_results_from_451": "node --test browser-harness/tests/*.test.mjs: 169/169 PASS (16.50s); research-platform/frontend/*.test.js: 120/120 PASS; Python preservation/inventory: 47/47 OK; Chromium & Portal: 0 console/CSP/4xx/5xx/CJK/overflow errors"
+  },
+  "limitations": [
+    "Full 169 JS / 120 frontend / 47 Python test suites were not re-executed by gf-accept-v65; results cited from #448/#451 alongside direct r1+r2 static, hash, LF, parity, and pixel inspections.",
+    "v0.65.0 ships a verbatim 12-active-case (+2 skipped) live run rather than the 20-case target originally drafted in DESIGN-v0.65.0 G5; no synthetic cases were invented.",
+    "360px Knowledge Map default zoom retains a minor bottom-edge pill overlap between 'EHS 2.8 · R...' and 'DW 15 · GetConfig' (F-04 residual_minor; zero page overflow).",
+    "Single-model execution (nvidia/Qwen3.8-Flash-Next-FP4-Local, isCrossModel=false); independent cross-model verification requires user-configured verifier model.",
+    "developer.zebra.com returns HTTP 403 to headless probes; forum inputs rely on the user-provided/offline public capture backup with zero WAF bypass.",
+    "test_document_reader.py TestClient cannot execute on Windows due to missing os.O_DIRECTORY in research-platform/backend/app.py:162 (runs on Ubuntu CI)."
+  ]
+}

@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [0.65.0] — 2026-12-25
+
+### Added
+- **Wave-12 Unboxed `Sunlit Paper 2.0`, `Forest Ink` & `Midnight Ink` Design System (`extension/tokens/sunlit-paper.json`, `console.css`, `popup.css`, `swarm/swarm.css`, `universe-canvas.mjs`)**: Added companion `Forest Ink` theme (`#f8f9f5`/`#1d3b2a`) alongside `Sunlit Paper 2.0` (light default) and optional `Midnight Ink`; unboxed `console.css` (`62 -> 12` `1px solid`, `7 -> 2` scroll containers, `12 -> 3` `--line-ui` uses) and `swarm.css` (`15` `1px solid`, `2` scroll containers); added distinct `--line-strong` horizontal hairlines vs WCAG 1.4.11 `--line-ui` interactive borders; fixed `360px` Side Panel crush & Knowledge Map label overlap + `380px` popup overflow; standardized English theme labels (`Sunlit Paper 2.0`, `Forest Ink`, `Midnight Ink`).
+- **Real Cross-Case Pattern Synthesis, Fern/Vale/Mintlify Workflows & Honest `TIMED_OUT_RETRY` (`domain-skills.mjs`, `universe-model.mjs`, `swarm-board.mjs`, `swarm-tools.mjs`, `swarm-runtime.mjs`)**: Fixed `synthesizeCrossCasePatterns()` so unkeyed findings never collapse `rootCauseKey` groups; separated `independentCaseCount` from `templateLineageSpread` via `getCanonicalPatternSummary(run)`; added `extractVocabularyMismatches`, `classifyEditTier` (`BLOCKING`/`CLARITY`/`NO_CHANGE`), `classifyLiveStatus`, and `executionSpans`; fixed `Coordinator Posted #0` stats; separated `TIMED_OUT_RETRY` from `NEEDS_DEVICE_INFO` everywhere; bumped `maxModelCalls` ceiling `360 -> 480` across runtime, orchestrator, and UI.
+- **Real 2-Page `window.print()` Executive Brief, 14-Column Exports, Unique Slugs & Calm UI (`harness-exporter.mjs`, `harness.html`, `console-ui.mjs`, `swarm-ui.mjs`)**: Replaced fake alias download with real 2-page `@page { size: letter }` Executive Brief printed via `#print-brief-host`; added consolidated Markdown patch bundle export; extended CSV/XLSX to 14 columns (`Live Status`, `Edit Tier`, `A1:N`); fixed truncated `*-swarm-ru.*` filenames with `buildExportSlug()` (`YYYY-MM-DD-<slug>-<id8>`, last 8 chars); collapsed topbar chrome into `Display ▾` popover, report controls into `Filters`, Swarm hide buttons into `#swarm-btn-toggle-split`, and tool/code outputs into collapsible `.swarm-tool-pill` bubbles; balanced Settings into 2 symmetric columns.
+- **CSP-Clean Live Vercel Portal & Brand Alignment (`research-platform/frontend/document-reader/`, `backend/{app,document_reader}.py`, `build_final_vercel_portal.py`)**: Eliminated all `98` inline `style=""` attributes in `index.html` (`94` active CSP console errors -> `0`), added `/document-reader/favicon.svg` (eliminating initial `/favicon.ico` 404), self-hosted `Newsreader` + `Atkinson Hyperlegible Next/Mono` `.woff2` fonts scoped to `reader_paths` (`font-src 'self'`, keeping global `SECURITY_HEADERS` at `font-src 'none'`), preserved all locked Dec 7 PDF/XLSX/CSV files byte-for-byte, updated Tab 4 & `review-queue.js` copy to plain-English `v0.65.0`, and regenerated `REVIEW_MANIFEST.json`.
+
+---
+
 ## [0.64.0] — 2026-12-24
 
 ### Added

@@ -707,7 +707,7 @@ test('v0.63 end-to-end 10-case sharded blind verifiers (3 shards), wakeStats, 7 
     assert.ok(!res.data.snapshot.messages.some(m => m.channel === 'evidence'));
     assert.ok(!res.data.snapshot.messages.some(m => m.kind === 'post'));
     assert.equal(res.data.runRecord.patterns.establishedCandidatePatterns, 0);
-    assert.match(res.data.runRecord.writerReport.executiveSummary, /Zero cross-case patterns established/);
+    assert.match(res.data.runRecord.writerReport.executiveSummary, /No recurring cross-case pattern reached 2 independent questions/);
 
     // Composite scratchpad populated for sharded verifier
     const sp = await swarmStore.getScratchpad(res.data.swarmId, 'verifier-1::ADHOC-ten-1');
@@ -746,7 +746,7 @@ test('v0.63 end-to-end 10-case sharded blind verifiers (3 shards), wakeStats, 7 
   }
 });
 
-test('v0.63 background.js handles ZEBRA_CAPTURE_ACTIVE_TAB_HTML relay and orchestrator clamps 12..360', async () => {
+test('v0.63 background.js handles ZEBRA_CAPTURE_ACTIVE_TAB_HTML relay and orchestrator clamps 12..480', async () => {
   const bgSrc = fs.readFileSync(path.join(EXT_DIR, 'background.js'), 'utf8');
   assert.ok(bgSrc.includes('ZEBRA_CAPTURE_ACTIVE_TAB_HTML'));
   assert.ok(bgSrc.includes('ACTIVE_TAB_UNAVAILABLE'));
@@ -754,7 +754,7 @@ test('v0.63 background.js handles ZEBRA_CAPTURE_ACTIVE_TAB_HTML relay and orches
   assert.ok(bgSrc.includes('PERMISSION_NEEDED'));
   assert.ok(bgSrc.includes('1500000'));
 
-  // Orchestrator onSwarmCreated sets activeSwarmId synchronously & clamps maxModelCalls 12..360
+  // Orchestrator onSwarmCreated sets activeSwarmId synchronously & clamps maxModelCalls 12..480
   const idb = createMemoryIndexedDB();
   const locks = createMemoryLocks();
   const doc = createMinimalDomDocument();
@@ -797,7 +797,7 @@ test('v0.63 background.js handles ZEBRA_CAPTURE_ACTIVE_TAB_HTML relay and orches
     }),
   });
   assert.equal(seenCreated, true);
-  assert.equal(capturedMaxCalls, 360);
+  assert.equal(capturedMaxCalls, 480);
 
   // harness-run-store strips private DM entries on importRun
   const rs = await openHarnessRunStore(idb);
@@ -1741,8 +1741,8 @@ test('v0.63 kathy-raj pilot fixes: grounded executiveSummary, hard maxCoordinato
       assert.equal(res.data.snapshot.messages.some(m => m.text === 'Blind Pass-1 submitted for ADHOC-truth-1.'), false);
       assert.ok(res.data.snapshot.messages.some(m => m.text.includes('Blind Pass-1 incomplete') && m.text.includes('ADHOC-truth-1')));
       assert.ok((res.data.snapshot.meta.runtimeErrors || []).some(e => e.memberName === 'verifier-1'));
-      // Top-level run.executiveSummary populated with case ID, and grounded summary posted on #main
-      assert.ok(typeof res.data.runRecord.executiveSummary === 'string' && res.data.runRecord.executiveSummary.includes('ADHOC-truth-1'));
+      // Top-level run.executiveSummary populated in plain English (omitting internal case IDs), and grounded summary posted on #main
+      assert.ok(typeof res.data.runRecord.executiveSummary === 'string' && res.data.runRecord.executiveSummary.length > 0 && !res.data.runRecord.executiveSummary.includes('ADHOC-truth-1'));
       assert.equal(res.data.runRecord.executiveSummary, res.data.runRecord.writerReport.executiveSummary);
       assert.ok(res.data.snapshot.messages.some(m => m.text.startsWith('Grounded Run Summary')));
       // Worker's invalid ruleId & INCONSISTENT_ACTION_HFA were rejected before retry
@@ -1758,6 +1758,172 @@ test('v0.63 kathy-raj pilot fixes: grounded executiveSummary, hard maxCoordinato
       forumStore.close();
       auditStore.close();
     }
+  }
+});
+
+test('v0.65.0: per-case @writer maxTokens=6000 batching, persisted executionSpans, and honest skippedCases', async () => {
+  const doc = createMinimalDomDocument();
+  const idb = createMemoryIndexedDB();
+  const officialStore = await openOfficialDocumentStore(idb);
+  const forumStore = await openForumAuthorStore(idb);
+  const auditStore = await openVersionAuditStore(idb);
+  const store = createSwarmStore({ inMemory: true });
+  const dwHtml = `<!doctype html><html><head><title>DataWedge 15.0 GET_SCANNER_STATUS</title></head><body><h1>DataWedge 15.0</h1><h2>Return Values</h2><p>Returns a String of the name of the active DataWedge Profile</p><p>EXTRA NAME: "com.symbol.datawedge.api.RESULT_SCANNER_STATUS"</p><p>EXTRA TYPE [String]: [ ]</p></body></html>`;
+  const missingUrl = 'https://developer.zebra.com/thread/99999';
+  const writerCalls = [];
+  let activeId = '';
+
+  const rt = createSwarmRuntime({
+    store,
+    providerConfig: { ...OPENAI_CFG, maxTokens: 2400 },
+    apiKey: 'sk-v65-writer-test',
+    doc,
+    officialStore,
+    forumStore,
+    auditStore,
+    runtimeOptions: { monitorIntervalMs: 60000, flushDelayMs: 5 },
+    fetchFn: async (u, opts) => {
+      if (String(u).includes('developer.zebra.com')) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      const body = JSON.parse(opts.body);
+      const sys = body.messages[0].content;
+      const lastUser = [...body.messages].reverse().find(m => m.role === 'user')?.content || '';
+      if (sys.includes('You are @coordinator')) {
+        const m = lastUser.match(/Autonomous Swarm Status JSON:\s*(\{[\s\S]*?\})\nRecent wake event/);
+        const st = m ? JSON.parse(m[1]) : null;
+        if (body.messages[body.messages.length - 1]?.role === 'tool' || !st) {
+          return makeToolResp(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+        }
+        if (!st.phaseFlags.scoutDone && !st.members.some(x => x.name === 'scout')) {
+          return makeToolResp(body.model, [{ name: 'swarm', args: { action: 'add', name: 'scout', role: 'scout', channels: ['main', 'intake'], brief: 'Intake' } }]);
+        }
+        if (st.phaseFlags.scoutDone && !st.phaseFlags.docsDone && !st.members.some(x => x.name === 'docs')) {
+          return makeToolResp(body.model, [{ name: 'swarm', args: { action: 'add', name: 'docs', role: 'docs', channels: ['main', 'docs', 'cases'], brief: 'Lint' } }]);
+        }
+        if (st.phaseFlags.docsDone && !st.phaseFlags.casesSpawned) {
+          return makeToolResp(body.model, [
+            { name: 'swarm', args: { action: 'add', name: 'case-1', role: 'worker', workspace: 'share', channels: ['main', 'intake', 'docs', 'cases'], brief: 'Audit 1' } },
+            { name: 'swarm', args: { action: 'add', name: 'case-2', role: 'worker', workspace: 'share', channels: ['main', 'intake', 'docs', 'cases'], brief: 'Audit 2' } },
+            { name: 'swarm', args: { action: 'add', name: 'verifier-1', role: 'verifier', channels: ['main', 'intake', 'docs', 'verify'], brief: 'Verify' } },
+          ]);
+        }
+        if (st.phaseFlags.allCasesAdjudicated && !st.phaseFlags.writerDone && !st.members.some(x => x.name === 'writer')) {
+          return makeToolResp(body.model, [{ name: 'swarm', args: { action: 'add', name: 'writer', role: 'writer', channels: ['main', 'docs', 'cases', 'verify', 'review'], brief: 'Draft' } }]);
+        }
+        if (st.phaseFlags.writerDone && !st.phaseFlags.patternsDone && !st.members.some(x => x.name === 'patterns')) {
+          return makeToolResp(body.model, [{ name: 'swarm', args: { action: 'add', name: 'patterns', role: 'patterns', channels: ['main', 'cases', 'verify', 'review', 'patterns'], brief: 'Patterns' } }]);
+        }
+        if (st.phaseFlags.patternsDone) {
+          return makeToolResp(body.model, [{ name: 'post_message', args: { channel: 'main', text: '[done] v0.65.0 test complete.' } }]);
+        }
+        return makeToolResp(body.model, [{ name: 'swarm_wait', args: { since: 0, mentions_only: true } }]);
+      }
+      if (sys.includes('You are @writer')) {
+        const marker = lastUser.lastIndexOf('): [');
+        const jsonPart = marker >= 0 ? lastUser.slice(marker + 3) : lastUser.slice(lastUser.lastIndexOf('\n[') + 1);
+        const items = JSON.parse(jsonPart);
+        writerCalls.push({ maxTokens: body.max_tokens, count: items.length, ids: items.map(x => x.caseId) });
+        const cid = items[0].caseId;
+        return new Response(
+          JSON.stringify({
+            model: body.model,
+            choices: [{
+              finish_reason: 'stop',
+              message: {
+                content: JSON.stringify({
+                  drafts: [{
+                    caseId: cid,
+                    defectiveEvidenceId: items[0].defectiveEvidenceId,
+                    targetUrl: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/#returnvalues',
+                    sectionHeading: 'Return Values',
+                    originalExcerpt: 'Returns a String of the name of the active DataWedge Profile',
+                    replacementText: 'Returns a String indicating the current scanner status.',
+                    editType: 'FIX_RETURN_DESCRIPTION',
+                    engineeringVerificationQuestion: 'Confirm status string wording on DataWedge 15.0?',
+                  }],
+                }),
+              },
+            }],
+          }),
+          { status: 200 }
+        );
+      }
+      const isVer = sys.includes('You are @verifier-1');
+      const targetIds = isVer
+        ? [lastUser.includes('ADHOC-v65-w2') ? 'ADHOC-v65-w2' : 'ADHOC-v65-w1']
+        : [sys.includes('case-1') ? 'ADHOC-v65-w1' : 'ADHOC-v65-w2'];
+      const submitCalls = targetIds.map(cid => ({
+        name: 'submit_verdict',
+        args: {
+          caseId: cid,
+          payload: {
+            humanFindApply: 'TERMINOLOGY_OR_CONTRACT_CONFLICT',
+            answerability: 'COMPLETE',
+            coreTaskAnswerability: 'COMPLETE',
+            writerAction: 'REVIEW_CANDIDATE',
+            primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+            rootCauseKey: 'copy-pasted-return-mismatch',
+            coreSectionLocated: true,
+            defectiveEvidenceId: 'E1',
+            defectiveAnchor: 'returnvalues',
+            linterResponses: [{ ruleId: 'copy-pasted-return-mismatch', evidenceId: 'E1', verdict: 'CONFIRMED_DEFECT' }],
+            claims: [{
+              id: 'C1',
+              text: 'Return Values mentions active DataWedge Profile for RESULT_SCANNER_STATUS.',
+              citations: [{ evidenceId: 'E1', quote: 'Returns a String of the name of the active DataWedge Profile' }],
+            }],
+          },
+        },
+      }));
+      return makeToolResp(body.model, submitCalls);
+    },
+  });
+
+  try {
+    const res = await rt.startAuditSwarm({
+      goal: 'Verify v0.65.0 writer batching, executionSpans, and skippedCases',
+      explicitConsent: true,
+      autoScoutTechDocs: false,
+      forumUrls: [missingUrl],
+      onSwarmCreated: id => { activeId = id; },
+      snapshotInputs: {
+        officialSnapshots: [{ url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getscannerstatus/', html: dwHtml }],
+      },
+      adHocQuestions: [
+        { id: 'ADHOC-v65-w1', product: 'datawedge', version: '15.0', question: 'What does GET_SCANNER_STATUS return?' },
+        { id: 'ADHOC-v65-w2', product: 'datawedge', version: '15.0', question: 'Verify GET_SCANNER_STATUS return description text.' },
+      ],
+    });
+    assert.equal(res.ok, true, res.error);
+    // 1. Per-case drafting (1 candidate per call) and max_tokens bumped to 6000 even when cfg.maxTokens=2400
+    assert.equal(writerCalls.length, 2, `Expected 2 per-case @writer calls, got ${writerCalls.length}`);
+    for (const wc of writerCalls) {
+      assert.equal(wc.count, 1, 'Each @writer call must draft exactly 1 candidate');
+      assert.equal(wc.maxTokens, 6000, 'Each @writer call must use maxTokens=6000');
+    }
+    // 2. executionSpans persisted to store.getSnapshot().meta AND runRecord.swarmSummary
+    const persistedSnap = await store.getSnapshot(activeId);
+    assert.ok(Array.isArray(persistedSnap.meta.executionSpans) && persistedSnap.meta.executionSpans.length > 0);
+    assert.equal(
+      res.data.runRecord.swarmSummary.executionSpans.length,
+      persistedSnap.meta.executionSpans.length
+    );
+    // 3. Honest skippedCases surfaced when a requested forumUrl cannot be fetched/admitted
+    assert.ok(
+      (persistedSnap.meta.skippedCases || []).some(s => s.forumUrl === missingUrl),
+      `Expected ${missingUrl} in meta.skippedCases`
+    );
+    assert.ok(
+      (res.data.runRecord.skippedCases || []).some(s => s.forumUrl === missingUrl),
+      `Expected ${missingUrl} in runRecord.skippedCases`
+    );
+    assert.equal(res.data.runRecord.writerReport.verifiedDraftCount, 2);
+  } finally {
+    rt.dispose();
+    officialStore.close();
+    forumStore.close();
+    auditStore.close();
   }
 });
 

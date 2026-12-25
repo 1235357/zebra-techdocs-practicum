@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Qingzhi 2.0 (Sunlit Paper 2.0 light) and Midnight Ink 2.0 (dark) canonical Variant A design tokens for Zebra TechDocs Assistant v0.64.0.",
+  "$description": "Sunlit Paper 2.0 (light), Forest Ink (Wave 12), and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v0.65.0.",
   "theme": {
     "light": {
       "$description": "Qingzhi 2.0 (Variant A) — warm cotton archival paper with International Klein Blue and printmaking mineral inks.",
@@ -11,11 +11,11 @@
       },
       "elevated": {
         "$value": "#fffefa",
-        "$description": "Cards, active panel, reading surfaces, modals"
+        "$description": "Elevated paper cards, active panel, reading surfaces, popovers"
       },
       "surface": {
         "$value": "#f5f4f1",
-        "$description": "Sidebars, headers, segmented tracks"
+        "$description": "Quiet strips, sidebars, headers, recessed rows"
       },
       "surface2": {
         "$value": "#ecebe7",
@@ -35,19 +35,23 @@
       },
       "line": {
         "$value": "#c7c4c0",
-        "$description": "Decorative hairlines only (not control borders)"
+        "$description": "Soft structural hairlines only"
       },
       "lineSubtle": {
         "$value": "#d8d6d2",
         "$description": "Row dividers, soft internal rules"
       },
+      "lineStrong": {
+        "$value": "#aba9a4",
+        "$description": "Quiet editorial hairlines (Wave 12 horizontal rules; never used for 4-sided box soup)"
+      },
       "lineUi": {
         "$value": "#85827c",
-        "$description": "Interactive control borders (>= 3.48:1 light, WCAG 1.4.11 PASS)"
+        "$description": "Interactive form input and button borders only (>= 3.48:1 light, WCAG 1.4.11 PASS)"
       },
       "accent": {
         "$value": "#002fa7",
-        "$description": "International Klein Blue CTA, links, active pill, and --status-info"
+        "$description": "International Klein Blue CTA, links, active marker, and --status-info"
       },
       "accentHover": {
         "$value": "#001f75",
@@ -114,8 +118,100 @@
         "$description": "Soft Plum wash"
       }
     },
+    "forest": {
+      "$description": "Forest Ink (Wave 12 Qingzhi 2.0 companion) — cool botanical cotton paper with deep pine ink.",
+      "$type": "color",
+      "sheet": {
+        "$value": "#f8f9f5",
+        "$description": "Primary app canvas (botanical off-white rag)"
+      },
+      "elevated": {
+        "$value": "#fcfdf9",
+        "$description": "Elevated paper cards, active panel, reading surfaces, popovers"
+      },
+      "surface": {
+        "$value": "#eff2ea",
+        "$description": "Quiet strips, sidebars, headers, recessed rows"
+      },
+      "surface2": {
+        "$value": "#e4e9dd",
+        "$description": "Recessed wells, hover tints"
+      },
+      "ink": {
+        "$value": "#1d3b2a",
+        "$description": "Forest Ink display headings and active labels (>= 9.9:1)"
+      },
+      "body": {
+        "$value": "#233c2e",
+        "$description": "Prose body copy (>= 9.5:1 on all forest grounds)"
+      },
+      "muted": {
+        "$value": "#4d5e54",
+        "$description": "Labels, timestamps, meta (>= 5.5:1)"
+      },
+      "line": {
+        "$value": "#c5cdc2",
+        "$description": "Soft structural hairlines only"
+      },
+      "lineSubtle": {
+        "$value": "#d8ded5",
+        "$description": "Row dividers, soft internal rules"
+      },
+      "lineStrong": {
+        "$value": "#9ca89d",
+        "$description": "Quiet editorial hairlines (Wave 12 horizontal rules)"
+      },
+      "lineUi": {
+        "$value": "#6e7f72",
+        "$description": "Interactive form input and button borders only (>= 3.44:1, WCAG 1.4.11 PASS)"
+      },
+      "accent": {
+        "$value": "#1d3b2a",
+        "$description": "Forest Ink single accent CTA, links, active marker"
+      },
+      "accentHover": {
+        "$value": "#13291d",
+        "$description": "Deep Forest Ink hover state"
+      },
+      "accentSoft": {
+        "$value": "#e6ede5",
+        "$description": "Soft botanical pine wash"
+      },
+      "ok": {
+        "$value": "#155e4a",
+        "$description": "Celadon Pine: ready answer, verified"
+      },
+      "okSoft": {
+        "$value": "#e8f2ee",
+        "$description": "Soft Celadon wash"
+      },
+      "danger": {
+        "$value": "#9e3b28",
+        "$description": "Mineral Terracotta: blocking doc fix, error"
+      },
+      "dangerSoft": {
+        "$value": "#f7eeeb",
+        "$description": "Soft Terracotta wash"
+      },
+      "warn": {
+        "$value": "#7d5612",
+        "$description": "Mineral Ochre: needs info, caution"
+      },
+      "warnSoft": {
+        "$value": "#f4efe2",
+        "$description": "Soft Ochre wash"
+      },
+      "neutral": {
+        "$value": "#44514a",
+        "$description": "Botanical Slate: context, metadata"
+      },
+      "neutralSoft": {
+        "$value": "#edf0ec",
+        "$description": "Soft Botanical Slate wash"
+      }
+    },
     "dark": {
-      "$description": "Midnight Ink 2.0 (Variant A) — warm low-glare reading night theme paired with Qingzhi 2.0.",
+      "$description": "Midnight Ink 2.0 (Optional Display mode) — warm low-glare reading night theme paired with Qingzhi 2.0.",
       "$type": "color",
       "sheet": {
         "$value": "#100f0d",
@@ -147,19 +243,23 @@
       },
       "line": {
         "$value": "#393833",
-        "$description": "Decorative hairlines only"
+        "$description": "Soft structural hairlines only"
       },
       "lineSubtle": {
         "$value": "#2f2e2a",
         "$description": "Row dividers, soft internal rules"
       },
+      "lineStrong": {
+        "$value": "#4a4842",
+        "$description": "Quiet editorial hairlines on dark paper"
+      },
       "lineUi": {
         "$value": "#7d7a73",
-        "$description": "Interactive control borders (>= 3.89:1 dark, WCAG 1.4.11 PASS)"
+        "$description": "Interactive form input and button borders only (>= 3.89:1 dark, WCAG 1.4.11 PASS)"
       },
       "accent": {
         "$value": "#8ab0ff",
-        "$description": "Luminous Klein Blue CTA, links, active pill, and --status-info"
+        "$description": "Luminous Klein Blue CTA, links, active marker, and --status-info"
       },
       "accentHover": {
         "$value": "#c2d6ff",

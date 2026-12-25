@@ -291,3 +291,62 @@ test('Uninspected-block counterexample scanner & edition-stripped pattern synthe
   assert.ok(!redacted.includes('MyTopSecretWifi'));
   assert.ok(redacted.includes('12345678'));
 });
+
+test('v0.65.0: synthesizeCrossCasePatterns preserves undrafted converged candidates and tracks draftCoverage', () => {
+  const baseEv = (url, product) => [
+    {
+      id: 'E1',
+      url,
+      product,
+      sourceScope: 'EXACT_EDITION_CANDIDATE',
+      sourceEdition: '15.0',
+      facts: 'Returns a String array of items.',
+    },
+  ];
+  const ledger = [
+    {
+      id: 'C-1',
+      forum_url: 'https://developer.zebra.com/thread/9001',
+      questionSha256: 'hash-9001',
+      edition: 'Reported datawedge 15.0',
+      hasExactEditionEvidence: true,
+      finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
+      primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+      rootCauseKey: 'type-declaration-mismatch',
+      thirdPartyOnly: false,
+      proposedRevisionDraft: null,
+      evidence: baseEv('https://techdocs.zebra.com/datawedge/15-0/guide/api/getprofileslist/#returnvalues', 'datawedge'),
+    },
+    {
+      id: 'C-2',
+      forum_url: 'https://developer.zebra.com/thread/9002',
+      questionSha256: 'hash-9002',
+      edition: 'Reported datawedge 15.0',
+      hasExactEditionEvidence: true,
+      finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
+      primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+      rootCauseKey: 'type-declaration-mismatch',
+      thirdPartyOnly: false,
+      proposedRevisionDraft: null,
+      evidence: baseEv('https://techdocs.zebra.com/datawedge/15-0/guide/api/enumeratescanners/#returnvalues', 'datawedge'),
+    },
+  ];
+
+  const syn0 = synthesizeCrossCasePatterns(ledger, [], { groupByRootCauseKey: true });
+  assert.equal(syn0.establishedCandidatePatterns, 1);
+  assert.equal(syn0.independentCrossCasePatternCount, 1);
+  assert.equal(syn0.patterns[0].patternScope, 'SINGLE_PRODUCT_PATTERN_CANDIDATE');
+  assert.equal(syn0.patterns[0].verifiedDraftCount, 0);
+  assert.equal(syn0.patterns[0].draftCoverage, '0 of 2 drafted');
+
+  ledger[0].proposedRevisionDraft = {
+    targetUrl: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getprofileslist/#returnvalues',
+    originalExcerpt: 'Returns a String array of items.',
+    proposedWording: 'Returns a String[] array of items.',
+    engineeringVerificationQuestion: 'Confirm String[]?',
+  };
+  const syn1 = synthesizeCrossCasePatterns(ledger, [], { groupByRootCauseKey: true });
+  assert.equal(syn1.establishedCandidatePatterns, 1);
+  assert.equal(syn1.patterns[0].verifiedDraftCount, 1);
+  assert.equal(syn1.patterns[0].draftCoverage, '1 of 2 drafted');
+});

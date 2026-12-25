@@ -226,9 +226,13 @@ const SWARM_DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\b(?:scoutDone|docsDone|caseDone|verifierDone|writerDone|patternsDone|WRITER_DONE|PATTERNS_DONE)\b/gi, 'step complete'],
   [/\brun\.writerReport\b/gi, 'full written report'],
   [/\bORIGINAL_EXCERPT_NOT_VERBATIM\b/gi, 'Draft held: quote check mismatch — inspect source excerpt'],
-  [/\bUNRESOLVED\s+due\s+to\s+ERROR\b/gi, 'Needs Device Info (check timed out)'],
-  [/\bUNRESOLVED\s+due\s+to\s+QUOTA_EXHAUSTED\b/gi, 'Paused (AI usage limit reached)'],
-  [/\bUNRESOLVED\s+due\s+to\s+COORDINATOR_TURN_CAP\b/gi, 'Paused (step limit reached)'],
+  [/\bUNRESOLVED\s+due\s+to\s+(?:ERROR|TIMEOUT|TOOL_TIMEOUT|HTTP_TIMEOUT|HTTP_ABORT|ABORT)\b/gi, 'Timed Out / Retry Needed'],
+  [/\bUNRESOLVED\s+due\s+to\s+QUOTA_EXHAUSTED\b/gi, 'Timed Out / Retry Needed (AI usage limit reached)'],
+  [/\bUNRESOLVED\s+due\s+to\s+COORDINATOR_TURN_CAP\b/gi, 'Timed Out / Retry Needed (step limit reached)'],
+  [/\bTIMED_OUT_RETRY\b/gi, 'Timed Out / Retry Needed'],
+  [/\s*\(cross-model verifier:\s*[^)]*\)/gi, ''],
+  [/\bZebra\s+EMC\s+case\(s\)/gi, 'public Zebra questions'],
+  [/\bZebra\s+EMC\b/gi, 'Zebra'],
   [/\brootCauseKey\s*[:=]\s*([a-z0-9-]+)/gi, 'cause: $1'],
   [/\brootCauseKey\b/gi, 'cause category'],
   [/\bdefectiveAnchor\s*[:=]\s*([A-Za-z0-9_#-]+)/gi, 'section "$1"'],
@@ -244,6 +248,7 @@ const SWARM_DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\bapi-casing-mismatch\b/gi, 'API name capitalization mismatch'],
   [/\btrigger-behavior-ambiguity\b/gi, 'trigger behavior ambiguity'],
   [/\bandroid-export-flag-gap\b/gi, 'Android receiver export flag gap'],
+  [/\bmissing-verification-step\b/gi, 'missing verification step'],
   [/\bthird-party-wrapper-only\b/gi, 'third-party plugin or wrapper issue'],
   [/\bdoc-complete-no-defect\b/gi, 'existing guide is complete'],
   [/\binsufficient-evidence\b/gi, 'needs device or version details'],
@@ -331,11 +336,35 @@ function buildPlainMessageSummary(msg) {
   return sanitizeVisibleDisplayText(raw, { raw: false });
 }
 
-export function projectRosterMember(member) {
+export function projectRosterMember(member, messages = null) {
   if (!member || typeof member !== 'object') return member;
   const isCheck = isAutomatedCheckMember(member);
+  let lastPostSeq = Number.isSafeInteger(member.last_post_seq) ? member.last_post_seq : 0;
+  let messageCount = Number.isSafeInteger(member.messageCount)
+    ? member.messageCount
+    : Number.isSafeInteger(member.posted_count)
+    ? member.posted_count
+    : 0;
+  if (Array.isArray(messages) && messages.length > 0 && member.name) {
+    let computedCount = 0;
+    let computedMaxSeq = lastPostSeq;
+    for (const msg of messages) {
+      if (!msg || !isPublicSwarmRecord(msg)) continue;
+      if (msg.agent === member.name) {
+        computedCount += 1;
+        if (Number.isSafeInteger(msg.seq) && msg.seq > computedMaxSeq) {
+          computedMaxSeq = msg.seq;
+        }
+      }
+    }
+    lastPostSeq = computedMaxSeq;
+    messageCount = computedCount;
+  }
   return {
     ...member,
+    last_post_seq: lastPostSeq,
+    messageCount,
+    posted_count: messageCount,
     isAutomatedCheck: isCheck,
     kind: isCheck ? 'check' : 'agent',
   };
@@ -1976,16 +2005,19 @@ export function createSwarmStore({
   function formatSnapshot(raw) {
     if (!raw?.swarm) return null;
     const s = raw.swarm;
+    const rawMsgs = Array.isArray(raw.messages) ? raw.messages : [];
     const members = [...(raw.members || [])]
       .sort((a, b) => {
         if (a.name === 'coordinator') return -1;
         if (b.name === 'coordinator') return 1;
         return a.name.localeCompare(b.name);
       })
-      .map(m => projectRosterMember(m));
-    const messages = [...(raw.messages || [])]
+      .map(m => projectRosterMember(m, rawMsgs));
+    const messages = [...rawMsgs]
       .sort((a, b) => a.seq - b.seq)
       .map(msg => projectBoardMessage(msg, members));
+    const llmAgentCount = members.filter(m => !m.isAutomatedCheck && m.phase !== 'KILLED').length;
+    const automatedCheckCount = members.filter(m => m.isAutomatedCheck && m.phase !== 'KILLED').length;
     const metaObj = {
       channelRegistry: {},
       quotaPauseAnchors: {},
@@ -1995,6 +2027,8 @@ export function createSwarmStore({
     for (const row of raw.metaRows || []) {
       metaObj[row.key] = cloneSafe(row.value);
     }
+    metaObj.llmAgentCount = llmAgentCount;
+    metaObj.automatedCheckCount = automatedCheckCount;
     const linkedRunId = s.linked_run_id || null;
     return {
       anchor: {
@@ -3472,7 +3506,7 @@ export async function importSwarmBundle(
   const writeRes = await store.importSwarmDirect({
     swarmRow,
     messages: validatedMessages,
-    members: repaired.roster.members.map(m => projectRosterMember(m)),
+    members: repaired.roster.members.map(m => projectRosterMember(m, validatedMessages)),
     plan: {
       ...planObj,
       version: planObj.version || 2,

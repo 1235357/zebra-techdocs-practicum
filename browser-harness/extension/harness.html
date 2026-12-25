@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v0.64.0 -->
-<html lang="en" data-theme="klein" data-scheme="system">
+<!-- Zebra TechDocs Assistant v0.65.0 -->
+<html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,28 +14,48 @@
       <div class="topbar-brand">
         <div id="studio-brand-mark" aria-hidden="true"></div>
         <div class="topbar-brand-text">
-          <h1 class="app-title">Zebra TechDocs Assistant</h1>
+          <h1 class="app-title">Zebra TechDocs <em class="brush-accent">Assistant<svg class="brush-underline" viewBox="0 0 120 8" aria-hidden="true"><path d="M2 5.5 Q60 1.5 118 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></em></h1>
           <p class="app-subtitle">Official answers &amp; doc improvement checks</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="topbar-layout-controls" role="group" aria-label="Workspace Text Size and Density">
-          <div class="density-controls" role="group" aria-label="Text Size">
-            <button id="btn-font-smaller" class="btn-sm font-scale-btn" type="button" data-font-scale-choice="90" data-ui-font-scale="0.9" aria-pressed="false" aria-label="Smaller text">A−</button>
-            <button id="btn-font-default" class="btn-sm font-scale-btn btn-primary" type="button" data-font-scale-choice="100" data-ui-font-scale="1" aria-pressed="true" aria-label="Default text size">A</button>
-            <button id="btn-font-larger" class="btn-sm font-scale-btn" type="button" data-font-scale-choice="115" data-ui-font-scale="1.12" aria-pressed="false" aria-label="Larger text">A+</button>
+        <button id="provider-pill" class="pill pill-btn pill-ok" type="button">Local Check Ready</button>
+        <span id="run-status-pill" class="pill" hidden>Ready</span>
+        <div class="display-popover-anchor">
+          <button id="btn-display-popover" class="btn-sm" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="display-popover">Display ▾</button>
+          <div id="display-popover" class="display-popover" role="region" aria-label="Display settings" hidden>
+            <div class="display-popover-group">
+              <span class="display-popover-label">Text Size</span>
+              <div class="topbar-layout-controls" role="group" aria-label="Workspace Text Size and Density">
+                <div class="density-controls" role="group" aria-label="Text Size">
+                  <button id="btn-font-smaller" class="btn-sm font-scale-btn" type="button" data-font-scale-choice="90" data-ui-font-scale="0.9" aria-pressed="false" aria-label="Smaller text">A−</button>
+                  <button id="btn-font-default" class="btn-sm font-scale-btn btn-primary" type="button" data-font-scale-choice="100" data-ui-font-scale="1" aria-pressed="true" aria-label="Default text size">A</button>
+                  <button id="btn-font-larger" class="btn-sm font-scale-btn" type="button" data-font-scale-choice="115" data-ui-font-scale="1.12" aria-pressed="false" aria-label="Larger text">A+</button>
+                </div>
+              </div>
+            </div>
+            <div class="display-popover-group">
+              <label class="display-popover-label" for="select-density">Density</label>
+              <select id="select-density" aria-label="Reading density">
+                <option value="compact">Compact</option>
+                <option value="comfortable" selected>Comfy</option>
+                <option value="detailed">Detailed</option>
+              </select>
+            </div>
+            <div class="display-popover-group">
+              <span class="display-popover-label">Paper Theme</span>
+              <div class="display-popover-row scheme-switch" role="group" aria-label="Color Scheme">
+                <button id="btn-scheme-light" class="scheme-btn btn-sm" type="button" data-scheme-choice="light" aria-pressed="true" data-icon-slot="sun">Sunlit Paper</button>
+                <button id="btn-scheme-forest" class="scheme-btn btn-sm" type="button" data-scheme-choice="forest" aria-pressed="false">Forest Ink</button>
+                <button id="btn-scheme-dark" class="scheme-btn btn-sm" type="button" data-scheme-choice="dark" aria-pressed="false" data-icon-slot="moon">Midnight Ink</button>
+              </div>
+            </div>
+            <div class="display-popover-row">
+              <button id="btn-reset-layout" class="btn-sm" type="button" title="Reset splitters, panels, and text size">Reset Layout</button>
+            </div>
           </div>
-          <label class="sr-only" for="select-density">Density</label>
-          <select id="select-density" aria-label="Reading density">
-            <option value="compact">Compact</option>
-            <option value="comfortable" selected>Comfy</option>
-            <option value="detailed">Detailed</option>
-          </select>
-          <button id="btn-reset-layout" class="btn-sm" type="button" title="Reset splitters, panels, and text size">Reset Layout</button>
         </div>
-        <button id="provider-pill" class="pill pill-btn pill-ok" type="button">Offline Guide Check Ready</button>
-        <span id="run-status-pill" class="pill">Ready</span>
         <button id="btn-open-full-tab" class="btn-sm" type="button">↗ Full Tab</button>
       </div>
     </header>
@@ -89,11 +109,6 @@
                 <span class="eyebrow">Question &amp; Scope</span>
                 <button id="btn-collapse-console-left" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="console-left-col" aria-label="Collapse Ask panel">Collapse</button>
               </div>
-              <ol class="onboarding-steps-strip" aria-label="Quick Start Steps">
-                <li><span class="step-num">1</span>Try No-Key Sample</li>
-                <li><span class="step-num">2</span>Ask or Audit Public Posts</li>
-                <li><span class="step-num">3</span>Optional AI Key in Settings</li>
-              </ol>
               <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
                 <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Answer One Question</button>
                 <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Audit Forum Posts</button>
@@ -114,14 +129,6 @@
 
               <!-- MODE 1: ANSWER ONE QUESTION -->
               <section id="quick-triage-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-single">
-                <div class="field-group">
-                  <div class="sample-header-row">
-                    <span class="field-label">Try a Sample Question</span>
-                    <button id="btn-instant-lint" class="btn-sm" type="button">Quick Guide Check (No Key)</button>
-                  </div>
-                  <div id="quick-triage-samples" class="btn-row"></div>
-                </div>
-
                 <div class="field-row-2col">
                   <div class="field-group">
                     <label class="field-label" for="quick-triage-product">Zebra Product</label>
@@ -146,9 +153,19 @@
 
                 <div class="btn-row sticky-cta-dock">
                   <button id="btn-run-quick-triage" class="btn-primary" type="button">Get Official Answer →</button>
-                  <button id="btn-preview-swarm-sample" class="btn-sm" type="button">Preview 9-Case Team Audit</button>
                   <button id="btn-clear-quick-triage" class="btn-sm" type="button">Clear</button>
                 </div>
+
+                <details id="details-sample-questions" class="sample-disclosure">
+                  <summary>Try a sample question or no-key guide check</summary>
+                  <div class="sample-disclosure-body">
+                    <div id="quick-triage-samples" class="btn-row"></div>
+                    <div class="btn-row">
+                      <button id="btn-instant-lint" class="btn-sm" type="button">Quick Guide Check (No Key)</button>
+                      <button id="btn-preview-swarm-sample" class="btn-sm" type="button">Preview Team Audit</button>
+                    </div>
+                  </div>
+                </details>
               </section>
 
               <!-- MODE 2: AUDIT FORUM POSTS -->
@@ -213,7 +230,7 @@
                       </div>
                       <div class="field-group">
                         <label class="field-label" for="input-max-calls">Max AI Steps</label>
-                        <input id="input-max-calls" type="number" min="12" max="360" value="220">
+                        <input id="input-max-calls" type="number" min="12" max="480" value="220">
                       </div>
                     </div>
 
@@ -466,12 +483,13 @@
           </div>
         </section>
 
-        <!-- VIEW 3: REPORT & REPLIES -->
+        <!-- VIEW 3: REPORT & REPLIES (Kapa.ai + Vale + Fern Customer-First Order) -->
         <section id="view-reports" class="studio-view" data-view="reports" aria-labelledby="heading-patterns-export" hidden>
           <div class="panel" id="reports-summary-panel">
             <div class="panel-head">
-              <h2 id="heading-patterns-export" class="studio-h2">60-Second Summary &amp; Exports</h2>
+              <h2 id="heading-patterns-export" class="studio-h2">Executive Brief &amp; Ready Edits</h2>
               <div class="btn-row">
+                <button id="btn-download-patch-bundle" class="btn-sm" type="button" disabled>Download Consolidated Patch Bundle (.md)</button>
                 <button id="btn-print-pdf-brief" class="btn-primary btn-sm" type="button" disabled>Print / Save PDF Brief</button>
                 <button id="btn-maximize-summary" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
               </div>
@@ -480,34 +498,47 @@
             <div class="btn-row">
               <label class="field-label" for="select-run-history">Saved Analysis:</label>
               <select id="select-run-history"></select>
-              <button id="btn-export-html" class="btn-primary btn-sm" type="button" disabled>Export HTML Report</button>
-              <button id="btn-export-md" class="btn-sm" type="button" disabled>Markdown</button>
-              <button id="btn-export-csv" class="btn-sm" type="button" disabled>CSV</button>
-              <button id="btn-export-xlsx" class="btn-sm" type="button" disabled>Excel</button>
-              <button id="btn-export-json" class="btn-sm" type="button" disabled>JSON</button>
+              <details id="details-more-exports" class="export-menu-details">
+                <summary>More Exports</summary>
+                <div class="export-menu-body">
+                  <button id="btn-export-html" class="btn-sm" type="button" disabled>Full HTML Report</button>
+                  <button id="btn-export-brief-html" class="btn-sm" type="button" disabled>2-Page Brief (.html)</button>
+                  <button id="btn-export-md" class="btn-sm" type="button" disabled>Markdown (.md)</button>
+                  <button id="btn-export-csv" class="btn-sm" type="button" disabled>CSV</button>
+                  <button id="btn-export-xlsx" class="btn-sm" type="button" disabled>Excel (.xlsx)</button>
+                  <button id="btn-export-json" class="btn-sm" type="button" disabled>JSON</button>
+                </div>
+              </details>
             </div>
 
             <details id="details-report-brief" class="advanced-details report-section-details" open>
-              <summary>Executive Summary</summary>
+              <summary>60-Second Executive Brief</summary>
               <div class="advanced-details-body">
                 <div id="editorial-preview-summary" class="exec-brief-host"></div>
               </div>
             </details>
 
-            <details id="details-report-charts" class="advanced-details report-section-details" open>
-              <summary>Visual Breakdown</summary>
+            <details id="details-report-patterns" class="advanced-details report-section-details" open>
+              <summary>Top Recurring Writing Rules</summary>
               <div class="advanced-details-body">
-                <div id="analytics-charts-wrap" class="charts-grid"></div>
+                <div class="btn-row justify-end">
+                  <button id="btn-maximize-patterns" class="btn-sm" type="button" aria-pressed="false">Expand Section</button>
+                </div>
+                <div id="pattern-summary-container"></div>
               </div>
             </details>
 
-            <details id="details-report-patterns" class="advanced-details report-section-details" open>
-              <summary>Writing Patterns</summary>
+            <details id="details-report-vocab" class="advanced-details report-section-details" open>
+              <summary>Vocabulary Mismatches (Developer Term → Official Term)</summary>
               <div class="advanced-details-body">
-                <div class="btn-row justify-end">
-                  <button id="btn-maximize-patterns" class="btn-sm" type="button" aria-pressed="false">Maximize Table</button>
-                </div>
-                <div id="pattern-summary-container"></div>
+                <div id="fern-vocab-container"></div>
+              </div>
+            </details>
+
+            <details id="details-report-charts" class="advanced-details report-section-details">
+              <summary>Visual Breakdown</summary>
+              <div class="advanced-details-body">
+                <div id="analytics-charts-wrap" class="charts-grid"></div>
               </div>
             </details>
 
@@ -521,7 +552,7 @@
 
           <div class="panel" id="cases-panel">
             <div class="panel-head">
-              <h2 id="heading-cases" class="studio-h2">Questions, Ready Replies &amp; Suggested Doc Fixes</h2>
+              <h2 id="heading-cases" class="studio-h2">Ready CMS Diffs, Cited Replies &amp; Follow-Ups</h2>
               <span id="cases-sample-study-pill" class="pill pill-info pill-sample" hidden>Sample Study</span>
             </div>
 
@@ -536,36 +567,41 @@
                 <input id="input-case-search" type="search" placeholder="Search questions, wording, versions…">
                 <button id="btn-clear-case-search" class="btn-sm" type="button" aria-label="Clear search" hidden>×</button>
               </div>
-              <label class="sr-only" for="select-case-sort">Sort questions</label>
-              <select id="select-case-sort" aria-label="Sort questions">
-                <option value="priority" selected>Sort: Priority (Fixes first)</option>
-                <option value="unreviewed">Sort: Unreviewed first</option>
-                <option value="product">Sort: Product (A–Z)</option>
-                <option value="edition">Sort: Version (Newest)</option>
-                <option value="title">Sort: Title (A–Z)</option>
-              </select>
-              <label class="sr-only" for="select-case-page-size">Questions per page</label>
-              <select id="select-case-page-size" aria-label="Questions per page">
-                <option value="5">5 / page</option>
-                <option value="10" selected>10 / page</option>
-                <option value="25">25 / page</option>
-                <option value="all">All</option>
-              </select>
-            </div>
-
-            <div class="btn-row">
-              <div id="case-filter-bar" class="btn-row" role="group" aria-label="Filter questions">
-                <button class="btn-sm btn-primary" type="button" data-case-filter="ALL">All Questions</button>
-                <button class="btn-sm" type="button" data-case-filter="DOCUMENTATION_REVIEW_CANDIDATE">Suggested Doc Fixes</button>
-                <button class="btn-sm" type="button" data-case-filter="NO_CHANGE_CANDIDATE">Docs Already Clear</button>
+              <div id="case-filter-bar" class="btn-row" role="group" aria-label="Filter by edit tier">
+                <button class="btn-sm btn-primary" type="button" data-case-filter="ALL">All</button>
+                <button class="btn-sm" type="button" data-case-filter="TIER_BLOCKING">Blocking</button>
+                <button class="btn-sm" type="button" data-case-filter="TIER_CLARITY">Clarity</button>
+                <button class="btn-sm" type="button" data-case-filter="NO_CHANGE_CANDIDATE">No Change</button>
                 <button class="btn-sm" type="button" data-case-filter="UNRESOLVED">Needs Device Info</button>
+                <button class="btn-sm" type="button" data-case-filter="TIMED_OUT_RETRY">Timed Out</button>
               </div>
-              <span id="cases-pagination-info" class="mono-val">0 questions · Page 1/1</span>
-              <button id="btn-prev-page" class="btn-sm" type="button" disabled>Prev</button>
-              <button id="btn-next-page" class="btn-sm" type="button" disabled>Next</button>
+              <button id="btn-toggle-filters" class="btn-sm" type="button" aria-expanded="false" aria-controls="filters-popover">Filters</button>
             </div>
 
-            <div id="case-facet-row" class="btn-row facet-row" aria-label="Additional filters" hidden></div>
+            <div id="filters-popover" class="filters-popover" hidden>
+              <div class="btn-row">
+                <label class="field-label" for="select-case-sort">Sort</label>
+                <select id="select-case-sort" aria-label="Sort questions">
+                  <option value="priority" selected>Priority (Blocking first)</option>
+                  <option value="unreviewed">Unreviewed first</option>
+                  <option value="product">Product (A–Z)</option>
+                  <option value="edition">Version (Newest)</option>
+                  <option value="title">Title (A–Z)</option>
+                </select>
+                <label class="field-label" for="select-case-page-size">Per page</label>
+                <select id="select-case-page-size" aria-label="Questions per page">
+                  <option value="5">5 / page</option>
+                  <option value="10" selected>10 / page</option>
+                  <option value="25">25 / page</option>
+                  <option value="all">All</option>
+                </select>
+                <span id="cases-pagination-info" class="mono-val">0 questions · Page 1/1</span>
+                <button id="btn-prev-page" class="btn-sm" type="button" disabled>Prev</button>
+                <button id="btn-next-page" class="btn-sm" type="button" disabled>Next</button>
+              </div>
+              <div id="case-facet-row" class="btn-row facet-row" aria-label="Additional filters" hidden></div>
+            </div>
+
             <div id="cases-advisory-note" class="muted" hidden></div>
 
             <div id="batch-action-bar" class="batch-action-bar" role="region" aria-label="Batch review actions" hidden>
@@ -582,7 +618,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4: SETTINGS -->
+        <!-- VIEW 4: SETTINGS (Balanced 2-Column Layout, Verifier demoted to Advanced) -->
         <section id="view-settings" class="studio-view" data-view="settings" aria-labelledby="heading-settings-ai" hidden>
           <div class="settings-grid">
             <!-- CARD 1: AI MODEL CONNECTION -->
@@ -601,7 +637,7 @@
               </div>
 
               <p class="muted settings-local-note">
-                Runs 100% locally in your browser ($0/month hosting). Quick Guide Check works offline with no API key; personal Gemini or OpenAI keys stay in temporary browser memory only.
+                Runs locally in your browser ($0/month hosting). Personal Gemini or OpenAI keys stay in temporary browser memory only.
               </p>
 
               <div class="field-group">
@@ -640,111 +676,70 @@
                   </div>
                 </div>
               </details>
-            </div>
 
-            <!-- CARD 2: INDEPENDENT VERIFIER MODEL -->
-            <div class="panel" id="settings-verifier-card">
-              <div class="panel-head">
-                <h2 id="heading-settings-verifier" class="studio-h2">Independent Verifier Model</h2>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="select-verifier-preset">Verifier Provider</label>
-                <select id="select-verifier-preset">
-                  <option value="same_as_primary" selected>Same as Primary Model</option>
-                  <option value="google_gemini">Google Gemini (Cross-Model Check)</option>
-                  <option value="openai_api">OpenAI (GPT)</option>
-                  <option value="custom_openai">Custom Compatible Endpoint</option>
-                </select>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="input-verifier-api-key">Verifier API Key (Browser Memory Only)</label>
-                <input id="input-verifier-api-key" type="password" placeholder="Optional; leave blank to reuse same-origin primary key">
-              </div>
-
-              <details id="details-verifier-endpoint" class="advanced-details">
-                <summary>Academic / Custom Verifier Endpoint</summary>
+              <details id="details-verifier-advanced" class="advanced-details">
+                <summary>Advanced: Independent Verifier Model</summary>
                 <div class="advanced-details-body">
                   <div class="field-group">
-                    <label class="field-label" for="input-verifier-base-url">Verifier Base URL</label>
-                    <input id="input-verifier-base-url" type="url" aria-describedby="err-verifier-base-url" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
-                    <div id="err-verifier-base-url" class="field-error-text" hidden></div>
+                    <label class="field-label" for="select-verifier-preset">Verifier Provider</label>
+                    <select id="select-verifier-preset">
+                      <option value="same_as_primary" selected>Same as Primary Model</option>
+                      <option value="google_gemini">Google Gemini (Cross-Model Check)</option>
+                      <option value="openai_api">OpenAI (GPT)</option>
+                      <option value="custom_openai">Custom Compatible Endpoint</option>
+                    </select>
                   </div>
+
                   <div class="field-group">
-                    <label class="field-label" for="input-verifier-model-id">Verifier Model Name</label>
-                    <input id="input-verifier-model-id" type="text" aria-describedby="err-verifier-model-id" placeholder="e.g. gemini-2.5-flash">
-                    <div id="err-verifier-model-id" class="field-error-text" hidden></div>
+                    <label class="field-label" for="input-verifier-api-key">Verifier API Key (Browser Memory Only)</label>
+                    <input id="input-verifier-api-key" type="password" placeholder="Optional; leave blank to reuse same-origin primary key">
                   </div>
+
+                  <details id="details-verifier-endpoint" class="advanced-details">
+                    <summary>Academic / Custom Verifier Endpoint</summary>
+                    <div class="advanced-details-body">
+                      <div class="field-group">
+                        <label class="field-label" for="input-verifier-base-url">Verifier Base URL</label>
+                        <input id="input-verifier-base-url" type="url" aria-describedby="err-verifier-base-url" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
+                        <div id="err-verifier-base-url" class="field-error-text" hidden></div>
+                      </div>
+                      <div class="field-group">
+                        <label class="field-label" for="input-verifier-model-id">Verifier Model Name</label>
+                        <input id="input-verifier-model-id" type="text" aria-describedby="err-verifier-model-id" placeholder="e.g. gemini-2.5-flash">
+                        <div id="err-verifier-model-id" class="field-error-text" hidden></div>
+                      </div>
+                    </div>
+                  </details>
+
+                  <p class="muted">Used by independent reviewers in Swarm runs to prevent self-confirming checks. Keys stay strictly on the matching endpoint origin.</p>
                 </div>
               </details>
-
-              <p class="muted">Used by independent reviewers in Swarm runs to prevent self-confirming checks. Keys are sent strictly to the matching endpoint origin.</p>
             </div>
 
-            <!-- CARD 3: APPEARANCE -->
-            <div class="panel" id="settings-appearance-card">
+            <!-- CARD 2: LOCAL STORAGE & BACKUP -->
+            <div class="panel" id="settings-storage-card">
               <div class="panel-head">
-                <h2 class="studio-h2">Appearance</h2>
+                <h2 class="studio-h2">Local Storage &amp; Backup</h2>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.65.0</span>
               </div>
 
-              <div class="field-group">
-                <span class="field-label">Display Mode</span>
-                <div class="scheme-switch" role="group" aria-label="Color Scheme">
-                  <button id="btn-scheme-system" class="scheme-btn" type="button" data-scheme-choice="system" aria-pressed="true">Match System</button>
-                  <button id="btn-scheme-light" class="scheme-btn" type="button" data-scheme-choice="light" aria-pressed="false" data-icon-slot="sun">Clear Paper (Light)</button>
-                  <button id="btn-scheme-dark" class="scheme-btn" type="button" data-scheme-choice="dark" aria-pressed="false" data-icon-slot="moon">Night Ink (Dark)</button>
-                </div>
+              <p class="muted">
+                Captured questions, official TechDocs guides, and saved analyses stay strictly inside local browser storage ($0/month server cost). Adjust text size, density, paper theme, or layout reset from the topbar <strong>Display ▾</strong> menu.
+              </p>
+
+              <div class="btn-row">
+                <span id="workspace-counts-pill" class="pill">0 Stored Sources</span>
               </div>
 
-              <div class="field-group">
-                <span class="field-label">Accent Color</span>
-                <div class="theme-swatches" role="group" aria-label="Accent Theme">
-                  <button class="swatch-btn" type="button" data-theme-choice="klein" aria-pressed="true">
-                    <span class="swatch-dot swatch-dot-klein" aria-hidden="true"></span>Klein Blue
-                  </button>
-                  <button class="swatch-btn" type="button" data-theme-choice="terracotta" aria-pressed="false">
-                    <span class="swatch-dot swatch-dot-terracotta" aria-hidden="true"></span>Terracotta
-                  </button>
-                  <button class="swatch-btn" type="button" data-theme-choice="celadon" aria-pressed="false">
-                    <span class="swatch-dot swatch-dot-celadon" aria-hidden="true"></span>Celadon Pine
-                  </button>
-                  <button class="swatch-btn" type="button" data-theme-choice="ochre" aria-pressed="false">
-                    <span class="swatch-dot swatch-dot-ochre" aria-hidden="true"></span>Mineral Ochre
-                  </button>
-                </div>
+              <div class="btn-row">
+                <button id="btn-check-storage" type="button">Check Browser Storage</button>
+                <button id="btn-export-bundle" class="btn-primary" type="button">Export Backup (.json)</button>
+                <button id="btn-import-bundle" type="button">Import Backup (.json)</button>
+                <input id="file-import-bundle" type="file" accept=".json,application/json" hidden>
               </div>
 
-              <div class="field-group">
-                <span class="field-label">Workspace Layout</span>
-                <button id="btn-settings-reset-layout" class="btn-sm" type="button">Reset Layout</button>
-              </div>
+              <div id="storage-status-box" class="alert-box">Click "Check Browser Storage" to inspect local storage usage and saved items.</div>
             </div>
-          </div>
-
-          <!-- CARD 3: LOCAL STORAGE & BACKUP -->
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-              <span id="app-version-note" class="muted">Zebra TechDocs Assistant v0.64.0</span>
-            </div>
-
-            <p class="muted">
-              All captured questions, official TechDocs guides, and saved analyses stay strictly inside local browser storage ($0/month server cost). Your API key stays in temporary browser memory and clears when you close the browser.
-            </p>
-
-            <div class="btn-row">
-              <span id="workspace-counts-pill" class="pill">0 Forum Posts · 0 Official Guides (0 Held for Version Check)</span>
-            </div>
-
-            <div class="btn-row">
-              <button id="btn-check-storage" type="button">Check Browser Storage</button>
-              <button id="btn-export-bundle" class="btn-primary" type="button">Export Backup (.json)</button>
-              <button id="btn-import-bundle" type="button">Import Backup (.json)</button>
-              <input id="file-import-bundle" type="file" accept=".json,application/json" hidden>
-            </div>
-
-            <div id="storage-status-box" class="alert-box">Click "Check Browser Storage" to inspect local storage usage and saved items.</div>
           </div>
 
           <!-- CARD 4: COLLAPSED ADVANCED DIAGNOSTICS -->
@@ -789,6 +784,8 @@
       </div>
     </main>
   </div>
+
+  <div id="print-brief-host" class="print-brief-host" aria-hidden="true" hidden></div>
 
   <div id="universe-hover-card" class="sky-hover-card" hidden aria-hidden="true"></div>
 

@@ -6,9 +6,15 @@
 import { csvCell } from './client-export.js';
 import {
   CANONICAL_DRAFT_PREFIX,
+  buildVocabularyMismatchTable,
+  classifyEditTier,
+  classifyLiveStatus,
   computeEffectiveCaseDisposition,
+  extractVocabularyMismatches,
+  getCanonicalPatternSummary,
   isAdHocSourceUrl,
   isAdjudicableEvidence,
+  isTimedOutRetryEntry,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
 import {
@@ -19,6 +25,15 @@ import {
   formatPlainVerificationNote,
   sanitizeVisibleDisplayText,
 } from './universe-model.mjs';
+
+export {
+  buildVocabularyMismatchTable,
+  classifyEditTier,
+  classifyLiveStatus,
+  extractVocabularyMismatches,
+  getCanonicalPatternSummary,
+  isTimedOutRetryEntry,
+};
 
 export const CLIENT_CSV_COLUMNS = Object.freeze([
   'Question Title',
@@ -33,7 +48,89 @@ export const CLIENT_CSV_COLUMNS = Object.freeze([
   'Official TechDocs Link',
   'Forum Post Link',
   'Review Status',
+  'Live Status',
+  'Edit Tier',
 ]);
+
+const LIVE_STATUS_LABELS = Object.freeze({
+  LIVE_BROKEN: 'Live — Needs Fix',
+  FIXED_LIVE: 'Fixed Live',
+  ARCHIVE_STUB: 'Archive / Redirect Stub',
+  CONTROL: 'Clean Control',
+  UNKNOWN: 'Unchecked',
+});
+
+const EDIT_TIER_LABELS = Object.freeze({
+  BLOCKING: 'Blocking',
+  CLARITY: 'Clarity',
+  NO_CHANGE: 'No Change',
+});
+
+export function formatHumanLiveStatus(status) {
+  return LIVE_STATUS_LABELS[String(status || '').trim().toUpperCase()] || 'Unchecked';
+}
+
+export function formatHumanEditTier(tier) {
+  return EDIT_TIER_LABELS[String(tier || '').trim().toUpperCase()] || 'No Change';
+}
+
+function stripInternalHashIds(rawText) {
+  return String(rawText ?? '')
+    .replace(/\bADHOC-REAL-[A-Za-z0-9_-]+\b/gi, '')
+    .replace(/\bADHOC-[A-Za-z0-9_-]+\b/gi, '')
+    .replace(/\bF-[0-9a-f]{6,}\b/gi, '')
+    .replace(/\bswarm-run-[0-9a-f-]{8,}\b/gi, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+function formatDeveloperFacingReply({ cleanAnswer, editionDisplay, safeLink, missingContext, eff, timedOut, answerability }) {
+  if (timedOut) {
+    return 'Retry needed: this automated check timed out before confirming exact-version official guidance.';
+  }
+  if (eff?.effectiveDisposition === 'UNRESOLVED' || answerability === 'INSUFFICIENT') {
+    const ask = sanitizeVisibleDisplayText(missingContext || 'device model, OS build, and product version');
+    return `Hi — to give you exact steps, could you confirm your ${ask}?`;
+  }
+  let body = sanitizeVisibleDisplayText(cleanAnswer || '');
+  // Rewrite writer-internal phrasing into direct developer-facing reply copy
+  body = body
+    .replace(/^This\s+TechDocs\s+page\s+has\s+a\s+bug[:.,]?\s*/i, '')
+    .replace(/^Documentation\s+review\s+candidate[:.,]?\s*/i, '')
+    .replace(/^Suggested\s+doc\s+fix[:.,]?\s*/i, '')
+    .trim();
+  if (!body) {
+    body = `Check the official ${editionDisplay || 'Zebra TechDocs'} section linked below for the verified procedure.`;
+  }
+  const hasEdition = editionDisplay && body.toLowerCase().includes(editionDisplay.toLowerCase());
+  const framed =
+    /^hi\b|^to\s+(?:fix|resolve|configure|check|use)\b|^on\s+/i.test(body)
+      ? body
+      : hasEdition
+      ? `To resolve this, ${body.charAt(0).toLowerCase()}${body.slice(1)}`
+      : `To resolve this on ${editionDisplay || 'your Zebra version'}, ${body.charAt(0).toLowerCase()}${body.slice(1)}`;
+  if (!safeLink || framed.includes(safeLink)) return framed;
+  return `${framed} (Official guide: ${safeLink})`;
+}
+
+export function buildExportSlug(run, { fallbackTopic = 'zebra-techdocs-audit' } = {}) {
+  const dateSource = run?.createdAt || run?.updatedAt || new Date().toISOString();
+  const parsedDate = new Date(dateSource);
+  const datePrefix = Number.isFinite(parsedDate.getTime())
+    ? parsedDate.toISOString().slice(0, 10)
+    : new Date().toISOString().slice(0, 10);
+  const rawGoal = String(run?.goal || fallbackTopic)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28)
+    .replace(/-+$/g, '');
+  const topicSlug = rawGoal || fallbackTopic;
+  const rawId = String(run?.runId || run?.swarmSummary?.swarmId || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  const id8 = rawId.length >= 8 ? rawId.slice(-8) : (rawId || 'localrun').padStart(8, '0').slice(-8);
+  return `${datePrefix}-${topicSlug}-${id8}`;
+}
 
 const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const NS_REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
@@ -209,7 +306,10 @@ function stripDraftPrefix(text) {
   return s.replace(/^\[DRAFT[^\]]*\]\s*/i, '').trim();
 }
 
-function formatPlainReviewStatus(eff) {
+function formatPlainReviewStatus(eff, timedOut = false) {
+  if (timedOut) {
+    return 'Timed Out — Retry Needed';
+  }
   if (eff?.humanReviewed) {
     const map = {
       APPROVE_CANDIDATE: 'Reviewer Approved',
@@ -251,7 +351,11 @@ function buildClientMatrixRows(run) {
 
   return ledger.map(c => {
     const eff = computeEffectiveCaseDisposition(c, humanReviews);
-    const disp = formatHumanDisposition(eff.effectiveDisposition);
+    const timedOut = eff.effectiveDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c);
+    const effectiveDispKey = timedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition;
+    const disp = formatHumanDisposition(effectiveDispKey);
+    const liveStatus = classifyLiveStatus({ ...c, effectiveDisposition: eff.effectiveDisposition });
+    const editTier = classifyEditTier(c, effectiveDispKey);
     const draftTargetClean = String(c.proposedRevisionDraft?.targetUrl || '').split('#')[0];
     const validCitations = (c.verifiedClaims || []).flatMap(vc =>
       (vc.citations || []).filter(cit => cit.valid)
@@ -274,7 +378,7 @@ function buildClientMatrixRows(run) {
     const isAdHoc = isAdHocSourceUrl(c.forum_url);
 
     const questionTitle = sanitizeVisibleDisplayText(
-      c.title || (isAdHoc ? 'Single Question' : 'Public Developer Question')
+      c.title || (isAdHoc ? 'Direct TechDocs Audit' : 'Public Developer Question')
     ).slice(0, 180);
 
     const rawEdition = String(c.edition || '').trim();
@@ -287,8 +391,15 @@ function buildClientMatrixRows(run) {
     const recurringPattern = patternByCaseId.get(c.id) || 'Single question';
 
     const causeParts = [];
-    if (c.writerGuidance) causeParts.push(sanitizeVisibleDisplayText(c.writerGuidance));
-    else if (c.gateReason) causeParts.push(formatPlainVerificationNote(c.gateReason));
+    if (timedOut) {
+      causeParts.push(
+        `AI worker check timed out or hit a runtime limit (${sanitizeVisibleDisplayText(c.terminalReason || 'ERROR')}) — retry this case rather than asking the developer for device info.`
+      );
+    } else if (c.writerGuidance) {
+      causeParts.push(sanitizeVisibleDisplayText(c.writerGuidance));
+    } else if (c.gateReason) {
+      causeParts.push(formatPlainVerificationNote(c.gateReason));
+    }
     if (c.proposedRevisionDraft?.nonCausalityNote) {
       causeParts.push(sanitizeVisibleDisplayText(c.proposedRevisionDraft.nonCausalityNote));
     }
@@ -296,7 +407,7 @@ function buildClientMatrixRows(run) {
     if (c.archiveRedirectNotice) {
       causeParts.push('Note: Live browsers redirect this version to the TechDocs archive site.');
     }
-    if (c.missingContext) {
+    if (!timedOut && c.missingContext) {
       causeParts.push(`Context to confirm: ${sanitizeVisibleDisplayText(c.missingContext)}`);
     }
     const plainCause = causeParts.filter(Boolean).join(' ') || disp.shortAction;
@@ -314,6 +425,8 @@ function buildClientMatrixRows(run) {
           : heldDraftNote || 'Draft held — inspect official source section before editing.'
         : eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE'
         ? 'No documentation change needed — current TechDocs page already covers this question.'
+        : timedOut
+        ? 'Retry this automated check before deciding whether a doc edit is needed.'
         : `Confirm device or version details first: ${sanitizeVisibleDisplayText(c.missingContext || disp.shortAction)}`;
 
     const beforeExcerpt = c.proposedRevisionDraft?.originalExcerpt
@@ -324,13 +437,15 @@ function buildClientMatrixRows(run) {
       ? sanitizeVisibleDisplayText(String(primaryEv.facts).slice(0, 320))
       : '';
 
-    const cleanAnswer = sanitizeVisibleDisplayText(c.cautiousAnswer || '');
-    const readyForumReply =
-      eff.effectiveDisposition !== 'UNRESOLVED' && c.answerability !== 'INSUFFICIENT' && cleanAnswer
-        ? safeLink
-          ? `${cleanAnswer} (Official guide: ${safeLink})`
-          : cleanAnswer
-        : cleanAnswer || `Ask the developer to confirm: ${sanitizeVisibleDisplayText(c.missingContext || 'device model, OS build, and product version')}.`;
+    const readyForumReply = formatDeveloperFacingReply({
+      cleanAnswer: c.cautiousAnswer || '',
+      editionDisplay,
+      safeLink,
+      missingContext: c.missingContext,
+      eff,
+      timedOut,
+      answerability: c.answerability,
+    });
 
     const engineeringQuestion = c.proposedRevisionDraft?.engineeringVerificationQuestion
       ? sanitizeVisibleDisplayText(c.proposedRevisionDraft.engineeringVerificationQuestion)
@@ -338,12 +453,17 @@ function buildClientMatrixRows(run) {
       ? 'Please review the cited official section with engineering before publishing wording changes.'
       : '';
 
-    const forumPostLink = isAdHoc ? '' : c.forum_url || '';
-    const reviewStatus = formatPlainReviewStatus(eff);
+    const forumPostLink = isAdHoc
+      ? 'Direct TechDocs Audit'
+      : String(c.forum_url || '').trim() || 'Direct TechDocs Audit';
+    const reviewStatus = formatPlainReviewStatus(eff, timedOut);
 
     return {
       caseId: c.id,
       safeLink,
+      liveStatus,
+      editTier,
+      outcomeStatus: timedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition === 'UNRESOLVED' ? 'NEEDS_DEVICE_INFO' : eff.effectiveDisposition,
       cells: [
         questionTitle,
         editionDisplay,
@@ -357,6 +477,8 @@ function buildClientMatrixRows(run) {
         safeLink || 'No verified exact-edition TechDocs link',
         forumPostLink,
         reviewStatus,
+        formatHumanLiveStatus(liveStatus),
+        formatHumanEditTier(editTier),
       ],
     };
   });
@@ -485,20 +607,26 @@ export function buildExecutiveBriefViewModel(run) {
   const effCases = ledger.map((c) => ({
     c,
     eff: computeEffectiveCaseDisposition(c, humanReviews),
+    timedOut: isTimedOutRetryEntry(c),
   }));
-  const readyTotal = effCases.filter((x) => x.c.answerability === 'COMPLETE').length;
+  const readyTotal = effCases.filter((x) => x.c.answerability === 'COMPLETE' && x.eff.effectiveDisposition !== 'UNRESOLVED' && !x.timedOut).length;
   const readyWithDocFix = effCases.filter(
     (x) =>
       x.c.answerability === 'COMPLETE' &&
       x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
   ).length;
-  const partialTotal = effCases.filter((x) => x.c.answerability === 'PARTIAL').length;
-  const insufficientTotal = effCases.filter((x) => x.c.answerability === 'INSUFFICIENT').length;
+  const partialTotal = effCases.filter((x) => x.c.answerability === 'PARTIAL' && x.eff.effectiveDisposition !== 'UNRESOLVED' && !x.timedOut).length;
+  const needsInfoOnly = effCases.filter((x) => x.eff.effectiveDisposition === 'UNRESOLVED' && !x.timedOut).length;
+  const timedOutOnly = effCases.filter((x) => x.timedOut).length;
   const readyClause =
     readyWithDocFix > 0
       ? `${readyTotal} ready to send (including ${readyWithDocFix} doc-fix ${readyWithDocFix === 1 ? 'case' : 'cases'} whose core reply works today)`
       : `${readyTotal} ready to send`;
-  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} already clear, ${patterns.reviewCandidateCount} doc-fix ${patterns.reviewCandidateCount === 1 ? 'suggestion' : 'suggestions'}, and ${patterns.unresolvedCount} held — giving ${readyClause}, ${partialTotal} partial cited ${partialTotal === 1 ? 'reply' : 'replies'}, and ${insufficientTotal} ${insufficientTotal === 1 ? 'case needing' : 'cases needing'} more info.`;
+  const unresolvedClause =
+    timedOutOnly > 0
+      ? `${needsInfoOnly} needing device info, and ${timedOutOnly} timed-out ${timedOutOnly === 1 ? 'check' : 'checks'}`
+      : `and ${needsInfoOnly} needing device info`;
+  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} already clear, ${patterns.reviewCandidateCount} doc-fix ${patterns.reviewCandidateCount === 1 ? 'suggestion' : 'suggestions'}, ${unresolvedClause} — giving ${readyClause}, and ${partialTotal} partial cited ${partialTotal === 1 ? 'reply' : 'replies'}.`;
 
   const takeaways = [
     {
@@ -518,8 +646,10 @@ export function buildExecutiveBriefViewModel(run) {
     },
   ];
 
+  const exportSlug = buildExportSlug(run);
   return {
-    runIdShort: String(run.runId || '').slice(0, 8),
+    runIdShort: exportSlug.slice(-8),
+    exportSlug,
     modelLabel: String(run.providerSnapshot?.model || 'Configured AI Model'),
     operatingCostBadge: '$0/mo Local Browser Storage',
     readyReplyCount: answerableCount,
@@ -591,9 +721,10 @@ export function buildHarnessMarkdownReport(run) {
   const patternByCaseId = buildPatternLookup(patterns);
   const lines = [];
 
+  const exportSlug = buildExportSlug(run);
   lines.push('# Zebra TechDocs Assistant — Executive Documentation & Replies Brief');
   lines.push('');
-  lines.push(`- **Study ID:** \`${String(run.runId || '').slice(0, 16)}\``);
+  lines.push(`- **Study ID:** \`${exportSlug}\``);
   lines.push(`- **Generated At:** \`${new Date().toISOString()}\``);
   lines.push(`- **Goal:** ${sanitizeVisibleDisplayText(run.goal || 'Zebra TechDocs Review')}`);
   lines.push(`- **AI Model:** ${sanitizeVisibleDisplayText(run.providerSnapshot?.model || 'Configured AI Model')}`);
@@ -611,7 +742,8 @@ export function buildHarnessMarkdownReport(run) {
   lines.push(`| Questions Reviewed | ${patterns.totalUniqueCases} | Deduplicated public questions matched to official guides |`);
   lines.push(`| Suggested Doc Fixes | ${patterns.reviewCandidateCount} | Exact-version sections verified independently for clearer wording |`);
   lines.push(`| Docs Already Clear | ${patterns.noChangeCount} | Published TechDocs already answer the question; leave page unchanged |`);
-  lines.push(`| Needs Device Info / Held | ${patterns.unresolvedCount} | Held pending device build, version confirmation, or retry |`);
+  lines.push(`| Needs Device Info | ${patterns.needsDeviceInfoCount ?? patterns.unresolvedCount} | Held pending device build or version confirmation |`);
+  lines.push(`| Timed Out / Retry Needed | ${patterns.timedOutRetryCount || 0} | Automated check timed out or hit a runtime limit — retry required |`);
   lines.push(`| Recurring Writing Patterns | ${patterns.establishedCandidatePatterns} | Shared issues appearing across 2 or more independent questions |`);
   lines.push(`| Reviewer-Confirmed Patterns | ${patterns.humanConfirmedPatterns} | Patterns confirmed by 2 or more human approvals |`);
   lines.push('');
@@ -809,8 +941,8 @@ export function buildHarnessXlsx(run) {
   const statusInfo = formatHumanRunStatus(run.status);
   const sheet1Rows = [
     ['Section / Writing Pattern', 'Scope / Metric', 'Status / Count', 'Plain-English Summary & Maintainer Guidance', 'Included Questions'],
-    ['Study Metadata', 'Goal & Model', statusInfo.label, `${sanitizeVisibleDisplayText(run.goal || 'Zebra TechDocs Review')} | Model: ${sanitizeVisibleDisplayText(run.providerSnapshot?.model || 'Configured AI Model')}`, String(run.runId || '').slice(0, 16)],
-    ['Audit Summary', 'Questions Reviewed', String(patterns.totalUniqueCases), 'Public Zebra developer questions verified against exact-version official TechDocs only', `Doc Fixes: ${patterns.reviewCandidateCount}, Docs Clear: ${patterns.noChangeCount}, Needs Info: ${patterns.unresolvedCount}`],
+    ['Study Metadata', 'Goal & Model', statusInfo.label, `${sanitizeVisibleDisplayText(run.goal || 'Zebra TechDocs Review')} | Model: ${sanitizeVisibleDisplayText(run.providerSnapshot?.model || 'Configured AI Model')}`, buildExportSlug(run)],
+    ['Audit Summary', 'Questions Reviewed', String(patterns.totalUniqueCases), 'Public Zebra developer questions verified against exact-version official TechDocs only', `Doc Fixes: ${patterns.reviewCandidateCount}, Docs Clear: ${patterns.noChangeCount}, Needs Info: ${patterns.needsDeviceInfoCount ?? patterns.unresolvedCount}, Timed Out: ${patterns.timedOutRetryCount || 0}`],
     ['Cost & Privacy', 'Hosting & Storage', '$0 / month (Local Browser)', cost.databaseServerCost, cost.runtimeDependencies],
     ['Cost & Privacy', 'AI Inference', `${(run.llmLedger || []).filter(x => x.status === 'COMPLETED').length} calls`, cost.llmInferenceCost, '100% client-side execution'],
   ];
@@ -981,7 +1113,7 @@ export function buildHarnessXlsx(run) {
     }),
     'xl/worksheets/sheet2.xml': buildWorksheetXml({
       rows: sheet2Rows,
-      colWidths: [24, 28, 26, 48, 62, 62, 24, 42, 26, 30, 26, 36],
+      colWidths: [24, 28, 26, 48, 62, 62, 24, 42, 26, 30, 26, 36, 22, 14],
       hyperlinks: sheet2Links,
       autoFilterColCount: CLIENT_CSV_COLUMNS.length,
     }),
@@ -1180,12 +1312,13 @@ export function buildHarnessEditorialHtmlReport(
     ? `<span class="tag tag-info">${htmlEscape(brief.showcaseLabel || 'Sample Study')}</span>`
     : '';
 
+  const exportSlug = buildExportSlug(run);
   return `<!doctype html>
 <html lang="en" data-theme="${safeThemeAttr}" data-scheme="${isDark ? 'dark' : 'light'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zebra TechDocs Assistant Report — ${htmlEscape(String(run.runId || '').slice(0, 8))}</title>
+<title>Zebra TechDocs Assistant Report — ${htmlEscape(exportSlug)}</title>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   body{margin:0;background:${bg};color:${bodyInk};font-family:"Atkinson Hyperlegible Next","Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.58;font-size:15px}
@@ -1242,7 +1375,7 @@ export function buildHarnessEditorialHtmlReport(
     <p>${htmlEscape(heroSummary)}</p>
     <div class="meta-line">
       ${showcaseBadgeHtml}
-      <span><strong>Run:</strong> <code>${htmlEscape(String(run.runId || '').slice(0, 8))}</code></span>
+      <span><strong>Run:</strong> <code>${htmlEscape(exportSlug)}</code></span>
       <span><strong>Status:</strong> ${htmlEscape(statusInfo.label)}</span>
       <span><strong>AI Model:</strong> <code>${htmlEscape(run.providerSnapshot?.model || 'Configured AI Model')}</code></span>
       <span><strong>Storage:</strong> $0/mo Local Browser Storage</span>
@@ -1302,10 +1435,411 @@ export function buildHarnessEditorialHtmlReport(
 </html>`;
 }
 
+export function buildConsolidatedPatchBundleMarkdown(run) {
+  if (!run || typeof run !== 'object') {
+    throw new Error('Valid HarnessRun object required to build Mintlify patch bundle.');
+  }
+  const ledger = Array.isArray(run.caseLedger) ? run.caseLedger : [];
+  const humanReviews = Array.isArray(run.humanReviews) ? run.humanReviews : [];
+  const summary = getCanonicalPatternSummary(run);
+  const slug = buildExportSlug(run);
+
+  const templateCaseIds = new Set(
+    (summary.patterns || [])
+      .filter(p => p.patternKind === 'TEMPLATE_LINEAGE_SPREAD')
+      .flatMap(p => p.supportingCaseIds || [])
+  );
+
+  const groups = {
+    'Active Live': new Map(),
+    'Template Lineage': new Map(),
+    'Archive / Redirect Stub': new Map(),
+  };
+
+  const fixedLive = [];
+  const controls = [];
+  const timedOut = [];
+  const needsInfo = [];
+
+  for (const c of ledger) {
+    const eff = computeEffectiveCaseDisposition(c, humanReviews);
+    const isTimedOut = eff.effectiveDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c);
+    const liveStatus = classifyLiveStatus({ ...c, effectiveDisposition: eff.effectiveDisposition });
+    const editTier = classifyEditTier(c, isTimedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition);
+
+    if (isTimedOut) {
+      timedOut.push(c);
+      continue;
+    }
+    if (eff.effectiveDisposition === 'UNRESOLVED') {
+      needsInfo.push(c);
+      continue;
+    }
+    if (eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE') {
+      controls.push(c);
+      continue;
+    }
+    if (liveStatus === 'FIXED_LIVE') {
+      fixedLive.push(c);
+      continue;
+    }
+    if (eff.effectiveDisposition !== 'DOCUMENTATION_REVIEW_CANDIDATE' || !c.proposedRevisionDraft) {
+      continue;
+    }
+
+    const bucketName =
+      liveStatus === 'ARCHIVE_STUB'
+        ? 'Archive / Redirect Stub'
+        : templateCaseIds.has(c.id)
+        ? 'Template Lineage'
+        : 'Active Live';
+    const pageUrl =
+      validateSafeTechDocsHyperlink(c.proposedRevisionDraft.targetUrl) ||
+      String(c.proposedRevisionDraft.targetUrl || 'Official TechDocs Page');
+    const pageKey = pageUrl.split('#')[0];
+    const bucket = groups[bucketName];
+    const list = bucket.get(pageKey) || [];
+    list.push({
+      caseEntry: c,
+      draft: c.proposedRevisionDraft,
+      liveStatus,
+      editTier,
+      pageUrl,
+    });
+    bucket.set(pageKey, list);
+  }
+
+  const lines = [];
+  lines.push(`# Zebra TechDocs Patch Bundle — ${slug}`);
+  lines.push('');
+  lines.push(`> Ready-to-review Mintlify-style documentation patch bundle generated locally on ${new Date().toISOString().slice(0, 10)}. Every edit requires maintainer and engineering verification before merging.`);
+  lines.push('');
+  lines.push(`- **Questions Reviewed:** ${summary.totalUniqueCases}`);
+  lines.push(`- **Recurring Patterns:** ${summary.recurringPatternCount} (${summary.independentCrossCasePatternCount} independent cross-case, ${summary.templateLineagePatternCount} template lineage)`);
+  lines.push(`- **Timed Out / Retry Needed:** ${timedOut.length}`);
+  lines.push(`- **Needs Device Info:** ${needsInfo.length}`);
+  lines.push('');
+
+  for (const [bucketName, pageMap] of Object.entries(groups)) {
+    lines.push(`## ${bucketName}`);
+    lines.push('');
+    if (pageMap.size === 0) {
+      lines.push('*No pending edits in this group.*');
+      lines.push('');
+      continue;
+    }
+    for (const [pageKey, items] of pageMap.entries()) {
+      lines.push(`### Page: <${pageKey}>`);
+      lines.push('');
+      for (const item of items) {
+        const heading = stripInternalHashIds(sanitizeVisibleDisplayText(item.draft.sectionHeading || 'Target Section'));
+        const orig = sanitizeVisibleDisplayText(item.draft.originalExcerpt || '').trim();
+        const prop = sanitizeVisibleDisplayText(stripDraftPrefix(item.draft.proposedWording || '')).trim();
+        const engQ = sanitizeVisibleDisplayText(item.draft.engineeringVerificationQuestion || '').trim();
+        const ed = formatHumanEditionLabel(item.caseEntry.edition) || 'Official Guide';
+        const srcUrl = !isAdHocSourceUrl(item.caseEntry.forum_url) && item.caseEntry.forum_url
+          ? item.caseEntry.forum_url
+          : 'Direct TechDocs Audit';
+        lines.push(`#### ${heading} (${ed})`);
+        lines.push(`- **Edit Tier:** ${formatHumanEditTier(item.editTier)} | **Live Status:** ${formatHumanLiveStatus(item.liveStatus)} | **Source:** ${srcUrl}`);
+        lines.push('');
+        lines.push('```diff');
+        for (const l of orig.split('\n')) {
+          lines.push(`- ${l}`);
+        }
+        for (const l of prop.split('\n')) {
+          lines.push(`+ ${l}`);
+        }
+        lines.push('```');
+        if (engQ) {
+          lines.push(`- **Engineering Check:** ${engQ}`);
+        }
+        lines.push('');
+      }
+    }
+  }
+
+  if (fixedLive.length || controls.length || timedOut.length || needsInfo.length) {
+    lines.push('## Non-Edit Summary');
+    lines.push('');
+    if (fixedLive.length) lines.push(`- **Fixed Live (${fixedLive.length}):** Verified resolved on live TechDocs.`);
+    if (controls.length) lines.push(`- **Clean Controls / No Change (${controls.length}):** Published TechDocs already answer these questions.`);
+    if (timedOut.length) lines.push(`- **Timed Out / Retry Needed (${timedOut.length}):** Automated checks timed out; re-run before editing.`);
+    if (needsInfo.length) lines.push(`- **Needs Device Info (${needsInfo.length}):** Confirm device build or product version first.`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
 export function buildHarnessPrintExecutiveBriefHtml(
   run,
-  { theme = 'klein', colorScheme = 'light' } = {}
+  { theme = 'light', colorScheme = 'light' } = {}
 ) {
-  return buildHarnessEditorialHtmlReport(run, { theme, colorScheme });
+  if (!run || typeof run !== 'object') {
+    throw new Error('Valid HarnessRun object required to build 2-page executive brief.');
+  }
+  const ledger = Array.isArray(run.caseLedger) ? run.caseLedger : [];
+  const humanReviews = Array.isArray(run.humanReviews) ? run.humanReviews : [];
+  const summary = getCanonicalPatternSummary(run);
+  const slug = buildExportSlug(run);
+  const isForest = theme === 'forest';
+  const isDark = colorScheme === 'dark';
+
+  const bg = isForest ? '#f8f9f5' : isDark ? '#fbfaf8' : '#fbfaf8';
+  const surface = isForest ? '#f0f3eb' : '#f5f4f1';
+  const paper = isForest ? '#fcfdf9' : '#fffefa';
+  const ink = isForest ? '#1d3b2a' : '#181715';
+  const bodyInk = isForest ? '#233c2e' : '#2b2926';
+  const muted = isForest ? '#4c5f53' : '#585653';
+  const line = isForest ? '#9ca89d' : '#aba9a4';
+  const accent = isForest ? '#1d3b2a' : '#002fa7';
+  const warn = '#9e3b28';
+  const ok = '#155e4a';
+
+  const truncateAtWord = (val, maxLen) => {
+    const s = String(val || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= maxLen) return s;
+    const sliced = s.slice(0, maxLen);
+    const lastBreak = Math.max(sliced.lastIndexOf(' '), sliced.lastIndexOf('/'), sliced.lastIndexOf(','));
+    const cut = lastBreak >= Math.floor(maxLen * 0.55) ? sliced.slice(0, lastBreak) : sliced;
+    return `${cut.replace(/[\s.,;:/—–-]+$/, '')}…`;
+  };
+
+  const cleanText = val =>
+    stripInternalHashIds(sanitizeVisibleDisplayText(String(val || '')))
+      .replace(/:\s*Click to enlarge;\s*ESC to exit\.?/gi, '')
+      .replace(/\s*Click to enlarge;\s*ESC to exit\.?/gi, '')
+      .replace(/\s*\(cross-model verifier:\s*[^)]*\)/gi, '')
+      .replace(/\bZebra\s+EMC\s+case\(s\)/gi, 'public Zebra questions')
+      .replace(/\bZebra\s+EMC\b/gi, 'Zebra')
+      .replace(/\brecorded honestly in skippedCases\b/gi, 'that could not be loaded')
+      .replace(/\bskippedCases\b/gi, 'unloaded forum links')
+      .replace(/\bmaxTokens=\d+\s*@writer\s+completion\s+pass\b/gi, 'per-case drafting pass')
+      .replace(/\b@writer\b/gi, 'drafting pass')
+      .replace(/\bpattern\(s\)/gi, 'patterns')
+      .replace(/\bdraft\(s\)/gi, 'drafts')
+      .trim();
+
+  const recurringRows = (summary.patterns || []).filter(
+    p => p.patternScope !== 'NO_PATTERN_ESTABLISHED'
+  );
+  const patternTableRowsHtml = recurringRows.length
+    ? recurringRows
+        .slice(0, 6)
+        .map(p => {
+          const hp = formatHumanPatternRow(p);
+          const threadsLabel =
+            hp.patternKind === 'TEMPLATE_LINEAGE_SPREAD'
+              ? `${hp.caseCount} thread${hp.caseCount === 1 ? '' : 's'} (1 template lineage)`
+              : `${hp.caseCount} independent thread${hp.caseCount === 1 ? '' : 's'}`;
+          return `<tr>
+            <td><strong>${htmlEscape(cleanText(hp.themeLabel))}</strong></td>
+            <td><span class="tier tier-${hp.editTier === 'BLOCKING' ? 'blocking' : 'clarity'}">${htmlEscape(formatHumanEditTier(hp.editTier))}</span></td>
+            <td>${htmlEscape(threadsLabel)}</td>
+            <td>${htmlEscape(truncateAtWord(cleanText(hp.recommendation), 145))}</td>
+          </tr>`;
+        })
+        .join('\n')
+    : `<tr><td colspan="4" class="muted">No cross-case rule reached 2 independent questions in this study; individual page fixes are summarized on Page 2.</td></tr>`;
+
+  const vocabRows = (summary.vocabularyMismatches || []).slice(0, 7);
+  const vocabHtml = vocabRows.length
+    ? vocabRows
+        .map(v => {
+          const safeUrl = validateSafeTechDocsHyperlink(v.techDocsUrl);
+          const linkCell = safeUrl
+            ? `<a href="${htmlEscape(safeUrl)}">${htmlEscape(formatHumanEditionLabel(v.productEdition) || 'Official Guide')}</a>`
+            : htmlEscape(formatHumanEditionLabel(v.productEdition) || 'Official Guide');
+          return `<tr>
+            <td><code>${htmlEscape(cleanText(v.developerTerm))}</code></td>
+            <td><strong>${htmlEscape(cleanText(v.officialTerm))}</strong></td>
+            <td class="num">${v.count}</td>
+            <td>${linkCell}</td>
+          </tr>`;
+        })
+        .join('\n')
+    : `<tr><td colspan="4" class="muted">No developer-to-official terminology mismatches flagged in this study.</td></tr>`;
+
+  const diffCandidates = ledger
+    .map(c => {
+      const eff = computeEffectiveCaseDisposition(c, humanReviews);
+      const isTimedOut = eff.effectiveDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c);
+      const editTier = classifyEditTier(c, isTimedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition);
+      const liveStatus = classifyLiveStatus({ ...c, effectiveDisposition: eff.effectiveDisposition });
+      return { c, eff, editTier, liveStatus };
+    })
+    .filter(x => x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && x.c.proposedRevisionDraft)
+    .sort((a, b) => (a.editTier === 'BLOCKING' ? -1 : 1) - (b.editTier === 'BLOCKING' ? -1 : 1))
+    .slice(0, 5);
+
+  const SPECIFIC_API_HEADINGS = {
+    getprofileslist: 'GetProfilesList',
+    getconfig: 'GetConfig',
+    getscannerstatus: 'GetScannerStatus',
+    enumeratescanners: 'EnumerateScanners',
+    getactiveprofile: 'GetActiveProfile',
+  };
+
+  const diffsHtml = diffCandidates.length
+    ? diffCandidates
+        .map(({ c, editTier, liveStatus }) => {
+          const d = c.proposedRevisionDraft;
+          const ed = formatHumanEditionLabel(c.edition) || 'Official Guide';
+          const urlLower = String(d.targetUrl || '').toLowerCase();
+          const apiKeyMatch = Object.keys(SPECIFIC_API_HEADINGS).find(k => urlLower.includes(`/${k}/`));
+          const baseHeading = apiKeyMatch
+            ? SPECIFIC_API_HEADINGS[apiKeyMatch]
+            : cleanText(d.sectionHeading || c.title || 'Target Section');
+          const heading = truncateAtWord(baseHeading, 64);
+          const before = truncateAtWord(cleanText(d.originalExcerpt || ''), 168);
+          const after = truncateAtWord(cleanText(stripDraftPrefix(d.proposedWording || '')), 225);
+          const engQ = truncateAtWord(cleanText(d.engineeringVerificationQuestion || ''), 148);
+          const safeUrl = validateSafeTechDocsHyperlink(d.targetUrl);
+          return `<article class="diff-item">
+            <div class="diff-head">
+              <strong>${htmlEscape(ed)} — ${htmlEscape(heading)}</strong>
+              <span>
+                <span class="tier tier-${editTier === 'BLOCKING' ? 'blocking' : 'clarity'}">${htmlEscape(formatHumanEditTier(editTier))}</span>
+                <span class="badge">${htmlEscape(formatHumanLiveStatus(liveStatus))}</span>
+              </span>
+            </div>
+            <div class="diff-cols">
+              <div><span class="col-lbl">Before:</span> ${htmlEscape(before)}</div>
+              <div><span class="col-lbl">After:</span> ${htmlEscape(after)}</div>
+            </div>
+            <div class="diff-foot">
+              ${engQ ? `<span><strong>Engineering check:</strong> ${htmlEscape(engQ)}</span>` : ''}
+              ${safeUrl ? `${engQ ? ' &nbsp;·&nbsp; ' : ''}<a href="${htmlEscape(safeUrl)}">TechDocs</a>` : ''}
+            </div>
+          </article>`;
+        })
+        .join('\n')
+    : `<p class="muted">No copy-paste CMS diffs pending in this batch.</p>`;
+
+  const rawGoalTitle = cleanText(run.goal || '');
+  const execHeadline =
+    rawGoalTitle && rawGoalTitle.length <= 64
+      ? rawGoalTitle
+      : 'Zebra TechDocs Audit: Executive Brief';
+  const execText =
+    cleanText(run.writerReport?.executiveSummary) ||
+    `Reviewed ${summary.totalUniqueCases} public Zebra developer questions against exact-version official TechDocs: ${summary.reviewCandidateCount} suggested edits, ${summary.noChangeCount} already clear, ${summary.needsDeviceInfoCount} needing device info, and ${summary.timedOutRetryCount} timed out (retry needed).`;
+
+  const timeoutItem =
+    summary.timedOutRetryCount > 0
+      ? `<li><strong>Timed Out / Retry Needed (${summary.timedOutRetryCount}):</strong> Automated AI checks timed out or reached a runtime limit. Re-run these checks before assuming developer input is missing.</li>`
+      : '';
+  const needsInfoItem = `<li><strong>Needs Device Info (${summary.needsDeviceInfoCount}):</strong> Held honestly until exact device build, OS level, or product edition is confirmed.</li>`;
+  const controlItem = `<li><strong>Clean Controls (${summary.noChangeCount}):</strong> Existing versioned TechDocs already answer these developer questions — no edit needed.</li>`;
+
+  const generatedDate = new Date().toISOString().slice(0, 10);
+
+  return `<!doctype html>
+<html lang="en" data-theme="${isForest ? 'forest' : 'light'}" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Brief (2-Page) — ${htmlEscape(slug)}</title>
+<style>
+  @page{size:letter;margin:9mm 11mm}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:${bg};color:${bodyInk};font-family:"Atkinson Hyperlegible Next","Segoe UI",sans-serif;font-size:8.8pt;line-height:1.34;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .brief-page{max-width:7.7in;margin:0 auto;padding:4px 0 2px;background:${bg}}
+  .brief-page-1{page-break-after:always;break-after:page}
+  .masthead{border-top:3px solid ${accent};border-bottom:1px solid ${line};padding:6px 0 8px;margin-bottom:8px}
+  .eyebrow{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:${muted};display:block;margin-bottom:2px}
+  h1{font-family:"Newsreader",Georgia,serif;font-size:17.5pt;line-height:1.14;color:${ink};margin:0 0 4px}
+  h2{font-family:"Newsreader",Georgia,serif;font-size:11.2pt;line-height:1.2;color:${ink};margin:9px 0 4px;padding-bottom:2px;border-bottom:1px solid ${line}}
+  p{margin:0 0 5px}
+  .summary-lead{font-size:8.7pt;color:${bodyInk};background:${paper};border-left:2.5px solid ${accent};padding:6px 9px;margin:6px 0 8px}
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 8px}
+  .kpi{background:${surface};padding:5px 7px;border-top:2px solid ${accent}}
+  .kpi-num{font-size:14pt;font-weight:700;color:${ink};line-height:1.1;font-variant-numeric:tabular-nums}
+  .kpi-lbl{font-size:6.8pt;color:${muted};text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+  table{width:100%;border-collapse:collapse;font-size:7.9pt;margin:3px 0 6px;break-inside:avoid}
+  tr{break-inside:avoid}
+  th,td{border-bottom:1px solid ${line};padding:4px 5px;text-align:left;vertical-align:top}
+  th{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:6.6pt;text-transform:uppercase;letter-spacing:.06em;color:${muted};background:${surface}}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  code{font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:7.3pt;color:${ink}}
+  .tier,.badge{display:inline-block;font-family:"Atkinson Hyperlegible Mono","Cascadia Code",monospace;font-size:6.4pt;text-transform:uppercase;padding:1px 5px;border-radius:2px;margin-left:3px}
+  .tier-blocking{background:${warn};color:#fffefa}
+  .tier-clarity{background:${accent};color:#fffefa}
+  .badge{background:${surface};color:${muted};border:1px solid ${line}}
+  .diff-item{background:${paper};border-bottom:1px solid ${line};border-left:2.5px solid ${accent};padding:5px 8px;margin-bottom:5px;break-inside:avoid}
+  .diff-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:8.3pt;margin-bottom:2px;color:${ink}}
+  .diff-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:7.5pt;line-height:1.3}
+  .col-lbl{font-weight:700;color:${ink}}
+  .diff-foot{font-size:7.1pt;color:${muted};margin-top:2px}
+  .limits-list{margin:3px 0 6px;padding-left:16px;font-size:8pt}
+  .limits-list li{margin-bottom:2px}
+  .brief-footer{border-top:1px solid ${line};padding-top:4px;margin-top:7px;display:flex;justify-content:space-between;font-size:6.8pt;color:${muted}}
+  a{color:${accent};text-decoration:none}
+  .muted{color:${muted}}
+  .ok{color:${ok}}
+  @media screen{body{padding:16px}.brief-page{box-shadow:0 1px 4px rgba(24,23,21,.08);padding:20px 24px;margin-bottom:16px}}
+</style>
+</head>
+<body>
+<section class="brief-page brief-page-1">
+  <header class="masthead">
+    <span class="eyebrow">Zebra TechDocs Assistant · 2-Page Executive Brief · ${htmlEscape(generatedDate)}</span>
+    <h1>${htmlEscape(execHeadline)}</h1>
+    <p class="muted">Client-side local audit · $0/mo browser storage · Exact-version official TechDocs citations only</p>
+  </header>
+
+  <div class="summary-lead">${htmlEscape(execText)}</div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num">${summary.totalUniqueCases}</div><div class="kpi-lbl">Questions</div></div>
+    <div class="kpi"><div class="kpi-num">${summary.reviewCandidateCount}</div><div class="kpi-lbl">Doc Edits</div></div>
+    <div class="kpi"><div class="kpi-num">${summary.recurringPatternCount}</div><div class="kpi-lbl">Recurring Rules</div></div>
+    <div class="kpi"><div class="kpi-num">${summary.noChangeCount}</div><div class="kpi-lbl">Already Clear</div></div>
+    <div class="kpi"><div class="kpi-num">${summary.timedOutRetryCount > 0 ? summary.timedOutRetryCount : summary.needsDeviceInfoCount}</div><div class="kpi-lbl">${summary.timedOutRetryCount > 0 ? 'Timed Out' : 'Needs Info'}</div></div>
+  </div>
+
+  <h2>Top Recurring Writing Rules</h2>
+  <table>
+    <thead><tr><th>Writing Rule</th><th>Tier</th><th>Threads Affected</th><th>Editorial Action</th></tr></thead>
+    <tbody>${patternTableRowsHtml}</tbody>
+  </table>
+
+  <h2>Developer-to-Official Vocabulary Mismatches</h2>
+  <table>
+    <thead><tr><th>Developer Term</th><th>Official Term</th><th>Refs</th><th>TechDocs Edition</th></tr></thead>
+    <tbody>${vocabHtml}</tbody>
+  </table>
+
+  <footer class="brief-footer">
+    <span>Page 1 of 2 · ${htmlEscape(slug)}</span>
+    <span>Independent cross-case patterns separated from edition template clones</span>
+  </footer>
+</section>
+
+<section class="brief-page brief-page-2">
+  <header class="masthead">
+    <span class="eyebrow">Page 2 · Actionable Edits &amp; Honest Limits</span>
+    <h2>Ready CMS Diffs (Blocking &amp; Clarity)</h2>
+  </header>
+
+  ${diffsHtml}
+
+  <h2>Honest Limitations &amp; Engineering Checks</h2>
+  <ul class="limits-list">
+    ${controlItem}
+    ${needsInfoItem}
+    ${timeoutItem}
+    <li><strong>Verification Boundary:</strong> Public forum questions show where developers asked for help; they do not prove a developer read TechDocs first. Every proposed edit requires maintainer and engineering signoff before publishing.</li>
+    <li><strong>Live Redirect Safety:</strong> Archive redirect stubs are flagged separately so editors apply changes to active live TechDocs pages first.</li>
+    <li><strong>Next Action:</strong> Use the consolidated Markdown Patch Bundle export to review grouped diffs directly inside Git/CMS pull requests.</li>
+  </ul>
+
+  <footer class="brief-footer">
+    <span>Page 2 of 2 · ${htmlEscape(slug)}</span>
+    <span>Client-ready stakeholder brief · Local audit edition</span>
+  </footer>
+</section>
+</body>
+</html>`;
 }
 

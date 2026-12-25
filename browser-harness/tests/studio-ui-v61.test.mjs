@@ -235,7 +235,7 @@ function createV61MockDoc() {
   return { doc, byId };
 }
 
-test('v0.64.0: word-diff.mjs pure-DOM LCS tokens and 400-token fallback bound', () => {
+test('v0.65.0: word-diff.mjs pure-DOM LCS tokens and 400-token fallback bound', () => {
   assert.deepEqual(computeWordDiffTokens('', ''), []);
   assert.deepEqual(computeWordDiffTokens('same text', 'same text'), [{ op: 'equal', text: 'same text' }]);
   assert.deepEqual(computeWordDiffTokens('', 'added'), [{ op: 'ins', text: 'added' }]);
@@ -260,7 +260,7 @@ test('v0.64.0: word-diff.mjs pure-DOM LCS tokens and 400-token fallback bound', 
   assert.deepEqual(fb.map((x) => x.op), ['del', 'ins']);
 });
 
-test('v0.64.0: popup.* minimal import boundary, CSP hygiene, and background.js lint/activeTab separation', async () => {
+test('v0.65.0: popup.* minimal import boundary, CSP hygiene, and background.js lint/activeTab separation', async () => {
   const [popupHtml, popupCss, popupJs, bgJs, harnessHtml, consoleCss] = await Promise.all([
     fs.readFile(path.join(extDir, 'popup.html'), 'utf8'),
     fs.readFile(path.join(extDir, 'popup.css'), 'utf8'),
@@ -324,7 +324,7 @@ test('v0.64.0: popup.* minimal import boundary, CSP hygiene, and background.js l
   assert.ok(consoleCss.includes('.is-theater'));
 });
 
-test('v0.64.0: normalizeLayoutPrefs clamping/fallback, applyLayoutToDom CSSOM, Esc precedence & Theater focus', () => {
+test('v0.65.0: normalizeLayoutPrefs clamping/fallback, applyLayoutToDom CSSOM, Esc precedence & Theater focus', () => {
   const { doc, byId } = createV61MockDoc();
   const prevDoc = globalThis.document;
   globalThis.document = doc;
@@ -358,7 +358,7 @@ test('v0.64.0: normalizeLayoutPrefs clamping/fallback, applyLayoutToDom CSSOM, E
     assert.equal(clamped.uiDensity, 'comfortable');
     assert.equal(clamped.fontScale, '100');
     assert.equal(clamped.uiFontScale, 1);
-    assert.equal(clamped.colorScheme, 'system');
+    assert.equal(clamped.colorScheme, 'light');
     assert.equal(clamped.accentPreset, 'terracotta');
 
     applyLayoutToDom(clamped, { save: false });
@@ -390,7 +390,7 @@ test('v0.64.0: normalizeLayoutPrefs clamping/fallback, applyLayoutToDom CSSOM, E
   }
 });
 
-test('v0.64.0: Phrasing-only KPI buttons, role=group SVG bars, Pattern buttons without raw IDs, Approve guard, pure-DOM diff, version queue & Undo', () => {
+test('v0.65.0: Phrasing-only KPI buttons, role=group SVG bars, Pattern buttons without raw IDs, Approve guard, pure-DOM diff, version queue & Undo', () => {
   const { doc, byId } = createV61MockDoc();
   const prevDoc = globalThis.document;
   globalThis.document = doc;
@@ -440,7 +440,7 @@ test('v0.64.0: Phrasing-only KPI buttons, role=group SVG bars, Pattern buttons w
     const patText = byId.get('pattern-summary-container').textContent;
     assert.equal(patText.includes('SHOW-'), false, 'Pattern table must hide raw SHOW-* IDs');
     assert.ok(patText.includes('Filter Cases'));
-    assert.ok(patText.includes('Inspect Pattern on Map →'));
+    assert.ok(patText.includes('Inspect on Map →'));
 
     // Case cards: single Sample Study indicator, Approve guard, patchNote, archive notice, word diff <del>/<ins>, honest reply heading
     renderCaseCards(run);
@@ -535,7 +535,7 @@ test('v0.64.0: Phrasing-only KPI buttons, role=group SVG bars, Pattern buttons w
   }
 });
 
-test('v0.64.0: universe-canvas.mjs hard Sun-label exclusion (zero overlap with Current Analysis) & rAF ResizeObserver', () => {
+test('v0.65.0: universe-canvas.mjs hard Sun-label exclusion (zero overlap with Current Analysis) & rAF ResizeObserver', () => {
   const { doc } = createV61MockDoc();
   const prevDoc = globalThis.document;
   const prevRO = globalThis.ResizeObserver;
@@ -607,7 +607,7 @@ test('v0.64.0: universe-canvas.mjs hard Sun-label exclusion (zero overlap with C
   }
 });
 
-test('v0.64.0 polish: @layer utilities overrides, popup/background guards, console-ui polish & smart 3D labels', async () => {
+test('v0.65.0 polish: @layer utilities overrides, popup/background guards, console-ui polish & smart 3D labels', async () => {
   const [consoleCss, popupCss, popupJs, bgJs, uiJs] = await Promise.all([
     fs.readFile(path.join(extDir, 'console.css'), 'utf8'),
     fs.readFile(path.join(extDir, 'popup.css'), 'utf8'),
@@ -730,8 +730,8 @@ test('v0.64.0 polish: @layer utilities overrides, popup/background guards, conso
   const g1 = graph.nodes.find((n) => n.kind === 'guide' && n.url?.includes('registerfornotification'));
   const g2 = graph.nodes.find((n) => n.kind === 'guide' && n.url?.includes('/webview/'));
   const g3 = graph.nodes.find((n) => n.kind === 'guide' && n.url?.includes('/configreference/'));
-  assert.equal(s1.shortLabel, 'DW 15 · configure');
-  assert.equal(s2.shortLabel, 'EHS 2.8 · remove');
+  assert.equal(s1.shortLabel, 'DW 15 · Configure');
+  assert.equal(s2.shortLabel, 'EHS 2.8 · Remove');
   assert.equal(g1.shortLabel, 'Register Notify');
   assert.equal(g2.shortLabel, 'Webview · Syntax');
   assert.equal(g3.shortLabel, 'EB · Fullscreen');

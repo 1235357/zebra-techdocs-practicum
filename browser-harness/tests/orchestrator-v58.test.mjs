@@ -103,7 +103,7 @@ test('background.js loads cleanly in Firefox MV3 (no setAccessLevel, no document
 
   try {
     await import(`../extension/background.js?firefox_mv3_test=${Date.now()}`);
-    assert.equal(actionClickHandler, null, 'v0.64.0 popup.html replaces chrome.action.onClicked');
+    assert.equal(actionClickHandler, null, 'v0.65.0 popup.html replaces chrome.action.onClicked');
     assert.ok(typeof commandHandler === 'function');
     assert.ok(typeof messageHandler === 'function');
     assert.ok(!badges.some((b) => b.text === '!'), 'Service worker boot must never flash ! badge');
@@ -145,7 +145,7 @@ test('background.js loads cleanly in Firefox MV3 (no setAccessLevel, no document
     assert.equal(res.data.url, 'https://developer.zebra.com/thread/32127');
     assert.equal(res.data.tabId, 10);
 
-    // 5. INSPECT_ACTIVE_TAB -> /forum/25581 is now FORUM_TOPIC (v0.64.0), /forums/ is FORUM_LISTING
+    // 5. INSPECT_ACTIVE_TAB -> /forum/25581 is now FORUM_TOPIC (v0.65.0), /forums/ is FORUM_LISTING
     mockTabs = [
       { id: 11, active: true, lastFocusedWindow: true, url: 'https://developer.zebra.com/forum/25581', title: 'Forum Topic 25581' },
     ];
@@ -940,10 +940,10 @@ test('Ad-hoc export hygiene emits zero urn: strings across CSV/XLSX/MD/HTML (inc
   assert.ok(!csv.includes('L1-TRIAGE/'));
   assert.ok(xlsxText.includes('hyperlink ref="J2"'));
 
-  // buildExecutiveBriefViewModel contract verification (v0.64.0 plain-English copy)
+  // buildExecutiveBriefViewModel contract verification (v0.65.0 plain-English copy)
   assert.equal(buildExecutiveBriefViewModel(null), null);
   const brief = buildExecutiveBriefViewModel(adHocRun);
-  assert.equal(brief.runIdShort, 'e986d35a');
+  assert.equal(brief.runIdShort, '44444444');
   assert.equal(brief.operatingCostBadge, '$0/mo Local Browser Storage');
   assert.equal(brief.cards.length, 4);
   assert.equal(brief.cards[0].id, 'outcome-2-ready');

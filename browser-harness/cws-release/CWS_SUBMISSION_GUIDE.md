@@ -1,8 +1,8 @@
-# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.64.0`)
+# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v0.65.0`)
 
-> **Active `v0.64.0` Release Packages:**
-> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
-> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.64.0-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
+> **Active `v0.65.0` Release Packages:**
+> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
+> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v0.65.0-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
 > - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
@@ -28,7 +28,7 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 2. Click the top-right **`...` (More)** menu -> **Unpublish** (keep your colleague's newer `Agent Continue` in Slot #1!).
 3. Unpublishing frees **Slot #2 immediately** so **+ New item** becomes active.
 4. Click **Package -> Upload new package** (or **+ New item**) and upload:
-   `browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip`
+   `browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip`
 
 ---
 
@@ -78,7 +78,8 @@ TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into
    - Includes automatic client-side PII redaction before sending public excerpts to your chosen LLM endpoint.
 
 5. Client-Ready Exports (No Mandatory ZIP Packaging)
-   - Download Executive Markdown Reports (.md), 12-Column Matrix CSV (.csv), 3-Sheet Native Excel Workbooks (.xlsx with section anchor hyperlinks), and full Audit JSON (.json).
+   - Download Executive Markdown Reports (.md), Consolidated Patch Bundle (.md), 14-Column Matrix CSV (.csv), 3-Sheet Native Excel Workbooks (.xlsx with section anchor hyperlinks, Live Status, and Edit Tier), Real 2-Page Print/PDF Executive Brief, and full Audit JSON (.json).
+   - Display themes use English-only labels everywhere (including public `docs/extension.html`): **Sunlit Paper 2.0**, **Forest Ink**, and **Midnight Ink**.
 ```
 
 ### Graphic Assets to Upload (All in `browser-harness/cws-release/store-assets/`)

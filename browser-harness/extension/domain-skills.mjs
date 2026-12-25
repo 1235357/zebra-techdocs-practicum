@@ -25,6 +25,7 @@ export const ROOT_CAUSE_KEYS = Object.freeze([
   'api-casing-mismatch',
   'trigger-behavior-ambiguity',
   'android-export-flag-gap',
+  'missing-verification-step',
   'third-party-wrapper-only',
   'user-code-typo-or-env',
   'version-edition-mismatch',
@@ -32,6 +33,43 @@ export const ROOT_CAUSE_KEYS = Object.freeze([
   'insufficient-evidence',
   'other-doc-defect',
 ]);
+export const EDIT_TIERS = Object.freeze(['BLOCKING', 'CLARITY', 'NO_CHANGE']);
+export const LIVE_STATUS_VALUES = Object.freeze([
+  'LIVE_BROKEN',
+  'FIXED_LIVE',
+  'ARCHIVE_STUB',
+  'CONTROL',
+  'UNKNOWN',
+]);
+const BLOCKING_ROOT_CAUSE_KEYS = new Set([
+  'copy-pasted-return-mismatch',
+  'type-declaration-mismatch',
+  'symbol-name-mismatch',
+  'direction-field-conflict',
+  'api-casing-mismatch',
+]);
+const BLOCKING_EDIT_TYPES = new Set([
+  'FIX_RETURN_DESCRIPTION',
+  'FIX_DIRECTIONALITY',
+  'FIX_CASING',
+]);
+const TIMED_OUT_TERMINAL_REASONS = new Set([
+  'TIMED_OUT_RETRY',
+  'ERROR',
+  'TIMEOUT',
+  'TOOL_TIMEOUT',
+  'HTTP_TIMEOUT',
+  'HTTP_ABORT',
+  'ABORT',
+  'TURN_CAP',
+  'COORDINATOR_TURN_CAP',
+  'QUOTA_EXHAUSTED',
+  'PARK_GUARD_CAP',
+  'CANCELLED',
+  'RECOVERED_AFTER_RELOAD',
+]);
+const TIMED_OUT_REASON_RE =
+  /\b(?:TIMED_OUT_RETRY|TOOL_TIMEOUT|HTTP_TIMEOUT|HTTP_ABORT|COORDINATOR_TURN_CAP|TURN_CAP|QUOTA_EXHAUSTED|PARK_GUARD_CAP)\b|\bdue\s+to\s+(?:ERROR|TIMEOUT|ABORT|QUOTA_EXHAUSTED|COORDINATOR_TURN_CAP)\b|\btimed?\s*out\b|\bturn\s+cap\b|\bhttp\s+abort\b|\baborted\b/i;
 const NON_DEFECT_ROOT_CAUSE_KEYS = new Set([
   'third-party-wrapper-only',
   'user-code-typo-or-env',
@@ -1347,7 +1385,10 @@ export async function buildHarnessCaseBatch(
     }
 
     const author = authors.find(x => x.digest === r.authorDigest);
-    if (!author) continue;
+    if (!author) {
+      skipped.push({ forumUrl: r.forumUrl, reason: 'AUTHOR_RECORD_MISSING' });
+      continue;
+    }
     const caseId = author.isAdHocQuestion ? author.adHocId : 'F-' + author.digest.slice(0, 12);
     const fullRedacted = redactQuestionForLlm(`${author.title}\n${author.authorQuestion}`);
     const questionTruncated = fullRedacted.length > 4000;
@@ -2098,6 +2139,7 @@ const ROOT_CAUSE_LABELS = Object.freeze({
   'api-casing-mismatch': 'API Symbol Casing Mismatch',
   'trigger-behavior-ambiguity': 'Trigger / Ready-State Behavior Ambiguity',
   'android-export-flag-gap': 'Android Exported / Receiver Flag Gap',
+  'missing-verification-step': 'Missing Verification Step',
   'third-party-wrapper-only': 'Third-Party Wrapper Issue (Non-Zebra Docs)',
   'user-code-typo-or-env': 'Application Code Typo or Environment Issue',
   'version-edition-mismatch': 'Version / Edition Applicability Mismatch',
@@ -2105,6 +2147,251 @@ const ROOT_CAUSE_LABELS = Object.freeze({
   'insufficient-evidence': 'Insufficient Evidence',
   'other-doc-defect': 'Other Documentation Defect',
 });
+
+export function isTimedOutRetryEntry(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  if (entry.outcomeStatus === 'TIMED_OUT_RETRY' || entry.needsRetry === true) return true;
+  const term = String(entry.terminalReason || entry.stopped_reason || '').trim().toUpperCase();
+  if (term && TIMED_OUT_TERMINAL_REASONS.has(term)) return true;
+  const gateText = String(entry.gateReason || entry.errorMessage || entry.errorCode || '');
+  if (TIMED_OUT_REASON_RE.test(gateText)) return true;
+  return false;
+}
+
+export function classifyLiveStatus(entry) {
+  if (!entry || typeof entry !== 'object') return 'UNKNOWN';
+  const explicit = String(entry.liveStatus || '').trim().toUpperCase();
+  if (LIVE_STATUS_VALUES.includes(explicit)) return explicit;
+  if (entry.archiveRedirectNotice) return 'ARCHIVE_STUB';
+  const evList = Array.isArray(entry.evidence) ? entry.evidence : [];
+  if (
+    evList.some(
+      ev =>
+        ev?.archiveRedirectNotice ||
+        /ARCHIVE_(?:EMPTY|REDIRECT)_STUB/i.test(String(ev?.sourceScope || ev?.state || ''))
+    )
+  ) {
+    return 'ARCHIVE_STUB';
+  }
+  if (
+    entry.effectiveDisposition === 'NO_CHANGE_CANDIDATE' ||
+    entry.finalDisposition === 'NO_CHANGE_CANDIDATE'
+  ) {
+    return 'CONTROL';
+  }
+  return 'UNKNOWN';
+}
+
+export function classifyEditTier(entry, effectiveDisposition = null) {
+  const disp = String(
+    effectiveDisposition ?? entry?.effectiveDisposition ?? entry?.finalDisposition ?? ''
+  ).trim();
+  if (
+    disp === 'NO_CHANGE_CANDIDATE' ||
+    disp === 'UNRESOLVED' ||
+    disp === 'TIMED_OUT_RETRY' ||
+    isTimedOutRetryEntry(entry)
+  ) {
+    return 'NO_CHANGE';
+  }
+  if (disp !== 'DOCUMENTATION_REVIEW_CANDIDATE') {
+    return 'NO_CHANGE';
+  }
+  const explicit = String(entry?.editTier || entry?.proposedRevisionDraft?.editTier || '')
+    .trim()
+    .toUpperCase();
+  if (EDIT_TIERS.includes(explicit)) return explicit;
+  const rcKey = String(entry?.rootCauseKey || '').trim();
+  const editType = String(entry?.proposedRevisionDraft?.editType || '').trim().toUpperCase();
+  if (BLOCKING_ROOT_CAUSE_KEYS.has(rcKey) || BLOCKING_EDIT_TYPES.has(editType)) {
+    return 'BLOCKING';
+  }
+  return 'CLARITY';
+}
+
+const KNOWN_VOCAB_MISMATCH_RULES = Object.freeze([
+  Object.freeze({
+    developerTerm: 'EXTRA TYPE [String]',
+    officialTerm: 'EXTRA TYPE [String[]] (getStringArrayExtra())',
+    testRe: /\bgetStringArrayExtra\b|EXTRA\s+TYPE\s*\[?String\]?/i,
+    productHint: /datawedge|dw|getprofileslist|scannerstatus/i,
+    matchType: 'TYPE_DECLARATION',
+  }),
+  Object.freeze({
+    developerTerm: 'RESULT_SCANNER_STATUS / string result',
+    officialTerm: 'com.symbol.datawedge.api.RESULT_SCANNER_STATUS (String extra)',
+    testRe: /\b(?:GET_SCANNER_STATUS|RESULT_SCANNER_STATUS)\b/i,
+    productHint: /datawedge|dw|scanner/i,
+    matchType: 'SYMBOL_NAME',
+  }),
+  Object.freeze({
+    developerTerm: 'soft scan / startScan',
+    officialTerm: 'com.symbol.datawedge.api.SOFT_SCAN_TRIGGER',
+    testRe: /\b(?:SOFT_SCAN_TRIGGER|soft\s+scan|startScan)\b/i,
+    productHint: /datawedge|dw/i,
+    matchType: 'SYMBOL_NAME',
+  }),
+  Object.freeze({
+    developerTerm: 'Target Path (for upload)',
+    officialTerm: 'Source Path (upload) vs. Target Path (download)',
+    testRe: /\b(?:Target\s+Path|Source\s+Path)\b.*\b(?:upload|download)\b|\b(?:upload|download)\b.*\b(?:Target\s+Path|Source\s+Path)\b/i,
+    productHint: /stagenow|filemgr/i,
+    matchType: 'DIRECTIONALITY',
+  }),
+  Object.freeze({
+    developerTerm: 'unexported broadcast receiver',
+    officialTerm: 'RECEIVER_EXPORTED / RECEIVER_NOT_EXPORTED (Android 14+)',
+    testRe: /\b(?:RECEIVER_EXPORTED|RECEIVER_NOT_EXPORTED|registerReceiver)\b/i,
+    productHint: /android|datawedge|emdk/i,
+    matchType: 'PLATFORM_PREREQUISITE',
+  }),
+  Object.freeze({
+    developerTerm: 'getconfig / result bundle',
+    officialTerm: 'com.symbol.datawedge.api.RESULT_GET_CONFIG',
+    testRe: /\b(?:GET_CONFIG|RESULT_GET_CONFIG|getconfig)\b/i,
+    productHint: /datawedge|dw/i,
+    matchType: 'SYMBOL_NAME',
+  }),
+  Object.freeze({
+    developerTerm: 'intentShim / Cordova plugin silence',
+    officialTerm: 'Native Android Intent Output (third-party Cordova wrapper)',
+    testRe: /\b(?:intentShim|cordova)\b/i,
+    productHint: /datawedge|cordova|ionic/i,
+    matchType: 'WRAPPER_SCOPE',
+  }),
+  Object.freeze({
+    developerTerm: 'link removal / hide icons',
+    officialTerm: 'Enterprise Home Screen link removal XML setting',
+    testRe: /\b(?:link\s*removal|linkremoval)\b/i,
+    productHint: /ehs|enterprise\s*home\s*screen/i,
+    matchType: 'CONFIG_KEY',
+  }),
+  Object.freeze({
+    developerTerm: 'ButtonBar casing / barType',
+    officialTerm: 'Enterprise Browser ButtonBar API (exact method casing)',
+    testRe: /\b(?:buttonbar|barType)\b/i,
+    productHint: /enterprise[- ]browser|eb/i,
+    matchType: 'API_CASING',
+  }),
+  Object.freeze({
+    developerTerm: 'feature demo setup',
+    officialTerm: 'Enterprise Browser Config.xml & Feature Demo prerequisites',
+    testRe: /\bfeature\s*demo\b|\bfeaturedemo\b/i,
+    productHint: /enterprise[- ]browser|eb/i,
+    matchType: 'PREREQUISITE',
+  }),
+]);
+
+function pickCaseTechDocsUrl(entry) {
+  const draftUrl = String(entry?.proposedRevisionDraft?.targetUrl || '').trim();
+  if (/^https:\/\/techdocs\.zebra\.com\//i.test(draftUrl)) return draftUrl;
+  const evList = Array.isArray(entry?.evidence) ? entry.evidence : [];
+  const exact = evList.find(
+    e => isAdjudicableEvidence(e) && /^https:\/\/techdocs\.zebra\.com\//i.test(String(e?.url || ''))
+  );
+  if (exact) return exact.url;
+  const anyOfficial = evList.find(e =>
+    /^https:\/\/techdocs\.zebra\.com\//i.test(String(e?.url || ''))
+  );
+  return anyOfficial ? anyOfficial.url : '';
+}
+
+function extractInlineTermPairFromDraft(draft) {
+  const orig = String(draft?.originalExcerpt || '');
+  const prop = String(draft?.proposedWording || '');
+  if (!orig || !prop || orig === prop) return null;
+  const origTokens = [...new Set(orig.match(/\b[A-Z][A-Z0-9_]{3,}\b|\bString\[\]|\bString\b/g) || [])];
+  const propTokens = [...new Set(prop.match(/\b[A-Z][A-Z0-9_]{3,}\b|\bString\[\]|\bString\b/g) || [])];
+  const removed = origTokens.find(t => !propTokens.includes(t));
+  const added = propTokens.find(t => !origTokens.includes(t));
+  if (removed && added && removed.toLowerCase() !== added.toLowerCase()) {
+    return { developerTerm: removed, officialTerm: added, matchType: String(draft?.editType || 'TERMINOLOGY') };
+  }
+  return null;
+}
+
+export function extractVocabularyMismatches(caseLedger = []) {
+  const rows = new Map();
+  const addRow = ({ developerTerm, officialTerm, productEdition, techDocsUrl, caseId, matchType }) => {
+    const dev = String(developerTerm || '').trim();
+    const off = String(officialTerm || '').trim();
+    if (!dev || !off) return;
+    const key = `${dev.toLowerCase()}->${off.toLowerCase()}`;
+    const existing = rows.get(key);
+    if (existing) {
+      if (caseId && !existing.caseIds.includes(caseId)) {
+        existing.caseIds.push(caseId);
+        existing.count = existing.caseIds.length;
+      }
+      if (!existing.techDocsUrl && techDocsUrl) existing.techDocsUrl = techDocsUrl;
+      if (!existing.productEdition && productEdition) existing.productEdition = productEdition;
+      return;
+    }
+    rows.set(key, {
+      developerTerm: dev,
+      officialTerm: off,
+      productEdition: String(productEdition || 'Zebra TechDocs').trim(),
+      techDocsUrl: String(techDocsUrl || '').trim(),
+      caseIds: caseId ? [caseId] : [],
+      count: caseId ? 1 : 1,
+      matchType: String(matchType || 'TERMINOLOGY'),
+    });
+  };
+
+  for (const raw of Array.isArray(caseLedger) ? caseLedger : []) {
+    if (!raw || typeof raw !== 'object') continue;
+    const caseId = String(raw.id || '').trim();
+    const productEdition = String(raw.edition || raw.reportedProduct || 'Zebra TechDocs').trim();
+    const techDocsUrl = pickCaseTechDocsUrl(raw);
+    const haystack = [
+      raw.title,
+      raw.question,
+      raw.cautiousAnswer,
+      raw.writerGuidance,
+      raw.proposedRevisionDraft?.originalExcerpt,
+      raw.proposedRevisionDraft?.proposedWording,
+      raw.rootCauseKey,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const prodText = [productEdition, techDocsUrl, raw.reportedProduct].filter(Boolean).join(' ');
+
+    for (const rule of KNOWN_VOCAB_MISMATCH_RULES) {
+      if (rule.testRe.test(haystack) && rule.productHint.test(prodText)) {
+        addRow({
+          developerTerm: rule.developerTerm,
+          officialTerm: rule.officialTerm,
+          productEdition,
+          techDocsUrl,
+          caseId,
+          matchType: rule.matchType,
+        });
+      }
+    }
+
+    if (
+      raw.proposedRevisionDraft &&
+      (BLOCKING_EDIT_TYPES.has(String(raw.proposedRevisionDraft.editType || '').toUpperCase()) ||
+        BLOCKING_ROOT_CAUSE_KEYS.has(String(raw.rootCauseKey || '')))
+    ) {
+      const pair = extractInlineTermPairFromDraft(raw.proposedRevisionDraft);
+      if (pair) {
+        addRow({
+          ...pair,
+          productEdition,
+          techDocsUrl,
+          caseId,
+        });
+      }
+    }
+  }
+
+  return [...rows.values()].sort(
+    (a, b) => b.count - a.count || a.developerTerm.localeCompare(b.developerTerm)
+  );
+}
+
+export const buildVocabularyMismatchTable = extractVocabularyMismatches;
 
 export function synthesizeCrossCasePatterns(
   caseLedger = [],
@@ -2126,9 +2413,18 @@ export function synthesizeCrossCasePatterns(
     }
     seenUrls.add(canonUrl);
     seenFingerprints.add(fp);
+    const eff = computeEffectiveCaseDisposition(raw, humanReviews);
+    const timedOut = eff.effectiveDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(raw);
     uniqueCases.push({
       ...raw,
-      ...computeEffectiveCaseDisposition(raw, humanReviews),
+      ...eff,
+      outcomeStatus: timedOut
+        ? 'TIMED_OUT_RETRY'
+        : eff.effectiveDisposition === 'UNRESOLVED'
+        ? 'NEEDS_DEVICE_INFO'
+        : eff.effectiveDisposition,
+      editTier: classifyEditTier(raw, timedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition),
+      liveStatus: classifyLiveStatus({ ...raw, effectiveDisposition: eff.effectiveDisposition }),
     });
   }
 
@@ -2139,49 +2435,73 @@ export function synthesizeCrossCasePatterns(
       forumUrl: c.forum_url,
       edition: c.edition,
       humanReviewed: c.humanReviewed,
+      liveStatus: c.liveStatus,
+      editTier: 'NO_CHANGE',
       summary: c.cautiousAnswer || 'Existing versioned documentation directly answers the question.',
     }));
 
-  const unresolvedCounterCases = uniqueCases
-    .filter(c => c.effectiveDisposition === 'UNRESOLVED')
+  const timedOutRetryCases = uniqueCases
+    .filter(c => c.outcomeStatus === 'TIMED_OUT_RETRY')
     .map(c => ({
       caseId: c.id,
       forumUrl: c.forum_url,
       edition: c.edition,
       humanReviewed: c.humanReviewed,
+      outcomeStatus: 'TIMED_OUT_RETRY',
+      terminalReason: c.terminalReason || c.stopped_reason || 'ERROR',
+      liveStatus: c.liveStatus,
+      editTier: 'NO_CHANGE',
+      reason:
+        c.gateReason ||
+        `AI worker timed out or hit a runtime limit (${c.terminalReason || 'ERROR'}) — retry required.`,
+    }));
+
+  const unresolvedCounterCases = uniqueCases
+    .filter(c => c.effectiveDisposition === 'UNRESOLVED' && c.outcomeStatus !== 'TIMED_OUT_RETRY')
+    .map(c => ({
+      caseId: c.id,
+      forumUrl: c.forum_url,
+      edition: c.edition,
+      humanReviewed: c.humanReviewed,
+      outcomeStatus: 'NEEDS_DEVICE_INFO',
+      liveStatus: c.liveStatus,
+      editTier: 'NO_CHANGE',
       reason: c.gateReason || c.missingContext || 'Insufficient exact-edition or runtime evidence.',
     }));
 
+  // Keep verified dual-role converged DOCUMENTATION_REVIEW_CANDIDATE cases even while a draft
+  // is still pending/held; track verifiedDraftCount & draftCoverage separately on each pattern!
   const eligibleCandidates = uniqueCases.filter(
     c =>
       c.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' &&
-      Boolean(c.proposedRevisionDraft) &&
       c.thirdPartyOnly !== true &&
       VALID_DEFECT_THEMES.includes(c.effectiveTheme)
   );
 
-  const useRootCauseGrouping =
-    Boolean(groupByRootCauseKey) &&
-    eligibleCandidates.length > 0 &&
-    eligibleCandidates.every(
-      c =>
-        typeof c.rootCauseKey === 'string' &&
-        ROOT_CAUSE_KEYS.includes(c.rootCauseKey) &&
-        !NON_DEFECT_ROOT_CAUSE_KEYS.has(c.rootCauseKey)
-    );
-
+  // Per-case grouping: keyed candidates keep rootCauseKey grouping; ONLY individual unkeyed
+  // items fall back to effectiveTheme (never collapse the whole run because one item lacks a key!).
   const candidateGroups = new Map();
   for (const c of eligibleCandidates) {
-    const groupKey = useRootCauseGrouping ? c.rootCauseKey : c.effectiveTheme;
-    const arr = candidateGroups.get(groupKey) || [];
-    arr.push(c);
-    candidateGroups.set(groupKey, arr);
+    const hasValidRootCause =
+      Boolean(groupByRootCauseKey) &&
+      typeof c.rootCauseKey === 'string' &&
+      ROOT_CAUSE_KEYS.includes(c.rootCauseKey) &&
+      !NON_DEFECT_ROOT_CAUSE_KEYS.has(c.rootCauseKey);
+    const mapKey = hasValidRootCause ? `rc:${c.rootCauseKey}` : `theme:${c.effectiveTheme}`;
+    const entry = candidateGroups.get(mapKey) || {
+      isRootCause: hasValidRootCause,
+      key: hasValidRootCause ? c.rootCauseKey : c.effectiveTheme,
+      cases: [],
+    };
+    entry.cases.push(c);
+    candidateGroups.set(mapKey, entry);
   }
 
   const patterns = [];
-  for (const [groupKey, cases] of candidateGroups.entries()) {
-    const theme = useRootCauseGrouping ? cases[0].effectiveTheme : groupKey;
+  for (const { isRootCause, key: groupKey, cases } of candidateGroups.values()) {
+    const theme = isRootCause ? cases[0].effectiveTheme : groupKey;
     const pageLineages = new Set();
+    const distinctEditionUrls = new Set();
     const products = new Set();
     for (const c of cases) {
       const allEv = getAllCaseEvidence(c);
@@ -2195,21 +2515,34 @@ export function synthesizeCrossCasePatterns(
         ? allEv.filter(ev => isAdjudicableEvidence(ev) && citedExactIds.has(ev.id))
         : allEv.filter(ev => isAdjudicableEvidence(ev)).slice(0, 1);
       for (const ev of relevantEv) {
+        const cleanUrl = String(ev.url || '').split('#')[0].replace(/\/+$/, '').toLowerCase();
+        if (cleanUrl) distinctEditionUrls.add(cleanUrl);
         pageLineages.add(canonicalTechDocsLineage(ev.url));
         if (ev.product) products.add(ev.product);
       }
       if (relevantEv.length === 0 && c.proposedRevisionDraft?.targetUrl) {
+        const cleanTarget = String(c.proposedRevisionDraft.targetUrl)
+          .split('#')[0]
+          .replace(/\/+$/, '')
+          .toLowerCase();
+        if (cleanTarget) distinctEditionUrls.add(cleanTarget);
         pageLineages.add(canonicalTechDocsLineage(c.proposedRevisionDraft.targetUrl));
       }
     }
+
+    const templateLineageSpread = Math.max(0, distinctEditionUrls.size - pageLineages.size);
     let patternScope = 'NO_PATTERN_ESTABLISHED';
+    let patternKind = 'SINGLE_CASE';
     if (cases.length >= 2) {
       if (products.size >= 2) {
         patternScope = 'CROSS_PRODUCT_PATTERN_CANDIDATE';
+        patternKind = 'INDEPENDENT_CROSS_CASE';
       } else if (pageLineages.size >= 2) {
         patternScope = 'SINGLE_PRODUCT_PATTERN_CANDIDATE';
+        patternKind = 'INDEPENDENT_CROSS_CASE';
       } else {
         patternScope = 'SINGLE_PAGE_CANDIDATE';
+        patternKind = 'TEMPLATE_LINEAGE_SPREAD';
       }
     }
     const humanApprovedCount = cases.filter(c => c.humanDecision === 'APPROVE_CANDIDATE').length;
@@ -2217,22 +2550,32 @@ export function synthesizeCrossCasePatterns(
       cases.length >= 2 && humanApprovedCount >= 2
         ? 'HUMAN_CONFIRMED_PATTERN'
         : 'UNREVIEWED_MODEL_PATTERN_CANDIDATE';
+    const editTier = cases.some(c => c.editTier === 'BLOCKING') ? 'BLOCKING' : 'CLARITY';
+    const verifiedDraftCount = cases.filter(c => Boolean(c.proposedRevisionDraft)).length;
+    const draftCoverage = `${verifiedDraftCount} of ${cases.length} drafted`;
 
     patterns.push({
       theme,
-      themeLabel: useRootCauseGrouping
+      themeLabel: isRootCause
         ? ROOT_CAUSE_LABELS[groupKey] || THEME_LABELS[theme] || groupKey
-        : THEME_LABELS[theme] || theme,
-      ...(useRootCauseGrouping
+        : THEME_LABELS[theme] || groupKey,
+      ...(isRootCause
         ? {
             rootCauseKey: groupKey,
             rootCauseLabel: ROOT_CAUSE_LABELS[groupKey] || groupKey,
           }
         : {}),
       independentCaseCount: cases.length,
+      verifiedDraftCount,
+      draftCoverage,
+      templateLineageSpread,
+      affectedEditionCount: distinctEditionUrls.size,
+      lineageCount: pageLineages.size,
       distinctPageLineages: [...pageLineages],
       distinctProducts: [...products],
       patternScope,
+      patternKind,
+      editTier,
       approvalStatus,
       humanApprovedCount,
       supportingCaseIds: cases.map(c => c.id),
@@ -2243,13 +2586,25 @@ export function synthesizeCrossCasePatterns(
           : buildThemeWriterGuidance(theme, patternScope, [...products]),
       negativeControlCount: negativeControls.length,
       unresolvedCount: unresolvedCounterCases.length,
+      timedOutRetryCount: timedOutRetryCases.length,
     });
   }
 
-  patterns.sort((a, b) => b.independentCaseCount - a.independentCaseCount);
+  patterns.sort(
+    (a, b) =>
+      b.independentCaseCount - a.independentCaseCount ||
+      b.lineageCount - a.lineageCount ||
+      String(a.themeLabel).localeCompare(String(b.themeLabel))
+  );
 
   const establishedCount = patterns.filter(
     p => p.patternScope !== 'NO_PATTERN_ESTABLISHED'
+  ).length;
+  const independentCrossCasePatternCount = patterns.filter(
+    p => p.patternKind === 'INDEPENDENT_CROSS_CASE'
+  ).length;
+  const templateLineagePatternCount = patterns.filter(
+    p => p.patternKind === 'TEMPLATE_LINEAGE_SPREAD'
   ).length;
   const confirmedCount = patterns.filter(
     p => p.approvalStatus === 'HUMAN_CONFIRMED_PATTERN'
@@ -2262,12 +2617,30 @@ export function synthesizeCrossCasePatterns(
       c => c.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE'
     ).length,
     noChangeCount: negativeControls.length,
+    needsDeviceInfoCount: unresolvedCounterCases.length,
+    timedOutRetryCount: timedOutRetryCases.length,
     unresolvedCount: unresolvedCounterCases.length,
+    totalUnresolvedCount: unresolvedCounterCases.length + timedOutRetryCases.length,
     establishedCandidatePatterns: establishedCount,
+    independentCrossCasePatternCount,
+    templateLineagePatternCount,
     humanConfirmedPatterns: confirmedCount,
     patterns,
     negativeControls,
     unresolvedCounterCases,
+    timedOutRetryCases,
+  };
+}
+
+export function getCanonicalPatternSummary(run) {
+  const ledger = Array.isArray(run?.caseLedger) ? run.caseLedger : [];
+  const humanReviews = Array.isArray(run?.humanReviews) ? run.humanReviews : [];
+  const syn = synthesizeCrossCasePatterns(ledger, humanReviews, { groupByRootCauseKey: true });
+  const vocabularyMismatches = extractVocabularyMismatches(ledger);
+  return {
+    ...syn,
+    recurringPatternCount: syn.establishedCandidatePatterns,
+    vocabularyMismatches,
   };
 }
 

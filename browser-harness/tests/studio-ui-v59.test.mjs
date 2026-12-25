@@ -491,8 +491,8 @@ test('AC-03 (AC-NO-JARGON): Static harness.html, live rendered Zebra_EMC_Run_Aud
   const parsedTree = parseHtmlIntoDomTree(htmlRaw);
   const topbar = parsedTree.querySelector('.app-topbar');
   const appNav = parsedTree.querySelector('.app-nav');
-  const appearanceCard = parsedTree.querySelector('#settings-appearance-card');
-  assert.ok(topbar && appNav && appearanceCard, 'Must parse topbar, nav, and appearance card');
+  const appearanceCard = parsedTree.querySelector('#display-popover');
+  assert.ok(topbar && appNav && appearanceCard, 'Must parse topbar, nav, and Display popover');
 
   assert.deepEqual(
     findJargonViolations(collectVisibleText(topbar), { checkChromeAbbrevs: true }),

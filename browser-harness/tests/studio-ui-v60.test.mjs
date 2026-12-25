@@ -509,8 +509,8 @@ function createNoopCtx17() {
 
 // ---------- v0.60/v0.61/v0.62 Compatibility Tests ----------
 
-test('v0.64.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm files + version parity markers', async () => {
-  assert.equal(STUDIO_VERSION, '0.64.0');
+test('v0.65.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm files + version parity markers', async () => {
+  assert.equal(STUDIO_VERSION, '0.65.0');
   const files = [
     'harness.html',
     'console-ui.mjs',
@@ -529,9 +529,9 @@ test('v0.64.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swar
   const contents = await Promise.all(files.map((f) => fs.readFile(path.join(extDir, f), 'utf8')));
   const byFile = Object.fromEntries(files.map((f, i) => [f, contents[i]]));
 
-  assert.ok(byFile['harness.html'].includes('v0.64.0'));
-  assert.ok(byFile['universe-canvas.mjs'].includes('v0.64.0'));
-  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '0.64.0'"));
+  assert.ok(byFile['harness.html'].includes('v0.65.0'));
+  assert.ok(byFile['universe-canvas.mjs'].includes('v0.65.0'));
+  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '0.65.0'"));
 
   const renderedHtml = byFile['harness.html']
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -554,7 +554,7 @@ test('v0.64.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swar
   }
 });
 
-test('v0.64.0: Consent-above-submit ordering, "above" prompt copy, hidden title group & contextual transport row', async () => {
+test('v0.65.0: Consent-above-submit ordering, "above" prompt copy, hidden title group & contextual transport row', async () => {
   const html = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
   const consentPos = html.indexOf('id="consent-callout-box"');
   const promptPos = html.indexOf('id="inline-consent-prompt"');
@@ -576,7 +576,7 @@ test('v0.64.0: Consent-above-submit ordering, "above" prompt copy, hidden title 
   assert.ok(html.includes('id="uni-node-diff"'));
 });
 
-test('v0.64.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps #run-status-pill === "Preview · Sample Study", disables mutation controls & isolates IDB', async () => {
+test('v0.65.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps #run-status-pill === "Preview · Sample Study", disables mutation controls & isolates IDB', async () => {
   const { doc, byId } = createV60MockStudioDoc();
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
@@ -662,7 +662,7 @@ test('v0.64.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps 
     const card0 = briefHost.querySelector('[data-card-id="outcome-2-ready"]');
     assert.ok(card0.textContent.includes('2 / 6'), `Expected READY REPLIES 2 / 6 (COMPLETE), got: ${card0.textContent}`);
     assert.ok(card0.textContent.includes('+ 2 partial cited replies'), `Expected partial cited replies 3 -> 2 after NEEDS_ENGINEERING_CHECK, got: ${card0.textContent}`);
-    assert.equal(briefHost.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row removed in v0.64.0');
+    assert.equal(briefHost.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row removed in v0.65.0');
 
     const updatedCard = byId.get('cases-container').querySelectorAll('.case-card').find((c) => c.dataset.caseId === 'SHOW-SN-FILEMGR');
     const cardCopyBtn = updatedCard.querySelectorAll('button').find((b) => b.textContent === 'Copy Reply');
@@ -711,7 +711,7 @@ test('v0.64.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps 
   }
 });
 
-test('v0.64.0: Empty Executive Brief CTA, 3-item takeaways, 4-card lead order, non-contradictory Audit KPIs & merged 3-claim disclosure', async () => {
+test('v0.65.0: Empty Executive Brief CTA, 3-item takeaways, 4-card lead order, non-contradictory Audit KPIs & merged 3-claim disclosure', async () => {
   const { doc, byId } = createV60MockStudioDoc();
   const prevDoc = globalThis.document;
   globalThis.document = doc;
@@ -792,7 +792,7 @@ test('v0.64.0: Empty Executive Brief CTA, 3-item takeaways, 4-card lead order, n
   }
 });
 
-test('v0.64.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-source curvedLinks & Keplerian comet bounds under noopCtx', () => {
+test('v0.65.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-source curvedLinks & Keplerian comet bounds under noopCtx', () => {
   const { doc, byId } = createV60MockStudioDoc();
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
@@ -875,11 +875,11 @@ test('v0.64.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-sou
     assert.ok(!/\bcounterexample\b/i.test(note));
     assert.ok(note.includes('source #1') && note.includes('claim #2') && note.includes('rule #1'));
 
-    // 4. Variant A Qingzhi 2.0 / Midnight Ink 2.0 canvas palette check
+    // 4. Wave-12 Qingzhi 2.0 / Midnight Ink 2.0 single-accent Klein canvas palette check
     assert.equal(UNIVERSE_CANVAS_PALETTES.light.ready, '#155e4a');
     assert.equal(UNIVERSE_CANVAS_PALETTES.dark.ready, '#6fc7ae');
-    assert.equal(UNIVERSE_CANVAS_PALETTES.light.pattern, '#4e4480');
-    assert.equal(UNIVERSE_CANVAS_PALETTES.dark.pattern, '#b6addf');
+    assert.equal(UNIVERSE_CANVAS_PALETTES.light.pattern, '#002fa7');
+    assert.equal(UNIVERSE_CANVAS_PALETTES.dark.pattern, '#8ab0ff');
   } finally {
     resetStudioStateForTest();
     globalThis.document = prevDoc;
@@ -887,7 +887,7 @@ test('v0.64.0: Knowledge Map #select-uni-jump, inline #uni-node-diff, single-sou
   }
 });
 
-test('v0.64.0 (AC-NO-JARGON): Zero banned jargon/acronyms/abbreviations across showcase, #instant-lint-card, #select-uni-jump, #uni-node-diff & HTML export', async () => {
+test('v0.65.0 (AC-NO-JARGON): Zero banned jargon/acronyms/abbreviations across showcase, #instant-lint-card, #select-uni-jump, #uni-node-diff & HTML export', async () => {
   const htmlRaw = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
   const parsed = parseHtmlIntoDomTree(htmlRaw);
   const lintEl = parsed.querySelector('#instant-lint-card');
@@ -968,7 +968,7 @@ test('v0.64.0 (AC-NO-JARGON): Zero banned jargon/acronyms/abbreviations across s
   }
 });
 
-test('v0.64.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm Draft pill, single Sample Study indicator & Ready Answer canvas label priority', async () => {
+test('v0.65.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm Draft pill, single Sample Study indicator & Ready Answer canvas label priority', async () => {
   const [htmlRaw, cssRaw] = await Promise.all([
     fs.readFile(path.join(extDir, 'harness.html'), 'utf8'),
     fs.readFile(path.join(extDir, 'console.css'), 'utf8'),
@@ -982,13 +982,13 @@ test('v0.64.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm D
   assert.ok(collectVisibleText(compactLegend).includes('Pattern'), 'Compact legend must include Pattern label');
   assert.ok(htmlRaw.includes('id="cases-sample-study-pill"'), 'Missing persistent #cases-sample-study-pill in Reports header');
 
-  // 2. CSS unclipped inspector diff, compact cards & desktop >=1024px above-the-fold rhythm
-  assert.match(cssRaw, /\.sky-quote\s*\{[\s\S]*?max-block-size:\s*76px;[\s\S]*?overflow-y:\s*auto;/);
+  // 2. CSS unclipped inspector diff, compact cards (<=2 scroll containers budget) & desktop >=1024px above-the-fold rhythm
+  assert.match(cssRaw, /\.sky-quote\s*\{[\s\S]*?overflow-wrap:\s*anywhere;/);
   assert.match(cssRaw, /\.sky-inspector\s*\{[\s\S]*?padding:\s*12px 14px;[\s\S]*?gap:\s*8px;/);
   assert.match(cssRaw, /\.diff-col\s*\{[\s\S]*?padding:\s*8px 10px;[\s\S]*?font-size:\s*0\.8125rem;/);
-  assert.match(cssRaw, /\.case-card\s*\{[\s\S]*?padding:\s*12px 14px;[\s\S]*?gap:\s*8px;/);
-  assert.match(cssRaw, /\.reply-box\s*\{[\s\S]*?padding:\s*8px 10px;/);
-  assert.match(cssRaw, /\.draft-box\s*\{[\s\S]*?padding:\s*8px 10px;/);
+  assert.match(cssRaw, /\.case-card\s*\{[\s\S]*?padding:\s*14px 16px;[\s\S]*?gap:\s*9px;/);
+  assert.match(cssRaw, /\.reply-box\s*\{[\s\S]*?padding:\s*10px 12px;/);
+  assert.match(cssRaw, /\.draft-box\s*\{[\s\S]*?padding:\s*10px 12px;/);
   assert.match(cssRaw, /@media\s*\(min-width:\s*1024px\)[\s\S]*?#instant-lint-card/);
   assert.equal(/transition\s*:[^;]*\ball\b/i.test(cssRaw), false);
 
@@ -1033,7 +1033,7 @@ test('v0.64.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm D
 
     const liveRun = { ...cloneBuiltinShowcaseRun(), runId: 'live1234-5678', isBuiltinShowcase: false };
     renderExecutiveBriefDom(briefHost, liveRun, { doc });
-    assert.ok(briefHost.querySelector('.exec-brief-header').textContent.includes('Analysis live1234'));
+    assert.ok(briefHost.querySelector('.exec-brief-header').textContent.includes('Analysis 12345678'));
 
     // Single Sample Study indicator policy keeps #cases-sample-study-pill & per-card badges clean
     renderCaseCards(showcase);
@@ -1064,9 +1064,9 @@ test('v0.64.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm D
     renderCaseCards(liveRun);
     assert.equal(byId.get('cases-sample-study-pill').hidden, true);
 
-    // 5. Compact 3D canvas always labels green Ready Answer node + crisp pattern labels without ellipses
+    // 5. Compact 3D canvas always labels green Ready Answer node, suppresses dense labels <500px (<=4), and shows crisp pattern labels at >=500px
     const noopCtx = createNoopCtx17();
-    for (const [w, h, compact] of [[380, 260, true], [760, 460, false]]) {
+    for (const [w, h, compact] of [[380, 260, true], [520, 320, true], [760, 460, false]]) {
       const stage = doc.createElement('div');
       stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: w, height: h });
       const canvasEl = doc.createElement('canvas');
@@ -1079,8 +1079,10 @@ test('v0.64.0 Round-2 Polish: compact Pattern legend, unclipped diff CSS, calm D
       const st = ctrl.getState();
       const labelById = new Map(st.lastRenderedLabels.map((x) => [x.id, x.text]));
 
-      assert.equal(labelById.get('case:SHOW-DW-INTENT15'), 'DW 15 · Intent Output', `Ready Answer node missing/wrong on compact=${compact}`);
-      if (compact) {
+      assert.equal(labelById.get('case:SHOW-DW-INTENT15'), 'DW 15 · Intent Output', `Ready Answer node missing/wrong on w=${w}, compact=${compact}`);
+      if (w < 500) {
+        assert.ok(st.lastRenderedLabels.length <= 4, `Narrow viewport (<500px) must cap labels to <=4, got ${st.lastRenderedLabels.length}`);
+      } else if (compact) {
         assert.equal(labelById.get('pattern:CONTRACT_TERMINOLOGY_CONSISTENCY'), 'API Key Terms');
         assert.equal(labelById.get('pattern:STATE_TROUBLESHOOTING_VERIFICATION'), 'State & Status');
         for (const lbl of st.lastRenderedLabels) {

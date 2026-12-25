@@ -1,8 +1,9 @@
-// Zebra TechDocs Assistant Controller — v0.64.0
+// Zebra TechDocs Assistant Controller — v0.65.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
 
+import * as domainSkillsMod from './domain-skills.mjs';
 import {
   ALLOWED_PRODUCTS,
   DOMAIN_SKILL_CATALOG_VERSION,
@@ -99,7 +100,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.64.0';
+export const STUDIO_VERSION = '0.65.0';
 export const VALID_VIEWS = Object.freeze(['console', 'swarm', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
 export const STORAGE_LAYOUT_KEY = 'zebra_studio_layout_v1';
@@ -118,9 +119,9 @@ export const DEFAULT_LAYOUT = Object.freeze({
   uiDensity: 'comfortable',
   fontScale: '100',
   uiFontScale: 1,
-  colorScheme: 'system',
+  colorScheme: 'light',
   accentPreset: 'klein',
-  openSections: Object.freeze({ brief: true, charts: true, patterns: true, markdown: false }),
+  openSections: Object.freeze({ brief: true, charts: false, patterns: true, vocab: true, markdown: false }),
 });
 
 const WORKSPACE_LIMIT = 250;
@@ -138,18 +139,22 @@ const SAMPLE_FRIENDLY_LABELS = Object.freeze({
 const THEME_CANVAS_TOKENS = Object.freeze({
   klein: Object.freeze({
     light: Object.freeze({ brandColor: '#002fa7', paperColor: '#fffefa', inkColor: '#181715' }),
+    forest: Object.freeze({ brandColor: '#1d3b2a', paperColor: '#fcfdf9', inkColor: '#1d3b2a' }),
     dark: Object.freeze({ brandColor: '#8ab0ff', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
   terracotta: Object.freeze({
     light: Object.freeze({ brandColor: '#9e3b28', paperColor: '#fffefa', inkColor: '#181715' }),
+    forest: Object.freeze({ brandColor: '#1d3b2a', paperColor: '#fcfdf9', inkColor: '#1d3b2a' }),
     dark: Object.freeze({ brandColor: '#e8957e', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
   celadon: Object.freeze({
     light: Object.freeze({ brandColor: '#155e4a', paperColor: '#fffefa', inkColor: '#181715' }),
+    forest: Object.freeze({ brandColor: '#1d3b2a', paperColor: '#fcfdf9', inkColor: '#1d3b2a' }),
     dark: Object.freeze({ brandColor: '#6fc7ae', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
   ochre: Object.freeze({
     light: Object.freeze({ brandColor: '#7d5612', paperColor: '#fffefa', inkColor: '#181715' }),
+    forest: Object.freeze({ brandColor: '#1d3b2a', paperColor: '#fcfdf9', inkColor: '#1d3b2a' }),
     dark: Object.freeze({ brandColor: '#e5be73', paperColor: '#161513', inkColor: '#f4f3ef' }),
   }),
 });
@@ -157,7 +162,7 @@ const THEME_CANVAS_TOKENS = Object.freeze({
 export const ANALYTICS_BAR_PALETTES = Object.freeze({
   light: Object.freeze({
     track: '#ecebe7',
-    divider: '#c7c4c0',
+    divider: '#aba9a4',
     label: '#2b2926',
     num: '#585653',
     ikb: '#002fa7',
@@ -167,9 +172,21 @@ export const ANALYTICS_BAR_PALETTES = Object.freeze({
     yellowCol: '#7d5612',
     neutral: '#495163',
   }),
+  forest: Object.freeze({
+    track: '#e5eadf',
+    divider: '#9ca89d',
+    label: '#233c2e',
+    num: '#4d6054',
+    ikb: '#1d3b2a',
+    orange: '#9e3b28',
+    okCol: '#155e4a',
+    limeCol: '#155e4a',
+    yellowCol: '#7d5612',
+    neutral: '#455449',
+  }),
   dark: Object.freeze({
     track: '#1f1e1b',
-    divider: '#393833',
+    divider: '#4a4842',
     label: '#e2e0da',
     num: '#b9b7b2',
     ikb: '#8ab0ff',
@@ -229,7 +246,7 @@ const state = {
   caseFacetReview: 'ALL',
   caseSearchQuery: '',
   caseSort: 'priority',
-  casePageSize: 10,
+  casePageSize: 15,
   casePage: 0,
   selectedCaseIds: new Set(),
   keyboardCaseIdx: -1,
@@ -522,7 +539,7 @@ export function exitActiveTheater() {
   if (trigger) {
     trigger.setAttribute?.('aria-pressed', 'false');
     if (trigger.textContent === 'Exit Full') trigger.textContent = 'Maximize';
-    if (trigger.textContent === 'Exit Table') trigger.textContent = 'Maximize Table';
+    if (trigger.textContent === 'Exit Table') trigger.textContent = 'Expand Section';
     trigger.focus?.();
   }
   syncActiveUniverseCanvases();
@@ -550,7 +567,7 @@ export function toggleTheaterPanel(panelEl, triggerBtn, { labelMaximize = 'Maxim
   setSiblingViewsInert(panelEl, true);
   if (triggerBtn) {
     triggerBtn.setAttribute?.('aria-pressed', 'true');
-    triggerBtn.textContent = labelMaximize === 'Maximize Table' ? 'Exit Table' : 'Exit Full';
+    triggerBtn.textContent = labelMaximize === 'Expand Section' ? 'Collapse Section' : 'Exit Full';
   }
   syncActiveUniverseCanvases();
   return true;
@@ -612,6 +629,18 @@ export function renderWordDiffContainer(container, originalText, proposedText, d
 }
 
 export function handleGlobalEscapeKey() {
+  const dispPop = $('display-popover');
+  if (dispPop && !dispPop.hidden) {
+    dispPop.hidden = true;
+    $('btn-display-popover')?.setAttribute?.('aria-expanded', 'false');
+    return 'display-popover';
+  }
+  const filtPop = $('filters-popover');
+  if (filtPop && !filtPop.hidden) {
+    filtPop.hidden = true;
+    $('btn-toggle-filters')?.setAttribute?.('aria-expanded', 'false');
+    return 'filters-popover';
+  }
   const modal = $('quote-inspector-modal');
   if (modal && (modal.open || modal.hasAttribute?.('open'))) {
     closeQuoteInspectorModal();
@@ -672,12 +701,236 @@ export function normalizeThemeChoice(rawTheme) {
 }
 
 function resolveEffectiveScheme(rawScheme = state.scheme) {
+  if (rawScheme === 'forest') return 'forest';
   if (rawScheme === 'dark') return 'dark';
   if (rawScheme === 'light') return 'light';
   try {
     return globalThis.window?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   } catch {
     return 'light';
+  }
+}
+
+function resolveCanonicalPatternSummary(run) {
+  if (!run || !Array.isArray(run.caseLedger)) {
+    return {
+      totalUniqueCases: 0,
+      reviewCandidateCount: 0,
+      noChangeCount: 0,
+      unresolvedCount: 0,
+      timedOutCount: 0,
+      establishedCandidatePatterns: 0,
+      patterns: [],
+    };
+  }
+  const fn = domainSkillsMod.getCanonicalPatternSummary;
+  if (typeof fn === 'function') {
+    const res = fn(run);
+    if (res && typeof res === 'object') return res;
+  }
+  return synthesizeCrossCasePatterns(run.caseLedger, run.humanReviews);
+}
+
+function isTimedOutCase(c) {
+  if (!c || typeof c !== 'object') return false;
+  if (c.outcomeKind === 'TIMED_OUT_RETRY' || c.finalDisposition === 'TIMED_OUT_RETRY') return true;
+  if (c.timedOut === true || c.timeoutRetry === true) return true;
+  const hay = `${c.verificationReason || ''} ${c.gateReason || ''} ${c.error || ''} ${c.cautiousAnswer || ''}`;
+  return /\b(?:timed?\s*out|abort(?:ed)?|deadline exceeded|max(?:imum)?\s*turns?|worker\s*error|gateway\s*error|http\s*50[234])\b/i.test(hay);
+}
+
+function classifyValeEditTier(c, effDisposition) {
+  const raw = String(c?.editTier || '').toUpperCase();
+  if (raw === 'BLOCKING' || raw === 'CLARITY' || raw === 'NO_CHANGE') return raw;
+  if (effDisposition === 'NO_CHANGE_CANDIDATE') return 'NO_CHANGE';
+  if (effDisposition !== 'DOCUMENTATION_REVIEW_CANDIDATE') return '';
+  const hay = `${c?.primaryTheme || ''} ${c?.rootCauseKey || ''} ${c?.title || ''} ${c?.proposedRevisionDraft?.proposedWording || ''}`;
+  if (/\b(?:type-declaration|symbol-name|wrong-direction|contradict|return|casing|extra\s*type|bundle|arraylist|result_get_config|target\s*uri)\b/i.test(hay)) {
+    return 'BLOCKING';
+  }
+  return 'CLARITY';
+}
+
+function resolveLiveStatusBadge(c) {
+  if (c?.crossPageContamination === true) {
+    return { label: 'Cross-Page Match Held', cls: 'is-archive-stub' };
+  }
+  const raw = String(c?.liveStatus || c?.evidence?.[0]?.liveStatus || '').toUpperCase();
+  if (raw === 'LIVE_BROKEN') return { label: 'Live · Needs Fix', cls: 'is-live-broken' };
+  if (raw === 'FIXED_LIVE') return { label: 'Fixed Live', cls: 'is-fixed-live' };
+  if (raw === 'ARCHIVE_STUB') return { label: 'Archive Redirect', cls: 'is-archive-stub' };
+  if (raw === 'CONTROL') return { label: 'Verified Control', cls: 'is-control' };
+  return null;
+}
+
+function resolveExportSlug(run) {
+  const fn = harnessExporterMod.buildExportSlug;
+  if (typeof fn === 'function') {
+    const slug = String(fn(run) || '').trim();
+    if (slug && !/swarm-ru$/i.test(slug)) return slug;
+  }
+  const isoDate = String(run?.createdAt || run?.startedAt || new Date().toISOString()).slice(0, 10);
+  const rawId = String(run?.runId || 'audit').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+  const id8 = rawId.length >= 8 ? rawId.slice(-8) : rawId.padStart(8, '0');
+  const topicRaw = String(run?.goal || run?.caseLedger?.[0]?.product || 'zebra-audit')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28)
+    .replace(/-+$/, '') || 'zebra-audit';
+  return `${isoDate}-${topicRaw}-${id8}`;
+}
+
+function resolveVocabularyMismatches(run) {
+  const ledger = Array.isArray(run?.caseLedger) ? run.caseLedger : [];
+  const fn = domainSkillsMod.extractVocabularyMismatches || domainSkillsMod.buildVocabularyMismatchTable;
+  if (typeof fn === 'function') {
+    const rows = fn(ledger);
+    if (Array.isArray(rows)) return rows;
+  }
+  // Deterministic fallback scanning quoted identifiers from Before → After drafts
+  const out = [];
+  const seen = new Set();
+  for (const c of ledger) {
+    const draft = c?.proposedRevisionDraft;
+    if (!draft) continue;
+    const orig = String(draft.originalExcerpt || '');
+    const prop = String(draft.proposedWording || '');
+    const origTokens = [...new Set((orig.match(/\b(?:GET_[A-Z0-9_]+|RESULT_[A-Z0-9_]+|ButtonBar\d*|string array|\[String\]|Target URI)\b/g) || []))];
+    const propTokens = [...new Set((prop.match(/\b(?:GET_[A-Z0-9_]+|RESULT_[A-Z0-9_]+|buttonBar\d*|ArrayList<Bundle>|\[String\[\]\]|Destination URI)\b/g) || []))];
+    if (origTokens.length && propTokens.length) {
+      const pairKey = `${origTokens[0]}::${propTokens[0]}`;
+      if (!seen.has(pairKey) && origTokens[0] !== propTokens[0]) {
+        seen.add(pairKey);
+        out.push({
+          developerTerm: origTokens[0],
+          officialTerm: propTokens[0],
+          count: 1,
+          product: HUMAN_PRODUCT_LABELS[getCaseProductSlug(c)] || c.product || 'Zebra TechDocs',
+          sourceUrl: c?.evidence?.[0]?.url || '',
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function buildFallbackPatchBundleMarkdown(run) {
+  const ledger = Array.isArray(run?.caseLedger) ? run.caseLedger : [];
+  const byUrl = new Map();
+  for (const c of ledger) {
+    if (!c?.proposedRevisionDraft) continue;
+    const eff = safeComputeEffective(c, run.humanReviews);
+    if (eff.effectiveDisposition !== 'DOCUMENTATION_REVIEW_CANDIDATE') continue;
+    const url = String(c.evidence?.[0]?.url || c.proposedRevisionDraft.url || 'Unlinked TechDocs Page');
+    if (!byUrl.has(url)) byUrl.set(url, []);
+    byUrl.get(url).push(c);
+  }
+  const lines = [
+    `# Consolidated TechDocs Patch Bundle`,
+    ``,
+    `- Run: \`${resolveExportSlug(run)}\``,
+    `- Pages with edits: ${byUrl.size}`,
+    ``,
+  ];
+  for (const [url, items] of byUrl.entries()) {
+    lines.push(`## ${url}`);
+    lines.push(``);
+    for (const c of items) {
+      const tier = classifyValeEditTier(c, 'DOCUMENTATION_REVIEW_CANDIDATE') || 'CLARITY';
+      lines.push(`### [${tier}] ${sanitizeVisibleDisplayText(c.proposedRevisionDraft.sectionHeading || c.title || 'Section Edit')}`);
+      lines.push(``);
+      lines.push('```diff');
+      lines.push(`- ${sanitizeVisibleDisplayText(c.proposedRevisionDraft.originalExcerpt || '')}`);
+      lines.push(`+ ${stripDraftVerificationPrefix(c.proposedRevisionDraft.proposedWording || '').text}`);
+      lines.push('```');
+      lines.push(``);
+    }
+  }
+  return lines.join('\n');
+}
+
+function updateFiltersButtonLabel() {
+  const btn = $('btn-toggle-filters');
+  if (!btn) return;
+  let active = 0;
+  if (state.caseSort && state.caseSort !== 'priority') active += 1;
+  if (String(state.casePageSize) !== '10') active += 1;
+  if (state.caseFacetProduct !== 'ALL') active += 1;
+  if (state.caseFacetEdition !== 'ALL') active += 1;
+  if (state.caseFacetReview !== 'ALL') active += 1;
+  btn.textContent = active > 0 ? `Filters (${active})` : 'Filters';
+}
+
+function openHarnessPrintBriefPreview(run) {
+  if (!run) return;
+  const printBuilder =
+    harnessExporterMod.buildHarnessPrintExecutiveBriefHtml ||
+    harnessExporterMod.buildHarnessPrintBriefHtml ||
+    null;
+  const html = typeof printBuilder === 'function'
+    ? printBuilder(run, { theme: state.theme, colorScheme: 'light' })
+    : buildHarnessEditorialHtmlReport(run, { theme: state.theme, colorScheme: 'light' });
+
+  const host = $('print-brief-host');
+  if (host && typeof globalThis.DOMParser === 'function') {
+    clearChildren(host);
+    try {
+      const parsed = new globalThis.DOMParser().parseFromString(String(html || ''), 'text/html');
+      const body = parsed?.body;
+      if (body) {
+        const importSafeNode = (node) => {
+          if (!node) return null;
+          if (node.nodeType === 3) return document.createTextNode(node.textContent || '');
+          if (node.nodeType !== 1) return null;
+          const tag = String(node.tagName || '').toLowerCase();
+          if (['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta'].includes(tag)) return null;
+          const el = document.createElement(tag);
+          for (const attr of Array.from(node.attributes || [])) {
+            const an = attr.name.toLowerCase();
+            if (an.startsWith('on') || an === 'style') continue;
+            if (an === 'href') {
+              try {
+                const u = new URL(attr.value);
+                if (u.protocol === 'https:') el.setAttribute('href', u.href);
+              } catch {}
+            } else if (['class', 'colspan', 'rowspan', 'scope', 'aria-label', 'open'].includes(an)) {
+              el.setAttribute(an, attr.value);
+            }
+          }
+          for (const child of Array.from(node.childNodes || [])) {
+            const safeChild = importSafeNode(child);
+            if (safeChild) el.appendChild(safeChild);
+          }
+          return el;
+        };
+        for (const child of Array.from(body.childNodes || [])) {
+          const safeChild = importSafeNode(child);
+          if (safeChild) host.appendChild(safeChild);
+        }
+      }
+    } catch {
+      host.appendChild(makeEl('p', '', 'Executive Brief print preview ready.'));
+    }
+    host.hidden = false;
+    document.documentElement?.classList?.add('is-printing-brief');
+    const cleanup = () => {
+      document.documentElement?.classList?.remove('is-printing-brief');
+      host.hidden = true;
+    };
+    if (typeof globalThis.window?.addEventListener === 'function') {
+      globalThis.window.addEventListener('afterprint', cleanup, { once: true });
+    }
+    showTransientToast('Opened 2-page Executive Brief print preview.');
+    if (typeof globalThis.window?.print === 'function') {
+      globalThis.window.print();
+    }
+    setTimeout(cleanup, 2500);
+    return;
+  }
+  if (typeof globalThis.window?.print === 'function') {
+    showTransientToast('Opened print preview.');
+    globalThis.window.print();
   }
 }
 
@@ -807,7 +1060,7 @@ function updateTopbarProviderPill() {
   } else if (state.providerProbedOk === false) {
     setStatusPill(pill, 'Connection Failed', 'danger');
   } else if (isOffline || (!isExternal && !hasKey)) {
-    setStatusPill(pill, 'Offline Guide Check Ready', 'ok');
+    setStatusPill(pill, 'Local Check Ready', 'ok');
   } else if (isExternal && !hasKey) {
     setStatusPill(pill, 'Set up AI Key', 'warn');
   } else {
@@ -1065,6 +1318,8 @@ function updateUniverseGraphs() {
 
   const pill = $('universe-counts-pill');
   if (pill) {
+    const canonPat = resolveCanonicalPatternSummary(state.activeRun);
+    const effPatCount = state.activeRun ? Number(canonPat.establishedCandidatePatterns ?? 0) : graph.counts.patterns;
     if (graph.mode === 'standby') {
       const qSuffix =
         graph.counts.quarantined > 0 ? ` · ${graph.counts.quarantined} Held for Version Check` : '';
@@ -1073,10 +1328,8 @@ function updateUniverseGraphs() {
       const parts = [
         `${graph.counts.questions} Question${graph.counts.questions === 1 ? '' : 's'}`,
         `${graph.counts.guides} Official Guide${graph.counts.guides === 1 ? '' : 's'}`,
+        `${effPatCount} Recurring ${effPatCount === 1 ? 'Pattern' : 'Patterns'}`,
       ];
-      if (graph.counts.patterns > 0) {
-        parts.push(`${graph.counts.patterns} Pattern${graph.counts.patterns === 1 ? '' : 's'}`);
-      }
       if (graph.counts.quarantined > 0) {
         parts.push(`${graph.counts.quarantined} Held`);
       }
@@ -1405,7 +1658,7 @@ async function loadLocalPref(key, fallback) {
 
 function applyAppearance({ theme = state.theme, scheme = state.scheme, save = true } = {}) {
   state.theme = normalizeThemeChoice(theme);
-  state.scheme = ['system', 'light', 'dark'].includes(scheme) ? scheme : 'system';
+  state.scheme = ['system', 'light', 'forest', 'dark'].includes(scheme) ? scheme : 'light';
   state.layout = { ...state.layout, colorScheme: state.scheme, accentPreset: state.theme };
   if (globalThis.document?.documentElement) {
     document.documentElement.dataset.theme = state.theme;
@@ -1680,12 +1933,15 @@ function verifyReadyToLaunchOrPrompt(
 export function renderHumanStepperDom(stepperEl, sentenceEl, run, doc = globalThis.document) {
   if (!stepperEl || !doc) return null;
   const computed = computeHumanStepStates(run);
+  const hasRun = Boolean(run && Array.isArray(run.caseLedger) && run.caseLedger.length > 0);
   clearChildren(stepperEl);
   for (const step of computed.steps) {
     const li = makeEl('li', 'human-step', null, doc);
     li.dataset.stepId = step.id;
-    li.dataset.state = step.state;
-    const badgeNum = step.state === 'done' ? '✓' : String(step.index);
+    // Never show premature green checkmarks when form is empty / no active audit
+    const effState = hasRun ? step.state : 'idle';
+    li.dataset.state = effState;
+    const badgeNum = effState === 'done' ? '✓' : String(step.index);
     li.appendChild(makeEl('span', 'human-step-num', badgeNum, doc));
     li.appendChild(makeEl('span', 'human-step-lbl', step.label, doc));
     stepperEl.appendChild(li);
@@ -2648,10 +2904,11 @@ export function renderExecutiveBriefDom(
     headerBar.appendChild(makeEl('span', 'pill pill-info', `Analysis ${vm.runIdShort}`, doc));
   }
   const cleanModelLabel = sanitizeVisibleDisplayText(vm.modelLabel);
+  const replayTotalCases = Array.isArray(run?.caseLedger) ? run.caseLedger.length : 0;
   if (!isRecordedSwarmRun || cleanModelLabel !== 'Recorded Team Audit Replay') {
     headerBar.appendChild(makeEl('span', 'pill', cleanModelLabel, doc));
   } else {
-    headerBar.appendChild(makeEl('span', 'pill', 'Offline Team Replay · 9 Cases', doc));
+    headerBar.appendChild(makeEl('span', 'pill', `Offline Team Replay · ${replayTotalCases} Cases`, doc));
   }
   headerBar.appendChild(makeEl('span', 'pill pill-ok', sanitizeVisibleDisplayText(vm.operatingCostBadge), doc));
   summaryEl.appendChild(headerBar);
@@ -2668,19 +2925,20 @@ export function renderExecutiveBriefDom(
     summaryEl.appendChild(takeawaysGrid);
   }
 
-  // 4 Scannable Plain-English Outcome Cards (strict valid HTML: phrasing-only <span> children inside <button>)
+  // 4+ Scannable Plain-English Outcome Cards (strictly separating Needs Device Info vs Timed Out / Retry Needed!)
   const ledger = Array.isArray(run?.caseLedger) ? run.caseLedger : [];
   const reviews = Array.isArray(run?.humanReviews) ? run.humanReviews : [];
-  const patSummary = synthesizeCrossCasePatterns(ledger, reviews);
-  const effList = ledger.map((c) => ({ c, eff: safeComputeEffective(c, reviews) }));
+  const patSummary = resolveCanonicalPatternSummary(run);
+  const effList = ledger.map((c) => ({ c, eff: safeComputeEffective(c, reviews), timedOut: isTimedOutCase(c) }));
   const fixCount = effList.filter((x) => x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE').length;
   const readyCompleteCount = effList.filter(
-    (x) => x.c.answerability === 'COMPLETE' && x.eff.effectiveDisposition !== 'UNRESOLVED'
+    (x) => x.c.answerability === 'COMPLETE' && x.eff.effectiveDisposition !== 'UNRESOLVED' && !x.timedOut
   ).length;
   const partialCitedCount = effList.filter(
-    (x) => x.c.answerability === 'PARTIAL' && x.eff.effectiveDisposition !== 'UNRESOLVED'
+    (x) => x.c.answerability === 'PARTIAL' && x.eff.effectiveDisposition !== 'UNRESOLVED' && !x.timedOut
   ).length;
-  const infoCount = effList.filter((x) => x.eff.effectiveDisposition === 'UNRESOLVED').length;
+  const timedOutCount = effList.filter((x) => x.timedOut).length;
+  const infoCount = effList.filter((x) => x.eff.effectiveDisposition === 'UNRESOLVED' && !x.timedOut).length;
 
   const establishedPatterns = (patSummary.patterns || []).filter(
     (p) => p.patternScope !== 'NO_PATTERN_ESTABLISHED'
@@ -2760,15 +3018,29 @@ export function renderExecutiveBriefDom(
     {
       id: 'needs-device-info',
       tone: 'tone-info',
-      eyebrow: '4. Needs Device Info / Timed Out',
+      eyebrow: '4. Needs Device Info',
       value: String(infoCount),
-      title: 'Follow-Up or Retry Needed',
+      title: 'Missing Version / Context',
       detail: infoCount > 0
-        ? `${infoCount} question${infoCount === 1 ? '' : 's'} missing version details or timed out during check.`
-        : 'Zero unresolved or timed-out questions.',
+        ? `${infoCount} question${infoCount === 1 ? '' : 's'} need device, OS, or version details from the developer.`
+        : 'All questions had sufficient product context.',
       pressed: state.caseFilter === 'UNRESOLVED' && state.caseAnswerabilityFilter === 'ALL',
       onClick: () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true }),
     },
+    ...(timedOutCount > 0
+      ? [
+          {
+            id: 'timed-out-retry',
+            tone: 'tone-timeout',
+            eyebrow: '5. Timed Out / Retry Needed',
+            value: String(timedOutCount),
+            title: 'Worker Did Not Finish',
+            detail: `${timedOutCount} check${timedOutCount === 1 ? '' : 's'} timed out or aborted — retry safely (not a developer info gap).`,
+            pressed: state.caseFilter === 'TIMED_OUT_RETRY' && state.caseAnswerabilityFilter === 'ALL',
+            onClick: () => applyCrossFilter({ disposition: 'TIMED_OUT_RETRY', focusCases: true }),
+          },
+        ]
+      : []),
   ];
 
   const cardsGrid = makeEl('div', 'exec-brief-cards report-outcome-grid', null, doc);
@@ -2790,20 +3062,23 @@ export function renderExecutiveBriefDom(
 
 export function renderPatternsAndExports(run) {
   const container = $('pattern-summary-container');
+  const vocabContainer = $('fern-vocab-container');
   const summaryEl = $('editorial-preview-summary');
   if (!container) return;
   clearChildren(container);
+  if (vocabContainer) clearChildren(vocabContainer);
   clearChildren($('analytics-charts-wrap'));
   if (summaryEl) clearChildren(summaryEl);
 
   const hasRun = Boolean(run && Array.isArray(run.caseLedger));
-  for (const btnId of ['btn-print-pdf-brief', 'btn-export-html', 'btn-export-md', 'btn-export-csv', 'btn-export-xlsx', 'btn-export-json']) {
+  for (const btnId of ['btn-print-pdf-brief', 'btn-download-patch-bundle', 'btn-export-brief-html', 'btn-export-html', 'btn-export-md', 'btn-export-csv', 'btn-export-xlsx', 'btn-export-json']) {
     const b = $(btnId);
     if (b) b.disabled = !hasRun;
   }
 
   if (!hasRun) {
     container.appendChild(makeEl('p', 'muted', 'No analysis selected yet.'));
+    if (vocabContainer) vocabContainer.appendChild(makeEl('p', 'muted', 'Run an analysis to compare developer terms against official TechDocs wording.'));
     if (summaryEl) renderExecutiveBriefDom(summaryEl, null, { onLoadShowcase: loadBuiltinShowcaseAction });
     if ($('markdown-report-preview')) {
       $('markdown-report-preview').textContent = 'Run an analysis to preview the full Markdown report.';
@@ -2811,8 +3086,12 @@ export function renderPatternsAndExports(run) {
     return;
   }
 
-  const patterns = synthesizeCrossCasePatterns(run.caseLedger, run.humanReviews);
+  const patterns = resolveCanonicalPatternSummary(run);
   renderAnalyticsChartsSvg(run, patterns);
+
+  const ledger = Array.isArray(run.caseLedger) ? run.caseLedger : [];
+  const timedOutCount = ledger.filter((c) => isTimedOutCase(c)).length;
+  const nonTimeoutUnresolved = ledger.filter((c) => safeComputeEffective(c, run.humanReviews).effectiveDisposition === 'UNRESOLVED' && !isTimedOutCase(c)).length;
 
   const summaryBar = makeEl('div', 'btn-row');
   const mkSummaryPill = (label, tone, onClick) => {
@@ -2823,70 +3102,71 @@ export function renderPatternsAndExports(run) {
   };
   summaryBar.appendChild(mkSummaryPill(`Questions: ${patterns.totalUniqueCases}`, 'pill-info', () => applyCrossFilter({ disposition: 'ALL', focusCases: true })));
   summaryBar.appendChild(mkSummaryPill(`Suggested Doc Fixes: ${patterns.reviewCandidateCount}`, 'pill-warn', () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true })));
-  summaryBar.appendChild(mkSummaryPill(`Docs Already Clear: ${patterns.noChangeCount}`, 'pill-ok', () => applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true })));
-  summaryBar.appendChild(mkSummaryPill(`Needs Device Info: ${patterns.unresolvedCount}`, '', () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true })));
+  summaryBar.appendChild(mkSummaryPill(`No Change: ${patterns.noChangeCount}`, 'pill-ok', () => applyCrossFilter({ disposition: 'NO_CHANGE_CANDIDATE', focusCases: true })));
+  summaryBar.appendChild(mkSummaryPill(`Needs Device Info: ${nonTimeoutUnresolved}`, '', () => applyCrossFilter({ disposition: 'UNRESOLVED', focusCases: true })));
+  if (timedOutCount > 0) {
+    summaryBar.appendChild(mkSummaryPill(`Timed Out / Retry: ${timedOutCount}`, 'pill-warn', () => applyCrossFilter({ disposition: 'TIMED_OUT_RETRY', focusCases: true })));
+  }
   summaryBar.appendChild(makeEl('span', 'pill pill-info', `Recurring Patterns: ${patterns.establishedCandidatePatterns}`));
   container.appendChild(summaryBar);
 
   if (patterns.patterns.length > 0) {
-    const caseById = new Map((run.caseLedger || []).map((c) => [c.id, c]));
+    const caseById = new Map(ledger.map((c) => [c.id, c]));
     const graphNodeByCaseId = new Map(
       (state.universeGraph?.nodes || [])
         .filter((n) => n.kind === 'question' && n.caseId)
         .map((n) => [n.caseId, n])
     );
 
-    const tbl = makeEl('table', 'pattern-table');
-    const thead = makeEl('thead');
-    const hr = makeEl('tr');
-    for (const col of ['Writing Pattern', 'Questions', 'Scope', 'Review Status', 'Recommendation', 'Actions']) {
-      hr.appendChild(makeEl('th', '', col));
-    }
-    thead.appendChild(hr);
-    tbl.appendChild(thead);
-
-    const tbody = makeEl('tbody');
+    const kapaList = makeEl('div', 'kapa-gap-list');
     for (const p of patterns.patterns) {
       const hp = formatHumanPatternRow(p);
-      const tr = makeEl('tr');
+      const card = makeEl('article', 'kapa-gap-card');
 
-      // Column 1: pattern label + dedicated Filter Cases button (never click handlers on <tr>!)
-      const tdTheme = makeEl('td', '');
-      tdTheme.appendChild(makeEl('div', '', hp.themeLabel));
-      const filterBtn = makeEl('button', 'btn-sm', 'Filter Cases');
-      filterBtn.type = 'button';
-      filterBtn.addEventListener('click', () => {
-        applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true });
-      });
-      tdTheme.appendChild(filterBtn);
-      tr.appendChild(tdTheme);
+      const head = makeEl('div', 'kapa-gap-head');
+      head.appendChild(makeEl('span', 'kapa-gap-title', sanitizeVisibleDisplayText(hp.themeLabel)));
+      const headBadges = makeEl('div', 'btn-row');
+      const isLineageSpread = p.patternScope === 'TEMPLATE_LINEAGE_SPREAD';
+      const scopeBadge = p.patternScope === 'NO_PATTERN_ESTABLISHED'
+        ? 'Single Question Only'
+        : isLineageSpread
+        ? 'Template Lineage Spread'
+        : `Recurring · ${hp.caseCount} Threads Affected`;
+      headBadges.appendChild(makeEl('span', 'tier-pill is-clarity', scopeBadge));
+      head.appendChild(headBadges);
+      card.appendChild(head);
 
-      // Column 2: plain count + compact clickable short-title chips (zero raw SHOW-*/F-*/ADHOC-* IDs!)
-      const tdCases = makeEl('td', '');
-      tdCases.appendChild(
-        makeEl('div', 'muted', `${hp.caseCount} question${hp.caseCount === 1 ? '' : 's'}`)
-      );
-      const chipWrap = makeEl('div', 'btn-row');
+      const body = makeEl('div', 'kapa-gap-body');
+      const colFinding = makeEl('div', '');
+      colFinding.appendChild(makeEl('span', 'kapa-gap-label', 'Finding'));
+      colFinding.appendChild(makeEl('div', '', sanitizeVisibleDisplayText(hp.scopeLabel || hp.statusLabel)));
+      body.appendChild(colFinding);
+
+      const colRec = makeEl('div', '');
+      colRec.appendChild(makeEl('span', 'kapa-gap-label', 'Recommendation'));
+      colRec.appendChild(makeEl('div', '', sanitizeVisibleDisplayText(hp.recommendation)));
+      body.appendChild(colRec);
+      card.appendChild(body);
+
+      const chipRow = makeEl('div', 'btn-row');
       for (const cid of p.supportingCaseIds || []) {
         const matchedCase = caseById.get(cid);
         const matchedNode = graphNodeByCaseId.get(cid);
         const chipLabel =
           matchedNode?.shortLabel ||
-          sanitizeVisibleDisplayText(matchedCase?.title || 'Question').slice(0, 24);
+          sanitizeVisibleDisplayText(matchedCase?.title || 'Question').slice(0, 28);
         const chip = makeEl('button', 'btn-sm sample-pill-btn', chipLabel);
         chip.type = 'button';
         chip.addEventListener('click', () => jumpToReportCase(cid));
-        chipWrap.appendChild(chip);
+        chipRow.appendChild(chip);
       }
-      tdCases.appendChild(chipWrap);
-      tr.appendChild(tdCases);
-
-      tr.appendChild(makeEl('td', '', hp.scopeLabel));
-      tr.appendChild(makeEl('td', '', hp.statusLabel));
-      tr.appendChild(makeEl('td', '', hp.recommendation));
-
-      const tdAct = makeEl('td', '');
-      const mapBtn = makeEl('button', 'btn-sm', 'Inspect Pattern on Map →');
+      const filterBtn = makeEl('button', 'btn-sm', 'Filter Cases');
+      filterBtn.type = 'button';
+      filterBtn.addEventListener('click', () => {
+        applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true });
+      });
+      chipRow.appendChild(filterBtn);
+      const mapBtn = makeEl('button', 'btn-sm', 'Inspect on Map →');
       mapBtn.type = 'button';
       mapBtn.addEventListener('click', () => {
         navigateToView('universe');
@@ -2908,12 +3188,25 @@ export function renderPatternsAndExports(run) {
           selectUniverseNodeFromJump(`pattern:${p.theme}`);
         }
       });
-      tdAct.appendChild(mapBtn);
-      tr.appendChild(tdAct);
-      tbody.appendChild(tr);
+      chipRow.appendChild(mapBtn);
+      card.appendChild(chipRow);
+
+      // Blind-verifier receipt collapsed inside <details> (reader value first!)
+      const receiptDet = makeEl('details', 'kapa-verify-details');
+      receiptDet.appendChild(makeEl('summary', '', 'Verification receipt & review status'));
+      const indCount = Number(p.independentCaseCount ?? hp.caseCount ?? 0);
+      const linSpread = Number(p.templateLineageSpread ?? 0);
+      receiptDet.appendChild(
+        makeEl(
+          'p',
+          'muted',
+          `Review status: ${sanitizeVisibleDisplayText(hp.statusLabel)} · Independent threads: ${indCount}${linSpread > 0 ? ` · Template lineage spread: ${linSpread}` : ''}.`
+        )
+      );
+      card.appendChild(receiptDet);
+      kapaList.appendChild(card);
     }
-    tbl.appendChild(tbody);
-    container.appendChild(tbl);
+    container.appendChild(kapaList);
   } else {
     container.appendChild(
       makeEl(
@@ -2924,6 +3217,52 @@ export function renderPatternsAndExports(run) {
     );
   }
 
+  // Fern-style Developer Term → Official Term Vocabulary Mismatch Table
+  if (vocabContainer) {
+    const vocabRows = resolveVocabularyMismatches(run);
+    if (vocabRows.length > 0) {
+      const vt = makeEl('table', 'fern-vocab-table');
+      const vhead = makeEl('thead');
+      const vr = makeEl('tr');
+      for (const col of ['Developer Term / Published Drift', 'Official Term', 'Product', 'Source']) {
+        vr.appendChild(makeEl('th', '', col));
+      }
+      vhead.appendChild(vr);
+      vt.appendChild(vhead);
+      const vbody = makeEl('tbody');
+      for (const row of vocabRows) {
+        const tr = makeEl('tr');
+        tr.appendChild(makeEl('td', '', sanitizeVisibleDisplayText(row.developerTerm || row.fromTerm || '')));
+        tr.appendChild(makeEl('td', '', sanitizeVisibleDisplayText(row.officialTerm || row.toTerm || '')));
+        tr.appendChild(makeEl('td', '', sanitizeVisibleDisplayText(row.product || 'Zebra TechDocs')));
+        const tdSrc = makeEl('td', '');
+        const rawUrl = String(row.sourceUrl || row.url || '');
+        let safeUrl = null;
+        try {
+          const u = new URL(rawUrl);
+          if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') safeUrl = u.href;
+        } catch {}
+        if (safeUrl) {
+          const a = makeEl('a', '', 'TechDocs ↗');
+          a.href = safeUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          tdSrc.appendChild(a);
+        } else {
+          tdSrc.textContent = row.count ? `${row.count} case${row.count === 1 ? '' : 's'}` : 'Verified';
+        }
+        tr.appendChild(tdSrc);
+        vbody.appendChild(tr);
+      }
+      vt.appendChild(vbody);
+      vocabContainer.appendChild(vt);
+    } else {
+      vocabContainer.appendChild(
+        makeEl('p', 'muted', 'No explicit terminology mismatches detected in this run.')
+      );
+    }
+  }
+
   container.appendChild(
     makeEl(
       'div',
@@ -2931,6 +3270,34 @@ export function renderPatternsAndExports(run) {
       'Storage & Hosting Cost: $0/month — everything stays locally inside your browser.'
     )
   );
+
+  // Surface any skipped / unloaded input URLs honestly in plain English
+  const skippedList = Array.isArray(run?.skippedCases) ? run.skippedCases : [];
+  if (skippedList.length > 0) {
+    const skipDet = makeEl('details', 'kapa-verify-details skipped-cases-disclosure');
+    skipDet.open = true;
+    skipDet.id = 'skipped-cases-disclosure';
+    skipDet.appendChild(
+      makeEl(
+        'summary',
+        '',
+        `Unloaded / Skipped Input Threads (${skippedList.length}) — excluded honestly from the ${patterns.totalUniqueCases} reviewed cases`
+      )
+    );
+    const skipUl = makeEl('ul', 'muted');
+    for (const sk of skippedList) {
+      const urlStr = String(sk?.forumUrl || sk?.url || '').trim();
+      const reasonStr = sanitizeVisibleDisplayText(sk?.reason || sk?.note || 'Source unavailable or changed during capture');
+      const noteStr = sk?.note ? ` — ${sanitizeVisibleDisplayText(sk.note)}` : '';
+      const li = makeEl('li', '');
+      const slugId = sk?.id || sk?.caseId || '';
+      const prefix = slugId ? `${slugId}: ` : '';
+      li.textContent = `${prefix}${urlStr || 'Input thread'} (${reasonStr})${noteStr}`;
+      skipUl.appendChild(li);
+    }
+    skipDet.appendChild(skipUl);
+    container.appendChild(skipDet);
+  }
 
   if (summaryEl) {
     renderExecutiveBriefDom(summaryEl, run, { onLoadShowcase: loadBuiltinShowcaseAction });
@@ -3214,12 +3581,14 @@ export function renderCaseCards(run) {
 
   const ledger = run?.caseLedger || [];
   const reviews = run?.humanReviews || [];
-  const decorated = ledger.map((c) => ({
-    ...c,
-    _eff: safeComputeEffective(c, reviews),
-  }));
+  const decorated = ledger.map((c) => {
+    const _eff = safeComputeEffective(c, reviews);
+    const _timedOut = isTimedOutCase(c);
+    const _editTier = classifyValeEditTier(c, _eff.effectiveDisposition);
+    return { ...c, _eff, _timedOut, _editTier };
+  });
 
-  const patternsSummary = synthesizeCrossCasePatterns(ledger, reviews);
+  const patternsSummary = resolveCanonicalPatternSummary(run);
   const activePatternCaseIds = new Set(
     (patternsSummary.patterns || []).flatMap((p) => p.supportingCaseIds || [])
   );
@@ -3227,6 +3596,7 @@ export function renderCaseCards(run) {
   updateReviewProgressBar(decorated);
   renderCaseFacets(decorated, activePatternCaseIds);
   updateBatchToolbar();
+  updateFiltersButtonLabel();
 
   // Single Sample Study indicator policy: #cases-sample-study-pill always stays hidden (topbar #run-status-pill is the single indicator)
   const samplePill = $('cases-sample-study-pill');
@@ -3234,7 +3604,17 @@ export function renderCaseCards(run) {
 
   const query = String(state.caseSearchQuery || '').trim().toLowerCase();
   const filtered = decorated.filter((c) => {
-    if (state.caseFilter !== 'ALL' && c._eff.effectiveDisposition !== state.caseFilter) return false;
+    if (state.caseFilter === 'TIER_BLOCKING') {
+      if (c._editTier !== 'BLOCKING') return false;
+    } else if (state.caseFilter === 'TIER_CLARITY') {
+      if (c._editTier !== 'CLARITY') return false;
+    } else if (state.caseFilter === 'TIMED_OUT_RETRY') {
+      if (!c._timedOut) return false;
+    } else if (state.caseFilter === 'UNRESOLVED') {
+      if (c._eff.effectiveDisposition !== 'UNRESOLVED' || c._timedOut) return false;
+    } else if (state.caseFilter !== 'ALL' && c._eff.effectiveDisposition !== state.caseFilter) {
+      return false;
+    }
     if (state.caseAnswerabilityFilter !== 'ALL' && c.answerability !== state.caseAnswerabilityFilter) return false;
     if (state.caseFacetProduct !== 'ALL' && getCaseProductSlug(c) !== state.caseFacetProduct) return false;
     if (state.caseFacetEdition !== 'ALL' && !String(c.edition || '').includes(state.caseFacetEdition)) return false;
@@ -3323,9 +3703,24 @@ export function renderCaseCards(run) {
     hdr.appendChild(selectLbl);
 
     const badges = makeEl('div', 'btn-row');
-    const dispPill = makeEl('span', '');
-    setStatusPill(dispPill, disp.label, disp.tone);
-    badges.appendChild(dispPill);
+    if (c._timedOut) {
+      const tPill = makeEl('span', '');
+      setStatusPill(tPill, 'Timed Out / Retry Needed', 'warn');
+      badges.appendChild(tPill);
+    } else {
+      const dispPill = makeEl('span', '');
+      setStatusPill(dispPill, disp.label, disp.tone);
+      badges.appendChild(dispPill);
+    }
+    if (c._editTier) {
+      const tierCls = c._editTier === 'BLOCKING' ? 'is-blocking' : (c._editTier === 'CLARITY' ? 'is-clarity' : 'is-no-change');
+      const tierLbl = c._editTier === 'BLOCKING' ? 'Blocking' : (c._editTier === 'CLARITY' ? 'Clarity' : 'No Change');
+      badges.appendChild(makeEl('span', `tier-pill ${tierCls}`, tierLbl));
+    }
+    const liveBadge = resolveLiveStatusBadge(c);
+    if (liveBadge) {
+      badges.appendChild(makeEl('span', `live-status-pill ${liveBadge.cls}`, liveBadge.label));
+    }
     if (c._eff.humanReviewed) {
       const hPill = makeEl('span', '');
       setStatusPill(hPill, `Reviewed: ${HUMAN_DECISION_LABELS[c._eff.humanDecision] || 'Updated'}`, 'info');
@@ -3347,7 +3742,9 @@ export function renderCaseCards(run) {
     card.appendChild(hdr);
 
     const metaRow = makeEl('div', 'btn-row');
-    if (isAdHocSourceUrl(c.forum_url)) {
+    if (c.sourceKind === 'DIRECT_TECHDOCS_AUDIT') {
+      metaRow.appendChild(makeEl('span', 'pill pill-info', 'Direct TechDocs Audit'));
+    } else if (isAdHocSourceUrl(c.forum_url)) {
       metaRow.appendChild(makeEl('span', 'pill pill-info', 'Single Question'));
     } else {
       let safeForumHref = null;
@@ -3370,10 +3767,23 @@ export function renderCaseCards(run) {
     if (c.archiveRedirectNotice) {
       metaRow.appendChild(makeEl('span', 'pill pill-warn', 'Live browser redirects to Zebra archive site'));
     }
+    if (c.crossPageContamination === true) {
+      metaRow.appendChild(makeEl('span', 'pill pill-warn', 'Cross-page sibling match held for review'));
+    }
     if (c._eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE') {
       metaRow.appendChild(makeEl('span', 'pill pill-ok', 'Leave current TechDocs page unchanged'));
     }
     card.appendChild(metaRow);
+
+    if (c.crossPageContamination === true) {
+      card.appendChild(
+        makeEl(
+          'p',
+          'muted',
+          'Target page (getactiveprofile/) shows no defect; an earlier pass pulled text from sibling getscannerstatus/#returnvalues. Held for review rather than claiming a doc defect or clean pass.'
+        )
+      );
+    }
 
     // Reply Box (honest heading based on answerability & verified citations!)
     const validCitations = (c.verifiedClaims || []).flatMap((vc) =>
@@ -3383,11 +3793,24 @@ export function renderCaseCards(run) {
       validCitations.length > 0 &&
       c.answerability !== 'INSUFFICIENT' &&
       c._eff.effectiveDisposition !== 'UNRESOLVED';
-    const copyBtn = makeEl('button', hasVerifiedCitations ? 'btn-primary btn-sm' : 'btn-sm', 'Copy Reply');
+    const allowDraftCopy =
+      !hasVerifiedCitations &&
+      c.crossPageContamination === true &&
+      c.answerability === 'PARTIAL' &&
+      Boolean(String(c.cautiousAnswer || '').trim());
+    const canCopyReply = hasVerifiedCitations || allowDraftCopy;
+    const copyBtn = makeEl(
+      'button',
+      hasVerifiedCitations ? 'btn-primary btn-sm' : 'btn-sm',
+      hasVerifiedCitations ? 'Copy Reply' : allowDraftCopy ? 'Copy Draft Reply' : 'Copy Reply'
+    );
     copyBtn.type = 'button';
-    copyBtn.disabled = !hasVerifiedCitations;
+    copyBtn.disabled = !canCopyReply;
+    if (allowDraftCopy) {
+      copyBtn.title = 'Draft reply — add device/version details before sending.';
+    }
     const replyHeading =
-      c.answerability === 'COMPLETE' && hasVerifiedCitations && !copyBtn.disabled
+      c.answerability === 'COMPLETE' && hasVerifiedCitations
         ? 'Ready-to-Send Reply'
         : c.answerability === 'PARTIAL' && hasVerifiedCitations
           ? 'Partial Cited Reply'
@@ -3411,11 +3834,13 @@ export function renderCaseCards(run) {
     );
     replyActions.appendChild(ansPill);
 
-    if (hasVerifiedCitations) {
+    if (canCopyReply) {
+      const origLabel = copyBtn.textContent;
       copyBtn.addEventListener('click', async () => {
         const citedUrls = [...new Set(validCitations.map((cit) => cit.url).filter(Boolean))].slice(0, 3);
         const draftPayload = [
           sanitizeVisibleDisplayText(c.cautiousAnswer || ''),
+          allowDraftCopy ? '\n\n[Draft: confirm exact device/version details before sending.]' : '',
           citedUrls.length ? `\nOfficial TechDocs References:\n- ${citedUrls.join('\n- ')}` : '',
         ]
           .join('')
@@ -3423,9 +3848,9 @@ export function renderCaseCards(run) {
         try {
           await navigator.clipboard.writeText(draftPayload);
           copyBtn.textContent = 'Copied!';
-          showTransientToast('Copied reply to clipboard.');
+          showTransientToast(allowDraftCopy ? 'Copied draft reply — verify device details before sending.' : 'Copied reply to clipboard.');
           setTimeout(() => {
-            copyBtn.textContent = 'Copy Reply';
+            copyBtn.textContent = origLabel;
           }, 1600);
         } catch {
           copyBtn.textContent = 'Copy Blocked';
@@ -3911,8 +4336,10 @@ export function renderMetricsBarDom(mb, run, doc = globalThis.document) {
     return;
   }
   const scoutCount = run.scoutSummary?.admittedDocs?.length || 0;
+  const rawRunId = String(run.runId || '');
+  const shortRunTag = rawRunId.length >= 8 ? rawRunId.slice(-8) : rawRunId;
   const items = [
-    `Run: ${String(run.runId || '').slice(0, 8)}`,
+    `Run: ${shortRunTag}`,
     `Stage: ${run.currentStage}`,
     `AI Calls: ${run.budget?.modelCallsUsed ?? 0}/${run.budget?.maxModelCalls ?? 0}`,
     `Verify Passes: ${run.budget?.gateIterationsUsed ?? 0}/${run.budget?.maxGateIterations ?? 0}`,
@@ -3976,7 +4403,7 @@ async function refreshWorkspaceCounts() {
     state.workspaceSummary = summary;
     state.officialDocsByDigest = new Map(summary.validDocs.map((d) => [d.digest, d]));
     if ($('workspace-counts-pill')) {
-      $('workspace-counts-pill').textContent = summary.pillText;
+      updateWorkspaceCountsPillDom(summary);
     }
     syncBatchVersionQueueFromReceipts(state.readyForumReceipts);
     updateUniverseGraphs();
@@ -4023,9 +4450,11 @@ function renderRunHistoryOptions(selectedRunId = null) {
     seenRunIds.add(r.runId);
     const n = r.caseLedger?.length || 0;
     const isRec = Boolean(r.isRecordedSwarmStudy || r.isRecordedSwarmRun || String(r.runId || '').startsWith('swarm-run-'));
+    const rId = String(r.runId || '');
+    const rTag = rId.length >= 8 ? rId.slice(-8) : rId;
     const label = isRec
       ? `Recorded Team Audit (${n} ${n === 1 ? 'Case' : 'Cases'})`
-      : `${r.runId.slice(0, 8)} · ${formatHumanRunStatus(r.status).label} (${n} question${n === 1 ? '' : 's'})`;
+      : `${rTag} · ${formatHumanRunStatus(r.status).label} (${n} question${n === 1 ? '' : 's'})`;
     const opt = makeEl('option', '', label);
     opt.value = r.runId;
     if (r.runId === effSelectedId) opt.selected = true;
@@ -4047,14 +4476,46 @@ async function refreshRunHistorySelector(selectedRunId = null) {
   renderRunHistoryOptions(selectedRunId);
 }
 
+function updateWorkspaceCountsPillDom(summary = state.workspaceSummary) {
+  const pill = $('workspace-counts-pill');
+  if (!pill) return;
+  const storedForum = Number(summary?.forumCount ?? 0) || 0;
+  const storedGuides = Number(summary?.validDocs?.length ?? 0) || 0;
+  const storedHeld = Number(summary?.quarantinedCount ?? 0) || 0;
+  const activeQuestions = Array.isArray(state.activeRun?.caseLedger) ? state.activeRun.caseLedger.length : 0;
+  const activeGuideUrls = new Set(
+    (state.activeRun?.caseLedger || [])
+      .flatMap((c) => (Array.isArray(c?.evidence) ? c.evidence.map((e) => e?.url).filter(Boolean) : []))
+  );
+  const swarmPosts = Number(state.lastSwarmPostCount ?? 0) || 0;
+
+  if (storedForum > 0 || storedGuides > 0 || storedHeld > 0) {
+    const parts = [`${storedForum} Forum Posts`, `${storedGuides} Official Guides (${storedHeld} Held)`];
+    if (activeQuestions > 0) parts.push(`Active Audit: ${activeQuestions} Questions`);
+    if (swarmPosts > 0) parts.push(`Swarm: ${swarmPosts} Posts`);
+    pill.textContent = parts.join(' · ');
+    return;
+  }
+  const liveParts = [];
+  if (activeQuestions > 0) liveParts.push(`${activeQuestions} Active Questions`);
+  if (activeGuideUrls.size > 0) liveParts.push(`${activeGuideUrls.size} Cited Excerpts`);
+  if (swarmPosts > 0) liveParts.push(`${swarmPosts} Swarm Posts`);
+  pill.textContent = liveParts.length > 0
+    ? liveParts.join(' · ')
+    : '0 Stored Sources';
+}
+
 function updateSwarmNavBadge(snapshot) {
   const badge = $('nav-badge-swarm');
-  if (!badge) return;
   const count = Array.isArray(snapshot?.messages)
     ? snapshot.messages.length
     : (Number(snapshot?.anchor?.head_seq ?? snapshot?.head_seq ?? 0) || 0);
-  badge.textContent = String(count);
-  badge.hidden = count === 0;
+  state.lastSwarmPostCount = count;
+  if (badge) {
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+  updateWorkspaceCountsPillDom();
 }
 
 function readVerifierConfigForRun(primaryCfg = state.providerConfig, primaryKey = state.apiKey) {
@@ -4190,11 +4651,14 @@ async function applyRunToUi(run) {
   if (state.isPageUnloading) return;
 
   const isShowcase = Boolean(run?.isBuiltinShowcase);
+  const runStatusPill = $('run-status-pill');
   if (isShowcase) {
-    setStatusPill($('run-status-pill'), 'Preview · Sample Study', 'info');
+    setStatusPill(runStatusPill, 'Preview · Sample Study', 'info');
+    if (runStatusPill) runStatusPill.hidden = false;
   } else {
     const statusInfo = formatHumanRunStatus(run?.status);
-    setStatusPill($('run-status-pill'), statusInfo.label, statusInfo.tone);
+    setStatusPill(runStatusPill, statusInfo.label, statusInfo.tone);
+    if (runStatusPill) runStatusPill.hidden = !run || statusInfo.label === 'Ready';
   }
   updateTopbarProviderPill();
   updateNavigationBadges(run);
@@ -4700,7 +5164,7 @@ export function resetStudioStateForTest() {
   state.caseFacetReview = 'ALL';
   state.caseSearchQuery = '';
   state.caseSort = 'priority';
-  state.casePageSize = 10;
+  state.casePageSize = 15;
   state.casePage = 0;
   state.selectedCaseIds = new Set();
   state.keyboardCaseIdx = -1;
@@ -5219,7 +5683,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   $('btn-maximize-universe')?.addEventListener('click', () => toggleTheaterPanel($('universe-panel'), $('btn-maximize-universe')));
   $('btn-maximize-summary')?.addEventListener('click', () => toggleTheaterPanel($('reports-summary-panel'), $('btn-maximize-summary')));
   $('btn-maximize-patterns')?.addEventListener('click', () =>
-    toggleTheaterPanel($('pattern-summary-container'), $('btn-maximize-patterns'), { labelMaximize: 'Maximize Table' })
+    toggleTheaterPanel($('pattern-summary-container'), $('btn-maximize-patterns'), { labelMaximize: 'Expand Section' })
   );
   $('btn-maximize-inspector')?.addEventListener('click', () =>
     toggleTheaterPanel($('quote-inspector-modal'), $('btn-maximize-inspector'))
@@ -5849,7 +6313,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         budget: {
           maxCases: Math.min(20, Math.max(1, Number($('input-max-cases').value) || 10)),
           maxGateIterations: Number($('input-max-iter').value),
-          maxModelCalls: Math.min(360, Math.max(12, Number($('input-max-calls').value) || 220)),
+          maxModelCalls: Math.min(480, Math.max(12, Number($('input-max-calls').value) || 220)),
         },
         allowRepeatRuns: $('input-allow-repeat').checked,
         autoScoutTechDocs: autoScout,
@@ -6021,33 +6485,60 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     }
   });
 
-  // Exports + 2-Page Print / Save PDF Executive Brief
+  // Calm Display Popover & Report Filters Toggle
+  $('btn-display-popover')?.addEventListener('click', (ev) => {
+    ev.stopPropagation?.();
+    const pop = $('display-popover');
+    if (!pop) return;
+    const nextOpen = pop.hidden;
+    pop.hidden = !nextOpen;
+    $('btn-display-popover')?.setAttribute?.('aria-expanded', String(nextOpen));
+  });
+  document.addEventListener?.('click', (ev) => {
+    const pop = $('display-popover');
+    const anchor = $('btn-display-popover')?.parentElement;
+    if (pop && !pop.hidden && anchor && !anchor.contains?.(ev.target)) {
+      pop.hidden = true;
+      $('btn-display-popover')?.setAttribute?.('aria-expanded', 'false');
+    }
+  });
+  $('btn-toggle-filters')?.addEventListener('click', () => {
+    const pop = $('filters-popover');
+    if (!pop) return;
+    const nextOpen = pop.hidden;
+    pop.hidden = !nextOpen;
+    $('btn-toggle-filters')?.setAttribute?.('aria-expanded', String(nextOpen));
+  });
+
+  // Exports + Real window.print() 2-Page Executive Brief + Mintlify Consolidated Patch Bundle (.md)
   $('btn-print-pdf-brief')?.addEventListener('click', () => {
+    if (!state.activeRun) return;
+    openHarnessPrintBriefPreview(state.activeRun);
+  });
+
+  $('btn-download-patch-bundle')?.addEventListener('click', () => {
+    if (!state.activeRun) return;
+    const mdBuilder = harnessExporterMod.buildConsolidatedPatchBundleMarkdown;
+    const md = typeof mdBuilder === 'function'
+      ? mdBuilder(state.activeRun)
+      : buildFallbackPatchBundleMarkdown(state.activeRun);
+    triggerDownload(
+      `${resolveExportSlug(state.activeRun)}-patch-bundle.md`,
+      md,
+      'text/markdown;charset=utf-8'
+    );
+    showTransientToast('Downloaded Consolidated Patch Bundle (.md).');
+  });
+
+  $('btn-export-brief-html')?.addEventListener('click', () => {
     if (!state.activeRun) return;
     const printBuilder =
       harnessExporterMod.buildHarnessPrintExecutiveBriefHtml ||
       harnessExporterMod.buildHarnessPrintBriefHtml ||
-      null;
-    if (typeof printBuilder === 'function') {
-      const html = printBuilder(state.activeRun, { theme: state.theme, colorScheme: 'light' });
-      triggerDownload(
-        `zebra-techdocs-executive-brief-${state.activeRun.runId.slice(0, 8)}.html`,
-        html,
-        'text/html;charset=utf-8'
-      );
-      showTransientToast('Exported 2-page print-ready Executive Brief.');
-      return;
-    }
-    if (typeof globalThis.window?.print === 'function') {
-      globalThis.window.print();
-      return;
-    }
-    const html = buildHarnessEditorialHtmlReport(state.activeRun, {
-      theme: state.theme,
-      colorScheme: 'light',
-    });
+      buildHarnessEditorialHtmlReport;
+    const html = printBuilder(state.activeRun, { theme: state.theme, colorScheme: 'light' });
     triggerDownload(
-      `zebra-techdocs-executive-brief-${state.activeRun.runId.slice(0, 8)}.html`,
+      `${resolveExportSlug(state.activeRun)}-brief.html`,
       html,
       'text/html;charset=utf-8'
     );
@@ -6059,13 +6550,13 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       theme: state.theme,
       colorScheme: resolveEffectiveScheme(state.scheme),
     });
-    triggerDownload(`zebra-techdocs-report-${state.activeRun.runId.slice(0, 8)}.html`, html, 'text/html;charset=utf-8');
+    triggerDownload(`${resolveExportSlug(state.activeRun)}-report.html`, html, 'text/html;charset=utf-8');
   });
 
   $('btn-export-md')?.addEventListener('click', () => {
     if (!state.activeRun) return;
     triggerDownload(
-      `zebra-techdocs-report-${state.activeRun.runId.slice(0, 8)}.md`,
+      `${resolveExportSlug(state.activeRun)}-report.md`,
       buildHarnessMarkdownReport(state.activeRun),
       'text/markdown;charset=utf-8'
     );
@@ -6074,7 +6565,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   $('btn-export-csv')?.addEventListener('click', () => {
     if (!state.activeRun) return;
     triggerDownload(
-      `zebra-techdocs-cases-${state.activeRun.runId.slice(0, 8)}.csv`,
+      `${resolveExportSlug(state.activeRun)}-cases.csv`,
       buildHarnessCsv(state.activeRun),
       'text/csv;charset=utf-8'
     );
@@ -6084,7 +6575,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     if (!state.activeRun) return;
     const { bytes } = buildHarnessXlsx(state.activeRun);
     triggerDownload(
-      `zebra-techdocs-workbook-${state.activeRun.runId.slice(0, 8)}.xlsx`,
+      `${resolveExportSlug(state.activeRun)}-workbook.xlsx`,
       bytes,
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     );
@@ -6093,7 +6584,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   $('btn-export-json')?.addEventListener('click', () => {
     if (!state.activeRun) return;
     triggerDownload(
-      `zebra-harness-audit-${state.activeRun.runId.slice(0, 8)}.json`,
+      `${resolveExportSlug(state.activeRun)}-audit.json`,
       JSON.stringify(state.activeRun, null, 2),
       'application/json;charset=utf-8'
     );
@@ -6432,7 +6923,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
 
   // ===== PHASE 2: ASYNC HYDRATION (RESPECTS dirtyBeforeHydration FLAGS) =====
   const [savedApp, savedHooks, savedConsent, savedLayout, loadedProvider] = await Promise.all([
-    loadPrefFn(STORAGE_APPEARANCE_KEY, { theme: 'klein', scheme: 'system' }),
+    loadPrefFn(STORAGE_APPEARANCE_KEY, { theme: 'klein', scheme: 'light' }),
     loadPrefFn(STORAGE_HOOK_CFG_KEY, {}),
     loadPrefFn(STORAGE_PUBLIC_CONSENT_KEY, false),
     loadPrefFn(STORAGE_LAYOUT_KEY, DEFAULT_LAYOUT),

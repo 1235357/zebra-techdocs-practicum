@@ -1,6 +1,6 @@
-# Loading Zebra TechDocs Assistant (`v0.64.0`) Locally
+# Loading Zebra TechDocs Assistant (`v0.65.0`) Locally
 
-Use this guide to load **Zebra TechDocs Assistant (`v0.64.0`)** in **Google Chrome**, **Microsoft Edge**, **Brave**, or **Mozilla Firefox (`140+`)** for immediate local testing—no backend server, database, or store review wait required.
+Use this guide to load **Zebra TechDocs Assistant (`v0.65.0`)** in **Google Chrome**, **Microsoft Edge**, **Brave**, or **Mozilla Firefox (`140+`)** for immediate local testing—no backend server, database, or store review wait required.
 
 ---
 
@@ -16,7 +16,7 @@ Use this guide to load **Zebra TechDocs Assistant (`v0.64.0`)** in **Google Chro
 
 | Action | Shortcut (Windows / Linux / macOS) | Behavior |
 |---|---|---|
-| Open Quick Launcher Popup | `Alt+Shift+Y` | Opens the calm status-hero popup (Quick Guide Check, Ask a Question, Side Panel, Full Tab, Auto/Light/Dark appearance switcher). |
+| Open Quick Launcher Popup | `Alt+Shift+Y` | Opens the calm status-hero popup (Quick Guide Check, Ask a Question, Side Panel, Full Tab, `Sunlit Paper 2.0` / `Forest Ink` / `Midnight Ink` appearance switcher — English theme labels only across UI and public pages such as `docs/extension.html`). |
 | Open Full Browser Tab | `Alt+Shift+H` | Opens `harness.html` in a full browser tab (also available from **`↗ Full Tab`** in the top bar). |
 | Toggle Swarm / Board Pane | `Alt+S` | Shows or collapses the Swarm workspace pane while inside the Studio. |
 | Maximize Active Pane | `z` | Expands the active workspace panel to full width (`Esc` restores). |
@@ -28,9 +28,9 @@ Use this guide to load **Zebra TechDocs Assistant (`v0.64.0`)** in **Google Chro
 
 ## 3. Option A — Chrome / Edge / Brave (Recommended Store Package — Zero Dev Endpoints)
 
-The `--cws-pure` archive (`browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip`) contains 61 self-contained files (including offline typography and locales), defaults cleanly to **No AI Key (Quick Guide Check)** with HTTPS-only **Google Gemini** and **OpenAI** presets, requests zero install-time host permissions, and contains zero campus or localhost endpoints.
+The `--cws-pure` archive (`browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip`) contains 61 self-contained files (including offline typography and locales), defaults cleanly to **No AI Key (Quick Guide Check)** with HTTPS-only **Google Gemini** and **OpenAI** presets, requests zero install-time host permissions, and contains zero campus or localhost endpoints.
 
-1. Unzip `browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip` to a local folder (optionally verify its SHA-256 against `browser-harness/cws-release/SHA256SUMS`).
+1. Unzip `browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip` to a local folder (optionally verify its SHA-256 against `browser-harness/cws-release/SHA256SUMS`).
 2. Open `chrome://extensions` (Chrome), `edge://extensions` (Edge), or `brave://extensions` (Brave) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the extracted folder containing `manifest.json`.
 4. Pin **Zebra TechDocs Assistant** to the toolbar and click its icon (or press `Alt+Shift+Y`).
@@ -50,12 +50,12 @@ Use this option only if you are testing against a local or academic OpenAI-compa
 
 ## 5. Option C — Mozilla Firefox (`140+` Temporary Add-on)
 
-The `--firefox` MV3 archive (`browser-harness/cws-release/techdocs-research-harness-v0.64.0-firefox.zip`) includes Firefox `background.scripts` (`type: "module"`), `sidebar_action`, `default_locale: "en"`, and `browser_specific_settings.gecko` (`strict_min_version: "140.0"`, `data_collection_permissions.required: ["none"]`).
+The `--firefox` MV3 archive (`browser-harness/cws-release/techdocs-research-harness-v0.65.0-firefox.zip`) includes Firefox `background.scripts` (`type: "module"`), `sidebar_action`, `default_locale: "en"`, and `browser_specific_settings.gecko` (`strict_min_version: "140.0"`, `data_collection_permissions.required: ["none"]`).
 
 1. Open `about:debugging#/runtime/this-firefox` in Firefox `140+`.
 2. Click **Load Temporary Add-on...**.
-3. Select `browser-harness/cws-release/techdocs-research-harness-v0.64.0-firefox.zip` (or the `manifest.json` inside an extracted copy).
-4. Click the toolbar icon, open the Firefox sidebar, or press `Alt+Shift+H` to launch **Zebra TechDocs Assistant (`v0.64.0`)**.
+3. Select `browser-harness/cws-release/techdocs-research-harness-v0.65.0-firefox.zip` (or the `manifest.json` inside an extracted copy).
+4. Click the toolbar icon, open the Firefox sidebar, or press `Alt+Shift+H` to launch **Zebra TechDocs Assistant (`v0.65.0`)**.
 
 ---
 
@@ -68,6 +68,6 @@ python browser-harness/scripts/build_cws_release.py --cws-pure
 # Build byte-deterministic 61-entry Firefox 140+ MV3 ZIP (preserves SHA256SUMS)
 python browser-harness/scripts/build_cws_release.py --firefox
 
-# Verify repository-wide v0.64.0 version parity
-python browser-harness/scripts/check_version_parity.py --expected 0.64.0
+# Verify repository-wide v0.65.0 version parity
+python browser-harness/scripts/check_version_parity.py --expected 0.65.0
 ```

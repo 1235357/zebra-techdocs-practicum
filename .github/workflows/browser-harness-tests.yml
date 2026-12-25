@@ -40,18 +40,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify repository-wide v0.64.0 version parity
-        run: python browser-harness/scripts/check_version_parity.py --expected 0.64.0
+      - name: Verify repository-wide v0.65.0 version parity
+        run: python browser-harness/scripts/check_version_parity.py --expected 0.65.0
       - name: Run Zebra TechDocs Assistant, Studio UI & CWS/Firefox compliance test suite
         run: node --test browser-harness/tests/*.test.mjs
       - name: Verify committed CWS Pure & Firefox archives (member-level, same-OS rebuild, SHA256SUMS)
         run: |
           python browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-a
           python browser-harness/scripts/build_cws_release.py --cws-pure --output-dir /tmp/cws-ci-b
-          cmp -s /tmp/cws-ci-a/techdocs-research-harness-v0.64.0-cws.zip /tmp/cws-ci-b/techdocs-research-harness-v0.64.0-cws.zip
+          cmp -s /tmp/cws-ci-a/techdocs-research-harness-v0.65.0-cws.zip /tmp/cws-ci-b/techdocs-research-harness-v0.65.0-cws.zip
           python browser-harness/scripts/build_cws_release.py --firefox --output-dir /tmp/ff-ci-a
           python browser-harness/scripts/build_cws_release.py --firefox --output-dir /tmp/ff-ci-b
-          cmp -s /tmp/ff-ci-a/techdocs-research-harness-v0.64.0-firefox.zip /tmp/ff-ci-b/techdocs-research-harness-v0.64.0-firefox.zip
+          cmp -s /tmp/ff-ci-a/techdocs-research-harness-v0.65.0-firefox.zip /tmp/ff-ci-b/techdocs-research-harness-v0.65.0-firefox.zip
           python - <<'PY'
           import hashlib, pathlib, zipfile
           def member_sig(zip_path):
@@ -62,12 +62,12 @@ jobs:
                   ]
           for committed, rebuilt in [
               (
-                  pathlib.Path("browser-harness/cws-release/techdocs-research-harness-v0.64.0-cws.zip"),
-                  pathlib.Path("/tmp/cws-ci-a/techdocs-research-harness-v0.64.0-cws.zip"),
+                  pathlib.Path("browser-harness/cws-release/techdocs-research-harness-v0.65.0-cws.zip"),
+                  pathlib.Path("/tmp/cws-ci-a/techdocs-research-harness-v0.65.0-cws.zip"),
               ),
               (
-                  pathlib.Path("browser-harness/cws-release/techdocs-research-harness-v0.64.0-firefox.zip"),
-                  pathlib.Path("/tmp/ff-ci-a/techdocs-research-harness-v0.64.0-firefox.zip"),
+                  pathlib.Path("browser-harness/cws-release/techdocs-research-harness-v0.65.0-firefox.zip"),
+                  pathlib.Path("/tmp/ff-ci-a/techdocs-research-harness-v0.65.0-firefox.zip"),
               ),
           ]:
               assert member_sig(committed) == member_sig(rebuilt), f"Member-level mismatch for {committed.name}"

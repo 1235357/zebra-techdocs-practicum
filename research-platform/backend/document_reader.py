@@ -141,6 +141,10 @@ FILES += (
     ("/document-reader/prospective-harness-matrix.csv", "prospective-harness-matrix.csv", "text/csv"),
     ("/document-reader/harness-console-topology.png", "harness-console-topology.png", "image/png"),
     ("/document-reader/harness-analytics-outcome-b.png", "harness-analytics-outcome-b.png", "image/png"),
+    ("/document-reader/favicon.svg", "favicon.svg", "image/svg+xml"),
+    ("/document-reader/newsreader-normal.woff2", "newsreader-normal.woff2", "font/woff2"),
+    ("/document-reader/AtkinsonHyperlegibleNext-Variable.woff2", "AtkinsonHyperlegibleNext-Variable.woff2", "font/woff2"),
+    ("/document-reader/AtkinsonHyperlegibleMono-Variable.woff2", "AtkinsonHyperlegibleMono-Variable.woff2", "font/woff2"),
 )
 
 def attach_public_reader(assets):

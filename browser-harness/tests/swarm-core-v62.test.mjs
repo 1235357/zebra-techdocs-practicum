@@ -620,7 +620,7 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
   ]);
   assert.equal(bundle.files['members.json'].includes('SHOULD_NOT_EXPORT_SECRET'), false);
 
-  // Canonical v0.64.0 export shape: strictly 4-key swarm.json, strictly 3-key plan.json, map-keyed members.json
+  // Canonical v0.65.0 export shape: strictly 4-key swarm.json, strictly 3-key plan.json, map-keyed members.json
   const exportedSwarm = JSON.parse(bundle.files['swarm.json']);
   assert.deepEqual(Object.keys(exportedSwarm).sort(), ['backend', 'created_at', 'swarm_id', 'version']);
   const exportedPlan = JSON.parse(bundle.files['plan.json']);

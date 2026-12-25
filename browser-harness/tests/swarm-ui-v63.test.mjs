@@ -294,7 +294,7 @@ function makeV63Snapshot({ status = 'RUNNING', readOnly = false } = {}) {
   };
 }
 
-test('v0.64.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
+test('v0.65.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
   const consoleCss = await fs.readFile(path.join(extDir, 'console.css'), 'utf8');
   const swarmCss = await fs.readFile(path.join(extDir, 'swarm/swarm.css'), 'utf8');
   const html = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
@@ -320,7 +320,7 @@ test('v0.64.0 CSS tokens, caps, Settings verifier card, and hygiene invariants',
 
   // harness.html caps + Settings verifier card + zero inline style=""
   assert.ok(/id="input-max-cases"[^>]*max="20"/.test(html));
-  assert.ok(/id="input-max-calls"[^>]*max="360"[^>]*value="220"/.test(html));
+  assert.ok(/id="input-max-calls"[^>]*max="480"[^>]*value="220"/.test(html));
   for (const id of ['select-verifier-preset', 'input-verifier-base-url', 'input-verifier-model-id', 'input-verifier-api-key']) {
     assert.ok(html.includes(`id="${id}"`), `Missing #${id}`);
   }
@@ -367,13 +367,16 @@ test('Split workbench, overflow menu ARIA/keyboard/outside-click, intake gesture
 
   ctrl.setSnapshot(makeV63Snapshot());
 
-  // Docked Conversation | Swarm split + Open the Swarm UI toggle
-  const openBtn = root.querySelector('#swarm-btn-open-ui');
-  assert.equal(openBtn.getAttribute('aria-expanded'), 'true');
-  openBtn.click();
-  assert.equal(root.querySelector('#swarm-workbench').getAttribute('data-side-collapsed'), 'true');
-  openBtn.click();
-  assert.equal(root.querySelector('#swarm-workbench').getAttribute('data-side-collapsed'), 'false');
+  // Docked Conversation | Swarm split + single #swarm-btn-toggle-split toggle
+  const toggleBtn = root.querySelector('#swarm-btn-toggle-split');
+  assert.equal(toggleBtn.getAttribute('aria-pressed'), 'false');
+  assert.equal(root.querySelector('#swarm-btn-open-ui').hidden, true);
+  toggleBtn.click();
+  assert.equal(root.querySelector('#swarm-workbench').getAttribute('data-left-collapsed'), 'true');
+  assert.equal(root.querySelector('#swarm-btn-toggle-split').getAttribute('aria-pressed'), 'true');
+  toggleBtn.click();
+  assert.equal(root.querySelector('#swarm-workbench').getAttribute('data-left-collapsed'), 'false');
+  assert.equal(root.querySelector('#swarm-btn-toggle-split').getAttribute('aria-pressed'), 'false');
 
   // Splitter keyboard adjustment
   const splitter = root.querySelector('#splitter-swarm');

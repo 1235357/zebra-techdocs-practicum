@@ -1459,11 +1459,27 @@ async function handleReadBoard(ctx, args) {
   // read_board({ status: true }): compact byte-budgeted roster table WITHOUT advancing last_read_seq!
   if (args.status === true) {
     const killedCount = snap.members.filter(m => m.phase === 'KILLED').length;
+    const postStatsByAgent = new Map();
+    for (const msg of snap.messages || []) {
+      if (!msg || !msg.agent) continue;
+      if (!seesMessage(visCtx, member, msg)) continue;
+      const cur = postStatsByAgent.get(msg.agent) || { count: 0, maxSeq: 0 };
+      cur.count += 1;
+      if (Number.isSafeInteger(msg.seq) && msg.seq > cur.maxSeq) cur.maxSeq = msg.seq;
+      postStatsByAgent.set(msg.agent, cur);
+    }
     const allRows = snap.members
       .filter(m => m.phase !== 'KILLED')
       .map(m => {
         const st = stateOf(m);
         const isCheck = isAutomatedCheckMember(m);
+        const stats = postStatsByAgent.get(m.name) || { count: 0, maxSeq: 0 };
+        const storedLastPost = Number.isSafeInteger(m.last_post_seq) ? m.last_post_seq : 0;
+        const lastPostSeq = Math.max(storedLastPost, stats.maxSeq);
+        const msgCount = Math.max(
+          Number.isSafeInteger(m.messageCount) ? m.messageCount : 0,
+          stats.count
+        );
         return {
           name: m.name,
           role: m.role || 'worker',
@@ -1473,10 +1489,14 @@ async function handleReadBoard(ctx, args) {
           wake_mode: m.wake_mode || 'mentions',
           parked_on: st === 'waiting' ? (m.wake_mode === 'all' ? 'all' : 'mentions') : st,
           last_read_seq: Number.isSafeInteger(m.last_read_seq) ? m.last_read_seq : 0,
-          last_post_seq: Number.isSafeInteger(m.last_post_seq) ? m.last_post_seq : 0,
+          last_post_seq: lastPostSeq,
+          messageCount: msgCount,
+          posted_count: msgCount,
           killed_count: killedCount,
         };
       });
+    const agentCount = allRows.filter(r => !r.isAutomatedCheck).length;
+    const automatedCheckCount = allRows.filter(r => r.isAutomatedCheck).length;
     let selectedRows = allRows;
     let truncated = false;
     let continuationHint = null;
@@ -1500,6 +1520,8 @@ async function handleReadBoard(ctx, args) {
       data: {
         status: true,
         roster: selectedRows,
+        agent_count: agentCount,
+        automated_check_count: automatedCheckCount,
         killed_count: killedCount,
         truncated,
         continuationHint,

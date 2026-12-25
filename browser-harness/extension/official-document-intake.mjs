@@ -8,7 +8,7 @@ export const ARCHIVE_EMPTY_STUB_ERROR = 'Archived page redirects away without co
 export const INTAKE_META_SOURCE_VALUES = Object.freeze(['BODY', 'HEADER_DROPDOWN_SUBSTANTIVE_PAGE']);
 
 export function officialLocator(input){const m=typeof input==='string'&&EXACT.exec(input);if(!m)throw Error('Exact edition-bound official TechDocs source required');return {url:input.replace(/\/$/,'')+'/',product:m[1],edition:m[2].replaceAll('-','.')} }
-const trim=s=>String(s??'').replace(/\s+/g,' ').trim();
+const trim=s=>String(s??'').replace(/:\s*Click to enlarge;\s*ESC to exit\.?/gi,'').replace(/Click to enlarge;\s*ESC to exit\.?/gi,'').replace(/\s+/g,' ').trim();
 
 export async function computeIntakeMetaDigest(coreDigest, intakeMeta) {
   const payload = JSON.stringify({

@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.64.0).
+Zebra TechDocs Assistant (v0.65.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (regenerated in Variant A Qingzhi 2.0 palette when preserve_icons=False):
@@ -15,8 +15,8 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha — View 4 Summary & Charts)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha — View 5 Split Diff Cases)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.64.0-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
-   - techdocs-research-harness-v0.64.0-firefox.zip (--firefox, exact 61 entries, preserves SHA256SUMS unless --write-sums)
+   - techdocs-research-harness-v0.65.0-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
+   - techdocs-research-harness-v0.65.0-firefox.zip (--firefox, exact 61 entries, preserves SHA256SUMS unless --write-sums)
      (Strict HTTPS-only optional_host_permissions & CSP with font-src 'self', default_locale 'en',
       zero localhost/192.168/HTTP dev hosts; defaults cleanly to No AI Key / Google Gemini / OpenAI)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -70,7 +70,7 @@ BANNED_NEON_HEXES = (
     b"#eff6ff",
     b"#172554",
 )
-VERSION = "0.64.0"
+VERSION = "0.65.0"
 
 
 def must_sub(
@@ -1172,7 +1172,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.64.0 CWS Pure zip.",
+        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.65.0 CWS Pure zip.",
     )
     parser.add_argument(
         "--output-dir",

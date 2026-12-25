@@ -1,13 +1,28 @@
 // Pure data projection, plain-English formatters, display sanitizer, and 3D Knowledge Map
-// graph builder for Zebra TechDocs Assistant v0.64.0.
+// graph builder for Zebra TechDocs Assistant v0.65.0.
 // Zero DOM, zero Canvas, zero window globals — safe in browsers, workers, and Node tests.
 
 import {
   ALLOWED_PRODUCTS,
+  buildVocabularyMismatchTable,
+  classifyEditTier,
+  classifyLiveStatus,
   computeEffectiveCaseDisposition,
+  extractVocabularyMismatches,
+  getCanonicalPatternSummary,
   isAdHocSourceUrl,
+  isTimedOutRetryEntry,
   synthesizeCrossCasePatterns,
 } from './domain-skills.mjs';
+
+export {
+  buildVocabularyMismatchTable,
+  classifyEditTier,
+  classifyLiveStatus,
+  extractVocabularyMismatches,
+  getCanonicalPatternSummary,
+  isTimedOutRetryEntry,
+};
 
 export const HUMAN_PRODUCT_LABELS = Object.freeze({
   datawedge: 'DataWedge',
@@ -125,6 +140,14 @@ export function formatHumanDisposition(disposition) {
         color: '#155e4a',
         shortAction: 'Leave current TechDocs page unchanged',
       };
+    case 'TIMED_OUT_RETRY':
+      return {
+        key: 'timeout',
+        label: 'Timed Out / Retry Needed',
+        tone: 'danger',
+        color: '#9e3b28',
+        shortAction: 'Retry this check — the AI worker timed out before finishing',
+      };
     case 'UNRESOLVED':
       return {
         key: 'info',
@@ -195,9 +218,13 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   // Internal Swarm runtime object/field names & draft hold codes
   [/\brun\.writerReport\b/gi, 'full written report'],
   [/\bORIGINAL_EXCERPT_NOT_VERBATIM\b/gi, 'Draft held: quote check mismatch — inspect source excerpt'],
-  [/\bUNRESOLVED\s+due\s+to\s+ERROR\b/gi, 'Needs Device Info (check timed out)'],
-  [/\bUNRESOLVED\s+due\s+to\s+QUOTA_EXHAUSTED\b/gi, 'Paused (AI usage limit reached)'],
-  [/\bUNRESOLVED\s+due\s+to\s+COORDINATOR_TURN_CAP\b/gi, 'Paused (step limit reached)'],
+  [/\bUNRESOLVED\s+due\s+to\s+(?:ERROR|TIMEOUT|TOOL_TIMEOUT|HTTP_TIMEOUT|HTTP_ABORT|ABORT)\b/gi, 'Timed Out / Retry Needed'],
+  [/\bUNRESOLVED\s+due\s+to\s+QUOTA_EXHAUSTED\b/gi, 'Timed Out / Retry Needed (AI usage limit reached)'],
+  [/\bUNRESOLVED\s+due\s+to\s+COORDINATOR_TURN_CAP\b/gi, 'Timed Out / Retry Needed (step limit reached)'],
+  [/\bTIMED_OUT_RETRY\b/gi, 'Timed Out / Retry Needed'],
+  [/\s*\(cross-model verifier:\s*[^)]*\)/gi, ''],
+  [/\bZebra\s+EMC\s+case\(s\)/gi, 'public Zebra questions'],
+  [/\bZebra\s+EMC\b/gi, 'Zebra'],
   [/\brootCauseKey\s*[:=]\s*([a-z0-9-]+)/gi, 'cause: $1'],
   [/\brootCauseKey\b/gi, 'cause category'],
   [/\bdefectiveAnchor\s*[:=]\s*([A-Za-z0-9_#-]+)/gi, 'section "$1"'],
@@ -213,6 +240,7 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\bapi-casing-mismatch\b/gi, 'API name capitalization mismatch'],
   [/\btrigger-behavior-ambiguity\b/gi, 'trigger behavior ambiguity'],
   [/\bandroid-export-flag-gap\b/gi, 'Android receiver export flag gap'],
+  [/\bmissing-verification-step\b/gi, 'missing verification step'],
   [/\bthird-party-wrapper-only\b/gi, 'third-party plugin or wrapper issue'],
   [/\bdoc-complete-no-defect\b/gi, 'existing guide is complete'],
   [/\binsufficient-evidence\b/gi, 'needs device or version details'],
@@ -438,6 +466,7 @@ const SHORT_GUIDE_HEADINGS = Object.freeze({
 const KNOWN_API_SHORT_LABELS = Object.freeze({
   GET_SCANNER_STATUS: 'Scanner Status',
   GET_DATAWEDGE_STATUS: 'DataWedge Status',
+  GET_ACTIVE_PROFILE: 'Active Profile',
   ENUMERATE_SCANNERS: 'Enumerate Scanners',
   REGISTER_FOR_NOTIFICATION: 'Notifications',
   SET_IGNORE_DISABLED_PROFILES: 'Ignore Disabled',
@@ -456,6 +485,7 @@ const MASHED_SLUG_LABELS = Object.freeze({
   registerfornotification: 'Register Notify',
   getscannerstatus: 'Scanner Status',
   getdatawedgestatus: 'DataWedge Status',
+  getactiveprofile: 'Active Profile',
   enumeratescanners: 'Enumerate Scanners',
   setignoredisabledprofiles: 'Ignore Disabled',
   getprofileslist: 'Profiles List',
@@ -566,8 +596,16 @@ function truncateShortLabel(raw, maxLen = 22) {
   return words[0].length <= maxLen + 4 ? words[0] : words[0].slice(0, maxLen);
 }
 
+const ADHOC_SHORT_QUESTION_LABELS = Object.freeze({
+  'ADHOC-DW-LIVE-GETCONFIG': 'DW 15 · GetConfig',
+  'ADHOC-DW-LIVE-GETSCANSTAT': 'DW 15 · GetScanStat',
+  'ADHOC-DW-LIVE-ENUMSCAN': 'DW 15 · EnumScanners',
+  'ADHOC-DW-LIVE-GETACTIVE': 'DW 15 · GetActiveProfile',
+  'F-4793bb1b8c64': 'DW 15 · GetProfiles',
+});
+
 function deriveShortQuestionLabel(caseEntry, fullLabel) {
-  const explicit = SHOWCASE_SHORT_QUESTION_LABELS[caseEntry?.id];
+  const explicit = SHOWCASE_SHORT_QUESTION_LABELS[caseEntry?.id] || ADHOC_SHORT_QUESTION_LABELS[caseEntry?.id];
   if (explicit) return explicit;
   const prodKey = String(caseEntry?.product || caseEntry?.reportedProduct || '')
     .trim()
@@ -600,7 +638,8 @@ function deriveShortQuestionLabel(caseEntry, fullLabel) {
   const head = shortProd ? (verToken ? `${shortProd} ${verToken}` : shortProd) : '';
   if (head && stripped) {
     const budget = Math.max(10, 22 - head.length - 3);
-    const tail = truncateShortLabel(stripped, budget);
+    const tailRaw = truncateShortLabel(stripped, budget);
+    const tail = tailRaw ? tailRaw.charAt(0).toUpperCase() + tailRaw.slice(1) : '';
     const combined = tail ? `${head} · ${tail}` : head;
     return combined.length <= 24 ? combined : tail || head;
   }
@@ -622,6 +661,7 @@ function urlLeafShortToken(rawUrl) {
 }
 
 function disambiguateDuplicateGuideLabels(nodes) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
   const counts = new Map();
   for (const n of nodes) {
     if (n.kind !== 'guide' && n.kind !== 'quarantined') continue;
@@ -643,6 +683,38 @@ function disambiguateDuplicateGuideLabels(nodes) {
           ? truncateShortLabel(`${prodPrefix} · ${n.shortLabel}`, 24)
           : n.shortLabel;
     n.shortLabel = candidate || n.shortLabel;
+  }
+  // Second pass: when two guide nodes point to the same section across different parent questions, qualify by parent cue
+  const counts2 = new Map();
+  for (const n of nodes) {
+    if (n.kind !== 'guide' && n.kind !== 'quarantined') continue;
+    const key = String(n.shortLabel || '').trim().toLowerCase();
+    if (!key) continue;
+    counts2.set(key, (counts2.get(key) || 0) + 1);
+  }
+  const used = new Map();
+  for (const n of nodes) {
+    if (n.kind !== 'guide' && n.kind !== 'quarantined') continue;
+    const base = String(n.shortLabel || '').trim();
+    const key = base.toLowerCase();
+    if (!key || (counts2.get(key) || 0) < 2) continue;
+    const parent = n.parentId ? byId.get(n.parentId) : null;
+    const pTail = parent?.shortLabel
+      ? String(parent.shortLabel).split('·').pop().trim()
+      : '';
+    const shortParent =
+      pTail.toLowerCase().includes('getactive') ? 'GetActive' :
+      pTail.toLowerCase().includes('getscan') ? 'GetScan' :
+      pTail.toLowerCase().includes('cordova') ? 'Cordova' :
+      pTail.slice(0, 10);
+    let next = shortParent && !key.includes(shortParent.toLowerCase()) ? `${base} (${shortParent})` : base;
+    if (base.toLowerCase() === 'dw · active profile') {
+      next = pTail.toLowerCase().includes('cordova') ? 'DW · Cordova Profile' : 'DW · GetActiveProfile';
+    }
+    const seenCnt = (used.get(next.toLowerCase()) || 0) + 1;
+    used.set(next.toLowerCase(), seenCnt);
+    if (seenCnt > 1) next = `${next} ${seenCnt}`;
+    n.shortLabel = next;
   }
 }
 
@@ -705,8 +777,10 @@ function replaceProductSlugsInText(text) {
 export function formatHumanPatternRow(pattern) {
   const p = pattern && typeof pattern === 'object' ? pattern : {};
   const themeLabel =
-    HUMAN_THEME_LABELS[p.theme] ||
-    sanitizeVisibleDisplayText(p.themeLabel || p.theme || 'Documentation Pattern');
+    p.rootCauseKey && p.rootCauseLabel
+      ? sanitizeVisibleDisplayText(p.rootCauseLabel)
+      : HUMAN_THEME_LABELS[p.theme] ||
+        sanitizeVisibleDisplayText(p.themeLabel || p.theme || 'Documentation Pattern');
   const supportingIds = Array.isArray(p.supportingCaseIds) ? p.supportingCaseIds : [];
   const caseCount = Number.isFinite(Number(p.independentCaseCount))
     ? Number(p.independentCaseCount)
@@ -723,10 +797,17 @@ export function formatHumanPatternRow(pattern) {
         : 'Across Multiple Products';
       break;
     case 'SINGLE_PRODUCT_PATTERN_CANDIDATE':
-      scopeLabel = productNames[0] ? `${productNames[0]} Guides` : 'Single Product';
+      if (p.rootCauseKey === 'type-declaration-mismatch' && productNames[0] === 'DataWedge') {
+        scopeLabel = 'DataWedge 15.0 API extra/return types disagree between prose and code';
+      } else {
+        scopeLabel = productNames[0] ? `${productNames[0]} Guides` : 'Single Product';
+      }
       break;
     case 'SINGLE_PAGE_CANDIDATE':
-      scopeLabel = 'Single Guide Page';
+      scopeLabel =
+        Number(p.templateLineageSpread) > 0
+          ? `1 Template Lineage (${Number(p.affectedEditionCount) || Number(p.templateLineageSpread) + 1} editions)`
+          : 'Single Guide Page';
       break;
     case 'NO_PATTERN_ESTABLISHED':
       scopeLabel = 'Single Question Only';
@@ -738,16 +819,23 @@ export function formatHumanPatternRow(pattern) {
   const statusLabel =
     p.approvalStatus === 'HUMAN_CONFIRMED_PATTERN' ? 'Reviewer Confirmed' : 'Pending Review';
 
-  const rawGuidance = p.writerGuidance
-    ? replaceProductSlugsInText(p.writerGuidance)
-        .replace(/^Cross-product candidate\s*\([^)]*\):\s*/i, '')
-        .replace(/^Product-level candidate\s*\([^)]*\):\s*/i, '')
-        .replace(/^Single-page lineage candidate:\s*/i, '')
-    : 'Review cited exact-version sections with engineering before updating wording.';
+  const rawGuidance =
+    p.rootCauseKey === 'symbol-name-mismatch'
+      ? 'Verify exact API action, package, and result-extra symbol names across prose, parameter tables, and runnable code snippets so outdated or swapped identifiers are removed.'
+      : p.writerGuidance
+      ? replaceProductSlugsInText(p.writerGuidance)
+          .replace(/^Cross-product candidate\s*\([^)]*\):\s*/i, '')
+          .replace(/^Product-level candidate\s*\([^)]*\):\s*/i, '')
+          .replace(/^Single-page lineage candidate:\s*/i, '')
+      : 'Review cited exact-version sections with engineering before updating wording.';
 
   return {
     themeLabel,
     caseCount,
+    independentCaseCount: caseCount,
+    templateLineageSpread: Number(p.templateLineageSpread) || 0,
+    patternKind: p.patternKind || (p.patternScope === 'NO_PATTERN_ESTABLISHED' ? 'SINGLE_CASE' : 'INDEPENDENT_CROSS_CASE'),
+    editTier: p.editTier || 'CLARITY',
     caseIdsText: supportingIds.join(', '),
     scopeLabel,
     statusLabel,
@@ -1075,13 +1163,16 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
   const humanReviews = Array.isArray(run.humanReviews) ? run.humanReviews : [];
   const patterns = synthesizeCrossCasePatterns(ledger, humanReviews);
 
+  const timedOutPart = Number(patterns.timedOutRetryCount) > 0
+    ? `, ${patterns.unresolvedCount} needing device or version details, and ${patterns.timedOutRetryCount} timed-out check${patterns.timedOutRetryCount === 1 ? '' : 's'}`
+    : `, and ${patterns.unresolvedCount} needing device or version details`;
   const sun = {
     id: 'sun',
     kind: 'sun',
     label: 'Current Analysis',
     shortLabel: 'Current Analysis',
     subtitle: `${patterns.totalUniqueCases} Question${patterns.totalUniqueCases === 1 ? '' : 's'} Analyzed`,
-    summary: `Checked ${patterns.totalUniqueCases} question${patterns.totalUniqueCases === 1 ? '' : 's'}: ${patterns.reviewCandidateCount} suggested doc fix${patterns.reviewCandidateCount === 1 ? '' : 'es'}, ${patterns.noChangeCount} already clear, and ${patterns.unresolvedCount} needing device or version details.`,
+    summary: `Checked ${patterns.totalUniqueCases} question${patterns.totalUniqueCases === 1 ? '' : 's'}: ${patterns.reviewCandidateCount} suggested doc fix${patterns.reviewCandidateCount === 1 ? '' : 'es'}, ${patterns.noChangeCount} already clear${timedOutPart}.`,
     orbitR: 0,
     radius: 0.092,
     inclination: 0,
@@ -1103,7 +1194,10 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
 
   ledger.forEach((c, idx) => {
     const eff = computeEffectiveCaseDisposition(c, humanReviews);
-    const disp = formatHumanDisposition(eff.effectiveDisposition);
+    const timedOut = eff.effectiveDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c);
+    const disp = formatHumanDisposition(timedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition);
+    const editTier = classifyEditTier(c, timedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition);
+    const liveStatus = classifyLiveStatus({ ...c, effectiveDisposition: eff.effectiveDisposition });
     const isAdHoc = isAdHocSourceUrl(c.forum_url);
     const validCitations = (c.verifiedClaims || []).flatMap((vc) =>
       (vc.citations || []).filter((cit) => cit.valid)
@@ -1175,6 +1269,9 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
       colorKey: disp.key,
       badgeLabel: disp.label,
       badgeTone: disp.tone,
+      editTier,
+      liveStatus,
+      outcomeStatus: timedOut ? 'TIMED_OUT_RETRY' : eff.effectiveDisposition === 'UNRESOLVED' ? 'NEEDS_DEVICE_INFO' : eff.effectiveDisposition,
       hasVerifiedCitations,
       copyableCitedReply,
       lensTags: ['all', disp.key],
@@ -1245,13 +1342,19 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
     });
   });
 
-  // Outer Constellation Belt (orbitR: 0.84) for cross-case patterns
-  if (patterns.patterns.length > 0) {
+  // Outer Constellation Belt (orbitR: 0.84) for recurring cross-case patterns ONLY
+  const recurringPatterns = patterns.patterns.filter(
+    (p) => p.patternScope !== 'NO_PATTERN_ESTABLISHED'
+  );
+  if (recurringPatterns.length > 0) {
     orbitRings.push({ orbitR: 0.84, dashed: false, kind: 'pattern', label: 'Writing Patterns' });
   }
-  patterns.patterns.forEach((p, pIdx) => {
+  const seenPatternNodeIds = new Set();
+  recurringPatterns.forEach((p, pIdx) => {
     const hp = formatHumanPatternRow(p);
-    const patternId = `pattern:${p.theme || pIdx}`;
+    let patternId = `pattern:${p.rootCauseKey || p.theme || pIdx}`;
+    if (seenPatternNodeIds.has(patternId)) patternId = `${patternId}:${pIdx}`;
+    seenPatternNodeIds.add(patternId);
     const supportingIds = p.supportingCaseIds || [];
     let patternDiff = null;
     for (const suppCaseId of supportingIds) {
@@ -1265,15 +1368,19 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
       id: patternId,
       kind: 'pattern',
       label: hp.themeLabel,
-      shortLabel: HUMAN_THEME_SHORT_LABELS[p.theme] || truncateShortLabel(hp.themeLabel, 22),
+      shortLabel: p.rootCauseKey
+        ? truncateShortLabel(hp.themeLabel, 22)
+        : HUMAN_THEME_SHORT_LABELS[p.theme] || truncateShortLabel(hp.themeLabel, 22),
       subtitle: `${hp.caseCount} question${hp.caseCount === 1 ? '' : 's'} · ${hp.scopeLabel}`,
       summary: hp.recommendation,
       revisionDiff: patternDiff,
+      patternKind: hp.patternKind,
+      editTier: hp.editTier,
       orbitR: 0.84,
       radius: 0.036,
       inclination: -0.1,
       ascNode: Number((pIdx * 1.1).toFixed(3)),
-      phase: Number(((pIdx / Math.max(1, patterns.patterns.length)) * Math.PI * 2 + 0.2).toFixed(3)),
+      phase: Number(((pIdx / Math.max(1, recurringPatterns.length)) * Math.PI * 2 + 0.2).toFixed(3)),
       colorKey: 'pattern',
       badgeLabel: hp.statusLabel,
       badgeTone: p.approvalStatus === 'HUMAN_CONFIRMED_PATTERN' ? 'ok' : 'warn',
@@ -1365,10 +1472,12 @@ export function buildKnowledgeUniverseGraph(run, { workspaceSummary = null } = {
       questions: ledger.length,
       fixes: patterns.reviewCandidateCount,
       ready: patterns.noChangeCount,
-      info: patterns.unresolvedCount,
+      info: patterns.needsDeviceInfoCount,
+      timedOut: patterns.timedOutRetryCount,
       guides: uniqueGuideUrls.size,
       quarantined: quarantined.length,
-      patterns: patterns.patterns.length,
+      patterns: patterns.establishedCandidatePatterns,
+      allPatternGroups: patterns.patterns.length,
       products: ALLOWED_PRODUCTS.length,
     },
     sun,
