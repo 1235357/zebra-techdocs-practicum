@@ -1,4 +1,4 @@
-// True event-driven autonomous Google Swarm runtime (v0.66.0).
+// True event-driven autonomous Google Swarm runtime (v1.0.0).
 // Single shared runtime registry, shadow-cache + serialized write-through queue,
 // live hardened WakeEngine, real LLM @coordinator, blind sharded @verifier-1..v,
 // sequential #review debate, @writer LLM w/ 6-rule anti-fluff gate, single-pass @patterns,
@@ -76,8 +76,10 @@ import {
   DEFAULT_HELPER_CAP,
   DEFAULT_LIVE_WORKER_CAP,
   MAX_POST_BYTES,
+  buildSwarmViewSummary,
   createRateLimiter,
   createSwarmStore,
+  forkSwarmFromCheckpoint as forkSwarmSnapshotFromCheckpoint,
   formatLocalTimestamp,
   isAutomatedCheckMember,
   isCaseAuditMember,
@@ -105,6 +107,83 @@ import {
   getToolDefinitionsForRole,
   parseFallbackToolCalls,
 } from './swarm-tools.mjs';
+
+export const VALID_WORKFLOW_MODES = Object.freeze(['zebra_audit', 'generic']);
+export const MAX_TAB_SCREENSHOT_BYTES = 350_000;
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+export async function captureOptionalTabScreenshot({
+  tabsApi = globalThis.chrome?.tabs,
+  windowId = null,
+  format = 'jpeg',
+  quality = 55,
+  maxBytes = MAX_TAB_SCREENSHOT_BYTES,
+} = {}) {
+  if (!tabsApi || typeof tabsApi.captureVisibleTab !== 'function') {
+    return {
+      ok: false,
+      errorCode: 'CAPTURE_UNAVAILABLE',
+      provenance: 'EVIDENCE_CARD_PREVIEW',
+      label: 'Evidence Card Preview',
+    };
+  }
+  try {
+    const safeFormat = format === 'png' ? 'png' : 'jpeg';
+    const opts = safeFormat === 'jpeg'
+      ? { format: 'jpeg', quality: Math.max(20, Math.min(90, Number(quality) || 55)) }
+      : { format: 'png' };
+    const dataUrl = await Promise.resolve(tabsApi.captureVisibleTab(windowId, opts));
+    if (typeof dataUrl !== 'string' || !SAFE_DATA_IMAGE_RE.test(dataUrl)) {
+      return {
+        ok: false,
+        errorCode: 'CAPTURE_INVALID_DATA',
+        provenance: 'EVIDENCE_CARD_PREVIEW',
+        label: 'Evidence Card Preview',
+      };
+    }
+    if (dataUrl.length > maxBytes) {
+      return {
+        ok: false,
+        errorCode: 'CAPTURE_TOO_LARGE',
+        provenance: 'EVIDENCE_CARD_PREVIEW',
+        label: 'Evidence Card Preview',
+      };
+    }
+    return {
+      ok: true,
+      dataUrl,
+      provenance: 'LIVE_TAB_CAPTURE',
+      label: 'Live Tab Capture',
+      capturedAt: formatLocalTimestamp(),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorCode: 'CAPTURE_FAILED',
+      error: String(err?.message || 'Tab capture declined or unavailable.'),
+      provenance: 'EVIDENCE_CARD_PREVIEW',
+      label: 'Evidence Card Preview',
+    };
+  }
+}
+
+export function resolveDispatchRoute({ workflowMode = 'zebra_audit', memberName = '', role = 'worker', isDm = false } = {}) {
+  if (isDm && memberName !== 'coordinator') return 'dm';
+  if (workflowMode === 'generic') {
+    return (memberName === 'coordinator' || role === 'coordinator')
+      ? 'generic_coordinator'
+      : 'generic_worker';
+  }
+  if (memberName === 'coordinator' || role === 'coordinator') return 'coordinator';
+  if (memberName === 'scout' || role === 'scout') return 'scout';
+  if (memberName === 'docs' || role === 'docs') return 'docs';
+  if (memberName === 'writer' || role === 'writer') return 'writer';
+  if (memberName === 'patterns' || role === 'patterns') return 'patterns';
+  if (role === 'verifier' || isVerifierName(memberName)) return 'verifier';
+  if (CASE_WORKER_NAME_RE.test(memberName)) return 'case_worker';
+  if (role === 'worker') return 'generic_worker';
+  return 'none';
+}
 
 export function chunkCasesForWaves(items = [], waveSize = 12) {
   const list = Array.isArray(items) ? items : [];
@@ -2741,7 +2820,7 @@ export function createSwarmRuntime({
       : [];
     metaOut.pausedByUser = Boolean(sh.meta?.pausedByUser || swarmCtx.userPaused);
     const linkedRunId = sh.linked_run_id || sh.anchor?.linked_run_id || null;
-    return {
+    const snapOut = {
       swarm_id: sh.swarm_id,
       title: sh.title,
       anchor: {
@@ -2758,6 +2837,8 @@ export function createSwarmRuntime({
       plan: sh.plan ? structuredClone(sh.plan) : null,
       meta: metaOut,
     };
+    snapOut.meta.viewSummary = buildSwarmViewSummary(snapOut);
+    return snapOut;
   }
 
   function enqueueWrite(swarmCtx, taskFn) {
@@ -5092,11 +5173,28 @@ export function createSwarmRuntime({
         });
       }
 
-      // Build MV3-safe in-IDB Snapshot: timeline reel entries (zero external hotlinks)
+      // Build MV3-safe in-IDB Snapshot: timeline reel entries (zero external hotlinks, zero fake screenshots)
+      const liveCapture = swarmCtx.runInputs?.liveTabCapture;
+      const hasValidLiveCapture = Boolean(
+        liveCapture?.ok &&
+        typeof liveCapture.dataUrl === 'string' &&
+        SAFE_DATA_IMAGE_RE.test(liveCapture.dataUrl)
+      );
       const evidenceSnapshots = [];
       const snapTime = formatLocalTimestamp();
       const baseSeq = swarmCtx.shadow.head_seq || 0;
       allCandidates.forEach((cEntry, sIdx) => {
+        const capMeta = hasValidLiveCapture && sIdx === 0
+          ? {
+              captureProvenance: 'LIVE_TAB_CAPTURE',
+              captureLabel: 'Live Tab Capture',
+              thumbnailDataUrl: liveCapture.dataUrl,
+            }
+          : {
+              captureProvenance: 'EVIDENCE_CARD_PREVIEW',
+              captureLabel: 'Evidence Card Preview',
+              thumbnailDataUrl: null,
+            };
         if (cEntry.proposedRevisionDraft) {
           const d = cEntry.proposedRevisionDraft;
           evidenceSnapshots.push({
@@ -5114,6 +5212,7 @@ export function createSwarmRuntime({
             statusLabel: 'Suggested Doc Fix',
             snapshotLine: `Snapshot: ${sanitizeVisibleDisplayText(cEntry.edition || '', { raw: false })} — ${sanitizeVisibleDisplayText(d.sectionHeading || cEntry.title || '', { raw: false })} (Suggested Doc Fix)`,
             note: sanitizeVisibleDisplayText(d.engineeringVerificationQuestion || '', { raw: false }),
+            ...capMeta,
           });
         } else if (cEntry.quarantinedDraftReason) {
           evidenceSnapshots.push({
@@ -5131,6 +5230,7 @@ export function createSwarmRuntime({
             statusLabel: 'Draft Held (Quote Check)',
             snapshotLine: `Snapshot: ${sanitizeVisibleDisplayText(cEntry.edition || '', { raw: false })} — Draft held for quote check`,
             note: cEntry.quarantinedDraftNote || formatDraftHoldNote(cEntry.quarantinedDraftReason),
+            ...capMeta,
           });
         }
       });
@@ -5641,6 +5741,71 @@ export function createSwarmRuntime({
     });
   }
 
+  async function runGenericWorkerTurn(swarmCtx, memberName, batch, signal) {
+    advanceMemberReadToBatch(swarmCtx, memberName, batch);
+    const member = swarmCtx.shadow.members.find(m => m.name === memberName);
+    if (!member) return;
+    const { cfg, key } = resolveMemberCfg(swarmCtx, memberName);
+    const parentName =
+      member.added_by && member.added_by !== memberName ? member.added_by : 'coordinator';
+    const primaryChannel =
+      (Array.isArray(member.channels) && member.channels.find(c => c && c !== '*')) || 'main';
+    const wakeSummary = (Array.isArray(batch) ? batch : [])
+      .map(b => `${b?.reason || 'wake'}${Number.isSafeInteger(b?.seq) ? ` (#${b.seq})` : ''}`)
+      .join(', ');
+    const sys =
+      `You are @${memberName}, an ad-hoc specialist helper in this Swarm (added by @${parentName}). ` +
+      SHARED_DATA_BOUNDARY_RULE +
+      ` Read relevant board messages via read_board (and inspect official doc sections via list_doc_sections / search_doc_sections / read_doc_section if helpful). ` +
+      `Post a concise plain-text analysis addressing @${parentName} via post_message on #${primaryChannel} (no raw JSON dumps), then call swarm_wait to park.`;
+    const userPrompt =
+      `Recent wake event(s): ${wakeSummary || 'assigned brief'}.\n` +
+      `Read your brief and relevant board context, post your findings addressing @${parentName}, then call swarm_wait.`;
+
+    let postedMessage = false;
+    const res = await callRoleModelWithLoop({
+      swarmCtx,
+      memberName,
+      partitionKey: `${memberName}::worker`,
+      role: 'WORKER',
+      cfg,
+      key,
+      systemPrompt: sys,
+      userPrompt,
+      signal,
+      parseJsonFinal: false,
+      allowTools: true,
+      onToolResultHook: async (toolName, _toolArgs, toolRes) => {
+        if (toolName === 'post_message' && toolRes?.ok) {
+          postedMessage = true;
+        }
+      },
+    });
+
+    if (swarmCtx.cancelled || swarmCtx.userPaused || signal?.aborted) return;
+
+    if (!postedMessage) {
+      const rawText = res?.ok ? String(res.text || '').trim() : '';
+      const outbound = rawText
+        ? (rawText.includes(`@${parentName}`) ? rawText : `@${parentName} ${rawText}`)
+        : `@${parentName} Unable to complete ad-hoc analysis (${safeStr(res?.errorCode || res?.error || 'no reply', 120)}).`;
+      await postSystemMessage(swarmCtx, memberName, outbound, { channel: primaryChannel });
+    }
+
+    if (!res?.parked && !swarmCtx.cancelled && !swarmCtx.userPaused) {
+      const head = swarmCtx.shadow.head_seq || 0;
+      const cur = swarmCtx.shadow.members.find(m => m.name === memberName);
+      if (cur) {
+        cur.last_read_seq = head;
+        cur.wait_since = head;
+      }
+      swarmCtx.wakeEngine?.park(memberName, {
+        since: head,
+        mentionsOnly: true,
+      });
+    }
+  }
+
   function dispatchRing(swarmCtx, memberName, batch) {
     if (disposed || swarmCtx.cancelled || pausedSwarms.has(swarmCtx.swarmId)) {
       return Promise.resolve();
@@ -5669,31 +5834,55 @@ export function createSwarmRuntime({
         if (swarmCtx.inFollowUpMode && memberName !== 'coordinator' && member.role !== 'coordinator') {
           return;
         }
-        if (memberName === 'coordinator' || member.role === 'coordinator') {
+        const route = resolveDispatchRoute({
+          workflowMode: swarmCtx.workflowMode || 'zebra_audit',
+          memberName,
+          role: member.role,
+          isDm: false,
+        });
+        if (route === 'generic_coordinator' || route === 'generic_worker') {
+          if (typeof runtimeOptions.genericWorkerHandler === 'function') {
+            await runtimeOptions.genericWorkerHandler({
+              swarmId: swarmCtx.swarmId,
+              member,
+              memberName,
+              batch,
+              signal: combinedSig,
+              postMessage: (text, opts = {}) =>
+                postSystemMessage(swarmCtx, memberName, text, { channel: opts.channel || 'main' }),
+            });
+          } else if (route === 'generic_coordinator') {
+            await runCoordinatorLlmTurn(swarmCtx, batch, combinedSig);
+          } else {
+            await runGenericWorkerTurn(swarmCtx, memberName, batch, combinedSig);
+          }
+          return;
+        }
+        if (route === 'coordinator') {
           await runCoordinatorLlmTurn(swarmCtx, batch, combinedSig);
           return;
         }
-        if (memberName === 'scout' || member.role === 'scout') {
+        if (route === 'scout') {
           await runScoutMemberTurn(swarmCtx, batch, combinedSig);
           return;
         }
-        if (memberName === 'docs' || member.role === 'docs') {
+        if (route === 'docs') {
           await runDocsMemberTurn(swarmCtx, batch);
           return;
         }
-        if (memberName === 'writer' || member.role === 'writer') {
+        if (route === 'writer') {
           await runWriterTurn(swarmCtx, batch, combinedSig);
           return;
         }
-        if (memberName === 'patterns' || member.role === 'patterns') {
+        if (route === 'patterns') {
           await runPatternsTurn(swarmCtx, batch);
           return;
         }
-        if (member.role === 'verifier' || isVerifierName(memberName)) {
+        if (route === 'verifier') {
           await runVerifierTurn(swarmCtx, memberName, batch, combinedSig);
           return;
         }
-        if (CASE_WORKER_NAME_RE.test(memberName) || member.role === 'worker') {
+        if (route === 'case_worker') {
           await runCaseWorkerTurn(swarmCtx, memberName, batch, combinedSig);
         }
       },
@@ -5722,7 +5911,9 @@ export function createSwarmRuntime({
     configSnapshot,
     budget,
     runInputs,
+    workflowMode = 'zebra_audit',
   }) {
+    const resolvedWorkflowMode = VALID_WORKFLOW_MODES.includes(workflowMode) ? workflowMode : 'zebra_audit';
     const channelRegistry = {};
     for (const ch of DEFAULT_CHANNELS) {
       if (ch === 'main') continue;
@@ -5742,6 +5933,7 @@ export function createSwarmRuntime({
       swarmId,
       realStore,
       store: null,
+      workflowMode: resolvedWorkflowMode,
       shadow: {
         swarm_id: swarmId,
         title,
@@ -5755,6 +5947,7 @@ export function createSwarmRuntime({
         channelRegistry,
         plan: null,
         meta: {
+          workflowMode: resolvedWorkflowMode,
           quotaPauseAnchors: {},
           parkBlockedCounts: {},
           lastNonMonitorSeq: 0,
@@ -5927,6 +6120,9 @@ export function createSwarmRuntime({
       forumStore: callForumStore = null,
       auditStore: callAuditStore = null,
       sourceStore: callSourceStore = null,
+      workflowMode = runtimeOptions.workflowMode || 'zebra_audit',
+      captureTabScreenshot = false,
+      liveTabCapture = null,
       onSwarmCreated = null,
       onRunUpdated = null,
       signal: callerSignal = null,
@@ -6023,11 +6219,17 @@ export function createSwarmRuntime({
 
       const swarmId = created.data.swarm_id;
       const anchorWithLink = { ...created.data, linked_run_id: linkedRunId };
+      const resolvedWorkflowMode = VALID_WORKFLOW_MODES.includes(workflowMode) ? workflowMode : 'zebra_audit';
+      const resolvedLiveTabCapture = liveTabCapture
+        ? liveTabCapture
+        : (captureTabScreenshot ? await captureOptionalTabScreenshot() : null);
+
       const swarmCtx = createSwarmContext({
         swarmId,
         realStore,
         anchor: anchorWithLink,
         title,
+        workflowMode: resolvedWorkflowMode,
         configSnapshot: cfgPair,
         budget: {
           maxTotalLlmCalls,
@@ -6046,6 +6248,7 @@ export function createSwarmRuntime({
           autoScoutTechDocs,
           productScope,
           maxCases,
+          liveTabCapture: resolvedLiveTabCapture,
           activeDoc: callDoc || defaultDoc,
           activeOfficialStore: callOfficialStore || officialStore,
           activeForumStore: callForumStore || forumStore,
@@ -6826,6 +7029,113 @@ export function createSwarmRuntime({
         reason,
       });
     },
+
+    async renameSwarm(swarmId, title) {
+      const cleanTitle = String(title || '').trim();
+      if (!cleanTitle) {
+        return { ok: false, errorCode: 'INVALID_TITLE', error: 'Swarm title is required.' };
+      }
+      const swarmCtx = swarmContexts.get(swarmId);
+      const toolCtx = swarmCtx
+        ? buildToolContext(swarmCtx, 'coordinator')
+        : {
+            store: await ensureStore(),
+            swarmId,
+            caller: 'coordinator',
+            sharedDataBoundaryRule: SHARED_DATA_BOUNDARY_RULE,
+            urlValidators: buildUrlValidators(),
+            isPermittedEndpoint: isPermittedEndpointUrl,
+            allowedPresets: Object.keys(PROVIDER_PRESETS),
+          };
+      const res = await executeSwarmTool(toolCtx, 'swarm', { action: 'title', title: cleanTitle });
+      if (res?.ok && swarmCtx) scheduleEmitSnapshot(swarmId, { immediate: true });
+      return res;
+    },
+
+    async addWorkers(swarmId, workerArgs = {}) {
+      const swarmCtx = swarmContexts.get(swarmId);
+      const toolCtx = swarmCtx
+        ? { ...buildToolContext(swarmCtx, 'coordinator'), isExplicitUserFork: true }
+        : {
+            store: await ensureStore(),
+            swarmId,
+            caller: 'coordinator',
+            isExplicitUserFork: true,
+            apiKey: defaultApiKey,
+            providerBaseUrl: defaultProviderConfig?.baseUrl || '',
+            sharedDataBoundaryRule: SHARED_DATA_BOUNDARY_RULE,
+            urlValidators: buildUrlValidators(),
+            isPermittedEndpoint: isPermittedEndpointUrl,
+            allowedPresets: Object.keys(PROVIDER_PRESETS),
+          };
+      const res = await executeSwarmTool(toolCtx, 'swarm', {
+        action: 'add',
+        ...workerArgs,
+        userFork: true,
+      });
+      if (res?.ok && swarmCtx) scheduleEmitSnapshot(swarmId, { immediate: true });
+      return res;
+    },
+
+    async manageChannel(swarmId, channelArgs = {}) {
+      const swarmCtx = swarmContexts.get(swarmId);
+      const toolCtx = swarmCtx
+        ? buildToolContext(swarmCtx, 'coordinator')
+        : {
+            store: await ensureStore(),
+            swarmId,
+            caller: 'coordinator',
+            sharedDataBoundaryRule: SHARED_DATA_BOUNDARY_RULE,
+            urlValidators: buildUrlValidators(),
+            isPermittedEndpoint: isPermittedEndpointUrl,
+            allowedPresets: Object.keys(PROVIDER_PRESETS),
+          };
+      const res = await executeSwarmTool(toolCtx, 'swarm', {
+        action: 'channel',
+        ...channelArgs,
+      });
+      if (res?.ok && swarmCtx) scheduleEmitSnapshot(swarmId, { immediate: true });
+      return res;
+    },
+
+    async forkSwarmFromCheckpoint(swarmId, seq, options = {}) {
+      const s = await ensureStore();
+      const swarmCtx = swarmContexts.get(swarmId);
+      const srcSnap = swarmCtx ? buildSnapshotFromShadow(swarmCtx) : await s.getSnapshot(swarmId);
+      if (!srcSnap) {
+        return { ok: false, errorCode: 'SWARM_NOT_FOUND', error: `Swarm "${swarmId}" not found.` };
+      }
+      const forked = forkSwarmSnapshotFromCheckpoint(srcSnap, seq, options);
+      if (!forked.ok) return forked;
+      const fsSnap = forked.data.snapshot;
+      const writeRes = await s.importSwarmDirect({
+        swarmRow: {
+          ...fsSnap.anchor,
+          title: fsSnap.title,
+          goal: fsSnap.goal,
+          status: 'paused',
+          head_seq: fsSnap.head_seq,
+          read_only: false,
+          created_at: fsSnap.created_at,
+          updated_at: fsSnap.updated_at,
+        },
+        messages: fsSnap.messages,
+        members: fsSnap.members,
+        plan: fsSnap.plan,
+        metaRows: [
+          { swarm_id: fsSnap.swarm_id, key: 'channelRegistry', value: fsSnap.meta.channelRegistry },
+          { swarm_id: fsSnap.swarm_id, key: 'forkedFrom', value: fsSnap.meta.forkedFrom },
+          { swarm_id: fsSnap.swarm_id, key: 'viewSummary', value: fsSnap.meta.viewSummary },
+          { swarm_id: fsSnap.swarm_id, key: 'pausedByUser', value: true },
+          { swarm_id: fsSnap.swarm_id, key: 'lastNonMonitorSeq', value: fsSnap.head_seq },
+          { swarm_id: fsSnap.swarm_id, key: 'executionSpans', value: fsSnap.meta.executionSpans || [] },
+        ],
+      });
+      if (!writeRes?.ok) return writeRes;
+      return { ok: true, data: { swarmId: fsSnap.swarm_id, forkedFrom: forked.data.forkedFrom, snapshot: fsSnap } };
+    },
+
+    captureVisibleTabEvidence: (opts = {}) => captureOptionalTabScreenshot(opts),
 
     dispose() {
       disposed = true;

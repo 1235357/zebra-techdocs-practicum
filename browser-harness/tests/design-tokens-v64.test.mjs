@@ -133,7 +133,7 @@ function resolveConsolePalette(css, theme, scheme) {
   return resolveVars({ ...base, ...dark, ...themeLight, ...themeDark });
 }
 
-test('v0.66.0 tokens/sunlit-paper.json is canonical Variant A with WCAG AA & 1.4.11 contrast', async () => {
+test('v1.0.0 tokens/sunlit-paper.json is canonical Variant A with WCAG AA & 1.4.11 contrast', async () => {
   const raw = await fs.readFile(path.join(extDir, 'tokens/sunlit-paper.json'), 'utf8');
   assert.ok(!raw.includes('\r'), 'tokens/sunlit-paper.json must use LF line endings');
   const doc = JSON.parse(raw);
@@ -195,7 +195,7 @@ test('v0.66.0 tokens/sunlit-paper.json is canonical Variant A with WCAG AA & 1.4
   }
 });
 
-test('v0.66.0 console.css and popup.css match Variant A tokens, support system scheme, and pass all 4x2 WCAG modes', async () => {
+test('v1.0.0 console.css and popup.css match Variant A tokens, support system scheme, and pass all 4x2 WCAG modes', async () => {
   const rawTokens = await fs.readFile(path.join(extDir, 'tokens/sunlit-paper.json'), 'utf8');
   const tokens = JSON.parse(rawTokens);
   const consoleCss = await fs.readFile(path.join(extDir, 'console.css'), 'utf8');
@@ -249,7 +249,7 @@ test('v0.66.0 console.css and popup.css match Variant A tokens, support system s
   }
 });
 
-test('v0.66.0 zero neon/Tailwind hex leaks in Wave 1A owned files & warn on cross-wave files', async () => {
+test('v1.0.0 zero neon/Tailwind hex leaks in Wave 1A owned files & warn on cross-wave files', async () => {
   const wave1aFiles = [
     'tokens/sunlit-paper.json',
     '_locales/en/messages.json',
@@ -293,7 +293,7 @@ test('v0.66.0 zero neon/Tailwind hex leaks in Wave 1A owned files & warn on cros
   }
 });
 
-test('v0.66.0 self-hosted OFL fonts match exact verified byte sizes', async () => {
+test('v1.0.0 self-hosted OFL fonts match exact verified byte sizes', async () => {
   const fontsDir = path.join(extDir, 'fonts');
   const entries = (await fs.readdir(fontsDir)).sort();
   assert.deepEqual(entries, Object.keys(EXPECTED_FONTS).sort(), 'fonts/ must contain exact 6 verified files');
@@ -304,7 +304,7 @@ test('v0.66.0 self-hosted OFL fonts match exact verified byte sizes', async () =
   }
 });
 
-test('v0.66.0 _locales/en/messages.json and manifest.json satisfy MV3 i18n & font-src self CSP', async () => {
+test('v1.0.0 _locales/en/messages.json and manifest.json satisfy MV3 i18n & font-src self CSP', async () => {
   const [localesRaw, manifestRaw] = await Promise.all([
     fs.readFile(path.join(extDir, '_locales/en/messages.json'), 'utf8'),
     fs.readFile(path.join(extDir, 'manifest.json'), 'utf8'),

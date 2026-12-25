@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg" />
-    <img alt="TechDocs Guide — Zebra Enterprise Mobile Computing Documentation Study and Zebra TechDocs Assistant v0.66.0" src="docs/assets/hero-banner-dark.svg" width="100%" />
+    <img alt="TechDocs Guide — Zebra Enterprise Mobile Computing Documentation Study and Zebra TechDocs Assistant v1.0.0" src="docs/assets/hero-banner-dark.svg" width="100%" />
   </picture>
 </a>
 
@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://zebra-techdocs-practicum.vercel.app/"><img src="https://img.shields.io/badge/Live_Report-Vercel-059669?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Report on Vercel" /></a>
-  <a href="browser-harness/LOAD-UNPACKED.md"><img src="https://img.shields.io/badge/Chrome_%2B_Firefox-v0.66.0_Assistant-002FA7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Zebra TechDocs Assistant v0.66.0" /></a>
+  <a href="browser-harness/LOAD-UNPACKED.md"><img src="https://img.shields.io/badge/Chrome_%2B_Firefox-v1.0.0_Assistant-002FA7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Zebra TechDocs Assistant v1.0.0" /></a>
   <a href="https://github.com/1235357/zebra-public-site-archive/blob/main/Zebra_Client_Decision_Brief.pdf"><img src="https://img.shields.io/badge/Decision_Brief-2--Page_PDF-0F2940?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Two-Page Customer Decision Brief PDF" /></a>
   <a href="https://zebra-techdocs-practicum.vercel.app/privacy-policy"><img src="https://img.shields.io/badge/Privacy_Policy-HTTPS_Live-0D9488?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy Policy" /></a>
 </p>
@@ -51,10 +51,10 @@ The reviewed register contains 54 public Zebra forum cases and three separately 
     </td>
     <td width="50%" align="center">
       <a href="browser-harness/README.md">
-        <img src="browser-harness/cws-release/store-assets/screenshot-2-zero-url-scout-1280x800.png" alt="Zebra TechDocs Assistant v0.66.0 Knowledge Map observatory with Quick-Jump selector and inline wording diff" width="100%" />
+        <img src="browser-harness/cws-release/store-assets/screenshot-2-zero-url-scout-1280x800.png" alt="Zebra TechDocs Assistant v1.0.0 Knowledge Map observatory with Quick-Jump selector and inline wording diff" width="100%" />
       </a>
       <br />
-      <sub><strong>Zebra TechDocs Assistant (<code>v0.66.0</code>)</strong> · Calm Sunlit Paper 2.0 / Forest Ink / Midnight Ink workspace (popup + Side Panel + Full Tab), plain-English <code>Swarm</code> with live <code>Knowledge Universe</code>, 6-case sample study, zero-key <code>Quick Guide Check</code>, and word-level inline diffs.</sub>
+      <sub><strong>Zebra TechDocs Assistant (<code>v1.0.0</code>)</strong> · Calm Sunlit Paper 2.0 / Forest Ink / Midnight Ink workspace (popup + Side Panel + Full Tab), plain-English <code>Swarm</code> with live <code>Knowledge Universe</code>, 6-case sample study, zero-key <code>Quick Guide Check</code>, and word-level inline diffs.</sub>
     </td>
   </tr>
 </table>
@@ -67,12 +67,12 @@ The reviewed register contains 54 public Zebra forum cases and three separately 
 - [Historical exhibition materials](https://github.com/1235357/zebra-public-site-archive/releases/tag/forge-2026-exhibition): frozen PDF, slides, demo and provenance.
 - [Methods and research scope](https://zebra-techdocs-practicum.vercel.app/document-reader/methods.html): evidence boundaries and limitations.
 
-## Optional browser research tool (`Zebra TechDocs Assistant v0.66.0`)
+## Optional browser research tool (`Zebra TechDocs Assistant v1.0.0`)
 
-The extension is intended for future review of public developer questions. It is not needed to use the report. **Zebra TechDocs Assistant (`v0.66.0`)** opens from a calm status-hero toolbar popup (plus Side Panel and Full Tab) styled in **Sunlit Paper 2.0** (`Sunlit Paper 2.0` / `Forest Ink` / `Midnight Ink`) with offline self-hosted typography, an instant **6-case verified Zebra sample study**, a zero-key **Quick Guide Check** (8 deterministic checks on any open TechDocs guide, pasted URL/HTML/text, or built-in sample), a plain-English **Swarm** workbench with live **Knowledge Universe** constellation linked directly to **Report & Replies**, consolidated `Display ▾` controls (`A−/A/A+`, Density, theme, Reset Layout), real 2-page print/PDF Executive Brief, developer-vs-official vocabulary checks, Blocking/Clarity edit tiers, consolidated patch bundle `.md`, and 14-column CSV/Excel exports. Public Chrome Web Store installation and external-customer use have not yet been independently established.
+The extension is intended for future review of public developer questions. It is not needed to use the report. **Zebra TechDocs Assistant (`v1.0.0`)** opens from a calm status-hero toolbar popup (plus Side Panel and Full Tab) styled in **Sunlit Paper 2.0** (`Sunlit Paper 2.0` / `Forest Ink` / `Midnight Ink`) with offline self-hosted typography, an instant **6-case verified Zebra sample study**, a zero-key **Quick Guide Check** (8 deterministic checks on any open TechDocs guide, pasted URL/HTML/text, or built-in sample), a plain-English **Swarm** workbench with live **Knowledge Universe** constellation linked directly to **Report & Replies**, consolidated `Display ▾` controls (`A−/A/A+`, Density, theme, Reset Layout), real 2-page print/PDF Executive Brief, developer-vs-official vocabulary checks, Blocking/Clarity edit tiers, consolidated patch bundle `.md`, and 14-column CSV/Excel exports. Public Chrome Web Store installation and external-customer use have not yet been independently established.
 
-- **Chrome Web Store Pure Package (`--cws-pure`):** [`techdocs-research-harness-v0.66.0-cws.zip`](browser-harness/cws-release/techdocs-research-harness-v0.66.0-cws.zip) (verified by [`SHA256SUMS`](browser-harness/cws-release/SHA256SUMS))
-- **Firefox `140+` MV3 Package (`--firefox`):** [`techdocs-research-harness-v0.66.0-firefox.zip`](browser-harness/cws-release/techdocs-research-harness-v0.66.0-firefox.zip)
+- **Chrome Web Store Pure Package (`--cws-pure`):** [`techdocs-research-harness-v1.0.0-cws.zip`](browser-harness/cws-release/techdocs-research-harness-v1.0.0-cws.zip) (verified by [`SHA256SUMS`](browser-harness/cws-release/SHA256SUMS))
+- **Firefox `140+` MV3 Package (`--firefox`):** [`techdocs-research-harness-v1.0.0-firefox.zip`](browser-harness/cws-release/techdocs-research-harness-v1.0.0-firefox.zip)
 - **Local Unpacked / Temporary Add-on Guide:** [`browser-harness/LOAD-UNPACKED.md`](browser-harness/LOAD-UNPACKED.md)
 
 [Prototype walkthrough](https://zebra-techdocs-practicum.vercel.app/#agent-progress) · [Harness developer guide](browser-harness/README.md) · [Submission kit](browser-harness/cws-release/CWS_SUBMISSION_GUIDE.md) · [Privacy policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
@@ -88,7 +88,7 @@ Local browser storage is designed to avoid a dedicated database service for the 
 | Path | Purpose |
 | --- | --- |
 | [research-platform/](research-platform/) | Live customer report, case evidence and downloads |
-| [browser-harness/](browser-harness/) | Optional browser tool (`v0.66.0`), developer verification and deterministic Chrome/Firefox packaging |
+| [browser-harness/](browser-harness/) | Optional browser tool (`v1.0.0`), developer verification and deterministic Chrome/Firefox packaging |
 | [docs/](docs/) | Repository documentation and assets |
 | Research and prototype directories | Historical project work and reproducibility evidence |
 
@@ -96,6 +96,6 @@ The public archive is the customer-facing artifact index; this repository is the
 
 ## Verification & limitations
 
-Automated CI covers `check_version_parity.py --expected 0.66.0`, `node --test browser-harness/tests/*.test.mjs`, deterministic Chrome/Firefox archive checks, static demo tests, frontend tests, and `research-platform` preservation/export checks. This does not establish external Chrome Web Store installation, live customer model performance, or customer acceptance. Prior experiment counts must be attributed to their exact snapshots, not treated as current operational proof.
+Automated CI covers `check_version_parity.py --expected 1.0.0`, `node --test browser-harness/tests/*.test.mjs`, deterministic Chrome/Firefox archive checks, static demo tests, frontend tests, and `research-platform` preservation/export checks. This does not establish external Chrome Web Store installation, live customer model performance, or customer acceptance. Prior experiment counts must be attributed to their exact snapshots, not treated as current operational proof.
 
 The team proposes changes for Zebra's review; we do not alter official Zebra documentation. This independent research uses public first posts and versioned official TechDocs. No confidential tickets, device-tested repairs or customer deployment are claimed.

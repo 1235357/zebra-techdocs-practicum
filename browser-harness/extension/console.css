@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v0.66.0
+/* Zebra TechDocs Assistant — v1.0.0
  * Wave-12 Qingzhi 2.0 (Sunlit Paper + Forest Ink) and optional Midnight Ink 2.0 tokens,
  * flat unboxed editorial surface rhythm, self-hosted OFL variable fonts (Newsreader,
  * Atkinson Hyperlegible Next/Mono), Match System scheme, WCAG 2.1 AA + 1.4.11 contrast,
@@ -3451,7 +3451,7 @@
     gap: 10px;
   }
 
-  /* v0.66.0 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
+  /* v1.0.0 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
   .setup-strip-wrap {
     background-color: var(--paper-2);
     border-radius: var(--radius-sm);

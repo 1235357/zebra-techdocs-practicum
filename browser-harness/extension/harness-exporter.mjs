@@ -597,9 +597,18 @@ export function buildExecutiveBriefViewModel(run) {
     (p) => p.patternScope === 'CROSS_PRODUCT_PATTERN_CANDIDATE'
   );
   const ruleWord = patterns.establishedCandidatePatterns === 1 ? 'rule' : 'rules';
+  const indPatCount = Number.isFinite(Number(patterns.independentCrossCasePatternCount))
+    ? Number(patterns.independentCrossCasePatternCount)
+    : patterns.patterns.filter((p) => p.patternKind === 'INDEPENDENT_CROSS_CASE').length;
+  const linPatCount = Number.isFinite(Number(patterns.templateLineagePatternCount))
+    ? Number(patterns.templateLineagePatternCount)
+    : patterns.patterns.filter((p) => p.patternKind === 'TEMPLATE_LINEAGE_SPREAD').length;
+  const rulesLead = linPatCount > 0
+    ? `${indPatCount} cross-case ${indPatCount === 1 ? 'pattern' : 'patterns'} + ${linPatCount} shared-template ${linPatCount === 1 ? 'group' : 'groups'}`
+    : `${patterns.establishedCandidatePatterns} recurring writing ${ruleWord}${hasCrossProductPattern ? ' across products' : ''}`;
   const rulesDetail =
     patterns.establishedCandidatePatterns > 0
-      ? `${patterns.establishedCandidatePatterns} recurring writing ${ruleWord}${hasCrossProductPattern ? ' across products' : ''}: ${establishedThemes.join(', ')}.`
+      ? `${rulesLead}: ${establishedThemes.join(', ')}.`
       : 'No cross-case writing patterns yet — verify more exact-version questions to spot shared trends.';
   const clarificationsDetail =
     patterns.reviewCandidateCount > 0
@@ -1662,7 +1671,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
         .join('\n')
     : `<tr><td colspan="4" class="muted">No developer-to-official terminology mismatches flagged in this study.</td></tr>`;
 
-  const diffCandidates = ledger
+  const sortedDiffCandidates = ledger
     .map(c => {
       const eff = computeEffectiveCaseDisposition(c, humanReviews);
       const isTimedOut = eff.effectiveDisposition === 'UNRESOLVED' && isTimedOutRetryEntry(c);
@@ -1671,8 +1680,19 @@ export function buildHarnessPrintExecutiveBriefHtml(
       return { c, eff, editTier, liveStatus };
     })
     .filter(x => x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && x.c.proposedRevisionDraft)
-    .sort((a, b) => (a.editTier === 'BLOCKING' ? -1 : 1) - (b.editTier === 'BLOCKING' ? -1 : 1))
-    .slice(0, 5);
+    .sort((a, b) => (a.editTier === 'BLOCKING' ? -1 : 1) - (b.editTier === 'BLOCKING' ? -1 : 1));
+  const seenDiffKeys = new Set();
+  const diffCandidates = [];
+  for (const item of sortedDiffCandidates) {
+    const d = item.c.proposedRevisionDraft;
+    const urlKey = String(d.targetUrl || '').split('#')[0].replace(/\/+$/, '').toLowerCase();
+    const secKey = String(d.sectionHeading || '').trim().toLowerCase();
+    const dedupKey = `${urlKey}|${secKey}`;
+    if (urlKey && seenDiffKeys.has(dedupKey)) continue;
+    if (urlKey) seenDiffKeys.add(dedupKey);
+    diffCandidates.push(item);
+    if (diffCandidates.length >= 5) break;
+  }
 
   const SPECIFIC_API_HEADINGS = {
     getprofileslist: 'GetProfilesList',

@@ -314,7 +314,7 @@ test('swarm-board v0.66.0: reconstructChannelRegistry seeds initial_channels, pr
     { role: 'assistant', content: 'PUBLIC_TURN_OK', sessionToken: 'DROP_TOK' },
   ];
   const bundle = exportSwarmBundle(snap);
-  assert.deepEqual(Object.keys(bundle.files).sort(), ['board.jsonl', 'members.json', 'plan.json', 'swarm.json']);
+  assert.deepEqual(Object.keys(bundle.files).sort(), ['board.jsonl', 'members.json', 'plan.json', 'swarm.json', 'view.json']);
   assert.equal(bundle.files['board.jsonl'].includes('PRIVATE_DM_SECRET'), false);
   assert.equal(bundle.files['board.jsonl'].includes('public post'), true);
   assert.equal(bundle.files['members.json'].includes('PRIVATE_TURN_SECRET'), false);

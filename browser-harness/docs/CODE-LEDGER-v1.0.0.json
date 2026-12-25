@@ -1,0 +1,215 @@
+{
+  "schema": "zebra-techdocs-code-ledger/v1",
+  "version": "1.0.0",
+  "reviewer": "gf-accept-v100",
+  "reviewed_at": "2026-12-25T08:05:00Z",
+  "review_round": 2,
+  "visual_verdict": "no_blockers",
+  "code_verdict": "PASS",
+  "summary": "Independent fresh-context Phase 4 Goldfish r2 acceptance review of Zebra v1.0.0 Dual Delivery. Pass 1 read all 17 initial PNGs and blocked on 3 MAJOR D2 defects (F-100-01..03). In Round 2, all 6 refreshed r2 PNGs were inspected directly alongside rebuilt deterministic CWS/Firefox v1.0.0 ZIPs, dual-entry SHA256SUMS, version parity (EXIT=0), and tests (v100-swarm-parity 9/9 PASS; w2b full suite reported 185/185 PASS). All 3 MAJOR defects (F-100-01, F-100-02, F-100-03) and F-100-04 are CLOSED in both pixels and shipped ZIP bytes. Result: 0 BLOCKER, 0 MAJOR, 3 MINOR (F-100-05/06 partially closed, F-100-07 open), 2 NOTE.",
+  "open_severity_counts": {
+    "BLOCKER": 0,
+    "MAJOR": 0,
+    "MINOR": 3,
+    "NOTE": 2
+  },
+  "deliverable_verdicts": {
+    "deliverable_1_portal_and_pdf": "PASS (0 BLOCKER, 0 MAJOR)",
+    "deliverable_2_extension_and_demo": "PASS (0 BLOCKER, 0 MAJOR, 3 MINOR, 2 NOTE)"
+  },
+  "gate_a_images_inspected": [
+    "w2b_verify/d1_brief_v100.png",
+    "w2b_verify/d1_tab2_live_dec25.png",
+    "w2b_verify/d1_tab4_v100.png",
+    "w2b_verify/d1_pdf_v100_p1.png",
+    "w2b_verify/d1_pdf_v100_p2.png",
+    "w2b_verify/d2_overview_gantt_v100.png",
+    "w2b_verify/d2_members_fixed.png",
+    "w2b_verify/d2_reports_top_v100.png",
+    "w2b_verify/d2_reports_patterns_v100.png",
+    "v100_verify/v100_ask_audit_1440.png",
+    "v100_verify/v100_swarm_channels_drawer_1440.png",
+    "v100_verify/v100_swarm_fork_1440.png",
+    "v100_verify/v100_swarm_mobile_360.png",
+    "v100_verify/v100_knowledge_map_1440.png",
+    "v100_verify/v100_pdf_brief_p1.png",
+    "v100_verify/v100_pdf_brief_p2.png",
+    "v100_verify/v100_popup_380.png",
+    "w2b_verify/d2_reports_top_v100_r2.png",
+    "w2b_verify/d2_reports_patterns_v100_r2.png",
+    "w2b_verify/d2_overview_gantt_v100_r2.png",
+    "w2b_verify/d2_swarm_mobile_360_r2.png",
+    "w2b_verify/d2_knowledge_map_v100_r2.png",
+    "w2b_verify/d2_pdf_p2_v100_r2.png"
+  ],
+  "prior_findings_closure": {
+    "F-01": "CLOSED — index.html:114-115,202-203 explicitly label downloads 'Core 57 (54 Zebra + 3 SO)' with explanatory title tooltip.",
+    "F-02": "CLOSED — corpus-v2.json liveSwarmHighlight points to fresh v1.0.0 run swarm-run-507a69d5-v100-5waves with skippedCases=0 and skippedReason='None (0 skipped; 2 worker checks ended honestly as TIMED_OUT_RETRY: F-cc5fb3b6b44f, F-ebbdfb4fe37e)'.",
+    "F-03": "CLOSED — knowledge-universe.js:612-615 dynamically formats visible Zebra URLs/redacted/SO counts; style.css:230,447,1041-1042 adds safe wrapping.",
+    "F-04": "CLOSED — corpus-v2.json liveFindings[0] renders cleanly as 'for the upload.\"' without extra space in d1_tab2_live_dec25.png; d1_pdf_v100_p2.png glossary row 1 has clean column separation.",
+    "F-05": "CLOSED — index.html:238-246 uses demo-poster-v100.png (1280x720) click-to-play facade instead of bare buffering <video>.",
+    "F-06": "PARTIALLY_CLOSED — SWARM_ENUM_DISPLAY scrubs F-*, ADHOC-real-*, DOC-*, [review-done], linter HIGH, template-lineage spread, HTTP 200 edition-bound, nvidia/*, and #seq; residual leaks (ADHOC-DW15-*, @verifier-1, #review, action=/reason=, LLM call budget) tracked under F-100-05.",
+    "F-07": "CLOSED — swarm-ui.mjs:2077-2106 (slash commands) and 2616-2665 (menu actions) guard runtime method existence, check res?.ok, and wrap in try/catch with danger feedback on failure.",
+    "F-08": "CLOSED — console-ui.mjs:107-113 enforces MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024 via readUrlUploadFileWithCap; cws-release/SHA256SUMS (LF) contains both v1.0.0 CWS and Firefox ZIP SHA-256 digests matching exact bytes."
+  },
+  "findings": [
+    {
+      "id": "F-100-01",
+      "gate": "Gate A + Gate B",
+      "severity": "MAJOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/console-ui.mjs:3395",
+      "image_ref": "w2b_verify/d2_reports_patterns_v100_r2.png",
+      "summary": "CLOSED in r2. Template-lineage badge now checks patternKind === 'TEMPLATE_LINEAGE_SPREAD' (verified inside rebuilt ZIP and rendered on d2_reports_patterns_v100_r2.png as 'Shared Template · 1 Guide Page' directly above 'Finding: Single Guide Page' on Action / Symbol Name Mismatch).",
+      "recommended_fix": "None — verified closed with regression test.",
+      "status": "closed"
+    },
+    {
+      "id": "F-100-02",
+      "gate": "Gate A + Gate B",
+      "severity": "MAJOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/harness-exporter.mjs:1665-1675",
+      "image_ref": "w2b_verify/d2_pdf_p2_v100_r2.png",
+      "summary": "CLOSED in r2. PDF Page 2 Ready CMS Diffs deduplicates by canonical target URL (without hash) and sectionHeading, displaying 5 distinct API diffs with 0 duplicates: StageNow 5.14 — Target URI, DataWedge 15.0 — GetProfilesList, DataWedge 15.0 — GetConfig, DataWedge 15.0 — GetScannerStatus, and DataWedge 15.0 — EnumerateScanners.",
+      "recommended_fix": "None — verified closed with regression test.",
+      "status": "closed"
+    },
+    {
+      "id": "F-100-03",
+      "gate": "Gate A + Gate B",
+      "severity": "MAJOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-recorded-run.mjs (view.json); browser-harness/extension/swarm/swarm-ui.mjs:3320-3330",
+      "image_ref": "w2b_verify/d2_overview_gantt_v100_r2.png; w2b_verify/d2_swarm_mobile_360_r2.png",
+      "summary": "CLOSED in r2. view.json and Swarm Overview Narrator Brief cleanly split 3 device-info gaps and 2 timed-out checks ('20 cases tracked (10 suggested doc fixes, 5 already clear, 3 need device info, 2 timed out).') with separate '3 need device info' and '2 timed out' pills. Verified inside rebuilt ZIP and on both 1440px and 360px r2 captures. (See F-100-09 for one non-rendered stale nested copy inside RECORDED_SWARM_RUN_TEMPLATE.)",
+      "recommended_fix": "None for shipped UI; see F-100-09 for v1.0.1 string hygiene.",
+      "status": "closed"
+    },
+    {
+      "id": "F-100-04",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "w2b_verify/d2_swarm_mobile_360_r2.png",
+      "image_ref": "w2b_verify/d2_swarm_mobile_360_r2.png; w2b_verify/d2_overview_gantt_v100_r2.png",
+      "summary": "CLOSED in r2. Fresh 360px mobile screenshot shows Members 27 (matching desktop), split pills ('3 need device info', '2 timed out'), clean typography, and zero horizontal overflow. Note: Intake/Audits stage cards sit below the 360x800 fold; desktop d2_overview_gantt_v100_r2.png confirms '2 timed out · 24 posts' and '2 timed out · 40 posts' (no 'Pending').",
+      "recommended_fix": "None — verified closed.",
+      "status": "closed"
+    },
+    {
+      "id": "F-100-05",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs:241-297; browser-harness/extension/harness-exporter.mjs:602",
+      "image_ref": "w2b_verify/d2_reports_top_v100_r2.png; w2b_verify/d2_overview_gantt_v100_r2.png; w2b_verify/d2_members_fixed.png; v100_verify/v100_swarm_channels_drawer_1440.png",
+      "summary": "PARTIALLY CLOSED in r2. harness-exporter.mjs takeaway copy is fixed ('3 cross-case patterns + 2 shared-template groups: ...', verified in d2_reports_top_v100_r2.png and inside ZIP). Residual Simple View tokens (ADHOC-DW15-*, @verifier-1, #review, action=/reason=, PARTIAL answerability, target section null, [done] Wave B1 complete, Budget: 134/360 LLM calls) still appear in Conversation #140 / @case-10 / #review channel description.",
+      "recommended_fix": "Extend SWARM_ENUM_DISPLAY in a future v1.0.1 polish pass to scrub ADHOC-DW[0-9]+-[A-Z0-9_-]+ and internal debate tokens in Simple View while preserving raw text in Developer Log.",
+      "status": "partially_closed"
+    },
+    {
+      "id": "F-100-06",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/universe-model.mjs; browser-harness/extension/console-ui.mjs:571,599,6099",
+      "image_ref": "w2b_verify/d2_knowledge_map_v100_r2.png; w2b_verify/d2_reports_patterns_v100_r2.png",
+      "summary": "PARTIALLY CLOSED in r2. Knowledge Map question shortLabels are now 20/20 unique (0 duplicates verified programmatically via Node and visually in d2_knowledge_map_v100_r2.png), and theater exit resets 'Collapse Section' back to 'Expand Section'. Minor polish remains: 'DW 15 · GetScanStat' short label, 'Nuget' casing, shared recommendation copy across two DataWedge cards, '9 of 10 with draft' inline note for F-a08f4d88f813, and 'Expand Section' label denoting theater maximize while the <details> section is open.",
+      "recommended_fix": "Optional v1.0.1 polish.",
+      "status": "partially_closed"
+    },
+    {
+      "id": "F-100-07",
+      "gate": "Gate A",
+      "severity": "MINOR",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs (fork snapshot & members sort)",
+      "image_ref": "v100_verify/v100_swarm_fork_1440.png; w2b_verify/d2_members_fixed.png",
+      "summary": "Forked session (v100_swarm_fork_1440.png, Board 6, 'Forked from #6') displays parent run's progress count ('52 of 56 verification steps completed' / '0 running · 52 of 56 done') in the Conversation pane and footer. Separately, d2_members_fixed.png sorts @case-1, @case-10, @case-11, @case-12 lexicographically rather than numerically.",
+      "recommended_fix": "Reset or label inherited task counts accurately for forked replays, and use natural numeric sorting (localeCompare with { numeric: true }) for member lists in v1.0.1.",
+      "status": "open"
+    },
+    {
+      "id": "F-100-08",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-recorded-run.mjs:26",
+      "image_ref": null,
+      "summary": "Static regex scan for 'console.log(' across both ZIPs produced 2 hits, both inside verbatim quoted developer forum sample code inside RECORDED_SWARM_RUN_TEMPLATE ('Received Intent:', 'DataWedge Profiles List:'), not executable extension logging. Intentional CWS/Firefox build-time transforms vs extension/ were verified in background.js (ALLOWED_PAGES), harness.html (HTTPS-only provider presets), and llm-provider.mjs (HTTPS-only defaults, stripping campus_c3dgx0 and loopback presets).",
+      "recommended_fix": "None required.",
+      "status": "accepted_note"
+    },
+    {
+      "id": "F-100-09",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-recorded-run.mjs (offset 462313, nested swarmSummary.viewSummary)",
+      "image_ref": null,
+      "summary": "One non-rendered stale occurrence of '5 need info' remains inside the nested serialized RECORDED_SWARM_RUN_TEMPLATE.swarmSummary.viewSummary JSON string. Verified via grep across extension/ that Swarm UI reads snapshot.meta.viewSummary, which swarm-board.mjs:3932 populates from view.json (already updated to '3 need device info, 2 timed out') and swarm-board.mjs:3327 / swarm-runtime.mjs:2840 recompute via buildSwarmViewSummary. Confirmed absent from all r2 rendered UI screenshots.",
+      "recommended_fix": "Sync nested swarmSummary.viewSummary inside RECORDED_SWARM_RUN_TEMPLATE in v1.0.1 so raw template JSON matches view.json.",
+      "status": "accepted_note"
+    }
+  ],
+  "checks_verified": [
+    {
+      "check": "resolveDispatchRoute generic_worker fix + test",
+      "result": "PASS",
+      "evidence": "browser-harness/extension/swarm/swarm-runtime.mjs:170-185 returns 'generic_worker' for role === 'worker' without case-N slice; caller at lines 5837-5860 runs genericWorkerHandler or runGenericWorkerTurn."
+    },
+    {
+      "check": "r2 regression suite (v100-swarm-parity.test.mjs)",
+      "result": "PASS",
+      "evidence": "node --test browser-harness/tests/v100-swarm-parity.test.mjs passed 9/9 tests (0 fail, 0 skipped, EXIT=0), including Goldfish regression test covering F-100-01, F-100-02, F-100-03, F-100-05, and F-100-06. Earlier Round 1 also passed v66-fixes + cws-pure + swarm-ui-v62 (18/18 PASS); w2b-polish-v100 (#513) reported full suite 185/185 PASS."
+    },
+    {
+      "check": "check_version_parity.py --expected 1.0.0",
+      "result": "PASS",
+      "evidence": "OK: version parity holds at 1.0.0 across all code, packages, portal, and docs. EXIT=0."
+    },
+    {
+      "check": "CWS & Firefox v1.0.0 r2 ZIP packaging & hygiene",
+      "result": "PASS",
+      "evidence": "techdocs-research-harness-v1.0.0-cws.zip (898,903 B, sha256=a7fd59045f59bc2697327458ecce87b2fd4c53a64a17e219daaa7f8594080e90) and techdocs-research-harness-v1.0.0-firefox.zip (898,986 B, sha256=378543156a42117707eb574ea3a284bb4809856fd4dbeb0cc8609ec8cc4bb4e7): 61 entries each; dual-entry pure-LF SHA256SUMS exact match (CRLF=0); 0 CRLF files; 0 bad UTF-8; 0 forbidden dev tokens; 0 banned neon hexes; manifest v1.0.0 with 'alarms' only (no host_permissions, no tabs); r2 fixes verified directly inside ZIP members."
+    },
+    {
+      "check": "Knowledge Map 20/20 unique question labels",
+      "result": "PASS",
+      "evidence": "buildKnowledgeUniverseGraph(buildRecordedSwarmRunRecord()) produced 20 questions, 20 unique shortLabels, 0 duplicates; confirmed visually in w2b_verify/d2_knowledge_map_v100_r2.png."
+    },
+    {
+      "check": "zebra-extension-v1.0.0-demo.mp4",
+      "result": "PASS",
+      "evidence": "2,983,800 B (2.846 MB <= 8 MB), duration 103.042s, H.264 1280x720 + AAC."
+    },
+    {
+      "check": "live-techdocs-check-20261225.json",
+      "result": "PASS",
+      "evidence": "79 unique base pages fetched on 2026-12-25T05:16:50Z; 9/9 liveFindings STILL_BROKEN_LIVE; ebFontMatrix 4 LIVE_200/STILL_BROKEN_LIVE + 6 ARCHIVE_STUB; uncheckedDec11 7 LIVE_200 + 2 ARCHIVE_STUB; broken404Dec11 1 LIVE_200 + 1 ARCHIVE_STUB; brokenAnchorsDec11 5 ARCHIVE_STUB; samplePilot50Title107 15 LIVE_200 + 5 ARCHIVE_STUB."
+    },
+    {
+      "check": "corpus-v2.json URL dedup & liveSwarmHighlight provenance",
+      "result": "PASS",
+      "evidence": "231 total cases = 225 strictly unique developer.zebra.com URLs + 3 redacted no-URL title107 rows + 3 unique stackoverflow.com URLs (0 double-counting). liveSwarmHighlight references swarm-run-507a69d5-v100-5waves (v1.0.0, nvidia/Qwen3.8-Flash-Next-FP4-Local, 20/20 evaluated, 0 skipped, 9 drafts, 5 controls, 3 needsDeviceInfo, 2 timedOutRetry, 696 spans, 320 posts, 7,493,652 tokens, 0 HTTP errors, 3 independent + 2 template-lineage patterns)."
+    },
+    {
+      "check": "Zebra_Executive_Brief_2p.pdf",
+      "result": "PASS",
+      "evidence": "972,647 B, exact page count 2 (PyMuPDF fitz page_count=2 and regex /Type /Page count=2); Core 54 bar sums match (19+14+11+10=54; 31+14+8+1=54); corpus stacked bar matches (54+50+107+7+7=225)."
+    },
+    {
+      "check": "F-01..F-08 closure verification",
+      "result": "PASS_WITH_PARTIAL_F06",
+      "evidence": "F-01, F-02, F-03, F-04, F-05, F-07, F-08 verified closed in bytes and pixels; F-06 partially closed (see F-100-05)."
+    }
+  ],
+  "limitations": [
+    "No hardware device tests were executed (0/57 in D1, 0/20 in D2).",
+    "v1.0.0 recorded Swarm replay used a single local endpoint (nvidia/Qwen3.8-Flash-Next-FP4-Local) for both Pass-1 worker and verifier checks.",
+    "Reviewer did not execute live network requests against techdocs.zebra.com or developer.zebra.com; Dec 25 findings were audited strictly from live-techdocs-check-20261225.json and corpus-v2.json.",
+    "On the 360x800 mobile r2 capture, Intake/Audits cards fall below the fold; completed '2 timed out' stage labels were verified on 1440px d2_overview_gantt_v100_r2.png and in swarm-ui.mjs:3401.",
+    "Full 185-test suite result is cited from #513; this r2 reviewer directly re-ran v100-swarm-parity.test.mjs (9/9 PASS), check_version_parity.py (EXIT=0), ZIP hygiene/hash checks, and Knowledge Map uniqueness script."
+  ]
+}

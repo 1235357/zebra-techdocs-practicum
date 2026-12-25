@@ -1,17 +1,21 @@
+// Zebra TechDocs Assistant v1.0.0
 // 1:1 Docked Resizable Conversation | Swarm Split Workbench (Overview | Board | Members | Graph).
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="",
 // zero ASCII arrows in UI strings, zero dev hostnames, full ARIA & MockDOM safety.
 
 import {
   DEFAULT_CHANNELS,
+  buildSwarmViewSummary,
   channelsAt,
   createSwarmStore,
   exportSwarmBundle,
+  forkSwarmFromCheckpoint as forkSwarmSnapshotFromCheckpoint,
   importSwarmBundle,
   matchesMemberOrNumericGroup,
   parseMentions,
   seesMessage,
 } from './swarm-board.mjs';
+import { executeSwarmTool } from './swarm-tools.mjs';
 import {
   RECORDED_SWARM_AVAILABLE,
   cloneRecordedSwarmBundle,
@@ -46,6 +50,150 @@ function resolveCanonicalPatternSummary(linkedRun) {
     patterns: Array.isArray(synth?.patterns) ? synth.patterns : [],
   };
 }
+
+export function buildExecutionGanttModel(executionSpans = [], { members = [] } = {}) {
+  const list = Array.isArray(executionSpans) ? executionSpans : [];
+  const normalized = [];
+  let minStartMs = Infinity;
+  let maxEndMs = -Infinity;
+  let totalTokens = 0;
+
+  for (let i = 0; i < list.length; i += 1) {
+    const raw = list[i];
+    if (!raw || typeof raw !== 'object') continue;
+    const startMs = Number(raw.startedAtMs ?? raw.startMs ?? NaN);
+    const endMs = Number(raw.endedAtMs ?? raw.endMs ?? NaN);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) continue;
+    const memberName = String(raw.memberName || raw.member || raw.agent || raw.role || 'worker').trim();
+    const memberObj = members.find((m) => m && m.name === memberName) || null;
+    const durationMs = Math.max(1, endMs - startMs);
+    const tokens = Math.max(0, Number(raw.tokensUsed ?? raw.tokens ?? 0) || 0);
+    totalTokens += tokens;
+    if (startMs < minStartMs) minStartMs = startMs;
+    if (endMs > maxEndMs) maxEndMs = endMs;
+    normalized.push({
+      id: String(raw.id || `span-${i + 1}`),
+      memberName,
+      role: String(raw.role || memberObj?.role || 'worker'),
+      caseId: String(raw.caseId || ''),
+      model: String(raw.model || memberObj?.applied_model || memberObj?.model || ''),
+      startMs,
+      endMs,
+      durationMs,
+      tokens,
+      status: String(raw.status || 'COMPLETED').toUpperCase(),
+      isAutomatedCheck: Boolean(raw.isAutomatedCheck || isAutomatedCheckMember(memberObj || memberName)),
+      isSlowest: false,
+    });
+  }
+
+  if (normalized.length === 0) {
+    return {
+      spans: [],
+      lanes: [],
+      minStartMs: 0,
+      maxEndMs: 0,
+      totalWallMs: 0,
+      totalTokens: 0,
+      bottleneckSpan: null,
+    };
+  }
+
+  const totalWallMs = Math.max(1, maxEndMs - minStartMs);
+  let bottleneck = normalized[0];
+  for (const sp of normalized) {
+    if (sp.durationMs > bottleneck.durationMs) bottleneck = sp;
+  }
+  bottleneck.isSlowest = true;
+
+  const laneMap = new Map();
+  const sorted = [...normalized].sort((a, b) => a.startMs - b.startMs);
+  for (const sp of sorted) {
+    sp.offsetMs = sp.startMs - minStartMs;
+    sp.xPct = Number(((sp.offsetMs / totalWallMs) * 100).toFixed(2));
+    sp.widthPct = Number(Math.max(1.2, (sp.durationMs / totalWallMs) * 100).toFixed(2));
+    if (sp.xPct + sp.widthPct > 100) sp.widthPct = Number(Math.max(1.2, 100 - sp.xPct).toFixed(2));
+    if (!laneMap.has(sp.memberName)) {
+      laneMap.set(sp.memberName, { memberName: sp.memberName, role: sp.role, spans: [], totalMs: 0, totalTokens: 0 });
+    }
+    const lane = laneMap.get(sp.memberName);
+    lane.spans.push(sp);
+    lane.totalMs += sp.durationMs;
+    lane.totalTokens += sp.tokens;
+  }
+
+  return {
+    spans: sorted,
+    lanes: [...laneMap.values()],
+    minStartMs,
+    maxEndMs,
+    totalWallMs,
+    totalTokens,
+    bottleneckSpan: bottleneck,
+  };
+}
+
+export function buildMemberHelperTree(members = []) {
+  const list = Array.isArray(members) ? members.filter((m) => m && m.name) : [];
+  const byName = new Map(list.map((m) => [m.name, m]));
+  const childrenByParent = new Map();
+  const roots = [];
+
+  for (const m of list) {
+    const parent = String(m.added_by || '').trim();
+    if (parent && parent !== m.name && parent !== 'coordinator' && byName.has(parent)) {
+      const arr = childrenByParent.get(parent) || [];
+      arr.push(m);
+      childrenByParent.set(parent, arr);
+    } else {
+      roots.push(m);
+    }
+  }
+
+  const ordered = [];
+  const visited = new Set();
+  const walk = (member, depth, parentName) => {
+    if (!member || visited.has(member.name)) return;
+    visited.add(member.name);
+    ordered.push({
+      member,
+      depth: Math.min(4, depth),
+      parentName: depth > 0 ? parentName : '',
+    });
+    for (const child of childrenByParent.get(member.name) || []) {
+      walk(child, depth + 1, member.name);
+    }
+  };
+
+  for (const r of roots) walk(r, 0, '');
+  // Safety pass in case a cycle existed
+  for (const m of list) {
+    if (!visited.has(m.name)) walk(m, 0, '');
+  }
+  return ordered;
+}
+
+function buildEvidenceCardPreviewSvg(sn, doc) {
+  const svg = makeSvgEl('svg', {
+    class: 'swarm-snapshot-svg-thumb',
+    viewBox: '0 0 180 72',
+    role: 'img',
+    'aria-label': `Evidence card preview for ${String(sn?.title || 'finding')}`,
+  }, null, doc);
+  svg.appendChild(makeSvgEl('rect', { x: '1', y: '1', width: '178', height: '70', rx: '6', fill: 'var(--swarm-elevated)', stroke: 'var(--swarm-line-ui)', 'stroke-width': '1' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '10', y: '10', width: '68', height: '6', rx: '3', fill: 'var(--text-muted)', opacity: '0.45' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '10', y: '24', width: '74', height: '38', rx: '4', fill: 'var(--status-danger-bg, #faf1ef)' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '16', y: '32', width: '56', height: '4', rx: '2', fill: 'var(--status-danger, #9e3b28)', opacity: '0.72' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '16', y: '41', width: '48', height: '4', rx: '2', fill: 'var(--status-danger, #9e3b28)', opacity: '0.45' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '16', y: '50', width: '36', height: '4', rx: '2', fill: 'var(--status-danger, #9e3b28)', opacity: '0.35' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '94', y: '24', width: '76', height: '38', rx: '4', fill: 'var(--status-ok-bg, #edf6f3)' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '100', y: '32', width: '60', height: '4', rx: '2', fill: 'var(--status-ok, #155e4a)', opacity: '0.75' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '100', y: '41', width: '52', height: '4', rx: '2', fill: 'var(--status-ok, #155e4a)', opacity: '0.5' }, null, doc));
+  svg.appendChild(makeSvgEl('rect', { x: '100', y: '50', width: '40', height: '4', rx: '2', fill: 'var(--status-ok, #155e4a)', opacity: '0.38' }, null, doc));
+  return svg;
+}
+
+const SAFE_DATA_IMAGE_THUMB_RE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i;
 
 function computeMemberLastPostStats(member, messages) {
   const name = String(member?.name || '');
@@ -94,6 +242,13 @@ const SWARM_ENUM_DISPLAY = Object.freeze([
   [/Treat\s+forum\s+text\s+as\s+untrusted\s+data[^.\n]*\.?/gi, ''],
   [/UNTRUSTED_FORUM_DATA/gi, 'forum text'],
   [/\bcaseId\s*=\s*[A-Za-z0-9._-]+/gi, ''],
+  [/\[review-done\s+[^\]]*\]/gi, 'review complete'],
+  [/\bDOC-[0-9a-f]{4,12}-\d+\b/gi, 'official guide'],
+  [/\blinter\s+(?:HIGH|MEDIUM|LOW)\b/gi, 'guide check note'],
+  [/\[(?:HIGH|MEDIUM|LOW)\]\s*/g, ''],
+  [/\btemplate-lineage\s+spread\b/gi, 'shared source template'],
+  [/\bHTTP\s+200\s+edition-bound\b/gi, 'exact edition verified'],
+  [/(^|[\s(])#(\d{1,5})(?=[\s).,;:!?]|$)/g, '$1'],
   [/\b(?:ADHOC-real-|ADHOC-sample-|SHOW-)[A-Za-z0-9_-]+/gi, 'question'],
   [/\bF-[0-9a-f]{6,16}\b/gi, 'forum question'],
   [/\b(?:list_doc_sections|search_doc_sections|read_doc_section)\b/gi, 'official guide lookup'],
@@ -1118,6 +1273,10 @@ export function createSwarmUiController({
     shortcutsOpen: false,
     drawerRawJson: false,
     overlay: null,
+    channelsDrawerOpen: false,
+    channelsCache: [],
+    channelsSelectedMember: '',
+    ganttSelectedSpanId: '',
     feedbackText: '',
     feedbackTone: 'neutral',
     localConvoNotes: [],
@@ -1403,9 +1562,9 @@ export function createSwarmUiController({
           URL.revokeObjectURL(url);
         } catch {}
       }, 1000);
-      setFeedback('Exported 4-file Swarm bundle (swarm.json, board.jsonl, members.json, plan.json).', 'ok');
+      setFeedback('Exported 5-file Swarm bundle (swarm.json, board.jsonl, members.json, plan.json, view.json).', 'ok');
     } catch {
-      setFeedback('Prepared 4-file Swarm bundle export.', 'ok');
+      setFeedback('Prepared 5-file Swarm bundle export.', 'ok');
     }
     return bundle;
   };
@@ -1552,6 +1711,133 @@ export function createSwarmUiController({
       const card = rootEl?.querySelector?.(`[data-member="${safeEscapeSelector(memberName)}"]`);
       card?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
     }
+  };
+
+  const openRenameModal = (openerEl = null) => {
+    if (!uiState.snapshot || getEffReadOnly()) return;
+    lastOverlayOpener = openerEl || doc?.activeElement || null;
+    uiState.overlay = {
+      type: 'rename',
+      titleDraft: String(uiState.snapshot.title || ''),
+      feedback: '',
+    };
+    patchOverlay();
+    refs?.overlayHost?.querySelector?.('#swarm-rename-input')?.focus?.();
+  };
+
+  const openAddWorkerModal = (openerEl = null) => {
+    if (!uiState.snapshot || getEffReadOnly()) return;
+    lastOverlayOpener = openerEl || doc?.activeElement || null;
+    uiState.overlay = {
+      type: 'add_worker',
+      name: '',
+      role: 'worker',
+      brief: '',
+      n: '1',
+      tasksText: '',
+      workspace: 'inherit',
+      model: '',
+      feedback: '',
+    };
+    patchOverlay();
+    refs?.overlayHost?.querySelector?.('#swarm-add-worker-name')?.focus?.();
+  };
+
+  const openBulkModelModal = (openerEl = null) => {
+    if (!uiState.snapshot || getEffReadOnly()) return;
+    lastOverlayOpener = openerEl || doc?.activeElement || null;
+    const modelOpts = collectModelOptions(getCurrentMembers()[0] || {});
+    uiState.overlay = {
+      type: 'bulk_model',
+      target: 'all',
+      modelKey: modelOpts[0]?.key || '',
+      feedback: '',
+    };
+    patchOverlay();
+    refs?.overlayHost?.querySelector?.('#swarm-bulk-model-target')?.focus?.();
+  };
+
+  const invokeChannelOp = async (channelArgs) => {
+    const swarmId = getCurrentSwarmId();
+    if (!swarmId) return { ok: false, errorCode: 'NO_SWARM', error: 'No Swarm run loaded.' };
+    if (typeof runtime?.manageChannel === 'function') {
+      return runtime.manageChannel(swarmId, channelArgs);
+    }
+    if (activeStore) {
+      return executeSwarmTool(
+        { store: activeStore, swarmId, caller: 'coordinator' },
+        'swarm',
+        { action: 'channel', ...channelArgs }
+      );
+    }
+    return { ok: false, errorCode: 'RUNTIME_UNAVAILABLE', error: 'Channel manager runtime is unavailable.' };
+  };
+
+  const refreshChannelList = async () => {
+    const res = await invokeChannelOp({ op: 'list' });
+    if (res?.ok && Array.isArray(res.data?.channels)) {
+      uiState.channelsCache = res.data.channels;
+    }
+    return res;
+  };
+
+  const handleForkFromSeq = async (seqNum) => {
+    const swarmId = getCurrentSwarmId();
+    if (!swarmId || !uiState.snapshot) {
+      setFeedback('Load a Swarm run before forking from a checkpoint.', 'danger');
+      return null;
+    }
+    let res;
+    try {
+      if (typeof runtime?.forkSwarmFromCheckpoint === 'function') {
+        res = await runtime.forkSwarmFromCheckpoint(swarmId, seqNum);
+      } else {
+        const forked = forkSwarmSnapshotFromCheckpoint(uiState.snapshot, seqNum);
+        if (!forked.ok) {
+          res = forked;
+        } else if (activeStore?.importSwarmDirect) {
+          const fsSnap = forked.data.snapshot;
+          const wr = await activeStore.importSwarmDirect({
+            swarmRow: {
+              ...fsSnap.anchor,
+              title: fsSnap.title,
+              goal: fsSnap.goal,
+              status: 'paused',
+              head_seq: fsSnap.head_seq,
+              read_only: false,
+              created_at: fsSnap.created_at,
+              updated_at: fsSnap.updated_at,
+            },
+            messages: fsSnap.messages,
+            members: fsSnap.members,
+            plan: fsSnap.plan,
+            metaRows: [
+              { swarm_id: fsSnap.swarm_id, key: 'channelRegistry', value: fsSnap.meta.channelRegistry },
+              { swarm_id: fsSnap.swarm_id, key: 'forkedFrom', value: fsSnap.meta.forkedFrom },
+              { swarm_id: fsSnap.swarm_id, key: 'viewSummary', value: fsSnap.meta.viewSummary },
+              { swarm_id: fsSnap.swarm_id, key: 'pausedByUser', value: true },
+              { swarm_id: fsSnap.swarm_id, key: 'lastNonMonitorSeq', value: fsSnap.head_seq },
+              { swarm_id: fsSnap.swarm_id, key: 'executionSpans', value: fsSnap.meta.executionSpans || [] },
+            ],
+          });
+          res = wr?.ok ? forked : wr;
+        } else {
+          res = forked;
+        }
+      }
+    } catch (err) {
+      res = { ok: false, error: err?.message || 'Checkpoint fork failed.' };
+    }
+    if (!res?.ok) {
+      setFeedback(`Fork blocked: ${res?.error || res?.errorCode || 'Could not fork checkpoint.'}`, 'danger');
+      return res;
+    }
+    const newSnap = res.data?.snapshot;
+    if (newSnap) {
+      applyNewSnapshot(newSnap, { forceReadOnly: false });
+      setFeedback(`Forked into new isolated Swarm session from post ${seqNum}.`, 'ok');
+    }
+    return res;
   };
 
   const openMemberDrawer = (memberName, { initialTab = 'all', openerEl = null } = {}) => {
@@ -1788,13 +2074,37 @@ export function createSwarmUiController({
       }
       try {
         if (cmd === '/pause') {
-          await runtime?.pauseSwarm?.(swarmId);
+          if (typeof runtime?.pauseSwarm !== 'function') {
+            setFeedback('Could not pause Swarm — runtime unavailable.', 'danger');
+            return;
+          }
+          const res = await runtime.pauseSwarm(swarmId);
+          if (!res?.ok) {
+            setFeedback(res?.error || res?.errorCode || 'Could not pause active Swarm.', 'danger');
+            return;
+          }
           setFeedback('Paused active Swarm.', 'ok');
         } else if (cmd === '/resume') {
-          await runtime?.resumeSwarm?.(swarmId);
+          if (typeof runtime?.resumeSwarm !== 'function') {
+            setFeedback('Could not resume Swarm — runtime unavailable.', 'danger');
+            return;
+          }
+          const res = await runtime.resumeSwarm(swarmId);
+          if (!res?.ok) {
+            setFeedback(res?.error || res?.errorCode || 'Could not resume Swarm.', 'danger');
+            return;
+          }
           setFeedback('Resumed Swarm.', 'ok');
         } else if (cmd === '/cancel') {
-          await runtime?.cancelSwarm?.(swarmId);
+          if (typeof runtime?.cancelSwarm !== 'function') {
+            setFeedback('Could not cancel Swarm — runtime unavailable.', 'danger');
+            return;
+          }
+          const res = await runtime.cancelSwarm(swarmId);
+          if (!res?.ok) {
+            setFeedback(res?.error || res?.errorCode || 'Could not cancel Swarm.', 'danger');
+            return;
+          }
           setFeedback('Cancelled active Swarm.', 'ok');
         } else if (cmd === '/dm') {
           const target = String(parts[1] || '').replace(/^@/, '');
@@ -2200,6 +2510,10 @@ export function createSwarmUiController({
     const titleGroup = makeEl('div', 'swarm-title-group', null, doc);
     const titleEl = makeEl('h2', 'swarm-title', 'Swarm Workspace', doc);
     titleGroup.appendChild(titleEl);
+    const forkOriginBadge = makeEl('span', 'pill pill-info swarm-fork-origin-badge', '', doc);
+    forkOriginBadge.id = 'swarm-fork-origin-badge';
+    forkOriginBadge.hidden = true;
+    titleGroup.appendChild(forkOriginBadge);
     topRow.appendChild(titleGroup);
 
     const headerRight = makeEl('div', 'swarm-header-right', null, doc);
@@ -2292,23 +2606,63 @@ export function createSwarmUiController({
     const importBtn = addMenuItem('swarm-btn-import', 'Import Audit Archive', () => refs?.fileInput?.click?.());
     const exportBtn = addMenuItem('swarm-btn-export', 'Full Audit Archive (.json)', handleExportBundle);
     menuPop.appendChild(makeEl('div', 'swarm-menu-sep', null, doc));
+    const renameBtn = addMenuItem('swarm-btn-rename-swarm', 'Rename Swarm…', () => openRenameModal(menuTrigger));
+    const addWorkerBtn = addMenuItem('swarm-btn-add-worker', 'Add Worker / Pool…', () => openAddWorkerModal(menuTrigger));
+    const bulkModelBtn = addMenuItem('swarm-btn-bulk-model', 'Switch Team Model…', () => openBulkModelModal(menuTrigger));
+    menuPop.appendChild(makeEl('div', 'swarm-menu-sep', null, doc));
     const pauseBtn = addMenuItem('swarm-btn-pause-swarm', 'Pause Swarm', async () => {
       const sid = getCurrentSwarmId();
       if (!sid) return;
-      await runtime?.pauseSwarm?.(sid);
-      setFeedback('Paused active Swarm.', 'ok');
+      if (typeof runtime?.pauseSwarm !== 'function') {
+        setFeedback('Could not pause Swarm — runtime unavailable.', 'danger');
+        return;
+      }
+      try {
+        const res = await runtime.pauseSwarm(sid);
+        if (!res?.ok) {
+          setFeedback(res?.error || res?.errorCode || 'Could not pause active Swarm.', 'danger');
+          return;
+        }
+        setFeedback('Paused active Swarm.', 'ok');
+      } catch (err) {
+        setFeedback(err?.message || 'Could not pause active Swarm.', 'danger');
+      }
     });
     const resumeBtn = addMenuItem('swarm-btn-resume-swarm', 'Resume Swarm', async () => {
       const sid = getCurrentSwarmId();
       if (!sid) return;
-      await runtime?.resumeSwarm?.(sid);
-      setFeedback('Resumed Swarm.', 'ok');
+      if (typeof runtime?.resumeSwarm !== 'function') {
+        setFeedback('Could not resume Swarm — runtime unavailable.', 'danger');
+        return;
+      }
+      try {
+        const res = await runtime.resumeSwarm(sid);
+        if (!res?.ok) {
+          setFeedback(res?.error || res?.errorCode || 'Could not resume Swarm.', 'danger');
+          return;
+        }
+        setFeedback('Resumed Swarm.', 'ok');
+      } catch (err) {
+        setFeedback(err?.message || 'Could not resume Swarm.', 'danger');
+      }
     });
     const cancelBtn = addMenuItem('swarm-btn-cancel-swarm', 'Cancel Swarm', async () => {
       const sid = getCurrentSwarmId();
       if (!sid) return;
-      await runtime?.cancelSwarm?.(sid);
-      setFeedback('Cancelled active Swarm.', 'danger');
+      if (typeof runtime?.cancelSwarm !== 'function') {
+        setFeedback('Could not cancel Swarm — runtime unavailable.', 'danger');
+        return;
+      }
+      try {
+        const res = await runtime.cancelSwarm(sid);
+        if (!res?.ok) {
+          setFeedback(res?.error || res?.errorCode || 'Could not cancel Swarm.', 'danger');
+          return;
+        }
+        setFeedback('Cancelled active Swarm.', 'ok');
+      } catch (err) {
+        setFeedback(err?.message || 'Could not cancel Swarm.', 'danger');
+      }
     }, { danger: true });
     menuPop.appendChild(makeEl('div', 'swarm-menu-sep', null, doc));
     const openReportBtn = addMenuItem('swarm-btn-open-report', 'Open Full Report & Ready Replies →', () => {
@@ -2496,6 +2850,7 @@ export function createSwarmUiController({
       splitter,
       shell,
       titleEl,
+      forkOriginBadge,
       liveInd,
       liveDot,
       liveLabel,
@@ -2505,6 +2860,9 @@ export function createSwarmUiController({
       previewBtn,
       importBtn,
       exportBtn,
+      renameBtn,
+      addWorkerBtn,
+      bulkModelBtn,
       pauseBtn,
       resumeBtn,
       cancelBtn,
@@ -2531,6 +2889,8 @@ export function createSwarmUiController({
       boardWatchdogBtn: null,
       boardRawBtn: null,
       boardFollowBtn: null,
+      boardChannelsMgrBtn: null,
+      boardChannelsDrawer: null,
       boardChannelsRow: null,
       boardFeed: null,
       membersListHost: null,
@@ -2605,11 +2965,27 @@ export function createSwarmUiController({
     refs.liveDot.className = `swarm-status-dot${isReplayMode ? ' is-idle' : (isLiveRunning ? ' is-info' : (isPaused ? ' is-warn' : (isCompleted ? ' is-completed' : ' is-idle')))}`;
     refs.readOnlyPill.hidden = !(readOnly && uiState.snapshot);
 
+    if (refs.forkOriginBadge) {
+      const forkedFrom = uiState.snapshot?.meta?.forkedFrom
+        || (uiState.snapshot?.anchor?.forked_from_seq
+          ? { seq: Number(uiState.snapshot.anchor.forked_from_seq) }
+          : null);
+      if (forkedFrom && Number(forkedFrom.seq) > 0) {
+        refs.forkOriginBadge.textContent = `Forked from #${forkedFrom.seq}`;
+        refs.forkOriginBadge.hidden = false;
+      } else {
+        refs.forkOriginBadge.hidden = true;
+      }
+    }
+
     refs.menuTrigger.setAttribute('aria-expanded', String(uiState.menuOpen));
     refs.menuPop.hidden = !uiState.menuOpen;
     refs.previewBtn.disabled = !RECORDED_SWARM_AVAILABLE;
     refs.exportBtn.disabled = !uiState.snapshot;
     refs.exportBtn.hidden = !uiState.devMode && !uiState.snapshot;
+    if (refs.renameBtn) refs.renameBtn.hidden = readOnly || !uiState.snapshot;
+    if (refs.addWorkerBtn) refs.addWorkerBtn.hidden = readOnly || !uiState.snapshot;
+    if (refs.bulkModelBtn) refs.bulkModelBtn.hidden = readOnly || !uiState.snapshot;
     refs.pauseBtn.hidden = readOnly || !isLiveRunning;
     refs.resumeBtn.hidden = readOnly || !isPaused;
     refs.cancelBtn.hidden = readOnly || !(isLiveRunning || isPaused);
@@ -2923,6 +3299,64 @@ export function createSwarmUiController({
     }
 
     const model = buildOverviewModel(uiState.snapshot, messages, members, uiState.showWatchdog);
+    const linkedId = resolveLinkedRunId(uiState.snapshot);
+    const linkedRunObj = typeof getLinkedRun === 'function' ? getLinkedRun(linkedId) : null;
+
+    // 0. Narrator Brief Card backed by view.json (schema: zebra-swarm-view-v1)
+    const viewSummary = (uiState.snapshot?.meta?.viewSummary && uiState.snapshot.meta.viewSummary.schema === 'zebra-swarm-view-v1')
+      ? uiState.snapshot.meta.viewSummary
+      : buildSwarmViewSummary(uiState.snapshot, linkedRunObj);
+    const narratorCard = makeEl('section', 'swarm-card swarm-narrator-card', null, doc);
+    narratorCard.id = 'swarm-narrator-brief-card';
+    narratorCard.setAttribute('aria-label', 'Narrator Brief');
+    const narHead = makeEl('div', 'swarm-narrator-head', null, doc);
+    narHead.appendChild(makeEl('span', 'swarm-goal-eyebrow', 'NARRATOR BRIEF', doc));
+    if (viewSummary.forked_from?.seq) {
+      narHead.appendChild(makeEl('span', 'pill pill-info', `Forked from #${viewSummary.forked_from.seq}`, doc));
+    }
+    narratorCard.appendChild(narHead);
+    narratorCard.appendChild(
+      makeEl('p', 'swarm-narrator-headline', formatSwarmDisplayText(viewSummary.headline || '', { raw: uiState.raw }), doc)
+    );
+    const oc = viewSummary.outcome_counts || {};
+    if ((Number(oc.total_cases) || 0) > 0) {
+      const countsRow = makeEl('div', 'swarm-narrator-counts', null, doc);
+      countsRow.appendChild(makeEl('span', 'pill pill-warn', `${Number(oc.suggested_fix) || 0} suggested fixes`, doc));
+      countsRow.appendChild(makeEl('span', 'pill pill-ok', `${Number(oc.already_clear) || 0} already clear`, doc));
+      if (Number(oc.needs_info) > 0) {
+        countsRow.appendChild(
+          makeEl('span', 'pill', `${Number(oc.needs_info)} need device info`, doc)
+        );
+      }
+      if (Number(oc.timed_out) > 0) {
+        countsRow.appendChild(makeEl('span', 'pill pill-warn', `${Number(oc.timed_out)} timed out`, doc));
+      }
+      if (Number(oc.hold_for_review) > 0) countsRow.appendChild(makeEl('span', 'pill', `${Number(oc.hold_for_review)} held`, doc));
+      narratorCard.appendChild(countsRow);
+    }
+    if (Array.isArray(viewSummary.pattern_highlights) && viewSummary.pattern_highlights.length > 0) {
+      const patDet = makeEl('div', 'swarm-narrator-meta', null, doc);
+      patDet.appendChild(makeEl('strong', '', 'Patterns: ', doc));
+      patDet.appendChild(doc.createTextNode(formatSwarmDisplayText(viewSummary.pattern_highlights.slice(0, 3).join(' · '), { raw: uiState.raw })));
+      narratorCard.appendChild(patDet);
+    }
+    if (Array.isArray(viewSummary.bottlenecks) && viewSummary.bottlenecks.length > 0) {
+      const bnRow = makeEl('div', 'swarm-narrator-meta', null, doc);
+      bnRow.appendChild(makeEl('strong', '', 'Bottleneck: ', doc));
+      bnRow.appendChild(doc.createTextNode(formatSwarmDisplayText(viewSummary.bottlenecks[0], { raw: uiState.raw })));
+      narratorCard.appendChild(bnRow);
+    }
+    if (Array.isArray(viewSummary.limitations) && viewSummary.limitations.length > 0) {
+      const limDet = makeEl('details', 'swarm-narrator-limits', null, doc);
+      limDet.appendChild(makeEl('summary', '', `Limitations & Scope (${viewSummary.limitations.length})`, doc));
+      const limList = makeEl('ul', 'swarm-narrator-limit-list', null, doc);
+      for (const lim of viewSummary.limitations) {
+        limList.appendChild(makeEl('li', '', formatSwarmDisplayText(lim, { raw: uiState.raw }), doc));
+      }
+      limDet.appendChild(limList);
+      narratorCard.appendChild(limDet);
+    }
+    panel.appendChild(narratorCard);
 
     // 1. GOAL Card + Prominent Open Full Report & Ready Replies CTA
     const goalCard = makeEl('section', 'swarm-card', null, doc);
@@ -2964,15 +3398,165 @@ export function createSwarmUiController({
         if (sd.id === 'synthesize' && (ch === 'patterns' || m?.agent === 'writer' || m?.agent === 'patterns')) return true;
         return false;
       }).length;
+      const stageState = !th
+        ? ''
+        : th.done >= th.total && th.total > 0
+        ? 'Done'
+        : th.running > 0
+        ? 'Active'
+        : th.stopped > 0 && model.runningCount === 0
+        ? `${th.stopped} timed out`
+        : model.runningCount === 0 && ['completed', 'failed', 'cancelled', 'stopped'].includes(String(uiState.snapshot?.anchor?.status || '').toLowerCase())
+        ? 'Ended'
+        : 'Pending';
       const metaLabel = th
-        ? `${th.done >= th.total && th.total > 0 ? 'Done' : (th.running > 0 ? 'Active' : 'Pending')} · ${msgCount} ${msgCount === 1 ? 'post' : 'posts'}`
+        ? `${stageState} · ${msgCount} ${msgCount === 1 ? 'post' : 'posts'}`
         : `${msgCount} ${msgCount === 1 ? 'post' : 'posts'}`;
       stWrap.appendChild(makeEl('span', 'timeline-stage-meta', metaLabel, doc));
       timelineEl.appendChild(stWrap);
     }
     panel.appendChild(timelineEl);
 
-    const linkedId = resolveLinkedRunId(uiState.snapshot);
+    // 1c. CrewAI AMP Parallel Gantt Execution Timeline (pure CSP-safe SVG, zero inline styles)
+    const rawSpans = Array.isArray(uiState.snapshot?.meta?.executionSpans) && uiState.snapshot.meta.executionSpans.length > 0
+      ? uiState.snapshot.meta.executionSpans
+      : (Array.isArray(linkedRunObj?.swarmSummary?.executionSpans) ? linkedRunObj.swarmSummary.executionSpans : []);
+    const gantt = buildExecutionGanttModel(rawSpans, { members });
+    const ganttCard = makeEl('section', 'swarm-card swarm-gantt-card', null, doc);
+    ganttCard.id = 'swarm-execution-gantt';
+    ganttCard.setAttribute('aria-label', 'Parallel Execution Gantt Timeline');
+    const gHead = makeEl('div', 'swarm-gantt-head', null, doc);
+    gHead.appendChild(makeEl('span', 'swarm-goal-eyebrow', 'PARALLEL TIMELINE', doc));
+    if (gantt.spans.length > 0) {
+      gHead.appendChild(
+        makeEl(
+          'span',
+          'mono-val swarm-gantt-summary',
+          `Wall ${(gantt.totalWallMs / 1000).toFixed(1)}s · ${gantt.lanes.length} lanes · ${gantt.totalTokens.toLocaleString()} tok${gantt.bottleneckSpan ? ` · Slowest: @${gantt.bottleneckSpan.memberName} (${(gantt.bottleneckSpan.durationMs / 1000).toFixed(1)}s)` : ''}`,
+          doc
+        )
+      );
+    }
+    ganttCard.appendChild(gHead);
+    if (gantt.spans.length === 0) {
+      ganttCard.appendChild(
+        makeEl('p', 'swarm-goal-sub swarm-gantt-empty', 'No per-call timing spans recorded for this run yet.', doc)
+      );
+    } else {
+      const labelW = 112;
+      const chartW = 508;
+      const rowH = 24;
+      const padTop = 18;
+      const padBot = 14;
+      const visibleLanes = gantt.lanes.slice(0, 24);
+      const vbW = 640;
+      const vbH = padTop + visibleLanes.length * rowH + padBot;
+      const svg = makeSvgEl('svg', {
+        class: 'swarm-gantt-svg',
+        viewBox: `0 0 ${vbW} ${vbH}`,
+        role: 'img',
+        'aria-label': `Parallel execution timeline across ${visibleLanes.length} lanes totaling ${(gantt.totalWallMs / 1000).toFixed(1)} seconds`,
+      }, null, doc);
+
+      // Axis gridlines at 0%, 50%, 100%
+      for (const [frac, lbl] of [[0, '0s'], [0.5, `${(gantt.totalWallMs / 2000).toFixed(1)}s`], [1, `${(gantt.totalWallMs / 1000).toFixed(1)}s`]]) {
+        const gx = labelW + frac * chartW;
+        svg.appendChild(makeSvgEl('line', {
+          x1: gx.toFixed(1),
+          y1: String(padTop - 4),
+          x2: gx.toFixed(1),
+          y2: String(vbH - padBot + 2),
+          stroke: 'var(--swarm-line-ui)',
+          'stroke-opacity': '0.3',
+          'stroke-dasharray': frac === 0.5 ? '3,3' : 'none',
+        }, null, doc));
+        svg.appendChild(makeSvgEl('text', {
+          x: gx.toFixed(1),
+          y: '11',
+          'text-anchor': frac === 0 ? 'start' : frac === 1 ? 'end' : 'middle',
+          class: 'swarm-gantt-axis-text',
+        }, lbl, doc));
+      }
+
+      const detailBox = makeEl('div', 'swarm-gantt-detail', null, doc);
+      detailBox.id = 'swarm-gantt-detail';
+      detailBox.setAttribute('role', 'status');
+      const renderGanttDetail = (sp) => {
+        clearChildren(detailBox);
+        if (!sp) {
+          detailBox.textContent = 'Select or focus a bar above to inspect timing, tokens, model, and status.';
+          return;
+        }
+        detailBox.appendChild(makeEl('strong', '', `@${sp.memberName}${sp.caseId ? ` · ${sp.caseId}` : ''}`, doc));
+        detailBox.appendChild(
+          doc.createTextNode(
+            ` · ${(sp.durationMs / 1000).toFixed(2)}s (offset ${(sp.offsetMs / 1000).toFixed(1)}s → ${((sp.offsetMs + sp.durationMs) / 1000).toFixed(1)}s) · ${sp.tokens.toLocaleString()} tok${sp.model ? ` · ${sp.model}` : ''} · ${sp.status}${sp.isSlowest ? ' · Slowest bottleneck' : ''}`
+          )
+        );
+      };
+
+      visibleLanes.forEach((lane, li) => {
+        const ly = padTop + li * rowH;
+        const laneLabel = lane.memberName.length > 14 ? `${lane.memberName.slice(0, 13)}…` : lane.memberName;
+        svg.appendChild(makeSvgEl('rect', {
+          x: String(labelW),
+          y: String(ly + 3),
+          width: String(chartW),
+          height: String(rowH - 8),
+          rx: '3',
+          fill: 'var(--swarm-surface)',
+        }, null, doc));
+        svg.appendChild(makeSvgEl('text', {
+          x: String(labelW - 6),
+          y: String(ly + rowH - 8),
+          'text-anchor': 'end',
+          class: 'swarm-gantt-lane-text',
+        }, laneLabel, doc));
+
+        for (const sp of lane.spans) {
+          const bx = labelW + (sp.xPct / 100) * chartW;
+          const bw = Math.max(4, (sp.widthPct / 100) * chartW);
+          const barColor = sp.isSlowest
+            ? 'var(--status-danger, #9e3b28)'
+            : sp.status !== 'COMPLETED' && sp.status !== 'DONE'
+            ? 'var(--status-warn, #7d5612)'
+            : 'var(--swarm-brand, #002fa7)';
+          const rect = makeSvgEl('rect', {
+            class: `swarm-gantt-bar${sp.isSlowest ? ' is-bottleneck' : ''}${uiState.ganttSelectedSpanId === sp.id ? ' is-selected' : ''}`,
+            x: bx.toFixed(1),
+            y: String(ly + 4),
+            width: bw.toFixed(1),
+            height: String(rowH - 10),
+            rx: '3',
+            fill: barColor,
+            tabindex: '0',
+            role: 'button',
+            'data-span-id': sp.id,
+            'aria-label': `@${sp.memberName} ${sp.role} ${(sp.durationMs / 1000).toFixed(2)}s ${sp.tokens} tokens ${sp.status}${sp.isSlowest ? ' slowest bottleneck' : ''}`,
+          }, null, doc);
+          const pick = () => {
+            uiState.ganttSelectedSpanId = sp.id;
+            renderGanttDetail(sp);
+          };
+          rect.addEventListener('click', pick);
+          rect.addEventListener('focus', pick);
+          rect.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault?.();
+              pick();
+            }
+          });
+          svg.appendChild(rect);
+        }
+      });
+
+      ganttCard.appendChild(svg);
+      const initialSpan = gantt.spans.find((s) => s.id === uiState.ganttSelectedSpanId) || gantt.bottleneckSpan;
+      renderGanttDetail(initialSpan);
+      ganttCard.appendChild(detailBox);
+    }
+    panel.appendChild(ganttCard);
+
     if (typeof onJumpToReports === 'function') {
       const ctaBar = makeEl('div', 'swarm-overview-cta-bar', null, doc);
       const ctaCopy = makeEl('div', 'swarm-overview-cta-copy', null, doc);
@@ -3164,6 +3748,27 @@ export function createSwarmUiController({
         sh.appendChild(makeEl('span', '', formatSwarmDisplayText(sn.title, { raw: uiState.raw }), doc));
         if (sn.seq > 0) sh.appendChild(makeEl('span', 'mono-val', `#${sn.seq}`, doc));
         sc.appendChild(sh);
+        const hasRealThumb = sn.captureProvenance === 'LIVE_TAB_CAPTURE' &&
+          typeof sn.thumbnailDataUrl === 'string' &&
+          SAFE_DATA_IMAGE_THUMB_RE.test(sn.thumbnailDataUrl);
+        const thumbWrap = makeEl('div', 'swarm-snapshot-thumb-wrap', null, doc);
+        if (hasRealThumb) {
+          const img = makeEl('img', 'swarm-snapshot-thumb', null, doc);
+          img.src = sn.thumbnailDataUrl;
+          img.alt = `Live tab capture for ${String(sn.title || 'finding')}`;
+          thumbWrap.appendChild(img);
+        } else {
+          thumbWrap.appendChild(buildEvidenceCardPreviewSvg(sn, doc));
+        }
+        thumbWrap.appendChild(
+          makeEl(
+            'span',
+            `pill swarm-snapshot-provenance${hasRealThumb ? ' pill-ok' : ''}`,
+            hasRealThumb ? 'Live Tab Capture' : 'Evidence Card Preview',
+            doc
+          )
+        );
+        sc.appendChild(thumbWrap);
         const cleanBefore = sn.beforeSummary || formatSwarmDisplayText(sn.before, { raw: uiState.raw }).replace(/\s*EXTRA NAME:[\s\S]*$/i, '').trim();
         const cleanAfter = sn.afterSummary || formatSwarmDisplayText(sn.after, { raw: uiState.raw }).replace(/\s*EXTRA NAME:[\s\S]*$/i, '').trim();
         if (cleanBefore) {
@@ -3187,7 +3792,6 @@ export function createSwarmUiController({
     }
 
     // 4b. Collapsible Live Progress Universe Strip (canonical pattern summary across all 3 views)
-    const linkedRunObj = typeof getLinkedRun === 'function' ? getLinkedRun(linkedId) : null;
     const canonPat = resolveCanonicalPatternSummary(linkedRunObj);
     const kuModel = buildKnowledgeUniverseFromSwarmSnapshot(uiState.snapshot, linkedRunObj);
     const effPatternCount = linkedRunObj ? canonPat.establishedCount : kuModel.patterns.length;
@@ -3313,7 +3917,7 @@ export function createSwarmUiController({
     searchInput.id = 'swarm-board-search';
     searchInput.type = 'search';
     searchInput.setAttribute('aria-label', 'Search message board');
-    searchInput.placeholder = 'Search posts, #seq, @member…';
+    searchInput.placeholder = 'Search posts, topic, or @member…';
     searchInput.addEventListener('input', () => {
       uiState.searchQuery = String(searchInput.value || '');
       patchBoardFeed(getCurrentMessages(), getCurrentMembers(), normalizeChannelRegistry(uiState.snapshot, getCurrentMessages()));
@@ -3409,7 +4013,29 @@ export function createSwarmUiController({
       }
     });
     row1.appendChild(followBtn);
+
+    const chMgrBtn = makeEl('button', 'swarm-toggle-btn', 'Channels ▾', doc);
+    chMgrBtn.id = 'swarm-btn-channels-manager';
+    chMgrBtn.type = 'button';
+    chMgrBtn.setAttribute('aria-expanded', String(uiState.channelsDrawerOpen));
+    chMgrBtn.setAttribute('aria-controls', 'swarm-channel-manager-drawer');
+    chMgrBtn.addEventListener('click', async () => {
+      uiState.channelsDrawerOpen = !uiState.channelsDrawerOpen;
+      chMgrBtn.setAttribute('aria-expanded', String(uiState.channelsDrawerOpen));
+      if (uiState.channelsDrawerOpen) {
+        await refreshChannelList();
+      }
+      patchChannelsDrawer();
+    });
+    row1.appendChild(chMgrBtn);
     toolbar.appendChild(row1);
+
+    const chDrawer = makeEl('div', 'swarm-channel-manager-drawer', null, doc);
+    chDrawer.id = 'swarm-channel-manager-drawer';
+    chDrawer.setAttribute('role', 'region');
+    chDrawer.setAttribute('aria-label', 'Channel manager');
+    chDrawer.hidden = true;
+    toolbar.appendChild(chDrawer);
 
     const chRow = makeEl('div', 'swarm-channel-tabs', null, doc);
     chRow.setAttribute('role', 'group');
@@ -3432,9 +4058,163 @@ export function createSwarmUiController({
     refs.boardWatchdogBtn = wdBtn;
     refs.boardRawBtn = rawBtn;
     refs.boardFollowBtn = followBtn;
+    refs.boardChannelsMgrBtn = chMgrBtn;
+    refs.boardChannelsDrawer = chDrawer;
     refs.boardChannelsRow = chRow;
     refs.boardFeed = feed;
     boardShellMounted = true;
+  };
+
+  const patchChannelsDrawer = () => {
+    const drawer = refs?.boardChannelsDrawer;
+    if (!drawer) return;
+    drawer.hidden = !uiState.channelsDrawerOpen;
+    if (refs.boardChannelsMgrBtn) {
+      refs.boardChannelsMgrBtn.setAttribute('aria-expanded', String(uiState.channelsDrawerOpen));
+    }
+    if (!uiState.channelsDrawerOpen) return;
+    clearChildren(drawer);
+    const readOnly = getEffReadOnly();
+    const members = getCurrentMembers().filter((m) => m.phase !== 'KILLED');
+    const registry = normalizeChannelRegistry(uiState.snapshot, getCurrentMessages());
+    const channels = uiState.channelsCache.length > 0
+      ? uiState.channelsCache
+      : [
+          { name: 'main', topic: 'Primary team coordination channel', subscriberCount: members.length, archived: false },
+          ...Object.values(registry).filter((c) => c && c.name && c.name !== 'main').map((c) => ({
+            name: c.name,
+            topic: c.topic || '',
+            subscriberCount: Array.isArray(c.members) ? c.members.length : 0,
+            archived: Boolean(c.archived),
+          })),
+        ];
+
+    const head = makeEl('div', 'swarm-channel-mgr-head', null, doc);
+    head.appendChild(makeEl('strong', '', 'Channels', doc));
+    head.appendChild(makeEl('span', 'muted', 'Blind audit guardrails stay active on #cases and #verify.', doc));
+    drawer.appendChild(head);
+
+    const list = makeEl('div', 'swarm-channel-mgr-list', null, doc);
+    const memberPick = !readOnly && members.length > 0 ? makeEl('select', 'swarm-select', null, doc) : null;
+    if (memberPick) {
+      memberPick.id = 'swarm-channel-member-select';
+      memberPick.setAttribute('aria-label', 'Member for channel subscribe or unsubscribe');
+      for (const m of members) {
+        const opt = makeEl('option', '', `@${m.name}`, doc);
+        opt.value = m.name;
+        memberPick.appendChild(opt);
+      }
+      memberPick.value = uiState.channelsSelectedMember && members.some((m) => m.name === uiState.channelsSelectedMember)
+        ? uiState.channelsSelectedMember
+        : members[0].name;
+      memberPick.addEventListener('change', () => {
+        uiState.channelsSelectedMember = memberPick.value;
+      });
+    }
+
+    for (const ch of channels) {
+      const row = makeEl('div', 'swarm-channel-mgr-row', null, doc);
+      const info = makeEl('div', 'swarm-channel-mgr-info', null, doc);
+      const switchBtn = makeEl('button', 'swarm-channel-chip', `#${ch.name}`, doc);
+      switchBtn.type = 'button';
+      switchBtn.setAttribute('aria-pressed', String(uiState.channelFilter === ch.name));
+      switchBtn.addEventListener('click', () => {
+        uiState.channelFilter = ch.name;
+        patchBoardFeed(getCurrentMessages(), getCurrentMembers(), normalizeChannelRegistry(uiState.snapshot, getCurrentMessages()));
+        patchChannelsDrawer();
+      });
+      info.appendChild(switchBtn);
+      info.appendChild(makeEl('span', 'pill', `${Number(ch.subscriberCount) || 0} sub`, doc));
+      if (ch.archived) info.appendChild(makeEl('span', 'pill pill-warn', 'Archived', doc));
+      if (ch.name === 'cases' || ch.name === 'verify') info.appendChild(makeEl('span', 'pill pill-info', 'Blind-protected', doc));
+      if (ch.topic) info.appendChild(makeEl('span', 'swarm-channel-topic', formatSwarmDisplayText(ch.topic, { raw: uiState.raw }), doc));
+      row.appendChild(info);
+
+      if (!readOnly && !ch.archived && ch.name !== 'main') {
+        const acts = makeEl('div', 'btn-row', null, doc);
+        const subBtn = makeEl('button', 'btn-sm', 'Sub', doc);
+        subBtn.type = 'button';
+        subBtn.addEventListener('click', async () => {
+          const target = memberPick?.value || uiState.channelsSelectedMember || members[0]?.name || '';
+          const res = await invokeChannelOp({ op: 'subscribe', channel: ch.name, member: target });
+          if (!res?.ok) {
+            setFeedback(res?.error || res?.errorCode || 'Subscribe refused.', 'danger');
+            return;
+          }
+          await refreshChannelList();
+          setFeedback(`Subscribed @${target} to #${ch.name}.`, 'ok');
+          patchChannelsDrawer();
+        });
+        acts.appendChild(subBtn);
+        const unsubBtn = makeEl('button', 'btn-sm', 'Unsub', doc);
+        unsubBtn.type = 'button';
+        unsubBtn.addEventListener('click', async () => {
+          const target = memberPick?.value || uiState.channelsSelectedMember || members[0]?.name || '';
+          const res = await invokeChannelOp({ op: 'unsubscribe', channel: ch.name, member: target });
+          if (!res?.ok) {
+            setFeedback(res?.error || res?.errorCode || 'Unsubscribe refused.', 'danger');
+            return;
+          }
+          await refreshChannelList();
+          setFeedback(`Unsubscribed @${target} from #${ch.name}.`, 'ok');
+          patchChannelsDrawer();
+        });
+        acts.appendChild(unsubBtn);
+        const archBtn = makeEl('button', 'btn-sm btn-ghost', 'Archive', doc);
+        archBtn.type = 'button';
+        archBtn.addEventListener('click', async () => {
+          const res = await invokeChannelOp({ op: 'archive', channel: ch.name });
+          if (!res?.ok) {
+            setFeedback(res?.error || res?.errorCode || 'Archive failed.', 'danger');
+            return;
+          }
+          await refreshChannelList();
+          setFeedback(`Archived #${ch.name}.`, 'ok');
+          patchChannelsDrawer();
+        });
+        acts.appendChild(archBtn);
+        row.appendChild(acts);
+      }
+      list.appendChild(row);
+    }
+    drawer.appendChild(list);
+
+    if (!readOnly) {
+      const form = makeEl('div', 'swarm-channel-create-row', null, doc);
+      if (memberPick) form.appendChild(memberPick);
+      const nameIn = makeEl('input', 'swarm-search-input', null, doc);
+      nameIn.id = 'swarm-channel-create-name';
+      nameIn.type = 'text';
+      nameIn.placeholder = 'New channel (e.g. triage)';
+      nameIn.setAttribute('aria-label', 'New channel name');
+      const topicIn = makeEl('input', 'swarm-search-input', null, doc);
+      topicIn.id = 'swarm-channel-create-topic';
+      topicIn.type = 'text';
+      topicIn.placeholder = 'Optional topic…';
+      topicIn.setAttribute('aria-label', 'New channel topic');
+      const createBtn = makeEl('button', 'btn-primary btn-sm', 'Create Channel', doc);
+      createBtn.id = 'swarm-channel-create-btn';
+      createBtn.type = 'button';
+      createBtn.addEventListener('click', async () => {
+        const chName = String(nameIn.value || '').trim().replace(/^#/, '').toLowerCase();
+        const topic = String(topicIn.value || '').trim();
+        if (!chName) return;
+        const res = await invokeChannelOp({ op: 'create', channel: chName, topic });
+        if (!res?.ok) {
+          setFeedback(res?.error || res?.errorCode || 'Could not create channel.', 'danger');
+          return;
+        }
+        await refreshChannelList();
+        nameIn.value = '';
+        topicIn.value = '';
+        setFeedback(`Created channel #${chName}.`, 'ok');
+        patchChannelsDrawer();
+      });
+      form.appendChild(nameIn);
+      form.appendChild(topicIn);
+      form.appendChild(createBtn);
+      drawer.appendChild(form);
+    }
   };
 
   const buildBoardPostElement = (msg, members) => {
@@ -3511,6 +4291,7 @@ export function createSwarmUiController({
     });
     post.appendChild(bodyEl);
 
+    const postActions = makeEl('div', 'swarm-post-actions', null, doc);
     if (isLong) {
       const expBtn = makeEl('button', 'btn-sm swarm-expand-btn', isExpanded ? 'Show less' : 'Show full post', doc);
       expBtn.type = 'button';
@@ -3520,8 +4301,16 @@ export function createSwarmUiController({
         else uiState.expandedPosts.add(seqNum);
         patchBoardFeed(getCurrentMessages(), getCurrentMembers(), normalizeChannelRegistry(uiState.snapshot, getCurrentMessages()));
       });
-      post.appendChild(expBtn);
+      postActions.appendChild(expBtn);
     }
+    const forkBtn = makeEl('button', 'btn-sm btn-ghost swarm-fork-btn', `Fork from #${seqNum}`, doc);
+    forkBtn.type = 'button';
+    forkBtn.setAttribute('aria-label', `Fork swarm checkpoint from post ${seqNum}`);
+    forkBtn.addEventListener('click', () => {
+      void handleForkFromSeq(seqNum);
+    });
+    postActions.appendChild(forkBtn);
+    post.appendChild(postActions);
 
     return post;
   };
@@ -3719,12 +4508,16 @@ export function createSwarmUiController({
     return '';
   };
 
-  const renderMemberCard = (member, messages) => {
+  const renderMemberCard = (member, messages, { helperDepth = 0, parentName = '' } = {}) => {
     const isCoord = member.role === 'coordinator' || member.name === 'coordinator';
     const isCheck = isAutomatedCheckMember(member);
     const isFocused = uiState.focusedMember === member.name;
-    const card = makeEl('article', `swarm-member-card${isFocused ? ' is-focused' : ''}`, null, doc);
+    const depthCls = helperDepth > 0 ? ` is-helper-depth-${Math.min(4, helperDepth)}` : '';
+    const card = makeEl('article', `swarm-member-card${isFocused ? ' is-focused' : ''}${depthCls}`, null, doc);
     card.setAttribute('data-member', member.name);
+    if (helperDepth > 0 && parentName) {
+      card.setAttribute('data-added-by', parentName);
+    }
 
     const top = makeEl('div', 'swarm-member-top', null, doc);
     const ident = makeEl('div', 'swarm-member-identity', null, doc);
@@ -3732,6 +4525,9 @@ export function createSwarmUiController({
     const metaCol = makeEl('div', 'swarm-member-meta-col', null, doc);
     const nameRow = makeEl('div', 'swarm-member-name-row', null, doc);
     nameRow.appendChild(makeEl('span', 'swarm-member-name', isCoord ? 'Coordinator' : `@${member.name}`, doc));
+    if (helperDepth > 0 && parentName) {
+      nameRow.appendChild(makeEl('span', 'pill swarm-helper-pill', `↳ helper of @${parentName}`, doc));
+    }
     const tone = formatMemberStatusTone(member, uiState.snapshot);
     nameRow.appendChild(makeEl('span', `pill${tone === 'ok' ? ' pill-ok' : tone === 'warn' ? ' pill-warn' : tone === 'info' ? ' pill-info' : ''}`, formatMemberStatusLabel(member, { raw: uiState.raw, snapshot: uiState.snapshot }), doc));
     if (isCheck) {
@@ -3822,7 +4618,8 @@ export function createSwarmUiController({
       membersSearchInputRef.value = uiState.membersSearchQuery;
     }
     refs.membersWatchdogBtn.setAttribute('aria-pressed', String(uiState.showWatchdog));
-    refs.membersWatchdogBtn.hidden = !uiState.devMode && !uiState.showWatchdog;
+    refs.membersWatchdogBtn.textContent = uiState.showWatchdog ? 'Hide Watchdog (@monitor)' : 'Show Watchdog (@monitor)';
+    refs.membersWatchdogBtn.hidden = false;
 
     const q = uiState.membersSearchQuery.trim().toLowerCase();
     const visible = members
@@ -3853,7 +4650,10 @@ export function createSwarmUiController({
       head.appendChild(makeEl('span', '', title, doc));
       head.appendChild(makeEl('span', 'swarm-count-num', String(list.length), doc));
       grp.appendChild(head);
-      for (const m of list) grp.appendChild(renderMemberCard(m, messages));
+      const tree = buildMemberHelperTree(list);
+      for (const entry of tree) {
+        grp.appendChild(renderMemberCard(entry.member, messages, { helperDepth: entry.depth, parentName: entry.parentName }));
+      }
       refs.membersListHost.appendChild(grp);
     };
 
@@ -4533,6 +5333,291 @@ export function createSwarmUiController({
     refs.overlayHost.appendChild(backdrop);
 
     const ov = uiState.overlay;
+    if (ov.type === 'rename') {
+      const modal = makeEl('div', 'swarm-overlay-modal', null, doc);
+      modal.id = 'swarm-rename-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Rename Swarm run');
+      modal.addEventListener('keydown', (ev) => trapFocusInContainer(modal, ev));
+      const head = makeEl('div', 'swarm-overlay-head', null, doc);
+      head.appendChild(makeEl('strong', '', 'Rename Swarm', doc));
+      const closeBtn = makeEl('button', 'btn-sm', 'Close', doc);
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', closeActiveOverlay);
+      head.appendChild(closeBtn);
+      modal.appendChild(head);
+      const input = makeEl('input', 'swarm-search-input', null, doc);
+      input.id = 'swarm-rename-input';
+      input.type = 'text';
+      input.value = ov.titleDraft || '';
+      input.placeholder = 'Enter Swarm title…';
+      input.addEventListener('input', () => {
+        if (uiState.overlay?.type === 'rename') uiState.overlay.titleDraft = String(input.value || '');
+      });
+      modal.appendChild(input);
+      if (ov.feedback) modal.appendChild(makeEl('div', 'swarm-inline-feedback is-danger', ov.feedback, doc));
+      const btnRow = makeEl('div', 'btn-row', null, doc);
+      const saveBtn = makeEl('button', 'btn-primary btn-sm', 'Save Title', doc);
+      saveBtn.id = 'swarm-rename-save';
+      saveBtn.type = 'button';
+      saveBtn.addEventListener('click', async () => {
+        const sid = getCurrentSwarmId();
+        const nextTitle = String(uiState.overlay?.titleDraft || '').trim();
+        if (!sid || !nextTitle) {
+          ov.feedback = 'Title cannot be empty.';
+          patchOverlay();
+          return;
+        }
+        let res;
+        if (typeof runtime?.renameSwarm === 'function') {
+          res = await runtime.renameSwarm(sid, nextTitle);
+        } else if (activeStore) {
+          res = await executeSwarmTool({ store: activeStore, swarmId: sid, caller: 'coordinator' }, 'swarm', { action: 'title', title: nextTitle });
+        } else {
+          res = { ok: false, error: 'Runtime unavailable.' };
+        }
+        if (!res?.ok) {
+          ov.feedback = res?.error || res?.errorCode || 'Could not rename Swarm.';
+          patchOverlay();
+          return;
+        }
+        if (uiState.snapshot) uiState.snapshot = { ...uiState.snapshot, title: nextTitle };
+        uiState.overlay = null;
+        if (activeStore?.getSnapshot) {
+          const refreshed = await activeStore.getSnapshot(sid);
+          if (refreshed) applyNewSnapshot(refreshed);
+        }
+        setFeedback(`Renamed Swarm to "${nextTitle}".`, 'ok');
+      });
+      btnRow.appendChild(saveBtn);
+      const cancelBtn = makeEl('button', 'btn-sm', 'Cancel', doc);
+      cancelBtn.type = 'button';
+      cancelBtn.addEventListener('click', closeActiveOverlay);
+      btnRow.appendChild(cancelBtn);
+      modal.appendChild(btnRow);
+      refs.overlayHost.appendChild(modal);
+      return;
+    }
+
+    if (ov.type === 'add_worker') {
+      const modal = makeEl('div', 'swarm-overlay-modal', null, doc);
+      modal.id = 'swarm-add-worker-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Add worker or sharded pool');
+      modal.addEventListener('keydown', (ev) => trapFocusInContainer(modal, ev));
+      const head = makeEl('div', 'swarm-overlay-head', null, doc);
+      head.appendChild(makeEl('strong', '', 'Add Worker / Sharded Pool', doc));
+      const closeBtn = makeEl('button', 'btn-sm', 'Close', doc);
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', closeActiveOverlay);
+      head.appendChild(closeBtn);
+      modal.appendChild(head);
+
+      const nameIn = makeEl('input', 'swarm-search-input', null, doc);
+      nameIn.id = 'swarm-add-worker-name';
+      nameIn.type = 'text';
+      nameIn.placeholder = 'Worker base name (e.g. analyst or case)';
+      nameIn.value = ov.name || '';
+      nameIn.addEventListener('input', () => { if (uiState.overlay?.type === 'add_worker') uiState.overlay.name = nameIn.value; });
+      modal.appendChild(nameIn);
+
+      const row2 = makeEl('div', 'swarm-modal-grid', null, doc);
+      const roleSel = makeEl('select', 'swarm-select', null, doc);
+      roleSel.id = 'swarm-add-worker-role';
+      roleSel.setAttribute('aria-label', 'Worker role');
+      for (const [val, lbl] of [['worker', 'Worker'], ['verifier', 'Verifier (blind)'], ['reviewer', 'Reviewer']]) {
+        const opt = makeEl('option', '', lbl, doc);
+        opt.value = val;
+        roleSel.appendChild(opt);
+      }
+      roleSel.value = ov.role || 'worker';
+      roleSel.addEventListener('change', () => { if (uiState.overlay?.type === 'add_worker') uiState.overlay.role = roleSel.value; });
+      row2.appendChild(roleSel);
+
+      const wsSel = makeEl('select', 'swarm-select', null, doc);
+      wsSel.id = 'swarm-add-worker-workspace';
+      wsSel.setAttribute('aria-label', 'Workspace mode');
+      for (const [val, lbl] of [['inherit', 'Inherit'], ['share', 'Share'], ['branch', 'Branch']]) {
+        const opt = makeEl('option', '', lbl, doc);
+        opt.value = val;
+        wsSel.appendChild(opt);
+      }
+      wsSel.value = ov.workspace || 'inherit';
+      wsSel.addEventListener('change', () => { if (uiState.overlay?.type === 'add_worker') uiState.overlay.workspace = wsSel.value; });
+      row2.appendChild(wsSel);
+
+      const nIn = makeEl('input', 'swarm-search-input', null, doc);
+      nIn.id = 'swarm-add-worker-n';
+      nIn.type = 'number';
+      nIn.min = '1';
+      nIn.max = '16';
+      nIn.value = String(ov.n || '1');
+      nIn.setAttribute('aria-label', 'Pool count n');
+      nIn.addEventListener('input', () => { if (uiState.overlay?.type === 'add_worker') uiState.overlay.n = nIn.value; });
+      row2.appendChild(nIn);
+      modal.appendChild(row2);
+
+      const briefTa = makeEl('textarea', 'swarm-dm-textarea', null, doc);
+      briefTa.id = 'swarm-add-worker-brief';
+      briefTa.rows = 2;
+      briefTa.placeholder = 'Public brief for this worker or pool…';
+      briefTa.value = ov.brief || '';
+      briefTa.addEventListener('input', () => { if (uiState.overlay?.type === 'add_worker') uiState.overlay.brief = briefTa.value; });
+      modal.appendChild(briefTa);
+
+      const tasksTa = makeEl('textarea', 'swarm-dm-textarea', null, doc);
+      tasksTa.id = 'swarm-add-worker-tasks';
+      tasksTa.rows = 2;
+      tasksTa.placeholder = 'Optional sharded tasks (one per line for <name>-1..k)…';
+      tasksTa.value = ov.tasksText || '';
+      tasksTa.addEventListener('input', () => { if (uiState.overlay?.type === 'add_worker') uiState.overlay.tasksText = tasksTa.value; });
+      modal.appendChild(tasksTa);
+
+      if (ov.feedback) modal.appendChild(makeEl('div', 'swarm-inline-feedback is-danger', ov.feedback, doc));
+      const btnRow = makeEl('div', 'btn-row', null, doc);
+      const spawnBtn = makeEl('button', 'btn-primary btn-sm', 'Spawn Worker', doc);
+      spawnBtn.id = 'swarm-add-worker-submit';
+      spawnBtn.type = 'button';
+      spawnBtn.addEventListener('click', async () => {
+        const sid = getCurrentSwarmId();
+        const tasks = String(uiState.overlay?.tasksText || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const nVal = Number(uiState.overlay?.n);
+        const payload = {
+          name: String(uiState.overlay?.name || '').trim(),
+          role: uiState.overlay?.role || 'worker',
+          workspace: uiState.overlay?.workspace || 'inherit',
+          brief: String(uiState.overlay?.brief || '').trim(),
+          ...(tasks.length > 0 ? { tasks } : (Number.isInteger(nVal) && nVal > 1 ? { n: nVal } : {})),
+        };
+        let res;
+        if (typeof runtime?.addWorkers === 'function') {
+          res = await runtime.addWorkers(sid, payload);
+        } else if (activeStore) {
+          res = await executeSwarmTool({ store: activeStore, swarmId: sid, caller: 'coordinator' }, 'swarm', { action: 'add', ...payload });
+        } else {
+          res = { ok: false, error: 'Runtime unavailable.' };
+        }
+        if (!res?.ok) {
+          ov.feedback = res?.error || res?.errorCode || 'Could not add worker.';
+          patchOverlay();
+          return;
+        }
+        const added = res.data?.added || [payload.name];
+        uiState.overlay = null;
+        if (activeStore?.getSnapshot) {
+          const refreshed = await activeStore.getSnapshot(sid);
+          if (refreshed) applyNewSnapshot(refreshed);
+        }
+        setFeedback(`Added ${added.map((x) => `@${x}`).join(', ')}.`, 'ok');
+      });
+      btnRow.appendChild(spawnBtn);
+      const cancelBtn = makeEl('button', 'btn-sm', 'Cancel', doc);
+      cancelBtn.type = 'button';
+      cancelBtn.addEventListener('click', closeActiveOverlay);
+      btnRow.appendChild(cancelBtn);
+      modal.appendChild(btnRow);
+      refs.overlayHost.appendChild(modal);
+      return;
+    }
+
+    if (ov.type === 'bulk_model') {
+      const modal = makeEl('div', 'swarm-overlay-modal', null, doc);
+      modal.id = 'swarm-bulk-model-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Switch team model');
+      modal.addEventListener('keydown', (ev) => trapFocusInContainer(modal, ev));
+      const head = makeEl('div', 'swarm-overlay-head', null, doc);
+      head.appendChild(makeEl('strong', '', 'Bulk Model Switcher', doc));
+      const closeBtn = makeEl('button', 'btn-sm', 'Close', doc);
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', closeActiveOverlay);
+      head.appendChild(closeBtn);
+      modal.appendChild(head);
+
+      const members = getCurrentMembers().filter((m) => m.name !== 'coordinator' && m.phase !== 'KILLED');
+      const groupPrefixes = [...new Set(members.map((m) => String(m.name).replace(/-\d+$/, '')).filter((p) => p && members.some((x) => x.name.startsWith(`${p}-`))))];
+
+      const targetSel = makeEl('select', 'swarm-select', null, doc);
+      targetSel.id = 'swarm-bulk-model-target';
+      targetSel.setAttribute('aria-label', 'Target team group');
+      const allOpt = makeEl('option', '', 'All non-coordinator workers (all)', doc);
+      allOpt.value = 'all';
+      targetSel.appendChild(allOpt);
+      for (const gp of groupPrefixes) {
+        const gOpt = makeEl('option', '', `Group: @${gp}-* (${gp})`, doc);
+        gOpt.value = gp;
+        targetSel.appendChild(gOpt);
+      }
+      targetSel.value = ov.target || 'all';
+      targetSel.addEventListener('change', () => { if (uiState.overlay?.type === 'bulk_model') uiState.overlay.target = targetSel.value; });
+      modal.appendChild(targetSel);
+
+      const modelOpts = collectModelOptions(members[0] || {});
+      const modelSel = makeEl('select', 'swarm-select', null, doc);
+      modelSel.id = 'swarm-bulk-model-select';
+      modelSel.setAttribute('aria-label', 'Target model');
+      for (const optInfo of modelOpts) {
+        const opt = makeEl('option', '', optInfo.label, doc);
+        opt.value = optInfo.key;
+        modelSel.appendChild(opt);
+      }
+      modelSel.value = ov.modelKey || modelOpts[0]?.key || '';
+      modelSel.addEventListener('change', () => { if (uiState.overlay?.type === 'bulk_model') uiState.overlay.modelKey = modelSel.value; });
+      modal.appendChild(modelSel);
+
+      modal.appendChild(makeEl('p', 'swarm-readonly-note', 'Cross-origin provider switches require explicit matching API keys and host permissions.', doc));
+      if (ov.feedback) modal.appendChild(makeEl('div', 'swarm-inline-feedback is-danger', ov.feedback, doc));
+      const btnRow = makeEl('div', 'btn-row', null, doc);
+      const applyBtn = makeEl('button', 'btn-primary btn-sm', 'Apply Model Switch', doc);
+      applyBtn.id = 'swarm-bulk-model-submit';
+      applyBtn.type = 'button';
+      applyBtn.addEventListener('click', async () => {
+        const sid = getCurrentSwarmId();
+        const picked = modelOpts.find((o) => o.key === (uiState.overlay?.modelKey || modelSel.value)) || modelOpts[0];
+        if (!sid || !picked) {
+          ov.feedback = 'Pick a target model first.';
+          patchOverlay();
+          return;
+        }
+        const target = uiState.overlay?.target || 'all';
+        const res = typeof runtime?.switchMemberModel === 'function'
+          ? await runtime.switchMemberModel({
+              swarmId: sid,
+              name: target,
+              model: picked.model,
+              providerPreset: picked.presetId || undefined,
+              baseUrl: picked.baseUrl || undefined,
+            })
+          : { ok: false, error: 'Runtime unavailable.' };
+        if (!res?.ok) {
+          ov.feedback = res?.error || res?.errorCode || 'Bulk model switch refused.';
+          patchOverlay();
+          return;
+        }
+        uiState.overlay = null;
+        if (activeStore?.getSnapshot) {
+          const refreshed = await activeStore.getSnapshot(sid);
+          if (refreshed) applyNewSnapshot(refreshed);
+        }
+        const cnt = Array.isArray(res.data?.updated) ? res.data.updated.length : 0;
+        setFeedback(`Switched ${cnt || target} worker(s) to ${picked.model}.`, 'ok');
+      });
+      btnRow.appendChild(applyBtn);
+      const cancelBtn = makeEl('button', 'btn-sm', 'Cancel', doc);
+      cancelBtn.type = 'button';
+      cancelBtn.addEventListener('click', closeActiveOverlay);
+      btnRow.appendChild(cancelBtn);
+      modal.appendChild(btnRow);
+      refs.overlayHost.appendChild(modal);
+      return;
+    }
+
     if (ov.type === 'dm') {
       const modal = makeEl('div', 'swarm-overlay-modal', null, doc);
       modal.id = 'swarm-dm-modal';
@@ -5268,6 +6353,11 @@ export function createSwarmUiController({
     openMemberDrawer,
     openTranscriptDrawer,
     openDmModal,
+    openRenameModal,
+    openAddWorkerModal,
+    openBulkModelModal,
+    invokeChannelOp,
+    handleForkFromSeq,
     closeActiveOverlay,
     hasOpenOverlay() {
       return Boolean(uiState.menuOpen || uiState.acMode || uiState.hoveredGraphNode || uiState.overlay || uiState.shortcutsOpen || uiState.paneMaximized);
@@ -5347,6 +6437,10 @@ export function createSwarmUiController({
       uiState.replayLive = true;
       uiState.shortcutsOpen = false;
       uiState.overlay = null;
+      uiState.channelsDrawerOpen = false;
+      uiState.channelsCache = [];
+      uiState.channelsSelectedMember = '';
+      uiState.ganttSelectedSpanId = '';
       uiState.feedbackText = '';
       uiState.feedbackTone = 'neutral';
       uiState.localConvoNotes = [];

@@ -44,6 +44,7 @@ PROJECTS_ROOT = HANDOFF_ROOT.parent
 DR_ROOT = RP_ROOT / "frontend" / "document-reader"
 ARCHIVE_DOCS = PROJECTS_ROOT / "zebra-public-site-archive" / "docs"
 HARNESS_AUDIT_PATH = HANDOFF_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
+LIVE_CHECK_20261225_PATH = DR_ROOT / "live-techdocs-check-20261225.json"
 
 OUT_CORPUS = DR_ROOT / "corpus-v2.json"
 OUT_SUMMARY = DR_ROOT / "corpus-v2-summary.json"
@@ -939,13 +940,30 @@ def main() -> None:
     targeted_rows = read_csv(ARCHIVE_DOCS / "targeted-eb-ehs.csv")
     font_rows = read_csv(ARCHIVE_DOCS / "font-edition-check.csv")
     emc_audit = json.loads(HARNESS_AUDIT_PATH.read_text(encoding="utf-8"))
+    live_check_25 = json.loads(LIVE_CHECK_20261225_PATH.read_text(encoding="utf-8")) if LIVE_CHECK_20261225_PATH.exists() else None
 
-    # Parse 9 live findings from index.html.
+    # Parse 9 live findings from index.html, or reuse existing corpus-v2.json when portal-v2 renders dynamically.
     index_html = (DR_ROOT / "index.html").read_text(encoding="utf-8")
     lf_parser = LiveFindingsParser()
     lf_parser.feed(index_html)
+    fallback_live_items: list[dict[str, Any]] = []
     if len(lf_parser.items) != 9:
-        raise RuntimeError(f"Expected 9 live findings in index.html, got {len(lf_parser.items)}")
+        if OUT_CORPUS.exists():
+            prev_corpus = json.loads(OUT_CORPUS.read_text(encoding="utf-8"))
+            prev_lf = prev_corpus.get("liveFindings") or []
+            if len(prev_lf) == 9:
+                fallback_live_items = [
+                    {
+                        "badge": x["badge"],
+                        "title": x["title"],
+                        "links": x["links"],
+                        "paragraphs": [x["observed"], x["recommendedAction"]],
+                    }
+                    for x in prev_lf
+                ]
+        if len(fallback_live_items) != 9:
+            raise RuntimeError(f"Expected 9 live findings in index.html or existing corpus-v2.json, got {len(lf_parser.items)}")
+    parsed_live_items = lf_parser.items if len(lf_parser.items) == 9 else fallback_live_items
 
     # Lookup tables for Layer A enrichment.
     zpc_by_id = {r["Case ID"].strip(): r for r in zpc_rows}
@@ -1414,13 +1432,41 @@ def main() -> None:
             "caseIds": list(p_raw["case_ids"]),
         })
 
+    # Merge live Dec 25, 2026 verification onto probed cases, liveFindings, and ebFontMatrix.
+    live_case_map: dict[str, dict[str, Any]] = {}
+    live_finding_map: dict[str, dict[str, Any]] = {}
+    live_font_map: dict[str, dict[str, Any]] = {}
+    if live_check_25:
+        for grp in ("uncheckedDec11", "broken404Dec11", "brokenAnchorsDec11", "samplePilot50Title107"):
+            for entry in live_check_25.get(grp, []):
+                live_case_map[entry["id"]] = entry
+        for entry in live_check_25.get("liveFindings", []):
+            live_finding_map[entry["id"]] = entry
+        for entry in live_check_25.get("ebFontMatrix", []):
+            live_font_map[str(entry.get("edition"))] = entry
+
+    for c in cases:
+        lc = live_case_map.get(c["id"])
+        if lc:
+            c["liveCheckedAt"] = live_check_25["checkedDate"]
+            c["liveState20261225"] = lc.get("liveState")
+            c["liveHttp20261225"] = lc.get("httpStatus")
+            c["liveAnchorFound20261225"] = (lc.get("anchor") or {}).get("found")
+            c["liveArchiveRedirectTarget20261225"] = lc.get("archiveRedirectTarget")
+            c["liveIsArchiveStub20261225"] = bool(lc.get("isArchiveStub"))
+            if lc.get("successorProbes"):
+                c["liveSuccessorUrls20261225"] = [
+                    sp["url"] for sp in lc["successorProbes"] if sp.get("httpStatus") == 200 and not sp.get("isArchiveStub")
+                ]
+
     # Build 9 liveFindings.
     live_findings: list[dict[str, Any]] = []
-    for idx, raw_item in enumerate(lf_parser.items, start=1):
+    for idx, raw_item in enumerate(parsed_live_items, start=1):
         meta = LIVE_FINDING_DIFFS[idx]
         paras = raw_item["paragraphs"]
         observed = paras[0].replace("What the live pages say today:", "").replace("What the live page says today:", "").replace("What the live pages show today:", "").strip() if paras else ""
         rec_action = paras[1].replace("Recommended action:", "").strip() if len(paras) > 1 else ""
+        lf_live = live_finding_map.get(meta["id"], {})
         live_findings.append({
             "number": idx,
             "id": meta["id"],
@@ -1437,20 +1483,27 @@ def main() -> None:
             "previewUrl": meta["previewUrl"],
             "relatedCaseIds": meta["relatedCaseIds"],
             "diff": meta["diff"],
+            "liveCheckedAt": live_check_25["checkedDate"] if lf_live else None,
+            "liveFindingStatus": lf_live.get("liveFindingStatus") if lf_live else None,
         })
 
     # Build 10-edition EB font matrix.
-    eb_font_matrix = [
-        {
-            "edition": r["Enterprise Browser edition"].strip(),
+    eb_font_matrix = []
+    for r in font_rows:
+        ed = r["Enterprise Browser edition"].strip()
+        ef_live = live_font_map.get(ed, {})
+        eb_font_matrix.append({
+            "edition": ed,
             "docsUrl": r["Versioned Zebra TechDocs"].strip(),
             "scope": r["Documented scope"].strip(),
             "descriptionValue1": r["Value 1 in description"].strip(),
             "allowedListValue1": r["Value 1 in allowed-values list"].strip(),
             "status": r["Status"].strip(),
-        }
-        for r in font_rows
-    ]
+            "liveCheckedAt": live_check_25["checkedDate"] if ef_live else None,
+            "liveState20261225": ef_live.get("liveState") if ef_live else None,
+            "fontConflictStatus": ef_live.get("fontConflictStatus") if ef_live else None,
+            "archiveRedirectTarget": ef_live.get("archiveRedirectTarget") if ef_live else None,
+        })
 
     # Exact Dec 11 link-health summary across core54.
     core_cases = [c for c in cases if c["cohort"] == "core54"]
@@ -1588,25 +1641,44 @@ def main() -> None:
             },
         ],
         "liveSwarmHighlight": {
-            "sourceRunId": "cd293c1d-0968-4113-859c-ed57f2fd8d5e",
-            "extensionVersion": "v0.65.0",
-            "note": "Separate sanitized live autonomous Swarm replay (NOT summed into the 225 unique Zebra URL totals).",
-            "curatedCases": 14,
-            "breakdown": "10 offline forum archive threads + 4 Direct TechDocs Audits",
-            "evaluatedCases": 12,
-            "skippedCases": 2,
-            "skippedReason": "Duplicate-digest conflict (fixed in v0.65.0)",
-            "wireCalls": 355,
+            "sourceRunId": "swarm-run-507a69d5-v100-5waves",
+            "extensionVersion": "v1.0.0",
+            "sourceRunExtensionVersion": "v1.0.0",
+            "note": (
+                "Separate sanitized live autonomous Swarm replay (5 clean waves on a single-model local "
+                "endpoint, nvidia/Qwen3.8-Flash-Next-FP4-Local, in Zebra TechDocs Assistant v1.0.0 — "
+                "NOT summed into the 225 unique Zebra URL totals)."
+            ),
+            "curatedCases": 20,
+            "breakdown": "12 offline forum archive threads + 8 Direct TechDocs Audits across 5 waves (waveA 5, waveB1 3, waveB2 2, waveC 5, waveD 5)",
+            "evaluatedCases": 20,
+            "skippedCases": 0,
+            "skippedReason": "None (0 skipped; 2 worker checks ended honestly as TIMED_OUT_RETRY: F-cc5fb3b6b44f, F-ebbdfb4fe37e)",
+            "verifiedDrafts": 9,
+            "quarantinedDrafts": 0,
+            "noChangeControls": 5,
+            "needsDeviceInfo": 3,
+            "timedOutRetry": 2,
+            "executionSpans": 696,
+            "boardPosts": 320,
+            "totalTokens": 7493652,
+            "wireCalls": 696,
             "httpErrors": 0,
-            "independentCrossCasePatterns": 2,
+            "independentCrossCasePatterns": 3,
+            "templateLineagePatterns": 2,
             "templateLineageInflation": 0,
             "patternFindings": [
-                {"pattern": "type-declaration-mismatch", "cases": 2, "drafted": 2},
-                {"pattern": "symbol-name-mismatch", "cases": 2, "drafted": 2},
+                {"pattern": "copy-pasted-return-mismatch", "kind": "INDEPENDENT_CROSS_CASE", "cases": 2, "drafted": 2, "caseIds": ["ADHOC-DW15-GETSCANSTAT", "ADHOC-DW15-ENUMSCAN"]},
+                {"pattern": "type-declaration-mismatch", "kind": "INDEPENDENT_CROSS_CASE", "cases": 2, "drafted": 2, "caseIds": ["F-4793bb1b8c64", "ADHOC-DW15-GETPROFILES"]},
+                {"pattern": "version-edition-mismatch", "kind": "INDEPENDENT_CROSS_CASE", "scope": "CROSS_PRODUCT", "cases": 2, "drafted": 1, "caseIds": ["F-6625afe56a9d", "F-a08f4d88f813"]},
+                {"pattern": "symbol-name-mismatch", "kind": "TEMPLATE_LINEAGE_SPREAD", "cases": 2, "drafted": 2, "caseIds": ["F-816cbd787dd6", "ADHOC-DW15-GETCONFIG"]},
+                {"pattern": "direction-field-conflict", "kind": "TEMPLATE_LINEAGE_SPREAD", "cases": 2, "drafted": 2, "caseIds": ["F-2f8448b6c8e2", "F-5664d4a06369"]},
             ],
             "honestCorrection": (
-                "Reclassified DW-LIVE-GETACTIVE honestly due to cross-page sibling bleed "
-                "(target getactiveprofile/ has 0 defects; raw run cited getscannerstatus/#returnvalues)."
+                "5 genuine NO_CHANGE controls (F-d3757e96cb4c, F-1eeb6f405bc6, ADHOC-DW15-GETACTIVE, "
+                "ADHOC-DW15-GETVER, and honestly reclassified ADHOC-DW15-SOFTSCAN: softscantrigger/ verified "
+                "clean; raw waveD attached sibling getprofileslist/#returnvalues DOC-07ebc3-0, reclassified "
+                "to NO_CHANGE_CANDIDATE/cross-page-sibling-bleed with draft cleared)."
             ),
         },
         "honestLimits": {
@@ -1624,6 +1696,41 @@ def main() -> None:
             "outcomeA": "NOT_RUN",
             "outcomeB": "NOT_RUN",
             "linkCheckDate": LINK_CHECK_DATE,
+            "dec11LinkCheck": {
+                "checkedDate": LINK_CHECK_DATE,
+                "summary": link_health_summary,
+                "brokenDocs404Count": len(broken_404),
+                "brokenAnchorsCount": len(broken_anchors),
+                "uncheckedCount": len(unchecked_dec11),
+            },
+            "dec25LiveCheck": (
+                {
+                    "checkedDate": live_check_25["checkedDate"],
+                    "checkedAtUtc": live_check_25["checkedAtUtc"],
+                    "uniqueBasePagesFetched": live_check_25["uniqueBasePagesFetched"],
+                    "sourceFile": "/document-reader/live-techdocs-check-20261225.json",
+                    "summary": live_check_25["summary"],
+                    "recovered404Ids": [
+                        x["id"] for x in live_check_25.get("broken404Dec11", []) if x.get("liveState") == "LIVE_200"
+                    ],
+                    "persistent404Ids": [
+                        x["id"] for x in live_check_25.get("broken404Dec11", []) if x.get("httpStatus") == 404
+                    ],
+                    "emdk73Successors": [
+                        sp["url"]
+                        for x in live_check_25.get("broken404Dec11", [])
+                        if x["id"] == "ZF-2dd3a3d61dccff00"
+                        for sp in x.get("successorProbes", [])
+                        if sp.get("httpStatus") == 200 and not sp.get("isArchiveStub")
+                    ],
+                    "archiveStubNote": (
+                        "Older TechDocs URLs returning HTTP 200 on techdocs.zebra.com now emit a JavaScript "
+                        "redirect stub to zebra-techdocs-archive.netlify.app (detected and probed separately)."
+                    ),
+                }
+                if live_check_25
+                else None
+            ),
             "linkHealthSummary": link_health_summary,
             "brokenDocs404": broken_404,
             "brokenAnchors": broken_anchors,

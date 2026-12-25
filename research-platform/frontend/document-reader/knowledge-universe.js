@@ -571,7 +571,7 @@
     var inspector = el('aside', { className: 'sky-inspector', 'aria-label': 'Selected node details' },
       el('div', { className: 'sky-inspector-head' },
         el('h3', { text: 'Node Inspector' }),
-        el('small', { text: 'Live link check · Dec 11' })
+        el('small', { text: 'Live check · Dec 25' })
       ),
       jumpSelect,
       legend,
@@ -772,7 +772,11 @@
         var cross = crossStr ? ' · also in harness: ' + crossStr : '';
         detailsBox.appendChild(el('p', { className: 'sky-node-hash', text: 'ID: ' + n.id + cross + ' · Hardware validation: NOT_RUN' }));
       } else if (n.kind === 'finding') {
-        detailsBox.appendChild(el('p', { className: 'sky-node-hash', text: 'Ref: ' + n.id + ' · Verified against live techdocs.zebra.com snapshot' }));
+        detailsBox.appendChild(el('p', { className: 'sky-node-hash' },
+          'Ref: ' + n.id + ' · Re-checked live ',
+          el('span', { className: 'nowrap-phrase', text: 'techdocs.zebra.com' }),
+          ' (Dec 25, 2026)'
+        ));
       }
     }
 

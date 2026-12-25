@@ -529,7 +529,7 @@ function extractStringLiterals(source) {
 
 // ---------- Tests ----------
 
-test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 0.66.0 parity', async () => {
+test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero ASCII arrows, LF only, 1.0.0 parity', async () => {
   const files = [
     'swarm/swarm-ui.mjs',
     'swarm/swarm.css',
@@ -565,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v0.66.0'), 'Expected v0.66.0 in harness.html');
-  assert.ok(contents['console.css'].includes('v0.66.0'), 'Expected v0.66.0 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '0.66.0'"), 'Expected 0.66.0 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v1.0.0'), 'Expected v1.0.0 in harness.html');
+  assert.ok(contents['console.css'].includes('v1.0.0'), 'Expected v1.0.0 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.0'"), 'Expected 1.0.0 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');
@@ -577,7 +577,7 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
   assert.equal(RECORDED_SWARM_AVAILABLE, true);
   assert.equal(RECORDED_SWARM_BUNDLE?.schema, 'zebra-swarm-bundle/v1');
   const clonedBundle = cloneRecordedSwarmBundle();
-  assert.deepEqual(Object.keys(clonedBundle.files), ['swarm.json', 'board.jsonl', 'members.json', 'plan.json']);
+  assert.deepEqual(Object.keys(clonedBundle.files).sort(), ['board.jsonl', 'members.json', 'plan.json', 'swarm.json', 'view.json']);
   assert.notEqual(clonedBundle, RECORDED_SWARM_BUNDLE, 'cloneRecordedSwarmBundle must return a deep clone');
   clonedBundle.schema = 'mutated';
   assert.equal(RECORDED_SWARM_BUNDLE.schema, 'zebra-swarm-bundle/v1');
@@ -1115,27 +1115,27 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real r4 Swa
   await new Promise((r) => setTimeout(r, 30));
 
   assert.ok(lastSnapshot, 'Preview Recorded Swarm must emit loaded snapshot');
-  assert.equal(lastSnapshot.head_seq, 157);
-  assert.equal(lastSnapshot.messages.length, 157);
-  assert.equal(lastSnapshot.members.length, 21);
-  assert.equal(lastSnapshot.plan.tasks.length, 19);
+  assert.equal(lastSnapshot.head_seq, 320);
+  assert.equal(lastSnapshot.messages.length, 320);
+  assert.equal(lastSnapshot.members.length, 28);
+  assert.equal(lastSnapshot.plan.tasks.length, 56);
   assert.equal(lastSnapshot.plan.threads.length, 4);
   assert.equal(lastSnapshot.readOnly, true);
 
-  // Overview: 19 of 19 worker tasks in canonical 3-key plan.json, all 4 semantic threads, 20 team avatars (showWatchdog: false hides monitor!)
+  // Overview: 52 of 56 worker tasks done (4 unresolved from 2 honest TIMED_OUT_RETRY cases), all 4 semantic threads, 27 team avatars (showWatchdog: false hides monitor!)
   const ovText = root.querySelector('#swarm-panel-overview').textContent;
-  assert.ok(ovText.includes('19 of 19'), 'Overview must show 19 of 19 tasks done');
+  assert.ok(ovText.includes('52 of 56'), `Overview must show 52 of 56 tasks done, got: ${ovText.slice(0, 240)}`);
   for (const label of ['Intake & Linting', 'Case Audits', 'Blind Verification', 'Synthesis & Drafts']) {
     assert.ok(ovText.includes(label), `Overview must show semantic thread "${label}"`);
   }
   assert.equal(ovText.includes('0/0'), false, 'Overview must not show empty 0/0 threads');
-  assert.equal(root.querySelectorAll('.swarm-avatar-tile-btn').length, 20, 'Overview team strip hides watchdog by default');
-  assert.equal(root.querySelector('#swarm-tab-board').textContent, 'Board157');
-  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members20');
+  assert.equal(root.querySelectorAll('.swarm-avatar-tile-btn').length, 27, 'Overview team strip hides watchdog by default');
+  assert.equal(root.querySelector('#swarm-tab-board').textContent, 'Board320');
+  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members27');
 
-  // Board: 157 posts, read-only composer disabled, zero NEW divider on completed read-only bundle
+  // Board: 314 visible posts (320 total minus 6 @monitor watchdog posts hidden by default), read-only composer disabled, zero NEW divider
   ctrl.selectSubTab('board');
-  assert.equal(root.querySelectorAll('.swarm-post').length, 157);
+  assert.equal(root.querySelectorAll('.swarm-post').length, 314);
   assert.equal(root.querySelector('.swarm-unread-divider'), null);
   assert.equal(root.querySelector('#swarm-composer-input').disabled, true);
 
@@ -1146,14 +1146,14 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real r4 Swa
   assert.equal(coordCard.querySelector('select'), null);
   assert.equal(coordCard.querySelectorAll('button').some((b) => b.textContent === 'Switch Model'), false);
 
-  // Graph: defaults to Knowledge Universe; switching to Agent Network shows 20 visible members (watchdog hidden by default), 21 with watchdog shown, Live #157
+  // Graph: defaults to Knowledge Universe; switching to Agent Network shows 28 nodes (27 visible + @monitor referenced in brief #1), 28 with watchdog shown, Live #320
   ctrl.selectSubTab('graph');
   assert.ok(root.querySelector('#swarm-graph-mode-network'), 'Expected #swarm-graph-mode-network toggle');
   root.querySelector('#swarm-graph-mode-network').click();
-  assert.equal(root.querySelectorAll('.swarm-graph-node').length, 20);
+  assert.equal(root.querySelectorAll('.swarm-graph-node').length, 28);
   ctrl.applyFilter({ showWatchdog: true });
-  assert.equal(root.querySelectorAll('.swarm-graph-node').length, 21);
-  assert.equal(root.querySelector('#swarm-replay-slider').getAttribute('aria-valuemax'), '157');
+  assert.equal(root.querySelectorAll('.swarm-graph-node').length, 28);
+  assert.equal(root.querySelector('#swarm-replay-slider').getAttribute('aria-valuemax'), '320');
 
   ctrl.dispose();
 });

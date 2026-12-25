@@ -137,31 +137,82 @@
     }
   ],
   "liveSwarmHighlight": {
-    "sourceRunId": "cd293c1d-0968-4113-859c-ed57f2fd8d5e",
-    "extensionVersion": "v0.65.0",
-    "note": "Separate sanitized live autonomous Swarm replay (NOT summed into the 225 unique Zebra URL totals).",
-    "curatedCases": 14,
-    "breakdown": "10 offline forum archive threads + 4 Direct TechDocs Audits",
-    "evaluatedCases": 12,
-    "skippedCases": 2,
-    "skippedReason": "Duplicate-digest conflict (fixed in v0.65.0)",
-    "wireCalls": 355,
+    "sourceRunId": "swarm-run-507a69d5-v100-5waves",
+    "extensionVersion": "v1.0.0",
+    "sourceRunExtensionVersion": "v1.0.0",
+    "note": "Separate sanitized live autonomous Swarm replay (5 clean waves on a single-model local endpoint, nvidia/Qwen3.8-Flash-Next-FP4-Local, in Zebra TechDocs Assistant v1.0.0 — NOT summed into the 225 unique Zebra URL totals).",
+    "curatedCases": 20,
+    "breakdown": "12 offline forum archive threads + 8 Direct TechDocs Audits across 5 waves (waveA 5, waveB1 3, waveB2 2, waveC 5, waveD 5)",
+    "evaluatedCases": 20,
+    "skippedCases": 0,
+    "skippedReason": "None (0 skipped; 2 worker checks ended honestly as TIMED_OUT_RETRY: F-cc5fb3b6b44f, F-ebbdfb4fe37e)",
+    "verifiedDrafts": 9,
+    "quarantinedDrafts": 0,
+    "noChangeControls": 5,
+    "needsDeviceInfo": 3,
+    "timedOutRetry": 2,
+    "executionSpans": 696,
+    "boardPosts": 320,
+    "totalTokens": 7493652,
+    "wireCalls": 696,
     "httpErrors": 0,
-    "independentCrossCasePatterns": 2,
+    "independentCrossCasePatterns": 3,
+    "templateLineagePatterns": 2,
     "templateLineageInflation": 0,
     "patternFindings": [
       {
-        "pattern": "type-declaration-mismatch",
+        "pattern": "copy-pasted-return-mismatch",
+        "kind": "INDEPENDENT_CROSS_CASE",
         "cases": 2,
-        "drafted": 2
+        "drafted": 2,
+        "caseIds": [
+          "ADHOC-DW15-GETSCANSTAT",
+          "ADHOC-DW15-ENUMSCAN"
+        ]
+      },
+      {
+        "pattern": "type-declaration-mismatch",
+        "kind": "INDEPENDENT_CROSS_CASE",
+        "cases": 2,
+        "drafted": 2,
+        "caseIds": [
+          "F-4793bb1b8c64",
+          "ADHOC-DW15-GETPROFILES"
+        ]
+      },
+      {
+        "pattern": "version-edition-mismatch",
+        "kind": "INDEPENDENT_CROSS_CASE",
+        "scope": "CROSS_PRODUCT",
+        "cases": 2,
+        "drafted": 1,
+        "caseIds": [
+          "F-6625afe56a9d",
+          "F-a08f4d88f813"
+        ]
       },
       {
         "pattern": "symbol-name-mismatch",
+        "kind": "TEMPLATE_LINEAGE_SPREAD",
         "cases": 2,
-        "drafted": 2
+        "drafted": 2,
+        "caseIds": [
+          "F-816cbd787dd6",
+          "ADHOC-DW15-GETCONFIG"
+        ]
+      },
+      {
+        "pattern": "direction-field-conflict",
+        "kind": "TEMPLATE_LINEAGE_SPREAD",
+        "cases": 2,
+        "drafted": 2,
+        "caseIds": [
+          "F-2f8448b6c8e2",
+          "F-5664d4a06369"
+        ]
       }
     ],
-    "honestCorrection": "Reclassified DW-LIVE-GETACTIVE honestly due to cross-page sibling bleed (target getactiveprofile/ has 0 defects; raw run cited getscannerstatus/#returnvalues)."
+    "honestCorrection": "5 genuine NO_CHANGE controls (F-d3757e96cb4c, F-1eeb6f405bc6, ADHOC-DW15-GETACTIVE, ADHOC-DW15-GETVER, and honestly reclassified ADHOC-DW15-SOFTSCAN: softscantrigger/ verified clean; raw waveD attached sibling getprofileslist/#returnvalues DOC-07ebc3-0, reclassified to NO_CHANGE_CANDIDATE/cross-page-sibling-bleed with draft cleared)."
   },
   "honestLimits": {
     "snapshotDate": "2026-10-26",
@@ -178,6 +229,91 @@
     "outcomeA": "NOT_RUN",
     "outcomeB": "NOT_RUN",
     "linkCheckDate": "2026-12-11",
+    "dec11LinkCheck": {
+      "checkedDate": "2026-12-11",
+      "summary": {
+        "docsHttp200": 43,
+        "docsHttp404": 2,
+        "docsUnchecked": 9,
+        "docsAnchorFound": 37,
+        "docsAnchorNotFound": 5,
+        "docsAnchorNotRequested": 1,
+        "docsAnchorBlank": 11,
+        "forumHttp403": 43,
+        "forumUnchecked": 11,
+        "docsScreenshotsHighlighted": 54,
+        "forumScreenshotsHighlighted": 47
+      },
+      "brokenDocs404Count": 2,
+      "brokenAnchorsCount": 5,
+      "uncheckedCount": 9
+    },
+    "dec25LiveCheck": {
+      "checkedDate": "2026-12-25",
+      "checkedAtUtc": "2026-12-25T05:16:50Z",
+      "uniqueBasePagesFetched": 79,
+      "sourceFile": "/document-reader/live-techdocs-check-20261225.json",
+      "summary": {
+        "uncheckedDec11": {
+          "count": 9,
+          "states": {
+            "ARCHIVE_STUB": 2,
+            "LIVE_200": 7
+          }
+        },
+        "broken404Dec11": {
+          "count": 2,
+          "states": {
+            "ARCHIVE_STUB": 1,
+            "LIVE_200": 1
+          }
+        },
+        "brokenAnchorsDec11": {
+          "count": 5,
+          "states": {
+            "ARCHIVE_STUB": 5
+          }
+        },
+        "liveFindings": {
+          "count": 9,
+          "statuses": {
+            "STILL_BROKEN_LIVE": 9
+          }
+        },
+        "ebFontMatrix": {
+          "count": 10,
+          "liveStates": {
+            "ARCHIVE_STUB": 6,
+            "LIVE_200": 4
+          },
+          "fontConflictStatuses": {
+            "ARCHIVE_STUB": 6,
+            "STILL_BROKEN_LIVE": 4
+          }
+        },
+        "samplePilot50Title107": {
+          "count": 20,
+          "pilot50Count": 10,
+          "title107Count": 10,
+          "states": {
+            "ARCHIVE_STUB": 5,
+            "LIVE_200": 15
+          }
+        }
+      },
+      "recovered404Ids": [
+        "ZF-658907fdc73f4d4b"
+      ],
+      "persistent404Ids": [
+        "ZF-2dd3a3d61dccff00"
+      ],
+      "emdk73Successors": [
+        "https://techdocs.zebra.com/emdk-for-android/7-3/samples/",
+        "https://techdocs.zebra.com/emdk-for-android/latest/samples/",
+        "https://techdocs.zebra.com/emdk-for-android/latest/samples/barcode/"
+      ],
+      "archiveStubNote": "Older TechDocs URLs returning HTTP 200 on techdocs.zebra.com now emit a JavaScript redirect stub to zebra-techdocs-archive.netlify.app (detected and probed separately)."
+    },
     "linkHealthSummary": {
       "docsHttp200": 43,
       "docsHttp404": 2,

@@ -148,13 +148,15 @@ def check_version_parity(expected: str) -> list[str]:
 
     if not sums_path.is_file():
         errors.append("Missing browser-harness/cws-release/SHA256SUMS")
-    elif cws_zip.is_file():
-        actual_sha = hashlib.sha256(cws_zip.read_bytes()).hexdigest()
-        expected_line = f"{actual_sha}  {cws_zip_name}"
-        actual_lines = [ln.strip() for ln in sums_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        if actual_lines != [expected_line]:
+    elif cws_zip.is_file() and ff_zip.is_file():
+        expected_lines = sorted([
+            f"{hashlib.sha256(cws_zip.read_bytes()).hexdigest()}  {cws_zip_name}",
+            f"{hashlib.sha256(ff_zip.read_bytes()).hexdigest()}  {ff_zip_name}",
+        ])
+        actual_lines = sorted([ln.strip() for ln in sums_path.read_text(encoding="utf-8").splitlines() if ln.strip()])
+        if actual_lines != expected_lines:
             errors.append(
-                f"SHA256SUMS mismatch: expected [{expected_line!r}], got {actual_lines!r}"
+                f"SHA256SUMS mismatch: expected {expected_lines!r}, got {actual_lines!r}"
             )
 
     # 4. Scan repository for retired 0.55.0 - 0.65.0 (and .x) strings outside allowlist
@@ -186,7 +188,7 @@ def check_version_parity(expected: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify repository-wide TechDocs Research Harness version parity.")
-    parser.add_argument("--expected", default="0.66.0", help="Expected semantic version (default: 0.66.0).")
+    parser.add_argument("--expected", default="1.0.0", help="Expected semantic version (default: 1.0.0).")
     args = parser.parse_args()
 
     errors = check_version_parity(args.expected)

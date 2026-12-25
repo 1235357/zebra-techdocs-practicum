@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v0.66.0
+// Zebra TechDocs Assistant Controller — v1.0.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -103,7 +103,32 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '0.66.0';
+export const STUDIO_VERSION = '1.0.0';
+export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
+
+export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
+  if (!file) {
+    return { ok: false, errorCode: 'NO_FILE', error: 'No file selected.' };
+  }
+  const declaredSize = Number(file.size);
+  if (Number.isFinite(declaredSize) && declaredSize > maxBytes) {
+    return {
+      ok: false,
+      errorCode: 'FILE_TOO_LARGE',
+      error: `File exceeds the ${(maxBytes / (1024 * 1024)).toFixed(0)} MB local import limit (${(declaredSize / (1024 * 1024)).toFixed(2)} MB). Split the URL list into a smaller .csv/.txt file.`,
+    };
+  }
+  const text = await file.text();
+  const actualBytes = new TextEncoder().encode(String(text || '')).byteLength;
+  if (actualBytes > maxBytes) {
+    return {
+      ok: false,
+      errorCode: 'FILE_TOO_LARGE',
+      error: `File exceeds the ${(maxBytes / (1024 * 1024)).toFixed(0)} MB local import limit.`,
+    };
+  }
+  return { ok: true, text, bytes: actualBytes };
+}
 const STORAGE_LIVE_STATUS_KEY = 'zebra_studio_live_status_v1';
 export const VALID_VIEWS = Object.freeze(['console', 'swarm', 'universe', 'reports', 'settings']);
 export const STORAGE_PUBLIC_CONSENT_KEY = 'zebra_studio_public_consent_v1';
@@ -543,7 +568,9 @@ export function exitActiveTheater() {
   if (trigger) {
     trigger.setAttribute?.('aria-pressed', 'false');
     if (trigger.textContent === 'Exit Full') trigger.textContent = 'Maximize';
-    if (trigger.textContent === 'Exit Table') trigger.textContent = 'Expand Section';
+    if (trigger.textContent === 'Exit Table' || trigger.textContent === 'Collapse Section') {
+      trigger.textContent = 'Expand Section';
+    }
     trigger.focus?.();
   }
   syncActiveUniverseCanvases();
@@ -3117,10 +3144,12 @@ export function renderExecutiveBriefDom(
   }
   const cleanModelLabel = sanitizeVisibleDisplayText(vm.modelLabel);
   const replayTotalCases = Array.isArray(run?.caseLedger) ? run.caseLedger.length : 0;
-  if (!isRecordedSwarmRun || cleanModelLabel !== 'Recorded Team Audit Replay') {
-    headerBar.appendChild(makeEl('span', 'pill', cleanModelLabel, doc));
+  if (isRecordedSwarmRun) {
+    headerBar.appendChild(
+      makeEl('span', 'pill', `Offline Team Replay · ${replayTotalCases} ${replayTotalCases === 1 ? 'Case' : 'Cases'}`, doc)
+    );
   } else {
-    headerBar.appendChild(makeEl('span', 'pill', `Offline Team Replay · ${replayTotalCases} Cases`, doc));
+    headerBar.appendChild(makeEl('span', 'pill', cleanModelLabel, doc));
   }
   headerBar.appendChild(makeEl('span', 'pill pill-ok', sanitizeVisibleDisplayText(vm.operatingCostBadge), doc));
   summaryEl.appendChild(headerBar);
@@ -3155,15 +3184,29 @@ export function renderExecutiveBriefDom(
   const establishedPatterns = (patSummary.patterns || []).filter(
     (p) => p.patternScope !== 'NO_PATTERN_ESTABLISHED'
   );
-  const establishedPatternCount =
-    Number(patSummary.establishedCandidatePatterns) || establishedPatterns.length;
+  const independentPatterns = establishedPatterns.filter(
+    (p) => p.patternKind === 'INDEPENDENT_CROSS_CASE'
+  );
+  const hasKindBreakdown =
+    Number.isFinite(Number(patSummary.independentCrossCasePatternCount)) ||
+    establishedPatterns.some((p) => p.patternKind);
+  const independentPatternCount = hasKindBreakdown
+    ? (Number.isFinite(Number(patSummary.independentCrossCasePatternCount))
+        ? Number(patSummary.independentCrossCasePatternCount)
+        : independentPatterns.length)
+    : (Number(patSummary.establishedCandidatePatterns) || establishedPatterns.length);
+  const templateLineagePatternCount = hasKindBreakdown
+    ? (Number.isFinite(Number(patSummary.templateLineagePatternCount))
+        ? Number(patSummary.templateLineagePatternCount)
+        : establishedPatterns.filter((p) => p.patternKind === 'TEMPLATE_LINEAGE_SPREAD').length)
+    : 0;
   const singleCaseFindingsCount = Math.max(
     0,
     (patSummary.patterns?.length || 0) - establishedPatterns.length
   );
   const topPatternTitles = [
     ...new Set(
-      establishedPatterns
+      (independentPatterns.length > 0 ? independentPatterns : establishedPatterns)
         .map((p) => sanitizeVisibleDisplayText(formatHumanPatternRow(p).themeLabel))
         .filter(Boolean)
     ),
@@ -3191,10 +3234,14 @@ export function renderExecutiveBriefDom(
       id: 'top-recurring-patterns',
       tone: 'tone-patterns',
       eyebrow: '1. Cross-Case Patterns',
-      value: String(establishedPatternCount),
+      value: String(independentPatternCount),
       title: 'Generalized Writer Rules',
-      detail: establishedPatternCount > 0
-        ? topPatternTitles.join(' · ')
+      detail: independentPatternCount > 0
+        ? (templateLineagePatternCount > 0
+            ? `+ ${templateLineagePatternCount} shared-template ${templateLineagePatternCount === 1 ? 'group' : 'groups'} · ${topPatternTitles.join(' · ')}`
+            : topPatternTitles.join(' · '))
+        : templateLineagePatternCount > 0
+        ? `0 independent · + ${templateLineagePatternCount} shared-template ${templateLineagePatternCount === 1 ? 'group' : 'groups'}`
         : singleCaseFindingsCount > 0
         ? `0 recurring (≥2 cases) · ${singleCaseFindingsCount} single-case ${singleCaseFindingsCount === 1 ? 'finding' : 'findings'}`
         : 'No repeated wording issue across multiple questions in this run.',
@@ -3319,7 +3366,16 @@ export function renderPatternsAndExports(run) {
   if (timedOutCount > 0) {
     summaryBar.appendChild(mkSummaryPill(`Timed Out / Retry: ${timedOutCount}`, 'pill-warn', () => applyCrossFilter({ disposition: 'TIMED_OUT_RETRY', focusCases: true })));
   }
-  summaryBar.appendChild(makeEl('span', 'pill pill-info', `Recurring Patterns: ${patterns.establishedCandidatePatterns}`));
+  const indPatCount = Number.isFinite(Number(patterns.independentCrossCasePatternCount))
+    ? Number(patterns.independentCrossCasePatternCount)
+    : (patterns.patterns || []).filter((p) => p.patternKind === 'INDEPENDENT_CROSS_CASE').length;
+  const linPatCount = Number.isFinite(Number(patterns.templateLineagePatternCount))
+    ? Number(patterns.templateLineagePatternCount)
+    : (patterns.patterns || []).filter((p) => p.patternKind === 'TEMPLATE_LINEAGE_SPREAD').length;
+  const patPillText = linPatCount > 0
+    ? `Cross-Case Patterns: ${indPatCount} (+${linPatCount} template)`
+    : `Cross-Case Patterns: ${patterns.establishedCandidatePatterns}`;
+  summaryBar.appendChild(makeEl('span', 'pill pill-info', patPillText));
   container.appendChild(summaryBar);
 
   if (patterns.patterns.length > 0) {
@@ -3338,11 +3394,11 @@ export function renderPatternsAndExports(run) {
       const head = makeEl('div', 'kapa-gap-head');
       head.appendChild(makeEl('span', 'kapa-gap-title', sanitizeVisibleDisplayText(hp.themeLabel)));
       const headBadges = makeEl('div', 'btn-row');
-      const isLineageSpread = p.patternScope === 'TEMPLATE_LINEAGE_SPREAD';
+      const isLineageSpread = (p.patternKind || p.patternScope) === 'TEMPLATE_LINEAGE_SPREAD';
       const scopeBadge = p.patternScope === 'NO_PATTERN_ESTABLISHED'
         ? 'Single Question Only'
         : isLineageSpread
-        ? 'Template Lineage Spread'
+        ? 'Shared Template · 1 Guide Page'
         : `Recurring · ${hp.caseCount} Threads Affected`;
       headBadges.appendChild(makeEl('span', 'tier-pill is-clarity', scopeBadge));
       head.appendChild(headBadges);
@@ -4973,6 +5029,12 @@ const swarmRuntimeProxy = {
   pauseSwarm: (swarmId) => ensureLiveSwarmRuntime()?.pauseSwarm?.(swarmId),
   resumeSwarm: (swarmId) => ensureLiveSwarmRuntime()?.resumeSwarm?.(swarmId),
   cancelSwarm: (swarmId) => ensureLiveSwarmRuntime()?.cancelSwarm?.(swarmId),
+  renameSwarm: (swarmId, title) => ensureLiveSwarmRuntime()?.renameSwarm?.(swarmId, title),
+  addWorkers: (swarmId, args) => ensureLiveSwarmRuntime()?.addWorkers?.(swarmId, args),
+  manageChannel: (swarmId, args) => ensureLiveSwarmRuntime()?.manageChannel?.(swarmId, args),
+  forkSwarmFromCheckpoint: (swarmId, seq, opts) =>
+    ensureLiveSwarmRuntime()?.forkSwarmFromCheckpoint?.(swarmId, seq, opts),
+  captureVisibleTabEvidence: (opts) => ensureLiveSwarmRuntime()?.captureVisibleTabEvidence?.(opts),
 };
 
 function updateNavigationBadges(run) {
@@ -6585,8 +6647,17 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     const file = ev.target?.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      ingestUrlFileText(text, file.name || 'file');
+      const readRes = await readUrlUploadFileWithCap(file);
+      if (!readRes.ok) {
+        const statusEl = $('url-upload-status');
+        if (statusEl) {
+          statusEl.textContent = readRes.error;
+          statusEl.hidden = false;
+        }
+        setWorkbenchFeedback(readRes.error, 'danger');
+        return;
+      }
+      ingestUrlFileText(readRes.text, file.name || 'file');
     } catch (err) {
       setWorkbenchFeedback(`Could not read URL file: ${err.message}`, 'danger');
     } finally {
@@ -6607,8 +6678,17 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     const file = ev.dataTransfer?.files?.[0];
     if (!file) return;
     try {
-      const text = await file.text();
-      ingestUrlFileText(text, file.name || 'file');
+      const readRes = await readUrlUploadFileWithCap(file);
+      if (!readRes.ok) {
+        const statusEl = $('url-upload-status');
+        if (statusEl) {
+          statusEl.textContent = readRes.error;
+          statusEl.hidden = false;
+        }
+        setWorkbenchFeedback(readRes.error, 'danger');
+        return;
+      }
+      ingestUrlFileText(readRes.text, file.name || 'file');
     } catch (err) {
       setWorkbenchFeedback(`Could not read dropped file: ${err.message}`, 'danger');
     }

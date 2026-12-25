@@ -35,14 +35,14 @@ import { createMemoryIndexedDB, createMinimalDomDocument } from './test-helpers.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const extDir = path.resolve(__dirname, '../extension');
 
-test('manifest.json v0.66.0 adheres to strict MV3 CSP, required CWS icons, i18n naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
+test('manifest.json v1.0.0 adheres to strict MV3 CSP, required CWS icons, i18n naming, popup launcher, options_ui/commands, zero inline style/innerHTML, and portless optional_host_permissions', async () => {
   const raw = await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8');
   const manifest = JSON.parse(raw);
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.default_locale, 'en');
   assert.equal(manifest.name, '__MSG_extensionName__');
   assert.equal(manifest.short_name, 'TechDocs Helper');
-  assert.equal(manifest.version, '0.66.0');
+  assert.equal(manifest.version, '1.0.0');
   assert.equal(manifest.description, '__MSG_extensionDescription__');
   assert.equal(manifest.action?.default_popup, 'popup.html');
   assert.equal(manifest.action?.default_title, '__MSG_actionTitle__');

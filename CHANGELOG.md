@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [1.0.0] — 2026-12-25
+
+### Added
+- **Deliverable 2 `v1.0.0` True 1:1 Swarm Parity & Competitor Features (`browser-harness/`)**:
+  - **Parallel Gantt Execution Timeline (`Swarm → Overview`)**: Pure CSP-safe SVG horizontal-bar timeline backed by real `executionSpans`, displaying total wall time, slowest bottleneck highlight, lane totals, and focus/click detail card with zero inline `style=""`.
+  - **Real UI Channel Manager (`Swarm → Board`)**: Collapsible `Channels ▾` drawer wired to `handleSwarmChannel` (`create`, `subscribe`, `unsubscribe`, `archive`, `list`) with topics, subscriber counts, archived badges, instant switch, and intact `#cases`/`#verify` blind guardrails.
+  - **Worker & Team Controls (`⋯` menu & `Members`)**: Inline `Rename Swarm…` (`title`), `Add Worker / Pool…` (`add`, `n`, `tasks` enforcing `VERIFIER_BULK_SPAWN_FORBIDDEN`), `Switch Team Model…` (`all` / `<group>` preserving cross-origin API key refusal), `added_by` Helper Tree indentation, and always-visible `Show Watchdog (@monitor)` toggle.
+  - **LangGraph-Style Checkpoint Fork (`Fork from #N`)**: Isolated checkpoint fork from any board `#seq` into a new Swarm session with `Forked from #N` origin badge, `MAX_FORK_TURNS = 24` for explicit user forks, and active Pass-1 blind verifier barrier.
+  - **Canonical 5-File Export Bundle + `view.json` Narrator Brief**: Emits `view.json` (`schema: "zebra-swarm-view-v1"`) alongside `swarm.json`, `board.jsonl`, `members.json`, and `plan.json` (backward-compatible with legacy 4-file imports) and renders the compact **Narrator Brief** card on `Swarm → Overview`.
+  - **Optional `Screenshot:` Visual Thumbnail Support**: Guarded `chrome.tabs.captureVisibleTab` hook (`activeTab`-only) and honest provenance badges (`Live Tab Capture` vs `Evidence Card Preview` — zero fabricated screenshots).
+  - **Generic `dispatchRing` Mode (`workflowMode: 'zebra_audit' | 'generic'`)**: Routes wakes purely by `@mention` / `@#channel` / `@all` when `workflowMode === 'generic'` while preserving `'zebra_audit'` as default.
+- **Ledger Fixes (`F-06`, `F-07`, `F-08`)**:
+  - **`F-06`**: Scrubbed remaining protocol tokens (`[review-done case]`, `DOC-*`, `linter HIGH`, `template-lineage spread`, `HTTP 200 edition-bound`, and raw prose `#seq`) in Simple View while keeping Developer Log raw untouched.
+  - **`F-07`**: Pause/Resume/Cancel buttons and slash commands now verify runtime availability and `res?.ok` before showing green feedback (honest danger feedback on failure).
+  - **`F-08`**: Added `2 MB` byte-size cap (`MAX_URL_UPLOAD_BYTES`) on local `.csv`/`.txt` URL upload/drop (`console-ui.mjs`); updated `build_cws_release.py` and `check_version_parity.py` so `SHA256SUMS` covers both CWS and Firefox ZIPs.
+
+---
+
 ## [0.66.0] — 2026-12-25
 
 ### Added

@@ -1,4 +1,4 @@
-// Built-in verified 6-case Zebra TechDocs sample study for Zebra TechDocs Assistant v0.66.0.
+// Built-in verified 6-case Zebra TechDocs sample study for Zebra TechDocs Assistant v1.0.0.
 // Pure ES module: zero DOM, zero Canvas, zero window globals, zero browser storage writes.
 
 import {

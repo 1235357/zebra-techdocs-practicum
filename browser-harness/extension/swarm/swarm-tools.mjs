@@ -1,3 +1,4 @@
+// Zebra TechDocs Assistant v1.0.0
 // Exact 4-tool Google Antigravity Swarm contract: swarm (8 actions), post_message,
 // read_board, and swarm_wait, plus JSON-action fallback parsing and prompt-boundary wrapping.
 
@@ -61,7 +62,8 @@ const VERIFIER_MAIN_LEAK_RE =
   /\b(?:Round[\s-]*2|NO_CHANGE(?:_CANDIDATE)?|REVIEW_CANDIDATE|DOCUMENTATION_REVIEW_CANDIDATE|INSUFFICIENT_EVIDENCE|DIRECT_AND_COMPLETE|EXTRA\s+(?:TYPE|NAME))\b|\bVerdict\s*:|\banchor\s*=/i;
 const VERIFIER_DOC_ID_LEAK_RE = /\bDOC-/;
 const DIGIT_ONLY_RE = /^\d+$/;
-const MAX_FORK_TURNS = 6;
+const DEFAULT_WORKER_FORK_TURNS = 6;
+export const MAX_FORK_TURNS = 24;
 const utf8Encoder = new TextEncoder();
 
 export const SWARM_TOOL_DEFINITIONS = Object.freeze([
@@ -780,13 +782,16 @@ async function handleSwarmAdd(ctx, args) {
     };
   }
 
-  // Copy at most last 6 non-system turns if fork requested.
+  // Copy up to 6 non-system turns for worker forks, or 24 for explicit user forks.
   let forkedTurns = [];
   if (forkSourceName) {
     const srcTurns = await store.getTranscript(swarmId, forkSourceName);
+    const turnCap = (args.userFork === true || ctx.isExplicitUserFork === true)
+      ? MAX_FORK_TURNS
+      : DEFAULT_WORKER_FORK_TURNS;
     forkedTurns = srcTurns
       .filter(t => t && t.role !== 'system')
-      .slice(-MAX_FORK_TURNS);
+      .slice(-turnCap);
   }
 
   const baseHeadSeq = snap.head_seq || 0;

@@ -490,6 +490,8 @@
         var metaRow = el('div', { className: 'diff-meta-row' },
           el('span', { className: 'pill is-accent', text: lf.badge }),
           el('span', { className: 'pill is-neutral', text: lf.affectedCount + (lf.affectedCount === 1 ? ' page' : ' pages') }),
+          lf.liveFindingStatus === 'STILL_BROKEN_LIVE' ? el('span', { className: 'pill is-danger', text: 'Still live · Dec 25' }) : null,
+          lf.liveFindingStatus === 'FIXED_LIVE' ? el('span', { className: 'pill is-ok', text: 'Fixed live · Dec 25' }) : null,
           lf.engConfirmNeeded ? el('span', { className: 'pill is-warn', text: 'Engineering confirmation needed' }) : el('span', { className: 'pill is-ok', text: 'Editorial clarity fix' })
         );
 
@@ -538,12 +540,15 @@
     if (ebBody) {
       ebBody.replaceChildren();
       (corpus.ebFontMatrix || []).forEach(function (r) {
+        var liveBadge = r.liveState20261225 === 'ARCHIVE_STUB'
+          ? el('span', { className: 'pill is-neutral', text: 'Archive stub (conflict)' })
+          : el('span', { className: 'pill is-danger', text: 'Live 200 (conflict)' });
         ebBody.appendChild(el('tr', null,
           el('td', { className: 'mono', text: 'EB ' + r.edition }),
           el('td', { text: r.scope }),
           el('td', { text: r.descriptionValue1 }),
           el('td', { text: r.allowedListValue1 }),
-          el('td', null, el('span', { className: 'pill is-warn', text: r.status })),
+          el('td', null, el('div', { className: 'diff-meta-row' }, el('span', { className: 'pill is-warn', text: r.status }), liveBadge)),
           el('td', null, isSafeUrl(r.docsUrl) ? el('a', { href: r.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Open ↗' }) : '—')
         ));
       });
@@ -593,6 +598,9 @@
       var docsStatus = lh.docsHttp === 404 ? el('span', { className: 'pill is-danger', text: '404' }) :
                        lh.docsHttp === 200 ? el('span', { className: 'pill is-ok', text: '200' }) :
                        el('span', { className: 'pill is-neutral', text: 'Unchecked' });
+      var dec25State = c.liveState20261225 === 'LIVE_200' ? el('span', { className: 'pill is-ok', text: 'Live 200' }) :
+                       c.liveState20261225 === 'ARCHIVE_STUB' ? el('span', { className: 'pill is-warn', text: c.liveHttp20261225 === 404 ? '404 Stub' : 'Archive stub' }) :
+                       el('span', { className: 'pill is-neutral', text: 'Not re-probed' });
       var anchStatus = lh.anchorStatus === 'not_found' ? el('span', { className: 'pill is-warn', text: 'Missing' }) :
                        lh.anchorStatus === 'found' ? el('span', { className: 'pill is-ok', text: 'Found' }) :
                        el('span', { className: 'pill is-neutral', text: lh.anchorStatus || '—' });
@@ -602,6 +610,7 @@
         el('td', { className: 'td-title', text: c.title }),
         el('td', { className: 'td-id', text: c.id }),
         el('td', null, docsStatus),
+        el('td', null, dec25State),
         el('td', null, anchStatus),
         el('td', null, forumStatus),
         el('td', null, isSafeUrl(c.docsUrl) ? el('a', { href: c.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Docs ↗' }) : '—')
@@ -1045,19 +1054,26 @@
     var box = document.getElementById('swarm-highlight-box');
     if (!box || !corpus.liveSwarmHighlight) return;
     var sw = corpus.liveSwarmHighlight;
+    var runTag = sw.sourceRunId.indexOf('swarm-run-') === 0
+      ? sw.sourceRunId.slice(10, 18)
+      : sw.sourceRunId.slice(0, 8);
+    var linCount = Number(sw.templateLineagePatterns || 0);
+    var spanCount = Number(sw.executionSpans || sw.wireCalls || 0);
+    var postNote = sw.boardPosts ? (' · ' + sw.boardPosts + ' posts') : '';
+    var tokNote = sw.totalTokens ? (' · ' + (sw.totalTokens / 1e6).toFixed(2) + 'M tokens') : '';
     box.replaceChildren(
       el('div', { className: 'diff-meta-row' },
-        el('span', { className: 'pill is-accent', text: 'Recorded live replay · ' + sw.extensionVersion }),
-        el('span', { className: 'pill is-neutral', text: 'Run ' + sw.sourceRunId.slice(0, 8) }),
+        el('span', { className: 'pill is-accent', text: 'Live ' + sw.extensionVersion + ' run · single-model local endpoint' }),
+        el('span', { className: 'pill is-neutral', text: 'Run ' + runTag }),
         el('span', { className: 'pill is-warn', text: 'NOT summed into 225 URLs' })
       ),
       el('h3', { className: 'diff-card-title', text: 'Live autonomous Swarm benchmark summary' }),
-      el('p', { className: 'muted-note', text: sw.note + ' Breakdown: ' + sw.breakdown + '.' }),
+      el('p', { className: 'muted-note', text: sw.note + ' Breakdown: ' + sw.breakdown + '. Skip status: ' + sw.skippedReason + '.' }),
       el('div', { className: 'swarm-stats' },
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.curatedCases) }), el('p', { className: 'lbl', text: 'Queued curated cases' })),
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.evaluatedCases) }), el('p', { className: 'lbl', text: 'Evaluated (' + sw.skippedCases + ' skipped)' })),
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.independentCrossCasePatterns) }), el('p', { className: 'lbl', text: 'Real cross-case patterns' })),
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.httpErrors) }), el('p', { className: 'lbl', text: 'HTTP errors across ' + sw.wireCalls + ' calls' }))
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.curatedCases) }), el('p', { className: 'lbl', text: 'Queued (' + sw.evaluatedCases + ' admitted · ' + sw.skippedCases + ' skipped)' })),
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.verifiedDrafts != null ? sw.verifiedDrafts : sw.evaluatedCases) }), el('p', { className: 'lbl', text: 'Verified drafts (' + (sw.noChangeControls || 0) + ' controls)' })),
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.independentCrossCasePatterns) }), el('p', { className: 'lbl', text: 'Cross-case patterns' + (linCount > 0 ? ' (+' + linCount + ' template)' : '') })),
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.httpErrors) }), el('p', { className: 'lbl', text: 'HTTP errors · ' + spanCount + ' spans' + postNote + tokNote }))
       ),
       el('p', { className: 'muted-note', text: 'Honest audit note: ' + sw.honestCorrection })
     );
@@ -1107,11 +1123,35 @@
     syncTabsAria();
   }
 
+  function initDemoVideoFacade() {
+    var mount = document.getElementById('demo-video-mount');
+    var playBtn = document.getElementById('demo-video-play-btn');
+    if (!mount || !playBtn) return;
+    playBtn.addEventListener('click', function () {
+      var src = mount.getAttribute('data-video-src') || '';
+      if (!isSafeUrl(src)) return;
+      var video = el('video', {
+        controls: true,
+        autoplay: true,
+        playsinline: true,
+        poster: '/document-reader/demo-poster-v100.png',
+        src: src,
+        'aria-label': mount.getAttribute('data-video-label') || 'Walkthrough video'
+      });
+      mount.replaceChildren(video);
+      try {
+        var playRes = video.play();
+        if (playRes && typeof playRes.catch === 'function') playRes.catch(function () { /* user gesture handles */ });
+      } catch (_err) { /* ignore headless autoplay refusal */ }
+    });
+  }
+
   function boot() {
     initTheme();
     initTabKeyboard();
     initModals();
     initSubtabs();
+    initDemoVideoFacade();
 
     fetch('/document-reader/corpus-v2.json', { credentials: 'same-origin' })
       .then(function (r) {

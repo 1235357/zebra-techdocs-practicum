@@ -1,5 +1,5 @@
 // Pure data projection, plain-English formatters, display sanitizer, and 3D Knowledge Map
-// graph builder for Zebra TechDocs Assistant v0.66.0.
+// graph builder for Zebra TechDocs Assistant v1.0.0.
 // Zero DOM, zero Canvas, zero window globals — safe in browsers, workers, and Node tests.
 
 import {
@@ -601,7 +601,19 @@ const ADHOC_SHORT_QUESTION_LABELS = Object.freeze({
   'ADHOC-DW-LIVE-GETSCANSTAT': 'DW 15 · GetScanStat',
   'ADHOC-DW-LIVE-ENUMSCAN': 'DW 15 · EnumScanners',
   'ADHOC-DW-LIVE-GETACTIVE': 'DW 15 · GetActiveProfile',
+  'ADHOC-DW15-GETCONFIG': 'DW 15 · GetConfig',
+  'ADHOC-DW15-GETSCANSTAT': 'DW 15 · GetScanStat',
+  'ADHOC-DW15-ENUMSCAN': 'DW 15 · EnumScanners',
+  'ADHOC-DW15-GETACTIVE': 'DW 15 · GetActiveProfile',
+  'ADHOC-DW15-SOFTSCAN': 'DW 15 · SoftScan',
+  'ADHOC-DW15-SWITCHPROFILE': 'DW 15 · SwitchProfile',
+  'ADHOC-DW15-GETVER': 'DW 15 · GetVersionInfo',
+  'ADHOC-DW15-GETPROFILES': 'DW 15 · GetProfilesList',
   'F-4793bb1b8c64': 'DW 15 · GetProfiles',
+  'F-2f8448b6c8e2': 'SN 5.14 · FileMgr URI',
+  'F-ebbdfb4fe37e': 'DW 15 · SetConfig',
+  'F-cc5fb3b6b44f': 'EB 3.3 · ButtonBar',
+  'F-8a904f40cccb': 'EMDK 14 · Barcode Crash',
 });
 
 function deriveShortQuestionLabel(caseEntry, fullLabel) {
@@ -799,6 +811,8 @@ export function formatHumanPatternRow(pattern) {
     case 'SINGLE_PRODUCT_PATTERN_CANDIDATE':
       if (p.rootCauseKey === 'type-declaration-mismatch' && productNames[0] === 'DataWedge') {
         scopeLabel = 'DataWedge 15.0 API extra/return types disagree between prose and code';
+      } else if (p.rootCauseKey === 'copy-pasted-return-mismatch' && productNames[0] === 'DataWedge') {
+        scopeLabel = 'DataWedge 15.0 Return Values copy active-profile text onto unrelated APIs';
       } else {
         scopeLabel = productNames[0] ? `${productNames[0]} Guides` : 'Single Product';
       }

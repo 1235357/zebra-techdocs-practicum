@@ -578,12 +578,18 @@ def build_html(corpus: dict) -> str:
     color: var(--muted);
     font-weight: 700;
     border-bottom: 1.2px solid var(--ink);
-    padding: 2.5pt 4pt 3pt 0;
+    padding: 2.5pt 7pt 3pt 0;
   }}
   td {{
     border-bottom: 1px solid var(--line-subtle);
-    padding: 2.6pt 4pt 2.6pt 0;
+    padding: 2.6pt 7pt 2.6pt 0;
     vertical-align: top;
+  }}
+  .glossary-table td, .glossary-table th {{
+    padding-right: 9pt;
+  }}
+  .glossary-table td:last-child, .glossary-table th:last-child {{
+    padding-right: 0;
   }}
   .small-cell {{
     font-size: 6.4pt;
@@ -776,7 +782,7 @@ def build_html(corpus: dict) -> str:
   </header>
 
   <h2 class="page2-h">Nine live TechDocs findings &amp; verified corpus map</h2>
-  <p class="page2-lead">Items 1–8 appear on active latest branches checked Dec 7, 2026; Item 9 covers active cross-link pinning and retired search-indexed banners. Confirm every “Eng check” contract item before editing inherited releases.</p>
+  <p class="page2-lead">Re-verified live on <strong>techdocs.zebra.com (Dec 25, 2026)</strong>: all <strong>9/9 findings still reproduce</strong> on active branches (or retired banner pages). Confirm every “Eng check” contract item before editing inherited releases.</p>
 
   <table>
     <thead>
@@ -814,8 +820,8 @@ def build_html(corpus: dict) -> str:
       </div>
 
       <div class="callout" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0;">
-        <div class="kicker" style="color:var(--violet);">Separate Extension Replay · Not Summed Above</div>
-        <p style="font-size:7.2pt; line-height:1.34;">Sanitized <code>v0.65.0</code> live Swarm run <code class="mono">cd293c1d</code> audited <strong>{swarm['curatedCases']}</strong> curated cases ({swarm['evaluatedCases']} evaluated, {swarm['skippedCases']} duplicate-digest skips, {swarm['wireCalls']} wire calls, 0 HTTP errors). It found <strong>{swarm['independentCrossCasePatterns']} independent cross-case patterns</strong> (<em>type-declaration-mismatch</em>, <em>symbol-name-mismatch</em>) and reclassified <code>DW-LIVE-GETACTIVE</code> honestly to remove sibling-page bleed.</p>
+        <div class="kicker" style="color:var(--violet);">Separate Extension Replay · Live v1.0.0 Run</div>
+        <p style="font-size:7.05pt; line-height:1.32;">Live <strong>{swarm['extensionVersion']}</strong> Swarm run <code class="mono">507a69d5</code> (5 waves, 0 HTTP errors) audited <strong>{swarm['curatedCases']}/{swarm['evaluatedCases']}</strong> cases ({swarm['skippedCases']} skipped, {swarm['executionSpans']} spans, {swarm['boardPosts']} posts, {swarm['totalTokens'] / 1e6:.2f}M tokens). Yielded <strong>{swarm['independentCrossCasePatterns']} cross-case</strong> + {swarm['templateLineagePatterns']} template groups, <strong>{swarm['verifiedDrafts']} drafts</strong>, <strong>{swarm['noChangeControls']} controls</strong> (incl. reclassified <code>ADHOC-DW15-SOFTSCAN</code>), and {swarm['timedOutRetry']} <code>TIMED_OUT_RETRY</code>.</p>
       </div>
     </div>
 
@@ -824,12 +830,12 @@ def build_html(corpus: dict) -> str:
         <span>Developer → Official glossary</span>
         <span class="sh-meta">{len(glossary)} grounded terms</span>
       </div>
-      <table style="font-size:7pt; margin-bottom:9pt;">
+      <table class="glossary-table" style="font-size:6.95pt; margin-bottom:9pt;">
         <thead>
           <tr>
-            <th>Developer phrasing</th>
-            <th>Official TechDocs term</th>
-            <th>Edition</th>
+            <th style="width:36%;">Developer phrasing</th>
+            <th style="width:41%;">Official TechDocs term</th>
+            <th style="width:23%;">Edition</th>
           </tr>
         </thead>
         <tbody>
@@ -838,9 +844,9 @@ def build_html(corpus: dict) -> str:
       </table>
 
       <div class="callout warn-bar" style="margin-bottom:0;">
-        <div class="kicker" style="color:var(--danger);">Cross-Edition Template Check · 10 EB Releases</div>
-        <p style="font-size:7.3pt; line-height:1.35; color:#4b2218;">
-          <strong><code>useNativeFonts</code> value <code>1</code> conflicts across Enterprise Browser 1.4–5.6</strong> (10 editions checked): the description reads <em>“Device font engine”</em> while the allowed-values list reads <em>“FreeType font library”</em> (scoped Windows Mobile/CE; runtime not tested). Inspect once in the source template before propagating updates.
+        <div class="kicker" style="color:var(--danger);">Cross-Edition Template Check · 10 EB Releases (Dec 25)</div>
+        <p style="font-size:7.15pt; line-height:1.34; color:#4b2218;">
+          <strong><code>useNativeFonts = 1</code> conflicts across EB 1.4–5.6</strong> (Dec 25 live check: <strong>4</strong> live <code>200</code> — EB 3.0, 3.2, 5.5, 5.6; <strong>6</strong> JS-redirect archive stubs — EB 1.4–2.5, all still contradicting on Netlify archive). Prose reads <em>“native font engine”</em> while allowed values list <em>“FreeType”</em> (WM/CE; runtime untested).
         </p>
       </div>
     </div>
@@ -860,15 +866,15 @@ def build_html(corpus: dict) -> str:
     <div class="step-box">
       <span class="step-num">Step 3 · Support Pilot</span>
       <div class="step-title">Trial 39 cited replies &amp; links</div>
-      Have human reviewers test the 39 scoped replies (keeping 73 Hold threads cautious), and re-verify the 2 HTTP 404 URLs, 5 broken anchors, and 9 unchecked rows.
+      Have human reviewers test the 39 scoped replies (keeping 73 Hold threads cautious), and update links pointing at retired <code>emdk-for-android/7-3/samples/barcode/</code> (404 → live <code>7-3/samples/</code>).
     </div>
   </div>
 
   <div class="limits-box">
-    <strong>Honest limits &amp; December 11 link-health ledger:</strong>
-    Raw archive snapshot captured <strong>{limits['snapshotDate']}</strong> is <strong>incomplete</strong> (<strong>{limits['techDocsCaptured']}</strong> of {limits['techDocsQueued']:,} queued TechDocs saved; {limits['techDocsPending']:,} pending, {limits['techDocsFailed']} failed, {limits['techDocsPolicyRefused']} policy-refused; {limits['forumUrlsCaptured']:,} forum URLs captured, {limits['forumScreened']:,} screened).
-    <strong>Device validation: {limits['deviceValidation']}</strong> ({limits['hardwareTestedLabel']}). <strong>Outcome A &amp; B benchmarks: {limits['outcomeA']}</strong>. Client-approved edits: <strong>0</strong>.
-    Dec 11 live link check on Core 54: <strong>{lh['docsHttp200']}</strong> TechDocs HTTP 200 (<strong>{lh['docsAnchorFound']}</strong> anchors found, <strong>{lh['docsAnchorNotFound']}</strong> broken anchors: <span class="mono">{esc(broken_anc_ids)}</span>), <strong>{lh['docsHttp404']}</strong> TechDocs HTTP 404 (<span class="mono">{esc(broken_404_ids)}</span>), <strong>{lh['docsUnchecked']}</strong> unchecked in Dec 11 pass, and <strong>{lh['forumHttp403']}</strong> live forum URLs returned HTTP 403 (bot-blocked — archived Oct 26 screenshots preserved: <strong>{lh['docsScreenshotsHighlighted']}/54</strong> docs, <strong>{lh['forumScreenshotsHighlighted']}/54</strong> forum highlighted).
+    <strong>Honest limits &amp; Dec 11 / Dec 25 live link-health ledger:</strong>
+    Snapshot <strong>{limits['snapshotDate']}</strong> is <strong>incomplete</strong> (<strong>{limits['techDocsCaptured']}</strong>/{limits['techDocsQueued']:,} queued TechDocs saved; <strong>0/57 hardware-tested</strong>; Outcome A/B <strong>NOT_RUN</strong>; client-approved edits <strong>0</strong>).
+    Dec 11 baseline (Core 54): <strong>{lh['docsHttp200']}</strong> HTTP 200 (<strong>{lh['docsAnchorFound']}</strong> anchors, <strong>{lh['docsAnchorNotFound']}</strong> missing), <strong>{lh['docsHttp404']}</strong> HTTP 404, <strong>{lh['docsUnchecked']}</strong> unchecked, <strong>{lh['forumHttp403']}</strong> forum HTTP 403.
+    <strong>Dec 25, 2026 live re-check (79 unique pages fetched):</strong> <strong>9/9</strong> live findings still reproduced; <strong><code>mx/filemgr/#file-action</code> recovered HTTP 200</strong> (anchor found); <span class="mono">ZF-2dd3a3d61dccff00</span> remains Netlify HTTP <strong>404</strong>; <strong>7/9</strong> unchecked URLs live 200 (+<strong>2</strong> archive stubs); <strong>5/5</strong> missing anchors are JS-redirect stubs to <code>zebra-techdocs-archive.netlify.app</code>; <strong>15/20</strong> sample pilot/title URLs live 200 (+<strong>5</strong> archive stubs).
   </div>
 
   <footer class="footer">

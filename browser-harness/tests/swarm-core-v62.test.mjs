@@ -617,6 +617,7 @@ test('exportSwarmBundle and hardened importSwarmBundle security checks', async (
     'members.json',
     'plan.json',
     'swarm.json',
+    'view.json',
   ]);
   assert.equal(bundle.files['members.json'].includes('SHOULD_NOT_EXPORT_SECRET'), false);
 

@@ -1,3 +1,4 @@
+// Zebra TechDocs Assistant v1.0.0
 // Pure 1:1 Google Antigravity Swarm board kernel (zero sibling imports).
 // Implements 4-way Sees() visibility, code-skipping MentionsIn(), validators,
 // continuous token-bucket RateLimiter, 7-store IndexedDB persistence with
@@ -32,6 +33,7 @@ export const MAX_LIVE_WORKER_CAP_OVERRIDE = 48;
 export const DEFAULT_HELPER_CAP = 2;
 
 export const BUNDLE_SCHEMA = 'zebra-swarm-bundle/v1';
+export const VIEW_SCHEMA = 'zebra-swarm-view-v1';
 
 const WORKER_NAME_RE = /^[a-z0-9][a-z0-9_-]*$/;
 const CHANNEL_NAME_RE = /^[a-z][a-z0-9-]{0,23}$/;
@@ -2933,6 +2935,407 @@ export function createSwarmStore({
   };
 }
 
+export function buildSwarmViewSummary(snapshot, linkedRun = null) {
+  if (!snapshot || typeof snapshot !== 'object') {
+    return {
+      schema: VIEW_SCHEMA,
+      swarm_id: '',
+      title: '',
+      status: 'empty',
+      generated_at: formatLocalTimestamp(),
+      read_only: false,
+      forked_from: null,
+      headline: 'No Swarm run loaded yet.',
+      outcome_counts: {
+        total_cases: 0,
+        suggested_fix: 0,
+        already_clear: 0,
+        needs_info: 0,
+        hold_for_review: 0,
+      },
+      pattern_highlights: [],
+      bottlenecks: [],
+      limitations: ['No run data available yet.'],
+      timeline_summary: {
+        span_count: 0,
+        total_wall_ms: 0,
+        totalTokens: 0,
+        slowest_member: '',
+        slowest_duration_ms: 0,
+        lane_count: 0,
+      },
+      evidence_captures: {
+        live_tab_captures: 0,
+        card_previews: 0,
+      },
+    };
+  }
+
+  const swarmId = String(snapshot.swarm_id || snapshot.anchor?.swarm_id || '');
+  const title = sanitizeVisibleDisplayText(String(snapshot.title || 'Swarm Verification Run'));
+  const status = String(snapshot.anchor?.status || snapshot.status || 'completed').toLowerCase();
+  const meta = snapshot.meta && typeof snapshot.meta === 'object' ? snapshot.meta : {};
+  const members = Array.isArray(snapshot.members) ? snapshot.members : [];
+  const messages = Array.isArray(snapshot.messages) ? snapshot.messages : [];
+  const spans = Array.isArray(meta.executionSpans)
+    ? meta.executionSpans
+    : Array.isArray(linkedRun?.swarmSummary?.executionSpans)
+    ? linkedRun.swarmSummary.executionSpans
+    : [];
+  const evidenceSnaps = Array.isArray(meta.evidenceSnapshots) ? meta.evidenceSnapshots : [];
+
+  // Outcome counts from linkedRun.caseLedger when available, otherwise from evidenceSnapshots
+  let suggestedFix = 0;
+  let alreadyClear = 0;
+  let needsInfo = 0;
+  let timedOut = 0;
+  let holdForReview = 0;
+  let totalCases = 0;
+  const isTimedOutCaseLocal = (c) => {
+    if (!c || typeof c !== 'object') return false;
+    if (
+      c.outcomeKind === 'TIMED_OUT_RETRY' ||
+      c.finalDisposition === 'TIMED_OUT_RETRY' ||
+      c.stopped_reason === 'TIMED_OUT_RETRY' ||
+      c.timedOut === true ||
+      c.timeoutRetry === true
+    ) {
+      return true;
+    }
+    const hay = `${c.verificationReason || ''} ${c.gateReason || ''} ${c.error || ''}`;
+    return /\b(?:timed?\s*out|TIMED_OUT_RETRY|abort(?:ed)?|deadline exceeded)\b/i.test(hay);
+  };
+  if (Array.isArray(linkedRun?.caseLedger) && linkedRun.caseLedger.length > 0) {
+    totalCases = linkedRun.caseLedger.length;
+    for (const c of linkedRun.caseLedger) {
+      const d = String(c?.finalDisposition || '').toUpperCase();
+      if (isTimedOutCaseLocal(c)) timedOut += 1;
+      else if (d.includes('DOCUMENTATION_REVIEW_CANDIDATE') || d.includes('DOC_DEFECT')) suggestedFix += 1;
+      else if (d.includes('NO_CHANGE')) alreadyClear += 1;
+      else if (d.includes('UNRESOLVED') || d.includes('INSUFFICIENT')) needsInfo += 1;
+      else holdForReview += 1;
+    }
+  } else if (evidenceSnaps.length > 0) {
+    totalCases = evidenceSnaps.length;
+    for (const sn of evidenceSnaps) {
+      if (sn?.kind === 'draft_held') holdForReview += 1;
+      else if (sn?.kind === 'evidence_diff') suggestedFix += 1;
+      else alreadyClear += 1;
+    }
+  }
+
+  // Timeline summary from real executionSpans
+  let minStart = Infinity;
+  let maxEnd = -Infinity;
+  let totalTokens = 0;
+  let slowestMember = '';
+  let slowestDurationMs = 0;
+  const laneNames = new Set();
+  for (const sp of spans) {
+    if (!sp || typeof sp !== 'object') continue;
+    const s = Number(sp.startedAtMs ?? sp.startMs ?? NaN);
+    const e = Number(sp.endedAtMs ?? sp.endMs ?? NaN);
+    const mName = String(sp.memberName || sp.member || sp.role || 'worker');
+    laneNames.add(mName);
+    totalTokens += Math.max(0, Number(sp.tokensUsed ?? sp.tokens ?? 0) || 0);
+    if (Number.isFinite(s) && Number.isFinite(e) && e >= s) {
+      if (s < minStart) minStart = s;
+      if (e > maxEnd) maxEnd = e;
+      const dur = e - s;
+      if (dur > slowestDurationMs) {
+        slowestDurationMs = dur;
+        slowestMember = mName;
+      }
+    }
+  }
+  const totalWallMs = Number.isFinite(minStart) && Number.isFinite(maxEnd) && maxEnd >= minStart
+    ? maxEnd - minStart
+    : 0;
+
+  // Pattern highlights
+  const rawPatterns = Array.isArray(linkedRun?.patterns)
+    ? linkedRun.patterns
+    : Array.isArray(meta.patterns)
+    ? meta.patterns
+    : [];
+  const patternHighlights = rawPatterns
+    .slice(0, 5)
+    .map(p => sanitizeVisibleDisplayText(String(p?.title || p?.label || p?.summary || p?.rootCauseKey || '')))
+    .filter(Boolean);
+
+  // Bottlenecks
+  const bottlenecks = [];
+  if (slowestMember && slowestDurationMs > 0) {
+    bottlenecks.push(
+      `Slowest step: @${slowestMember} (${(slowestDurationMs / 1000).toFixed(1)}s wall time).`
+    );
+  }
+  const quotaMembers = members.filter(m => m && (m.paused_for_quota || m.stopped_reason === 'QUOTA_EXHAUSTED'));
+  if (quotaMembers.length > 0) {
+    bottlenecks.push(`Rate-limited: ${quotaMembers.map(m => `@${m.name}`).join(', ')}.`);
+  }
+  const stoppedMembers = members.filter(m => m && m.stopped_reason && m.stopped_reason !== 'QUOTA_EXHAUSTED' && m.phase !== 'KILLED');
+  if (stoppedMembers.length > 0) {
+    bottlenecks.push(`Stopped/paused: ${stoppedMembers.map(m => `@${m.name} (${m.stopped_reason})`).join(', ')}.`);
+  }
+
+  // Honest limitations
+  const limitations = [];
+  if (snapshot.read_only) {
+    limitations.push('Read-only replay snapshot; live edits and new AI calls are disabled.');
+  }
+  if (meta.isCrossModel === false || linkedRun?.swarmSummary?.isCrossModel === false) {
+    limitations.push('Double-check used the same AI model (add a second provider key for independent cross-model review).');
+  }
+  const skippedCount = Array.isArray(meta.skippedCases)
+    ? meta.skippedCases.length
+    : Array.isArray(linkedRun?.skippedCases)
+    ? linkedRun.skippedCases.length
+    : 0;
+  if (skippedCount > 0) {
+    limitations.push(`${skippedCount} case${skippedCount === 1 ? '' : 's'} skipped during intake or review.`);
+  }
+  if (totalCases > 0) {
+    limitations.push(`Hardware device tests not run (0/${totalCases} tested on physical devices).`);
+  }
+  if (spans.length === 0) {
+    limitations.push('No per-call timing spans were recorded for this run.');
+  }
+
+  // Evidence capture provenance counts
+  let liveTabCaptures = 0;
+  let cardPreviews = 0;
+  for (const sn of evidenceSnaps) {
+    if (sn?.captureProvenance === 'LIVE_TAB_CAPTURE' && typeof sn?.thumbnailDataUrl === 'string' && /^data:image\/(?:png|jpeg|webp);base64,/i.test(sn.thumbnailDataUrl)) {
+      liveTabCaptures += 1;
+    } else {
+      cardPreviews += 1;
+    }
+  }
+
+  const forkedFrom = meta.forkedFrom || (
+    snapshot.anchor?.forked_from_seq
+      ? {
+          swarmId: String(snapshot.anchor.forked_from_swarm_id || ''),
+          seq: Number(snapshot.anchor.forked_from_seq),
+        }
+      : null
+  );
+
+  const headline = totalCases > 0
+    ? `${title}: ${totalCases} ${totalCases === 1 ? 'case' : 'cases'} tracked (${suggestedFix} suggested doc ${suggestedFix === 1 ? 'fix' : 'fixes'}, ${alreadyClear} already clear${needsInfo ? `, ${needsInfo} need device info` : ''}${timedOut ? `, ${timedOut} timed out` : ''}${holdForReview ? `, ${holdForReview} held for review` : ''}).`
+    : `${title}: ${messages.length} board ${messages.length === 1 ? 'update' : 'updates'} across ${members.filter(m => m && m.phase !== 'KILLED').length} team ${members.filter(m => m && m.phase !== 'KILLED').length === 1 ? 'member' : 'members'}.`;
+
+  return toPlainObjectTree(stripCredentialKeys({
+    schema: VIEW_SCHEMA,
+    swarm_id: swarmId,
+    title,
+    status,
+    generated_at: formatLocalTimestamp(),
+    read_only: Boolean(snapshot.read_only),
+    forked_from: forkedFrom,
+    headline: sanitizeVisibleDisplayText(headline),
+    outcome_counts: {
+      total_cases: totalCases,
+      suggested_fix: suggestedFix,
+      already_clear: alreadyClear,
+      needs_info: needsInfo,
+      timed_out: timedOut,
+      hold_for_review: holdForReview,
+    },
+    pattern_highlights: patternHighlights,
+    bottlenecks,
+    limitations,
+    timeline_summary: {
+      span_count: spans.length,
+      total_wall_ms: totalWallMs,
+      totalTokens,
+      slowest_member: slowestMember,
+      slowest_duration_ms: slowestDurationMs,
+      lane_count: laneNames.size,
+    },
+    evidence_captures: {
+      live_tab_captures: liveTabCaptures,
+      card_previews: cardPreviews,
+    },
+  }));
+}
+
+export function forkSwarmFromCheckpoint(
+  snapshot,
+  seq,
+  {
+    newSwarmId = null,
+    title = null,
+    newLinkedRunId = null,
+    enforceBlindBarrier = true,
+    targetMember = null,
+  } = {}
+) {
+  if (!snapshot || typeof snapshot !== 'object') {
+    return { ok: false, errorCode: 'INVALID_SNAPSHOT', error: 'Cannot fork an empty swarm snapshot.' };
+  }
+  const origSwarmId = String(snapshot.swarm_id || snapshot.anchor?.swarm_id || '').trim();
+  const allMessages = [...(snapshot.messages || [])].filter(m => isPublicSwarmRecord(m)).sort((a, b) => a.seq - b.seq);
+  const maxSeq = Math.max(Number(snapshot.head_seq) || 0, ...allMessages.map(m => Number(m.seq) || 0));
+  const forkSeq = Number(seq);
+  if (!Number.isSafeInteger(forkSeq) || forkSeq < 1 || (maxSeq > 0 && forkSeq > maxSeq)) {
+    return {
+      ok: false,
+      errorCode: 'INVALID_CHECKPOINT_SEQ',
+      error: `Checkpoint seq must be between 1 and ${maxSeq || 1}.`,
+    };
+  }
+
+  const origMembers = Array.isArray(snapshot.members) ? snapshot.members : [];
+  const origStatus = String(snapshot.anchor?.status || snapshot.status || '').toUpperCase();
+  const isCompletedRun = origStatus === 'COMPLETED' || origStatus === 'CANCELLED' || Boolean(snapshot.read_only);
+
+  // Ban forking blind verifiers during active Pass 1!
+  if (enforceBlindBarrier && !isCompletedRun) {
+    if (targetMember) {
+      const targetObj = origMembers.find(m => m && m.name === targetMember) || { name: targetMember };
+      if (isVerifierOrColdRole(targetObj)) {
+        return {
+          ok: false,
+          errorCode: 'FORK_BANNED_ON_VERIFIER',
+          error: 'Forking blind verifier state is prohibited while Pass 1 verification is active.',
+        };
+      }
+    }
+    const activePass1Verifier = origMembers.some(m => {
+      if (!m || m.phase === 'KILLED') return false;
+      if (!isVerifierOrColdRole(m)) return false;
+      const doneInSlice = allMessages.some(
+        msg => msg.seq <= forkSeq && msg.agent === m.name && /\bverifierDone\b|Pass-1\s+done|review\s+complete/i.test(String(msg.text || ''))
+      );
+      return !doneInSlice;
+    });
+    const checkpointMsg = allMessages.find(m => m.seq === forkSeq);
+    const touchesVerifierChannel = Boolean(
+      checkpointMsg && (checkpointMsg.channel === 'verify' || isVerifierOrColdRole({ name: checkpointMsg.agent }))
+    );
+    if (activePass1Verifier && (touchesVerifierChannel || origMembers.some(m => m && m.phase !== 'KILLED' && isVerifierOrColdRole(m)))) {
+      return {
+        ok: false,
+        errorCode: 'FORK_BANNED_ON_VERIFIER',
+        error: 'Cannot fork from checkpoint while blind verifier Pass 1 is still active.',
+      };
+    }
+  }
+
+  const forkedId = newSwarmId && SWARM_ID_RE.test(String(newSwarmId))
+    ? String(newSwarmId)
+    : `fork-${origSwarmId.slice(0, 12) || 'swarm'}-${forkSeq}-${generateSwarmId().slice(0, 8)}`;
+  const forkedLinkedRunId = newLinkedRunId || `swarm-run-${forkedId}`;
+  const forkedMessages = allMessages
+    .filter(m => Number(m.seq) <= forkSeq)
+    .map(m => ({
+      ...toPlainObjectTree(stripCredentialKeys(m)),
+      swarm_id: forkedId,
+    }));
+  const forkedHeadSeq = forkedMessages.length > 0
+    ? Math.max(...forkedMessages.map(m => Number(m.seq) || 0))
+    : forkSeq;
+  const forkedAt = formatLocalTimestamp();
+  const baseTitle = String(snapshot.title || origSwarmId || 'Swarm').replace(/\s*\(Fork #\d+\)\s*$/, '').trim();
+  const forkedTitle = String(title || `${baseTitle} (Fork #${forkSeq})`).slice(0, 120);
+
+  const forkedMembers = origMembers.map(m => {
+    const cloned = toPlainObjectTree(stripCredentialKeys(m));
+    const clampSeq = v => Math.min(forkedHeadSeq, Math.max(0, Number(v) || 0));
+    const clampedByChannel = {};
+    if (cloned.last_read_seq_by_channel && typeof cloned.last_read_seq_by_channel === 'object') {
+      for (const [ch, val] of Object.entries(cloned.last_read_seq_by_channel)) {
+        clampedByChannel[ch] = clampSeq(val);
+      }
+    }
+    return {
+      ...cloned,
+      swarm_id: forkedId,
+      workspace: `swarm://${forkedId}/${cloned.name}`,
+      last_read_seq: clampSeq(cloned.last_read_seq),
+      wait_since: clampSeq(cloned.wait_since),
+      last_post_seq: clampSeq(cloned.last_post_seq),
+      last_read_seq_by_channel: clampedByChannel,
+      paused_for_quota: false,
+      stopped_reason: cloned.phase === 'KILLED' ? null : 'USER_PAUSED',
+      wake_mode: 'mentions',
+    };
+  });
+
+  const channelRegistry = reconstructChannelRegistry(forkedMessages, forkedMembers);
+  const origMeta = snapshot.meta && typeof snapshot.meta === 'object' ? snapshot.meta : {};
+  const forkedFrom = {
+    swarmId: origSwarmId,
+    seq: forkSeq,
+    title: String(snapshot.title || origSwarmId),
+    forkedAt,
+  };
+  const forkedAnchor = {
+    version: snapshot.anchor?.version || 1,
+    backend: snapshot.anchor?.backend || 'local',
+    swarm_id: forkedId,
+    status: 'PAUSED',
+    linked_run_id: forkedLinkedRunId,
+    forked_from_swarm_id: origSwarmId,
+    forked_from_seq: forkSeq,
+    created_at: forkedAt,
+  };
+  const origSpans = Array.isArray(origMeta.executionSpans) ? origMeta.executionSpans : [];
+  const forkedPlan = snapshot.plan ? cloneSafe(snapshot.plan) : { goal: '', tasks: [], threads: [] };
+  forkedPlan.swarm_id = forkedId;
+  forkedPlan.title = forkedTitle;
+  if (Array.isArray(forkedPlan.tasks)) {
+    forkedPlan.tasks = forkedPlan.tasks.map(t => {
+      if (!t || typeof t !== 'object') return t;
+      const tSeq = Number(t.seq || t.resultSeq || 0);
+      if (tSeq > forkSeq) {
+        return { ...t, status: 'pending', seq: 0 };
+      }
+      return { ...t };
+    });
+  }
+
+  const forkedSnapshot = {
+    swarm_id: forkedId,
+    title: forkedTitle,
+    goal: snapshot.goal || forkedPlan.goal || '',
+    status: 'paused',
+    read_only: false,
+    head_seq: forkedHeadSeq,
+    revision: 1,
+    linked_run_id: forkedLinkedRunId,
+    linkedRunId: forkedLinkedRunId,
+    anchor: forkedAnchor,
+    created_at: forkedAt,
+    updated_at: forkedAt,
+    members: forkedMembers,
+    messages: forkedMessages,
+    plan: forkedPlan,
+    meta: {
+      ...toPlainObjectTree(stripCredentialKeys(origMeta)),
+      channelRegistry,
+      forkedFrom,
+      pausedByUser: true,
+      quotaPauseAnchors: {},
+      parkBlockedCounts: {},
+      lastNonMonitorSeq: forkedHeadSeq,
+      executionSpans: origSpans.filter(sp => Number(sp?.seq || 0) <= forkSeq || !sp?.seq).map(sp => cloneSafe(sp)),
+    },
+  };
+  forkedSnapshot.meta.viewSummary = buildSwarmViewSummary(forkedSnapshot);
+
+  return {
+    ok: true,
+    data: {
+      swarmId: forkedId,
+      forkedFrom,
+      snapshot: forkedSnapshot,
+    },
+  };
+}
+
 export function exportSwarmBundle(snapshot) {
   if (!snapshot) {
     throw new Error('Cannot export empty swarm snapshot.');
@@ -3009,6 +3412,11 @@ export function exportSwarmBundle(snapshot) {
     stripCredentialKeys(exportCanonicalPlanOverview(snapshot))
   );
 
+  // Canonical executive Narrator view.json (zebra-swarm-view-v1)
+  const viewJsonObj = toPlainObjectTree(
+    stripCredentialKeys(buildSwarmViewSummary(snapshot))
+  );
+
   return {
     schema: BUNDLE_SCHEMA,
     files: {
@@ -3016,6 +3424,7 @@ export function exportSwarmBundle(snapshot) {
       'board.jsonl': boardJsonl,
       'members.json': JSON.stringify(membersJsonObj, null, 2),
       'plan.json': JSON.stringify(planJsonObj, null, 2),
+      'view.json': JSON.stringify(viewJsonObj, null, 2),
     },
   };
 }
@@ -3185,10 +3594,17 @@ export async function importSwarmBundle(
   let swarmObj;
   let membersObj;
   let planObj;
+  let viewObj = null;
   try {
     swarmObj = JSON.parse(getFileText('swarm.json'));
     membersObj = JSON.parse(getFileText('members.json'));
     planObj = JSON.parse(getFileText('plan.json'));
+    if (typeof files['view.json'] === 'string' && files['view.json'].trim()) {
+      const parsedView = JSON.parse(getFileText('view.json'));
+      if (isPlainObject(parsedView)) {
+        viewObj = toPlainObjectTree(stripCredentialKeys(stripProtoKeys(parsedView)));
+      }
+    }
   } catch (err) {
     return {
       ok: false,
@@ -3508,6 +3924,20 @@ export async function importSwarmBundle(
       swarm_id: swarmId,
       key: 'evidenceSnapshots',
       value: membersObj.meta.evidenceSnapshots,
+    });
+  }
+  if (viewObj && viewObj.schema === VIEW_SCHEMA) {
+    metaRows.push({
+      swarm_id: swarmId,
+      key: 'viewSummary',
+      value: viewObj,
+    });
+  }
+  if (membersObj.meta?.forkedFrom && isPlainObject(membersObj.meta.forkedFrom)) {
+    metaRows.push({
+      swarm_id: swarmId,
+      key: 'forkedFrom',
+      value: toPlainObjectTree(stripCredentialKeys(membersObj.meta.forkedFrom)),
     });
   }
 

@@ -294,7 +294,7 @@ function makeV63Snapshot({ status = 'RUNNING', readOnly = false } = {}) {
   };
 }
 
-test('v0.66.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
+test('v1.0.0 CSS tokens, caps, Settings verifier card, and hygiene invariants', async () => {
   const consoleCss = await fs.readFile(path.join(extDir, 'console.css'), 'utf8');
   const swarmCss = await fs.readFile(path.join(extDir, 'swarm/swarm.css'), 'utf8');
   const html = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');

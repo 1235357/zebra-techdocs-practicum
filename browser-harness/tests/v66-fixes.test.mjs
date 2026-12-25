@@ -1,4 +1,4 @@
-// Regression & acceptance tests for Deliverable 2 (v0.66.0) surgical bug fixes & usability upgrades.
+// Regression & acceptance tests for Deliverable 2 (v1.0.0) surgical bug fixes & usability upgrades.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -171,7 +171,7 @@ function collectText(node) {
   return [node.textContent || '', ...(node.childNodes || []).map(collectText)].join(' ');
 }
 
-test('v0.66.0 Quota Retry: canResume supports user_retry & opt-in allowBoardPostResume', async () => {
+test('v1.0.0 Quota Retry: canResume supports user_retry & opt-in allowBoardPostResume', async () => {
   const trackerDefault = createQuotaPauseTracker();
   await trackerDefault.pauseOnQuota('case-1', {
     pausedAtSeq: 4,
@@ -191,7 +191,7 @@ test('v0.66.0 Quota Retry: canResume supports user_retry & opt-in allowBoardPost
   assert.equal(trackerBoardOptIn.canResume('case-1', { trigger: 'board_post' }), true);
 });
 
-test('v0.66.0 Quota Banner Retry: failed wakeMember NEVER shows green Resumed toast; Retry passes clearQuota:true', async () => {
+test('v1.0.0 Quota Banner Retry: failed wakeMember NEVER shows green Resumed toast; Retry passes clearQuota:true', async () => {
   const { doc, root } = createEventMockDom();
   const calls = [];
   let shouldFail = true;
@@ -265,7 +265,7 @@ test('v0.66.0 Quota Banner Retry: failed wakeMember NEVER shows green Resumed to
   assert.match(feedbackAfterFail.textContent, /Resumed 1 rate-limited team member/);
 });
 
-test('v0.66.0 wakeEngine pauseDispatch freezes queued rings without dropping them; resumeDispatch delivers cleanly', async () => {
+test('v1.0.0 wakeEngine pauseDispatch freezes queued rings without dropping them; resumeDispatch delivers cleanly', async () => {
   const delivered = [];
   const state = {
     head_seq: 1,
@@ -304,7 +304,7 @@ test('v0.66.0 wakeEngine pauseDispatch freezes queued rings without dropping the
   wake.dispose();
 });
 
-test('v0.66.0 pauseSwarm aborts active memberController cleanly as USER_PAUSED (not error) and resumeSwarm continues', async () => {
+test('v1.0.0 pauseSwarm aborts active memberController cleanly as USER_PAUSED (not error) and resumeSwarm continues', async () => {
   const idb = createMemoryIndexedDB();
   const locks = createMemoryLocks();
   const doc = createMinimalDomDocument();
@@ -441,7 +441,7 @@ test('v0.66.0 pauseSwarm aborts active memberController cleanly as USER_PAUSED (
   offlineRt.dispose();
 });
 
-test('v0.66.0 Scale: maxCases=100, chunkCasesForWaves, scaled timeout, and client-side CSV/TXT URL extractor', async () => {
+test('v1.0.0 Scale: maxCases=100, chunkCasesForWaves, scaled timeout, and client-side CSV/TXT URL extractor', async () => {
     const q100 = Array.from({ length: 100 }, (_, i) => ({
     id: `ADHOC-scale-${String(i + 1).padStart(3, '0')}`,
     product: 'datawedge',
@@ -496,7 +496,7 @@ test('v0.66.0 Scale: maxCases=100, chunkCasesForWaves, scaled timeout, and clien
   ]);
 });
 
-test('v0.66.0 Inline Edit-Before-Approve persists edits, preserves AI originals, and propagates to all exports', async () => {
+test('v1.0.0 Inline Edit-Before-Approve persists edits, preserves AI originals, and propagates to all exports', async () => {
   const baseCase = {
     id: 'F-edit-1',
     title: 'GetConfig return wording mismatch',
@@ -602,7 +602,7 @@ test('v0.66.0 Inline Edit-Before-Approve persists edits, preserves AI originals,
   }
 });
 
-test('v0.66.0 Jargon scrub, stale label fix, alarms permission, popup live strip, and swarm.css micro-font polish', async () => {
+test('v1.0.0 Jargon scrub, stale label fix, alarms permission, popup live strip, and swarm.css micro-font polish', async () => {
   const scrubbed = formatSwarmDisplayText(
     'adjudicated cross-model verifier: same model strict cause category grouping Grounded Run Summary draft held for quote check documentation review candidate verdict endpoint Pass-1 Round-2 Zebra EMC NO_CHANGE',
     { raw: false }
@@ -634,13 +634,13 @@ test('v0.66.0 Jargon scrub, stale label fix, alarms permission, popup live strip
   ]);
   const manifest = JSON.parse(manifestRaw);
 
-  assert.equal(manifest.version, '0.66.0');
+  assert.equal(manifest.version, '1.0.0');
   assert.ok(manifest.permissions.includes('alarms'));
   assert.equal(manifest.permissions.includes('notifications'), false);
   assert.ok(backgroundJs.includes('chrome.alarms'));
   assert.ok(backgroundJs.includes('SWARM_STATUS_UPDATE'));
 
-  assert.ok(html.includes('Preview 14-Case Team Audit'));
+  assert.ok(html.includes('Preview 20-Case Team Audit'));
   assert.equal(html.includes('Preview 9-Case Team Audit'), false);
   assert.ok(html.includes('id="setup-onboarding-strip"'));
   assert.ok(html.includes('id="url-upload-dropzone"'));

@@ -111,8 +111,8 @@
       <p class="muted-note">Deduplicating by canonical <code>developer.zebra.com</code> URL across 5 local layers yields <strong>225 strictly unique Zebra forum URLs</strong> (54 Core + 50 Pilot + 107 Title Audit + 7 Targeted EB/EHS + 7 net-new Harness), plus <strong>3 redacted no-URL title-audit rows</strong> and <strong>3 separated Stack Overflow references</strong> (never mixed into Zebra totals). Two Harness re-runs overlap Core/Pilot and are cross-linked rather than double-counted. <a href="/document-reader/methods.html">Read full methodology</a>.</p>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page PDF Brief</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx">Core 57 Workbook (.xlsx)</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv">Core 57 Table (.csv)</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54 Zebra + 3 SO) · XLSX</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54 Zebra + 3 SO) · CSV</a>
       </div>
     </details>
   </div>
@@ -126,8 +126,9 @@
           <h2 id="live-audit-title">Nine live TechDocs findings with inline 3-way diffs</h2>
         </div>
         <div class="diff-meta-row">
-          <span class="pill is-accent">9 findings</span>
-          <span class="pill is-ok">1 template → 50 pages</span>
+          <span class="pill is-ok">Live TechDocs Re-checked: Dec 25, 2026</span>
+          <span class="pill is-accent">9/9 still live</span>
+          <span class="pill is-accent">1 template → 50 pages</span>
           <span class="pill is-warn">5 need eng check</span>
         </div>
       </div>
@@ -167,22 +168,22 @@
         <p class="section-intro">Description prose and allowed-value list disagree identically across all 10 checked Enterprise Browser editions (1.4–5.6). Runtime behavior has not been tested on device.</p>
         <div class="table-wrap">
           <table class="editorial-table">
-            <thead><tr><th>Edition</th><th>Platform Scope</th><th>Description (value 1)</th><th>Allowed List (value 1)</th><th>Status</th><th>Source</th></tr></thead>
+            <thead><tr><th>Edition</th><th>Platform Scope</th><th>Description (value 1)</th><th>Allowed List (value 1)</th><th>Status &amp; Dec 25 Live</th><th>Source</th></tr></thead>
             <tbody id="eb-font-tbody"></tbody>
           </table>
         </div>
       </section>
 
       <section id="link-health-section" class="report-block" aria-labelledby="lh-title">
-        <p class="section-kicker">Dec 11 automated link-health ledger (Core 54)</p>
-        <h2 id="lh-title">Broken links, missing anchors, and bot-blocked forum URLs</h2>
-        <p class="section-intro">Transparent accounting of live URL checks: <strong>43</strong> TechDocs URLs returned HTTP <code>200</code> (<strong>37</strong> anchors found, <strong>5</strong> missing), <strong>2</strong> returned HTTP <code>404</code>, <strong>9</strong> were unchecked in the Dec 11 pass, and <strong>43</strong> forum links returned HTTP <code>403</code> to automated requests (archived Oct 26 excerpts remain available).</p>
+        <p class="section-kicker">Dec 11 baseline + Dec 25 live re-check (Core 54)</p>
+        <h2 id="lh-title">Broken links, archive redirect stubs, and bot-blocked forum URLs</h2>
+        <p class="section-intro">Historical Dec 11 pass: <strong>43</strong> TechDocs HTTP <code>200</code> (<strong>37</strong> anchors found, <strong>5</strong> missing), <strong>2</strong> HTTP <code>404</code>, <strong>9</strong> unchecked, <strong>43</strong> forum HTTP <code>403</code>. Fresh <strong>Dec 25, 2026</strong> re-check: <strong><code>mx/filemgr/#file-action</code> recovered (HTTP 200, anchor found)</strong>; <code>emdk-for-android/7-3/samples/barcode/</code> remains <strong>HTTP 404</strong> (live successors: <code>7-3/samples/</code> &amp; <code>latest/samples/barcode/</code>); <strong>7/9</strong> previously unchecked URLs are live <code>200</code> (<strong>2</strong> are Netlify archive stubs); all <strong>5/5</strong> missing anchors are JS-redirect stubs to <code>zebra-techdocs-archive.netlify.app</code>; sample <code>pilot50</code>/<code>title107</code> reachability: <strong>15/20</strong> live <code>200</code> + <strong>5</strong> archive stubs. <a href="/document-reader/live-techdocs-check-20261225.json">Raw Dec 25 JSON ↗</a>.</p>
         <div class="filter-bar">
           <div id="lh-filters" class="filter-row" role="group" aria-label="Filter link-health ledger"></div>
         </div>
         <div class="table-wrap">
           <table class="editorial-table">
-            <thead><tr><th>Case title</th><th>ID</th><th>Docs HTTP</th><th>Anchor</th><th>Forum</th><th>Source</th></tr></thead>
+            <thead><tr><th>Case title</th><th>ID</th><th>Dec 11 Docs</th><th>Dec 25 Live</th><th>Anchor</th><th>Forum</th><th>Source</th></tr></thead>
             <tbody id="lh-tbody"></tbody>
           </table>
         </div>
@@ -198,8 +199,8 @@
         <h2 tabindex="-1" id="case-review-title">Cases, ready-to-send replies, and vocabulary glossary</h2>
       </div>
       <div class="diff-meta-row">
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv">Core 57 CSV</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx">Core 57 XLSX</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54 Zebra + 3 SO) · CSV</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54 Zebra + 3 SO) · XLSX</a>
       </div>
     </div>
     <div class="subtabs" role="tablist" aria-label="Explorer sub-views">
@@ -210,14 +211,14 @@
     <div id="explorer-root"></div>
   </section>
 
-  <!-- TAB 4: EXTENSION (Optional Reusable Tool — v0.66.0) -->
+  <!-- TAB 4: EXTENSION (Optional Reusable Tool — v1.0.0) -->
   <div id="tab-panel-tool" class="portal-panel" role="tabpanel" aria-labelledby="tab-tool" hidden>
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Optional reusable browser assistant · Deliverable 2 · v0.66.0</p>
+          <p class="section-kicker">Optional reusable browser assistant · Deliverable 2 · v1.0.0</p>
           <h2 id="agent-progress-title">Turn this exact audit workflow into a browser assistant</h2>
-          <p class="section-intro">You do <strong>not</strong> need to install anything to read the findings in Tabs 1–3. For future forum audits, <strong>Zebra TechDocs Assistant v0.66.0</strong> runs entirely in Chrome or Firefox—zero server, zero database, human review before every reply or wording edit.</p>
+          <p class="section-intro">You do <strong>not</strong> need to install anything to read the findings in Tabs 1–3. For future forum audits, <strong>Zebra TechDocs Assistant v1.0.0</strong> runs entirely in Chrome or Firefox—zero server, zero database, human review before every reply or wording edit.</p>
           <div class="hero-actions">
             <a class="btn-primary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Open Extension Hub ↗</a>
             <a class="btn-secondary" href="https://github.com/1235357/zebra-public-site-archive/releases" target="_blank" rel="noopener noreferrer">Download CWS Package (ZIP) ↗</a>
@@ -234,8 +235,16 @@
       <div id="swarm-highlight-box" class="swarm-highlight"></div>
 
       <figure class="ext-video-card">
-        <video controls preload="metadata" playsinline poster="/document-reader/harness-console-topology.png" src="https://1235357.github.io/zebra-public-site-archive/extension/zebra-extension-v0.66.0-demo.mp4" aria-label="Zebra TechDocs Assistant v0.66.0 87-second narrated and captioned walkthrough video"></video>
-        <figcaption><strong>87s narrated &amp; captioned walkthrough (synthesized English voiceover):</strong> See the full v0.66.0 workflow—zero-database setup, CSV upload, 14-case Team Audit, Knowledge Map Quick Jump, inline wording edits, PDF brief, Patch Bundle, and Settings connection check. <a href="https://1235357.github.io/zebra-public-site-archive/extension/zebra-extension-v0.66.0-demo.mp4" target="_blank" rel="noopener noreferrer">Open / download MP4 (4.3 MB) ↗</a></figcaption>
+        <div id="demo-video-mount" class="demo-video-mount" data-video-src="https://1235357.github.io/zebra-public-site-archive/extension/zebra-extension-v1.0.0-demo.mp4" data-video-label="Zebra TechDocs Assistant v1.0.0 103-second narrated and captioned walkthrough video">
+          <button type="button" id="demo-video-play-btn" class="demo-video-poster-btn" aria-label="Play 103-second narrated walkthrough video">
+            <img src="/document-reader/demo-poster-v100.png" alt="Zebra TechDocs Assistant Knowledge Map preview frame" width="1280" height="720">
+            <span class="demo-video-play-pill" aria-hidden="true">
+              <span class="demo-video-play-tri">▶</span>
+              <span>Play 103s walkthrough</span>
+            </span>
+          </button>
+        </div>
+        <figcaption><strong>103s narrated &amp; captioned walkthrough (v1.0.0; synthesized English voiceover):</strong> See the full workflow—zero-database setup, CSV upload, 20-case Team Audit, Parallel Gantt timeline, Knowledge Map Quick Jump, inline wording edits, PDF brief, Patch Bundle, and Settings connection check. <a href="https://1235357.github.io/zebra-public-site-archive/extension/zebra-extension-v1.0.0-demo.mp4" target="_blank" rel="noopener noreferrer">Open / download MP4 (2.85 MB) ↗</a></figcaption>
       </figure>
 
       <details class="research-detail" id="ext-gallery-detail">
@@ -250,7 +259,7 @@
             <figcaption><strong>Report &amp; Replies export view:</strong> Review recurring writing rules, vocabulary mismatches, cited replies, and export 14-column CSV, Markdown patch bundle, or a 2-page PDF brief.</figcaption>
           </figure>
         </div>
-        <p class="muted-note">Historical Dec 6 silent prototype walkthrough (56s MP4 — does not depict v0.66.0 live features): <a href="https://github.com/1235357/zebra-public-site-archive/raw/refs/heads/main/FORGE_Actual_Browser_Demo_56s.mp4" target="_blank" rel="noopener noreferrer">Watch 56s MP4 ↗</a> · <a href="/document-reader/prospective-harness-workbook.xlsx" download>Historical 9-case workbook (.xlsx)</a> · <a href="/document-reader/prospective-harness-matrix.csv" download>Historical 9-case CSV</a></p>
+        <p class="muted-note">Historical Dec 6 silent prototype walkthrough (56s MP4 — does not depict v1.0.0 live features): <a href="https://github.com/1235357/zebra-public-site-archive/raw/refs/heads/main/FORGE_Actual_Browser_Demo_56s.mp4" target="_blank" rel="noopener noreferrer">Watch 56s MP4 ↗</a> · <a href="/document-reader/prospective-harness-workbook.xlsx" download>Historical 9-case workbook (.xlsx)</a> · <a href="/document-reader/prospective-harness-matrix.csv" download>Historical 9-case CSV</a></p>
       </details>
 
       <p class="archive-strip"><strong>Additional reference archives:</strong> <a href="/document-reader/coverage-review.html">Forum post screening coverage</a> · <a href="/document-reader/methods.html">Evidence methodology</a> · <a href="/document-reader/project-shift.html">ButtonBar1 50-module study</a> · <a href="https://github.com/1235357/zebra-public-site-archive" target="_blank" rel="noopener noreferrer">Public GitHub archive ↗</a> · <a href="/document-reader/Zebra_Final_Findings_20261207.pdf" download>Dec 7 report snapshot (4p PDF)</a> · <a href="/document-reader/Zebra_Integrated_Findings_20261130.pdf" download>Nov 30 preliminary draft (6p PDF)</a></p>
@@ -261,7 +270,7 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Oct 26 snapshot (691/3,603 TechDocs captured) · Hardware validation: NOT_RUN (0/57) · Outcome A/B: NOT_RUN · Dec 11 link check: 43 HTTP 200 · 2 HTTP 404 · 5 broken #anchors · 43 forum 403</span>
+  <span>Oct 26 snapshot (691/3,603 TechDocs captured) · Hardware validation: NOT_RUN (0/57) · Live TechDocs Re-checked: Dec 25, 2026 (9/9 findings still live · mx/filemgr recovered 200 · 15/20 sample live 200 + 5 archive stubs) · Dec 11 baseline: 43 HTTP 200, 2 HTTP 404, 5 missing anchors, 43 forum 403</span>
   <a href="/document-reader/methods.html">Methodology &amp; limits</a>
 </footer>
 
@@ -275,7 +284,7 @@
     </div>
   </div>
   <iframe id="pdf-modal-frame" class="modal-pdf-frame" title="Zebra Executive Brief 2-Page PDF preview"></iframe>
-  <p class="modal-pdf-note">Self-hosted Zebra_Executive_Brief_2p.pdf (2 pages &middot; 935 KB). If inline PDF preview is disabled in your browser, use &ldquo;Open in new tab&rdquo; or &ldquo;Download PDF&rdquo; above.</p>
+  <p class="modal-pdf-note">Self-hosted Zebra_Executive_Brief_2p.pdf (2 pages &middot; 950 KB). If inline PDF preview is disabled in your browser, use &ldquo;Open in new tab&rdquo; or &ldquo;Download PDF&rdquo; above.</p>
 </dialog>
 
 <dialog id="lightbox-modal" class="portal-modal" aria-labelledby="lightbox-title">

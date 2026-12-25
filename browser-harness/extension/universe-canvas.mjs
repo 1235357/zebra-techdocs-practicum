@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v0.66.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.0.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -1460,7 +1460,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   return api;
 }
 
-// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v0.66.0) ----------
+// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.0.0) ----------
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

@@ -642,6 +642,7 @@ html[data-paper="dark"] .btn-primary:hover { color: #121417; }
   color: var(--sheet);
   border-color: var(--ink);
 }
+.chip-btn.is-cohort[aria-disabled="true"] { cursor: default; }
 .chip-btn.is-cohort[aria-pressed="true"] {
   background: var(--accent-soft);
   color: var(--accent);
@@ -1035,9 +1036,10 @@ html[data-paper="dark"] .dot-clarity { background: #8ab0ff; }
   margin: 0.75rem 0 0;
   padding-top: 0.45rem;
   border-top: 1px solid var(--line-subtle);
-  font: 480 0.72rem/1.3 var(--font-mono);
+  font: 480 0.72rem/1.38 var(--font-mono);
   color: var(--muted);
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 #sky.is-theater {
@@ -1381,7 +1383,7 @@ html[data-paper="dark"] .check-card[data-pattern="clarity"] { border-top-color: 
   color: var(--ok);
   text-decoration: none;
   border-bottom: 1.5px solid var(--ok);
-  padding-inline: 0.12rem;
+  padding-inline: 0.04rem;
   border-radius: 2px;
 }
 .diff-content del {
@@ -1665,12 +1667,63 @@ html[data-paper="dark"] .check-card[data-pattern="clarity"] { border-top-color: 
   border-radius: var(--r-md);
   background: var(--elevated);
 }
-.ext-video-card video {
+.demo-video-mount {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  display: block;
   border-radius: var(--r-xs);
   border: 1px solid var(--line-subtle);
+  background: var(--surface);
+  overflow: hidden;
+}
+.demo-video-poster-btn {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  cursor: pointer;
+}
+.demo-video-poster-btn img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.demo-video-play-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.25rem;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent) 94%, transparent);
+  color: #fffefa;
+  border: 2px solid color-mix(in srgb, #fffefa 88%, transparent);
+  box-shadow: 0 12px 32px -8px rgba(18, 20, 23, 0.45);
+  font: 620 0.96rem/1 var(--font-reading);
+  transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.demo-video-poster-btn:hover .demo-video-play-pill {
+  transform: translate(-50%, -50%) scale(1.04);
+  background: var(--accent-deep);
+}
+.demo-video-play-tri {
+  font-size: 0.85em;
+  line-height: 1;
+}
+.ext-video-card video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border: 0;
   background: var(--surface);
 }
 .ext-video-card figcaption {

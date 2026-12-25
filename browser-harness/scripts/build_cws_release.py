@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v0.66.0).
+Zebra TechDocs Assistant (v1.0.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (regenerated in Variant A Qingzhi 2.0 palette when preserve_icons=False):
@@ -15,8 +15,8 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha — View 4 Summary & Charts)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha — View 5 Split Diff Cases)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v0.66.0-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
-   - techdocs-research-harness-v0.66.0-firefox.zip (--firefox, exact 61 entries, preserves SHA256SUMS unless --write-sums)
+   - techdocs-research-harness-v1.0.0-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
+   - techdocs-research-harness-v1.0.0-firefox.zip (--firefox, exact 61 entries, dual-entry SHA256SUMS when built together)
      (Strict HTTPS-only optional_host_permissions & CSP with font-src 'self', default_locale 'en',
       zero localhost/192.168/HTTP dev hosts; defaults cleanly to No AI Key / Google Gemini / OpenAI)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -70,7 +70,7 @@ BANNED_NEON_HEXES = (
     b"#eff6ff",
     b"#172554",
 )
-VERSION = "0.66.0"
+VERSION = "1.0.0"
 
 
 def must_sub(
@@ -805,6 +805,15 @@ def validate_firefox_archive(zip_path: pathlib.Path, version: str):
             raise ValueError("Firefox _execute_action description must be '__MSG_actionTitle__'.")
 
 
+def _write_sha256sums(out_dir: pathlib.Path, zip_paths: list[pathlib.Path]) -> None:
+    lines = []
+    for zp in sorted((p for p in zip_paths if p and p.is_file()), key=lambda p: p.name):
+        digest = hashlib.sha256(zp.read_bytes()).hexdigest()
+        lines.append(f"{digest}  {zp.name}")
+    if lines:
+        (out_dir / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
+
+
 def _package_target_zip(
     *,
     target: str,
@@ -893,7 +902,12 @@ def _package_target_zip(
 
     digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
     if write_sums:
-        (out_dir / "SHA256SUMS").write_text(f"{digest}  {zip_path.name}\n", encoding="ascii", newline="\n")
+        ff_sibling = out_dir / f"techdocs-research-harness-v{VERSION}-firefox.zip"
+        cws_sibling = out_dir / f"techdocs-research-harness-v{VERSION}-cws.zip"
+        targets_for_sums = [p for p in (cws_sibling, ff_sibling) if p.is_file()]
+        if zip_path not in targets_for_sums:
+            targets_for_sums.append(zip_path)
+        _write_sha256sums(out_dir, targets_for_sums)
     size_kb = zip_path.stat().st_size / 1024
     label = "CWS Pure" if target == "cws" else "Firefox MV3"
     print(f"[2/4] Built deterministic {label} zip: {zip_path.name} ({len(runtime_files)} files, {size_kb:.1f} KB, sha256={digest[:16]}...)")
@@ -1172,7 +1186,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v0.66.0 CWS Pure zip.",
+        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v1.0.0 CWS Pure zip.",
     )
     parser.add_argument(
         "--output-dir",
@@ -1204,8 +1218,10 @@ def main():
         return
 
     if args.cws_pure and args.firefox:
-        cws_zip = package_cws_zip(output_dir=args.output_dir, write_sums=True)
-        ff_zip = package_firefox_zip(output_dir=args.output_dir, write_sums=args.write_sums)
+        out_dir = (args.output_dir or CWS_DIR).resolve()
+        cws_zip = package_cws_zip(output_dir=out_dir, write_sums=False)
+        ff_zip = package_firefox_zip(output_dir=out_dir, write_sums=False)
+        _write_sha256sums(out_dir, [cws_zip, ff_zip])
         print(str(cws_zip))
         print(str(ff_zip))
         return
