@@ -17,7 +17,7 @@
   "backend/__init__.py": "0c634a41d717c9657fc56b91ed7354043aa4df60e3e9ea1603dfefb521f3ea84",
   "backend/app.py": "d376dc4a19999fa2f386b0951fabd947bbc780e40673da2d8fa1d5ecae831a5e",
   "backend/contracts.py": "bf44d3819398b41e7088ad182ed2ce1acdc9087aeeda289bf1754f90f1ba7c4b",
-  "backend/document_reader.py": "fefa5a5542d6e3459d03369ea56706307390d0820d77a64a3702b5f5204b5968",
+  "backend/document_reader.py": "6284b62ec8c948b5b671a1215f9499ab0fd1a3b5b3b0357fa525f62f847bc3f8",
   "backend/evidence.py": "26dc2387e1f7efdb957bb329ab44af329599f02ea886159e56c506486e50d601",
   "backend/forum_case.py": "1b5e738ee56bfe7420899fca125cf8f29492570cba4552dc5d2fa395ec3affff",
   "backend/mobile_evidence.py": "fc56ca439bbb1827bf1b4130615e793dc416f7e539e539c5ea49548cf742f81e",

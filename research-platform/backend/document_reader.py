@@ -147,6 +147,8 @@ FILES += (
     ("/document-reader/AtkinsonHyperlegibleMono-Variable.woff2", "AtkinsonHyperlegibleMono-Variable.woff2", "font/woff2"),
     ("/document-reader/corpus-v2.json", "corpus-v2.json", "application/json"),
     ("/document-reader/corpus-v2-summary.json", "corpus-v2-summary.json", "application/json"),
+    ("/document-reader/live-techdocs-check-20261225.json", "live-techdocs-check-20261225.json", "application/json"),
+    ("/document-reader/demo-poster-v100.png", "demo-poster-v100.png", "image/png"),
     ("/document-reader/Zebra_Executive_Brief_2p.pdf", "Zebra_Executive_Brief_2p.pdf", "application/pdf"),
     ("/document-reader/portal-v2.js", "portal-v2.js", "application/javascript"),
     ("/document-reader/knowledge-universe.js", "knowledge-universe.js", "application/javascript"),
@@ -165,7 +167,7 @@ def attach_public_reader(assets):
     fd = None
     try:
         fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 512 * 1024 if name == 'ehs8-settings/assets/settings-scope.png' and media == "image/png" else 2 * 1024 * 1024 if name == 'Zebra_Executive_Brief_2p.pdf' else 1024 * 1024 if name in ('Zebra_Final_Findings_20261207.pdf', 'harness-console-topology.png', 'harness-analytics-outcome-b.png', 'corpus-v2.json') else 512 * 1024 if name in ('index.html', 'portal-v2.js', 'knowledge-universe.js') else 256 * 1024))), media)
+        loaded = {route: (_read_original_file(fd, name.split("/"), (1024 * 1024 if name in ('stagenow-wifi511/clean.html', 'stagenow-wifi511/index.html', 'stagenow-wifi511/original.html') else 2 * 1024 * 1024 if name.startswith("emdk-setup9/assets/") else (4 * 1024 * 1024 if name.startswith("ehs28-") and media == "image/png" else 400 * 1024 if name == 'emdk73-barcode/assets/Barcode_data-review.png' and media == "image/png" else 512 * 1024 if name == 'ehs8-settings/assets/settings-scope.png' and media == "image/png" else 2 * 1024 * 1024 if name == 'Zebra_Executive_Brief_2p.pdf' else 1024 * 1024 if name in ('Zebra_Final_Findings_20261207.pdf', 'harness-console-topology.png', 'harness-analytics-outcome-b.png', 'corpus-v2.json', 'demo-poster-v100.png') else 512 * 1024 if name in ('index.html', 'portal-v2.js', 'knowledge-universe.js') else 256 * 1024))), media)
                   for route, name, media in FILES}
     except (OSError, ValueError) as exc:
         raise StartupError("Public reader assets unavailable") from exc
