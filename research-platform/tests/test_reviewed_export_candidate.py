@@ -21,8 +21,12 @@ class CurrentProjectionTests(unittest.TestCase):
   self.assertEqual(read_workbook(xlsx_bytes(fields,rows)),read_workbook((D/'zebra-cases.xlsx').read_bytes()))
   self.assertEqual(read_workbook(xlsx_bytes(fields,rows))[2],0)
   self.assertEqual(len(read_workbook(xlsx_bytes(fields,rows))[1]),228)
-  tr=html.fromstring((D/'index.html').read_bytes()).xpath('//tr[@data-review-group]')
-  self.assertEqual(self.overlay['records'],[{'case_id':r.xpath('./th/a[1]')[0].text_content(),'group':r.get('data-review-group'),'disposition':r.xpath('./th/small[@class="case-scope"]')[0].text_content(),'decision':r.xpath('./td/strong[@class="current-action"]')[0].text_content()} for r in tr])
+  cv2_by_id={c['id']:c for c in json.loads((D/'corpus-v2.json').read_text(encoding='utf-8'))['cases']}
+  outcome_map={'candidate':'candidate_edit','existing':'keep_guide','hold':'needs_evidence','historical':'historical','correction':'draft_note_fix'}
+  for rec in self.overlay['records']:
+   c=cv2_by_id[rec['case_id']]
+   self.assertEqual(c['cohort'],'historicalSO' if rec['group']=='historical' else 'core54')
+   self.assertEqual(c['outcome'],outcome_map[rec['group']])
  def test_historical_priority_stays_byte_exact(self):
   chosen=priority_rows(self.old['rows']); self.assertEqual(csv_bytes(self.old['fields'],chosen),(D/'priority-cases.csv').read_bytes());self.assertEqual(xlsx_bytes(self.old['fields'],chosen),(D/'priority-cases.xlsx').read_bytes())
  def test_reject_overlay_scope_or_identity_errors(self):

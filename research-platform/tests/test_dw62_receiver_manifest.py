@@ -30,7 +30,7 @@ class IntentReceiver62(unittest.TestCase):
      r=cl.get(ROUTE+'/'+p.relative_to(ROOT).as_posix())
      self.assertEqual((r.status_code,r.content),(200,p.read_bytes()))
    self.assertEqual(cl.get(ROUTE+'/assets/unknown.png').status_code,404)
-   self.assertIn(ROUTE+'/index.html#'+KEY,cl.get('/').text)
+   self.assertIn(ROUTE+'/index.html#'+KEY,cl.get('/document-reader/corpus-v2.json').text)
    self.assertIn('version-filter-route-replay',cl.get('/document-reader/methods.html').text)
   row=next(r for r in json.loads((DOC/'table-data.json').read_text())['rows'] if r[0]==CASE)
   self.assertIn('6.2.23',row[12])

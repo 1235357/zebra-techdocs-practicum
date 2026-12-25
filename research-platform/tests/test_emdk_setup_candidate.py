@@ -13,9 +13,11 @@ class EmdkCandidate(unittest.TestCase):
   with TestClient(create_vercel_app(settings)) as c:
    home=c.get('/')
    self.assertEqual(home.status_code,200)
-   rows=parse_html.fromstring(home.content).xpath('//tr[@data-review-group]/th[@scope="row"]/a[1]')
-   self.assertEqual(sum(a.text_content()=='ZF-87952b19266547c4' for a in rows),1)
-   self.assertIn(prefix+'index.html#package-version',home.text)
+   corpus=c.get('/document-reader/corpus-v2.json')
+   self.assertEqual(corpus.status_code,200)
+   matches=[x for x in corpus.json()['cases'] if x['id']=='ZF-87952b19266547c4']
+   self.assertEqual(len(matches),1)
+   self.assertEqual(matches[0]['revisionUrl'],prefix+'index.html#package-version')
    for p in directory.rglob('*'):
     if not p.is_file(): continue
     r=c.get(prefix+p.relative_to(directory).as_posix())

@@ -29,4 +29,4 @@ class EB33FeaturedemoTest(unittest.TestCase):
     if f.is_file():
      r=c.get('/document-reader/eb33-featuredemo/'+f.relative_to(DOC).as_posix()); self.assertEqual((r.status_code,r.content),(200,f.read_bytes()))
    self.assertEqual(c.get('/document-reader/dw82-gs1-intent/clean.html').status_code,200)
-   self.assertIn('/document-reader/eb33-featuredemo/index.html#enable-versus-start',c.get('/').text)
+   self.assertIn('/document-reader/eb33-featuredemo/index.html#enable-versus-start',c.get('/document-reader/corpus-v2.json').text)

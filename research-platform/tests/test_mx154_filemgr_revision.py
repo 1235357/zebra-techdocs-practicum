@@ -40,7 +40,7 @@ class FileMgrSFTPTests(unittest.TestCase):
             self.assertEqual(client.get(TARGET+'/assets/unknown.png').status_code,404)
             self.assertEqual(client.get('/document-reader/dw113-launcher/assets/dw-profile-diagram.png').status_code,200)
             self.assertIn('version-filter-route-replay',client.get('/document-reader/methods.html').text)
-            self.assertIn(TARGET+'/index.html#'+KEY,client.get('/').text)
+            self.assertIn(TARGET+'/index.html#'+KEY,client.get('/document-reader/corpus-v2.json').text)
         row=next(r for r in json.loads((DOC/'table-data.json').read_text())['rows'] if r[0]==CASE)
         self.assertEqual(row[0],CASE)
         self.assertIn(TARGET+'/index.html#'+KEY,row[9])

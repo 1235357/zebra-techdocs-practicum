@@ -47,8 +47,11 @@ class Tc78ReviewTests(unittest.TestCase):
   with TestClient(create_vercel_app(MAIN)) as c:
    home=c.get('/')
    self.assertEqual(home.status_code,200)
-   self.assertEqual(home.text.count('ZF-f88b249a64e3860e'),1)
-   self.assertIn(PFX+'index.html#'+EDIT,home.text)
+   corpus=c.get('/document-reader/corpus-v2.json')
+   self.assertEqual(corpus.status_code,200)
+   matches=[x for x in corpus.json()['cases'] if x['id']=='ZF-f88b249a64e3860e']
+   self.assertEqual(len(matches),1)
+   self.assertEqual(matches[0]['revisionUrl'],PFX+'index.html#'+EDIT)
    for f in files:
     route=PFX+f.relative_to(DIR).as_posix()
     res=c.get(route)

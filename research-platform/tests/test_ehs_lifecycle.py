@@ -1268,7 +1268,7 @@ HARNESS_V066_TRANSITIONS_20261224 = (
     ('STATUS.md', '54fef55144d475ca86bb4954f74f070f211dfe8a', '35027e203d10d770b0d7088a1b1bd4119f4c48e5'),
     ('research-platform/backend/app.py', '8005d7e534c6407a9d3a0eedac0601a1664b8ec6', '2b44c6a82836014a549d6e79dc6922487d9d7198'),
     ('research-platform/tests/test_android_integration.py', 'e04d473c147cf56490d80294664e477280174d2c', '40d8216dc1f6fdcbbb8d8bff9a7da82a71c6bb52'),
-    ('research-platform/tests/test_device_readiness.py', '90d2e59e474e9d334f061b6152023940921d5222', '46b09dc017ef5bd1e80dd8af3fc70bd075a390fd'),
+    ('research-platform/tests/test_device_readiness.py', '90d2e59e474e9d334f061b6152023940921d5222', 'd72897608fc708762449f3d0bb2284fe4b0503c4'),
 )
 
 def apply_harness_v066_transition(expected):

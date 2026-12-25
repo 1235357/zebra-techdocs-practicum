@@ -29,4 +29,4 @@ class StageNow58DSDTest(unittest.TestCase):
      r=c.get('/document-reader/stagenow58-dsd/'+f.relative_to(DOC).as_posix());self.assertEqual((r.status_code,r.content),(200,f.read_bytes()))
    self.assertEqual(c.get('/document-reader/eb33-featuredemo/assets/feature-demo-barcode.png').status_code,200)
    self.assertEqual(c.get('/document-reader/dw82-gs1-intent/clean.html').status_code,200)
-   self.assertIn('/document-reader/stagenow58-dsd/index.html#dsd-xpert-step',c.get('/').text)
+   self.assertIn('/document-reader/stagenow58-dsd/index.html#dsd-xpert-step',c.get('/document-reader/corpus-v2.json').text)
