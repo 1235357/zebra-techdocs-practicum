@@ -23,6 +23,7 @@ import {
   extractPublicZebraUrlsFromText,
 } from '../extension/console-ui.mjs';
 import { cloneBuiltinShowcaseRun } from '../extension/showcase-run.mjs';
+import { lintOfficialGuideText } from '../extension/doc-linter.mjs';
 import {
   buildSwarmViewSummary,
   forkSwarmFromCheckpoint,
@@ -306,4 +307,31 @@ test('v1.0.1 P1-4, P1-8, P1-11, P2-1, P2-5 & recorded summary consistency', () =
   const rec = cloneRecordedSwarmBundle();
   assert.equal(/5 need info/i.test(JSON.stringify(rec)), false, 'No stale 5 need info in recorded bundle');
   assert.equal(STUDIO_VERSION, '1.0.1');
+});
+
+test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflicts (checksRun===8), Members Simple View scrubs action=/reason=, and Settings deduplicates check button', async () => {
+  const res = lintOfficialGuideText({
+    url: 'https://techdocs.zebra.com/stagenow/latest/csp/file/',
+    title: 'File Manager - TechDocs',
+    rawHtml: '<header><<<<<<< HEAD\n=======\n>>>>>>> 02dae315830b971ac8f78a902c76e9804c7e72ea About</header><main><p>File Manager guide.</p></main>',
+    bodyText: 'File Manager guide.',
+    hasHtmlSource: true,
+  });
+  assert.equal(res.checksRun, 8, 'Linter keeps exact 8-rule contract');
+  assert.ok(
+    res.findings.some((f) => f.ruleId === 'edition-banner-mismatch' && /merge-conflict/i.test(f.title) && f.severity === 'HIGH'),
+    'Zero-key linter catches raw <<<<<<< HEAD merge-conflict markers as HIGH'
+  );
+
+  const memberClean = formatSwarmDisplayText(
+    '@verifier-1 #review Enterprise Browser CC600 scanner: action=INSUFFICIENT, reason="maintained first check AI suggestion"',
+    { raw: false }
+  );
+  assert.equal(/action=|reason=|INSUFFICIENT|maintained first check/i.test(memberClean), false, `Member preview leaked protocol syntax: ${memberClean}`);
+  assert.match(memberClean, /needs device info/i);
+
+  const html = await fs.readFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension/harness.html'), 'utf8');
+  const detailsStart = html.indexOf('id="details-custom-endpoint"');
+  const diagBtn = html.indexOf('id="btn-run-connection-check"');
+  assert.ok(detailsStart > 0 && diagBtn > detailsStart, 'Endpoint diagnostics button sits neatly inside Advanced disclosure, avoiding duplicate Test Connection buttons');
 });

@@ -459,10 +459,10 @@ export function extractLintInputFromHtml(html, url = '', docOrOptions = {}) {
       ? parserDoc.defaultView.DOMParser
       : null;
 
-  if (domParserCtor) {
-    return extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck);
-  }
-  return extractUsingRegex(cleanedHtml, url, archiveCheck);
+  const extracted = domParserCtor
+    ? extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck)
+    : extractUsingRegex(cleanedHtml, url, archiveCheck);
+  return { ...extracted, rawHtml: String(html || '') };
 }
 
 export function lintOfficialGuideText({
@@ -475,6 +475,7 @@ export function lintOfficialGuideText({
   bannerEdition = '',
   archiveCheck = null,
   hasHtmlSource = false,
+  rawHtml = '',
 } = {}) {
   const cleanUrl = String(url || '').trim();
   const cleanTitle = normalizeWhitespace(title);
@@ -571,6 +572,22 @@ export function lintOfficialGuideText({
       `The page address specifies version ${urlEdition}, while the visible title or banner shows version ${headingEdition}. Readers may copy instructions meant for the wrong release.`,
       `Address version ${urlEdition} vs visible label "${visibleEditionSource}"`,
       'Verify which product version this page documents and align both the visible banner heading and the version folder in the page address.'
+    );
+  }
+
+  // Rule 2b: raw Git merge-conflict markers in published HTML/banner (HIGH; keeps checksRun === 8)
+  const rawConflictSource = `${String(rawHtml || '')}\n${fullBody}`;
+  const rawHeadMatches = rawConflictSource.match(/<<<<<<< HEAD|&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD/g) || [];
+  if (rawHeadMatches.length > 0) {
+    const tailHashMatch = rawConflictSource.match(/(?:>>>>>>>|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)\s*([0-9a-f]{7,40})/);
+    const commitHint = tailHashMatch ? ` (commit ${tailHashMatch[1].slice(0, 8)})` : '';
+    pushFinding(
+      'edition-banner-mismatch',
+      'HIGH',
+      'Unresolved Git merge-conflict markers found in published guide HTML',
+      `Detected ${rawHeadMatches.length} raw "<<<<<<< HEAD" merge-conflict marker${rawHeadMatches.length === 1 ? '' : 's'}${commitHint} rendered in this page. Navigation and version headers may display duplicate or conflicting releases.`,
+      `<<<<<<< HEAD (${rawHeadMatches.length} marker${rawHeadMatches.length === 1 ? '' : 's'}${commitHint})`,
+      'Resolve the Git conflict in the shared header or page source template and add a CI pre-publish check that blocks builds containing "<<<<<<< HEAD".'
     );
   }
 

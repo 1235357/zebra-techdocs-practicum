@@ -1890,8 +1890,8 @@
   /* Board Tab (Unboxed Hairline Posts) */
   .swarm-board-toolbar { display: flex; flex-direction: column; gap: 8px; }
   .swarm-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .swarm-filter-selects { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .swarm-search-wrap { display: flex; align-items: center; gap: 4px; flex: 1 1 200px; min-inline-size: 180px; }
+  .swarm-filter-selects { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 1 auto; }
+  .swarm-search-wrap { display: flex; align-items: center; gap: 4px; flex: 1 1 180px; min-inline-size: 160px; }
 
   .swarm-search-input {
     inline-size: 100%;
@@ -1912,7 +1912,7 @@
     background-color: var(--swarm-elevated);
     color: var(--ink);
     font-size: 0.8rem;
-    max-inline-size: 100%;
+    max-inline-size: 168px;
   }
 
   .swarm-expand-btn { align-self: flex-start; color: var(--swarm-brand); text-decoration: underline; }

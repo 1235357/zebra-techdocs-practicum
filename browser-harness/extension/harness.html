@@ -688,7 +688,6 @@
               <div class="btn-row">
                 <button id="btn-save-provider" class="btn-primary" type="button">Save Connection</button>
                 <button id="btn-probe-provider" type="button">Test Connection</button>
-                <button id="btn-run-connection-check" type="button">Run Connection Check</button>
               </div>
 
               <div id="provider-alert" class="alert-box alert-ok">Offline Quick Guide Check is ready ($0/month). Choose Google Gemini or OpenAI above to run full AI audits.</div>
@@ -697,6 +696,9 @@
               <details id="details-custom-endpoint" class="advanced-details">
                 <summary>Academic / Custom Server URL</summary>
                 <div class="advanced-details-body">
+                  <div class="btn-row">
+                    <button id="btn-run-connection-check" class="btn-sm" type="button">Run Endpoint Diagnostics</button>
+                  </div>
                   <div class="field-group">
                     <label class="field-label" for="select-academic-preset">Academic or Custom Preset</label>
                     <select id="select-academic-preset">

@@ -276,5 +276,29 @@
       }
     ],
     "frozenNewsNote": "https://techdocs.zebra.com/news/ still carries a 2023 copyright footer while newer 2026 pages disclose AI-assisted content or images."
+  },
+  "liveApiAndPrereqSweep": {
+    "checkedAt": "2026-12-26",
+    "dataWedge15ApiPagesChecked": 42,
+    "highlights": [
+      {
+        "product": "DataWedge 15.0 (and /latest/)",
+        "page": "Set Ignore Disabled Profiles",
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setignoredisabledprofiles/",
+        "finding": "Copied active-profile return sentence ('Returns a String of the name of the active DataWedge Profile') under #returnvalues on a SET command (same copy-paste template error as Get Scanner Status)."
+      },
+      {
+        "product": "DataWedge 15.0",
+        "page": "Get Disabled App List & Enumerate Workflows",
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/getdisabledapplist/",
+        "finding": "Return Values prose mixes 'String array' notation with ArrayList<Bundle> / ArrayList<String> sample code (confirming the container-type pattern repeats across DataWedge 15.0 APIs)."
+      },
+      {
+        "product": "EMDK for MAUI / Xamarin 11.2 (and /latest/)",
+        "page": "EMDK Setup (NuGet)",
+        "url": "https://techdocs.zebra.com/emdk-for-xamarin/11-2/guide/nuget/",
+        "finding": "Current 11.2 .NET MAUI setup page still lists Windows 7, Visual Studio 2017/2019, and JDK v8u44 prerequisites (/latest/guide/nuget/ also exposes 3 raw <<<<<<< HEAD markers)."
+      }
+    ]
   }
 }

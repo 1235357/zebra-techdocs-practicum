@@ -1038,6 +1038,19 @@
           el('td', null, isSafeUrl(v.url) ? el('a', { className: 'nowrap-link', href: v.url, target: '_blank', rel: 'noopener noreferrer', text: 'Open ↗' }) : '—')
         ));
       });
+      var apiSweep = lb.liveApiAndPrereqSweep || null;
+      var apiSweepDetails = apiSweep && Array.isArray(apiSweep.highlights) && apiSweep.highlights.length
+        ? el('details', { className: 'live-versions-details' },
+            el('summary', { text: 'Additional Dec 26 live checks: ' + (apiSweep.dataWedge15ApiPagesChecked || 42) + ' DataWedge 15.0 API pages & EMDK-MAUI 11.2 prerequisites (' + apiSweep.highlights.length + ' findings)' }),
+            el('ul', { className: 'live-hygiene-list' }, apiSweep.highlights.map(function (h) {
+              return el('li', null,
+                el('strong', { text: h.product + ' · ' + h.page + ': ' }),
+                h.finding + ' ',
+                isSafeUrl(h.url) ? el('a', { className: 'nowrap-link', href: h.url, target: '_blank', rel: 'noopener noreferrer', text: 'Open ↗' }) : null
+              );
+            }))
+          )
+        : null;
       tab2Mount.replaceChildren(
         el('aside', { className: 'live-hygiene-alert', 'aria-labelledby': 'live-hygiene-title' },
           el('div', { className: 'live-hygiene-head' },
@@ -1048,6 +1061,7 @@
           el('div', { className: 'live-conflict-grid' }, prodTiles),
           el('p', { className: 'live-hygiene-sub', text: 'Also confirmed HTTP 404 (' + broken.length + ' utility routes):' }),
           el('ul', { className: 'live-hygiene-list' }, brokenItems),
+          apiSweepDetails,
           el('details', { className: 'live-versions-details' },
             el('summary', { text: 'Latest published TechDocs versions verified Dec 26, 2026 (' + versions.length + ' products)' }),
             el('div', { className: 'table-wrap' },
