@@ -643,7 +643,7 @@
     svg.appendChild(txt(344, 137, '• 19/54 missing verification step', { size: 11.2, fill: c.body }));
     svg.appendChild(txt(344, 156, '• Edition / NuGet / 404 drift', { size: 11.2, fill: c.body }));
     svg.appendChild(txt(344, 175, '• ' + missPct + '% posts lack OS/device/SDK', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 194, 'Prevent once · Leave clear docs alone', { mono: true, size: 9.8, weight: 600, fill: c.accent }));
+    svg.appendChild(txt(344, 194, 'Prevent once · Leave clear docs alone', { mono: true, size: 8.8, weight: 600, fill: c.accent }));
 
     svg.appendChild(svgEl('path', { d: 'M574 104 C 602 104, 602 78, 634 78', fill: 'none', stroke: c.accent, 'stroke-width': 2 }));
     svg.appendChild(svgEl('path', { d: 'M574 152 C 602 152, 602 178, 634 178', fill: 'none', stroke: c.ok, 'stroke-width': 2 }));
@@ -1761,7 +1761,10 @@
       if (explorerState.product !== 'all' && fam !== explorerState.product && (c.productFamily || c.product) !== explorerState.product) return false;
       if (q) {
         var hay = (c.id + ' ' + c.title + ' ' + fam + ' ' + c.product + ' ' + (c.edition || '') + ' ' + (c.plainCause || '') + ' ' + (c.suggestedAction || '') + ' ' + (c.matchedDocsTitle || '')).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        var tokens = q.split(/\s+/).filter(Boolean);
+        for (var ti = 0; ti < tokens.length; ti++) {
+          if (hay.indexOf(tokens[ti]) === -1) return false;
+        }
       }
       return true;
     });
@@ -2226,7 +2229,8 @@
         var gq = explorerState.glossaryQuery.trim().toLowerCase();
         var items = (corpus.vocabGlossary || []).filter(function (g) {
           if (!gq) return true;
-          return (g.devTerm + ' ' + g.officialTerm + ' ' + g.product + ' ' + g.edition + ' ' + g.issueType).toLowerCase().indexOf(gq) !== -1;
+          var ghay = (g.devTerm + ' ' + g.officialTerm + ' ' + g.product + ' ' + g.edition + ' ' + g.issueType).toLowerCase();
+          return gq.split(/\s+/).filter(Boolean).every(function (t) { return ghay.indexOf(t) !== -1; });
         });
         gTableBody.replaceChildren();
         items.forEach(function (g) {
