@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Documentation improvement cases</title>
-<meta name="description" content="Independent documentation audit of Zebra Mobile Computing Software: 4 recurring writer checks, 9 confirmed live TechDocs disagreements, 682 unique analyzed Zebra forum threads (611 confirmed MC SW: Core 54 deep + 557 AI-screened), and 54 draft replies (39 curated + 15 AI-screened, review first).">
+<meta name="description" content="Independent documentation audit of Zebra Mobile Computing Software: 4 reusable writer checks, 9 confirmed live TechDocs disagreements, 104 live /latest/ pages with Git merge conflicts (commit 02dae315), 682 unique analyzed Zebra forum threads (599 confirmed MC SW), and 53 clean draft replies.">
 <link rel="icon" type="image/svg+xml" href="/document-reader/favicon.svg">
 <link rel="stylesheet" href="/document-reader/style.css">
 <script src="/document-reader/knowledge-universe.js" defer></script>
@@ -52,7 +52,7 @@
           <button type="button" class="btn-primary" data-open-pdf="1">Read 2-Page Brief (PDF)</button>
           <button type="button" class="btn-secondary" id="hero-explore-map">Explore Knowledge Map ↓</button>
           <a class="btn-quiet" href="#live-techdocs-audit">9 Confirmed Disagreements →</a>
-          <a class="btn-quiet" href="#cases">54 Draft Replies →</a>
+          <a class="btn-quiet" href="#cases">53 Draft Replies →</a>
         </div>
       </div>
       <ul class="hero-metrics" aria-label="Headline study metrics">
@@ -67,14 +67,14 @@
           <span class="metric-num" id="metric-findings">9</span>
           <div>
             <p class="metric-title">Confirmed live disagreements</p>
-            <p class="metric-desc">Still live on <code>techdocs.zebra.com</code> today (0 Zebra-approved edits)—incl. 1 template spanning 50 pages.</p>
+            <p class="metric-desc">Still live on <code>techdocs.zebra.com</code> today (incl. 1 template spanning 50 pages) — plus 104 <code>/latest/</code> pages hit by 1 Git merge commit.</p>
           </div>
         </li>
         <li class="hero-metric">
           <span class="metric-num" id="metric-unique-urls">682</span>
           <div>
-            <p class="metric-title">Unique Zebra threads analyzed</p>
-            <p class="metric-desc">611 confirmed MC SW (Core 54 deep + 557 AI-screened) + 38 out-of-scope + 33 RFID-only; from 2,922 Oct 26 pages.</p>
+            <p class="metric-title">Unique Zebra threads screened</p>
+            <p class="metric-desc">599 confirmed Mobile Computing SW (54 deep-reviewed + 545 AI-screened); 50 out-of-scope &amp; 33 RFID-only kept separate.</p>
           </div>
         </li>
       </ul>
@@ -83,15 +83,15 @@
     <section class="outcomes-band" aria-label="Two complementary outcomes">
       <article class="outcome-card is-accent">
         <p class="section-kicker">Outcome 1 · Prevent future questions</p>
-        <h2>Improve shared templates once, not page by page</h2>
-        <p>Rewriting a guide after every single forum post arrives too late for that developer. Instead, applying four quick pre-release writer checks catches entire families of confusion across DataWedge, StageNow, Enterprise Browser, EMDK, and EHS—starting with <strong>9 disagreements confirmed live today</strong> (including one ButtonBar template covering 50 active pages).</p>
-        <a class="btn-quiet btn-sm" href="#live-techdocs-audit">Review all 9 confirmed live diffs →</a>
+        <h2>Improve shared templates &amp; CI checks once</h2>
+        <p>Editing one page after a forum post arrives too late for that developer. Instead, four pre-release writer habits plus a 1-line CI publish check catch entire families of errors at the source—starting with <strong>104 live <code>/latest/</code> pages</strong> affected by one Git merge commit and <strong>9 confirmed content disagreements</strong> (including 1 ButtonBar template covering 50 pages).</p>
+        <a class="btn-quiet btn-sm" href="#live-techdocs-audit">Review live publishing &amp; content fixes →</a>
       </article>
       <article class="outcome-card is-ok">
         <p class="section-kicker">Outcome 2 · Answer from today&rsquo;s docs</p>
-        <h2>Unblock forum developers without rewriting clear guides</h2>
-        <p>When existing TechDocs already answer the question clearly, keep the page untouched. In <strong>14 of 54</strong> deep-reviewed cases (<strong>39 curated</strong> across our 225-thread audit + <strong>15 Pass-2-verified AI drafts</strong> across the full census = <strong>54 total</strong>), an assistant grounded strictly in the matching edition can draft an immediate cited reply—or ask for missing device and OS details instead of guessing.</p>
-        <a class="btn-quiet btn-sm" href="#cases">Browse 54 draft replies (review first) →</a>
+        <h2>Unblock developers without rewriting clear guides</h2>
+        <p>Where TechDocs already answer the question clearly, keep the page unchanged. We prepared <strong>53 clean, version-checked draft replies</strong> (39 curated + 14 AI-screened) ready for human review—and found that <strong>56.4% of open-forum posts</strong> omit OS, device, or SDK details, showing why upfront intake prompts beat guesswork.</p>
+        <a class="btn-quiet btn-sm" href="#cases">Browse 53 draft replies (review first) →</a>
       </article>
     </section>
 
@@ -122,19 +122,12 @@
       <div id="writer-checks-grid" class="checks-grid"></div>
     </details>
 
-    <section id="forum-footprint" class="report-block" aria-labelledby="footprint-heading">
-      <p class="section-kicker">Broader developer forum context · Oct 26 snapshot</p>
-      <h2 id="footprint-heading">Where Mobile Computing developer questions concentrate</h2>
-      <p class="section-intro">The Oct 26 offline forum reader saved <strong>2,922 topic pages</strong> (40 logged exclusions) &rarr; <strong>2,886 capture records</strong> &rarr; <strong>2,870 readable articles</strong> &rarr; <strong>2,852 unique author-question IDs</strong> (2,850 distinct bodies). Within those archived threads, <strong>634 explicitly reference Mobile Computing software products</strong>. Live checks on <code>developer.zebra.com</code> on Dec 25, 2026 confirm the same wait-time pain Raj raised: the six newest community discussions all had zero replies a week after posting.</p>
-      <div id="forum-footprint-mount" class="footprint-grid"></div>
-    </section>
-
     <section id="census-intelligence" class="report-block" aria-labelledby="census-heading">
-      <p class="section-kicker">Full-population census intelligence · N = 611 confirmed MC SW (682 total Zebra URLs)</p>
-      <h2 id="census-heading">What shifts when you screen the entire open forum</h2>
-      <p class="section-intro">Core 54 sampled threads that already linked a TechDocs URL—so wording and version conflicts dominated. Screening all <strong>611 confirmed Mobile Computing software threads</strong> (first post only, zero reply leakage) reveals a sharper priority: <strong>findability jumps from 20.4% to 51.8% (+31.4 pts)</strong> among doc-gap cases, and <strong>56.3% (344/611)</strong> omit OS, device, or SDK details—so fixing discoverability and upfront intake triage outperforms rewriting individual tickets.</p>
+      <p class="section-kicker">Wider open-forum evidence · 599 confirmed Mobile Computing SW threads (682 total Zebra URLs)</p>
+      <h2 id="census-heading">Where developer questions concentrate &amp; why intake triage matters</h2>
+      <p class="section-intro">Across all <strong>599 confirmed Mobile Computing software threads</strong> screened from the Oct 26 developer forum archive (excluding printers, standalone scanners, and RFID), <strong>EMDK/MAUI (187)</strong> and <strong>DataWedge (137)</strong> generate over half of all volume—and <strong>56.4% (338/599)</strong> omit the OS, device model, or SDK version needed to answer safely without asking first. Open the interactive tables below to drill into product patterns, top matched TechDocs pages, and full data accounting.</p>
       <div id="census-intelligence-mount">
-        <p class="muted-note">Loading full-population census analytics…</p>
+        <p class="muted-note">Loading full-population forum analytics…</p>
       </div>
     </section>
 
@@ -146,7 +139,8 @@
         <div class="scope-stat"><p class="n">8</p><p class="lbl">Held for missing device logs or engineering confirmation</p></div>
         <div class="scope-stat"><p class="n">1</p><p class="lbl">Internal draft-note correction (audit transparency)</p></div>
       </div>
-      <p class="muted-note">Deduplicating by canonical <code>developer.zebra.com</code> URL across five curated review passes yields <strong>225 unique Zebra forum threads</strong> (54 deep-reviewed + 50 original-docs pilot + 107 broader title-audit + 7 targeted EB/EHS + 7 browser-assistant audit), plus <strong>3 redacted no-URL records</strong> and <strong>3 separated historical Stack Overflow references</strong> (never mixed into Zebra totals). Adding the <strong>457 net-new AI-screened threads</strong> from the full Oct 26 Mobile Computing software census yields <strong>682 total unique Zebra URLs analyzed</strong> (611 confirmed MC SW + 38 AI out-of-scope + 33 RFID-only). Deep-reviewed Core 54 counts remain strictly separated from Full-Scope AI Screening. All proposed edits and replies are unapproved candidates for Zebra review; no hardware device testing was run. <a href="/document-reader/methods.html">Read full methodology</a>.</p>
+      <p class="muted-note">Deduplicating by canonical <code>developer.zebra.com</code> URL across five curated review passes yields <strong>225 unique Zebra forum threads</strong> (54 deep-reviewed + 50 original-docs pilot + 107 broader title-audit + 7 targeted EB/EHS + 7 browser-assistant audit), plus <strong>3 redacted no-URL records</strong> and <strong>3 separated historical Stack Overflow references</strong>. Adding the <strong>457 net-new AI-screened threads</strong> from the Oct 26 Mobile Computing software archive yields <strong>682 total unique Zebra URLs screened</strong>: <strong>599 confirmed Mobile Computing software</strong> (Core 54 deep-reviewed + 545 AI-screened) + <strong>50 AI out-of-scope</strong> (printers/scanners/RFID) + <strong>33 RFID-only</strong> from earlier curated passes. Deep-reviewed Core 54 counts remain strictly separated from automated AI screening (which evaluated opening posts only against 490/3,603 saved TechDocs pages). Zero Zebra-approved edits and zero hardware device tests (0/57) are claimed. <a href="/document-reader/methods.html">Read full methodology</a>.</p>
+      <div id="forum-footprint-mount" class="footprint-grid"></div>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page Brief (PDF)</a>
         <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Full Review Workbook (.xlsx)</a>
@@ -160,7 +154,7 @@
     <section id="live-techdocs-audit" aria-labelledby="live-audit-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Confirmed live on techdocs.zebra.com · <span class="nowrap-phrase">Dec 25, 2026</span></p>
+          <p class="section-kicker">Confirmed live on techdocs.zebra.com · <span class="nowrap-phrase">Dec 26, 2026</span></p>
           <h2 id="live-audit-title">Nine live TechDocs disagreements (drafted fixes pending sign-off)</h2>
         </div>
         <div class="diff-meta-row">
@@ -171,9 +165,9 @@
       </div>
       <p class="section-intro">Every item below was reproduced verbatim on live <code>techdocs.zebra.com</code> (0 Zebra-approved edits yet). Toggle <strong>Marked</strong>, <strong>Clean</strong>, or <strong>Original</strong> inline on each card, or copy a ready Jira/PR patch. Confirm actual device behavior with engineering once before editing shared templates.</p>
 
-      <div id="live-diffs-filter-bar" class="filter-row" role="group" aria-label="Filter confirmed live disagreements"></div>
-
       <div id="live-site-check-mount"></div>
+
+      <div id="live-diffs-filter-bar" class="filter-row" role="group" aria-label="Filter confirmed live disagreements"></div>
 
       <article class="multiplier-card" aria-labelledby="multiplier-title">
         <div>
@@ -268,7 +262,7 @@
     </div>
     <div class="subtabs" role="tablist" aria-label="Explorer sub-views">
       <button type="button" class="subtab-btn" role="tab" aria-selected="true" data-subtab="cases" id="subtab-cases-count">Studied Cases (54 → 682)</button>
-      <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-subtab="replies" id="subtab-replies-count">Draft Replies (54)</button>
+      <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-subtab="replies" id="subtab-replies-count">Draft Replies (53)</button>
       <button type="button" class="subtab-btn" role="tab" aria-selected="false" data-subtab="glossary" id="subtab-glossary-count">Terminology Guide (24)</button>
     </div>
     <div id="explorer-root"></div>

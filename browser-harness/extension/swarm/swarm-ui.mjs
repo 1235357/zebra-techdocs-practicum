@@ -203,7 +203,14 @@ function buildEvidenceCardPreviewSvg(sn, doc) {
     ? 'Clear'
     : 'Doc Fix';
   const prodMatch = rawTitle.match(/\b(DataWedge|StageNow|Enterprise\s+Browser|EMDK|EHS|Enterprise\s+Home\s+Screen)(?:\s+\d+(?:\.\d+)*)?/i);
-  const pillText = prodMatch ? prodMatch[0].slice(0, 18) : (sn?.edition ? String(sn.edition).slice(0, 18) : 'TechDocs');
+  const normalizeProdCase = (raw) => String(raw || '')
+    .replace(/\bdatawedge\b/i, 'DataWedge')
+    .replace(/\bstagenow\b/i, 'StageNow')
+    .replace(/\benterprise\s+browser\b/i, 'Enterprise Browser')
+    .replace(/\benterprise\s+home\s+screen\b/i, 'EHS')
+    .replace(/\bemdk\b/i, 'EMDK')
+    .replace(/\behs\b/i, 'EHS');
+  const pillText = prodMatch ? normalizeProdCase(prodMatch[0]).slice(0, 18) : (sn?.edition ? normalizeProdCase(sn.edition).slice(0, 18) : 'TechDocs');
   const rawExcerpt = String(sn?.excerpt || sn?.afterSummary || sn?.beforeSummary || sn?.after || sn?.before || 'Linked to verified team board finding.')
     .replace(/\s+/g, ' ')
     .replace(/\s*EXTRA NAME:[\s\S]*$/i, '')
@@ -3503,7 +3510,7 @@ export function createSwarmUiController({
       stHead.appendChild(makeEl('span', 'mono-val', frac, doc));
       stWrap.appendChild(stHead);
       const track = makeEl('div', 'timeline-bar-track', null, doc);
-      const toneCls = !th || th.total === 0
+      const toneCls = !th || th.total === 0 || (th.done === 0 && th.running === 0 && th.stopped === 0)
         ? 'is-idle'
         : (th.stopped > 0 && th.done < th.total ? 'is-warn' : (th.done >= th.total ? 'is-ok' : ''));
       track.appendChild(makeEl('div', `timeline-bar-fill ${toneCls}`, null, doc));
@@ -3901,11 +3908,26 @@ export function createSwarmUiController({
         } else {
           thumbWrap.appendChild(buildEvidenceCardPreviewSvg(sn, doc));
         }
+        const cleanEd = sn.edition
+          ? String(sn.edition)
+              .replace(/\bdatawedge\b/i, 'DataWedge')
+              .replace(/\bstagenow\b/i, 'StageNow')
+              .replace(/\bemdk\b/i, 'EMDK')
+              .replace(/\behs\b/i, 'EHS')
+              .slice(0, 26)
+          : '';
+        const cardBadgeText = hasRealThumb
+          ? 'Live Tab Capture'
+          : (sn.kind === 'draft_held'
+            ? 'Held · Needs Check'
+            : (sn.kind === 'already_clear' || sn.kind === 'no_change')
+            ? (cleanEd ? `Clear · ${cleanEd}` : 'Already Clear')
+            : (cleanEd ? `Verified Diff · ${cleanEd}` : 'Verified Diff'));
         thumbWrap.appendChild(
           makeEl(
             'span',
             `pill swarm-snapshot-provenance${hasRealThumb ? ' pill-ok' : ''}`,
-            hasRealThumb ? 'Live Tab Capture' : 'Evidence Card Preview',
+            cardBadgeText,
             doc
           )
         );
@@ -4793,7 +4815,10 @@ export function createSwarmUiController({
     });
     const retired = visible.filter((m) => m.role !== 'coordinator' && m.name !== 'coordinator' && deriveMemberState(m, uiState.snapshot) === 'killed');
 
-    refs.membersCountLabel.textContent = `${coords.length + active.length + standing.length} AI agents${checks.length ? ` · ${checks.length} automated checks` : ''}${retired.length ? ` · ${retired.length} retired` : ''}`;
+    const hiddenMonitorCnt = uiState.showWatchdog
+      ? 0
+      : members.filter((m) => isWatchdogMember(m) && deriveMemberState(m, uiState.snapshot) !== 'killed').length;
+    refs.membersCountLabel.textContent = `${coords.length + active.length + standing.length} AI agents${checks.length ? ` · ${checks.length} automated checks` : ''}${hiddenMonitorCnt ? ` · ${hiddenMonitorCnt} hidden monitor` : ''}${retired.length ? ` · ${retired.length} retired` : ''}`;
     clearChildren(refs.membersListHost);
 
     if (visible.length === 0) {
@@ -4971,10 +4996,16 @@ export function createSwarmUiController({
         snippet.textContent = 'No posts recorded yet.';
       } else {
         const p = graph.activePost;
-        const previewText = resolveMessageDisplayText(p, { raw: uiState.raw, devMode: uiState.devMode })
+        const rawPreview = resolveMessageDisplayText(p, { raw: uiState.raw, devMode: uiState.devMode })
           .replace(/https?:\/\/[^\s<>)"']+/gi, 'official guide')
           .replace(/\s+/g, ' ')
-          .slice(0, 140);
+          .trim();
+        let previewText = rawPreview;
+        if (rawPreview.length > 140) {
+          const cut = rawPreview.slice(0, 140);
+          const sp = cut.lastIndexOf(' ');
+          previewText = `${(sp >= 90 ? cut.slice(0, sp) : cut).replace(/[\s.,;:/—–-]+$/, '')}…`;
+        }
         snippet.appendChild(makeEl('strong', 'mono-val', `#${p.seq} `, doc));
         snippet.appendChild(makeEl('span', 'mono-val', `@${p.agent || 'coordinator'} — `, doc));
         snippet.appendChild(makeEl('span', '', previewText, doc));

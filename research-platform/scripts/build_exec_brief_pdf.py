@@ -110,55 +110,55 @@ def build_pattern_svg(patterns: list[dict]) -> str:
 
 
 def build_shift_svg(census: dict) -> str:
-    order = ["findability", "verification", "scope", "clarity"]
-    labels = {
-        "findability": "Findability",
-        "verification": "Verification",
-        "scope": "Scope / ver.",
-        "clarity": "Clarity",
+    """Clean horizontal bar chart of confirmed Mobile Computing software questions by product (N=599) + share missing OS/device/SDK info."""
+    mat = census["productPatternMatrix"]
+    rows = sorted(mat["rows"], key=lambda r: -r["total"])[:6]
+    max_v = max((r["total"] for r in rows), default=1)
+    short_names = {
+        "EMDK / Xamarin / MAUI": "EMDK / MAUI",
+        "DataWedge": "DataWedge",
+        "Mobility DNA / Other MC SW": "Mobility DNA",
+        "StageNow / MX": "StageNow / MX",
+        "Enterprise Browser": "Enterprise Browser",
+        "Enterprise Home Screen": "EHS",
+        "OEMinfo / OEMConfig": "OEMinfo / Config",
     }
-    by_key = {p["patternKey"]: p for p in census["core54VsFullComparison"]["patterns"]}
     width = 346
-    bar_x = 76
-    bar_w = 188
-    max_pct = 60.0
-    row_h = 20
-    top_y = 4
-    total_h = top_y + len(order) * row_h + 24
+    bar_x = 92
+    bar_w = 166
+    row_h = 14
+    top_y = 3
+    total_h = top_y + len(rows) * row_h + 20
 
     parts: list[str] = []
-    for i, key in enumerate(order):
-        r = by_key[key]
+    for i, r in enumerate(rows):
         y = top_y + i * row_h
-        c_pct = float(r.get("core54ShareAmong4GapPct", r["core54Pct"]))
-        f_pct = float(r.get("fullShareAmong4GapPct", r["fullPct"]))
-        delta = float(r.get("deltaAmong4GapPts", f_pct - c_pct))
-        is_hero = key == "findability"
+        lbl = short_names.get(r["productFamily"], r["productFamily"])
+        tot = r["total"]
+        miss = r["patterns"].get("insufficient_info", 0)
+        tot_w = max(4.0, (tot / max_v) * bar_w)
+        miss_w = max(0.0, (miss / max_v) * bar_w)
         parts.append(
-            f'<text x="0" y="{y + 10.5}" font-family="Atkinson Next" font-size="8.0" '
-            f'font-weight="{"700" if is_hero else "600"}" fill="#16181a">{esc(labels[key])}</text>'
+            f'<text x="0" y="{y + 8.5}" font-family="Atkinson Next" font-size="7.6" font-weight="600" fill="#16181a">{esc(lbl)}</text>'
         )
-        parts.append(f'<rect x="{bar_x}" y="{y + 1.5}" width="{bar_w}" height="5.5" rx="1.5" fill="#e5e4de"/>')
-        parts.append(f'<rect x="{bar_x}" y="{y + 1.5}" width="{max(2.5, c_pct / max_pct * bar_w):.1f}" height="5.5" rx="1.5" fill="#8c9099"/>')
-        parts.append(f'<rect x="{bar_x}" y="{y + 8.5}" width="{bar_w}" height="6.8" rx="1.5" fill="#e5e4de"/>')
-        parts.append(f'<rect x="{bar_x}" y="{y + 8.5}" width="{max(2.5, f_pct / max_pct * bar_w):.1f}" height="6.8" rx="1.5" fill="#002fa7"/>')
-        d_str = f"{delta:+.1f}pt"
-        d_col = "#002fa7" if is_hero else "#5a6066"
+        parts.append(f'<rect x="{bar_x}" y="{y + 2}" width="{bar_w}" height="8.5" rx="2" fill="#e5e4de"/>')
+        parts.append(f'<rect x="{bar_x}" y="{y + 2}" width="{tot_w:.1f}" height="8.5" rx="2" fill="#002fa7"/>')
+        if miss_w >= 2.0:
+            parts.append(f'<rect x="{bar_x}" y="{y + 2}" width="{miss_w:.1f}" height="8.5" rx="2" fill="#7d5612" opacity="0.88"/>')
         parts.append(
-            f'<text x="{width - 2}" y="{y + 10.8}" text-anchor="end" font-family="Atkinson Mono" '
-            f'font-size="7.3" font-weight="{"700" if is_hero else "600"}" fill="{d_col}">'
-            f'{f_pct:.1f}% ({d_str})</text>'
+            f'<text x="{width - 2}" y="{y + 8.6}" text-anchor="end" font-family="Atkinson Mono" font-size="7.0" font-weight="600" fill="#4b5056">'
+            f'{tot} ({round(100*miss/max(1,tot))}% no ver)</text>'
         )
 
-    leg_y = top_y + len(order) * row_h + 15
-    parts.append(f'<rect x="0" y="{leg_y - 6}" width="6.5" height="6.5" rx="1.2" fill="#8c9099"/>')
-    parts.append(f'<text x="9.5" y="{leg_y}" font-family="Atkinson Next" font-size="7.0" fill="#4b5056">Core 54 (URL-linked)</text>')
-    parts.append(f'<rect x="108" y="{leg_y - 6}" width="6.5" height="6.5" rx="1.2" fill="#002fa7"/>')
-    parts.append(f'<text x="117.5" y="{leg_y}" font-family="Atkinson Next" font-size="7.0" fill="#4b5056">Full 611 doc-gap (n=253; 56.3% lack OS/SDK)</text>')
+    leg_y = top_y + len(rows) * row_h + 13
+    parts.append(f'<rect x="0" y="{leg_y - 6}" width="6.5" height="6.5" rx="1.2" fill="#7d5612"/>')
+    parts.append(f'<text x="9.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.8" fill="#4b5056">Omit OS/device/SDK ({mat["columnTotals"]["insufficient_info"]}/{mat["totalInScope"]} = {mat["columnPct"]["insufficient_info"]:.1f}%)</text>')
+    parts.append(f'<rect x="194" y="{leg_y - 6}" width="6.5" height="6.5" rx="1.2" fill="#002fa7"/>')
+    parts.append(f'<text x="203.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.8" fill="#4b5056">Specific issue/doc gap</text>')
 
     return (
         f'<svg viewBox="0 0 {width} {total_h}" width="100%" xmlns="http://www.w3.org/2000/svg" '
-        f'role="img" aria-label="Core 54 vs Full 611 doc-gap pattern shift showing findability jumping from 20.4% to 51.8%">'
+        f'role="img" aria-label="Confirmed Mobile Computing software questions by product and share omitting OS or SDK details">'
         + "".join(parts)
         + "</svg>"
     )
@@ -229,14 +229,20 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     shift_svg = build_shift_svg(census)
     cohort_svg = build_cohort_svg(totals, census)
     total_unique = rec["combinedUniqueZebraThreads"]
-    total_replies = totals["replyCandidates"] + census["outcomeBreakdown"]["netNewAiCensus"]["keep_guide"]["count"]
+    mat = census["productPatternMatrix"]
+    total_in_scope = mat["totalInScope"]
+    ai_oos = census["funnel"]["censusReaderReconciliation"]["aiOutOfScope"]
+    ai_replies = ps.get("cleanAiReplyDrafts", census["outcomeBreakdown"]["netNewAiCensus"]["keep_guide"]["count"])
+    total_replies = totals["replyCandidates"] + ai_replies
+    needs_info_n = mat["columnTotals"]["insufficient_info"]
+    needs_info_pct = mat["columnPct"]["insufficient_info"]
 
     top5_rows = "".join(
         f"""
         <tr>
           <td class="mono">{esc(p['url'].replace('https://techdocs.zebra.com/', ''))}</td>
           <td class="right mono"><strong>{p['totalThreads']}</strong></td>
-          <td class="right"><span class="tag {'tag-ok' if p['liveState'] == 'LIVE_200' else 'tag-warn'}">{'Live 200' if p['liveState'] == 'LIVE_200' else 'Stub'}</span></td>
+          <td class="right"><span class="tag {'tag-warn' if p['liveState'] == 'CONFLICT_LIVE' else ('tag-ok' if p['liveState'] == 'LIVE_200' else 'tag-warn')}">{'Conflict' if p['liveState'] == 'CONFLICT_LIVE' else ('Live 200' if p['liveState'] == 'LIVE_200' else 'Stub')}</span></td>
         </tr>
         """
         for p in lb["pages"][:5]
@@ -777,18 +783,18 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <!-- ==================== PAGE 1 OF 2 ==================== -->
 <section class="page">
   <header class="masthead">
-    <span><strong>Independent Documentation Study</strong> · Zebra Mobile Computing Software</span>
-    <span>Executive Brief · December 25, 2026</span>
+    <span><strong>Zhentong (Tony) Ye · Northwestern FORGE</strong> · Zebra Mobile Computing Software</span>
+    <span>Executive Brief · December 26, 2026</span>
   </header>
 
   <h1>Fix the pattern, <em>not fifty threads.<svg class="brush-line" viewBox="0 0 260 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7 C 68 2, 175 1, 258 6" stroke="#002fa7" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.65"/></svg></em></h1>
-  <p class="lead">Start with template consistency on live TechDocs pages, then pilot cited support replies where existing guides already answer the question. Every finding below links back to a public Zebra source; no device test or Zebra-approved edit is claimed.</p>
+  <p class="lead">Fix shared templates and CI publishing checks once, then pilot cited support replies where today’s guides already answer the question. Every item below links to a public Zebra source; zero hardware tests or Zebra-approved edits are claimed.</p>
 
     <div class="kpi-strip">
     <div>
       <div class="kpi-num">{total_unique}</div>
-      <div class="kpi-label">Unique Zebra threads analyzed</div>
-      <div class="kpi-sub">611 MC SW + 38 out-of-scope + 33 RFID</div>
+      <div class="kpi-label">Unique Zebra threads screened</div>
+      <div class="kpi-sub">{total_in_scope} MC SW + {ai_oos} out-of-scope + 33 RFID</div>
     </div>
     <div>
       <div class="kpi-num">4</div>
@@ -798,37 +804,37 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div>
       <div class="kpi-num">{totals['liveFindings']}</div>
       <div class="kpi-label">Confirmed live disagreements</div>
-      <div class="kpi-sub">Pending sign-off · 1 template → 50 pages</div>
+      <div class="kpi-sub">1 template → 50 pages · +{mc['totalConflictPages']} merge-conflict pages</div>
     </div>
     <div>
       <div class="kpi-num">{total_replies}</div>
-      <div class="kpi-label">Draft replies (review first)</div>
-      <div class="kpi-sub">{totals['replyCandidates']} curated + 15 Pass-2-verified AI</div>
+      <div class="kpi-label">Clean draft replies</div>
+      <div class="kpi-sub">{totals['replyCandidates']} curated + {ai_replies} AI-screened (version-checked)</div>
     </div>
   </div>
 
   <div class="outcomes">
     <div class="outcome">
-      <div class="kicker">Outcome 1 · Improve Docs Once</div>
-      <h2>Fix findability &amp; shared templates first</h2>
-      <p>Core 54 shows <strong>31 repeatable doc edits</strong> (1 template updates <strong>50 ButtonBar pages</strong>). Expanding to all <strong>611 MC SW threads</strong> flips the priority: <strong>findability jumps 20.4% → 51.8% (+31.4 pts)</strong> among doc-gap cases—so surfacing the right guide beats rewriting one-off tickets.</p>
+      <div class="kicker">Outcome 1 · Prevent Future Questions</div>
+      <h2>Fix shared templates &amp; publish CI once</h2>
+      <p>Core 54 shows <strong>31 repeatable doc improvements</strong> (1 ButtonBar template spans <strong>50 active pages</strong>). Our Dec 26 live sweep also caught <strong>{mc['totalConflictPages']} <code>/latest/</code> pages</strong> ({mc['totalRawMarkers']:,} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers across 5 portals) from one unresolved Git merge commit—fixable with a single CI publish check.</p>
     </div>
     <div class="outcome ok">
       <div class="kicker">Outcome 2 · Answer From Today’s Docs</div>
-      <h2>Pilot cited replies &amp; intake triage</h2>
-      <p><strong>54 draft replies</strong> ({totals['replyCandidates']} curated + 15 AI-screened, Pass-2 checked) answer straight from existing TechDocs. Because <strong>56.3% (344/611)</strong> omit OS, device, or SDK details (+ <strong>69 Hold</strong>, <strong>4 eligibility unknown</strong>), upfront intake triage prevents guesswork.</p>
+      <h2>Pilot cited replies &amp; upfront intake triage</h2>
+      <p><strong>{total_replies} clean draft replies</strong> ({totals['replyCandidates']} curated + {ai_replies} AI-screened) answer directly from existing TechDocs without editing clear guides. Across all <strong>{total_in_scope} Mobile Computing threads</strong>, <strong>{needs_info_pct:.1f}% ({needs_info_n}/{total_in_scope})</strong> omit OS, device, or SDK details—proving upfront intake prompts beat guesswork.</p>
     </div>
   </div>
 
   <div style="display:grid; grid-template-columns:1fr 1fr; gap:9pt; margin-bottom:8pt;">
     <div class="chart-band" style="margin-bottom:0; padding:6pt 9pt 4.5pt;">
       <div class="chart-title">Core 54 deep-reviewed by pattern &amp; action</div>
-      <div class="chart-sub">URL-linked threads; unapproved editorial proposals.</div>
+      <div class="chart-sub">Full-thread manual audit against live TechDocs; unapproved proposals.</div>
       {pattern_svg}
     </div>
     <div class="chart-band" style="margin-bottom:0; padding:6pt 9pt 4.5pt;">
-      <div class="chart-title">Core 54 vs. Full 611 pattern shift (findability +31.4 pts)</div>
-      <div class="chart-sub">Share among doc-gap threads (n=54 vs. n=253; first-post only).</div>
+      <div class="chart-title">Open-forum volume &amp; missing-version gap (N = {total_in_scope})</div>
+      <div class="chart-sub">Confirmed Mobile Computing SW only (printers, scanners &amp; RFID excluded).</div>
       {shift_svg}
     </div>
   </div>
@@ -844,14 +850,14 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   <div class="chart-band" style="padding:6.5pt 10pt; margin-bottom:0; background:#f8f7f3;">
     <div style="display:flex; justify-content:space-between; gap:10pt; align-items:center;">
       <div style="font-size:7.3pt; line-height:1.33;">
-        <strong style="color:var(--ink);">Audit honesty &amp; Pass-2 check:</strong> Public forum IDs are <em>not</em> Zebra SPR tickets. AI-screened threads (557 in-scope + 38 out-of-scope) stay strictly separated from Core 54 deep review; Pass-2 skeptic check downgraded <strong>{ps['pass2Downgraded']}/{ps['pass2Checked']} ({ps['pass2DowngradeRatePct']:.1f}%)</strong> ungrounded claims to Needs Info.
+        <strong style="color:var(--ink);">Scope &amp; evidence honesty:</strong> Public forum IDs are <em>not</em> Zebra SPR tickets. Automated AI screening ({total_in_scope - 54} in-scope + {ai_oos} excluded) stays strictly separate from Core 54 manual review; every draft reply requires human sign-off before posting.
       </div>
       <div class="mono" style="font-size:6.5pt; color:var(--accent); white-space:nowrap; font-weight:700;">Hardware tests: 0/57 (not run)</div>
     </div>
   </div>
 
   <footer class="footer">
-    <span>Independent practicum study · Not official Zebra docs · Oct 26 snapshot (live links re-checked Dec 25, 2026) · 691 / 3,603 queued TechDocs</span>
+    <span>Zhentong (Tony) Ye · Northwestern FORGE · Independent practicum study (not official Zebra docs) · Live re-verified Dec 26, 2026</span>
     <span class="pg">Page 1 of 2</span>
   </footer>
 </section>
@@ -859,12 +865,12 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <!-- ==================== PAGE 2 OF 2 ==================== -->
 <section class="page">
   <header class="masthead">
-    <span><strong>Action Plan, Live Findings &amp; Evidence Integrity</strong> · Zebra TechDocs Study</span>
-    <span>Executive Brief · December 25, 2026</span>
+    <span><strong>Action Plan, Live Findings &amp; Evidence Integrity</strong> · Zhentong (Tony) Ye · Zebra TechDocs Study</span>
+    <span>Executive Brief · December 26, 2026</span>
   </header>
 
-  <h2 class="page2-h">Nine live TechDocs findings &amp; verified corpus map</h2>
-  <p class="page2-lead">Re-verified live on <strong>techdocs.zebra.com (Dec 25, 2026)</strong>: all <strong>9/9 findings still reproduce</strong> on active branches (or retired banner pages). Confirm every “Eng check” contract item before editing inherited releases.</p>
+  <h2 class="page2-h">Nine live TechDocs disagreements &amp; verified Dec 26 site sweep</h2>
+  <p class="page2-lead">Re-verified live on <strong>techdocs.zebra.com (Dec 26, 2026)</strong>: all <strong>9/9 disagreements still reproduce</strong> on active branches (or retired banner pages). Confirm every “Eng check” contract item once before editing inherited releases.</p>
 
   <table>
     <thead>
@@ -884,26 +890,26 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   <div class="two-col">
     <div>
       <div class="section-h">
-        <span>Full census ({total_unique} unique URLs)</span>
+        <span>Screened corpus ({total_unique} unique URLs)</span>
         <span class="sh-meta">Zero double-counting</span>
       </div>
       <div class="chart-band" style="padding:6pt 9pt 5pt; margin-bottom:7pt;">
         {cohort_svg}
         <p style="font-size:6.6pt; color:var(--muted); margin-top:3pt; line-height:1.28;">
-          <strong>611 confirmed MC SW</strong> (Core 54 deep + 557 AI-screened) + <strong>38 AI out-of-scope</strong> + <strong>33 RFID-only</strong> = <strong>{total_unique} unique Zebra URLs</strong> (+3 redacted, +3 SO separate).
+          <strong>{total_in_scope} confirmed MC SW</strong> (Core 54 deep + {total_in_scope - 54} AI-screened) + <strong>{ai_oos} AI out-of-scope</strong> + <strong>33 RFID-only</strong> = <strong>{total_unique} unique Zebra URLs</strong> (+3 redacted, +3 SO separate).
         </p>
       </div>
 
       <div class="section-h" style="margin-bottom:4pt;">
-        <span>Top 5 coverage-gap TechDocs pages</span>
-        <span class="sh-meta">Top 15 = {lb['top15TotalThreads']}/{lb['matchedDocThreads']} ({lb['top15ShareOfMatchedPct']:.1f}%)</span>
+        <span>Top 5 frequently matched TechDocs pages</span>
+        <span class="sh-meta">Dec 26 live status</span>
       </div>
       <table style="font-size:6.35pt; margin-bottom:6.5pt;">
         <thead>
           <tr>
             <th>TechDocs path (most matched open-forum threads)</th>
             <th class="right" style="width:28pt;">n</th>
-            <th class="right" style="width:42pt;">Dec 25</th>
+            <th class="right" style="width:44pt;">Dec 26</th>
           </tr>
         </thead>
         <tbody>
@@ -913,14 +919,14 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 
       <div class="callout" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0; padding:5pt 7.5pt;">
         <div class="kicker" style="color:var(--violet);">Optional Reusable Browser Assistant (Deliverable 2 · v1.0.1)</div>
-        <p style="font-size:6.5pt; line-height:1.28;"><strong>$0/mo · Zero database · Human sign-off.</strong> Runs locally w/ Zebra’s own Gemini/OpenAI key (~$0.01–$0.05 / 10 single Q&amp;As). Separate <strong>{swarm['curatedCases']}-case v1.0.0 local-model pilot</strong>: 0 HTTP 4xx/5xx responses; {swarm['timedOutRetry']} client timeouts flagged for retry; {swarm['totalTokens']/1e6:.2f}M tokens ≈ 3.75M/10 cases; {swarm['verifiedDrafts']} drafts, {swarm['noChangeControls']} unchanged, {swarm['needsDeviceInfo']} held.</p>
+        <p style="font-size:6.5pt; line-height:1.28;"><strong>$0/mo · Zero database · Human sign-off.</strong> Runs locally w/ Zebra’s own Gemini/OpenAI key (~$0.01–$0.05 / 10 single Q&amp;As). Separate <strong>{swarm['curatedCases']}-case pilot</strong> (0 HTTP 4xx/5xx): flagged <strong>10 suggested doc fixes ({swarm['verifiedDrafts']} drafts)</strong>, left <strong>{swarm['noChangeControls']} clear guides untouched</strong>, held <strong>{swarm['needsDeviceInfo']} for device info</strong>, and flagged <strong>{swarm['timedOutRetry']} timeouts for retry</strong> (10+5+3+2=20).</p>
       </div>
     </div>
 
     <div>
       <div class="section-h">
         <span>Developer → Official glossary</span>
-        <span class="sh-meta">{len(glossary)} curated + ≥2× census</span>
+        <span class="sh-meta">{len(glossary)} grounded terms</span>
       </div>
       <table class="glossary-table" style="font-size:6.65pt; margin-bottom:7pt;">
         <thead>
@@ -936,16 +942,16 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       </table>
 
       <div class="callout warn-bar" style="margin-bottom:6pt; padding:5pt 7.5pt;">
-        <div class="kicker" style="color:var(--danger);">Cross-Edition Template Check · 10 EB Releases (Dec 25)</div>
-        <p style="font-size:6.75pt; line-height:1.3; color:#4b2218;">
-          <strong><code>useNativeFonts = 1</code> conflicts across EB 1.4–5.6</strong> (4 live: EB 3.0, 3.2, 5.5, 5.6; 6 archive redirects: EB 1.4–2.5). Prose says <em>“native font engine”</em>; allowed values list <em>“FreeType”</em> (untested).
+        <div class="kicker" style="color:var(--danger);">Urgent Publishing Catch · Dec 26 Live Sweep (194 Pages)</div>
+        <p style="font-size:6.65pt; line-height:1.3; color:#4b2218;">
+          <strong>{mc['totalConflictPages']} live <code>/latest/</code> pages expose {mc['totalRawMarkers']:,} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers</strong> from one merge commit (<code>02dae315</code>): StageNow (46 / 2,062), EMDK-MAUI (43 / 1,735), Device Tracker (9 / 41), EHS (5 / 47), EMDK-Android (1 / 2). Fix once in shared nav templates + add a 1-line CI pre-publish check. Also confirmed 3 HTTP 404 utility routes.
         </p>
       </div>
 
       <div class="callout accent-bar" style="margin-bottom:0; padding:5pt 7.5pt;">
-        <div class="kicker" style="color:var(--ok);">Pass-2 Skeptic Audit &amp; Dec 25 Live Site Catch</div>
+        <div class="kicker" style="color:var(--ok);">Live Forum Pulse (Oct 27 – Dec 16) &amp; EB Font Check</div>
         <p style="font-size:6.45pt; line-height:1.28; color:var(--body);">
-          Pass-2 checked <strong>{ps['pass2Checked']}/{ps['pass2Checked']}</strong> edit/keep claims: <strong>{ps['pass2Passed']} passed (80.0%)</strong>, <strong>{ps['pass2Downgraded']} downgraded ({ps['pass2DowngradeRatePct']:.1f}%)</strong> to Needs Info. Top-20 live check: <strong>{l20['countsByState']['LIVE_200']} Live 200 · {l20['countsByState']['ARCHIVE_STUB']} Stub</strong>. <strong>Urgent live catch:</strong> <strong>{mc['totalRawMarkers']} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers</strong> on {len(mc['pages'])} <code>/latest/</code> pages (SN <code>csp/file</code> 61, <code>about</code> 16; EHS <code>about</code> 15, <code>settings</code> 8; EMDK-X 2) + <strong>{pulse['newThreadsAllProducts']} post–Oct 26 forum threads</strong> (through Dec 16, 2026).
+          Live <code>developer.zebra.com</code> logged <strong>{pulse['newThreadsAllProducts']} new threads</strong> post–Oct 26 (<strong>{pulse['newThreadsMobileComputing']} Mobile Computing</strong>, 11 printers/RFID/warranty; <strong>{pulse['zeroReplyTopThreads']} newest still at 0 replies</strong>). Separately, EB <code>useNativeFonts = 1</code> disagrees across 10 editions (4 live, 6 archive redirects; runtime untested).
         </p>
       </div>
     </div>
@@ -954,29 +960,28 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   <div class="steps-strip">
     <div class="step-box">
       <span class="step-num">Step 1 · This Week</span>
-      <div class="step-title">Fix clear copy &amp; template errors</div>
-      EB Feature Demo Step 4, DataWedge <code>Get Scanner Status</code> copied prose, and the shared <code>buttonBar1</code> generator fix covering 50 active pages.
+      <div class="step-title">Add CI conflict gate &amp; clear copy fixes</div>
+      Resolve commit <code>02dae315</code> across 104 <code>/latest/</code> pages + add CI <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> check; fix EB Feature Demo Step 4, DW <code>Get Scanner Status</code>, and 50-page <code>buttonBar1</code> template.
     </div>
     <div class="step-box">
-      <span class="step-num">Step 2 · Findability &amp; Contracts</span>
-      <div class="step-title">Surface Top-15 guides &amp; verify APIs</div>
-      Improve discoverability on the Top-15 TechDocs pages (36.6% of matched threads) and confirm <code>Target URI</code>, <code>Get Config</code>, and <code>Enumerate Scanners</code> once.
+      <span class="step-num">Step 2 · Engineering Check</span>
+      <div class="step-title">Confirm runtime contracts once</div>
+      Verify StageNow <code>Target URI</code>, DataWedge <code>Get Config</code>, <code>Get DW Status</code>, and <code>Enumerate Scanners</code> return contracts once before updating inherited releases.
     </div>
     <div class="step-box">
       <span class="step-num">Step 3 · Support Pilot</span>
-      <div class="step-title">Trial 54 cited replies &amp; links</div>
-      Review 39 curated + 15 AI-screened draft replies (keeping 69 Hold + 4 unknown-scope threads cautious) and fix retired <code style="white-space:nowrap;">emdk-for-android/7-3/samples/barcode/</code> (404 → <code>7-3/samples/</code>).
+      <div class="step-title">Trial {total_replies} cited replies &amp; intake prompts</div>
+      Have human reviewers pilot the {total_replies} version-checked replies, prompt for OS/device/SDK upfront (missing in {needs_info_pct:.1f}% of posts), and fix retired <code style="white-space:nowrap;">emdk-for-android/7-3/samples/barcode/</code> (404).
     </div>
   </div>
 
   <div class="limits-box">
     <strong>Scope &amp; verification transparency:</strong>
-    Public <code>developer.zebra.com</code> opening posts and public <code>techdocs.zebra.com</code> guides only (not internal Zebra SPR tickets; 0 Zebra-approved edits; 0/57 hardware tests = 54 Zebra + 3 SO). Oct 26 offline TechDocs snapshot is partial (<strong>{limits['techDocsCaptured']}</strong>/{limits['techDocsQueued']:,} queued pages); forum funnel: 2,922 reader pages → 2,886 captures → 2,870 readable articles → 2,852 unique IDs.
-    <strong>Live TechDocs re-check (Dec 25, 2026 · 79 pages):</strong> all <strong>9/9</strong> disagreements still reproduce live; <code>mx/filemgr/#file-action</code> is live again (HTTP 200); retired <code style="white-space:nowrap;">emdk-for-android/7-3/samples/barcode/</code> remains HTTP 404 (no archive redirect; live successors verified at <code>7-3/samples/</code>); <strong>7 core-54</strong> deep links now redirect to Zebra’s archive site.
+    Public <code>developer.zebra.com</code> opening posts and public <code>techdocs.zebra.com</code> guides only (not internal Zebra SPR tickets; 0 Zebra-approved edits; 0/57 hardware tests = 54 Zebra + 3 SO). Oct 26 offline TechDocs snapshot is partial (<strong>{limits['techDocsCaptured']}</strong>/{limits['techDocsQueued']:,} queued pages; 490 deduped pages indexed for wider AI screening, so AI rates are not directly comparable to Core 54 manual audit). Live TechDocs checks (Dec 25–26, 2026): all <strong>9/9</strong> content disagreements reproduce live; <code>mx/filemgr/#file-action</code> is HTTP 200; 7 core-54 links now redirect to Zebra’s archive site.
   </div>
 
   <footer class="footer">
-    <span>Self-hosted PDF · Interactive portal: zebra-techdocs-practicum.vercel.app · Public archive: 1235357.github.io/zebra-public-site-archive</span>
+    <span>Zhentong (Tony) Ye · Interactive portal: zebra-techdocs-practicum.vercel.app · Public archive: 1235357.github.io/zebra-public-site-archive</span>
     <span class="pg">Page 2 of 2</span>
   </footer>
 </section>

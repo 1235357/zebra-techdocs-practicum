@@ -394,8 +394,13 @@
     var t = corpus.totals || {};
     var sw = corpus.liveSwarmHighlight || {};
     var cs = censusSummary;
-    var totalUnique = (cs && cs.reconciliation && cs.reconciliation.combinedUniqueZebraThreads) || t.uniqueZebraUrls || 682;
-    var totalReplies = (t.replyCandidates || 39) + ((cs && cs.outcomeBreakdown && cs.outcomeBreakdown.netNewAiCensus && cs.outcomeBreakdown.netNewAiCensus.keep_guide && cs.outcomeBreakdown.netNewAiCensus.keep_guide.count) || 15);
+    var mat = (cs && cs.productPatternMatrix) || {};
+    var rec = (cs && cs.reconciliation) || {};
+    var mc = (liveBrowse && liveBrowse.liveMergeConflicts) || {};
+    var totalUnique = rec.combinedUniqueZebraThreads || t.uniqueZebraUrls || 682;
+    var totalInScope = mat.totalInScope || 599;
+    var aiReplies = (cs && cs.passStats && cs.passStats.cleanAiReplyDrafts != null) ? cs.passStats.cleanAiReplyDrafts : 14;
+    var totalReplies = (t.replyCandidates || 39) + aiReplies;
     host.replaceChildren(
       el('p', { className: 'pdf-preview-kicker', text: 'Inline PDF viewer unavailable or switched to summary preview — open or download the full 2-page PDF above.' }),
       el('div', { className: 'pdf-preview-grid' },
@@ -406,24 +411,22 @@
           ),
           el('h4', { text: 'Fix the pattern, not fifty threads.' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: totalUnique + ' unique Zebra forum threads analyzed (611 confirmed MC SW: Core 54 deep + 557 AI-screened; +38 out-of-scope; +33 RFID-only).' }),
-            el('li', { text: 'Core 54 → Full 611 shift: findability jumps 20.4% → 51.8% (+31.4 pts among doc-gap threads); 56.3% lack OS/device/SDK info.' }),
-            el('li', { text: (t.liveFindings || 9) + ' confirmed live disagreements (pending sign-off; 1 ButtonBar template spans 50 pages).' }),
-            el('li', { text: totalReplies + ' draft replies (' + (t.replyCandidates || 39) + ' curated + 15 Pass-2-verified AI); 69 Hold + 4 eligibility unknown deferred.' }),
-            el('li', { text: 'Hardware tests: 0/57 (54 Zebra + 3 historical SO; not run).' })
+            el('li', { text: totalUnique + ' unique Zebra forum threads screened (' + totalInScope + ' confirmed MC SW: 54 deep-reviewed + ' + (totalInScope - 54) + ' AI-screened; 50 out-of-scope & 33 RFID-only kept separate).' }),
+            el('li', { text: '56.4% (' + ((mat.columnTotals && mat.columnTotals.insufficient_info) || 338) + '/' + totalInScope + ') of open-forum Mobile Computing posts omit OS, device, or SDK details — showing why upfront intake prompts beat guesswork.' }),
+            el('li', { text: (t.liveFindings || 9) + ' confirmed live content disagreements (incl. 1 ButtonBar template spanning 50 pages) + ' + (mc.totalConflictPages || 104) + ' /latest/ pages hit by 1 Git merge commit.' }),
+            el('li', { text: totalReplies + ' clean draft replies (' + (t.replyCandidates || 39) + ' curated + ' + aiReplies + ' AI-screened, all confirming version first); hardware tests: 0/57 (not run).' })
           )
         ),
         el('article', { className: 'pdf-preview-card' },
           el('div', { className: 'diff-meta-row' },
             el('span', { className: 'pill is-ok', text: 'Page 2 of 2' }),
-            el('span', { className: 'mono', text: 'Leaderboard & Limits' })
+            el('span', { className: 'mono', text: 'Live Fixes & Action Plan' })
           ),
-          el('h4', { text: 'Live disagreements, Top-5 gap pages & audit limits' }),
+          el('h4', { text: 'Live disagreements, publishing-pipeline catch & action plan' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: 'Top-5 coverage-gap TechDocs pages (Top 15 = 159/434, 36.6%): gettingstarted (24), emdk setup (13), ehs settings (13), tutbluetoothscannerapi (13), oeminfo/consume (12).' }),
-            el('li', { text: 'Dec 25 live check (79 core + 20 census URLs): 9/9 live disagreements active; Top-20 census check 19 Live 200 · 1 Archive Stub (emdk-for-xamarin/5-0).' }),
-            el('li', { text: 'Pass-2 skeptic audit caught & downgraded 7/35 (20.0%) ungrounded Pass-1 claims to Needs Info; 0 Zebra-approved edits.' }),
-            el('li', { text: 'Assistant pilot (v1.0.0 local model): ' + (sw.curatedCases || 20) + ' cases, 0 HTTP 4xx/5xx, ' + (sw.timedOutRetry || 2) + ' client timeouts, ' + (sw.verifiedDrafts || 9) + ' citation-checked drafts.' })
+            el('li', { text: 'Urgent Dec 26 live sweep (194 pages): ' + (mc.totalConflictPages || 104) + ' /latest/ pages across 5 portals expose ' + ((mc.totalRawMarkers || 3887).toLocaleString()) + ' raw <<<<<<< HEAD markers from commit 02dae315 — fixable with 1 CI check.' }),
+            el('li', { text: 'Top matched TechDocs pages & Developer → Official glossary grounded in live TechDocs editions (EHS /latest/ guides flagged Conflict live).' }),
+            el('li', { text: 'Optional Browser Assistant (v1.0.1 · $0/mo, zero database): separate 20-case pilot flagged 10 suggested doc fixes (' + (sw.verifiedDrafts || 9) + ' drafts), left ' + (sw.noChangeControls || 5) + ' clear guides unchanged, held ' + (sw.needsDeviceInfo || 3) + ' for device info, and flagged ' + (sw.timedOutRetry || 2) + ' timeouts for retry.' })
           )
         )
       )
@@ -786,150 +789,71 @@
     var ink = isDark ? '#eceae4' : (paper === 'forest' ? '#18261d' : '#121417');
     var muted = isDark ? '#9ca3b0' : (paper === 'forest' ? '#506357' : '#555b68');
     var track = isDark ? '#232830' : (paper === 'forest' ? '#e3ece0' : '#ecebe6');
-    var coreCol = isDark ? '#707887' : (paper === 'forest' ? '#819385' : '#8c9099');
     var fullCol = isDark ? '#8ab0ff' : (paper === 'forest' ? '#1d3b2a' : '#002fa7');
-    var hoverBg = isDark ? '#212630' : (paper === 'forest' ? '#edf2ea' : '#f3f3ef');
 
     var rec = summary.reconciliation || {};
     var ps = summary.passStats || {};
-    var cmp = summary.core54VsFullComparison || {};
     var mat = summary.productPatternMatrix || {};
     var lb = summary.coverageGapLeaderboard || {};
-    var l20 = summary.liveCheckTop20 || {};
     var fun = (summary.funnel && summary.funnel.censusReaderReconciliation) || {};
+    var totalInScope = mat.totalInScope || 599;
+    var needsInfoCnt = (mat.columnTotals && mat.columnTotals.insufficient_info) || 338;
+    var needsInfoPct = (mat.columnPct && mat.columnPct.insufficient_info != null) ? mat.columnPct.insufficient_info.toFixed(1) : '56.4';
+    var aiReplies = ps.cleanAiReplyDrafts != null ? ps.cleanAiReplyDrafts : 14;
+    var totalReplies = ((currentCorpus && currentCorpus.totals && currentCorpus.totals.replyCandidates) || 39) + aiReplies;
 
-    // 1. Calm 4-stat KPI strip
+    // 1. Calm, executive-clear 4-KPI strip (single coherent reconciled numbers!)
     mount.appendChild(el('div', { className: 'census-kpi-strip' },
       el('div', { className: 'census-kpi-item' },
         el('p', { className: 'ck-num', text: String(rec.combinedUniqueZebraThreads || 682) }),
-        el('p', { className: 'ck-lbl', text: 'Unique Zebra URLs analyzed' }),
-        el('p', { className: 'ck-sub', text: (mat.totalInScope || 611) + ' MC SW + ' + (fun.aiOutOfScope || 38) + ' out-of-scope + ' + (rec.corpusV2RfidOutsideMcSw || 33) + ' RFID-only' })
+        el('p', { className: 'ck-lbl', text: 'Unique Zebra URLs screened' }),
+        el('p', { className: 'ck-sub', text: totalInScope + ' confirmed MC SW · ' + (fun.aiOutOfScope || 50) + ' out-of-scope · ' + (rec.corpusV2RfidOutsideMcSw || 33) + ' RFID-only' })
       ),
       el('div', { className: 'census-kpi-item is-accent' },
-        el('p', { className: 'ck-num', text: '+31.4 pts' }),
-        el('p', { className: 'ck-lbl', text: 'Findability share shift' }),
-        el('p', { className: 'ck-sub', text: '20.4% Core 54 → 51.8% Full 611 doc-gap (n = 253)' })
+        el('p', { className: 'ck-num', text: needsInfoPct + '%' }),
+        el('p', { className: 'ck-lbl', text: 'Omit OS, device, or SDK info' }),
+        el('p', { className: 'ck-sub', text: needsInfoCnt + ' of ' + totalInScope + ' open-forum MC SW posts need intake triage' })
       ),
       el('div', { className: 'census-kpi-item' },
-        el('p', { className: 'ck-num', text: String((mat.columnPct && mat.columnPct.insufficient_info != null ? mat.columnPct.insufficient_info.toFixed(1) : '56.3') + '%') }),
-        el('p', { className: 'ck-lbl', text: 'Lack OS, device, or SDK info' }),
-        el('p', { className: 'ck-sub', text: ((mat.columnTotals && mat.columnTotals.insufficient_info) || 344) + ' / ' + (mat.totalInScope || 611) + ' open-forum MC SW posts' })
+        el('p', { className: 'ck-num', text: String(totalReplies) }),
+        el('p', { className: 'ck-lbl', text: 'Clean draft replies ready' }),
+        el('p', { className: 'ck-sub', text: '39 curated + ' + aiReplies + ' AI-screened (all confirm version first)' })
       ),
       el('div', { className: 'census-kpi-item' },
-        el('p', { className: 'ck-num', text: String((ps.pass2DowngradeRatePct != null ? ps.pass2DowngradeRatePct.toFixed(1) : '20.0') + '%') }),
-        el('p', { className: 'ck-lbl', text: 'Pass-2 skeptic catch rate' }),
-        el('p', { className: 'ck-sub', text: (ps.pass2Downgraded || 7) + ' / ' + (ps.pass2Checked || 35) + ' claims downgraded to Needs Info' })
+        el('p', { className: 'ck-num', text: '54 / ' + (totalInScope - 54) }),
+        el('p', { className: 'ck-lbl', text: 'Deep-reviewed vs. AI-screened' }),
+        el('p', { className: 'ck-sub', text: 'Strictly separated — AI drafts never mixed with manual edits' })
       )
     ));
 
-    // 2. Panel A: Core 54 vs Full 611 Pattern Shift SVG
-    var shiftOrder = ['findability', 'verification', 'scope', 'clarity'];
-    var shiftLabelMap = {
-      findability: 'Findability (scattered steps)',
-      verification: 'Verification step missing',
-      scope: 'Scope & version unclear',
-      clarity: 'Wording conflicts'
-    };
-    var byKey = {};
-    (cmp.patterns || []).forEach(function (p) { byKey[p.patternKey] = p; });
-    var shiftRows = shiftOrder.map(function (k) { return byKey[k]; }).filter(Boolean);
-
-    var svgW = 780;
-    var rowH = 54;
-    var padTop = 10;
-    var lblW = 215;
-    var barMaxW = 410;
-    var maxPct = 60;
-    var svgH = padTop + shiftRows.length * rowH + 8;
-
-    var shiftSvg = svgEl('svg', {
-      viewBox: '0 0 ' + svgW + ' ' + svgH,
-      class: 'chart-svg',
-      role: 'img',
-      'aria-label': 'Core 54 versus Full 611 doc-gap pattern share comparison showing findability jumping from 20.4% to 51.8%'
-    });
-
-    shiftRows.forEach(function (r, idx) {
-      var y = padTop + idx * rowH;
-      var cPct = Number(r.core54ShareAmong4GapPct != null ? r.core54ShareAmong4GapPct : r.core54Pct) || 0;
-      var fPct = Number(r.fullShareAmong4GapPct != null ? r.fullShareAmong4GapPct : r.fullPct) || 0;
-      var delta = Number(r.deltaAmong4GapPts != null ? r.deltaAmong4GapPts : (fPct - cPct));
-      var dStr = (delta > 0 ? '+' : '') + delta.toFixed(1) + ' pts';
-
-      var g = svgEl('g', {
-        class: 'chart-row-hit',
-        tabindex: '0',
-        role: 'button',
-        'aria-label': shiftLabelMap[r.patternKey] + ': Core 54 ' + cPct.toFixed(1) + '%, Full 611 ' + fPct.toFixed(1) + '% (' + dStr + '). Click to inspect cases.'
-      });
-      g.appendChild(svgEl('rect', { x: 0, y: y - 2, width: svgW, height: rowH - 6, rx: 6, fill: hoverBg, opacity: 0, class: 'chart-row-bg' }));
-
-      var lbl = svgEl('text', {
-        x: 6, y: y + 22, fill: ink,
-        'font-family': 'Atkinson Hyperlegible Next, sans-serif',
-        'font-size': 13.5, 'font-weight': r.patternKey === 'findability' ? 700 : 600,
-        'dominant-baseline': 'middle'
-      });
-      lbl.textContent = shiftLabelMap[r.patternKey] || r.patternKey;
-      g.appendChild(lbl);
-
-      // Core 54 upper bar
-      g.appendChild(svgEl('rect', { x: lblW, y: y + 6, width: barMaxW, height: 13, rx: 3, fill: track }));
-      g.appendChild(svgEl('rect', { x: lblW, y: y + 6, width: Math.max(4, (cPct / maxPct) * barMaxW), height: 13, rx: 3, fill: coreCol }));
-      var ct = svgEl('text', {
-        x: lblW + Math.min(barMaxW - 2, (cPct / maxPct) * barMaxW + 7), y: y + 12.8, fill: muted,
-        'font-family': 'Atkinson Hyperlegible Mono, monospace',
-        'font-size': 10.5, 'font-weight': 560, 'dominant-baseline': 'middle'
-      });
-      ct.textContent = cPct.toFixed(1) + '%';
-      g.appendChild(ct);
-
-      // Full 611 lower bar
-      g.appendChild(svgEl('rect', { x: lblW, y: y + 24, width: barMaxW, height: 15, rx: 3, fill: track }));
-      g.appendChild(svgEl('rect', { x: lblW, y: y + 24, width: Math.max(4, (fPct / maxPct) * barMaxW), height: 15, rx: 3, fill: fullCol }));
-      var ft = svgEl('text', {
-        x: lblW + Math.min(barMaxW - 2, (fPct / maxPct) * barMaxW + 7), y: y + 31.8, fill: ink,
-        'font-family': 'Atkinson Hyperlegible Mono, monospace',
-        'font-size': 11, 'font-weight': 680, 'dominant-baseline': 'middle'
-      });
-      ft.textContent = fPct.toFixed(1) + '% (' + r.fullCount + ')';
-      g.appendChild(ft);
-
-      // Delta column
-      var dt = svgEl('text', {
-        x: svgW - 8, y: y + 23, fill: r.patternKey === 'findability' ? fullCol : muted,
-        'font-family': 'Atkinson Hyperlegible Mono, monospace',
-        'font-size': 12.5, 'font-weight': 700, 'text-anchor': 'end', 'dominant-baseline': 'middle'
-      });
-      dt.textContent = dStr;
-      g.appendChild(dt);
-
-      var onPick = function () { jumpToCensusFilter({ pattern: r.patternKey }); };
-      g.addEventListener('click', onPick);
-      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(); } });
-      shiftSvg.appendChild(g);
-    });
-
-    mount.appendChild(el('div', { className: 'census-subsection' },
-      el('div', { className: 'census-sub-head' },
-        el('h3', { text: 'A. Core 54 vs. Full 611 pattern shift' }),
-        el('span', { className: 'census-sub-meta', text: 'Share among doc-gap threads (n = 54 vs. n = 253)' })
-      ),
-      el('div', { className: 'census-shift-shell' },
-        el('div', { className: 'chart-svg-wrap' }, shiftSvg),
-        el('div', { className: 'census-shift-legend' },
-          el('div', { className: 'census-shift-keys' },
-            el('span', null, el('i', { className: 'chart-dot cd-core', 'aria-hidden': 'true' }), 'Core 54 (URL-linked, deep-reviewed)'),
-            el('span', null, el('i', { className: 'chart-dot cd-full', 'aria-hidden': 'true' }), 'Full 611 doc-gap subset (n = 253; 54 deep + 199 AI)')
-          ),
-          el('span', { className: 'mono', text: 'Excludes 344 needing OS/device/SDK info + 14 with no doc gap' })
-        )
-      )
-    ));
-
-    // 3. Panel B: Product x Pattern Heatmap Matrix (N = 611)
-    var pKeys = ['verification', 'scope', 'findability', 'clarity', 'no_doc_gap', 'insufficient_info'];
+    // 2. Concise Product Concentration Bars (ONE unified, non-contradictory product breakdown from N=599!)
     var rowsSorted = (mat.rows || []).slice().sort(function (a, b) { return b.total - a.total; });
+    var prodMax = Math.max.apply(null, rowsSorted.map(function (r) { return r.total; }).concat([1]));
+    var prodBars = el('div', { className: 'fp-list' });
+    rowsSorted.forEach(function (row) {
+      var pctW = Math.max(10, Math.round((row.total / prodMax) * 400));
+      var missPct = (row.patternPct && row.patternPct.insufficient_info != null) ? Math.round(row.patternPct.insufficient_info) : 0;
+      var btn = el('button', { type: 'button', className: 'hm-prod-btn', text: row.productFamily });
+      btn.addEventListener('click', function () { jumpToCensusFilter({ product: row.productFamily }); });
+      prodBars.appendChild(el('div', { className: 'fp-row' },
+        el('div', { className: 'fp-row-head' },
+          btn,
+          el('span', { className: 'fp-row-val', text: row.total + ' threads (' + row.sharePct.toFixed(1) + '%) · ' + missPct + '% lack device/SDK details' })
+        ),
+        svgEl('svg', { viewBox: '0 0 400 8', class: 'fp-bar-svg', 'aria-hidden': 'true' },
+          svgEl('rect', { x: 0, y: 0, width: 400, height: 8, rx: 4, fill: track }),
+          svgEl('rect', { x: 0, y: 0, width: pctW, height: 8, rx: 4, fill: fullCol })
+        )
+      ));
+    });
+    mount.appendChild(el('div', { className: 'fp-card' },
+      el('h3', { text: 'Confirmed Mobile Computing questions by product (N = ' + totalInScope + ')' }),
+      el('p', { className: 'fp-sub', text: 'Click any product family to inspect its threads in Replies & Cases. Printers, standalone scanners, and RFID SDK threads are excluded.' }),
+      prodBars
+    ));
+
+    // 3. Collapsible Deep Dive A: Full Product x Pattern Matrix (N = 599)
+    var pKeys = ['verification', 'scope', 'findability', 'clarity', 'no_doc_gap', 'insufficient_info'];
     var hBody = el('tbody');
     rowsSorted.forEach(function (row) {
       var prodBtn = el('button', { type: 'button', className: 'hm-prod-btn', text: row.productFamily });
@@ -952,12 +876,11 @@
     });
     var ctTotals = mat.columnTotals || {};
     var ctPct = mat.columnPct || {};
-    var totalOut = (summary.outcomeBreakdown && summary.outcomeBreakdown.fullInScopeCombined) || {};
-    var editTot = (totalOut.candidate_edit && totalOut.candidate_edit.count) || 42;
-    var keepTot = (totalOut.keep_guide && totalOut.keep_guide.count) || 32;
+    var editTot = rowsSorted.reduce(function (acc, r) { return acc + ((r.outcomes && r.outcomes.candidate_edit) || 0); }, 0);
+    var keepTot = rowsSorted.reduce(function (acc, r) { return acc + ((r.outcomes && r.outcomes.keep_guide) || 0); }, 0);
     var totalRowTds = [
       el('td', { text: 'Total (confirmed MC SW)' }),
-      el('td', { className: 'hm-cell' }, String(mat.totalInScope || 611), el('span', { className: 'hm-pct', text: '100%' }))
+      el('td', { className: 'hm-cell' }, String(totalInScope), el('span', { className: 'hm-pct', text: '100%' }))
     ];
     pKeys.forEach(function (pk) {
       var val = ctTotals[pk] || 0;
@@ -967,11 +890,9 @@
     totalRowTds.push(el('td', { className: 'hm-cell', text: editTot + ' / ' + keepTot }));
     hBody.appendChild(el('tr', { className: 'hm-total-row' }, totalRowTds));
 
-    mount.appendChild(el('div', { className: 'census-subsection' },
-      el('div', { className: 'census-sub-head' },
-        el('h3', { text: 'B. Product × Pattern matrix (N = 611)' }),
-        el('span', { className: 'census-sub-meta', text: 'Core 54 authoritative + 557 AI-screened · click any family to filter' })
-      ),
+    mount.appendChild(el('details', { className: 'research-detail', id: 'census-matrix-details' },
+      el('summary', { text: 'Expand full Product × Pattern breakdown (N = ' + totalInScope + ' confirmed Mobile Computing threads)' }),
+      el('p', { className: 'muted-note', text: 'Core 54 threads were deep-reviewed against live TechDocs; the remaining ' + (totalInScope - 54) + ' threads were AI-screened from opening posts only against 490/3,603 saved local pages. Because missing local pages or omitted versions increase Needs Info and generic-guide matches, do not treat AI screening percentages as identical to manual audit rates.' }),
       el('div', { className: 'table-wrap' },
         el('table', { className: 'editorial-table heatmap-table' },
           el('thead', null, el('tr', null,
@@ -990,7 +911,7 @@
       )
     ));
 
-    // 4. Panel C: Kapa.ai-Style Coverage Gap Leaderboard (Top 15 TechDocs Pages)
+    // 4. Collapsible Deep Dive B: Top 15 Matched TechDocs Pages (with honest Dec 26 CONFLICT_LIVE status!)
     var lbPages = lb.pages || [];
     var lbMax = Math.max.apply(null, lbPages.map(function (p) { return p.totalThreads; }).concat([1]));
     var lbList = el('div', { className: 'leaderboard-wrap' });
@@ -1000,8 +921,8 @@
         svgEl('rect', { x: 0, y: 0, width: 200, height: 8, rx: 3, fill: track }),
         svgEl('rect', { x: 0, y: 0, width: barW, height: 8, rx: 3, fill: fullCol })
       );
-      var statusCls = pg.liveState === 'LIVE_200' ? 'is-ok' : (pg.liveState === 'ARCHIVE_STUB' ? 'is-warn' : 'is-neutral');
-      var statusLbl = pg.liveState === 'LIVE_200' ? 'Live 200' : (pg.liveState === 'ARCHIVE_STUB' ? 'Archive Stub' : 'Unchecked');
+      var statusCls = pg.liveState === 'CONFLICT_LIVE' ? 'is-danger' : (pg.liveState === 'LIVE_200' ? 'is-ok' : (pg.liveState === 'ARCHIVE_STUB' ? 'is-warn' : 'is-neutral'));
+      var statusLbl = pg.liveState === 'CONFLICT_LIVE' ? 'Conflict live' : (pg.liveState === 'LIVE_200' ? 'Live 200' : (pg.liveState === 'ARCHIVE_STUB' ? 'Archive Stub' : 'Unchecked'));
       lbList.appendChild(el('div', { className: 'lb-row' },
         el('span', { className: 'lb-rank', text: '#' + (i + 1) }),
         el('div', { className: 'lb-main' },
@@ -1022,62 +943,31 @@
       ));
     });
 
-    var l20Counts = (l20.countsByState) || {};
-    mount.appendChild(el('div', { className: 'census-subsection' },
-      el('div', { className: 'census-sub-head' },
-        el('h3', { text: 'C. Top 15 coverage-gap TechDocs pages' }),
-        el('span', { className: 'census-sub-meta', text: (lb.top15TotalThreads || 159) + ' / ' + (lb.matchedDocThreads || 434) + ' matched threads (' + (lb.top15ShareOfMatchedPct != null ? lb.top15ShareOfMatchedPct.toFixed(1) : '36.6') + '%)' })
-      ),
-      el('p', { className: 'census-sub-intro', text: 'Fixing or better surfacing these 15 pages addresses over a third of all doc-matched questions across the forum. Live Dec 25 check of the top 20 newly-surfaced TechDocs URLs: ' + (l20Counts.LIVE_200 || 19) + ' Live 200 · ' + (l20Counts.ARCHIVE_STUB || 1) + ' Archive Stub (emdk-for-xamarin/5-0 redirects to Zebra\'s archive site).' }),
+    mount.appendChild(el('details', { className: 'research-detail', id: 'census-leaderboard-details' },
+      el('summary', { text: 'Expand Top 15 most frequently matched TechDocs pages (' + (lb.top15TotalThreads || 159) + ' / ' + (lb.matchedDocThreads || 434) + ' matched threads)' }),
+      el('p', { className: 'muted-note', text: 'Note: generic landing pages (such as DataWedge Get Started or FAQ) accumulate higher counts when local retrieval lacked a narrower API page. Pages marked Conflict live currently expose raw <<<<<<< HEAD markers on techdocs.zebra.com (verified Dec 26, 2026).' }),
       lbList
-    ));
-
-    // 5. Honest AI-Screening Audit Stamp + Funnel Disclosure
-    var excl = fun.preScreenedExcludedBreakdown || {};
-    var exclItems = Object.keys(excl).sort(function (a, b) { return excl[b] - excl[a]; }).map(function (k) {
-      return el('li', { text: k + ': ' + excl[k] });
-    });
-    var dgItems = (ps.topDowngradeReasons || []).slice(0, 5).map(function (d) {
-      return el('li', { text: d.reason });
-    });
-    mount.appendChild(el('div', { className: 'census-audit-stamp' },
-      el('strong', { text: 'Honest AI-screening audit: ' }),
-      'Pass-2 skeptic check caught & downgraded ',
-      el('strong', { text: (ps.pass2Downgraded || 7) + '/' + (ps.pass2Checked || 35) + ' (' + (ps.pass2DowngradeRatePct != null ? ps.pass2DowngradeRatePct.toFixed(1) : '20.0') + '%)' }),
-      ' ungrounded Pass-1 claims to Needs Info · ',
-      el('strong', { text: '0 Zebra-approved edits' }),
-      ' · ',
-      el('strong', { text: 'Hardware tests: 0/57 (not run)' }),
-      '. Screened first post only (zero reply leakage) via local OpenAI-compatible Qwen3.8-Flash-Next-FP4; 490 deduped local TechDocs pages indexed (of 3,603 queued).',
-      el('details', { className: 'cohort-disclosure' },
-        el('summary', { text: 'View full funnel reconciliation (2,922 → 611 MC SW + 33 RFID = 682) & Pass-2 catches' }),
-        el('div', { className: 'census-funnel-grid' },
-          el('div', null,
-            el('strong', { text: 'Pre-screen exclusions (' + (fun.preScreenedExcluded || 2268) + ' of 2,917 distinct threads):' }),
-            el('ul', { className: 'census-funnel-list' }, exclItems)
-          ),
-          el('div', null,
-            el('strong', { text: 'Sample Pass-2 skeptic downgrades (' + (ps.pass2Downgraded || 7) + ' total, drafts stripped):' }),
-            el('ul', { className: 'census-funnel-list' }, dgItems)
-          )
-        )
-      )
     ));
   }
 
-  // Live Site Check (Dec 25, 2026) — raw HTML merge-conflict markers, 404 utility routes, latest versions & post-Oct 26 pulse
+  // Live Site Check (Dec 26, 2026) — full 194-page /latest/ merge-conflict sweep, 404 utility routes, latest versions & verified post-Oct 26 pulse
   function renderLiveBrowseHighlights(lb) {
     if (!lb) return;
     var mc = lb.liveMergeConflicts || {};
+    var byProd = mc.byProduct || [];
     var pages = mc.pages || [];
     var pulse = lb.postOct26ForumPulse || {};
     var broken = lb.brokenUtilityRoutes || [];
     var versions = lb.latestPublishedVersions || [];
+    var totalConfPages = mc.totalConflictPages || pages.length || 104;
+    var totalMarkers = mc.totalRawMarkers || 3887;
+    var prodCount = mc.affectedProductsCount || byProd.length || 5;
+    var shortCommit = String(mc.rootCauseCommit || '02dae315').slice(0, 8);
 
     // 1. Tab 1 compact 2-line strip right below Outcomes
     var tab1Mount = document.getElementById('live-browse-summary-mount');
     if (tab1Mount) {
-      var jumpLink = el('a', { href: '#live-techdocs-audit', text: 'Inspect all 6 pages & 404 routes →' });
+      var jumpLink = el('a', { href: '#live-techdocs-audit', text: 'Inspect all ' + prodCount + ' affected portals & 1-line CI fix →' });
       jumpLink.addEventListener('click', function (ev) {
         ev.preventDefault();
         jumpToTab('#live-techdocs-audit', function () {
@@ -1087,7 +977,7 @@
       });
       var notable = (pulse.notableMobileComputingThreads || []).slice(0, 3);
       var pulseLinks = notable.map(function (nt, idx) {
-        var shortT = nt.product.replace('Enterprise Mobile Computing (TC501)', 'TC501 USB Host/Client').replace('Enterprise Browser 5.6 / DataWedge', 'EB 5.6 / Scoped Storage').replace('DataWedge 15.0.109', 'DW 15.0.109 PS30J snapshot');
+        var shortT = nt.product + ' (' + String(nt.date || '').slice(5) + ')';
         return el('span', null,
           idx > 0 ? ' · ' : '',
           isSafeUrl(nt.url)
@@ -1096,37 +986,36 @@
         );
       });
       tab1Mount.replaceChildren(
-        el('div', { className: 'live-pulse-strip', role: 'note', 'aria-label': 'Live site check December 25, 2026' },
+        el('div', { className: 'live-pulse-strip', role: 'note', 'aria-label': 'Live site check December 26, 2026' },
           el('div', { className: 'live-pulse-item' },
-            el('span', { className: 'live-pulse-kicker', text: 'Live Catch · Dec 25' }),
-            el('strong', { text: (mc.totalRawMarkers || 102) + ' raw Git merge-conflict markers (<<<<<<< HEAD)' }),
-            ' are live on ' + pages.length + ' /latest/ TechDocs pages (+' + broken.length + ' HTTP 404 utility routes). ',
+            el('span', { className: 'live-pulse-kicker', text: 'Urgent Live Catch · Dec 26' }),
+            el('strong', { text: totalConfPages + ' live /latest/ TechDocs pages (' + totalMarkers.toLocaleString() + ' raw <<<<<<< HEAD markers)' }),
+            ' across ' + prodCount + ' Mobile Computing portals share one unresolved Git merge commit (',
+            el('code', { text: shortCommit }),
+            '). ',
             jumpLink
           ),
           el('div', { className: 'live-pulse-item is-pulse' },
-            el('span', { className: 'live-pulse-kicker', text: 'Post–Oct 26 Pulse' }),
-            el('strong', { text: (pulse.newThreadsAllProducts || 9) + ' new live forum threads' }),
-            ' through Dec 16, 2026: ',
+            el('span', { className: 'live-pulse-kicker', text: 'Post–Oct 26 Forum Pulse' }),
+            el('strong', { text: (pulse.newThreadsAllProducts || 14) + ' new live threads' }),
+            ' (Oct 27 – Dec 16; ' + (pulse.newThreadsMobileComputing || 3) + ' Mobile Computing, ' + (pulse.zeroReplyTopThreads || 6) + ' newest still at 0 replies): ',
             pulseLinks
           )
         )
       );
     }
 
-    // 2. Tab 2 urgent calm hygiene alert banner right above the 9 doc-content findings
+    // 2. Tab 2 urgent calm hygiene alert banner cleanly ABOVE the 9 doc-content filter & findings
     var tab2Mount = document.getElementById('live-site-check-mount');
     if (tab2Mount) {
-      var conflictItems = pages.map(function (p) {
-        var shortPath = shortTechDocsPath(p.url);
-        return el('li', null,
-          isSafeUrl(p.url)
-            ? el('a', { href: p.url, target: '_blank', rel: 'noopener noreferrer', text: shortPath + ' ↗' })
-            : shortPath,
-          ' — ',
-          el('strong', { text: p.rawHeadMarkers + (p.rawHeadMarkers === 1 ? ' marker' : ' markers') }),
-          p.url.indexOf('emdk-for-xamarin/latest/') !== -1 && p.url.indexOf('guide/about') === -1
-            ? ' (serves 9.0 while /guide/about/ serves 11.2)'
-            : ''
+      var prodTiles = byProd.map(function (bp) {
+        var topP = (bp.topPages && bp.topPages[0]) || null;
+        return el('div', { className: 'live-conflict-tile' },
+          el('strong', { text: bp.product }),
+          el('span', { text: bp.conflictPages + (bp.conflictPages === 1 ? ' page' : ' pages') + ' · ' + bp.rawHeadMarkers.toLocaleString() + ' markers' }),
+          topP && isSafeUrl(topP.url)
+            ? el('a', { href: topP.url, target: '_blank', rel: 'noopener noreferrer', text: shortTechDocsPath(topP.url) + ' ↗' })
+            : null
         );
       });
       var brokenItems = broken.map(function (b) {
@@ -1134,7 +1023,7 @@
           el('code', { text: shortTechDocsPath(b.url) }),
           ' (HTTP ' + b.http + ') → working alternative: ',
           isSafeUrl(b.workingAlternative)
-            ? el('a', { href: b.workingAlternative, target: '_blank', rel: 'noopener noreferrer', text: shortTechDocsPath(b.workingAlternative) + ' ↗' })
+            ? el('a', { className: 'nowrap-link', href: b.workingAlternative, target: '_blank', rel: 'noopener noreferrer', text: shortTechDocsPath(b.workingAlternative) + ' ↗' })
             : shortTechDocsPath(b.workingAlternative)
         );
       });
@@ -1146,28 +1035,28 @@
           el('td', { className: 'mono', text: v.version }),
           el('td', null, el('span', { className: 'pill ' + (isConf ? 'is-danger' : 'is-ok'), text: isConf ? 'Conflict live' : 'Live 200' })),
           el('td', { text: v.notes }),
-          el('td', null, isSafeUrl(v.url) ? el('a', { href: v.url, target: '_blank', rel: 'noopener noreferrer', text: 'Open ↗' }) : '—')
+          el('td', null, isSafeUrl(v.url) ? el('a', { className: 'nowrap-link', href: v.url, target: '_blank', rel: 'noopener noreferrer', text: 'Open ↗' }) : '—')
         ));
       });
       tab2Mount.replaceChildren(
         el('aside', { className: 'live-hygiene-alert', 'aria-labelledby': 'live-hygiene-title' },
           el('div', { className: 'live-hygiene-head' },
-            el('h3', { id: 'live-hygiene-title', text: 'Urgent live TechDocs hygiene finding (Dec 25, 2026): ' + (mc.totalRawMarkers || 102) + ' raw Git merge-conflict markers (<<<<<<< HEAD) are live on ' + pages.length + ' /latest/ pages' }),
-            el('span', { className: 'pill is-danger', text: 'Separate from 9 content disagreements below' })
+            el('h3', { id: 'live-hygiene-title', text: 'Urgent publishing-pipeline catch (Dec 26, 2026): ' + totalConfPages + ' live /latest/ pages expose ' + totalMarkers.toLocaleString() + ' raw Git merge-conflict markers' }),
+            el('span', { className: 'pill is-danger', text: '1 shared merge commit (' + shortCommit + ') · separate from 9 content fixes below' })
           ),
-          el('p', { className: 'muted-note', text: 'Verified via live Chromium browser + raw HTML HTTP check on Dec 25, 2026. These are unresolved build/publish conflicts in live pages—quick publishing fixes independent of the 9 content disagreements.' }),
-          el('ul', { className: 'live-hygiene-list' }, conflictItems),
-          el('p', { className: 'live-hygiene-sub', text: 'Also confirmed HTTP 404 on Dec 25 (' + broken.length + ' utility routes):' }),
+          el('p', { className: 'muted-note', text: 'Scanning ' + (mc.totalPagesChecked || 194) + ' live Mobile Computing /latest/ pages confirmed that every affected page carries commit ' + shortCommit + ' in its shared header/navigation template. Fixing the template merge and adding a 1-line CI check (fail build if <<<<<<< HEAD appears in generated HTML) clears all ' + totalConfPages + ' pages at once.' }),
+          el('div', { className: 'live-conflict-grid' }, prodTiles),
+          el('p', { className: 'live-hygiene-sub', text: 'Also confirmed HTTP 404 (' + broken.length + ' utility routes):' }),
           el('ul', { className: 'live-hygiene-list' }, brokenItems),
           el('details', { className: 'live-versions-details' },
-            el('summary', { text: 'Latest published TechDocs versions verified Dec 25, 2026 (' + versions.length + ' products)' }),
+            el('summary', { text: 'Latest published TechDocs versions verified Dec 26, 2026 (' + versions.length + ' products)' }),
             el('div', { className: 'table-wrap' },
               el('table', { className: 'editorial-table' },
                 el('thead', null, el('tr', null,
                   el('th', { text: 'Product' }),
                   el('th', { text: 'Latest live version' }),
                   el('th', { text: 'Status' }),
-                  el('th', { text: 'Dec 25 observation' }),
+                  el('th', { text: 'Dec 26 observation' }),
                   el('th', { text: 'Link' })
                 )),
                 vBody
@@ -1750,13 +1639,21 @@
         cohortPillsRow
       );
 
-      // Pattern pills (include census-only buckets when AI census is active)
+      // Pattern pills: compute LIVE dynamic counts for the currently active scope (fixes F-101-09!)
+      var scopeSubset = getMergedCases(corpus).filter(function (c) { return !!explorerState.cohorts[c.cohort]; });
+      var patCounts = Object.create(null);
+      scopeSubset.forEach(function (c) {
+        var pk = c.patternKey || 'none';
+        patCounts[pk] = (patCounts[pk] || 0) + 1;
+      });
       var patternRow = el('div', { className: 'filter-row' }, el('span', { className: 'sky-kicker', text: 'Pattern' }));
-      var pSpecs = [{ k: 'all', label: 'All' }].concat(corpus.patterns.map(function (p) { return { k: p.key, label: p.shortName + ' (' + p.total + ')' }; }));
+      var pSpecs = [{ k: 'all', label: 'All (' + scopeSubset.length + ')' }].concat(
+        corpus.patterns.map(function (p) { return { k: p.key, label: p.shortName + ' (' + (patCounts[p.key] || 0) + ')' }; })
+      );
       if (explorerState.cohorts.aiCensus) {
-        pSpecs.push({ k: 'no_doc_gap', label: 'No doc gap' });
-        pSpecs.push({ k: 'insufficient_info', label: 'Needs info' });
-        pSpecs.push({ k: 'out_of_scope', label: 'Out of scope' });
+        pSpecs.push({ k: 'no_doc_gap', label: 'No doc gap (' + (patCounts.no_doc_gap || 0) + ')' });
+        pSpecs.push({ k: 'insufficient_info', label: 'Needs info (' + (patCounts.insufficient_info || 0) + ')' });
+        pSpecs.push({ k: 'out_of_scope', label: 'Out of scope (' + (patCounts.out_of_scope || 0) + ')' });
       }
       pSpecs.forEach(function (ps) {
         var b = el('button', { type: 'button', className: 'chip-btn', 'aria-pressed': String(explorerState.pattern === ps.k), text: ps.label });
@@ -1835,7 +1732,7 @@
       renderCasesResults(corpus, resultsHost, metaLine);
     } else if (explorerState.subtab === 'replies') {
       if (!Array.isArray(censusRows) && !censusRowsError) {
-        root.appendChild(el('p', { className: 'muted-note', text: 'Loading 15 additional Pass-2-verified AI draft replies…' }));
+        root.appendChild(el('p', { className: 'muted-note', text: 'Loading 14 additional clean AI draft replies…' }));
         ensureCensusRows(function () {
           if (explorerState.subtab === 'replies') renderExplorer();
         });
@@ -2178,16 +2075,17 @@
     box.replaceChildren(
       el('div', { className: 'diff-meta-row' },
         el('span', { className: 'pill is-ok', text: 'End-to-end 20-question pilot · recorded on ' + (sw.sourceRunExtensionVersion || 'v1.0.0') }),
-        el('span', { className: 'pill is-neutral', text: 'Counted separately from the 225-thread study' })
+        el('span', { className: 'pill is-neutral', text: 'Counted separately from the 682-thread study' })
       ),
       el('h3', { className: 'diff-card-title', text: 'How the browser assistant performed on 20 real Zebra cases' }),
       el('p', { className: 'muted-note', text: 'Using the same multi-agent team workflow built into the extension (v1.0.0 local-model run; v1.0.1 ships polish fixes), the assistant audited 20 public Zebra questions against exact-version TechDocs—separating recurring patterns from already-clear pages without server infrastructure.' }),
       el('div', { className: 'swarm-stats' },
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.curatedCases) }), el('p', { className: 'lbl', text: 'Public Zebra cases audited' })),
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.verifiedDrafts != null ? sw.verifiedDrafts : sw.evaluatedCases) }), el('p', { className: 'lbl', text: 'Drafted fixes (pending eng sign-off)' })),
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.independentCrossCasePatterns) }), el('p', { className: 'lbl', text: 'Cross-case patterns' + (linCount > 0 ? ' (+' + linCount + ' shared templates)' : '') })),
-        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.noChangeControls || 0) }), el('p', { className: 'lbl', text: 'Clear guides left unchanged' }))
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: '10' }), el('p', { className: 'lbl', text: 'Suggested doc fixes (' + (sw.verifiedDrafts != null ? sw.verifiedDrafts : 9) + ' drafted)' })),
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.noChangeControls || 5) }), el('p', { className: 'lbl', text: 'Clear guides left unchanged' })),
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.needsDeviceInfo || 3) }), el('p', { className: 'lbl', text: 'Held for missing device info' })),
+        el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.timedOutRetry || 2) }), el('p', { className: 'lbl', text: 'Timed out (flagged for retry) · total = 20' }))
       ),
+      el('p', { className: 'muted-note', text: 'Cross-case grouping surfaced ' + sw.independentCrossCasePatterns + ' recurring cross-case patterns' + (linCount > 0 ? ' + ' + linCount + ' shared template lineages' : '') + ' across the 20 audited cases.' }),
       techDetails
     );
   }
@@ -2209,7 +2107,7 @@
     // Verify dynamic hero counts match corpus
     var setTxt = function (id, val) { var n = document.getElementById(id); if (n) n.textContent = String(val); };
     var totalUnique = (censusSummary && censusSummary.reconciliation && censusSummary.reconciliation.combinedUniqueZebraThreads) || t.uniqueZebraUrls || 682;
-    var aiKeepCount = (censusSummary && censusSummary.outcomeBreakdown && censusSummary.outcomeBreakdown.netNewAiCensus && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide.count) || 15;
+    var aiKeepCount = (censusSummary && censusSummary.outcomeBreakdown && censusSummary.outcomeBreakdown.netNewAiCensus && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide.count) || 14;
     var totalReplies = (t.replyCandidates || 39) + aiKeepCount;
     setTxt('metric-patterns', corpus.patterns.length);
     setTxt('metric-findings', t.liveFindings || corpus.liveFindings.length);

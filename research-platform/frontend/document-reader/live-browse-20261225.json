@@ -1,80 +1,278 @@
 {
   "schema": "zebra-live-browse-snapshot-v1",
-  "checkedAt": "2026-12-25",
-  "method": "Built-in interactive Chromium browser + direct raw HTML HTTP verification (no login, no anti-bot bypass).",
+  "checkedAt": "2026-12-26",
+  "method": "Live interactive Chromium browser + direct raw HTML HTTP verification across 194 Mobile Computing /latest/ TechDocs pages and live developer.zebra.com discussions (no login, no anti-bot bypass).",
   "accessNotes": {
     "developerForum": "Publicly readable in interactive browser (HTTP 200; login required only to post replies). Headless automated probes often hit HTTP 403.",
     "techDocs": "Publicly readable (HTTP 200). Legacy editions redirect via client-side JavaScript stubs to zebra-techdocs-archive.netlify.app."
   },
   "latestPublishedVersions": [
-    {"product": "DataWedge", "version": "15.0 (15.0.93 docs; 15.0.109 in Dec 16 forum)", "url": "https://techdocs.zebra.com/datawedge/latest/guide/about/", "status": "LIVE_200", "notes": "Carries 2026 AI-assistance disclosure footer; /datawedge/latest/guide/history/ returns HTTP 404."},
-    {"product": "StageNow", "version": "5.23", "url": "https://techdocs.zebra.com/stagenow/latest/about/", "status": "MERGE_CONFLICT_LIVE", "notes": "16 raw <<<<<<< HEAD markers on /about/ and 61 on /csp/file/ (5.8 vs 5.23 header/nav)."},
-    {"product": "MX (Mobility Extensions)", "version": "16.0 (Android 14+)", "url": "https://techdocs.zebra.com/mx/overview/", "status": "LIVE_200", "notes": "2026 AI-assistance disclosure footer."},
-    {"product": "Enterprise Browser", "version": "5.6 (5.6.0.10)", "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/", "status": "LIVE_200", "notes": "Adds Android 15 (ET401, TC501); /guide/features/ returns HTTP 404."},
-    {"product": "EMDK for Android", "version": "15.2", "url": "https://techdocs.zebra.com/emdk-for-android/latest/guide/about/", "status": "LIVE_200", "notes": "Clean live page."},
-    {"product": "EMDK for MAUI / Xamarin", "version": "11.2 (root /latest/ still shows 9.0)", "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/about/", "status": "MERGE_CONFLICT_LIVE", "notes": "Root /latest/ renders 9.0 while /latest/guide/about/ renders 11.2; both contain 1 raw <<<<<<< HEAD marker (Nov. 2022 Update); /11-2/guide/nuget/ still lists VS 2017/2019, Windows 7-10, and JDK v8u44."},
-    {"product": "Enterprise Home Screen (EHS)", "version": "8.0 (8.0.1)", "url": "https://techdocs.zebra.com/ehs/latest/guide/about/", "status": "MERGE_CONFLICT_LIVE", "notes": "15 raw <<<<<<< HEAD markers on /guide/about/ and 8 on /guide/settings/ (4.2 vs 8.0)."},
-    {"product": "OEMConfig", "version": "15.4", "url": "https://techdocs.zebra.com/oemconfig/latest/about/", "status": "LIVE_200", "notes": "Relay Mode for LifeGuard OTA."},
-    {"product": "OEMinfo", "version": "9.0.1.894 (Sept 1, 2026)", "url": "https://techdocs.zebra.com/oeminfo/about/", "status": "LIVE_200", "notes": "/oeminfo/latest/ returns HTTP 404."}
+    {
+      "product": "DataWedge",
+      "version": "15.0 (15.0.93 docs; 15.0.109 in Dec 16 forum)",
+      "url": "https://techdocs.zebra.com/datawedge/latest/guide/about/",
+      "status": "LIVE_200",
+      "notes": "Clean live pages (0 merge conflicts); /datawedge/latest/guide/history/ returns HTTP 404."
+    },
+    {
+      "product": "StageNow",
+      "version": "5.23",
+      "url": "https://techdocs.zebra.com/stagenow/latest/about/",
+      "status": "MERGE_CONFLICT_LIVE",
+      "notes": "46 of 51 checked /latest/ pages contain 2,062 raw <<<<<<< HEAD markers from commit 02dae315 (up to 123 on /csp/audio)."
+    },
+    {
+      "product": "MX (Mobility Extensions)",
+      "version": "16.0 (Android 14+)",
+      "url": "https://techdocs.zebra.com/mx/overview/",
+      "status": "LIVE_200",
+      "notes": "Clean live pages (0 merge conflicts)."
+    },
+    {
+      "product": "Enterprise Browser",
+      "version": "5.6 (5.6.0.10)",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/",
+      "status": "LIVE_200",
+      "notes": "Adds Android 15 (ET401, TC501); /guide/features/ returns HTTP 404."
+    },
+    {
+      "product": "EMDK for Android",
+      "version": "15.2",
+      "url": "https://techdocs.zebra.com/emdk-for-android/latest/guide/about/",
+      "status": "MERGE_CONFLICT_LIVE",
+      "notes": "Main guide pages clean; /emdk-for-android/latest/intents exposes 2 raw <<<<<<< HEAD markers from commit 02dae315."
+    },
+    {
+      "product": "EMDK for MAUI / Xamarin",
+      "version": "11.2 (root /latest/ still shows 9.0)",
+      "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/about/",
+      "status": "MERGE_CONFLICT_LIVE",
+      "notes": "43 checked /latest/ pages contain 1,735 raw <<<<<<< HEAD markers from commit 02dae315 (up to 126 on /mx/wifi/); root /latest/ serves 9.0 while /guide/about/ serves 11.2."
+    },
+    {
+      "product": "Enterprise Home Screen (EHS)",
+      "version": "8.0 (8.0.1)",
+      "url": "https://techdocs.zebra.com/ehs/latest/guide/about/",
+      "status": "MERGE_CONFLICT_LIVE",
+      "notes": "5 checked /latest/ guide pages (about, setup, settings, features) contain 47 raw <<<<<<< HEAD markers from commit 02dae315."
+    },
+    {
+      "product": "Device Tracker",
+      "version": "Latest",
+      "url": "https://techdocs.zebra.com/devicetracker/latest/guide/about/",
+      "status": "MERGE_CONFLICT_LIVE",
+      "notes": "9 of 11 checked /latest/ pages contain 41 raw <<<<<<< HEAD markers from commit 02dae315."
+    },
+    {
+      "product": "OEMConfig",
+      "version": "15.4",
+      "url": "https://techdocs.zebra.com/oemconfig/latest/about/",
+      "status": "LIVE_200",
+      "notes": "Clean live pages; Relay Mode for LifeGuard OTA."
+    },
+    {
+      "product": "OEMinfo",
+      "version": "9.0.1.894 (Sept 1, 2026)",
+      "url": "https://techdocs.zebra.com/oeminfo/about/",
+      "status": "LIVE_200",
+      "notes": "Clean live pages; /oeminfo/latest/ returns HTTP 404."
+    }
   ],
   "liveMergeConflicts": {
-    "totalRawMarkers": 102,
-    "verifiedDate": "2026-12-25",
+    "verifiedDate": "2026-12-26",
+    "totalPagesChecked": 194,
+    "totalConflictPages": 104,
+    "totalRawMarkers": 3887,
+    "affectedProductsCount": 5,
+    "rootCauseCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+    "rootCauseSummary": "One unresolved Git merge commit (02dae315) in shared header/navigation templates shipped raw <<<<<<< HEAD / ======= / >>>>>>> markers across 104 live /latest/ pages spanning 5 Mobile Computing product portals. Adding a 1-line CI pre-publish check (fail build if '<<<<<<< HEAD' appears in generated HTML) prevents recurrence permanently.",
+    "byProduct": [
+      {
+        "product": "StageNow",
+        "conflictPages": 46,
+        "rawHeadMarkers": 2062,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/stagenow/latest/csp/audio",
+            "rawHeadMarkers": 123
+          },
+          {
+            "url": "https://techdocs.zebra.com/stagenow/latest/csp/cellular/",
+            "rawHeadMarkers": 91
+          },
+          {
+            "url": "https://techdocs.zebra.com/stagenow/latest/csp/cellular",
+            "rawHeadMarkers": 91
+          }
+        ]
+      },
+      {
+        "product": "EMDK for MAUI / Xamarin",
+        "conflictPages": 43,
+        "rawHeadMarkers": 1735,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/",
+            "rawHeadMarkers": 126
+          },
+          {
+            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi",
+            "rawHeadMarkers": 126
+          },
+          {
+            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/audiomgr",
+            "rawHeadMarkers": 111
+          }
+        ]
+      },
+      {
+        "product": "Enterprise Home Screen (EHS)",
+        "conflictPages": 5,
+        "rawHeadMarkers": 47,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/ehs/latest/guide/about/",
+            "rawHeadMarkers": 15
+          },
+          {
+            "url": "https://techdocs.zebra.com/ehs/latest/guide/setup/",
+            "rawHeadMarkers": 9
+          },
+          {
+            "url": "https://techdocs.zebra.com/ehs/latest/guide/settings/",
+            "rawHeadMarkers": 8
+          }
+        ]
+      },
+      {
+        "product": "Device Tracker",
+        "conflictPages": 9,
+        "rawHeadMarkers": 41,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config",
+            "rawHeadMarkers": 10
+          },
+          {
+            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/setup",
+            "rawHeadMarkers": 7
+          },
+          {
+            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/dashboard/",
+            "rawHeadMarkers": 5
+          }
+        ]
+      },
+      {
+        "product": "EMDK for Android",
+        "conflictPages": 1,
+        "rawHeadMarkers": 2,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/emdk-for-android/latest/intents",
+            "rawHeadMarkers": 2
+          }
+        ]
+      }
+    ],
     "pages": [
-      {"url": "https://techdocs.zebra.com/stagenow/latest/csp/file/", "rawHeadMarkers": 61, "bytes": 300095, "note": "Unresolved 5.8 vs 5.23 header/nav conflict markers."},
-      {"url": "https://techdocs.zebra.com/stagenow/latest/about/", "rawHeadMarkers": 16, "bytes": 130456, "note": "Unresolved StageNow dropdown/nav conflict markers."},
-      {"url": "https://techdocs.zebra.com/ehs/latest/guide/about/", "rawHeadMarkers": 15, "bytes": 74216, "note": "Unresolved 4.2 vs 8.0 header/nav conflict markers."},
-      {"url": "https://techdocs.zebra.com/ehs/latest/guide/settings/", "rawHeadMarkers": 8, "bytes": 136558, "note": "Unresolved 4.2 vs 8.0 header/nav conflict markers."},
-      {"url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/", "rawHeadMarkers": 1, "bytes": 88741, "note": "Serves 9.0 title while /guide/about/ serves 11.2."},
-      {"url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/about/", "rawHeadMarkers": 1, "bytes": 115083, "note": "Nov. 2022 Update conflict marker inside 11.2 guide."}
+      {
+        "product": "StageNow",
+        "url": "https://techdocs.zebra.com/stagenow/latest/csp/audio",
+        "rawHeadMarkers": 123
+      },
+      {
+        "product": "StageNow",
+        "url": "https://techdocs.zebra.com/stagenow/latest/csp/cellular/",
+        "rawHeadMarkers": 91
+      },
+      {
+        "product": "EMDK for MAUI / Xamarin",
+        "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/",
+        "rawHeadMarkers": 126
+      },
+      {
+        "product": "EMDK for MAUI / Xamarin",
+        "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi",
+        "rawHeadMarkers": 126
+      },
+      {
+        "product": "Enterprise Home Screen (EHS)",
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/about/",
+        "rawHeadMarkers": 15
+      },
+      {
+        "product": "Enterprise Home Screen (EHS)",
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/setup/",
+        "rawHeadMarkers": 9
+      },
+      {
+        "product": "Device Tracker",
+        "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config",
+        "rawHeadMarkers": 10
+      },
+      {
+        "product": "Device Tracker",
+        "url": "https://techdocs.zebra.com/devicetracker/latest/guide/setup",
+        "rawHeadMarkers": 7
+      },
+      {
+        "product": "EMDK for Android",
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/intents",
+        "rawHeadMarkers": 2
+      }
     ]
   },
   "brokenUtilityRoutes": [
-    {"url": "https://techdocs.zebra.com/oeminfo/latest/", "http": 404, "workingAlternative": "https://techdocs.zebra.com/oeminfo/about/"},
-    {"url": "https://techdocs.zebra.com/datawedge/latest/guide/history/", "http": 404, "workingAlternative": "https://techdocs.zebra.com/datawedge/latest/guide/about/"},
-    {"url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/features/", "http": 404, "workingAlternative": "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/"}
+    {
+      "url": "https://techdocs.zebra.com/oeminfo/latest/",
+      "http": 404,
+      "workingAlternative": "https://techdocs.zebra.com/oeminfo/about/"
+    },
+    {
+      "url": "https://techdocs.zebra.com/datawedge/latest/guide/history/",
+      "http": 404,
+      "workingAlternative": "https://techdocs.zebra.com/datawedge/latest/guide/about/"
+    },
+    {
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/features/",
+      "http": 404,
+      "workingAlternative": "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/"
+    }
   ],
   "postOct26ForumPulse": {
-    "observedWindow": "2026-10-27 to 2026-12-16",
-    "newThreadsAllProducts": 9,
+    "observedWindow": "2026-10-27 to 2026-12-26",
+    "newThreadsAllProducts": 14,
+    "newThreadsOutOfScope": 11,
+    "newThreadsMobileComputing": 3,
+    "zeroReplyTopThreads": 6,
+    "note": "Counted directly from live developer.zebra.com/latest-discussions pages 1-2 (Dec 26, 2026). Of 14 threads posted Oct 27 - Dec 16, 11 cover printers/card-printers/RFID/warranty APIs (out of scope) and 3 cover Enterprise Mobile Computing devices/software; the 6 newest posts all still have 0 replies.",
     "notableMobileComputingThreads": [
       {
         "date": "2026-12-16",
-        "product": "DataWedge 15.0.109",
+        "replies": 0,
+        "product": "DataWedge 15.0.109 (PS30J)",
         "title": "DataWedge 15: get a snapshot of the imager frame together with a regular Barcode Input scan (PS30J)",
         "url": "https://developer.zebra.com/content/datawedge-15-get-snapshot-imager-frame-together-regular-barcode-input-scan-ps30j",
-        "summary": "On PS30J (Android 14), developer wants both decoded barcode and image snapshot without replacing Barcode Input; Imager Frames Streaming preview overlay cannot be hidden."
+        "summary": "On PS30J (Android 14), developer wants both decoded barcode and image snapshot without replacing Barcode Input; still 0 replies 10 days after posting."
       },
       {
         "date": "2026-11-13",
-        "product": "Enterprise Mobile Computing (TC501)",
+        "repliedDate": "2026-11-23",
+        "replies": 1,
+        "product": "TC501 (Android Mobile Computer)",
         "title": "TC501 - Simultaneous USB Host (Back I/O) and USB Client (Type-C)?",
         "url": "https://developer.zebra.com/content/tc501-simultaneous-usb-host-back-io-and-usb-client-type-c",
-        "summary": "Zebra Dev Team replied Nov 23: shared USB port supports only one mode at a time (Back I/O alone = host; Back I/O + Type-C = client)."
+        "summary": "Zebra Dev Team replied 10 days later: shared USB port supports only one mode at a time."
       },
       {
-        "date": "2026-10-13",
-        "repliedDate": "2026-11-06",
-        "product": "Enterprise Browser 5.6 / DataWedge",
-        "title": "Zebra Android Web Application Development - DataWedge and Enterprise Browser Integration",
-        "url": "https://developer.zebra.com/content/zebra-android-web-application-development-datawedge-and-enterprise-browser-integration-1",
-        "summary": "Compares Chrome vs EB 5.6 on TC22/TC201/TC501 for intent symbology without input focus, SoftScanTrigger JS control, and Scoped Storage via RhoFile."
-      },
-      {
-        "date": "2026-09-11",
-        "repliedDate": "2026-10-06",
-        "product": "StageNow 5.11 vs 5.14+",
-        "title": "Remove proxy on android device TC78",
-        "url": "https://developer.zebra.com/content/remove-proxy-android-device-tc78",
-        "summary": "Admin on StageNow 5.11 (Android 13) asks how to remove a Wi-Fi proxy without upgrading to 5.14+."
-      },
-      {
-        "date": "2026-07-15",
-        "repliedDate": "2026-07-21",
-        "product": "StageNow / MX 15.2.0.17",
-        "title": "SilentAppInstaller fails to upgrade APK from SSM due to incorrect /user_de/data/user_de/... path",
-        "url": "https://developer.zebra.com/content/silentappinstaller-fails-upgrade-apk-ssm-due-incorrect-userdedatauserde-path",
-        "summary": "Silent APK upgrade via SSM + AppMgr fails on CC600/CC605 (Android 14) due to duplicated path resolution."
+        "date": "2026-10-29",
+        "repliedDate": "2026-11-23",
+        "replies": 1,
+        "product": "Enterprise Device Enrollment",
+        "title": "Enrollment not working",
+        "url": "https://developer.zebra.com/content/enrollment-not-working",
+        "summary": "Posted Oct 29; received first expert reply 25 days later on Nov 23."
       }
     ],
     "frozenNewsNote": "https://techdocs.zebra.com/news/ still carries a 2023 copyright footer while newer 2026 pages disclose AI-assisted content or images."

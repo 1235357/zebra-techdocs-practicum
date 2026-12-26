@@ -1,6 +1,6 @@
 {
   "schema": "zebra-techdocs-census/v1",
-  "generatedDateUtc": "2026-12-25",
+  "generatedDateUtc": "2026-12-26",
   "snapshotDate": "2026-10-26",
   "modelProvenance": "local OpenAI-compatible model (Qwen3.8-Flash-Next-FP4)",
   "tierLegend": {
@@ -48,8 +48,8 @@
         "EMDK / Xamarin / MAUI": 270,
         "Enterprise Home Screen": 42
       },
-      "aiOutOfScope": 38,
-      "finalInScopeConfirmed": 611
+      "aiOutOfScope": 50,
+      "finalInScopeConfirmed": 599
     }
   },
   "reconciliation": {
@@ -67,8 +67,8 @@
       "RFID": 33
     },
     "netNewThreadsScreened": 457,
-    "netNewInScopeConfirmed": 425,
-    "netNewAiOutOfScope": 32,
+    "netNewInScopeConfirmed": 413,
+    "netNewAiOutOfScope": 44,
     "combinedUniqueZebraThreads": 682
   },
   "passStats": {
@@ -119,59 +119,62 @@
     "totalTokens": 877848,
     "elapsedSec": 982.7,
     "localTechDocsIndexed": 490,
-    "localTechDocsTotalQueued": 3603
+    "localTechDocsTotalQueued": 3603,
+    "hygieneAuditDowngrades": 4,
+    "hygieneScopeExclusions": 12,
+    "cleanAiReplyDrafts": 14
   },
   "productPatternMatrix": {
-    "totalInScope": 611,
+    "totalInScope": 599,
     "core54Authoritative": 54,
-    "aiScreenedInScope": 557,
+    "aiScreenedInScope": 545,
     "columnTotals": {
       "verification": 55,
-      "scope": 31,
-      "findability": 131,
+      "scope": 30,
+      "findability": 126,
       "clarity": 36,
       "no_doc_gap": 14,
-      "insufficient_info": 344
+      "insufficient_info": 338
     },
     "columnPct": {
-      "verification": 9.0,
-      "scope": 5.1,
-      "findability": 21.4,
-      "clarity": 5.9,
+      "verification": 9.2,
+      "scope": 5.0,
+      "findability": 21.0,
+      "clarity": 6.0,
       "no_doc_gap": 2.3,
-      "insufficient_info": 56.3
+      "insufficient_info": 56.4
     },
     "rows": [
       {
         "productFamily": "EMDK / Xamarin / MAUI",
-        "total": 189,
-        "sharePct": 30.9,
+        "total": 187,
+        "sharePct": 31.2,
         "patterns": {
           "verification": 14,
           "scope": 14,
-          "findability": 29,
+          "findability": 28,
           "clarity": 10,
           "no_doc_gap": 3,
-          "insufficient_info": 119
+          "insufficient_info": 118
         },
         "patternPct": {
-          "verification": 7.4,
-          "scope": 7.4,
-          "findability": 15.3,
+          "verification": 7.5,
+          "scope": 7.5,
+          "findability": 15.0,
           "clarity": 5.3,
           "no_doc_gap": 1.6,
-          "insufficient_info": 63.0
+          "insufficient_info": 63.1
         },
         "outcomes": {
-          "candidate_edit": 13,
+          "candidate_edit": 12,
           "keep_guide": 7,
-          "needs_evidence": 169
+          "needs_evidence": 168
         }
       },
       {
         "productFamily": "DataWedge",
         "total": 137,
-        "sharePct": 22.4,
+        "sharePct": 22.9,
         "patterns": {
           "verification": 23,
           "scope": 6,
@@ -189,15 +192,15 @@
           "insufficient_info": 37.2
         },
         "outcomes": {
-          "candidate_edit": 13,
+          "candidate_edit": 11,
           "keep_guide": 11,
-          "needs_evidence": 113
+          "needs_evidence": 115
         }
       },
       {
         "productFamily": "StageNow / MX",
         "total": 65,
-        "sharePct": 10.6,
+        "sharePct": 10.9,
         "patterns": {
           "verification": 3,
           "scope": 5,
@@ -223,7 +226,7 @@
       {
         "productFamily": "Enterprise Browser",
         "total": 65,
-        "sharePct": 10.6,
+        "sharePct": 10.9,
         "patterns": {
           "verification": 2,
           "scope": 3,
@@ -249,7 +252,7 @@
       {
         "productFamily": "Enterprise Home Screen",
         "total": 37,
-        "sharePct": 6.1,
+        "sharePct": 6.2,
         "patterns": {
           "verification": 5,
           "scope": 1,
@@ -267,15 +270,15 @@
           "insufficient_info": 40.5
         },
         "outcomes": {
-          "candidate_edit": 3,
+          "candidate_edit": 2,
           "keep_guide": 5,
-          "needs_evidence": 29
+          "needs_evidence": 30
         }
       },
       {
         "productFamily": "OEMinfo / OEMConfig",
         "total": 18,
-        "sharePct": 2.9,
+        "sharePct": 3.0,
         "patterns": {
           "verification": 8,
           "scope": 1,
@@ -300,79 +303,79 @@
       },
       {
         "productFamily": "Mobility DNA / Other MC SW",
-        "total": 100,
-        "sharePct": 16.4,
+        "total": 90,
+        "sharePct": 15.0,
         "patterns": {
           "verification": 0,
-          "scope": 1,
-          "findability": 16,
+          "scope": 0,
+          "findability": 12,
           "clarity": 1,
           "no_doc_gap": 1,
-          "insufficient_info": 81
+          "insufficient_info": 76
         },
         "patternPct": {
           "verification": 0.0,
-          "scope": 1.0,
-          "findability": 16.0,
-          "clarity": 1.0,
-          "no_doc_gap": 1.0,
-          "insufficient_info": 81.0
+          "scope": 0.0,
+          "findability": 13.3,
+          "clarity": 1.1,
+          "no_doc_gap": 1.1,
+          "insufficient_info": 84.4
         },
         "outcomes": {
           "candidate_edit": 0,
-          "keep_guide": 4,
-          "needs_evidence": 96
+          "keep_guide": 3,
+          "needs_evidence": 87
         }
       }
     ]
   },
   "core54VsFullComparison": {
     "core54DocGapTotal": 54,
-    "fullDocGapTotal": 253,
+    "fullDocGapTotal": 247,
     "patterns": [
       {
         "patternKey": "verification",
         "core54Count": 19,
         "core54Pct": 35.2,
         "fullCount": 55,
-        "fullPct": 9.0,
+        "fullPct": 9.2,
         "deltaPctPoints": -26.2,
         "core54ShareAmong4GapPct": 35.2,
-        "fullShareAmong4GapPct": 21.7,
-        "deltaAmong4GapPts": -13.5
+        "fullShareAmong4GapPct": 22.3,
+        "deltaAmong4GapPts": -12.9
       },
       {
         "patternKey": "scope",
         "core54Count": 14,
         "core54Pct": 25.9,
-        "fullCount": 31,
-        "fullPct": 5.1,
+        "fullCount": 30,
+        "fullPct": 5.0,
         "deltaPctPoints": -20.8,
         "core54ShareAmong4GapPct": 25.9,
-        "fullShareAmong4GapPct": 12.3,
-        "deltaAmong4GapPts": -13.6
+        "fullShareAmong4GapPct": 12.1,
+        "deltaAmong4GapPts": -13.8
       },
       {
         "patternKey": "findability",
         "core54Count": 11,
         "core54Pct": 20.4,
-        "fullCount": 131,
-        "fullPct": 21.4,
+        "fullCount": 126,
+        "fullPct": 21.0,
         "deltaPctPoints": 1.0,
         "core54ShareAmong4GapPct": 20.4,
-        "fullShareAmong4GapPct": 51.8,
-        "deltaAmong4GapPts": 31.4
+        "fullShareAmong4GapPct": 51.0,
+        "deltaAmong4GapPts": 30.6
       },
       {
         "patternKey": "clarity",
         "core54Count": 10,
         "core54Pct": 18.5,
         "fullCount": 36,
-        "fullPct": 5.9,
+        "fullPct": 6.0,
         "deltaPctPoints": -12.6,
         "core54ShareAmong4GapPct": 18.5,
-        "fullShareAmong4GapPct": 14.2,
-        "deltaAmong4GapPts": -4.3
+        "fullShareAmong4GapPct": 14.6,
+        "deltaAmong4GapPts": -3.9
       },
       {
         "patternKey": "no_doc_gap",
@@ -386,11 +389,12 @@
         "patternKey": "insufficient_info",
         "core54Count": 0,
         "core54Pct": 0.0,
-        "fullCount": 344,
-        "fullPct": 56.3,
+        "fullCount": 338,
+        "fullPct": 56.4,
         "deltaPctPoints": 56.3
       }
-    ]
+    ],
+    "caveat": "Different audit methods ? not a direct apples-to-apples rate shift: Core 54 deep-audited full threads against live TechDocs, whereas wider screening evaluated opening posts only against 490/3,603 saved local pages."
   },
   "outcomeBreakdown": {
     "core54": {
@@ -431,20 +435,20 @@
     },
     "netNewAiCensus": {
       "candidate_edit": {
-        "count": 8,
-        "pct": 1.8
+        "count": 4,
+        "pctOfInScope": 1.0
       },
       "keep_guide": {
-        "count": 15,
-        "pct": 3.3
+        "count": 14,
+        "pctOfInScope": 3.4
       },
       "needs_evidence": {
-        "count": 402,
-        "pct": 88.0
+        "count": 395,
+        "pctOfInScope": 95.6
       },
       "out_of_scope": {
-        "count": 32,
-        "pct": 7.0
+        "count": 44,
+        "pctOfInScope": 10.7
       }
     },
     "fullInScopeCombined": {
@@ -481,8 +485,8 @@
         "totalThreads": 24,
         "shareOfInScopePct": 3.9,
         "shareOfMatchedPct": 5.5,
-        "candidateEdit": 1,
-        "keepGuide": 2,
+        "candidateEdit": 0,
+        "keepGuide": 1,
         "needsEvidence": 21,
         "core54Count": 0,
         "netNewCount": 19,
@@ -505,7 +509,7 @@
         "totalThreads": 13,
         "shareOfInScopePct": 2.1,
         "shareOfMatchedPct": 3.0,
-        "candidateEdit": 2,
+        "candidateEdit": 1,
         "keepGuide": 1,
         "needsEvidence": 10,
         "core54Count": 0,
@@ -535,7 +539,7 @@
         "core54Count": 0,
         "netNewCount": 8,
         "overlayCount": 5,
-        "liveState": "LIVE_200",
+        "liveState": "CONFLICT_LIVE",
         "liveHttpStatus": 200,
         "isArchiveStub": false,
         "anchorVerified": null,
@@ -697,13 +701,13 @@
         "totalThreads": 8,
         "shareOfInScopePct": 1.3,
         "shareOfMatchedPct": 1.8,
-        "candidateEdit": 1,
+        "candidateEdit": 0,
         "keepGuide": 0,
         "needsEvidence": 7,
         "core54Count": 0,
         "netNewCount": 4,
         "overlayCount": 4,
-        "liveState": "LIVE_200",
+        "liveState": "CONFLICT_LIVE",
         "liveHttpStatus": 200,
         "isArchiveStub": false,
         "anchorVerified": null,
@@ -751,7 +755,7 @@
         "core54Count": 0,
         "netNewCount": 1,
         "overlayCount": 6,
-        "liveState": "LIVE_200",
+        "liveState": "CONFLICT_LIVE",
         "liveHttpStatus": 200,
         "isArchiveStub": false,
         "anchorVerified": null,

@@ -2195,17 +2195,18 @@ dialog.portal-modal::backdrop {
 }
 .fp-row-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
   font: 500 0.83rem/1.3 var(--font-reading);
   color: var(--ink);
   margin-bottom: 0.2rem;
 }
 .fp-row-val {
-  font: 540 0.76rem/1 var(--font-mono);
+  font: 540 0.76rem/1.25 var(--font-mono);
   color: var(--muted);
-  white-space: nowrap;
+  white-space: normal;
 }
 .fp-bar-svg {
   display: block;
@@ -2615,6 +2616,44 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   font: 580 1.12rem/1.24 var(--font-display);
   color: var(--ink);
 }
+.nowrap-link { white-space: nowrap; }
+.live-conflict-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.55rem;
+  margin: 0.65rem 0 0.75rem;
+}
+.live-conflict-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--elevated);
+}
+.live-conflict-tile strong {
+  display: block;
+  font: 600 0.84rem/1.3 var(--font-reading);
+  color: var(--ink);
+}
+.live-conflict-tile span {
+  display: block;
+  font: 540 0.76rem/1.35 var(--font-mono);
+  color: var(--danger);
+  margin-top: 0.15rem;
+}
+.live-conflict-tile a {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 0.25rem;
+  font: 500 0.74rem/1.3 var(--font-mono);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.live-hygiene-head .pill {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .live-hygiene-list {
   margin: 0.45rem 0 0.65rem;
   padding-left: 1.15rem;
@@ -2623,6 +2662,12 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   gap: 0.24rem 1.25rem;
   font: 440 0.81rem/1.42 var(--font-reading);
   color: var(--body);
+}
+.live-hygiene-list li,
+.live-hygiene-list code,
+.live-hygiene-list a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .live-hygiene-sub {
   margin: 0.5rem 0 0.35rem;
@@ -2672,6 +2717,7 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   .portal-tabs::-webkit-scrollbar { display: none; }
   .masthead-right { margin-left: auto; }
   .hero { grid-template-columns: 1fr; }
+  .hero-metrics { border-top: 1px solid var(--line); padding-top: 0.75rem; }
   .outcomes-band,
   .footprint-grid,
   .roadmap-grid { grid-template-columns: 1fr; }
