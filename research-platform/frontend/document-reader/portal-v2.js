@@ -289,8 +289,12 @@
     try { localStorage.setItem(THEME_KEY, t); } catch (_err) { /* ignore private storage errors */ }
     if (universeApi && universeApi.refreshTheme) universeApi.refreshTheme();
     if (currentCorpus) {
+      renderVisualArchitecture(currentCorpus);
+      renderSystemicPatterns(currentCorpus);
       renderPatternChart(currentCorpus);
       renderForumFootprint(currentCorpus);
+      renderLiveTriageVisual(currentCorpus);
+      renderExtWorkflowVisual();
     }
     if (censusSummary) {
       renderCensusIntelligence(censusSummary);
@@ -547,6 +551,312 @@
   }
 
   // Pattern x Disposition SVG chart (Atkinson fonts)
+  function themePalette() {
+    var paper = document.documentElement.getAttribute('data-paper') || 'light';
+    var isDark = paper === 'dark';
+    var isForest = paper === 'forest';
+    return {
+      paper: paper,
+      isDark: isDark,
+      sheet: isDark ? '#121417' : (isForest ? '#f8f9f7' : '#fafaf8'),
+      elevated: isDark ? '#181b20' : (isForest ? '#fcfdfb' : '#fdfdfb'),
+      surface: isDark ? '#1e232b' : (isForest ? '#eef2ec' : '#f3f3ef'),
+      line: isDark ? '#2d323b' : (isForest ? '#cdd8cb' : '#d5d5ce'),
+      ink: isDark ? '#eceae4' : (isForest ? '#18261d' : '#121417'),
+      body: isDark ? '#d5d7dd' : (isForest ? '#2a3a30' : '#252830'),
+      muted: isDark ? '#9ca3b0' : (isForest ? '#506357' : '#555b68'),
+      accent: isDark ? '#8ab0ff' : (isForest ? '#155e4a' : '#002fa7'),
+      accentSoft: isDark ? '#212b3d' : (isForest ? '#e8f3ef' : '#ebf0fc'),
+      ok: isDark ? '#6fc7ae' : '#155e4a',
+      okSoft: isDark ? '#152822' : '#edf6f3',
+      danger: isDark ? '#e8957e' : '#9e3b28',
+      dangerSoft: isDark ? '#301b16' : '#faf1ef',
+      warn: isDark ? '#e5be73' : '#7d5612',
+      warnSoft: isDark ? '#2d2314' : '#f8f3e7',
+      violet: isDark ? '#b5a8f0' : '#4e4480',
+      violetSoft: isDark ? '#231f33' : '#f2effa',
+      track: isDark ? '#232830' : (isForest ? '#e3ece0' : '#ecebe6')
+    };
+  }
+
+  // Visual #1 (Tab 1): End-to-End Diagnostic Architecture Flow SVG (5-Second Executive Read)
+  function renderVisualArchitecture(corpus) {
+    var mount = document.getElementById('visual-architecture-mount');
+    if (!mount) return;
+    var c = themePalette();
+    var mc = (liveBrowse && liveBrowse.liveMergeConflicts) || {};
+    var confPages = mc.totalConflictPages || 104;
+    var confMarkers = mc.totalRawMarkers || 3887;
+    var mat = (censusSummary && censusSummary.productPatternMatrix) || {};
+    var totalMc = mat.totalInScope || 599;
+    var missPct = (mat.columnPct && mat.columnPct.insufficient_info != null) ? mat.columnPct.insufficient_info.toFixed(1) : '56.4';
+    var aiRep = (censusSummary && censusSummary.passStats && censusSummary.passStats.cleanAiReplyDrafts != null) ? censusSummary.passStats.cleanAiReplyDrafts : 14;
+    var totalRep = ((corpus && corpus.totals && corpus.totals.replyCandidates) || 39) + aiRep;
+
+    var svg = svgEl('svg', {
+      viewBox: '0 0 980 236',
+      class: 'visual-svg-full',
+      role: 'img',
+      'aria-label': 'Visual diagnostic map showing how 599 Mobile Computing forum threads and 194 live TechDocs pages split into Engineering CI/Template Fixes and Cited Support Replies'
+    });
+
+    function box(x, y, w, h, fill, stroke, rx) {
+      return svgEl('rect', { x: x, y: y, width: w, height: h, rx: rx || 10, fill: fill, stroke: stroke, 'stroke-width': 1.3 });
+    }
+    function txt(x, y, str, opts) {
+      var o = opts || {};
+      var node = svgEl('text', {
+        x: x, y: y,
+        fill: o.fill || c.ink,
+        'font-family': o.mono ? 'Atkinson Hyperlegible Mono, monospace' : (o.serif ? 'Newsreader, Georgia, serif' : 'Atkinson Hyperlegible Next, sans-serif'),
+        'font-size': o.size || 12,
+        'font-weight': o.weight || 500,
+        'text-anchor': o.anchor || 'start'
+      });
+      node.textContent = str;
+      return node;
+    }
+
+    svg.appendChild(txt(18, 20, '1 · LIVE & ARCHIVE EVIDENCE', { mono: true, size: 10.5, weight: 700, fill: c.muted }));
+    svg.appendChild(txt(332, 20, '2 · ROOT-CAUSE DIAGNOSIS', { mono: true, size: 10.5, weight: 700, fill: c.muted }));
+    svg.appendChild(txt(640, 20, '3 · TWO MAINTENANCE LEVERS (CLICK TO OPEN)', { mono: true, size: 10.5, weight: 700, fill: c.muted }));
+
+    svg.appendChild(box(16, 34, 266, 86, c.surface, c.line, 10));
+    svg.appendChild(txt(30, 56, 'Developer Forum Corpus', { size: 13.5, weight: 700 }));
+    svg.appendChild(txt(30, 77, totalMc + ' confirmed Mobile Computing SW', { mono: true, size: 11.2, weight: 600, fill: c.accent }));
+    svg.appendChild(txt(30, 96, '54 deep-reviewed · 545 AI-screened', { size: 11, fill: c.muted }));
+    svg.appendChild(txt(30, 111, 'Printers, scanners & RFID excluded', { size: 10.5, fill: c.muted }));
+
+    svg.appendChild(box(16, 134, 266, 86, c.surface, c.line, 10));
+    svg.appendChild(txt(30, 156, 'Live techdocs.zebra.com Sweep', { size: 13.5, weight: 700 }));
+    svg.appendChild(txt(30, 177, '194 /latest/ + 42 DW 15 API pages', { mono: true, size: 11.2, weight: 600, fill: c.danger }));
+    svg.appendChild(txt(30, 196, 'Verified live Dec 26, 2026 in Chromium', { size: 11, fill: c.muted }));
+    svg.appendChild(txt(30, 211, 'Zero hardware tests; zero Zebra edits', { size: 10.5, fill: c.muted }));
+
+    svg.appendChild(svgEl('path', { d: 'M282 77 C 304 77, 304 122, 326 122', fill: 'none', stroke: c.line, 'stroke-width': 1.8 }));
+    svg.appendChild(svgEl('path', { d: 'M282 177 C 304 177, 304 134, 326 134', fill: 'none', stroke: c.line, 'stroke-width': 1.8 }));
+
+    svg.appendChild(box(328, 52, 246, 150, c.accentSoft, c.accent, 12));
+    svg.appendChild(txt(344, 76, '5 Systemic Root Patterns', { serif: true, size: 16.5, weight: 600, fill: c.ink }));
+    svg.appendChild(txt(344, 99, '• 104 /latest/ conflict pages (1 commit)', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 118, '• 8 DataWedge 15 API spec ≠ code', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 137, '• 19/54 missing verification step', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 156, '• Edition / NuGet / 404 drift', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 175, '• ' + missPct + '% posts lack OS/device/SDK', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 194, 'Prevent once · Leave clear docs alone', { mono: true, size: 9.8, weight: 600, fill: c.accent }));
+
+    svg.appendChild(svgEl('path', { d: 'M574 104 C 602 104, 602 78, 634 78', fill: 'none', stroke: c.accent, 'stroke-width': 2 }));
+    svg.appendChild(svgEl('path', { d: 'M574 152 C 602 152, 602 178, 634 178', fill: 'none', stroke: c.ok, 'stroke-width': 2 }));
+
+    var g1 = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': 'Open Engineering Fix Queue: 104 merge-conflict pages, 50 ButtonBar pages, 9 live content fixes' });
+    g1.appendChild(box(636, 34, 328, 88, c.dangerSoft, c.danger, 10));
+    g1.appendChild(txt(652, 56, 'LEVER 1 · ENGINEERING & DOCS CI', { mono: true, size: 10, weight: 700, fill: c.danger }));
+    g1.appendChild(txt(652, 77, 'Fix shared templates & publish CI once', { size: 13.5, weight: 700, fill: c.ink }));
+    g1.appendChild(txt(652, 96, confPages + ' conflict pgs (' + confMarkers.toLocaleString() + ') · 50 ButtonBar · 9 diffs', { mono: true, size: 9.8, fill: c.body }));
+    g1.appendChild(txt(652, 113, 'Open Fix Queue →', { size: 11, weight: 700, fill: c.danger }));
+    var goFix = function () { jumpToTab('#live-techdocs-audit'); };
+    g1.addEventListener('click', goFix);
+    g1.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); goFix(); } });
+    svg.appendChild(g1);
+
+    var g2 = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': 'Open 53 clean cited draft replies without editing clear TechDocs pages' });
+    g2.appendChild(box(636, 134, 328, 88, c.okSoft, c.ok, 10));
+    g2.appendChild(txt(652, 156, 'LEVER 2 · SUPPORT & INTAKE TRIAGE', { mono: true, size: 10, weight: 700, fill: c.ok }));
+    g2.appendChild(txt(652, 177, 'Answer from today\'s docs + ask version first', { size: 13.5, weight: 700, fill: c.ink }));
+    g2.appendChild(txt(652, 196, totalRep + ' cited replies (0 edits) · ' + missPct + '% intake gap', { mono: true, size: 9.8, fill: c.body }));
+    g2.appendChild(txt(652, 213, 'Browse ' + totalRep + ' Draft Replies →', { size: 11, weight: 700, fill: c.ok }));
+    var goRep = function () {
+      explorerState.subtab = 'replies';
+      jumpToTab('#cases', function () { renderExplorer(); });
+    };
+    g2.addEventListener('click', goRep);
+    g2.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); goRep(); } });
+    svg.appendChild(g2);
+
+    mount.replaceChildren(
+      el('div', { className: 'visual-arch-head' },
+        el('h3', { text: 'At a glance: From 599 developer threads & 236 live TechDocs pages to two maintenance levers' }),
+        el('span', { className: 'visual-arch-sub', text: 'Click either lever on the right to inspect fixes or ready replies' })
+      ),
+      svg
+    );
+  }
+
+  // Visual #2 (Tab 1): Five Fundamental Systemic Root-Cause Patterns with Custom Before -> Fix SVG Micro-Diagrams
+  function renderSystemicPatterns(corpus) {
+    var mount = document.getElementById('systemic-patterns-mount');
+    if (!mount) return;
+    var c = themePalette();
+    mount.replaceChildren();
+
+    function microFlow(leftTop, leftBot, rightTop, rightBot, leftCol, rightCol) {
+      var s = svgEl('svg', { viewBox: '0 0 320 62', class: 'visual-svg-full', 'aria-hidden': 'true' });
+      s.appendChild(svgEl('rect', { x: 2, y: 6, width: 138, height: 50, rx: 7, fill: c.elevated, stroke: leftCol, 'stroke-width': 1.2 }));
+      var lt = svgEl('text', { x: 10, y: 24, fill: leftCol, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 8.5, 'font-weight': 700 });
+      lt.textContent = leftTop;
+      var lb = svgEl('text', { x: 10, y: 44, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 9.8, 'font-weight': 600 });
+      lb.textContent = leftBot;
+      s.appendChild(lt); s.appendChild(lb);
+
+      s.appendChild(svgEl('line', { x1: 145, y1: 31, x2: 171, y2: 31, stroke: c.muted, 'stroke-width': 1.6 }));
+      s.appendChild(svgEl('polygon', { points: '170,27 177,31 170,35', fill: c.muted }));
+
+      s.appendChild(svgEl('rect', { x: 180, y: 6, width: 138, height: 50, rx: 7, fill: c.elevated, stroke: rightCol, 'stroke-width': 1.2 }));
+      var rt = svgEl('text', { x: 188, y: 24, fill: rightCol, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 8.5, 'font-weight': 700 });
+      rt.textContent = rightTop;
+      var rb = svgEl('text', { x: 188, y: 44, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 9.8, 'font-weight': 600 });
+      rb.textContent = rightBot;
+      s.appendChild(rt); s.appendChild(rb);
+      return s;
+    }
+
+    var specs = [
+      {
+        tone: 'is-danger',
+        pillCls: 'is-danger',
+        badge: '104 conflict + 50 ButtonBar pages',
+        title: '1. Shared Build & Template Multiplication',
+        flow: microFlow('1 UPSTREAM BUG', '104+ live pages hit', '1 CI BUILD GATE', 'Blocks merge/case drift', c.danger, c.ok),
+        rule: 'One unresolved Git merge commit (02dae315) or generator typo (ButtonBar1) fans out across dozens of live releases because publish CI lacks automated marker and casing gates.',
+        guard: 'Leave alone: Clean DataWedge 15.0 & MX 16.0 nav builds (0 merge markers).',
+        onClick: function () { jumpToTab('#live-techdocs-audit'); }
+      },
+      {
+        tone: '',
+        pillCls: 'is-accent',
+        badge: '8 live DataWedge 15.0 APIs',
+        title: '2. Spec-Table vs. Sample-Code Drift',
+        flow: microFlow('COPIED PROSE', 'Table ≠ Sample Code', 'CONTRACT CHECK', 'Match keys & types once', c.danger, c.accent),
+        rule: 'Return tables are hand-copied across API pages (Get Scanner Status, Set Ignore Disabled Profiles, Get Config, Enumerate Scanners) while Java/Kotlin samples diverge silently.',
+        guard: 'Leave alone: DataWedge 15.0 Get Active Profile — key & String type already match.',
+        onClick: function () { jumpToTab('#live-techdocs-audit'); }
+      },
+      {
+        tone: 'is-ok',
+        pillCls: 'is-ok',
+        badge: '19 / 54 deep-reviewed',
+        title: '3. Silent State & Missing Verification Loops',
+        flow: microFlow('FIRE & HOPE', 'Intent sent → ???', 'READ-BACK STEP', 'Read RESULT_INFO / status', c.warn, c.ok),
+        rule: 'Guides stop after sending an Intent or saving a profile without showing one concrete verification read-back (RESULT_INFO, GET_CONFIG, or status callback).',
+        guard: 'Leave alone: DataWedge 7.3 Scanner Input Plug-in — already separates status & results.',
+        onClick: function () { filterCasesByPattern('verification'); }
+      },
+      {
+        tone: 'is-warn',
+        pillCls: 'is-warn',
+        badge: '14 / 54 + EMDK-MAUI 11.2',
+        title: '4. Edition, Package & Lifecycle Drift',
+        flow: microFlow('STALE ALIAS', '/latest/ 9.0 ≠ 11.2', 'APPLIES-TO PIN', 'Pin OS, NuGet & build', c.warn, c.accent),
+        rule: 'Rolling /latest/ roots serve stale versions (EMDK-Xamarin 9.0 vs 11.2), 11.2 NuGet setup cites Windows 7 / VS 2017–2019 / JDK 8u44, and 3 utility routes return HTTP 404.',
+        guard: 'Leave alone: DataWedge 8.1 MultiBarcode Licensing — scope boundaries already clear.',
+        onClick: function () { filterCasesByPattern('scope'); }
+      },
+      {
+        tone: 'is-violet',
+        pillCls: 'is-violet',
+        badge: '56.4% (338/599) omit OS/SDK',
+        title: '5. Unstructured Intake & Scattered Prerequisites',
+        flow: microFlow('0-REPLY POST', 'No OS/SDK · hidden setup', 'INTAKE + LINK', 'Prompt build + 1-line link', c.violet, c.ok),
+        rule: 'Over half of real forum posts omit device/OS/SDK details (and 6/6 newest live posts have 0 replies), while copied snippets omit a same-version "Before running" setup link.',
+        guard: 'Leave alone: EHS 2.8 Link Removal — complete procedure in one section.',
+        onClick: function () { filterCasesByPattern('findability'); }
+      }
+    ];
+
+    specs.forEach(function (sp) {
+      var btn = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'Inspect live evidence →' });
+      btn.addEventListener('click', sp.onClick);
+      mount.appendChild(el('article', { className: 'systemic-card ' + sp.tone },
+        el('div', { className: 'systemic-card-head' },
+          el('span', { className: 'pill ' + sp.pillCls, text: sp.badge }),
+          btn
+        ),
+        el('h3', { text: sp.title }),
+        el('div', { className: 'systemic-diagram' }, sp.flow),
+        el('p', { className: 'systemic-rule', text: sp.rule }),
+        el('p', { className: 'systemic-guard', text: sp.guard })
+      ));
+    });
+  }
+
+  // Visual #4 (Tab 2): Quick-Win vs. Engineering-Sign-Off Triage Split SVG
+  function renderLiveTriageVisual(corpus) {
+    var mount = document.getElementById('live-triage-visual-mount');
+    if (!mount || !corpus) return;
+    var c = themePalette();
+    var all = corpus.liveFindings || [];
+    var nCopy = all.filter(function (f) { return !f.engConfirmNeeded && f.number !== 9; }).length;
+    var nEng = all.filter(function (f) { return !!f.engConfirmNeeded; }).length;
+    var nLink = all.filter(function (f) { return f.number === 9; }).length;
+    var tot = Math.max(1, all.length);
+    var wCopy = Math.round((nCopy / tot) * 840);
+    var wEng = Math.round((nEng / tot) * 840);
+    var wLink = Math.max(40, 840 - wCopy - wEng);
+
+    var svg = svgEl('svg', { viewBox: '0 0 840 24', class: 'visual-svg-full', role: 'img', 'aria-label': 'Triage breakdown of 9 live TechDocs disagreements' });
+    svg.appendChild(svgEl('rect', { x: 0, y: 4, width: Math.max(8, wCopy - 3), height: 16, rx: 4, fill: c.ok }));
+    svg.appendChild(svgEl('rect', { x: wCopy, y: 4, width: Math.max(8, wEng - 3), height: 16, rx: 4, fill: c.warn }));
+    svg.appendChild(svgEl('rect', { x: wCopy + wEng, y: 4, width: Math.max(8, wLink), height: 16, rx: 4, fill: c.accent }));
+
+    mount.replaceChildren(
+      el('div', { className: 'triage-visual-card' },
+        el('div', { className: 'triage-visual-head' },
+          el('strong', { text: 'Content Disagreement Triage (9 Verified Live Findings · Filter Below)' }),
+          el('span', { className: 'visual-arch-sub', text: 'Writers can ship ' + nCopy + ' fixes immediately (54 pages); ' + nEng + ' need a 15-min API check from engineering' })
+        ),
+        svg,
+        el('div', { className: 'triage-visual-legend' },
+          el('span', null, el('i', { className: 'chart-dot cd-edit', 'aria-hidden': 'true' }), 'Ready for Writer PR Today: ' + nCopy + ' (incl. 50 ButtonBar pages)'),
+          el('span', null, el('i', { className: 'chart-dot cd-ev', 'aria-hidden': 'true' }), 'Confirm Runtime Contract Once: ' + nEng + ' (StageNow + 4 DW 15 APIs)'),
+          el('span', null, el('i', { className: 'chart-dot cd-keep', 'aria-hidden': 'true' }), 'Link & Banner Pinning: ' + nLink + ' (EHS 8.0 + legacy banners)')
+        )
+      )
+    );
+  }
+
+  // Visual #5 (Tab 4): 4-Step Local Browser Assistant Workflow SVG
+  function renderExtWorkflowVisual() {
+    var mount = document.getElementById('ext-workflow-visual-mount');
+    if (!mount) return;
+    var c = themePalette();
+    var svg = svgEl('svg', {
+      viewBox: '0 0 980 148',
+      class: 'visual-svg-full',
+      role: 'img',
+      'aria-label': '4-step local browser assistant workflow: Capture open tab, run zero-key 8-rule linter, run optional local multi-agent Swarm, and export after human review'
+    });
+    var steps = [
+      { x: 10, col: c.accent, bg: c.accentSoft, step: 'STEP 1 · CAPTURE', title: 'Open Any Zebra Tab', l1: 'TechDocs or Forum URL', l2: 'Or drop local .csv / .txt' },
+      { x: 254, col: c.ok, bg: c.okSoft, step: 'STEP 2 · $0 INSTANT', title: 'Zero-Key Guide Check', l1: '8 rules incl. <<<<<<< HEAD', l2: 'No API key · offline safe' },
+      { x: 498, col: c.violet, bg: c.violetSoft, step: 'STEP 3 · LOCAL SWARM', title: 'Multi-Agent Verification', l1: 'Coordinator + Case Analysts', l2: '+ Blind Verifier + Writer' },
+      { x: 742, col: c.warn, bg: c.warnSoft, step: 'STEP 4 · HUMAN GATE', title: 'Edit & Export Artifacts', l1: 'Jira patch · Cited reply', l2: 'Excel · CSV · 2-page PDF' }
+    ];
+    steps.forEach(function (st, idx) {
+      svg.appendChild(svgEl('rect', { x: st.x, y: 12, width: 224, height: 122, rx: 10, fill: st.bg, stroke: st.col, 'stroke-width': 1.3 }));
+      var t0 = svgEl('text', { x: st.x + 14, y: 36, fill: st.col, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 10, 'font-weight': 700 });
+      t0.textContent = st.step;
+      var t1 = svgEl('text', { x: st.x + 14, y: 60, fill: c.ink, 'font-family': 'Newsreader, Georgia, serif', 'font-size': 15.5, 'font-weight': 600 });
+      t1.textContent = st.title;
+      var t2 = svgEl('text', { x: st.x + 14, y: 86, fill: c.body, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 11.5 });
+      t2.textContent = st.l1;
+      var t3 = svgEl('text', { x: st.x + 14, y: 106, fill: c.muted, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 11 });
+      t3.textContent = st.l2;
+      svg.appendChild(t0); svg.appendChild(t1); svg.appendChild(t2); svg.appendChild(t3);
+      if (idx < steps.length - 1) {
+        var ax = st.x + 228;
+        svg.appendChild(svgEl('line', { x1: ax, y1: 73, x2: ax + 16, y2: 73, stroke: c.muted, 'stroke-width': 1.8 }));
+        svg.appendChild(svgEl('polygon', { points: (ax + 14) + ',68 ' + (ax + 22) + ',73 ' + (ax + 14) + ',78', fill: c.muted }));
+      }
+    });
+    mount.replaceChildren(
+      el('div', { className: 'visual-arch-head' },
+        el('h3', { text: 'How the browser assistant turns this audit into a repeatable team workflow' }),
+        el('span', { className: 'visual-arch-sub', text: '100% browser-local · $0/mo server · human review required before every export' })
+      ),
+      svg
+    );
+  }
+
   function renderPatternChart(corpus) {
     var wrap = document.getElementById('pattern-chart-wrap');
     if (!wrap) return;
@@ -1005,23 +1315,51 @@
       );
     }
 
-    // 2. Tab 2 urgent calm hygiene alert banner cleanly ABOVE the 9 doc-content filter & findings
+    // 2. Tab 2 Visual Blast-Radius Chart + 1-Line CI Gate Card (replaces dense text grid!)
     var tab2Mount = document.getElementById('live-site-check-mount');
     if (tab2Mount) {
-      var prodTiles = byProd.map(function (bp) {
-        var topP = (bp.topPages && bp.topPages[0]) || null;
-        return el('div', { className: 'live-conflict-tile' },
-          el('strong', { text: bp.product }),
-          el('span', { text: bp.conflictPages + (bp.conflictPages === 1 ? ' page' : ' pages') + ' · ' + bp.rawHeadMarkers.toLocaleString() + ' markers' }),
-          topP && isSafeUrl(topP.url)
-            ? el('a', { href: topP.url, target: '_blank', rel: 'noopener noreferrer', text: shortTechDocsPath(topP.url) + ' ↗' })
-            : null
-        );
+      var pal = themePalette();
+      var maxPages = Math.max.apply(null, byProd.map(function (b) { return b.conflictPages; }).concat([1]));
+      var rowH = 34;
+      var svgH = 26 + byProd.length * rowH + 6;
+      var blastSvg = svgEl('svg', {
+        viewBox: '0 0 540 ' + svgH,
+        class: 'visual-svg-full',
+        role: 'img',
+        'aria-label': 'Blast radius of commit 02dae315 across 5 Zebra Mobile Computing portals totaling 104 live pages and 3,887 markers'
       });
+      var hdr = svgEl('text', { x: 2, y: 14, fill: pal.muted, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 10, 'font-weight': 700 });
+      hdr.textContent = 'LIVE /LATEST/ PAGES AFFECTED BY COMMIT ' + shortCommit.toUpperCase() + ' (CLICK ANY BAR TO OPEN LIVE PAGE)';
+      blastSvg.appendChild(hdr);
+      byProd.forEach(function (bp, idx) {
+        var y = 26 + idx * rowH;
+        var bw = Math.max(8, Math.round((bp.conflictPages / maxPages) * 200));
+        var topUrl = bp.topPages && bp.topPages[0] && bp.topPages[0].url;
+        var g = svgEl('g', { class: topUrl && isSafeUrl(topUrl) ? 'svg-click-node' : '', tabindex: topUrl ? '0' : null, role: topUrl ? 'link' : null });
+        var nm = svgEl('text', { x: 2, y: y + 15, fill: pal.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 11.8, 'font-weight': 600 });
+        nm.textContent = bp.product.replace('Enterprise Home Screen (EHS)', 'Enterprise Home Screen');
+        g.appendChild(nm);
+        g.appendChild(svgEl('rect', { x: 162, y: y + 4, width: 200, height: 14, rx: 4, fill: pal.track }));
+        g.appendChild(svgEl('rect', { x: 162, y: y + 4, width: bw, height: 14, rx: 4, fill: pal.danger }));
+        var st = svgEl('text', { x: 536, y: y + 15, 'text-anchor': 'end', fill: pal.danger, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 10.6, 'font-weight': 700 });
+        st.textContent = bp.conflictPages + (bp.conflictPages === 1 ? ' pg · ' : ' pgs · ') + bp.rawHeadMarkers.toLocaleString() + ' mkrs ↗';
+        g.appendChild(st);
+        if (topUrl && isSafeUrl(topUrl)) {
+          var openP = function () { window.open(topUrl, '_blank', 'noopener,noreferrer'); };
+          g.addEventListener('click', openP);
+          g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openP(); } });
+        }
+        blastSvg.appendChild(g);
+      });
+
+      var ciCmd = '# Add to TechDocs publish CI before deploy:\nif grep -rn "<<<<<<< HEAD" _site/; then\n  echo "BLOCKED: unresolved Git merge conflict in built HTML" >&2\n  exit 1\nfi';
+      var copyCiBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy 1-Line CI Gate' });
+      copyCiBtn.addEventListener('click', function () { copyText(ciCmd, 'Copied CI pre-publish merge-conflict gate'); });
+
       var brokenItems = broken.map(function (b) {
         return el('li', null,
           el('code', { text: shortTechDocsPath(b.url) }),
-          ' (HTTP ' + b.http + ') → working alternative: ',
+          ' (HTTP ' + b.http + ') → ',
           isSafeUrl(b.workingAlternative)
             ? el('a', { className: 'nowrap-link', href: b.workingAlternative, target: '_blank', rel: 'noopener noreferrer', text: shortTechDocsPath(b.workingAlternative) + ' ↗' })
             : shortTechDocsPath(b.workingAlternative)
@@ -1051,16 +1389,25 @@
             }))
           )
         : null;
+
       tab2Mount.replaceChildren(
         el('aside', { className: 'live-hygiene-alert', 'aria-labelledby': 'live-hygiene-title' },
           el('div', { className: 'live-hygiene-head' },
             el('h3', { id: 'live-hygiene-title', text: 'Urgent publishing-pipeline catch (Dec 26, 2026): ' + totalConfPages + ' live /latest/ pages expose ' + totalMarkers.toLocaleString() + ' raw Git merge-conflict markers' }),
-            el('span', { className: 'pill is-danger', text: '1 shared merge commit (' + shortCommit + ') · separate from 9 content fixes below' })
+            el('span', { className: 'pill is-danger', text: '1 shared merge commit (' + shortCommit + ')' })
           ),
-          el('p', { className: 'muted-note', text: 'Scanning ' + (mc.totalPagesChecked || 194) + ' live Mobile Computing /latest/ pages confirmed that every affected page carries commit ' + shortCommit + ' in its shared header/navigation template. Fixing the template merge and adding a 1-line CI check (fail build if <<<<<<< HEAD appears in generated HTML) clears all ' + totalConfPages + ' pages at once.' }),
-          el('div', { className: 'live-conflict-grid' }, prodTiles),
-          el('p', { className: 'live-hygiene-sub', text: 'Also confirmed HTTP 404 (' + broken.length + ' utility routes):' }),
-          el('ul', { className: 'live-hygiene-list' }, brokenItems),
+          el('div', { className: 'blast-split' },
+            el('div', { className: 'blast-chart-card' }, blastSvg),
+            el('div', { className: 'ci-gate-box' },
+              el('h4', { text: 'Root Fix: Resolve shared nav merge + add 1 CI check' }),
+              el('pre', { className: 'ci-gate-code', text: ciCmd }),
+              el('div', { className: 'diff-meta-row' }, copyCiBtn, el('span', { className: 'muted-note', text: 'Zero-key Browser Assistant also flags this live.' }))
+            )
+          ),
+          el('details', { className: 'live-versions-details' },
+            el('summary', { text: 'Confirmed HTTP 404 utility routes (' + broken.length + ' routes with live alternatives)' }),
+            el('ul', { className: 'live-hygiene-list' }, brokenItems)
+          ),
           apiSweepDetails,
           el('details', { className: 'live-versions-details' },
             el('summary', { text: 'Latest published TechDocs versions verified Dec 26, 2026 (' + versions.length + ' products)' }),
@@ -1725,11 +2072,41 @@
       var exportBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Export Filtered CSV' });
       exportBtn.addEventListener('click', function () { exportFilteredCsv(getFilteredCases(corpus)); });
 
-      var searchRow = el('div', { className: 'filter-row' }, search, prodSel, viewToggle, exportBtn);
+      // Compact 2-Row Toolbar + Live Visual Triage Bar (replaces 4-row filter tower!)
+      var pal3 = themePalette();
+      var cntEdit = 0, cntClear = 0, cntInfo = 0, cntOos = 0;
+      scopeSubset.forEach(function (c) {
+        if (c.outcome === 'candidate_edit' || c.outcome === 'draft_note_fix') cntEdit += 1;
+        else if (c.outcome === 'keep_guide' || c.outcome === 'direct_scoped' || c.outcome === 'no_change') cntClear += 1;
+        else if (c.outcome === 'out_of_scope') cntOos += 1;
+        else cntInfo += 1;
+      });
+      var totS = Math.max(1, scopeSubset.length);
+      var wE = Math.round((cntEdit / totS) * 840);
+      var wC = Math.round((cntClear / totS) * 840);
+      var wI = Math.round((cntInfo / totS) * 840);
+      var wO = Math.max(0, 840 - wE - wC - wI);
+      var triSvg = svgEl('svg', { viewBox: '0 0 840 14', class: 'visual-svg-full', role: 'img', 'aria-label': 'Outcome distribution for current scope' });
+      var cx = 0;
+      if (wE > 0) { triSvg.appendChild(svgEl('rect', { x: cx, y: 2, width: Math.max(4, wE - 2), height: 10, rx: 3, fill: pal3.accent })); cx += wE; }
+      if (wC > 0) { triSvg.appendChild(svgEl('rect', { x: cx, y: 2, width: Math.max(4, wC - 2), height: 10, rx: 3, fill: pal3.ok })); cx += wC; }
+      if (wI > 0) { triSvg.appendChild(svgEl('rect', { x: cx, y: 2, width: Math.max(4, wI - 2), height: 10, rx: 3, fill: pal3.warn })); cx += wI; }
+      if (wO > 0) { triSvg.appendChild(svgEl('rect', { x: cx, y: 2, width: Math.max(4, wO), height: 10, rx: 3, fill: pal3.muted })); }
+
+      var triageStrip = el('div', { className: 'triage-visual-card' },
+        el('div', { className: 'triage-visual-head' },
+          el('strong', { text: 'Active Scope Triage (' + scopeSubset.length + ' threads)' }),
+          el('span', { className: 'visual-arch-sub', text: 'Suggested fix: ' + cntEdit + ' · Already clear: ' + cntClear + ' · Needs device/OS info: ' + cntInfo + (cntOos > 0 ? ' · Out of scope: ' + cntOos : '') })
+        ),
+        triSvg
+      );
+
+      var topControlRow = el('div', { className: 'compact-toolbar-top' }, btnCore, btnAll, btnCensus, search, prodSel, viewToggle, exportBtn);
       var metaLine = el('div', { className: 'result-meta' });
       var resultsHost = el('div', { id: 'cases-results-host' });
 
-      root.appendChild(el('div', { className: 'filter-bar' }, scopeRow, patternRow, searchRow, datasetDisclosure));
+      root.appendChild(el('div', { className: 'compact-toolbar' }, topControlRow, patternRow, datasetDisclosure));
+      root.appendChild(triageStrip);
       if (explorerState.cohorts.aiCensus && !Array.isArray(censusRows)) {
         if (censusRowsError) {
           var retryBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Retry loading census rows' });
@@ -2086,6 +2463,13 @@
       el('p', { className: 'muted-note', text: 'Execution trace: ' + spanCount + ' verified tool spans · ' + postNote + ' · ' + sw.httpErrors + ' HTTP 4xx/5xx responses · ' + (sw.timedOutRetry || 0) + ' client timeouts flagged for retry · ' + (tokTotal / 1e6).toFixed(2) + 'M tokens total (~' + tokPer10 + 'M tokens / 10 cases).' })
     );
 
+    var pal4 = themePalette();
+    var pSvg = svgEl('svg', { viewBox: '0 0 800 18', class: 'visual-svg-full', role: 'img', 'aria-label': '20-case pilot breakdown: 10 suggested fixes, 5 clear unchanged, 3 need device info, 2 timed out' });
+    pSvg.appendChild(svgEl('rect', { x: 0, y: 3, width: 396, height: 12, rx: 3, fill: pal4.accent }));
+    pSvg.appendChild(svgEl('rect', { x: 400, y: 3, width: 196, height: 12, rx: 3, fill: pal4.ok }));
+    pSvg.appendChild(svgEl('rect', { x: 600, y: 3, width: 116, height: 12, rx: 3, fill: pal4.warn }));
+    pSvg.appendChild(svgEl('rect', { x: 720, y: 3, width: 80, height: 12, rx: 3, fill: pal4.danger }));
+
     box.replaceChildren(
       el('div', { className: 'diff-meta-row' },
         el('span', { className: 'pill is-ok', text: 'End-to-end 20-question pilot · recorded on ' + (sw.sourceRunExtensionVersion || 'v1.0.0') }),
@@ -2093,6 +2477,7 @@
       ),
       el('h3', { className: 'diff-card-title', text: 'How the browser assistant performed on 20 real Zebra cases' }),
       el('p', { className: 'muted-note', text: 'Using the same multi-agent team workflow built into the extension (v1.0.0 local-model run; v1.0.1 ships polish fixes), the assistant audited 20 public Zebra questions against exact-version TechDocs—separating recurring patterns from already-clear pages without server infrastructure.' }),
+      pSvg,
       el('div', { className: 'swarm-stats' },
         el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: '10' }), el('p', { className: 'lbl', text: 'Suggested doc fixes (' + (sw.verifiedDrafts != null ? sw.verifiedDrafts : 9) + ' drafted)' })),
         el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: String(sw.noChangeControls || 5) }), el('p', { className: 'lbl', text: 'Clear guides left unchanged' })),
@@ -2123,7 +2508,7 @@
     var totalUnique = (censusSummary && censusSummary.reconciliation && censusSummary.reconciliation.combinedUniqueZebraThreads) || t.uniqueZebraUrls || 682;
     var aiKeepCount = (censusSummary && censusSummary.outcomeBreakdown && censusSummary.outcomeBreakdown.netNewAiCensus && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide.count) || 14;
     var totalReplies = (t.replyCandidates || 39) + aiKeepCount;
-    setTxt('metric-patterns', corpus.patterns.length);
+    setTxt('metric-patterns', 5);
     setTxt('metric-findings', t.liveFindings || corpus.liveFindings.length);
     setTxt('metric-unique-urls', totalUnique);
     setTxt('subtab-cases-count', 'Studied Cases (54 → ' + totalUnique + ')');
@@ -2143,14 +2528,18 @@
       });
     }
 
+    renderVisualArchitecture(corpus);
+    renderSystemicPatterns(corpus);
     renderPatternChart(corpus);
     renderWriterChecks(corpus);
     renderForumFootprint(corpus);
     if (censusSummary) renderCensusIntelligence(censusSummary);
     if (liveBrowse) renderLiveBrowseHighlights(liveBrowse);
+    renderLiveTriageVisual(corpus);
+    renderExtWorkflowVisual();
     populatePdfSummary(corpus);
     var patternsEl = document.getElementById('patterns');
-    if (patternsEl) patternsEl.open = true;
+    if (patternsEl) patternsEl.open = false;
     renderLiveDiffs(corpus);
     renderExplorer();
     renderExtensionSwarm(corpus);

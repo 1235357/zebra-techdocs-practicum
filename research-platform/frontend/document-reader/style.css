@@ -2698,6 +2698,196 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
 
 .live-diffs-filter-wrap { margin-bottom: 1rem; }
 
+/* ==================== Visual-First Engineering Diagrams & Compact Controls ==================== */
+.visual-arch-band {
+  margin: 0.4rem 0 1.4rem;
+  padding: 1rem 1.15rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.visual-arch-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.65rem;
+}
+.visual-arch-head h3 {
+  margin: 0;
+  font: 560 1.08rem/1.24 var(--font-display);
+  color: var(--ink);
+}
+.visual-arch-sub {
+  font: 500 0.76rem/1.3 var(--font-mono);
+  color: var(--muted);
+}
+.visual-svg-full {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.svg-click-node {
+  cursor: pointer;
+}
+.svg-click-node:hover rect {
+  stroke-width: 2;
+}
+
+.systemic-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 1fr));
+  gap: 0.9rem;
+}
+.systemic-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.95rem 1.05rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  border-top: 2px solid var(--accent);
+}
+.systemic-card.is-danger { border-top-color: var(--danger); }
+.systemic-card.is-ok { border-top-color: var(--ok); }
+.systemic-card.is-warn { border-top-color: var(--warn); }
+.systemic-card.is-violet { border-top-color: var(--violet); }
+.systemic-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+}
+.systemic-card h3 {
+  margin: 0;
+  font: 580 1.08rem/1.22 var(--font-display);
+  color: var(--ink);
+}
+.systemic-diagram {
+  padding: 0.45rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--r-sm);
+}
+.systemic-rule {
+  margin: 0;
+  font: 430 0.84rem/1.48 var(--font-reading);
+  color: var(--body);
+}
+.systemic-guard {
+  margin: auto 0 0;
+  padding: 0.45rem 0.65rem;
+  background: var(--ok-soft);
+  border-left: 2.5px solid var(--ok);
+  border-radius: var(--r-xs);
+  font: 430 0.78rem/1.4 var(--font-reading);
+  color: var(--ink);
+}
+
+/* Tab 2 Visual Blast-Radius + CI Gate Split */
+.blast-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0.95rem;
+  margin: 0.7rem 0 0.75rem;
+  align-items: start;
+}
+.blast-chart-card {
+  padding: 0.75rem 0.9rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  min-width: 0;
+}
+.ci-gate-box {
+  padding: 0.8rem 0.95rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--r-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.ci-gate-box h4 {
+  margin: 0;
+  font: 600 0.92rem/1.25 var(--font-reading);
+  color: var(--ink);
+}
+.ci-gate-code {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 520 0.75rem/1.45 var(--font-mono);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.triage-visual-card {
+  margin: 0 0 0.85rem;
+  padding: 0.75rem 1rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.triage-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  margin-bottom: 0.45rem;
+}
+.triage-visual-head strong {
+  font: 600 0.86rem/1.3 var(--font-reading);
+  color: var(--ink);
+}
+.triage-visual-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin-top: 0.4rem;
+  font: 480 0.76rem/1.3 var(--font-mono);
+  color: var(--muted);
+}
+.triage-visual-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+/* Tab 3 Compact 2-Row Filter Bar */
+.compact-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.8rem 0.95rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  margin-bottom: 0.85rem;
+}
+.compact-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.compact-toolbar-top .filter-search {
+  flex: 1 1 13rem;
+  min-width: 11rem;
+}
+@media(max-width:960px) {
+  .blast-split { grid-template-columns: 1fr; }
+}
+
 /* ==================== Responsive Breakpoints ==================== */
 @media(max-width:1240px) {
   .brand-author,

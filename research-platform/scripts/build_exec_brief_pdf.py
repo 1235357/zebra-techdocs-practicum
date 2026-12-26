@@ -949,9 +949,9 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       </div>
 
       <div class="callout accent-bar" style="margin-bottom:0; padding:5pt 7.5pt;">
-        <div class="kicker" style="color:var(--ok);">Live Forum Pulse (Oct 27 – Dec 16) &amp; EB Font Check</div>
-        <p style="font-size:6.45pt; line-height:1.28; color:var(--body);">
-          Live <code>developer.zebra.com</code> logged <strong>{pulse['newThreadsAllProducts']} new threads</strong> post–Oct 26 (<strong>{pulse['newThreadsMobileComputing']} Mobile Computing</strong>, 11 printers/RFID/warranty; <strong>{pulse['zeroReplyTopThreads']} newest still at 0 replies</strong>). Separately, EB <code>useNativeFonts = 1</code> disagrees across 10 editions (4 live, 6 archive redirects; runtime untested).
+        <div class="kicker" style="color:var(--ok);">42-Page DW 15 API Sweep &amp; Live Forum Pulse (Dec 26)</div>
+        <p style="font-size:6.4pt; line-height:1.27; color:var(--body);">
+          Scanning all <strong>42 DataWedge 15.0 API pages</strong> also caught copied active-profile prose on <code>Set Ignore Disabled Profiles</code> &amp; mixed array/list types on <code>Get Disabled App List</code> / <code>Enumerate Workflows</code>; <code>EMDK-MAUI 11.2 /guide/nuget/</code> still lists Win7/VS 2017–2019/JDK 8u44. Live forum: <strong>{pulse['newThreadsAllProducts']} post–Oct 26 threads</strong> (<strong>{pulse['newThreadsMobileComputing']} MC SW</strong>; <strong>{pulse['zeroReplyTopThreads']} newest at 0 replies</strong>).
         </p>
       </div>
     </div>

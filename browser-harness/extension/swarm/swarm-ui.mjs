@@ -3442,6 +3442,32 @@ export function createSwarmUiController({
     );
     const oc = viewSummary.outcome_counts || {};
     if ((Number(oc.total_cases) || 0) > 0) {
+      const totN = Math.max(1, Number(oc.total_cases) || 1);
+      const nFix = Number(oc.suggested_fix) || 0;
+      const nClr = Number(oc.already_clear) || 0;
+      const nInf = Number(oc.needs_info) || 0;
+      const nTo = Number(oc.timed_out) || 0;
+      const barSvg = makeSvgEl('svg', {
+        class: 'swarm-narrator-bar-svg',
+        viewBox: '0 0 400 10',
+        preserveAspectRatio: 'none',
+        role: 'img',
+        'aria-label': `Case outcome bar: ${nFix} suggested fixes, ${nClr} already clear, ${nInf} need device info, ${nTo} timed out`,
+      }, null, doc);
+      let bx = 0;
+      const segs = [
+        [nFix, 'var(--swarm-brand, #002fa7)'],
+        [nClr, 'var(--status-ok, #155e4a)'],
+        [nInf, 'var(--status-warn, #7d5612)'],
+        [nTo, 'var(--status-danger, #9e3b28)'],
+      ];
+      for (const [val, fill] of segs) {
+        if (val <= 0) continue;
+        const sw = Math.max(6, Math.round((val / totN) * 400));
+        barSvg.appendChild(makeSvgEl('rect', { x: String(bx), y: '1', width: String(Math.max(4, sw - 2)), height: '8', rx: '3', fill }, null, doc));
+        bx += sw;
+      }
+      narratorCard.appendChild(barSvg);
       const countsRow = makeEl('div', 'swarm-narrator-counts', null, doc);
       countsRow.appendChild(makeEl('span', 'pill pill-warn', `${Number(oc.suggested_fix) || 0} suggested fixes`, doc));
       countsRow.appendChild(makeEl('span', 'pill pill-ok', `${Number(oc.already_clear) || 0} already clear`, doc));
@@ -4153,7 +4179,6 @@ export function createSwarmUiController({
       patchBoardFeed(getCurrentMessages(), getCurrentMembers(), normalizeChannelRegistry(uiState.snapshot, getCurrentMessages()));
     });
     filterPair.appendChild(viewerSel);
-    row1.appendChild(filterPair);
 
     const wdBtn = makeEl('button', 'swarm-toggle-btn', 'Health Check', doc);
     wdBtn.id = 'swarm-toggle-watchdog';
@@ -4200,6 +4225,7 @@ export function createSwarmUiController({
     });
     row1.appendChild(chMgrBtn);
     toolbar.appendChild(row1);
+    toolbar.appendChild(filterPair);
 
     const chDrawer = makeEl('div', 'swarm-channel-manager-drawer', null, doc);
     chDrawer.id = 'swarm-channel-manager-drawer';

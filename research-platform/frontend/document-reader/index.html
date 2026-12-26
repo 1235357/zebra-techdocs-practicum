@@ -45,57 +45,51 @@
   <div id="tab-panel-findings" class="portal-panel" role="tabpanel" aria-labelledby="tab-findings">
     <section class="hero" aria-labelledby="findings-title">
       <div>
-        <p class="eyebrow">Northwestern Forge / Enterprise Mobile Computing</p>
+        <p class="eyebrow">Zebra Engineering &amp; TechDocs Maintenance Handoff · Dec 26, 2026</p>
         <h1 id="findings-title">Fix the <span class="nowrap-phrase"><em class="brush-accent">pattern<svg viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10.5 C 48 4.2, 126 3.5, 178 9.2"/></svg></em>,</span> not fifty threads.</h1>
-        <p class="hero-lead">Most Zebra developer questions trace back to four repeatable documentation habits—not isolated one-off bugs. Fixing one shared template repairs up to 50 live pages at once; where today&rsquo;s guide is already clear, a doc-cited reply unblocks developers without rewriting a word.</p>
+        <p class="hero-lead">Five systemic build, template, and API-contract patterns explain recurring developer confusion across Zebra Mobile Computing software. Fix shared templates and CI gates once; answer clear questions from today&rsquo;s guides without unnecessary rewrites.</p>
         <div class="hero-actions">
           <button type="button" class="btn-primary" data-open-pdf="1">Read 2-Page Brief (PDF)</button>
-          <button type="button" class="btn-secondary" id="hero-explore-map">Explore Knowledge Map ↓</button>
-          <a class="btn-quiet" href="#live-techdocs-audit">9 Confirmed Disagreements →</a>
-          <a class="btn-quiet" href="#cases">53 Draft Replies →</a>
+          <a class="btn-secondary" href="#live-techdocs-audit">Engineering Fix Queue →</a>
+          <button type="button" class="btn-quiet" id="hero-explore-map">Knowledge Universe ↓</button>
+          <a class="btn-quiet" href="#cases">53 Ready Replies →</a>
         </div>
       </div>
       <ul class="hero-metrics" aria-label="Headline study metrics">
         <li class="hero-metric">
-          <span class="metric-num" id="metric-patterns">4</span>
+          <span class="metric-num" id="metric-patterns">5</span>
           <div>
-            <p class="metric-title">Reusable writer checks</p>
-            <p class="metric-desc">Pre-release habits covering wording conflicts, setup links, version scope, and verification steps.</p>
+            <p class="metric-title">Systemic engineering patterns</p>
+            <p class="metric-desc">CI publish checks, spec-vs-code sync, verification loops, edition hygiene, and intake triage.</p>
           </div>
         </li>
         <li class="hero-metric">
           <span class="metric-num" id="metric-findings">9</span>
           <div>
-            <p class="metric-title">Confirmed live disagreements</p>
-            <p class="metric-desc">Still live on <code>techdocs.zebra.com</code> today (incl. 1 template spanning 50 pages) — plus 104 <code>/latest/</code> pages hit by 1 Git merge commit.</p>
+            <p class="metric-title">Live content disagreements + 104 conflict pages</p>
+            <p class="metric-desc">Verified live Dec 26 on <code>techdocs.zebra.com</code> — incl. 1 ButtonBar template (50 pages) &amp; commit <code>02dae315</code> (104 pages).</p>
           </div>
         </li>
         <li class="hero-metric">
           <span class="metric-num" id="metric-unique-urls">682</span>
           <div>
             <p class="metric-title">Unique Zebra threads screened</p>
-            <p class="metric-desc">599 confirmed Mobile Computing SW (54 deep-reviewed + 545 AI-screened); 50 out-of-scope &amp; 33 RFID-only kept separate.</p>
+            <p class="metric-desc">599 confirmed Mobile Computing SW (54 deep-reviewed + 545 AI-screened); printers, scanners &amp; RFID excluded.</p>
           </div>
         </li>
       </ul>
     </section>
 
-    <section class="outcomes-band" aria-label="Two complementary outcomes">
-      <article class="outcome-card is-accent">
-        <p class="section-kicker">Outcome 1 · Prevent future questions</p>
-        <h2>Improve shared templates &amp; CI checks once</h2>
-        <p>Editing one page after a forum post arrives too late for that developer. Instead, four pre-release writer habits plus a 1-line CI publish check catch entire families of errors at the source—starting with <strong>104 live <code>/latest/</code> pages</strong> affected by one Git merge commit and <strong>9 confirmed content disagreements</strong> (including 1 ButtonBar template covering 50 pages).</p>
-        <a class="btn-quiet btn-sm" href="#live-techdocs-audit">Review live publishing &amp; content fixes →</a>
-      </article>
-      <article class="outcome-card is-ok">
-        <p class="section-kicker">Outcome 2 · Answer from today&rsquo;s docs</p>
-        <h2>Unblock developers without rewriting clear guides</h2>
-        <p>Where TechDocs already answer the question clearly, keep the page unchanged. We prepared <strong>53 clean, version-checked draft replies</strong> (39 curated + 14 AI-screened) ready for human review—and found that <strong>56.4% of open-forum posts</strong> omit OS, device, or SDK details, showing why upfront intake prompts beat guesswork.</p>
-        <a class="btn-quiet btn-sm" href="#cases">Browse 53 draft replies (review first) →</a>
-      </article>
-    </section>
+    <div id="visual-architecture-mount" class="visual-arch-band" aria-label="Visual diagnostic overview"></div>
 
     <div id="live-browse-summary-mount"></div>
+
+    <section class="report-block" aria-labelledby="root-patterns-heading">
+      <p class="section-kicker">Root-cause engineering blueprint · Beyond single-page edits</p>
+      <h2 id="root-patterns-heading">Five systemic patterns driving Zebra TechDocs friction</h2>
+      <p class="section-intro">Each pattern below pairs a live visual flow (<strong>What breaks</strong> → <strong>Systemic fix</strong>) with a verified <strong>Leave alone</strong> control so writers and engineers know exactly what to automate once and what to keep untouched.</p>
+      <div id="systemic-patterns-mount" class="systemic-grid"></div>
+    </section>
 
     <section id="sky" class="universe-observatory" aria-labelledby="sky-title">
       <p class="muted-note">Loading interactive Knowledge Universe…</p>
@@ -103,8 +97,8 @@
 
     <section class="report-block" aria-labelledby="chart-heading">
       <p class="section-kicker">Deep-reviewed 54 public forum threads</p>
-      <h2 id="chart-heading">Four recurring patterns explain where developers get stuck</h2>
-      <p class="section-intro">Click any row below to inspect those exact cases in <strong>Replies &amp; Cases</strong>. Notice that roughly a quarter of questions (14 of 54) already have clear documentation and need a cited reply—not a doc rewrite—while 8 require runtime logs or engineering verification first.</p>
+      <h2 id="chart-heading">Where developers get stuck in verified cases</h2>
+      <p class="section-intro">Click any bar below to filter those exact cases in <strong>Replies &amp; Cases</strong>. Roughly a quarter of questions (14 of 54) are already clearly answered on TechDocs and need a cited reply—not a doc rewrite.</p>
       <div class="chart-shell">
         <div id="pattern-chart-wrap" class="chart-svg-wrap"></div>
         <div class="chart-legend" aria-label="Disposition color key">
@@ -117,66 +111,68 @@
     </section>
 
     <details id="patterns" class="research-detail">
-      <summary>Four reusable pre-release checks for technical writers</summary>
-      <p class="section-intro">Each check pairs a real Zebra confusion example with a <strong>When NOT to edit</strong> counterexample so writers know both what to catch before release and when an existing guide is already doing its job.</p>
+      <summary>Detailed writer pre-release checklists (4 copyable habits)</summary>
+      <p class="section-intro">Copy any checklist below straight into a release PR template. Each rule pairs a real Zebra gap with a verified counterexample.</p>
       <div id="writer-checks-grid" class="checks-grid"></div>
     </details>
 
     <section id="census-intelligence" class="report-block" aria-labelledby="census-heading">
-      <p class="section-kicker">Wider open-forum evidence · 599 confirmed Mobile Computing SW threads (682 total Zebra URLs)</p>
-      <h2 id="census-heading">Where developer questions concentrate &amp; why intake triage matters</h2>
-      <p class="section-intro">Across all <strong>599 confirmed Mobile Computing software threads</strong> screened from the Oct 26 developer forum archive (excluding printers, standalone scanners, and RFID), <strong>EMDK/MAUI (187)</strong> and <strong>DataWedge (137)</strong> generate over half of all volume—and <strong>56.4% (338/599)</strong> omit the OS, device model, or SDK version needed to answer safely without asking first. Open the interactive tables below to drill into product patterns, top matched TechDocs pages, and full data accounting.</p>
+      <p class="section-kicker">Open-forum evidence · 599 confirmed Mobile Computing SW threads (682 total Zebra URLs)</p>
+      <h2 id="census-heading">Product concentration &amp; missing-version intake gap</h2>
+      <p class="section-intro"><strong>EMDK/MAUI (187)</strong> and <strong>DataWedge (137)</strong> generate over half of all Mobile Computing forum volume—and <strong>56.4% (338/599)</strong> omit the OS, device, or SDK version needed to answer safely without asking first.</p>
       <div id="census-intelligence-mount">
         <p class="muted-note">Loading full-population forum analytics…</p>
       </div>
     </section>
 
     <details id="scope" class="research-detail">
-      <summary>Study scope, data accounting &amp; full downloads</summary>
+      <summary>Data accounting, downloads &amp; verification boundaries</summary>
       <div class="scope-grid">
         <div class="scope-stat"><p class="n">31</p><p class="lbl">Suggested doc edits (54 deep-reviewed; 3 immediate quick wins)</p></div>
         <div class="scope-stat"><p class="n">14</p><p class="lbl">Docs already clear (ready for cited replies, leave unchanged)</p></div>
         <div class="scope-stat"><p class="n">8</p><p class="lbl">Held for missing device logs or engineering confirmation</p></div>
         <div class="scope-stat"><p class="n">1</p><p class="lbl">Internal draft-note correction (audit transparency)</p></div>
       </div>
-      <p class="muted-note">Deduplicating by canonical <code>developer.zebra.com</code> URL across five curated review passes yields <strong>225 unique Zebra forum threads</strong> (54 deep-reviewed + 50 original-docs pilot + 107 broader title-audit + 7 targeted EB/EHS + 7 browser-assistant audit), plus <strong>3 redacted no-URL records</strong> and <strong>3 separated historical Stack Overflow references</strong>. Adding the <strong>457 net-new AI-screened threads</strong> from the Oct 26 Mobile Computing software archive yields <strong>682 total unique Zebra URLs screened</strong>: <strong>599 confirmed Mobile Computing software</strong> (Core 54 deep-reviewed + 545 AI-screened) + <strong>50 AI out-of-scope</strong> (printers/scanners/RFID) + <strong>33 RFID-only</strong> from earlier curated passes. Deep-reviewed Core 54 counts remain strictly separated from automated AI screening (which evaluated opening posts only against 490/3,603 saved TechDocs pages). Zero Zebra-approved edits and zero hardware device tests (0/57) are claimed. <a href="/document-reader/methods.html">Read full methodology</a>.</p>
+      <p class="muted-note">Deduplicating by canonical <code>developer.zebra.com</code> URL across five curated review passes yields <strong>225 unique Zebra forum threads</strong> (plus 3 redacted no-URL records and 3 separated historical Stack Overflow references). Adding <strong>457 net-new AI-screened threads</strong> from the Oct 26 Mobile Computing archive yields <strong>682 total unique Zebra URLs screened</strong>: <strong>599 confirmed Mobile Computing software</strong> (54 deep-reviewed + 545 AI-screened) + <strong>50 AI out-of-scope</strong> (printers/scanners/RFID) + <strong>33 RFID-only</strong>. Deep-reviewed Core 54 counts remain strictly separated from automated AI screening (opening posts only against 490/3,603 saved TechDocs pages). Zero Zebra-approved edits and zero hardware device tests (0/57) are claimed.</p>
       <div id="forum-footprint-mount" class="footprint-grid"></div>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page Brief (PDF)</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Full Review Workbook (.xlsx)</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Full Review Table (.csv)</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 Workbook (.xlsx)</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 Table (.csv)</a>
       </div>
+      <p class="muted-note">Historical research appendix (archived Nov 2026 notes, superseded by this report): <a href="/document-reader/methods.html">Original methodology notes</a> · <a href="/document-reader/project-shift.html">Initial ButtonBar 50-module index</a>.</p>
     </details>
   </div>
 
-  <!-- TAB 2: CONFIRMED LIVE DISAGREEMENTS (Engineering & Writer 5-Minute Review) -->
+  <!-- TAB 2: ENGINEERING FIX QUEUE (Visual Blast-Radius First) -->
   <div id="tab-panel-fixes" class="portal-panel" role="tabpanel" aria-labelledby="tab-fixes" hidden>
     <section id="live-techdocs-audit" aria-labelledby="live-audit-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Confirmed live on techdocs.zebra.com · <span class="nowrap-phrase">Dec 26, 2026</span></p>
-          <h2 id="live-audit-title">Nine live TechDocs disagreements (drafted fixes pending sign-off)</h2>
+          <p class="section-kicker">Engineering maintenance queue · Verified live on techdocs.zebra.com · <span class="nowrap-phrase">Dec 26, 2026</span></p>
+          <h2 id="live-audit-title">Live publishing defects &amp; nine confirmed content fixes</h2>
         </div>
         <div class="diff-meta-row">
-          <span class="pill is-ok">9/9 reproduced live</span>
+          <span class="pill is-danger">104 conflict pages (1 CI gate)</span>
           <span class="pill is-accent">1 template → 50 pages</span>
-          <span class="pill is-warn">5 need eng confirmation</span>
+          <span class="pill is-ok">9/9 reproduced live</span>
         </div>
       </div>
-      <p class="section-intro">Every item below was reproduced verbatim on live <code>techdocs.zebra.com</code> (0 Zebra-approved edits yet). Toggle <strong>Marked</strong>, <strong>Clean</strong>, or <strong>Original</strong> inline on each card, or copy a ready Jira/PR patch. Confirm actual device behavior with engineering once before editing shared templates.</p>
 
       <div id="live-site-check-mount"></div>
+
+      <div id="live-triage-visual-mount"></div>
 
       <div id="live-diffs-filter-bar" class="filter-row" role="group" aria-label="Filter confirmed live disagreements"></div>
 
       <article class="multiplier-card" aria-labelledby="multiplier-title">
         <div>
-          <p class="section-kicker">Highest-leverage quick win</p>
+          <p class="section-kicker">Highest-leverage template fix</p>
           <h3 id="multiplier-title">One ButtonBar template edit fixes 50 active pages</h3>
           <p>On <code>enterprise-browser/latest/api/re2x/buttonbar/</code>, all 50 numbered module pages (<code>buttonbar1</code>–<code>buttonbar50</code>) show uppercase <code>ButtonBar1.method()</code> in syntax lines while JavaScript requires lowercase <code>buttonBar1</code>.</p>
           <div class="diff-links">
-            <a href="/document-reader/project-shift.html">Open 50-module template study →</a>
-            <a href="/document-reader/eb17-buttonbar/index.html#buttonbar1-javascript-case">Full side-by-side preview</a>
+            <a href="/document-reader/eb17-buttonbar/index.html#buttonbar1-javascript-case">Open side-by-side ButtonBar diff →</a>
+            <a href="https://techdocs.zebra.com/enterprise-browser/latest/api/re2x/buttonbar/buttonbar1/#syntax" target="_blank" rel="noopener noreferrer">Verify live on TechDocs ↗</a>
           </div>
         </div>
         <svg viewBox="0 0 320 112" class="chart-svg" role="img" aria-label="1 shared template edit propagates across 50 ButtonBar pages">
@@ -289,6 +285,8 @@
         </ul>
       </div>
 
+      <div id="ext-workflow-visual-mount" class="visual-arch-band" aria-label="Browser Assistant end-to-end architecture"></div>
+
       <section class="report-block" aria-labelledby="ops-qa-heading">
         <p class="section-kicker">Operational answers for Zebra teams</p>
         <h3 id="ops-qa-heading" class="ops-subhead">Cost, maintenance, data privacy, and quality safeguards</h3>
@@ -337,7 +335,7 @@
       </figure>
 
       <details class="research-detail" id="ext-gallery-detail">
-        <summary>Workspace screenshots &amp; earlier archive links</summary>
+        <summary>Workspace screenshots (Knowledge Map &amp; Executive Brief exports)</summary>
         <div class="gallery-grid">
           <figure class="shot-card">
             <img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant Knowledge Map with Quick-Jump selector and inline wording diff" loading="lazy">
@@ -348,10 +346,7 @@
             <figcaption><strong>Executive Brief &amp; Exports:</strong> Inspect cross-case writing rules, cited replies, and export Excel, CSV, Markdown patch bundles, or a 2-page PDF brief.</figcaption>
           </figure>
         </div>
-        <p class="muted-note">Earlier Dec 6 silent prototype clip (56s MP4): <a href="https://github.com/1235357/zebra-public-site-archive/raw/refs/heads/main/FORGE_Actual_Browser_Demo_56s.mp4" target="_blank" rel="noopener noreferrer">Watch 56s MP4 ↗</a> · <a href="/document-reader/prospective-harness-workbook.xlsx" download>Dec 7 9-case workbook (.xlsx)</a> · <a href="/document-reader/prospective-harness-matrix.csv" download>Dec 7 9-case CSV</a></p>
       </details>
-
-      <p class="archive-strip"><strong>Reference archives:</strong> <a href="/document-reader/coverage-review.html">Forum screening coverage</a> · <a href="/document-reader/methods.html">Methodology &amp; limits</a> · <a href="/document-reader/project-shift.html">ButtonBar 50-page study</a> · <a href="https://github.com/1235357/zebra-public-site-archive" target="_blank" rel="noopener noreferrer">Public GitHub archive ↗</a> · <a href="/document-reader/Zebra_Final_Findings_20261207.pdf" download>Dec 7 full report (4p PDF)</a></p>
     </section>
   </div>
 
@@ -359,8 +354,8 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Independent Northwestern practicum study · Public Zebra Developer Portal &amp; TechDocs only · 9 confirmed live disagreements re-checked Dec 25, 2026 · 0 Zebra-approved edits; no hardware device testing performed</span>
-  <a href="/document-reader/methods.html">Methodology &amp; full limits</a>
+  <span>Zhentong (Tony) Ye · Northwestern FORGE · Public Zebra Developer Portal &amp; TechDocs only · Live re-verified Dec 26, 2026 · 0 Zebra-approved edits; 0/57 hardware tests</span>
+  <a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page Brief (PDF)</a>
 </footer>
 
 <dialog id="pdf-modal" class="portal-modal" aria-labelledby="pdf-modal-title">
@@ -375,7 +370,7 @@
   </div>
   <div id="pdf-modal-summary" class="pdf-preview-wrap" hidden></div>
   <iframe id="pdf-modal-frame" class="modal-pdf-frame" title="Zebra Executive Brief 2-Page PDF preview"></iframe>
-  <p id="pdf-modal-meta" class="modal-pdf-note">Self-hosted Zebra_Executive_Brief_2p.pdf (2 pages · 1011 KiB). Use &ldquo;Open in new tab&rdquo; or &ldquo;Download PDF&rdquo; above if your browser disables inline PDF rendering.</p>
+  <p id="pdf-modal-meta" class="modal-pdf-note">Self-hosted Zebra_Executive_Brief_2p.pdf (2 pages · 966 KiB). Use &ldquo;Open in new tab&rdquo; or &ldquo;Download PDF&rdquo; above if your browser disables inline PDF rendering.</p>
 </dialog>
 
 <dialog id="lightbox-modal" class="portal-modal" aria-labelledby="lightbox-title">
