@@ -1700,6 +1700,8 @@ html[data-paper="dark"] .check-card[data-pattern="clarity"] { border-top-color: 
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   margin-bottom: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .reply-text {
   margin: 0.65rem 0 0.55rem;
@@ -1709,8 +1711,22 @@ html[data-paper="dark"] .check-card[data-pattern="clarity"] { border-top-color: 
   background: var(--surface);
   font: 420 0.88rem/1.55 var(--font-reading);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: var(--ink);
 }
+.empty-filter-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.empty-filter-state .muted-note { margin: 0; }
 .reply-review-note {
   margin: 0 0 0.65rem;
   padding: 0.58rem 0.82rem;
@@ -3051,6 +3067,8 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
     white-space: normal;
     text-align: left;
     max-width: 100%;
+    min-height: 32px;
+    padding: 0.3rem 0.55rem;
     overflow-wrap: anywhere;
   }
   .cases-grid { grid-template-columns: 1fr; }

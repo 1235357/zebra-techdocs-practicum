@@ -2320,7 +2320,17 @@
 
     host.replaceChildren();
     if (!rows.length) {
-      host.appendChild(el('p', { className: 'muted-note', text: 'No cases match the current cohort, pattern, and search filters.' }));
+      var resetBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Reset filters' });
+      resetBtn.addEventListener('click', function () {
+        explorerState.query = '';
+        explorerState.pattern = 'all';
+        explorerState.product = 'all';
+        renderExplorer();
+      });
+      host.appendChild(el('div', { className: 'empty-filter-state' },
+        el('p', { className: 'muted-note', text: 'No cases match the current cohort, pattern, and search filters.' }),
+        resetBtn
+      ));
       return;
     }
 
