@@ -1216,6 +1216,7 @@ def apply_harness_v110_transition(expected):
 HARNESS_V120_TRANSITIONS_20261227 = (
     ('README.md', '32592c237390bd9824c6db7d1f4fcf574bcec1fa', '9b96017b29126344ec5bc1fbcc1e623b205d736f'),
     ('STATUS.md', '6f8b700ba6ff0b37dda3ade152692d778aac8bb6', 'e4797ff86d521a604948552051766bb8c29a2fa4'),
+    ('research-platform/backend/app.py', '1baf556ee4a0c66ed9bf81963df4f396796bdad6', 'b64bd1f6510b977dd122c4f517c5da516d490419'),
 )
 
 def apply_harness_v120_transition(expected):
