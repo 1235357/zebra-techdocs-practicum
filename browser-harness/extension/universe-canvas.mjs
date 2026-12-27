@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.0.2
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.1.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -1481,7 +1481,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   return api;
 }
 
-// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.0.2) ----------
+// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.1.0) ----------
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1857,6 +1857,27 @@ export function buildKnowledgeUniverseFromSwarmSnapshot(snapshot, linkedRun = nu
     edges.push({ from: 'sun', to: p.id, kind: 'hub-product', colorKey: p.colorKey });
   }
 
+  // Deduplicate any colliding shortLabels cleanly (e.g. "DataWedge 15.0…" x3 → "DW · GetConfig", "DW · Status", or "#1/#2")
+  const usedShorts = new Map();
+  const makeUniqueShort = (node) => {
+    const base = String(node.shortLabel || node.label || 'Item').trim();
+    const norm = base.toLowerCase();
+    const count = (usedShorts.get(norm) || 0) + 1;
+    usedShorts.set(norm, count);
+    if (count === 1) return base;
+    const urlSeg = String(node.evidenceUrl || node.url || '').split('#')[0].split('/').filter(Boolean).pop() || '';
+    if (urlSeg && urlSeg.length <= 12) {
+      const slugTag = urlSeg.replace(/[^a-z0-9]/gi, '').slice(0, 8);
+      if (slugTag && !base.toLowerCase().includes(slugTag.toLowerCase())) {
+        return `${base.replace(/…$/, '').slice(0, 12)}·${slugTag}`;
+      }
+    }
+    return `${base.replace(/…$/, '').slice(0, 15)} #${count}`;
+  };
+  for (const node of [...productsMap.values(), ...questions, ...guidesMap.values(), ...patternsMap.values()]) {
+    node.shortLabel = makeUniqueShort(node);
+  }
+
   return {
     sun,
     products: [...productsMap.values()],
@@ -2176,10 +2197,10 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
   for (const entry of pendingLabels) {
     const { node, x, y, r, col, isSun, isSelected } = entry;
     const maxChars = isSun ? 14 : node.kind === 'product' ? (compact ? 14 : 18) : (compact ? 14 : 20);
-    const rawShort = node.kind === 'product' && node.label === 'Enterprise Home Screen'
-      ? 'Home Screen'
-      : (node.shortLabel || node.label);
-    const lblText = cleanKuLabel(rawShort, maxChars);
+      const rawShort = node.kind === 'product' && node.label === 'Enterprise Home Screen'
+        ? 'Home Screen'
+        : (node.shortLabel || node.label);
+      const lblText = cleanKuLabel(rawShort, maxChars);
     const pillW = Math.max(54, Math.min(compact ? 112 : 148, Math.round(lblText.length * (compact ? 5.6 : 6.1) + 14)));
     const pillH = compact ? 15 : 18;
     const margin = 6;

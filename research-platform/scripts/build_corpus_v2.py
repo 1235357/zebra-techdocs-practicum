@@ -21,10 +21,13 @@ from html.parser import HTMLParser
 from typing import Any
 
 # Fixed metadata dates for deterministic byte-for-byte rebuilds.
-GENERATED_DATE_UTC = "2026-12-25"
-GENERATED_DATE_CST = "2026-12-24"
+GENERATED_DATE_UTC = "2026-12-27"
+GENERATED_DATE_CST = "2026-12-27"
 SNAPSHOT_DATE = "2026-10-26"
 LINK_CHECK_DATE = "2026-12-11"
+LIVE_DEEP_AUDIT_DATE = "2026-12-27"
+EXTENSION_VERSION = "1.1.0"
+EXTENSION_CHECKS = 10
 ARCHIVE_BASE_URL = "https://1235357.github.io/zebra-public-site-archive"
 
 FORBIDDEN_DEV_TOKENS = (
@@ -56,6 +59,65 @@ DR_ROOT = RP_ROOT / "frontend" / "document-reader"
 ARCHIVE_DOCS = PROJECTS_ROOT / "zebra-public-site-archive" / "docs"
 HARNESS_AUDIT_PATH = HANDOFF_ROOT / "browser-harness" / "deliverables" / "Zebra_EMC_Run_Audit.json"
 LIVE_CHECK_20261225_PATH = DR_ROOT / "live-techdocs-check-20261225.json"
+LIVE_BROWSE_PATH = DR_ROOT / "live-browse-20261225.json"
+CENSUS_SUMMARY_PATH = DR_ROOT / "corpus-census-summary.json"
+
+POLISHED_PLAIN_CAUSE: dict[str, str] = {
+    "ZF-d19627eb162c4aee": "DW 15.0 Notify sample skips result-request extras, so silent failure goes unseen (device cause unverified).",
+    "ZF-9654d98532d21b1d": "DW 15.0 Import Config example and result-mode reference need alignment; receiver logs are missing.",
+    "ZF-152088f63120d0f2": "Guide blends profile updates, plug-in resets, and receiver delivery without a clear verification step.",
+    "ZF-00924fd080651624": "Removing a User Mode web link is covered in EHS 2.8, but installed version was omitted — ask version first.",
+    "ZF-fbf5a630bfcb9f4f": "Kiosk launch at enrollment does not confirm post-reboot autostart; active EHS/EB config logs are missing.",
+    "ZF-2197faef96fad785": "Sample grants both OEMinfo URIs, but query helper output and device versions were omitted.",
+    "ZF-309748b7f64d03ca": "Guide already covers rapid suspend/resume; IDLE has two meanings and exact build logs are missing.",
+    "ZF-87952b19266547c4": "EMDK 9.0 docs heading looks like a NuGet version, even though the NuGet package version differs.",
+    "ZF-5197f094a8e9da62": "Caller Signature describes the app signing cert, not the device serial returned by build_serial.",
+    "ZF-d5d2e4ffa3039059": "Tutorial omits a direct link to BarcodeManager lifecycle guidance; reported restart lacks device logs.",
+    "ZF-1307bb38010b04a6": "Upload File(s) Target URI describes a remote destination, yet its input rule says \"source file\" URI.",
+    "ZF-45f9e198389d8613": "DW 15.0 API lists a numeric RSSI filter, while the UI separately exposes an unlisted RSSI reporting toggle.",
+    "ZF-a597789314ce9ff8": "Intent Output guide covers foreground setup without linking runtime receiver registration to Android target SDK rules.",
+    "ZF-da94f7a1a1234027": "Keystroke Output setup does not separate active profile selection from text-field focus readiness.",
+    "ZF-9dd6c5f6ceed75ff": "EMDK Xamarin 7.0 sample page does not separate doc edition, NuGet package version, and device runtime.",
+    "ZF-f88b249a64e3860e": "StageNow Wi-Fi docs scatter Use Proxy, global proxy, and saved-network steps without a clear verify path.",
+    "ZF-1e2c193d04ab75cb": "Generic Enterprise Browser callback doc does not link to the matching-version DataWedge receiver example.",
+    "ZF-24c525b3af05b146": "Two RFID controls share the name Memory Bank: one sets the read bank, the other sets the pre-filter bank.",
+    "ZF-9fe30e9f30f923e6": "Supported-scanner list omits a link to scanner enumeration when a device is absent from the enum list.",
+    "ZF-1abf2c254e87a197": "DW 11.2 Workflow Overview does not distinguish Free-Form Image Capture from later text-extraction features.",
+    "ZF-1b034c8f202807a0": "DW 8.1 Licensing clearly states Professional-series requirements, but does not point to the renamed scan option.",
+    "ZF-fe677d51f1b66bab": "SmartCradle Callback documents command status without separating it from power or physical-removal events.",
+    "ZF-4009379678418b01": "RFID guide lists input settings without separating device eligibility, active profile state, and intent delivery.",
+    "ZF-a5bafc4259ba6a5e": "OEMConfig Display Power uses string values that look numeric; reading back restrictions does not prove apply.",
+    "ZF-2dd3a3d61dccff00": "Barcode sample conflates selecting HARD trigger with arming an async read (device behavior unverified).",
+    "ZF-679c2e28308240c6": "\"On most devices\" contradicts the MC93-only limit right below it, and the 3.2 banner lags 3.3 / MX 9.0.",
+    "ZF-9e956c2e5922f219": "Virtual Keyboard Show/Hide describes a Notifications Gear icon instead of the Android nav-bar keyboard picker.",
+    "ZF-a23c848aff75ced3": "Guide covers command results and scanner status without advising developers to read them separately on suspend.",
+    "ZF-518ea39222ae3e12": "Basic Scanning tutorial lacks a version preflight and links back to legacy EMDK 6.10 API docs.",
+    "ZF-9c261a518e8eee8e": "Device-level physical keyboard setting is easily confused with per-field soft-keyboard visibility.",
+    "ZF-a66938f00b7d3d57": "Printer App sample blends discovery by address, EB printer ID selection, and first-time Android pairing.",
+    "ZF-5965f7a7e1cb97d0": "Touch-mode property table hides that values are static snapshots; that caveat sits far away in Notes.",
+    "ZF-7e32105dc98575db": "OEMinfo WAN Info lists EID under two differently named provider fields without clarifying slot selection.",
+    "ZF-87cd0654309e19d4": "RhoFile Remarks use an incomplete path and mix JS file migration with config-file deployment.",
+    "ZF-b10b34b76b4276b9": "Syntax template uses uppercase ButtonBar1.method() across 50 pages; JavaScript requires lowercase buttonBar1.",
+    "ZF-b0ecae85e7c986ea": "EHS 4.0 release notes say \"wireless settings,\" while the linked doc displays status info rather than Wi-Fi Settings.",
+    "ZF-13bfdb2fe504ac65": "Xamarin tutorial lists Enable, GetConfig, and SetConfig in sequence without waiting for async enable completion.",
+    "ZF-945d14c065e4c7d8": "RFID Xamarin tutorial mixes trigger-mode selection with barcode payload delivery.",
+    "ZF-8b041d8405cdf023": "Multi-plug-in SET_CONFIG mentions nested bundles without showing the exact Parcelable array shape inline.",
+    "ZF-c2d1cc81b9768388": "Scanner decoder note omits a direct link to the GET_CONFIG readback sample for verifying updates.",
+    "ZF-dea1fcea2b5ca4c2": "Get Profiles List shows the result extra but omits the broadcast-receiver setup from the API overview.",
+    "ZF-1c73a6736f146b60": "Archived EMDK 7.0 dependency snippet does not link readers to the newer Maven repository migration guide.",
+    "ZF-3770a80e0022497f": "StageNow 5.6 Smart Profiles omits a link to the official KB for the Plus-button error (workstation cause unverified).",
+    "ZF-945bde5ce6f81e9d": "EMDK 11.0 tutorial shows USB Debug runs without noting manifest/permission checks across release builds.",
+    "ZF-aed80ec0a8b24d09": "EB 3.4 Battery icon example uses batteryStatus, and Method Access omits the required callback argument.",
+    "ZF-a8878d4f279abf53": "EHS 8.0 guide clearly separates reduced Settings panels from disabling the Android Settings app itself.",
+    "ZF-73c9a4ec9ed02888": "DW 8.2 Intent Output describes label_type without linking to decoder-specific GS1 rules in Barcode Input.",
+    "ZF-d3fe7791128cec41": "EB Feature Demo Step 4 says Enable starts scanning, contradicting Step 5 (press Start for soft trigger).",
+    "ZF-60c662336a299db8": "Xpert Mode troubleshooting only covers deleting imported plug-ins, not DSD validation errors on step selection.",
+    "ZF-d9208525fc3832b8": "DW 11.3 Launcher guide omits how to verify the active profile when a home-screen app stops receiving scans.",
+    "ZF-658907fdc73f4d4b": "MX 15.4 FileMgr footnote says SFTP is unsupported for deploy, while New Source URI lists SFTP with an MX gate.",
+    "ZF-154b70722e6a1fe4": "Hosted JS instructions explain script placement without warning that browser tabs lack the EB native runtime.",
+    "ZF-2d4d077ffd880919": "DW 6.2 Intent Output attributes the receiver filter to DataWedge's manifest and omits runtime-registered receivers.",
+    "ZF-482d8537ce2474d1": "EHS 4.0 User Access mixes hiding home-screen icons, restricting Settings panels, and disabling system apps.",
+}
 
 OUT_CORPUS = DR_ROOT / "corpus-v2.json"
 OUT_SUMMARY = DR_ROOT / "corpus-v2-summary.json"
@@ -265,9 +327,10 @@ def build_forum_footprint() -> dict[str, Any]:
             "or friction topics (for example, configuring DataWedge via StageNow on Android 14)."
         ),
         "liveObservation": (
-            "Live spot-check on developer.zebra.com/latest-discussions (Dec 25, 2026): "
-            "the 6 most recent developer discussions—including a detailed DataWedge 15 PS30J question "
-            "posted a week earlier—all had 0 replies."
+            "Interactive-session / archived forum note (Dec 26, 2026): the 6 newest discussions recorded on "
+            "developer.zebra.com/latest-discussions — including a DataWedge 15.0.109 PS30J snapshot thread — "
+            "all had 0 replies. Automated re-verification on Dec 27, 2026 hit Akamai EdgeSuite HTTP 403 Access Denied; "
+            "no anti-bot bypass was attempted."
         ),
         "products": [
             {"name": "EMDK (Android / Xamarin / MAUI)", "threads": 274},
@@ -692,7 +755,7 @@ LIVE_FINDING_DIFFS: dict[int, dict[str, Any]] = {
             "original": "After selecting a scanner, click Enable. This will start the chosen scanner on the device.",
             "marked": "After selecting a scanner, click Enable. [-This will start the chosen scanner on the device.-]{+Press the hardware scan trigger to test scanning, or continue to step 5 to test the soft trigger.+}",
             "clean": "After selecting a scanner, click Enable. Press the hardware scan trigger to test scanning, or continue to step 5 to test the soft trigger.",
-            "note": "Also re-pin the EB 3.3 cross-link from legacy datawedge/5-0 to a supported edition.",
+            "note": "EB 3.3 links to legacy datawedge/5-0, and EB latest (/enterprise-browser/latest/guide/featuredemo/) still links to 2016 /datawedge/5-6/guide/about/.",
         },
     },
     3: {
@@ -1068,11 +1131,163 @@ def build_storylines() -> list[dict[str, Any]]:
     ]
 
 
+def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any]) -> list[dict[str, Any]]:
+    mc = live_browse["liveMergeConflicts"]
+    ctx = mc["htmlContextBreakdown157"]
+    api = live_browse["liveApiAndPrereqSweep"]
+    seo = live_browse["seoAndCrawlGovernance"]
+    pulse = live_browse["postOct26ForumPulse"]
+    mat = census["productPatternMatrix"]
+    n_in = mat["totalInScope"]
+    ver_n = mat["columnTotals"]["verification"]
+    scope_n = mat["columnTotals"]["scope"]
+    find_n = mat["columnTotals"]["findability"]
+    miss_n = mat["columnTotals"]["insufficient_info"]
+    miss_pct = mat["columnPct"]["insufficient_info"]
+    short_commit = mc["rootCauseCommit"][:8]
+    return [
+        {
+            "id": "p1",
+            "number": 1,
+            "title": "Branch Collision & JS SyntaxError",
+            "owner": "CI / Publishing",
+            "severity": "P0",
+            "headlineMetric": f"{mc['affectedProductsCount']} portals · {mc['totalConflictPages']}+ pages · {mc['totalRawMarkers']:,}+ markers · {ctx['mxjsonScriptPages']}/157 broken JS",
+            "summary": (
+                f"Two-era release-branch collision (2022–23 HEAD vs 2026 commit {short_commit}) across "
+                f"{mc['affectedProductsCount']} top-level TechDocs portals (incl. OEMConfig, previously misclassified clean). "
+                f"Breaks {ctx['mxjsonScriptPages']}/{ctx['totalPages']} ({ctx['mxjsonSharePct']}%) inline var mxJSON <script> blocks "
+                f"({ctx['mxjsonScriptMarkers']:,} markers, live JS SyntaxError), {ctx['tableConflictPages']} HTML tables "
+                f"({ctx['tableConflictMarkers']} markers), and 50/50 Enterprise Browser ButtonBar templates."
+            ),
+            "fix": "Resolve commit 02dae315 once, add an automated CI publish gate blocking conflict markers and invalid inline JS, and lowercase buttonBarN in the generator.",
+            "evidenceUrls": [
+                "https://techdocs.zebra.com/stagenow/latest/csp/file/",
+                "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/",
+                "https://techdocs.zebra.com/oemconfig/latest/",
+            ],
+        },
+        {
+            "id": "p2",
+            "number": 2,
+            "title": "API-Index-to-Sample Propagation Drift",
+            "owner": "SDK / API",
+            "severity": "P0",
+            "headlineMetric": f"0/{api['sendBroadcastOnlyPagesNoWarning']} DW15 samples warn sendOrderedBroadcast · {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} broken #example",
+            "summary": (
+                f"Across all {api['dataWedge15ApiPagesChecked']} unique DataWedge 15.0 API URLs (not 42), the /api/ index warns Android 14 "
+                f"delays sendBroadcast() and recommends sendOrderedBroadcast(), yet 0/{api['sendBroadcastOnlyPagesNoWarning']} code-bearing "
+                f"individual pages carry that warning. {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} (39.0%) link "
+                f"href=\"#example\" instead of id=\"examplecode\"; 2 copy active-profile prose (getscannerstatus, setignoredisabledprofiles); "
+                f"4 contradict return types; getconfig ships //TODO; importconfig omits Scoped Storage."
+            ),
+            "fix": "Single-source API samples from runtime contracts, propagate Android 14+ advisories into every snippet, and add a CI anchor validator.",
+            "evidenceUrls": [
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/",
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/setignoredisabledprofiles/",
+            ],
+        },
+        {
+            "id": "p3",
+            "number": 3,
+            "title": "Open-Loop Workflows",
+            "owner": "Tech Writers",
+            "severity": "P1",
+            "headlineMetric": f"19/54 Core 54 · {ver_n}/{n_in} ({mat['columnPct']['verification']}%) screened MC SW",
+            "summary": "Guides stop at sending an intent or saving a profile without showing one read-back check (RESULT_INFO, GET_CONFIG, or status screen) to confirm device state.",
+            "fix": "Add one concrete verification step per task template and keep already-complete guides (e.g., DW 7.3 Scanner Input Plug-in) unchanged.",
+            "evidenceUrls": [
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/notify/#resultcodes",
+                "https://techdocs.zebra.com/datawedge/7-3/guide/api/scannerinputplugin/",
+            ],
+        },
+        {
+            "id": "p4",
+            "number": 4,
+            "title": "Rolling /latest/ & Lifecycle Drift",
+            "owner": "Release Ops",
+            "severity": "P1",
+            "headlineMetric": f"14/54 Core 54 · {scope_n}/{n_in} ({mat['columnPct']['scope']}%) · 4 cross-portal skews",
+            "summary": (
+                "Rolling /latest/ pointers split across release eras: OEMConfig /latest/ (11.5 vs 11.9) vs /about/ (15.4); "
+                "EMDK-MAUI /latest/ (9.0, ©2024) vs /guide/about/ (11.2, ©2026); MX /overview/ (16.0) vs /compatibility/ (15.4, /mx/16-0/ 404); "
+                "EB latest links to 2016 /datawedge/5-6/; EMDK-Android 15.2 body still cites JCenter below a deprecation banner."
+            ),
+            "fix": "Enforce atomic /latest/ flips, pin cross-product links to explicit supported editions, and add 'Applies to' scope headers.",
+            "evidenceUrls": [
+                "https://techdocs.zebra.com/oemconfig/latest/about/",
+                "https://techdocs.zebra.com/mx/compatibility/",
+                "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/",
+            ],
+        },
+        {
+            "id": "p5",
+            "number": 5,
+            "title": "Multi-Tool Prerequisite Splits",
+            "owner": "Workflow UX",
+            "severity": "P1",
+            "headlineMetric": f"11/54 Core 54 · {find_n}/{n_in} ({mat['columnPct']['findability']}%) screened MC SW",
+            "summary": "Setup steps scatter across StageNow, MX, EMDK, and DataWedge with missing same-version links; EMDK-MAUI 11.2 /guide/nuget/ still lists Windows 7 and VS 2017/2019.",
+            "fix": "Place a one-line 'Before running this code' prerequisite link next to copy-paste snippets and prune EOL OS/IDE lists.",
+            "evidenceUrls": [
+                "https://techdocs.zebra.com/emdk-for-xamarin/11-2/guide/nuget/",
+                "https://techdocs.zebra.com/oeminfo/consume/",
+            ],
+        },
+        {
+            "id": "p6",
+            "number": 6,
+            "title": "Unstructured Intake & Queue Decay",
+            "owner": "Support Ops",
+            "severity": "P1",
+            "headlineMetric": f"{miss_n}/{n_in} ({miss_pct:.1f}%) omit OS/device/SDK · {pulse['zeroReplyTopThreads']}/6 newest 0 replies*",
+            "summary": (
+                f"Across {n_in} screened Mobile Computing threads, {miss_n} ({miss_pct:.1f}%) omit device, OS, or SDK versions. "
+                f"*Interactive-session forum snapshot (Dec 26) recorded {pulse['newThreadsAllProducts']} post-Oct-26 threads "
+                f"({pulse['zeroReplyTopThreads']}/6 newest at 0 replies; automated fetch blocked by Akamai EdgeSuite 403)."
+            ),
+            "fix": "Add structured device/Android/SDK intake fields to the forum form and pilot version-checked cited replies (39 curated + 14 Pass-2 AI-Screened).",
+            "evidenceUrls": [
+                "https://developer.zebra.com/latest-discussions",
+            ],
+        },
+        {
+            "id": "p7",
+            "number": 7,
+            "title": "Search, Crawl & Portal-Index Governance",
+            "owner": "Web / SEO",
+            "severity": "P2",
+            "headlineMetric": f"sitemap {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals · {seo['live404UtilityNavRoutesCount']} live 404s · staging robots.txt",
+            "summary": (
+                f"robots.txt declares Sitemap: {seo['robotsTxtSitemap']} (staging host via {seo['robotsTxtGenerator']}); "
+                f"sitemap.xml covers {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals ({seo['sitemapXmlTotalUrls']:,} URLs) "
+                f"while indexing /test.html ('{seo['testHtmlIndexed']['typo']}'); /lifeguard/ renders <title> '{seo['lifeguardWrongTitle']['title']}'; "
+                f"/zebradna/ carries wrong <meta title>; /news/ is frozen at ©{seo['newsFrozenCopyright']}; {seo['live404UtilityNavRoutesCount']} live 404 utility/nav routes."
+            ),
+            "fix": "Generate robots.txt and sitemap.xml in CI from deployed routes, block staging hosts, validate unique <title> tags, and enforce zero internal 404s.",
+            "evidenceUrls": [
+                "https://techdocs.zebra.com/robots.txt",
+                "https://techdocs.zebra.com/sitemap.xml",
+                "https://techdocs.zebra.com/lifeguard/",
+            ],
+        },
+    ]
+
+
 def check_no_dev_tokens(serialized: str, label: str) -> None:
     low = serialized.lower()
     for tok in FORBIDDEN_DEV_TOKENS:
         if tok in low:
             raise AssertionError(f"Forbidden dev token '{tok}' leaked into {label}")
+    if "\ufffd" in serialized:
+        raise AssertionError(f"Replacement character U+FFFD leaked into {label}")
+    if "omitted ?" in low:
+        raise AssertionError(f"Mojibake 'omitted ?' leaked into {label}")
+    if re.search(r"[\u3400-\u9fff]", serialized):
+        raise AssertionError(f"CJK character leaked into {label}")
+    if "\r\n" in serialized:
+        raise AssertionError(f"CRLF newline leaked into {label}")
 
 
 def write_utf8_lf(path: pathlib.Path, data: Any, *, indent: int | None = None) -> int:
@@ -1097,6 +1312,8 @@ def main() -> None:
     font_rows = read_csv(ARCHIVE_DOCS / "font-edition-check.csv")
     emc_audit = json.loads(HARNESS_AUDIT_PATH.read_text(encoding="utf-8"))
     live_check_25 = json.loads(LIVE_CHECK_20261225_PATH.read_text(encoding="utf-8")) if LIVE_CHECK_20261225_PATH.exists() else None
+    live_browse = json.loads(LIVE_BROWSE_PATH.read_text(encoding="utf-8"))
+    census_summary = json.loads(CENSUS_SUMMARY_PATH.read_text(encoding="utf-8"))
 
     # Parse 9 live findings from index.html, or reuse existing corpus-v2.json when portal-v2 renders dynamically.
     index_html = (DR_ROOT / "index.html").read_text(encoding="utf-8")
@@ -1250,7 +1467,7 @@ def main() -> None:
             "patternKey": pkey,
             "outcome": outcome,
             "priority": cid in PRIORITY_IDS,
-            "plainCause": clip(evidence or finding, 220),
+            "plainCause": POLISHED_PLAIN_CAUSE.get(cid, clip(evidence or finding, 220)),
             "suggestedAction": clip(action, 200),
             "questionSummary": clip(question, 210),
             "forumUrl": forum_url,
@@ -1703,12 +1920,24 @@ def main() -> None:
         "forumScreenshotsHighlighted": sum(1 for c in core_cases if c["screenshots"]["forumHighlighted"]),
     }
 
+    systemic_patterns = build_systemic_patterns(live_browse, census_summary)
+    live_findings_breakdown = {
+        "total": len(live_findings),
+        "dataWedgeRuntimeApiChecks": 5,
+        "templateAndWorkflowChecks": 3,
+        "crossLinkAndBannerChecks": 1,
+        "note": "5 of 9 liveFindings (#4–#8) are DataWedge runtime API checks; separate from the 41 unique DW 15.0 API URLs swept on Dec 27.",
+    }
+
     corpus = {
         "schema": "zebra-techdocs-corpus/v2",
         "generatedDateUtc": GENERATED_DATE_UTC,
         "generatedDateLocal": GENERATED_DATE_CST,
         "snapshotDate": SNAPSHOT_DATE,
         "linkCheckDate": LINK_CHECK_DATE,
+        "liveDeepAuditDate": LIVE_DEEP_AUDIT_DATE,
+        "extensionVersion": EXTENSION_VERSION,
+        "extensionChecks": EXTENSION_CHECKS,
         "archiveBaseUrl": ARCHIVE_BASE_URL,
         "totals": {
             "uniqueZebraUrls": unique_zebra_urls,
@@ -1716,6 +1945,8 @@ def main() -> None:
             "historicalSO": hist_count,
             "totalDistinctCases": len(cases),
             "replyCandidates": len(reply_candidates),
+            "aiReplyDraftsCount": census_summary["passStats"]["cleanAiReplyDrafts"],
+            "aiReplyDraftsLabel": "Pass-2 AI-Screened (14)",
             "replyBreakdown": {
                 "core54_keep_guide": sum(1 for c in reply_candidates if c["cohort"] == "core54"),
                 "pilot50_direct_scoped": sum(1 for c in reply_candidates if c["cohort"] == "pilot50"),
@@ -1751,6 +1982,8 @@ def main() -> None:
                 "Zero URLs are double-counted; no public ID is an internal Zebra SPR ticket."
             ),
             "liveFindings": len(live_findings),
+            "liveFindingsBreakdown": live_findings_breakdown,
+            "systemicPatterns": len(systemic_patterns),
             "ebFontEditions": len(eb_font_matrix),
             "vocabGlossary": len(vocab_glossary),
             "storylines": 4,
@@ -1809,10 +2042,12 @@ def main() -> None:
         "forumFootprint": build_forum_footprint(),
         "liveSwarmHighlight": {
             "sourceRunId": "zebra-pilot-20case-v100",
-            "extensionVersion": "v1.0.0",
+            "extensionVersion": EXTENSION_VERSION,
+            "extensionChecks": EXTENSION_CHECKS,
             "sourceRunExtensionVersion": "v1.0.0",
+            "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, incl. broken #anchor & sendOrderedBroadcast).",
             "note": (
-                "Independent 20-question pilot run in Zebra TechDocs Assistant v1.0.0 using a "
+                "Independent 20-question pilot run recorded in Zebra TechDocs Assistant v1.0.0 using a "
                 "local OpenAI-compatible model (counted separately from the 225-thread study above)."
             ),
             "curatedCases": 20,
@@ -1906,6 +2141,24 @@ def main() -> None:
                 if live_check_25
                 else None
             ),
+            "dec27LiveDeepAudit": {
+                "checkedDate": live_browse["checkedAt"],
+                "sweepWindowUtc": live_browse["sweepWindowUtc"],
+                "sourceFile": "/document-reader/live-browse-20261225.json",
+                "infectedPortals": live_browse["liveMergeConflicts"]["affectedProductsCount"],
+                "uniqueConflictPagesLowerBound": live_browse["liveMergeConflicts"]["totalConflictPages"],
+                "rawHeadMarkersLowerBound": live_browse["liveMergeConflicts"]["totalRawMarkers"],
+                "mxjsonBrokenScriptPagesIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["mxjsonScriptPages"],
+                "mxjsonScriptMarkersIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["mxjsonScriptMarkers"],
+                "tableConflictPagesIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["tableConflictPages"],
+                "tableConflictMarkersIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["tableConflictMarkers"],
+                "dw15UniqueApiUrls": live_browse["liveApiAndPrereqSweep"]["dataWedge15ApiPagesChecked"],
+                "dw15SendBroadcastOnlyNoWarning": live_browse["liveApiAndPrereqSweep"]["sendBroadcastOnlyPagesNoWarning"],
+                "dw15BrokenExampleAnchors": live_browse["liveApiAndPrereqSweep"]["brokenExampleAnchorCount"],
+                "live404UtilityNavRoutes": live_browse["seoAndCrawlGovernance"]["live404UtilityNavRoutesCount"],
+                "robotsTxtSitemapLeak": live_browse["seoAndCrawlGovernance"]["robotsTxtSitemap"],
+                "forumAutomatedStatus": live_browse["postOct26ForumPulse"]["automatedFetchStatus"],
+            },
             "linkHealthSummary": link_health_summary,
             "brokenDocs404": broken_404,
             "brokenAnchors": broken_anchors,
@@ -1915,7 +2168,9 @@ def main() -> None:
             "clientApprovedEdits": 0,
         },
         "patterns": patterns,
+        "systemicPatterns": systemic_patterns,
         "liveFindings": live_findings,
+        "liveFindingsBreakdown": live_findings_breakdown,
         "ebFontMatrix": eb_font_matrix,
         "vocabGlossary": vocab_glossary,
         "storylines": build_storylines(),
@@ -1927,6 +2182,9 @@ def main() -> None:
         "generatedDateUtc": GENERATED_DATE_UTC,
         "snapshotDate": SNAPSHOT_DATE,
         "linkCheckDate": LINK_CHECK_DATE,
+        "liveDeepAuditDate": LIVE_DEEP_AUDIT_DATE,
+        "extensionVersion": EXTENSION_VERSION,
+        "extensionChecks": EXTENSION_CHECKS,
         "totals": corpus["totals"],
         "cohorts": corpus["cohorts"],
         "forumFootprint": corpus["forumFootprint"],
@@ -1936,6 +2194,11 @@ def main() -> None:
             {k: p[k] for k in ("key", "name", "shortName", "colorHex", "total", "outcomes")}
             for p in patterns
         ],
+        "systemicPatterns": [
+            {k: p[k] for k in ("id", "number", "title", "owner", "severity", "headlineMetric")}
+            for p in systemic_patterns
+        ],
+        "liveFindingsBreakdown": live_findings_breakdown,
     }
 
     corpus_bytes = write_utf8_lf(OUT_CORPUS, corpus, indent=None)

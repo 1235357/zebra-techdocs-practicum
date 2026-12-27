@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.0.2 */
+/* Zebra TechDocs Assistant v1.1.0 */
 /* Zebra TechDocs Assistant — Lean Toolbar Popup Stylesheet
  * Canonical Wave-12 Qingzhi 2.0 (Sunlit Paper + Forest Ink) and optional Midnight Ink 2.0.
  * Self-hosted OFL variable fonts, zero external requests, zero inline styles, 380px-safe. */
@@ -297,7 +297,7 @@ input {
 
 kbd {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   background-color: var(--paper-2);
@@ -359,7 +359,7 @@ kbd {
 }
 
 .popup-subtitle {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.25;
   color: var(--text-muted);
 }
@@ -379,7 +379,7 @@ kbd {
   border-radius: var(--radius-sm);
   background-color: transparent;
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   padding: 3px 8px;
   min-block-size: 26px;
@@ -519,7 +519,7 @@ kbd {
   background-color: var(--status-neutral-soft);
   color: var(--status-neutral);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -670,7 +670,7 @@ kbd {
 
 .popup-shortcuts {
   margin-block-start: 6px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -693,7 +693,7 @@ kbd {
   gap: 4px 8px;
   padding-block-start: 5px;
   border-block-start: 1px solid var(--line-strong);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 

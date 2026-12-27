@@ -1,14 +1,19 @@
 {
   "schema": "zebra-techdocs-corpus-summary/v2",
-  "generatedDateUtc": "2026-12-25",
+  "generatedDateUtc": "2026-12-27",
   "snapshotDate": "2026-10-26",
   "linkCheckDate": "2026-12-11",
+  "liveDeepAuditDate": "2026-12-27",
+  "extensionVersion": "1.1.0",
+  "extensionChecks": 10,
   "totals": {
     "uniqueZebraUrls": 225,
     "redactedNoUrlRows": 3,
     "historicalSO": 3,
     "totalDistinctCases": 231,
     "replyCandidates": 39,
+    "aiReplyDraftsCount": 14,
+    "aiReplyDraftsLabel": "Pass-2 AI-Screened (14)",
     "replyBreakdown": {
       "core54_keep_guide": 14,
       "pilot50_direct_scoped": 5,
@@ -66,6 +71,14 @@
     },
     "deduplicationNote": "Raw layers contain 233 Zebra rows + 3 historical Stack Overflow refs. Deduplicating by canonical developer.zebra.com URL yields 225 strictly unique public Zebra URLs (54 core + 50 pilot + 107 title-audit + 7 targeted + 7 net-new harness), plus 3 redacted/omitted-URL title-audit rows (BODY-25920a0f27, BODY-5ff25e09ad, BODY-695116814a), 3 separated historical Stack Overflow references, and 2 cross-layer harness re-runs linked onto ZF-309748b7f64d03ca and NEW-343cc2bf88. Zero URLs are double-counted; no public ID is an internal Zebra SPR ticket.",
     "liveFindings": 9,
+    "liveFindingsBreakdown": {
+      "total": 9,
+      "dataWedgeRuntimeApiChecks": 5,
+      "templateAndWorkflowChecks": 3,
+      "crossLinkAndBannerChecks": 1,
+      "note": "5 of 9 liveFindings (#4–#8) are DataWedge runtime API checks; separate from the 41 unique DW 15.0 API URLs swept on Dec 27."
+    },
+    "systemicPatterns": 7,
     "ebFontEditions": 10,
     "vocabGlossary": 24,
     "storylines": 4,
@@ -142,7 +155,7 @@
     "totalArchivedThreads": 2922,
     "mobileComputingThreads": 634,
     "multiLabelNote": "Counts are non-exclusive because a single thread often mentions multiple Zebra tools or friction topics (for example, configuring DataWedge via StageNow on Android 14).",
-    "liveObservation": "Live spot-check on developer.zebra.com/latest-discussions (Dec 25, 2026): the 6 most recent developer discussions—including a detailed DataWedge 15 PS30J question posted a week earlier—all had 0 replies.",
+    "liveObservation": "Interactive-session / archived forum note (Dec 26, 2026): the 6 newest discussions recorded on developer.zebra.com/latest-discussions — including a DataWedge 15.0.109 PS30J snapshot thread — all had 0 replies. Automated re-verification on Dec 27, 2026 hit Akamai EdgeSuite HTTP 403 Access Denied; no anti-bot bypass was attempted.",
     "products": [
       {
         "name": "EMDK (Android / Xamarin / MAUI)",
@@ -204,9 +217,11 @@
   },
   "liveSwarmHighlight": {
     "sourceRunId": "zebra-pilot-20case-v100",
-    "extensionVersion": "v1.0.0",
+    "extensionVersion": "1.1.0",
+    "extensionChecks": 10,
     "sourceRunExtensionVersion": "v1.0.0",
-    "note": "Independent 20-question pilot run in Zebra TechDocs Assistant v1.0.0 using a local OpenAI-compatible model (counted separately from the 225-thread study above).",
+    "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, incl. broken #anchor & sendOrderedBroadcast).",
+    "note": "Independent 20-question pilot run recorded in Zebra TechDocs Assistant v1.0.0 using a local OpenAI-compatible model (counted separately from the 225-thread study above).",
     "curatedCases": 20,
     "breakdown": "12 public forum threads + 8 direct TechDocs API audits run in 5 batches",
     "evaluatedCases": 20,
@@ -385,6 +400,24 @@
       ],
       "archiveStubNote": "Older TechDocs URLs returning HTTP 200 on techdocs.zebra.com now emit a JavaScript redirect stub to zebra-techdocs-archive.netlify.app (detected and probed separately)."
     },
+    "dec27LiveDeepAudit": {
+      "checkedDate": "2026-12-27",
+      "sweepWindowUtc": "2026-12-27T06:16-06:23Z",
+      "sourceFile": "/document-reader/live-browse-20261225.json",
+      "infectedPortals": 14,
+      "uniqueConflictPagesLowerBound": 180,
+      "rawHeadMarkersLowerBound": 5361,
+      "mxjsonBrokenScriptPagesIn157": 103,
+      "mxjsonScriptMarkersIn157": 1661,
+      "tableConflictPagesIn157": 19,
+      "tableConflictMarkersIn157": 221,
+      "dw15UniqueApiUrls": 41,
+      "dw15SendBroadcastOnlyNoWarning": 39,
+      "dw15BrokenExampleAnchors": 16,
+      "live404UtilityNavRoutes": 22,
+      "robotsTxtSitemapLeak": "https://zebra-stage.github.io/",
+      "forumAutomatedStatus": "HTTP_403_AKAMAI_EDGESUITE"
+    },
     "linkHealthSummary": {
       "docsHttp200": 43,
       "docsHttp404": 2,
@@ -541,5 +574,70 @@
         "draft_note_fix": 0
       }
     }
-  ]
+  ],
+  "systemicPatterns": [
+    {
+      "id": "p1",
+      "number": 1,
+      "title": "Branch Collision & JS SyntaxError",
+      "owner": "CI / Publishing",
+      "severity": "P0",
+      "headlineMetric": "14 portals · 180+ pages · 5,361+ markers · 103/157 broken JS"
+    },
+    {
+      "id": "p2",
+      "number": 2,
+      "title": "API-Index-to-Sample Propagation Drift",
+      "owner": "SDK / API",
+      "severity": "P0",
+      "headlineMetric": "0/39 DW15 samples warn sendOrderedBroadcast · 16/41 broken #example"
+    },
+    {
+      "id": "p3",
+      "number": 3,
+      "title": "Open-Loop Workflows",
+      "owner": "Tech Writers",
+      "severity": "P1",
+      "headlineMetric": "19/54 Core 54 · 55/599 (9.2%) screened MC SW"
+    },
+    {
+      "id": "p4",
+      "number": 4,
+      "title": "Rolling /latest/ & Lifecycle Drift",
+      "owner": "Release Ops",
+      "severity": "P1",
+      "headlineMetric": "14/54 Core 54 · 30/599 (5.0%) · 4 cross-portal skews"
+    },
+    {
+      "id": "p5",
+      "number": 5,
+      "title": "Multi-Tool Prerequisite Splits",
+      "owner": "Workflow UX",
+      "severity": "P1",
+      "headlineMetric": "11/54 Core 54 · 126/599 (21.0%) screened MC SW"
+    },
+    {
+      "id": "p6",
+      "number": 6,
+      "title": "Unstructured Intake & Queue Decay",
+      "owner": "Support Ops",
+      "severity": "P1",
+      "headlineMetric": "338/599 (56.4%) omit OS/device/SDK · 6/6 newest 0 replies*"
+    },
+    {
+      "id": "p7",
+      "number": 7,
+      "title": "Search, Crawl & Portal-Index Governance",
+      "owner": "Web / SEO",
+      "severity": "P2",
+      "headlineMetric": "sitemap 4/46 portals · 22 live 404s · staging robots.txt"
+    }
+  ],
+  "liveFindingsBreakdown": {
+    "total": 9,
+    "dataWedgeRuntimeApiChecks": 5,
+    "templateAndWorkflowChecks": 3,
+    "crossLinkAndBannerChecks": 1,
+    "note": "5 of 9 liveFindings (#4–#8) are DataWedge runtime API checks; separate from the 41 unique DW 15.0 API URLs swept on Dec 27."
+  }
 }

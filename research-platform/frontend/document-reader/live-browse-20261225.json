@@ -1,81 +1,86 @@
 {
-  "schema": "zebra-live-browse-snapshot-v1",
+  "schema": "zebra-live-browse-snapshot-v2",
   "checkedAt": "2026-12-27",
-  "method": "Direct raw HTML HTTP crawl + Chromium verification across 567 canonical rstrip('/')-deduplicated Mobile Computing /latest/ TechDocs pages (10 portals) and live developer.zebra.com discussions (no login, no anti-bot bypass).",
+  "sweepWindowUtc": "2026-12-27T06:16-06:23Z",
+  "auditSource": "live_deep_audit_20261227.json",
+  "filenameCompatibilityNote": "Retains filename live-browse-20261225.json for backward compatibility with existing tests and frontend routes; all counts reflect the verified Dec 27, 2026 sweep.",
+  "extensionVersion": "1.1.0",
+  "extensionChecks": 10,
+  "method": "Direct HTTP crawl + headless Chromium Playwright runtime check across all 46 top-level techdocs.zebra.com portals (full 157-page recheck + 9 newly discovered infected portals + 260 EB pages + 41 unique DW 15.0 API URLs + 4-URL entry probes on remaining portals). Automated developer.zebra.com probes hit Akamai EdgeSuite HTTP 403; no anti-bot bypass was attempted.",
   "accessNotes": {
-    "developerForum": "Publicly readable in interactive browser (HTTP 200; login required only to post replies). Headless automated probes often hit HTTP 403.",
-    "techDocs": "Publicly readable (HTTP 200). Legacy editions redirect via client-side JavaScript stubs to zebra-techdocs-archive.netlify.app."
+    "developerForum": "Interactive browser sessions can view public discussions, but automated HTTP requests and standard headless Chromium probes receive Akamai EdgeSuite HTTP 403 Access Denied (Reference #18.13192117.1798352367.4b122176). No bypass or evasion was attempted; post-Oct-26 thread counts are labeled interactive-session/archived.",
+    "techDocs": "Publicly readable (HTTP 200 on Netlify CDN). Legacy editions redirect via client-side JavaScript stubs to zebra-techdocs-archive.netlify.app."
   },
   "latestPublishedVersions": [
     {
       "product": "DataWedge",
-      "version": "15.0 (15.0.93 docs; 15.0.109 in Dec 16 forum)",
+      "version": "15.0 (15.0.93 docs; 15.0.109 in interactive-session forum note)",
       "url": "https://techdocs.zebra.com/datawedge/latest/guide/about/",
       "status": "LIVE_200",
-      "notes": "Clean live pages (0 merge conflicts); /datawedge/latest/guide/history/ returns HTTP 404."
+      "notes": "0 merge conflicts across 41 unique API URLs (not 42); 0/39 sendBroadcast() samples mention sendOrderedBroadcast(), 16/41 have broken #example anchor, and /datawedge/latest/guide/history/ returns HTTP 404."
     },
     {
       "product": "StageNow",
-      "version": "5.23",
+      "version": "5.23 (colliding with 5.8)",
       "url": "https://techdocs.zebra.com/stagenow/latest/about/",
       "status": "MERGE_CONFLICT_LIVE",
-      "notes": "72 of 79 canonical /latest/ pages contain 2,477 raw <<<<<<< HEAD markers from commit 02dae315 (up to 123 on /csp/audio)."
+      "notes": "72 of 79 canonical /latest/ pages contain 2,477 raw <<<<<<< HEAD markers (commit 02dae315); 45/72 break inline var mxJSON <script> (654 markers, live JS SyntaxError). Collides StageNow 5.8 (MX 11.x) vs 5.23 (MX 13.1-15.4)."
     },
     {
       "product": "MX (Mobility Extensions)",
-      "version": "16.0 (Android 14+)",
+      "version": "16.0 overview / 15.4 matrix",
       "url": "https://techdocs.zebra.com/mx/overview/",
-      "status": "LIVE_200",
-      "notes": "Clean live pages (0 merge conflicts)."
+      "status": "VERSION_SKEW",
+      "notes": "0 merge conflicts, but /mx/overview/ lists MX 16.0 (Android 14) while /mx/compatibility/ lists Android 14-16 and stops at MX 15.4; /mx/16-0/ returns HTTP 404."
     },
     {
       "product": "Enterprise Browser",
       "version": "5.6 (5.6.0.10)",
       "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/about/",
       "status": "LIVE_200",
-      "notes": "Adds Android 15 (ET401, TC501); /guide/features/ returns HTTP 404."
+      "notes": "0 merge conflicts across 260 crawled URLs (1,141 queued). EB latest /featuredemo/ still links to 2016 /datawedge/5-6/guide/about/ and conflates Enable vs Start; /samples/, /guide/features/, and /keycapture/enterprise-keyboard/ return HTTP 404."
     },
     {
       "product": "EMDK for Android",
-      "version": "15.2",
+      "version": "15.2 (colliding with legacy HEAD)",
       "url": "https://techdocs.zebra.com/emdk-for-android/latest/guide/about/",
       "status": "MERGE_CONFLICT_LIVE",
-      "notes": "35 of 68 canonical /latest/ pages contain 1,171 raw <<<<<<< HEAD markers from commit 02dae315 (up to 104 on /mx/audiomgr)."
+      "notes": "35 of 68 canonical /latest/ pages contain 1,171 raw <<<<<<< HEAD markers (commit 02dae315); 29/35 break inline var mxJSON <script> (483 markers). /guide/about/ top banner says JCenter is deprecated while body prose still says Zebra distributes via JCenter."
     },
     {
       "product": "EMDK for MAUI / Xamarin",
-      "version": "11.2 (root /latest/ still shows 9.0)",
+      "version": "11.2 (root /latest/ still shows 9.0, ©2024)",
       "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/about/",
       "status": "MERGE_CONFLICT_LIVE",
-      "notes": "36 of 51 canonical /latest/ pages contain 1,404 raw <<<<<<< HEAD markers from commit 02dae315 (up to 126 on /mx/wifi); root /latest/ serves 9.0 while /guide/about/ serves 11.2."
+      "notes": "36 of 51 canonical /latest/ pages contain 1,404 raw <<<<<<< HEAD markers (commit 02dae315); 29/36 break inline var mxJSON <script> (524 markers). /11-2/guide/nuget/ and /latest/guide/nuget/ (3 markers) still list Windows 7 and VS 2017/2019."
     },
     {
       "product": "Enterprise Home Screen (EHS)",
-      "version": "8.0 (8.0.1)",
+      "version": "8.0 (colliding with 4.2)",
       "url": "https://techdocs.zebra.com/ehs/latest/guide/about/",
       "status": "MERGE_CONFLICT_LIVE",
-      "notes": "6 of 8 canonical /latest/ pages contain 54 raw <<<<<<< HEAD markers from commit 02dae315 (up to 15 on /guide/about)."
+      "notes": "6 of 8 canonical /latest/ pages contain 54 raw <<<<<<< HEAD markers (commit 02dae315), incl. 1 page with <head> conflict; collides EHS 4.2 (Dec 2022) vs 8.0. /ehs/8-0/guide/about/ links to unpinned emdk-for-android/latest."
     },
     {
       "product": "Device Tracker",
-      "version": "Latest",
+      "version": "6.3 (colliding with 5.2)",
       "url": "https://techdocs.zebra.com/devicetracker/latest/guide/about/",
       "status": "MERGE_CONFLICT_LIVE",
-      "notes": "8 of 13 canonical /latest/ pages contain 43 raw <<<<<<< HEAD markers from commit 02dae315 (up to 11 on /guide/config/time-zone)."
+      "notes": "8 of 13 canonical /latest/ pages contain 43 raw <<<<<<< HEAD markers (commit 02dae315); collides Device Tracker 5.2 vs 6.3 and breaks 1 HTML table."
     },
     {
       "product": "OEMConfig",
-      "version": "15.4",
-      "url": "https://techdocs.zebra.com/oemconfig/latest/about/",
-      "status": "LIVE_200",
-      "notes": "Clean live pages; Relay Mode for LifeGuard OTA."
+      "version": "15.4 /about/ (root /latest/ collides 11.5 vs 11.9)",
+      "url": "https://techdocs.zebra.com/oemconfig/latest/",
+      "status": "MERGE_CONFLICT_LIVE",
+      "notes": "Previously misclassified as clean. /oemconfig/latest/ serves 5 raw <<<<<<< HEAD markers colliding 11.5 vs 11.9 (while /about/ serves 15.4), plus 2 HTTP 404 relative links (/mc/https/ and /mc2/https/)."
     },
     {
       "product": "OEMinfo",
       "version": "9.0.1.894 (Sept 1, 2026)",
       "url": "https://techdocs.zebra.com/oeminfo/about/",
       "status": "LIVE_200",
-      "notes": "Clean live pages; /oeminfo/latest/ returns HTTP 404."
+      "notes": "0 merge conflicts; /oeminfo/latest/ returns HTTP 404."
     }
   ],
   "liveMergeConflicts": {
@@ -83,57 +88,208 @@
     "deduplicatedByCanonicalUrl": true,
     "canonicalizationRule": "https://techdocs.zebra.com<collapsed_path_rstrip_slash>",
     "duplicateBodyGroups": 0,
-    "totalPagesChecked": 567,
-    "totalConflictPages": 157,
-    "totalRawMarkers": 5149,
-    "affectedProductsCount": 5,
+    "isLowerBound": true,
+    "topLevelPortalsProbed": 46,
+    "totalPagesChecked": 742,
+    "totalPagesCheckedNote": "567 prior 10-portal sweep (replacing 4 old oemconfig URLs with 8) + 175 newly crawled URLs across the 8 other infected portals (dcs/rfid partial: 100 checked, 296 queued; EB expanded to 260 checked, 1,141 queued; 31 remaining portals entry-probed at 4 URLs each).",
+    "totalConflictPages": 180,
+    "totalRawMarkers": 5361,
+    "affectedProductsCount": 14,
+    "originallyTracked157Pages": 157,
+    "originallyTracked5149Markers": 5149,
+    "fixedSinceDec25": 0,
     "rootCauseCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+    "otherCommitsFound": {},
+    "rootCauseType": "two_era_release_branch_collision",
     "priorSweepSuperseded": {
       "date": "2026-12-26",
-      "totalPagesChecked": 194,
-      "totalConflictPages": 104,
-      "totalRawMarkers": 3887,
-      "reason": "Earlier Dec 26 snapshot both double-counted trailing-slash/no-slash pairs (e.g., /mx/wifi/ + /mx/wifi, /csp/cellular/ + /csp/cellular) and under-crawled StageNow and EMDK for Android /latest/mx/ pages. Replaced by full rstrip('/')-deduplicated live crawl on Dec 27, 2026 (0 duplicate URLs, 0 duplicate HTML bodies)."
+      "totalPagesChecked": 567,
+      "totalConflictPages": 157,
+      "totalRawMarkers": 5149,
+      "affectedProductsCount": 5,
+      "reason": "Dec 25/26 sweep missed 9 additional infected top-level portals (including OEMConfig, falsely marked clean), under-stated blast radius as 'shared nav templates', and missed 103 broken var mxJSON <script> blocks causing live JS SyntaxError."
     },
-    "rootCauseSummary": "One unresolved Git merge commit (02dae315) in shared header/navigation templates shipped 5,149 raw <<<<<<< HEAD markers across 157 unique canonical /latest/ pages spanning 5 Mobile Computing product portals (100% contain commit 02dae315; 0 duplicate canonical URLs, 0 duplicate HTML bodies). Adding a fail-closed CI pre-publish gate blocks recurrence permanently.",
+    "rootCauseSummary": "A two-era release-branch merge collision (2022-23 HEAD vs 2026 commit 02dae315830b971ac8f78a902c76e9804c7e72ea) leaked 5,361+ raw <<<<<<< HEAD markers across 14 top-level TechDocs portals (180+ unique live pages, 0 fixed since Dec 25). Across the 157 originally tracked pages, 103 (65.6%) break inline <script> (var mxJSON) with 1,661 markers — verified in live Chromium to throw SyntaxError: Unexpected token '<<' — 19 pages (221 markers) corrupt HTML <table> elements, and contradictory Android 11 and 6490-platform notes render side-by-side in the same article body.",
+    "htmlContextBreakdown157": {
+      "totalPages": 157,
+      "totalMarkers": 5149,
+      "exactMarkerSymmetry": true,
+      "mxjsonScriptPages": 103,
+      "mxjsonScriptMarkers": 1661,
+      "mxjsonSharePct": 65.6,
+      "tableConflictPages": 19,
+      "tableConflictMarkers": 221,
+      "headConflictPages": 1,
+      "commentConflictPages": 10,
+      "commentConflictMarkers": 13,
+      "playwrightSyntaxErrorConfirmedPages": 4
+    },
+    "branchCollisionExamples": [
+      {
+        "portal": "StageNow",
+        "url": "https://techdocs.zebra.com/stagenow/latest/about/",
+        "headEra": "StageNow 5.8 (MX 11.x)",
+        "incomingEra": "StageNow 5.23 (MX 13.1-15.4)"
+      },
+      {
+        "portal": "Enterprise Home Screen (EHS)",
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/about/",
+        "headEra": "EHS 4.2 (Dec 2022)",
+        "incomingEra": "EHS 8.0"
+      },
+      {
+        "portal": "Device Tracker",
+        "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone/",
+        "headEra": "Device Tracker 5.2",
+        "incomingEra": "Device Tracker 6.3"
+      },
+      {
+        "portal": "OEMConfig",
+        "url": "https://techdocs.zebra.com/oemconfig/latest/",
+        "headEra": "OEMConfig 11.5",
+        "incomingEra": "OEMConfig 11.9 (/about/ serves 15.4)"
+      }
+    ],
+    "playwrightRuntimeProof": [
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/csp/file/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [
+          "Unexpected token '<<'"
+        ],
+        "visibleHeadMarkers": 36
+      },
+      {
+        "url": "https://techdocs.zebra.com/stagenow/latest/csp/audio/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [
+          "Unexpected token '<<'"
+        ],
+        "visibleHeadMarkers": 72
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [
+          "Unexpected token '<<'"
+        ],
+        "visibleHeadMarkers": 74
+      },
+      {
+        "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [
+          "Unexpected token '<<'"
+        ],
+        "visibleHeadMarkers": 58
+      },
+      {
+        "url": "https://techdocs.zebra.com/ehs/latest/guide/about/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [],
+        "visibleHeadMarkers": 14
+      },
+      {
+        "url": "https://techdocs.zebra.com/oemconfig/latest/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [],
+        "visibleHeadMarkers": 5
+      },
+      {
+        "url": "https://techdocs.zebra.com/zwc/latest/about/",
+        "status": 200,
+        "typeofMxJson": "undefined",
+        "pageErrors": [],
+        "visibleHeadMarkers": 19
+      }
+    ],
     "cleanPortalsChecked": [
       {
         "product": "DataWedge",
         "pagesChecked": 94,
         "conflictPages": 0,
-        "complete": true
+        "complete": true,
+        "note": "41 unique DW 15.0 API URLs checked."
       },
       {
         "product": "MX (Mobility Extensions)",
         "pagesChecked": 65,
         "conflictPages": 0,
-        "complete": true
+        "complete": true,
+        "note": "MX 16.0 overview vs 15.4 compatibility skew."
       },
       {
         "product": "Enterprise Browser",
-        "pagesChecked": 180,
+        "pagesChecked": 260,
         "conflictPages": 0,
-        "complete": false
-      },
-      {
-        "product": "OEMConfig",
-        "pagesChecked": 4,
-        "conflictPages": 0,
-        "complete": true
+        "complete": false,
+        "queueRemaining": 1141,
+        "note": "2 live 404s found."
       },
       {
         "product": "OEMinfo",
         "pagesChecked": 5,
         "conflictPages": 0,
-        "complete": true
+        "complete": true,
+        "note": "/oeminfo/latest/ returns HTTP 404."
       }
+    ],
+    "remainingCleanEntryProbedCount": 28,
+    "remainingCleanEntryProbedSlugs": [
+      "about",
+      "ai-datacapture",
+      "contact",
+      "ddt",
+      "devicecentral",
+      "deviceguardian",
+      "dex-scanpair",
+      "dimensioning",
+      "ekd",
+      "enterprise-keyboard",
+      "flux",
+      "help",
+      "home",
+      "identityguardian",
+      "licensing",
+      "lifeguard",
+      "link-os",
+      "machine-vision",
+      "news",
+      "nfc-vas",
+      "p5g",
+      "rxlogger",
+      "showcase-app",
+      "sigtools",
+      "sitemap",
+      "tread-intel",
+      "uhm",
+      "zds"
     ],
     "byProduct": [
       {
+        "slug": "stagenow",
         "product": "StageNow",
+        "inPriorDec25Sweep": true,
+        "previouslyMisclassifiedClean": false,
         "pagesChecked": 79,
         "conflictPages": 72,
         "rawHeadMarkers": 2477,
+        "mxjsonBrokenScriptPages": 45,
+        "scriptMarkers": 654,
+        "tableConflictPages": 6,
+        "tableConflictMarkers": 61,
+        "inHeadConflictPages": 0,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/stagenow/latest/csp/audio",
@@ -150,10 +306,23 @@
         ]
       },
       {
+        "slug": "emdk-for-xamarin",
         "product": "EMDK for MAUI / Xamarin",
+        "inPriorDec25Sweep": true,
+        "previouslyMisclassifiedClean": false,
         "pagesChecked": 51,
         "conflictPages": 36,
         "rawHeadMarkers": 1404,
+        "mxjsonBrokenScriptPages": 29,
+        "scriptMarkers": 524,
+        "tableConflictPages": 7,
+        "tableConflictMarkers": 140,
+        "inHeadConflictPages": 0,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi",
@@ -170,10 +339,23 @@
         ]
       },
       {
+        "slug": "emdk-for-android",
         "product": "EMDK for Android",
+        "inPriorDec25Sweep": true,
+        "previouslyMisclassifiedClean": false,
         "pagesChecked": 68,
         "conflictPages": 35,
         "rawHeadMarkers": 1171,
+        "mxjsonBrokenScriptPages": 29,
+        "scriptMarkers": 483,
+        "tableConflictPages": 5,
+        "tableConflictMarkers": 19,
+        "inHeadConflictPages": 0,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr",
@@ -190,10 +372,23 @@
         ]
       },
       {
+        "slug": "devicetracker",
         "product": "Device Tracker",
+        "inPriorDec25Sweep": true,
+        "previouslyMisclassifiedClean": false,
         "pagesChecked": 13,
         "conflictPages": 8,
         "rawHeadMarkers": 43,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": 1,
+        "tableConflictMarkers": 1,
+        "inHeadConflictPages": 0,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone",
@@ -210,10 +405,23 @@
         ]
       },
       {
+        "slug": "ehs",
         "product": "Enterprise Home Screen (EHS)",
+        "inPriorDec25Sweep": true,
+        "previouslyMisclassifiedClean": false,
         "pagesChecked": 8,
         "conflictPages": 6,
         "rawHeadMarkers": 54,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": 0,
+        "tableConflictMarkers": 0,
+        "inHeadConflictPages": 1,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/ehs/latest/guide/about",
@@ -228,6 +436,267 @@
             "rawHeadMarkers": 8
           }
         ]
+      },
+      {
+        "slug": "wireless-insights",
+        "product": "Wireless Insights",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 8,
+        "conflictPages": 5,
+        "rawHeadMarkers": 80,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/license",
+            "rawHeadMarkers": 30
+          },
+          {
+            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/setup",
+            "rawHeadMarkers": 27
+          },
+          {
+            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/about",
+            "rawHeadMarkers": 13
+          }
+        ]
+      },
+      {
+        "slug": "bti",
+        "product": "Bluetooth Insights",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 6,
+        "conflictPages": 5,
+        "rawHeadMarkers": 11,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/bti/1-0/setup",
+            "rawHeadMarkers": 5
+          },
+          {
+            "url": "https://techdocs.zebra.com/bti",
+            "rawHeadMarkers": 2
+          },
+          {
+            "url": "https://techdocs.zebra.com/bti/1-0/api",
+            "rawHeadMarkers": 2
+          }
+        ]
+      },
+      {
+        "slug": "zwc",
+        "product": "Zebra Workstation Connect",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 6,
+        "conflictPages": 4,
+        "rawHeadMarkers": 88,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 1,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/zwc/latest/setup",
+            "rawHeadMarkers": 27
+          },
+          {
+            "url": "https://techdocs.zebra.com/zwc/latest/usage",
+            "rawHeadMarkers": 26
+          },
+          {
+            "url": "https://techdocs.zebra.com/zwc/latest/about",
+            "rawHeadMarkers": 20
+          }
+        ]
+      },
+      {
+        "slug": "dcs/rfid",
+        "product": "DCS / RFID SDK (incl. iOS RFID)",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 100,
+        "conflictPages": 3,
+        "rawHeadMarkers": 13,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": false,
+        "queueRemaining": 296,
+        "errors404Count": 5,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": "Partial crawl (100 checked, 296 queued) — lower bound.",
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial",
+            "rawHeadMarkers": 8
+          },
+          {
+            "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/rfidsdkforios",
+            "rawHeadMarkers": 4
+          },
+          {
+            "url": "https://techdocs.zebra.com/dcs/rfid",
+            "rawHeadMarkers": 1
+          }
+        ]
+      },
+      {
+        "slug": "det",
+        "product": "Data Encryption Tool",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 2,
+        "conflictPages": 2,
+        "rawHeadMarkers": 8,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/det/latest",
+            "rawHeadMarkers": 6
+          },
+          {
+            "url": "https://techdocs.zebra.com/det/latest/guide/about",
+            "rawHeadMarkers": 2
+          }
+        ]
+      },
+      {
+        "slug": "oemconfig",
+        "product": "OEMConfig",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": true,
+        "pagesChecked": 8,
+        "conflictPages": 1,
+        "rawHeadMarkers": 5,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 2,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/oemconfig/latest",
+            "rawHeadMarkers": 5
+          }
+        ]
+      },
+      {
+        "slug": "ssm",
+        "product": "Secure Storage Manager (SSM)",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 6,
+        "conflictPages": 1,
+        "rawHeadMarkers": 4,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/ssm/latest",
+            "rawHeadMarkers": 4
+          }
+        ]
+      },
+      {
+        "slug": "bestpractices",
+        "product": "Best Practices & Guides",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 4,
+        "conflictPages": 1,
+        "rawHeadMarkers": 2,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 0,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/bestpractices",
+            "rawHeadMarkers": 2
+          }
+        ]
+      },
+      {
+        "slug": "zebradna",
+        "product": "Zebra DNA Cloud",
+        "inPriorDec25Sweep": false,
+        "previouslyMisclassifiedClean": false,
+        "pagesChecked": 39,
+        "conflictPages": 1,
+        "rawHeadMarkers": 1,
+        "mxjsonBrokenScriptPages": 0,
+        "scriptMarkers": 0,
+        "tableConflictPages": null,
+        "tableConflictMarkers": null,
+        "inHeadConflictPages": null,
+        "crawlComplete": true,
+        "queueRemaining": 0,
+        "errors404Count": 9,
+        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
+        "lowerBoundNote": null,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/zebradna",
+            "rawHeadMarkers": 1
+          }
+        ]
       }
     ],
     "pages": [
@@ -235,943 +704,1441 @@
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi",
         "rawHeadMarkers": 126,
-        "sha256Prefix": "32e79c1d26fbe2aa"
+        "sha256Prefix": "32e79c1d26fbe2aa",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/audio",
         "rawHeadMarkers": 123,
-        "sha256Prefix": "66498d6cdeb8fd32"
+        "sha256Prefix": "66498d6cdeb8fd32",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/audiomgr",
         "rawHeadMarkers": 111,
-        "sha256Prefix": "cf1c2de81dbe7e0d"
+        "sha256Prefix": "cf1c2de81dbe7e0d",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr",
         "rawHeadMarkers": 104,
-        "sha256Prefix": "728b332136e60106"
+        "sha256Prefix": "728b332136e60106",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/compatibility",
         "rawHeadMarkers": 91,
-        "sha256Prefix": "4f92a0eb7da9decc"
+        "sha256Prefix": "4f92a0eb7da9decc",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/cellular",
         "rawHeadMarkers": 91,
-        "sha256Prefix": "998bf157acd830de"
+        "sha256Prefix": "998bf157acd830de",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/uimgr",
         "rawHeadMarkers": 86,
-        "sha256Prefix": "035a4acf21a8d1c9"
+        "sha256Prefix": "035a4acf21a8d1c9",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/cellularmgr",
         "rawHeadMarkers": 86,
-        "sha256Prefix": "7aed348cbb19d8c5"
+        "sha256Prefix": "7aed348cbb19d8c5",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/api",
         "rawHeadMarkers": 82,
-        "sha256Prefix": "fe60adbdc421c232"
+        "sha256Prefix": "fe60adbdc421c232",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/access",
         "rawHeadMarkers": 82,
-        "sha256Prefix": "71b487af0d46c21c"
+        "sha256Prefix": "71b487af0d46c21c",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/enterprisekeyboard",
         "rawHeadMarkers": 81,
-        "sha256Prefix": "b5665c75f16077d3"
+        "sha256Prefix": "b5665c75f16077d3",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/license",
         "rawHeadMarkers": 77,
-        "sha256Prefix": "2b29687aef67695c"
+        "sha256Prefix": "2b29687aef67695c",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/uimgr",
         "rawHeadMarkers": 76,
-        "sha256Prefix": "5ed7613521ffbe7a"
+        "sha256Prefix": "5ed7613521ffbe7a",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/wifi",
         "rawHeadMarkers": 73,
-        "sha256Prefix": "c8a7a0f73d78e27c"
+        "sha256Prefix": "c8a7a0f73d78e27c",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/wifi",
         "rawHeadMarkers": 71,
-        "sha256Prefix": "1e08b940559e214e"
+        "sha256Prefix": "1e08b940559e214e",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/cellularmgr",
         "rawHeadMarkers": 68,
-        "sha256Prefix": "cf218824b33089e8"
+        "sha256Prefix": "cf218824b33089e8",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/ui",
         "rawHeadMarkers": 68,
-        "sha256Prefix": "26f70055f4e0ae39"
+        "sha256Prefix": "26f70055f4e0ae39",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/compatibility",
         "rawHeadMarkers": 67,
-        "sha256Prefix": "7ebdf057b7073a07"
+        "sha256Prefix": "7ebdf057b7073a07",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/accessmgr",
         "rawHeadMarkers": 65,
-        "sha256Prefix": "48295594e6687373"
+        "sha256Prefix": "48295594e6687373",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/worryfreewifimgr",
         "rawHeadMarkers": 65,
-        "sha256Prefix": "7a276ea57444a674"
+        "sha256Prefix": "7a276ea57444a674",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/dhcp",
         "rawHeadMarkers": 64,
-        "sha256Prefix": "2b8a83b055b83967"
+        "sha256Prefix": "2b8a83b055b83967",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/licensemgr",
         "rawHeadMarkers": 63,
-        "sha256Prefix": "cc3addce2571f7e6"
+        "sha256Prefix": "cc3addce2571f7e6",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/accessmgr",
         "rawHeadMarkers": 62,
-        "sha256Prefix": "30fa277d3bec1fbd"
+        "sha256Prefix": "30fa277d3bec1fbd",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/enterprisekeyboardmgr",
         "rawHeadMarkers": 61,
-        "sha256Prefix": "ac0c987019226364"
+        "sha256Prefix": "ac0c987019226364",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/file",
         "rawHeadMarkers": 61,
-        "sha256Prefix": "5dd8b4fbf766b3e5"
+        "sha256Prefix": "5dd8b4fbf766b3e5",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/enterprisekeyboardmgr",
         "rawHeadMarkers": 59,
-        "sha256Prefix": "172d75ba813a92e7"
+        "sha256Prefix": "172d75ba813a92e7",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/licensemgr",
         "rawHeadMarkers": 58,
-        "sha256Prefix": "b1206cfc0b57b3d9"
+        "sha256Prefix": "b1206cfc0b57b3d9",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/bugreportmgr",
         "rawHeadMarkers": 57,
-        "sha256Prefix": "011ac29396b1655b"
+        "sha256Prefix": "011ac29396b1655b",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/dhcp",
         "rawHeadMarkers": 54,
-        "sha256Prefix": "a21bc4d6b74b1efb"
+        "sha256Prefix": "a21bc4d6b74b1efb",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/dhcp",
         "rawHeadMarkers": 52,
-        "sha256Prefix": "ceeafafafec449db"
+        "sha256Prefix": "ceeafafafec449db",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/bluetoothmgr",
         "rawHeadMarkers": 50,
-        "sha256Prefix": "0555d572b58687a0"
+        "sha256Prefix": "0555d572b58687a0",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/intent",
         "rawHeadMarkers": 50,
-        "sha256Prefix": "6e93aa8eb039fd6e"
+        "sha256Prefix": "6e93aa8eb039fd6e",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/threat",
         "rawHeadMarkers": 50,
-        "sha256Prefix": "03a53133e9c0ca19"
+        "sha256Prefix": "03a53133e9c0ca19",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/beaconmgr",
         "rawHeadMarkers": 49,
-        "sha256Prefix": "0cb64b0c570e0395"
+        "sha256Prefix": "0cb64b0c570e0395",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/condition",
         "rawHeadMarkers": 49,
-        "sha256Prefix": "7f61bbd86b7a82e7"
+        "sha256Prefix": "7f61bbd86b7a82e7",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/gprs",
         "rawHeadMarkers": 46,
-        "sha256Prefix": "1043821dee7c04d4"
+        "sha256Prefix": "1043821dee7c04d4",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/keymap",
         "rawHeadMarkers": 46,
-        "sha256Prefix": "ced2fc6485e6a727"
+        "sha256Prefix": "ced2fc6485e6a727",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/nfcmgr",
         "rawHeadMarkers": 45,
-        "sha256Prefix": "1ce9a8b7e90b7f69"
+        "sha256Prefix": "1ce9a8b7e90b7f69",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/bugreportmgr",
         "rawHeadMarkers": 44,
-        "sha256Prefix": "1028f3032a0d54cf"
+        "sha256Prefix": "1028f3032a0d54cf",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/display",
         "rawHeadMarkers": 44,
-        "sha256Prefix": "46ba877a96e12a23"
+        "sha256Prefix": "46ba877a96e12a23",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/bluetoothmgr",
         "rawHeadMarkers": 42,
-        "sha256Prefix": "8ab9e7697cf90ec9"
+        "sha256Prefix": "8ab9e7697cf90ec9",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/samples",
         "rawHeadMarkers": 42,
-        "sha256Prefix": "a9fc1a4cdeedb5a5"
+        "sha256Prefix": "a9fc1a4cdeedb5a5",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/app",
         "rawHeadMarkers": 41,
-        "sha256Prefix": "3cc48e6e607fa55e"
+        "sha256Prefix": "3cc48e6e607fa55e",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/usb",
         "rawHeadMarkers": 41,
-        "sha256Prefix": "45671aebb5547f19"
+        "sha256Prefix": "45671aebb5547f19",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/bugreportmgr",
         "rawHeadMarkers": 40,
-        "sha256Prefix": "975af4dbb3aef569"
+        "sha256Prefix": "975af4dbb3aef569",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/gprsmgr",
         "rawHeadMarkers": 40,
-        "sha256Prefix": "38de0e6f9abe6f14"
+        "sha256Prefix": "38de0e6f9abe6f14",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/conditionmgr",
         "rawHeadMarkers": 40,
-        "sha256Prefix": "b406b1705b408230"
+        "sha256Prefix": "b406b1705b408230",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/encrypt",
         "rawHeadMarkers": 40,
-        "sha256Prefix": "035892957481792f"
+        "sha256Prefix": "035892957481792f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/wireless",
         "rawHeadMarkers": 40,
-        "sha256Prefix": "631b73ab36bd47ea"
+        "sha256Prefix": "631b73ab36bd47ea",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/conditionmgr",
         "rawHeadMarkers": 39,
-        "sha256Prefix": "e1ae92fa0874074c"
+        "sha256Prefix": "e1ae92fa0874074c",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/ethernetmgr",
         "rawHeadMarkers": 39,
-        "sha256Prefix": "8cec04044936d27f"
+        "sha256Prefix": "8cec04044936d27f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/beaconmgr",
         "rawHeadMarkers": 37,
-        "sha256Prefix": "69a9c1e79da028cb"
+        "sha256Prefix": "69a9c1e79da028cb",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/clock",
         "rawHeadMarkers": 37,
-        "sha256Prefix": "e168ab8e569376f0"
+        "sha256Prefix": "e168ab8e569376f0",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/datawedgemgr",
         "rawHeadMarkers": 37,
-        "sha256Prefix": "48c5402b7af60e9a"
+        "sha256Prefix": "48c5402b7af60e9a",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/personaldictionary",
         "rawHeadMarkers": 37,
-        "sha256Prefix": "06bf8f3a4f5ab9a2"
+        "sha256Prefix": "06bf8f3a4f5ab9a2",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/touch",
         "rawHeadMarkers": 37,
-        "sha256Prefix": "0382982297e74962"
+        "sha256Prefix": "0382982297e74962",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/displaymgr",
         "rawHeadMarkers": 36,
-        "sha256Prefix": "19453e2651cfb304"
+        "sha256Prefix": "19453e2651cfb304",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/gprsmgr",
         "rawHeadMarkers": 36,
-        "sha256Prefix": "9c10cdf7d450d825"
+        "sha256Prefix": "9c10cdf7d450d825",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/devadmin",
         "rawHeadMarkers": 36,
-        "sha256Prefix": "ed2a3fcd44ef2343"
+        "sha256Prefix": "ed2a3fcd44ef2343",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/devicecentralmgr",
         "rawHeadMarkers": 36,
-        "sha256Prefix": "244ba505faa85821"
+        "sha256Prefix": "244ba505faa85821",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/usbmgr",
         "rawHeadMarkers": 35,
-        "sha256Prefix": "c45f8a68fbc551a0"
+        "sha256Prefix": "c45f8a68fbc551a0",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/rfidmgr",
         "rawHeadMarkers": 35,
-        "sha256Prefix": "50c81824f6245e65"
+        "sha256Prefix": "50c81824f6245e65",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/keymappingmgr",
         "rawHeadMarkers": 34,
-        "sha256Prefix": "87f96c23268dd4a7"
+        "sha256Prefix": "87f96c23268dd4a7",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/displaymgr",
         "rawHeadMarkers": 34,
-        "sha256Prefix": "d3986dff6ff89667"
+        "sha256Prefix": "d3986dff6ff89667",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/keymappingmgr",
         "rawHeadMarkers": 34,
-        "sha256Prefix": "4e0579500e2ce874"
+        "sha256Prefix": "4e0579500e2ce874",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/cert",
         "rawHeadMarkers": 34,
-        "sha256Prefix": "77d1a79e6e4ec3af"
+        "sha256Prefix": "77d1a79e6e4ec3af",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/beaconmgr",
         "rawHeadMarkers": 33,
-        "sha256Prefix": "cd0c849e27c27dd5"
+        "sha256Prefix": "cd0c849e27c27dd5",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/nfcmgr",
         "rawHeadMarkers": 33,
-        "sha256Prefix": "836cfae02170e09b"
+        "sha256Prefix": "836cfae02170e09b",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/usbmgr",
         "rawHeadMarkers": 32,
-        "sha256Prefix": "f05f432b18141de0"
+        "sha256Prefix": "f05f432b18141de0",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/bluetoothmgr",
         "rawHeadMarkers": 32,
-        "sha256Prefix": "39b093fcb7ee1485"
+        "sha256Prefix": "39b093fcb7ee1485",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/appmgr",
         "rawHeadMarkers": 31,
-        "sha256Prefix": "fa13fc7457b1dfc7"
+        "sha256Prefix": "fa13fc7457b1dfc7",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/battery",
         "rawHeadMarkers": 31,
-        "sha256Prefix": "a5b9a73255c55ab4"
+        "sha256Prefix": "a5b9a73255c55ab4",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/settingsmgr",
         "rawHeadMarkers": 31,
-        "sha256Prefix": "061738d2bf904c2f"
+        "sha256Prefix": "061738d2bf904c2f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/nfcmgr",
         "rawHeadMarkers": 29,
-        "sha256Prefix": "66ad19b797e52a90"
+        "sha256Prefix": "66ad19b797e52a90",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/appmgr",
         "rawHeadMarkers": 28,
-        "sha256Prefix": "19ba73b1e22d403d"
+        "sha256Prefix": "19ba73b1e22d403d",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/ethernetmgr",
         "rawHeadMarkers": 27,
-        "sha256Prefix": "c3a5ea91dde01766"
+        "sha256Prefix": "c3a5ea91dde01766",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/ethernetmgr",
         "rawHeadMarkers": 27,
-        "sha256Prefix": "c1e046f0de684fbb"
+        "sha256Prefix": "c1e046f0de684fbb",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/fotamgr",
         "rawHeadMarkers": 27,
-        "sha256Prefix": "16dd7427d7be613d"
+        "sha256Prefix": "16dd7427d7be613d",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/audiomgr",
         "rawHeadMarkers": 26,
-        "sha256Prefix": "91aa669a0f41f415"
+        "sha256Prefix": "91aa669a0f41f415",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/powerkey",
         "rawHeadMarkers": 26,
-        "sha256Prefix": "7d91a4fe9d276cf2"
+        "sha256Prefix": "7d91a4fe9d276cf2",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/rsm",
         "rawHeadMarkers": 26,
-        "sha256Prefix": "60bb1682de49975f"
+        "sha256Prefix": "60bb1682de49975f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/touchmgr",
         "rawHeadMarkers": 25,
-        "sha256Prefix": "deb602588ac9e612"
+        "sha256Prefix": "deb602588ac9e612",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/touchmgr",
         "rawHeadMarkers": 25,
-        "sha256Prefix": "97a5fb3396e5d2f4"
+        "sha256Prefix": "97a5fb3396e5d2f4",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wirelessmgr",
         "rawHeadMarkers": 25,
-        "sha256Prefix": "3852bedef3aeeb0a"
+        "sha256Prefix": "3852bedef3aeeb0a",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/camera",
         "rawHeadMarkers": 25,
-        "sha256Prefix": "5bec8d377c5e67c1"
+        "sha256Prefix": "5bec8d377c5e67c1",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/clock",
         "rawHeadMarkers": 24,
-        "sha256Prefix": "e9c8893b31e7dffe"
+        "sha256Prefix": "e9c8893b31e7dffe",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/devadmin",
         "rawHeadMarkers": 24,
-        "sha256Prefix": "ab1e1a52168c602e"
+        "sha256Prefix": "ab1e1a52168c602e",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/clock",
         "rawHeadMarkers": 24,
-        "sha256Prefix": "4d8067d5655831f7"
+        "sha256Prefix": "4d8067d5655831f7",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/settingsmgr",
         "rawHeadMarkers": 24,
-        "sha256Prefix": "b0428c0a03cf4798"
+        "sha256Prefix": "b0428c0a03cf4798",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/batterymgr",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "65ea17db52c9ee2a"
+        "sha256Prefix": "65ea17db52c9ee2a",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/wirelessmgr",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "fbdfc3023de3e555"
+        "sha256Prefix": "fbdfc3023de3e555",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/batterymgr",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "dc105e2ff31d9971"
+        "sha256Prefix": "dc105e2ff31d9971",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/devadmin",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "df7b387dcf2fe2d1"
+        "sha256Prefix": "df7b387dcf2fe2d1",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/hostsmgr",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "4b3c89f90202da92"
+        "sha256Prefix": "4b3c89f90202da92",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/notificationmgr",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "6753fa8d705c1d4a"
+        "sha256Prefix": "6753fa8d705c1d4a",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/sdcard",
         "rawHeadMarkers": 22,
-        "sha256Prefix": "4b51a622f9e418d5"
+        "sha256Prefix": "4b51a622f9e418d5",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/ProfileWizards",
         "rawHeadMarkers": 21,
-        "sha256Prefix": "e2d8676f7a1a51c2"
+        "sha256Prefix": "e2d8676f7a1a51c2",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/autotriggermgr",
         "rawHeadMarkers": 21,
-        "sha256Prefix": "f77d7d6c3a06a7f7"
+        "sha256Prefix": "f77d7d6c3a06a7f7",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/csp/gmsmgr",
         "rawHeadMarkers": 21,
-        "sha256Prefix": "43203d8d74fe1a9f"
+        "sha256Prefix": "43203d8d74fe1a9f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/settingtypes",
         "rawHeadMarkers": 20,
-        "sha256Prefix": "5002e416bea49268"
+        "sha256Prefix": "5002e416bea49268",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/stagingguides",
         "rawHeadMarkers": 18,
-        "sha256Prefix": "4c8715e0d14c7585"
+        "sha256Prefix": "4c8715e0d14c7585",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/stageclient",
         "rawHeadMarkers": 17,
-        "sha256Prefix": "7698d7518f943a15"
+        "sha256Prefix": "7698d7518f943a15",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/about",
         "rawHeadMarkers": 16,
-        "sha256Prefix": "261a2a60bf2679bc"
+        "sha256Prefix": "261a2a60bf2679bc",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/stagingprofiles",
         "rawHeadMarkers": 16,
-        "sha256Prefix": "82857b19abea9286"
+        "sha256Prefix": "82857b19abea9286",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/settingsmgr",
         "rawHeadMarkers": 15,
-        "sha256Prefix": "390a8b88044d9b26"
+        "sha256Prefix": "390a8b88044d9b26",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/powerkeymgr",
         "rawHeadMarkers": 15,
-        "sha256Prefix": "d6ad5543c4d94013"
+        "sha256Prefix": "d6ad5543c4d94013",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "Enterprise Home Screen (EHS)",
         "url": "https://techdocs.zebra.com/ehs/latest/guide/about",
         "rawHeadMarkers": 15,
-        "sha256Prefix": "acfd09d9bd058423"
+        "sha256Prefix": "acfd09d9bd058423",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest",
         "rawHeadMarkers": 14,
-        "sha256Prefix": "bf59b95700b0946e"
+        "sha256Prefix": "bf59b95700b0946e",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/ssmusage",
         "rawHeadMarkers": 13,
-        "sha256Prefix": "a9e516c74e3967e3"
+        "sha256Prefix": "a9e516c74e3967e3",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/powerkeymgr",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "bea75ef522a65c7b"
+        "sha256Prefix": "bea75ef522a65c7b",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/remotescannermgr",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "f6b7ad4bcde9aaa1"
+        "sha256Prefix": "f6b7ad4bcde9aaa1",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/remotescannermgr",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "127be9024c80660f"
+        "sha256Prefix": "127be9024c80660f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/samples",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "d1fd1784d7cfeec1"
+        "sha256Prefix": "d1fd1784d7cfeec1",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/CSPreference",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "ee35db504b8ff485"
+        "sha256Prefix": "ee35db504b8ff485",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/ConnectNetwork",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "94c37735a025ade7"
+        "sha256Prefix": "94c37735a025ade7",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/configdevice",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "d77e09e77c6fcf54"
+        "sha256Prefix": "d77e09e77c6fcf54",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/enrollmdm",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "2a82664e9e704c84"
+        "sha256Prefix": "2a82664e9e704c84",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/manageapps",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "6af140c97bb71ff8"
+        "sha256Prefix": "6af140c97bb71ff8",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/managesecurity",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "6d0c8b4a3a4410f1"
+        "sha256Prefix": "6d0c8b4a3a4410f1",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/osupdate",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "f0567b18a0b6d93b"
+        "sha256Prefix": "f0567b18a0b6d93b",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/wipedevice",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "6c65376874cb74ec"
+        "sha256Prefix": "6c65376874cb74ec",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/xpertmode",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "2095da74114dfba8"
+        "sha256Prefix": "2095da74114dfba8",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/Profiles/zerotouch",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "8b74ccdc8401d081"
+        "sha256Prefix": "8b74ccdc8401d081",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/download",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "d2367a978f38545e"
+        "sha256Prefix": "d2367a978f38545e",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/dynamicstaging",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "f4d07ec7a0cb090d"
+        "sha256Prefix": "f4d07ec7a0cb090d",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/gettingstarted",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "7e919eb1fe37813e"
+        "sha256Prefix": "7e919eb1fe37813e",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/installing",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "68bce241bfad6c39"
+        "sha256Prefix": "68bce241bfad6c39",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/settingconfig",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "d8c462967f3d8ab9"
+        "sha256Prefix": "d8c462967f3d8ab9",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/smartprofile",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "d6a537ce7b7ec57d"
+        "sha256Prefix": "d6a537ce7b7ec57d",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/troubleshooting",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "7cfdc4f263a6975d"
+        "sha256Prefix": "7cfdc4f263a6975d",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "StageNow",
         "url": "https://techdocs.zebra.com/stagenow/latest/trustedstaging",
         "rawHeadMarkers": 12,
-        "sha256Prefix": "08ae71c53ab919f4"
+        "sha256Prefix": "08ae71c53ab919f4",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone",
         "rawHeadMarkers": 11,
-        "sha256Prefix": "692268ddbb49ddd5"
+        "sha256Prefix": "692268ddbb49ddd5",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/sdcardmgr",
         "rawHeadMarkers": 11,
-        "sha256Prefix": "1d4d8ba3dd3ebfa8"
+        "sha256Prefix": "1d4d8ba3dd3ebfa8",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config",
         "rawHeadMarkers": 10,
-        "sha256Prefix": "fdbf5bbca4d8f5cb"
+        "sha256Prefix": "fdbf5bbca4d8f5cb",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/hostsmgr",
         "rawHeadMarkers": 10,
-        "sha256Prefix": "71180aa47a9e575f"
+        "sha256Prefix": "71180aa47a9e575f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/sdcardmgr",
         "rawHeadMarkers": 10,
-        "sha256Prefix": "270a43340bb3e3b1"
+        "sha256Prefix": "270a43340bb3e3b1",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/hostsmgr",
         "rawHeadMarkers": 9,
-        "sha256Prefix": "ff1f493eab26fd9f"
+        "sha256Prefix": "ff1f493eab26fd9f",
+        "inPriorDec25Sweep": true,
+        "mxjson": true
       },
       {
         "product": "Enterprise Home Screen (EHS)",
         "url": "https://techdocs.zebra.com/ehs/latest/guide/setup",
         "rawHeadMarkers": 9,
-        "sha256Prefix": "64a0bf59ca93328d"
+        "sha256Prefix": "64a0bf59ca93328d",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Enterprise Home Screen (EHS)",
         "url": "https://techdocs.zebra.com/ehs/latest/guide/features",
         "rawHeadMarkers": 8,
-        "sha256Prefix": "3172207a0e9d2d74"
+        "sha256Prefix": "3172207a0e9d2d74",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Enterprise Home Screen (EHS)",
         "url": "https://techdocs.zebra.com/ehs/latest/guide/settings",
         "rawHeadMarkers": 8,
-        "sha256Prefix": "b8794e8e41cf38f2"
+        "sha256Prefix": "b8794e8e41cf38f2",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/setup",
         "rawHeadMarkers": 7,
-        "sha256Prefix": "2534533090e813cb"
+        "sha256Prefix": "2534533090e813cb",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Enterprise Home Screen (EHS)",
         "url": "https://techdocs.zebra.com/ehs/latest",
         "rawHeadMarkers": 7,
-        "sha256Prefix": "83f9a7edc305c674"
+        "sha256Prefix": "83f9a7edc305c674",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Enterprise Home Screen (EHS)",
         "url": "https://techdocs.zebra.com/ehs/latest/download",
         "rawHeadMarkers": 7,
-        "sha256Prefix": "54e2be2ad6aeab5f"
+        "sha256Prefix": "54e2be2ad6aeab5f",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/dashboard",
         "rawHeadMarkers": 5,
-        "sha256Prefix": "53d7b3ed4bdbdc05"
+        "sha256Prefix": "53d7b3ed4bdbdc05",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/license",
         "rawHeadMarkers": 4,
-        "sha256Prefix": "ce7ea67aab25fe45"
+        "sha256Prefix": "ce7ea67aab25fe45",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/getstarted",
         "rawHeadMarkers": 3,
-        "sha256Prefix": "6f6fb02fba888ef6"
+        "sha256Prefix": "6f6fb02fba888ef6",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/guide/reference/refbatteryintent",
         "rawHeadMarkers": 3,
-        "sha256Prefix": "8cdc0f41abb1499d"
+        "sha256Prefix": "8cdc0f41abb1499d",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/nuget",
         "rawHeadMarkers": 3,
-        "sha256Prefix": "dc54999485b840a0"
+        "sha256Prefix": "dc54999485b840a0",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/about",
         "rawHeadMarkers": 2,
-        "sha256Prefix": "91b135b2c19d467b"
+        "sha256Prefix": "91b135b2c19d467b",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/intents",
         "rawHeadMarkers": 2,
-        "sha256Prefix": "53e9a6fe5db337d1"
+        "sha256Prefix": "53e9a6fe5db337d1",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/tutorial",
         "rawHeadMarkers": 2,
-        "sha256Prefix": "e4282eaacbe0af4b"
+        "sha256Prefix": "e4282eaacbe0af4b",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/profile-manager-guides",
         "rawHeadMarkers": 2,
-        "sha256Prefix": "5ac8a50aacf4b34a"
+        "sha256Prefix": "5ac8a50aacf4b34a",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "Device Tracker",
         "url": "https://techdocs.zebra.com/devicetracker/latest/guide/secondaryble",
         "rawHeadMarkers": 1,
-        "sha256Prefix": "5f471b5426998717"
+        "sha256Prefix": "5f471b5426998717",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/intents/datacapture",
         "rawHeadMarkers": 1,
-        "sha256Prefix": "fc33f1a7447adf89"
+        "sha256Prefix": "fc33f1a7447adf89",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for Android",
         "url": "https://techdocs.zebra.com/emdk-for-android/latest/intents/et40_stand",
         "rawHeadMarkers": 1,
-        "sha256Prefix": "c8f0b943a2143b8a"
+        "sha256Prefix": "c8f0b943a2143b8a",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest",
         "rawHeadMarkers": 1,
-        "sha256Prefix": "86b195772227801e"
+        "sha256Prefix": "86b195772227801e",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
       },
       {
         "product": "EMDK for MAUI / Xamarin",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/guide/about",
         "rawHeadMarkers": 1,
-        "sha256Prefix": "dc6050f27074ef39"
+        "sha256Prefix": "dc6050f27074ef39",
+        "inPriorDec25Sweep": true,
+        "mxjson": false
+      },
+      {
+        "product": "Wireless Insights",
+        "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/license",
+        "rawHeadMarkers": 30,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Wireless Insights",
+        "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/setup",
+        "rawHeadMarkers": 27,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Wireless Insights",
+        "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/about",
+        "rawHeadMarkers": 13,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Wireless Insights",
+        "url": "https://techdocs.zebra.com/wireless-insights/latest",
+        "rawHeadMarkers": 9,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Wireless Insights",
+        "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/data",
+        "rawHeadMarkers": 1,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Bluetooth Insights",
+        "url": "https://techdocs.zebra.com/bti/1-0/setup",
+        "rawHeadMarkers": 5,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Bluetooth Insights",
+        "url": "https://techdocs.zebra.com/bti",
+        "rawHeadMarkers": 2,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Bluetooth Insights",
+        "url": "https://techdocs.zebra.com/bti/1-0/api",
+        "rawHeadMarkers": 2,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Bluetooth Insights",
+        "url": "https://techdocs.zebra.com/bti/1-0/about",
+        "rawHeadMarkers": 1,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Bluetooth Insights",
+        "url": "https://techdocs.zebra.com/bti/1-0/search",
+        "rawHeadMarkers": 1,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Zebra Workstation Connect",
+        "url": "https://techdocs.zebra.com/zwc/latest/setup",
+        "rawHeadMarkers": 27,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Zebra Workstation Connect",
+        "url": "https://techdocs.zebra.com/zwc/latest/usage",
+        "rawHeadMarkers": 26,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Zebra Workstation Connect",
+        "url": "https://techdocs.zebra.com/zwc/latest/about",
+        "rawHeadMarkers": 20,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Zebra Workstation Connect",
+        "url": "https://techdocs.zebra.com/zwc/latest/faq",
+        "rawHeadMarkers": 15,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "DCS / RFID SDK (incl. iOS RFID)",
+        "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial",
+        "rawHeadMarkers": 8,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "DCS / RFID SDK (incl. iOS RFID)",
+        "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/rfidsdkforios",
+        "rawHeadMarkers": 4,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "DCS / RFID SDK (incl. iOS RFID)",
+        "url": "https://techdocs.zebra.com/dcs/rfid",
+        "rawHeadMarkers": 1,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Data Encryption Tool",
+        "url": "https://techdocs.zebra.com/det/latest",
+        "rawHeadMarkers": 6,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Data Encryption Tool",
+        "url": "https://techdocs.zebra.com/det/latest/guide/about",
+        "rawHeadMarkers": 2,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "OEMConfig",
+        "url": "https://techdocs.zebra.com/oemconfig/latest",
+        "rawHeadMarkers": 5,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Secure Storage Manager (SSM)",
+        "url": "https://techdocs.zebra.com/ssm/latest",
+        "rawHeadMarkers": 4,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Best Practices & Guides",
+        "url": "https://techdocs.zebra.com/bestpractices",
+        "rawHeadMarkers": 2,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
+      },
+      {
+        "product": "Zebra DNA Cloud",
+        "url": "https://techdocs.zebra.com/zebradna",
+        "rawHeadMarkers": 1,
+        "mxjson": false,
+        "inPriorDec25Sweep": false,
+        "sha256Prefix": null
       }
     ]
   },
@@ -1190,15 +2157,198 @@
       "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/features/",
       "http": 404,
       "workingAlternative": "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/"
+    },
+    {
+      "portal": "oemconfig",
+      "url": "https://techdocs.zebra.com/oemconfig/latest/mc2/https/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "oemconfig",
+      "url": "https://techdocs.zebra.com/oemconfig/latest/mc/https/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zwc",
+      "url": "https://techdocs.zebra.com/zwc/latest/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/1-0/about/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/1-0/setup/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/1-0/usage/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/1-0/licensing/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/1-0/faq/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/1-0/search/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/faq/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/latest/support/usage/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "zebradna",
+      "url": "https://techdocs.zebra.com/zebradna/6-11/support/usage/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "enterprise-browser",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/samples/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "enterprise-browser",
+      "url": "https://techdocs.zebra.com/enterprise-browser/latest/guide/keycapture/enterprise-keyboard/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "dcs-rfid",
+      "url": "https://techdocs.zebra.com/dcs/rfid/fxr-api-docs/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "dcs-rfid",
+      "url": "https://techdocs.zebra.com/dcs/rfid/maui-android/search/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "dcs-rfid",
+      "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/getting-started/Knowing  Supported Link Profiles/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "dcs-rfid",
+      "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/dcs/rfid/sdk-ios-rfid/about/",
+      "http": 404,
+      "workingAlternative": null
+    },
+    {
+      "portal": "dcs-rfid",
+      "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorialsearch/",
+      "http": 404,
+      "workingAlternative": null
     }
   ],
+  "seoAndCrawlGovernance": {
+    "robotsTxtSitemap": "https://zebra-stage.github.io/",
+    "robotsTxtGenerator": "atozseotools.com",
+    "sitemapXmlTotalUrls": 2248,
+    "sitemapXmlPortalsCovered": 4,
+    "topLevelPortalsTotal": 46,
+    "sitemapXmlProductCounts": {
+      "emdk-for-android": 1321,
+      "mx": 486,
+      "emdk-for-xamarin": 379,
+      "stagenow": 59
+    },
+    "sitemapOmits": [
+      "DataWedge",
+      "Enterprise Browser",
+      "EHS",
+      "OEMConfig",
+      "OEMinfo",
+      "Device Tracker"
+    ],
+    "testHtmlIndexed": {
+      "url": "https://techdocs.zebra.com/test.html",
+      "http": 200,
+      "typo": "utiltiescomp"
+    },
+    "lifeguardWrongTitle": {
+      "url": "https://techdocs.zebra.com/lifeguard/",
+      "title": "Zebra Data Service - TechDocs"
+    },
+    "zebradnaWrongMetaTitle": {
+      "url": "https://techdocs.zebra.com/zebradna/",
+      "metaTitle": "Zebra Data Service"
+    },
+    "newsFrozenCopyright": "2023",
+    "mxOverviewVsCompatibility": {
+      "mx_overview_versions": [
+        "MX 15.0",
+        "MX 15.1",
+        "MX 15.2",
+        "MX 15.3",
+        "MX 15.4",
+        "MX 16.0"
+      ],
+      "mx_overview_android": [
+        "Android 14"
+      ],
+      "mx_compat_versions": [
+        "MX 15.1",
+        "MX 15.3",
+        "MX 15.4"
+      ],
+      "mx_compat_android": [
+        "Android 14",
+        "Android 15",
+        "Android 16"
+      ]
+    },
+    "mx160Status": 404,
+    "ebLatestOldDwLinks": [
+      "/datawedge/5-6/guide/about/"
+    ],
+    "emdkAndroid152JcenterNote": "Top banner correctly states JCenter is deprecated, while older section body still states Zebra distributes EMDK via JCenter.",
+    "emdkMauiLatestSplit": {
+      "rootLatest": "9.0 (©2024, VS 2017/2019, 1 merge marker)",
+      "guideAbout": "11.2 (©2026, MX 15.0-15.3, 1 merge marker)",
+      "nuget112": "Lists Windows 7 and VS 2017/2019 (/latest/guide/nuget/ has 3 merge markers)"
+    },
+    "live404UtilityNavRoutesCount": 22
+  },
   "postOct26ForumPulse": {
     "observedWindow": "2026-10-27 to 2026-12-26",
     "newThreadsAllProducts": 14,
     "newThreadsOutOfScope": 11,
     "newThreadsMobileComputing": 3,
     "zeroReplyTopThreads": 6,
-    "note": "Counted directly from live developer.zebra.com/latest-discussions pages 1-2 (Dec 26, 2026). Of 14 threads posted Oct 27 - Dec 16, 11 cover printers/card-printers/RFID/warranty APIs (out of scope) and 3 cover Enterprise Mobile Computing devices/software; the 6 newest posts all still have 0 replies.",
+    "note": "Interactive-session / archived snapshot (Dec 26, 2026). Automated HTTP and headless Chromium re-verification on Dec 27, 2026 received Akamai EdgeSuite HTTP 403 Access Denied; no anti-bot bypass was attempted. Of 14 threads recorded Oct 27 - Dec 16, 11 were out of scope and 3 were Mobile Computing; 6/6 newest posts had 0 replies.",
     "notableMobileComputingThreads": [
       {
         "date": "2026-12-16",
@@ -1227,29 +2377,154 @@
         "summary": "Posted Oct 29; received first expert reply 25 days later on Nov 23."
       }
     ],
-    "frozenNewsNote": "https://techdocs.zebra.com/news/ still carries a 2023 copyright footer while newer 2026 pages disclose AI-assisted content or images."
+    "frozenNewsNote": "https://techdocs.zebra.com/news/ still carries a 2023 copyright footer while newer 2026 pages disclose AI-assisted content or images.",
+    "verificationStatus": "interactive_session_archived_waf_403",
+    "reVerifiedAutomated": false,
+    "automatedFetchStatus": "HTTP_403_AKAMAI_EDGESUITE",
+    "akamaiErrorRef": "Reference #18.13192117.1798352367.4b122176"
   },
   "liveApiAndPrereqSweep": {
-    "checkedAt": "2026-12-26",
-    "dataWedge15ApiPagesChecked": 42,
+    "checkedAt": "2026-12-27",
+    "dataWedge15ApiPagesChecked": 41,
+    "priorOvercountFixed": "Earlier report listed 42 pages because /datawedge/15-0/guide/api/ links ./getdatawedgestatus twice (with and without trailing slash). Verified unique canonical API URLs = 41.",
+    "sendOrderedBroadcastMentions": 1,
+    "sendOrderedBroadcastPages": [
+      "api"
+    ],
+    "sendBroadcastOnlyPagesNoWarning": 39,
+    "sendBroadcastOnlyPages": [
+      "cloneprofile",
+      "createprofile",
+      "customnotify",
+      "deleteprofile",
+      "enabledatawedge",
+      "enumeratescanners",
+      "enumeratetriggers",
+      "enumerateworkflows",
+      "exportconfig",
+      "getactiveprofile",
+      "getconfig",
+      "getdatawedgestatus",
+      "getdisabledapplist",
+      "getignoredisabledprofiles",
+      "getprofileslist",
+      "getscannerstatus",
+      "getweight",
+      "importconfig",
+      "notify",
+      "overview",
+      "registerfornotification",
+      "renameprofile",
+      "requestframe",
+      "resetdefaultprofile",
+      "restoreconfig",
+      "resultinfo",
+      "scannerinputplugin",
+      "setconfig",
+      "setdefaultprofile",
+      "setdisabledapplist",
+      "setignoredisabledprofiles",
+      "softrfidtrigger",
+      "softscantrigger",
+      "softtrigger",
+      "switchdatacapture",
+      "switchscanner",
+      "switchscannerparams",
+      "switchtoprofile",
+      "tutorials"
+    ],
+    "brokenExampleAnchorCount": 16,
+    "brokenExampleAnchorPages": [
+      "cloneprofile",
+      "createprofile",
+      "deleteprofile",
+      "enabledatawedge",
+      "renameprofile",
+      "requestframe",
+      "resetdefaultprofile",
+      "resultinfo",
+      "scannerinputplugin",
+      "setconfig",
+      "setdefaultprofile",
+      "softrfidtrigger",
+      "softscantrigger",
+      "softtrigger",
+      "switchscannerparams",
+      "switchtoprofile"
+    ],
+    "copiedActiveProfileDescPages": [
+      "getscannerstatus",
+      "setignoredisabledprofiles"
+    ],
+    "returnTypeContradictionPages": [
+      "enumeratescanners",
+      "enumerateworkflows",
+      "getdisabledapplist",
+      "getdatawedgestatus"
+    ],
+    "additionalReturnProseNote": [
+      "getprofileslist"
+    ],
+    "getconfigTodoPresent": true,
+    "getconfigTodoDetail": "//TODO consume the params",
+    "importconfigScopedStorageNoteMissing": true,
+    "importconfigSamplePaths": [
+      "/storage/34E4-1117/Android/data/",
+      "/storage/sdcard2/0/Android/data/",
+      "/storage/emulated/0/Android/data/",
+      "/sdcard/configFolder",
+      "/sdcard/configFolder"
+    ],
+    "deprecatedParameterPages": [
+      "setconfig"
+    ],
+    "versionsProbed": {
+      "latest": 200,
+      "15-0": 200,
+      "15-1": 404,
+      "15-2": 404,
+      "15-3": 404,
+      "16-0": 404,
+      "14-2": 404,
+      "14-1": 200,
+      "14-0": 200
+    },
     "highlights": [
       {
-        "product": "DataWedge 15.0 (and /latest/)",
-        "page": "Set Ignore Disabled Profiles",
-        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setignoredisabledprofiles/",
-        "finding": "Copied active-profile return sentence ('Returns a String of the name of the active DataWedge Profile') under #returnvalues on a SET command (same copy-paste template error as Get Scanner Status)."
+        "product": "DataWedge 15.0",
+        "page": "All 39 code-bearing individual API pages vs. /api/ index",
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/",
+        "finding": "The /api/ index instructs developers to replace sendBroadcast() with sendOrderedBroadcast() due to Android 14 delays, yet 0/39 individual API pages containing sendBroadcast() samples mention sendOrderedBroadcast()."
       },
       {
         "product": "DataWedge 15.0",
-        "page": "Get Disabled App List & Enumerate Workflows",
+        "page": "16 API pages (39.0% of 41)",
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
+        "finding": "16/41 pages contain broken <a href=\"#example\"> links targeting a nonexistent ID while the actual heading ID is id=\"examplecode\"."
+      },
+      {
+        "product": "DataWedge 15.0",
+        "page": "Get Scanner Status & Set Ignore Disabled Profiles",
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/setignoredisabledprofiles/",
+        "finding": "Both pages copy 'Returns a String of the name of the active DataWedge Profile' above unrelated Return Values specs."
+      },
+      {
+        "product": "DataWedge 15.0",
+        "page": "Enumerate Scanners, Enumerate Workflows, Get Disabled App List & Get DW Status",
         "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/getdisabledapplist/",
-        "finding": "Return Values prose mixes 'String array' notation with ArrayList<Bundle> / ArrayList<String> sample code (confirming the container-type pattern repeats across DataWedge 15.0 APIs)."
+        "finding": "Return Values prose/specs contradict sample code container or primitive types (String array vs ArrayList<Bundle>/ArrayList<String>, Bundle vs getStringExtra)."
+      },
+      {
+        "product": "DataWedge 15.0",
+        "page": "Get Config & Import Config",
+        "url": "https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/",
+        "finding": "Get Config ships key mismatch (GET_CONFIG_RESULT vs RESULT_GET_CONFIG) plus literal '//TODO consume the params'. Import Config uses /sdcard/configFolder with zero Android 11+/13+/14+ Scoped Storage note."
       },
       {
         "product": "EMDK for MAUI / Xamarin 11.2 (and /latest/)",
         "page": "EMDK Setup (NuGet)",
         "url": "https://techdocs.zebra.com/emdk-for-xamarin/11-2/guide/nuget/",
-        "finding": "Current 11.2 .NET MAUI setup page still lists Windows 7, Visual Studio 2017/2019, and JDK v8u44 prerequisites (/latest/guide/nuget/ also exposes 3 raw <<<<<<< HEAD markers)."
+        "finding": "Still lists Windows 7 and Visual Studio 2017/2019 prerequisites (/latest/guide/nuget/ also exposes 3 raw <<<<<<< HEAD markers)."
       }
     ]
   }

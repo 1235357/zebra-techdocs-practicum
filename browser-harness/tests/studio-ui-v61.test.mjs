@@ -423,7 +423,7 @@ test('v1.0.0: Phrasing-only KPI buttons, role=group SVG bars, Pattern buttons wi
 
     renderPatternsAndExports(run);
     const briefHost = byId.get('editorial-preview-summary');
-    const kpiBtns = briefHost.querySelectorAll('button.exec-brief-card');
+    const kpiBtns = briefHost.querySelectorAll('button.exec-hairline-cell');
     assert.equal(kpiBtns.length, 4, 'All 4 KPI cards must be clickable <button> elements');
     for (const b of kpiBtns) {
       const nonPhrasing = b.childNodes.filter((c) => c.nodeType === 1 && c.tagName !== 'SPAN');

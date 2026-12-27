@@ -1,10 +1,10 @@
-// Zero-key deterministic 9-rule guide checker for Zebra TechDocs Assistant.
+// Zero-key deterministic 10-rule guide checker for Zebra TechDocs Assistant.
 // Pure ES module: zero DOM globals required, zero network calls, zero external packages,
 // zero model key needed. Safe in browser popups, side panels, workers, and Node unit tests.
 
 import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
 
-export const LINT_RULES_VERSION = '1.0.2';
+export const LINT_RULES_VERSION = '1.1.0';
 
 export const ALL_RULE_IDS = Object.freeze([
   'symbol-name-mismatch',
@@ -16,6 +16,7 @@ export const ALL_RULE_IDS = Object.freeze([
   'stale-older-edition-link',
   'archive-redirect-stub',
   'type-declaration-mismatch',
+  'broken-internal-anchor',
 ]);
 
 const HTML_OR_URL_ONLY_RULES = Object.freeze([
@@ -24,6 +25,7 @@ const HTML_OR_URL_ONLY_RULES = Object.freeze([
   'unpinned-latest-link',
   'stale-older-edition-link',
   'archive-redirect-stub',
+  'broken-internal-anchor',
 ]);
 
 const CHROME_TAGS = Object.freeze(['header', 'nav', 'footer', 'aside', 'noscript', 'template']);
@@ -248,6 +250,39 @@ function resolveHref(rawHref, baseUrl) {
   }
 }
 
+function extractScriptConflictInfo(rawHtml) {
+  const raw = String(rawHtml || '');
+  if (!raw.trim()) {
+    return { count: 0, labels: [], hashes: [], affectsMxJson: false };
+  }
+  const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  const lineConflictRe = /^[ \t]*(?<!<)<{7}(?!<)(?:[ \t]+([^\r\n]*)|[ \t]*$)/gm;
+  let count = 0;
+  let affectsMxJson = false;
+  const labels = [];
+  const hashes = [];
+  let sm;
+  while ((sm = scriptRe.exec(raw)) !== null) {
+    const body = sm[1] || '';
+    lineConflictRe.lastIndex = 0;
+    let cm;
+    let foundInScript = false;
+    while ((cm = lineConflictRe.exec(body)) !== null) {
+      foundInScript = true;
+      count += 1;
+      const lbl = normalizeWhitespace(String(cm[1] || '').split(/\s+/)[0] || '');
+      if (lbl && !labels.includes(lbl)) labels.push(lbl);
+      const tail = body.slice(cm.index, cm.index + 12000);
+      const hash = tail.match(/(?<!>)>{7}(?!>)[ \t]*([0-9a-f]{7,40})\b/i)?.[1]?.slice(0, 8) || '';
+      if (hash && !hashes.includes(hash)) hashes.push(hash);
+    }
+    if (foundInScript && /\bmxJSON\b/i.test(body)) {
+      affectsMxJson = true;
+    }
+  }
+  return { count, labels, hashes, affectsMxJson };
+}
+
 function extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck) {
   const safeHtml = sanitizeTagStyleAttrs(cleanedHtml);
   const parsed = new domParserCtor().parseFromString(safeHtml, 'text/html');
@@ -329,13 +364,25 @@ function extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck) {
 
   const anchors = [];
   const seenAnchors = new Set();
-  for (const el of parsed.querySelectorAll?.('[id]') || []) {
+  for (const el of parsed.querySelectorAll?.('[id], a[name]') || []) {
     if (el.closest?.('header, nav, footer, aside, noscript, template')) continue;
-    const id = String(el.getAttribute?.('id') || '').trim();
+    const id = String(el.getAttribute?.('id') || el.getAttribute?.('name') || '').trim();
     if (id && !seenAnchors.has(id)) {
       seenAnchors.add(id);
       anchors.push(id);
     }
+  }
+
+  const internalAnchorRefs = [];
+  const seenInternalRefs = new Set();
+  for (const a of parsed.querySelectorAll?.('a[href^="#"]') || []) {
+    if (a.closest?.('header, nav, footer, aside, noscript, template')) continue;
+    const rawHref = String(a.getAttribute?.('href') || '').trim();
+    if (!rawHref || rawHref === '#' || rawHref.startsWith('#/') || rawHref.startsWith('#!')) continue;
+    const frag = rawHref.slice(1).trim();
+    if (!frag || frag.toLowerCase() === 'top' || seenInternalRefs.has(frag)) continue;
+    seenInternalRefs.add(frag);
+    internalAnchorRefs.push(frag);
   }
 
   if (cloneRoot) {
@@ -355,6 +402,7 @@ function extractUsingDomParser(cleanedHtml, url, domParserCtor, archiveCheck) {
     links,
     linkRecords,
     anchors,
+    internalAnchorRefs,
     bannerEdition,
     archiveCheck,
     hasHtmlSource: true,
@@ -440,7 +488,7 @@ function extractUsingRegex(cleanedHtml, url, archiveCheck) {
 
   const anchors = [];
   const seenAnchors = new Set();
-  const idRe = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  const idRe = /\b(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
   let am;
   while ((am = idRe.exec(mainHtml)) !== null) {
     const id = decodeHtmlEntities(am[1] ?? am[2] ?? '').trim();
@@ -448,6 +496,18 @@ function extractUsingRegex(cleanedHtml, url, archiveCheck) {
       seenAnchors.add(id);
       anchors.push(id);
     }
+  }
+
+  const internalAnchorRefs = [];
+  const seenInternalRefs = new Set();
+  const hashAnchorRe = /<a\b[^>]*\bhref\s*=\s*(?:"#([^"]*)"|'#([^']*)')/gi;
+  let hm;
+  while ((hm = hashAnchorRe.exec(bodyWithoutPre)) !== null) {
+    const frag = decodeHtmlEntities(hm[1] ?? hm[2] ?? '').trim();
+    if (!frag || frag.startsWith('/') || frag.startsWith('!') || frag.toLowerCase() === 'top') continue;
+    if (seenInternalRefs.has(frag)) continue;
+    seenInternalRefs.add(frag);
+    internalAnchorRefs.push(frag);
   }
 
   const bodyMatch = bodyWithoutPre.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
@@ -462,6 +522,7 @@ function extractUsingRegex(cleanedHtml, url, archiveCheck) {
     links,
     linkRecords,
     anchors,
+    internalAnchorRefs,
     bannerEdition,
     archiveCheck,
     hasHtmlSource: true,
@@ -494,6 +555,8 @@ export function lintOfficialGuideText({
   codeSnippets = [],
   links = [],
   linkRecords = null,
+  anchors = [],
+  internalAnchorRefs = [],
   bannerEdition = '',
   archiveCheck = null,
   hasHtmlSource = false,
@@ -597,15 +660,16 @@ export function lintOfficialGuideText({
     );
   }
 
-  // Rule 2b: git-merge-conflict-marker (HIGH) — scans rendered HTML once (no raw+decoded double-count),
-  // skips <script>/<style>/<noscript>/<template>/HTML comments/<pre>/<code>, and matches all branch labels.
+  // Rule 2b: git-merge-conflict-marker (HIGH) — scans rendered HTML AND multi-line inline <script>
+  // blocks separately (so JS string literals like `var s = "<<<<<<< HEAD";` do NOT false-positive,
+  // while real Git conflict lines corrupting inline JS such as `var mxJSON` are counted in full).
   const conflictSource = extractRenderedConflictText(rawHtml, fullBody);
   const conflictRe = /(?<!<)<{7}(?!<)(?:[ \t]+([^\r\n]*)|(?=[ \t]*(?:$|[\r\n])))/gm;
   const conflictBlocks = [];
   let cmHit;
   while ((cmHit = conflictRe.exec(conflictSource)) !== null) {
     const label = normalizeWhitespace(String(cmHit[1] || '').split(/\s+/)[0] || '');
-    const tailSlice = conflictSource.slice(cmHit.index, cmHit.index + 600);
+    const tailSlice = conflictSource.slice(cmHit.index, cmHit.index + 12000);
     const tailHash = tailSlice.match(/(?<!>)>{7}(?!>)[ \t]*([0-9a-f]{7,40})\b/i)?.[1]?.slice(0, 8) || '';
     conflictBlocks.push({ label, tailHash, idx: cmHit.index });
   }
@@ -616,19 +680,38 @@ export function lintOfficialGuideText({
     seenOffsets.add(blk.idx);
     uniqueConflictStarts.push(blk);
   }
-  if (uniqueConflictStarts.length > 0) {
-    const firstHash = uniqueConflictStarts.find((b) => b.tailHash)?.tailHash || '';
+  const scriptConflicts = extractScriptConflictInfo(rawHtml);
+  const totalConflictCount = uniqueConflictStarts.length + scriptConflicts.count;
+  if (totalConflictCount > 0) {
+    const rawFileHash =
+      String(rawHtml || '').match(/(?:&gt;|>){7}[ \t]*([0-9a-f]{7,40})\b/i)?.[1]?.slice(0, 8) || '';
+    const firstHash =
+      uniqueConflictStarts.find((b) => b.tailHash)?.tailHash ||
+      scriptConflicts.hashes[0] ||
+      rawFileHash;
     const commitHint = firstHash ? ` (commit ${firstHash})` : '';
-    const labels = [...new Set(uniqueConflictStarts.map((b) => b.label).filter(Boolean))];
+    const labels = [
+      ...new Set([
+        ...uniqueConflictStarts.map((b) => b.label).filter(Boolean),
+        ...scriptConflicts.labels,
+      ]),
+    ];
     const sampleMarker = labels.length > 0 ? `<<<<<<< ${labels[0]}` : '<<<<<<<';
-    const count = uniqueConflictStarts.length;
+    const scriptNote =
+      scriptConflicts.count > 0
+        ? ` CRITICAL — Breaks inline JavaScript${scriptConflicts.affectsMxJson ? ' (mxJSON)' : ''} (${scriptConflicts.count} marker${scriptConflicts.count === 1 ? '' : 's'} inside <script>).`
+        : '';
+    const titleText =
+      scriptConflicts.count > 0
+        ? `CRITICAL — Unresolved Git merge-conflict markers break inline JavaScript${scriptConflicts.affectsMxJson ? ' (mxJSON)' : ''}`
+        : 'Unresolved Git merge-conflict markers found in published guide HTML';
     pushFinding(
       'git-merge-conflict-marker',
       'HIGH',
-      'Unresolved Git merge-conflict markers found in published guide HTML',
-      `Detected ${count} unresolved "${sampleMarker}" merge-conflict marker${count === 1 ? '' : 's'}${commitHint} rendered in this page. Navigation and version headers may display duplicate or conflicting releases.`,
-      `${sampleMarker} (${count} marker${count === 1 ? '' : 's'}${commitHint})`,
-      'Resolve the Git conflict in the shared header or page source template and add a CI pre-publish check that blocks builds containing unresolved conflict markers.'
+      titleText,
+      `Detected ${totalConflictCount} unresolved "${sampleMarker}" merge-conflict marker${totalConflictCount === 1 ? '' : 's'}${commitHint} in this page (${uniqueConflictStarts.length} visible HTML, ${scriptConflicts.count} inside <script>).${scriptNote} Navigation, content, and interactive filters may display duplicate releases or fail to load.`,
+      `${sampleMarker} (${totalConflictCount} total marker${totalConflictCount === 1 ? '' : 's'}${scriptConflicts.count > 0 ? `: ${uniqueConflictStarts.length} HTML + ${scriptConflicts.count} <script>` : ''}${commitHint})`,
+      'Resolve the Git conflict in the release branch and add a CI pre-publish check blocking unresolved conflict markers across HTML templates and inline <script> blocks.'
     );
   }
 
@@ -868,6 +951,57 @@ export function lintOfficialGuideText({
     }
   }
 
+  // Rule 10: broken-internal-anchor (MEDIUM) — href="#foo" missing matching id="foo" / name="foo"
+  if (hasStructuredContext && Array.isArray(internalAnchorRefs) && internalAnchorRefs.length > 0) {
+    const anchorSet = new Set((Array.isArray(anchors) ? anchors : []).map((id) => String(id || '').trim()).filter(Boolean));
+    const missing = [];
+    for (const ref of internalAnchorRefs) {
+      const cleanRef = String(ref || '').trim();
+      if (!cleanRef || anchorSet.has(cleanRef)) continue;
+      if (!missing.includes(cleanRef)) missing.push(cleanRef);
+    }
+    if (missing.length > 0) {
+      const shown = missing.slice(0, 5);
+      const suggestions = [];
+      for (const m of shown) {
+        const lowerM = m.toLowerCase();
+        const near = [...anchorSet].find(
+          (cand) => cand.toLowerCase().startsWith(lowerM) || lowerM.startsWith(cand.toLowerCase())
+        );
+        if (near) suggestions.push(`#${m} (closest: #${near})`);
+      }
+      const nearNote = suggestions.length > 0 ? ` Closest existing anchor: ${suggestions.join(', ')}.` : '';
+      pushFinding(
+        'broken-internal-anchor',
+        'MEDIUM',
+        'Internal section link points to a missing page anchor',
+        `Found ${missing.length} internal jump link${missing.length === 1 ? '' : 's'} (${shown.map((x) => `#${x}`).join(', ')}) with no matching id or name attribute on this page.${nearNote}`,
+        shown.map((x) => `href="#${x}"`).join(' | '),
+        'Update each broken jump link to match the real heading id attribute (for example "#examplecode" instead of "#example") and validate anchors during CI builds.'
+      );
+    }
+  }
+
+  // Separate non-rule-count advisory: Android 14+ DataWedge sendBroadcast() samples omitting sendOrderedBroadcast()
+  const advisories = [];
+  if (
+    codeText &&
+    /\bsendBroadcast\s*\(/.test(codeText) &&
+    !/\bsendOrderedBroadcast\b/.test(`${fullBody}\n${codeText}`) &&
+    (/\/datawedge\/(?:1[4-9]|[2-9]\d)-/i.test(cleanUrl) || /com\.symbol\.datawedge\.api/i.test(`${fullBody}\n${codeText}`))
+  ) {
+    advisories.push({
+      id: 'advisory:send-ordered-broadcast',
+      severity: 'LOW',
+      title: 'Sample uses sendBroadcast() without Android 14+ sendOrderedBroadcast() note',
+      detail:
+        'Code samples call sendBroadcast() without mentioning sendOrderedBroadcast(), which Zebra DataWedge 15.0 recommends on Android 14+ to avoid broadcast delivery delays.',
+      verbatimEvidence: 'sendBroadcast( ... ) found; sendOrderedBroadcast() not mentioned on page',
+      suggestedAction:
+        'Add a short Android 14+ note alongside the code sample showing when to switch from sendBroadcast() to sendOrderedBroadcast().',
+    });
+  }
+
   const high = findings.filter((f) => f.severity === 'HIGH').length;
   const medium = findings.filter((f) => f.severity === 'MEDIUM').length;
   const low = findings.filter((f) => f.severity === 'LOW').length;
@@ -882,12 +1016,14 @@ export function lintOfficialGuideText({
     applicableChecks,
     skippedChecks,
     findings,
+    advisories,
   };
 }
 
 export function formatLintReportMarkdown(result) {
   const safeResult = result && typeof result === 'object' ? result : {};
   const findings = Array.isArray(safeResult.findings) ? safeResult.findings : [];
+  const advisories = Array.isArray(safeResult.advisories) ? safeResult.advisories : [];
   const checksRun = Number.isFinite(Number(safeResult.checksRun)) ? Number(safeResult.checksRun) : ALL_RULE_IDS.length;
   const skippedChecks = Array.isArray(safeResult.skippedChecks) ? safeResult.skippedChecks : [];
   const lines = [];
@@ -895,36 +1031,50 @@ export function formatLintReportMarkdown(result) {
   lines.push('# Quick Guide Check — Writer Checklist');
   lines.push('');
   lines.push(`- **Page Checked:** ${safeResult.url || 'Provided guide text'}`);
-  lines.push(`- **Status:** ${findings.length > 0 ? `${findings.length} item${findings.length === 1 ? '' : 's'} flagged for review` : `All ${checksRun} checks clear`}`);
+  lines.push(`- **Status:** ${findings.length > 0 ? `${findings.length} item${findings.length === 1 ? '' : 's'} flagged for review` : `All ${checksRun} checks clear`}${advisories.length ? ` · ${advisories.length} Android 14+ advisory` : ''}`);
   lines.push(`- **Automated Checks Run:** ${checksRun} (no model key used)`);
   if (skippedChecks.length > 0) {
     lines.push(`- **Skipped Checks (need full page address or HTML):** ${skippedChecks.join(', ')}`);
   }
   lines.push('');
 
-  if (!findings.length) {
-    lines.push('No wording, version label, link pinning, redirect, type, or upload-direction issues were detected by the quick checks.');
+  if (!findings.length && !advisories.length) {
+    lines.push('No wording, version label, link pinning, redirect, anchor, type, or upload-direction issues were detected by the quick checks.');
     lines.push('');
     lines.push('- [ ] Confirm device-specific steps and code samples still match the target release.');
     return lines.join('\n');
   }
 
-  lines.push('## Items to Review');
-  lines.push('');
-  findings.forEach((f, idx) => {
-    const priority =
-      f.severity === 'HIGH'
-        ? 'High Priority'
-        : f.severity === 'MEDIUM'
-        ? 'Medium Priority'
-        : 'Advisory';
-    lines.push(`### ${idx + 1}. [${priority}] ${f.title}`);
+  if (findings.length > 0) {
+    lines.push('## Items to Review');
     lines.push('');
-    lines.push(`- ${f.detail}`);
-    lines.push(`- **Quoted Text:** ${f.verbatimEvidence}`);
-    lines.push(`- [ ] **Suggested Edit:** ${f.suggestedAction}`);
+    findings.forEach((f, idx) => {
+      const priority =
+        f.severity === 'HIGH'
+          ? 'High Priority'
+          : f.severity === 'MEDIUM'
+          ? 'Medium Priority'
+          : 'Advisory';
+      lines.push(`### ${idx + 1}. [${priority}] ${f.title}`);
+      lines.push('');
+      lines.push(`- ${f.detail}`);
+      lines.push(`- **Quoted Text:** ${f.verbatimEvidence}`);
+      lines.push(`- [ ] **Suggested Edit:** ${f.suggestedAction}`);
+      lines.push('');
+    });
+  }
+
+  if (advisories.length > 0) {
+    lines.push('## Platform Advisories');
     lines.push('');
-  });
+    advisories.forEach((adv, idx) => {
+      lines.push(`### ${idx + 1}. [Advisory] ${adv.title}`);
+      lines.push('');
+      lines.push(`- ${adv.detail}`);
+      lines.push(`- [ ] **Suggested Edit:** ${adv.suggestedAction}`);
+      lines.push('');
+    });
+  }
 
   return lines.join('\n').trim();
 }

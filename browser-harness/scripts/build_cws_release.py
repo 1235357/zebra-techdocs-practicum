@@ -1,6 +1,6 @@
 """
 Build & Verify Chrome Web Store (CWS) & Firefox MV3 Release Packages + Store Visual Assets for
-Zebra TechDocs Assistant (v1.0.2).
+Zebra TechDocs Assistant (v1.1.0).
 
 Produces:
 1. Extension PNG icons in browser-harness/extension/icons/ (regenerated in Variant A Qingzhi 2.0 palette when preserve_icons=False):
@@ -15,8 +15,8 @@ Produces:
    - screenshot-4-outcome-b-cases-1280x800.png (24-bit RGB, zero alpha — View 4 Summary & Charts)
    - screenshot-5-quote-provenance-1280x800.png (24-bit RGB, zero alpha — View 5 Split Diff Cases)
 3. Hardened production archives in browser-harness/cws-release/:
-   - techdocs-research-harness-v1.0.2-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
-   - techdocs-research-harness-v1.0.2-firefox.zip (--firefox, exact 61 entries, dual-entry SHA256SUMS when built together)
+   - techdocs-research-harness-v1.1.0-cws.zip (--cws-pure + SHA256SUMS, exact 61 entries)
+   - techdocs-research-harness-v1.1.0-firefox.zip (--firefox, exact 61 entries, dual-entry SHA256SUMS when built together)
      (Strict HTTPS-only optional_host_permissions & CSP with font-src 'self', default_locale 'en',
       zero localhost/192.168/HTTP dev hosts; defaults cleanly to No AI Key / Google Gemini / OpenAI)
 4. Optional real Chromium verification when invoked without --cws-pure / --firefox.
@@ -70,7 +70,7 @@ BANNED_NEON_HEXES = (
     b"#eff6ff",
     b"#172554",
 )
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 
 
 def must_sub(
@@ -296,7 +296,7 @@ h1 {{
       <span class="viz-pill">5-View Workspace</span>
     </div>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 8 instant writer checks</span></div></div>
+      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 10 instant writer checks</span></div></div>
       <div class="step"><div class="step-num">2</div><div><b>Find Official Guides</b><span>Locate matching official Zebra TechDocs automatically</span></div></div>
       <div class="step"><div class="step-num">3</div><div><b>Match Exact Versions</b><span>Hold back pages whose version labels conflict</span></div></div>
       <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word against official TechDocs pages</span></div></div>
@@ -1186,7 +1186,7 @@ def main():
     parser.add_argument(
         "--store-assets-only",
         action="store_true",
-        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v1.0.2 CWS Pure zip.",
+        help="Regenerate Variant A icons, CWS promo tiles and 5x 1280x800 RGB screenshots from the existing v1.1.0 CWS Pure zip.",
     )
     parser.add_argument(
         "--output-dir",

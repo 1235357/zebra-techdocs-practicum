@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [1.1.0] — 2026-12-27
+
+### Added
+- **Deliverable 1 · Dec 27 Live Audit, `晴纸` UI & 44-Link Executive Brief (`research-platform/`):**
+  - **14-Portal Merge-Conflict & Inline-JS Sweep (`live-browse-20261225.json`, `corpus-v2.json`, `corpus-census-summary.json`):** Probed `46` top-level `techdocs.zebra.com` portals and identified **`14` infected portals**, **`180+` unique conflict pages**, and **`5,361+` raw `<<<<<<< HEAD` markers** (lower bound; `dcs/rfid` partial at `100/396`; `OEMConfig` reclassified from Clean to Infected; 100% traced to commit `02dae315`). Found **`103 / 157` (`65.6%`)** originally tracked conflict pages break inline `var mxJSON` `<script>` blocks (`1,661` markers; live Chromium `SyntaxError`), plus **`19` pages** (`221` markers) corrupting HTML tables.
+  - **DataWedge 15.0 API, SEO & 404 Governance Sweep:** Audited **`41` unique DW `15.0` API URLs** (corrected from `42`; `getdatawedgestatus` double-linked): **`0 / 39`** `sendBroadcast()` samples mention `sendOrderedBroadcast()` (Android 14+), **`16 / 41`** broken `#example` anchors (`id="examplecode"`), `getconfig` `//TODO`, `importconfig` missing Scoped Storage note, **`22` live 404 utility/nav routes**, `robots.txt` pointing to staging `https://zebra-stage.github.io/`, `sitemap.xml` covering `4 / 46` portals plus `/test.html`, `/lifeguard/` wrong `<title>`, `MX 16.0 vs 15.4`, and `EB latest` linking to `/datawedge/5-6/`.
+  - **7 Systemic Patterns (`p1–p7`) & Reconciled Denominators:** Mapped `p1–p7` to Monday-morning owners (`CI / Publishing`, `SDK / API`, `Tech Writers`, `Release Ops`, `Workflow UX`, `Support Ops`, `Web / SEO`). Reconciled `Core 54` (`31` candidate edits, `1` separate draft-note fix, `14` keep unchanged, `8` needs info) and `682` unique Zebra threads (`599` MC SW, `53` draft replies = `39` curated + `14` Pass-2 AI-Screened); documented Akamai EdgeSuite HTTP `403` on automated `developer.zebra.com` checks without bypass.
+  - **`晴纸` (Sunlit Paper) Visual-First Portal (`index.html`, `style.css`, `portal-v2.js`, `knowledge-universe.js`):** Rebuilt all 4 tabs with unified semantic palettes across Light/Forest/Midnight (WCAG AA `>= 5.04:1` / `6.14:1` Midnight, fixing `1.07:1` contrast), zero header overlap across `1440–390px`, readable Quote-vs-Excerpt Evidence Lightbox, in-fold mobile Tab 3 chart, and direct `<object>` PDF modal (no `HEAD 404` probes). Verified `120 / 120` Node unit tests pass.
+  - **Regenerated 2-Page `Zebra_Executive_Brief_2p.pdf`:** `1,104,255` B, **`44` clickable URI links** (`39` unique), 5 self-hosted fonts, 14-portal JS-breakage chart, all 7 product families summing to `599`, `DW15` mini-bar, and `P1–P7` owner table (`0` overflow, `0` ligature/glyph corruption).
+- **Deliverable 2 · `v1.1.0` 10-Check Linter, Rule 10 & Token/UX Fixes (`browser-harness/`):**
+  - **10-Rule Deterministic Offline Linter (`doc-linter.mjs`, `LINT_RULES_VERSION = '1.1.0'`):** Counts full `<script>` + HTML merge markers with `CRITICAL — Breaks inline JavaScript (mxJSON)` alerting, extracts distant commit hashes (`02dae315`), adds **Rule 10 `broken-internal-anchor`** (`#example` vs `#examplecode`), and adds non-rule-count `Advisory · Android 14+` for DW15 `sendBroadcast()` samples omitting `sendOrderedBroadcast()`.
+  - **Honest Status, HTTP 404 Wipe, URL Sanitizer & Token Diet:** Separates `BUDGET_EXHAUSTED` vs `COORDINATOR_TURN_CAP`, preserves `@docs` findings on fallback answers, wipes stale lint results and disables `Copy Writer Checklist` on HTTP `404`, protects URLs/code before display regexes with `Case <HEX>` labels, fixes `@layer utilities` collapse rule, adds 4-number `exec-hairline-strip`, raises `popup.css` fonts to `>= 12px`, trims prompt tokens (`-44.1%` avg / `-49.5%` max in live local-endpoint checks), and ships deterministic `v1.1.0` Chrome & Firefox MV3 archives (`SHA256SUMS`).
+
+---
+
 ## [1.0.2] — 2026-12-26
 
 ### Fixed

@@ -70,7 +70,7 @@ test('all 4 deterministic rules catch exact real-world and synthetic Zebra guide
     codeSnippets: ['intent.getBundleExtra("com.symbol.datawedge.api.RESULT_GET_CONFIG")'],
   });
   assert.equal(symRes.status, 'NEEDS_REVIEW');
-  assert.equal(symRes.checksRun, 9);
+  assert.equal(symRes.checksRun, 10);
   assert.equal(symRes.counts.high, 1);
   assert.equal(symRes.findings[0].ruleId, 'symbol-name-mismatch');
 
@@ -334,10 +334,10 @@ test('LINT_SAMPLE_GUIDES and formatLintReportMarkdown produce plain-English zero
   const clearMd = formatLintReportMarkdown({
     url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/',
     status: 'CLEAR',
-    checksRun: 9,
+    checksRun: 10,
     findings: [],
   });
-  assert.match(clearMd, /All 9 checks clear/);
+  assert.match(clearMd, /All 10 checks clear/);
   assertZeroBannedJargon(clearMd, 'clear checklist');
 });
 
@@ -348,7 +348,7 @@ test('Rule 8c catches Return Values "string array" prose vs ArrayList<Bundle> sa
     bodyText: 'Return Values: The list of scanners is returned as a string array inside RESULT_ENUMERATE_SCANNERS.',
     codeSnippets: ['ArrayList<Bundle> scannerList = (ArrayList<Bundle>) intent.getSerializableExtra("com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS");'],
   });
-  assert.equal(enumRes.checksRun, 9);
+  assert.equal(enumRes.checksRun, 10);
   assert.ok(
     enumRes.findings.some((f) => f.ruleId === 'type-declaration-mismatch' && f.severity === 'HIGH'),
     'Rule 8c must flag string array prose vs ArrayList<Bundle> sample code'

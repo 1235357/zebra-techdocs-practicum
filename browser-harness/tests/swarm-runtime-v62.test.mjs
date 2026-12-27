@@ -1076,7 +1076,7 @@ test('swarm-runtime runs eb-btnbar1 partial survival, dw-getstatus HIGH challeng
     }
     assert.equal(runRecord.plannerSummary, null);
     assert.equal(runRecord.collectorSummary, null);
-    assert.equal(runRecord.scoutSummary, null);
+    assert.equal(runRecord.scoutSummary.admittedDocs.length, 3);
     assert.deepEqual(runRecord.targetedTermsByCaseId, {});
     assert.equal(runRecord.swarmSummary.verifiedByCrossModel, true);
     assert.equal(runRecord.swarmSummary.bundleAvailable, true);
@@ -1691,7 +1691,7 @@ test('v0.63 regression: callRoleModelWithLoop keeps tools open after post_messag
       assert.equal(entry.goldfishAssessment.schemaValid, true);
     }
 
-    // With maxTurnsPerWake=8 and tools kept OPEN after post_message: 7 open tool turns + 1 tool-less final turn!
+    // With compact worker/verifier turn cap (4) and tools kept OPEN after post_message: 3 open tool turns + 1 tool-less final turn!
     for (const roleTag of [
       'ADHOC-loop-readboard:worker',
       'ADHOC-loop-readboard:verifier',
@@ -1699,11 +1699,11 @@ test('v0.63 regression: callRoleModelWithLoop keeps tools open after post_messag
       'ADHOC-loop-postmsg:verifier',
     ]) {
       const calls = requestLog.filter(r => r.roleTag === roleTag);
-      assert.equal(calls.length, 8, `${roleTag} expected 7 open tool turns + 1 tool-less verdict turn`);
-      assert.ok(calls.slice(0, 7).every(c => c.hasToolsField && c.hasToolChoiceField));
-      assert.equal(calls[7].hasToolsField, false, `${roleTag} final call must omit tools`);
-      assert.equal(calls[7].hasToolChoiceField, false, `${roleTag} final call must omit tool_choice`);
-      assert.equal(calls[7].lastUserMsg, expectedClosePrompt);
+      assert.equal(calls.length, 4, `${roleTag} expected 3 open tool turns + 1 tool-less verdict turn`);
+      assert.ok(calls.slice(0, 3).every(c => c.hasToolsField && c.hasToolChoiceField));
+      assert.equal(calls[3].hasToolsField, false, `${roleTag} final call must omit tools`);
+      assert.equal(calls[3].hasToolChoiceField, false, `${roleTag} final call must omit tool_choice`);
+      assert.equal(calls[3].lastUserMsg, expectedClosePrompt);
     }
   } finally {
     runtime.dispose();
@@ -1820,7 +1820,7 @@ test('Wave 1B hygiene: zero innerHTML, zero inline styles, zero forbidden dev to
       assert.equal(raw.includes(tok), false, `${fp} contains forbidden dev token`);
     }
   }
-  assert.equal(SWARM_RUNTIME_DEFAULTS.maxTurnsPerWake, 8);
+  assert.equal(SWARM_RUNTIME_DEFAULTS.maxTurnsPerWake, 6);
   assert.equal(SWARM_RUNTIME_DEFAULTS.maxTotalLlmCalls, 220);
   assert.equal(SWARM_RUNTIME_DEFAULTS.maxCoordinatorTurns, 60);
   assert.equal(SWARM_RUNTIME_DEFAULTS.turnTimeoutMs, 90000);

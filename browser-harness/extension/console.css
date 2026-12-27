@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v1.0.2
+/* Zebra TechDocs Assistant — v1.1.0
  * Wave-12 Qingzhi 2.0 (Sunlit Paper + Forest Ink) and optional Midnight Ink 2.0 tokens,
  * flat unboxed editorial surface rhythm, self-hosted OFL variable fonts (Newsreader,
  * Atkinson Hyperlegible Next/Mono), Match System scheme, WCAG 2.1 AA + 1.4.11 contrast,
@@ -669,8 +669,117 @@
   .console-grid[data-left-collapsed="true"] #console-left-col,
   .console-grid[data-left-collapsed="true"] #splitter-console,
   .console-grid[data-right-collapsed="true"] #live-universe-card,
-  .console-grid[data-right-collapsed="true"] #splitter-console {
+  .console-grid[data-right-collapsed="true"] #splitter-console,
+  #view-console .console-grid[data-right-collapsed="true"] > #live-universe-card,
+  #view-console .console-grid[data-left-collapsed="true"] > #console-left-col {
     display: none;
+  }
+
+  .app-shell,
+  .app-main,
+  .studio-view,
+  .settings-grid,
+  .settings-grid > *,
+  .console-grid > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .exec-hairline-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    box-shadow: inset 0 1px 0 var(--line-subtle), inset 0 -1px 0 var(--line-subtle);
+    margin-block: 8px 10px;
+    background: transparent;
+  }
+
+  .exec-hairline-cell {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    box-shadow: inset -1px 0 0 var(--line-subtle);
+    padding: 10px 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+    color: inherit;
+    transition: background-color var(--transition-fast);
+  }
+
+  .exec-hairline-cell:last-child {
+    box-shadow: none;
+  }
+
+  .exec-hairline-cell:hover,
+  .exec-hairline-cell[aria-pressed="true"] {
+    background-color: var(--brand-soft);
+  }
+
+  .exec-hairline-num {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .exec-hairline-label {
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .exec-hairline-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .exec-hairline-cell.is-warn .exec-hairline-num { color: var(--status-danger); }
+  .exec-hairline-cell.is-ok .exec-hairline-num { color: var(--status-ok); }
+  .exec-hairline-cell.is-info .exec-hairline-num { color: var(--brand); }
+
+  .lint-not-found-card {
+    padding: 12px 14px;
+    border-inline-start: 4px solid var(--status-warn);
+    border-radius: var(--radius-sm);
+    background-color: var(--status-warn-bg);
+    color: var(--ink);
+  }
+
+  .lint-advisory-box {
+    padding: 10px 12px;
+    border-inline-start: 3px solid var(--brand);
+    border-radius: var(--radius-sm);
+    background-color: var(--paper-2);
+    font-size: 0.86rem;
+  }
+
+  .lint-diff-preview {
+    margin-block-start: 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius-xs);
+    background-color: var(--paper-2);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  @media (max-width: 720px) {
+    .exec-hairline-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .exec-hairline-cell:nth-child(2n) {
+      box-shadow: none;
+    }
+    .exec-hairline-cell:nth-child(-n+2) {
+      box-shadow: inset -1px -1px 0 var(--line-subtle);
+    }
+    .exec-hairline-cell:nth-child(2) {
+      box-shadow: inset 0 -1px 0 var(--line-subtle);
+    }
   }
 
   .console-left-col {
@@ -3750,7 +3859,17 @@
     gap: 10px;
   }
 
-  /* v1.0.2 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
+  /* Pane Collapse (must live in @layer utilities to override @layer components .panel { display: flex }) */
+  .console-grid[data-left-collapsed="true"] #console-left-col,
+  .console-grid[data-left-collapsed="true"] #splitter-console,
+  .console-grid[data-right-collapsed="true"] #live-universe-card,
+  .console-grid[data-right-collapsed="true"] #splitter-console,
+  #view-console .console-grid[data-right-collapsed="true"] > #live-universe-card,
+  #view-console .console-grid[data-left-collapsed="true"] > #console-left-col {
+    display: none;
+  }
+
+  /* v1.1.0 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
   .setup-strip-wrap {
     background-color: var(--paper-2);
     border-radius: var(--radius-sm);

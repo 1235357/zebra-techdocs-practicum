@@ -275,6 +275,15 @@ export function normalizeAdHocVersion(rawVersion) {
   return /^\d+$/.test(v) ? `${v}.0` : v;
 }
 
+function truncateOnWordBoundary(text, maxLen) {
+  const s = String(text ?? '').trim();
+  if (s.length <= maxLen) return s;
+  const hard = s.slice(0, Math.max(1, maxLen - 1));
+  const lastSpace = hard.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLen * 0.4) ? hard.slice(0, lastSpace) : hard;
+  return `${cut.replace(/[\s,.;:–—-]+$/, '').trim()}…`;
+}
+
 export function normalizeAdHocQuestions(rawList = []) {
   if (rawList === undefined || rawList === null) return [];
   if (!Array.isArray(rawList)) {
@@ -300,10 +309,10 @@ export function normalizeAdHocQuestions(rawList = []) {
     let title = String(item?.title ?? '').trim();
     if (!title) {
       const firstSentence = question.split(/(?<=[.!?])\s+|\r?\n+/)[0].trim();
-      title = firstSentence.slice(0, 96).trim();
+      title = truncateOnWordBoundary(firstSentence, 96);
     }
     if (title.length > 200) {
-      title = title.slice(0, 200).trim();
+      title = truncateOnWordBoundary(title, 200);
     }
     let id;
     const rawId = item?.id !== undefined && item?.id !== null ? String(item.id).trim() : '';

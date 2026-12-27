@@ -565,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v1.0.2'), 'Expected v1.0.2 in harness.html');
-  assert.ok(contents['console.css'].includes('v1.0.2'), 'Expected v1.0.2 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.2'"), 'Expected 1.0.2 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v1.1.0'), 'Expected v1.1.0 in harness.html');
+  assert.ok(contents['console.css'].includes('v1.1.0'), 'Expected v1.1.0 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.1.0'"), 'Expected 1.1.0 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');
@@ -695,7 +695,7 @@ test('Board tab: unread New separator, Raw toggle, data-raw-evidence preservatio
   assert.equal(formatSwarmDisplayText('QUOTA_EXHAUSTED', { raw: true }), 'QUOTA_EXHAUSTED');
 
   // showWatchdog defaults to false (3 live); toggling shows watchdog (4 live)
-  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members3');
+  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members3 (+1 check)');
   root.querySelector('#swarm-toggle-watchdog').click();
   assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members4');
   root.querySelector('#swarm-toggle-watchdog').click();
@@ -1130,11 +1130,13 @@ test('Wave 2C recorded replay: clicking Preview Recorded Swarm loads real r4 Swa
   }
   assert.equal(ovText.includes('0/0'), false, 'Overview must not show empty 0/0 threads');
   assert.equal(root.querySelectorAll('.swarm-avatar-tile-btn').length, 27, 'Overview team strip hides watchdog by default');
-  assert.equal(root.querySelector('#swarm-tab-board').textContent, 'Board320');
-  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members27');
+  assert.equal(root.querySelector('#swarm-tab-board').textContent, 'Board314 (+6)');
+  assert.equal(root.querySelector('#swarm-tab-members').textContent, 'Members27 (+1 check)');
 
-  // Board: 314 visible posts (320 total minus 6 @monitor watchdog posts hidden by default), read-only composer disabled, zero NEW divider
+  // Board: routine heartbeats collapsed behind 1 toggle button; expanding shows all 314 visible posts (320 total minus 6 @monitor posts)
   ctrl.selectSubTab('board');
+  const rutBtn = root.querySelector('.swarm-routine-toggle');
+  if (rutBtn) rutBtn.click();
   assert.equal(root.querySelectorAll('.swarm-post').length, 314);
   assert.equal(root.querySelector('.swarm-unread-divider'), null);
   assert.equal(root.querySelector('#swarm-composer-input').disabled, true);

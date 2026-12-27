@@ -1,0 +1,299 @@
+{
+  "schema": "egm-goldfish-code-ledger/v1",
+  "reviewer": "gf-accept-v110",
+  "review_date_utc": "2026-12-27T07:12:00Z",
+  "release_version": "1.1.0",
+  "prior_editing_history": false,
+  "visual_verdict": "concerns",
+  "code_verdict": "FAIL",
+  "open_severity_counts": {
+    "BLOCKER": 1,
+    "MAJOR": 3,
+    "MINOR": 7,
+    "NOTE": 4
+  },
+  "pass1_blind_visual_captures_reviewed": [
+    "d0a1995c-3d88-4c70-b25f-bbf8944bede4/exec_brief_p1.png",
+    "d0a1995c-3d88-4c70-b25f-bbf8944bede4/exec_brief_p2.png",
+    "d8a71c33-b244-45af-a514-12386bdeafe5/d1_ui_1440_tab1_fold.png",
+    "d8a71c33-b244-45af-a514-12386bdeafe5/d1_ui_1024_tab1.png",
+    "d8a71c33-b244-45af-a514-12386bdeafe5/d1_ui_1440_tab2_fold.png",
+    "d8a71c33-b244-45af-a514-12386bdeafe5/d1_ui_1440_tab3_midnight.png",
+    "d8a71c33-b244-45af-a514-12386bdeafe5/d1_ui_1440_tab3_lightbox.png",
+    "d8a71c33-b244-45af-a514-12386bdeafe5/d1_ui_390_tab3_fold.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_01_lint_stagenow_61.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_02_lint_maui_404_cleared.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_03_live_test_a.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_04_mobile_380_swarm.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_05_swarm_graph_v110.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_06_reports_hairline_v110.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_mid_run_pill.png",
+    "7c32b358-987a-4deb-9a39-b1cd6add4b21/v110_live_test_a_done.png",
+    "5d1d3063-8067-4d75-a939-818cad1f805b/gh_index_1440.png",
+    "5d1d3063-8067-4d75-a939-818cad1f805b/gh_index_390.png",
+    "5d1d3063-8067-4d75-a939-818cad1f805b/gh_extension_1440.png"
+  ],
+  "pass2_automated_checks": {
+    "pdf_r1": {
+      "path": "research-platform/frontend/document-reader/Zebra_Executive_Brief_2p.pdf",
+      "bytes": 1104255,
+      "sha256": "27d5c93439e5f87cd17acce8291af5e23f480ec751c6d2628904e79571949019",
+      "pages": 2,
+      "uri_links_p1": 11,
+      "uri_links_p2": 33,
+      "uri_links_total": 44,
+      "replacement_char_count": 0,
+      "cjk_count": 0,
+      "notfifty_count": 0,
+      "conflict_marker_literal_count": 0,
+      "dec25_count": 1,
+      "dec25_context": "Intentional baseline delta: '0 fixed since Dec 25; sqrt scale'",
+      "family_row_sum": 599,
+      "family_rows": {
+        "EMDK / MAUI": 187,
+        "DataWedge": 137,
+        "Mobility DNA / Other": 90,
+        "StageNow / MX": 65,
+        "Enterprise Browser": 65,
+        "EHS": 37,
+        "OEMinfo / Config": 18
+      },
+      "status": "PASS"
+    },
+    "pdf_r2": {
+      "path": "zebra-public-site-archive/docs/Zebra_Executive_Brief_2p.pdf",
+      "bytes": 1034612,
+      "sha256": "6ed4e7e4c1fa3de1440ecdfb4a0456091404377eaa15db8734e1fba2ba1535c0",
+      "pages": 2,
+      "uri_links_total": 0,
+      "stale_header": "NORTHWESTERN FORGE",
+      "stale_metrics": "157 canonical merge-conflict pages, 5,149 raw markers (0 hits for 5,361, 14 infected, 103/157, OEMConfig, 41 unique, v1.1.0)",
+      "matches_r2_sha256sums": true,
+      "status": "FAIL"
+    },
+    "live_browse_json": {
+      "path": "research-platform/frontend/document-reader/live-browse-20261225.json",
+      "affected_products_count": 14,
+      "top_level_portals_probed": 46,
+      "portal_partition_sum": "14 infected + 4 clean + 28 entry-probed = 46",
+      "total_conflict_pages": 180,
+      "total_raw_markers": 5361,
+      "js_broken_pages_out_of_157": "103/157",
+      "script_markers_157": 1661,
+      "table_conflict_pages_157": 19,
+      "table_conflict_markers_157": 221,
+      "dw15_api_pages_checked": 41,
+      "dw15_send_broadcast_only_no_warning": 39,
+      "dw15_broken_example_anchor_count": 16,
+      "broken_utility_routes": 22,
+      "forum_automated_status": "HTTP_403_AKAMAI_EDGESUITE",
+      "status": "PASS"
+    },
+    "corpus_v2_json": {
+      "path": "research-platform/frontend/document-reader/corpus-v2.json",
+      "extension_version": "1.1.0",
+      "extension_checks": 10,
+      "systemic_patterns": ["p1", "p2", "p3", "p4", "p5", "p6", "p7"],
+      "core54_dispositions": {
+        "candidate_edit": 31,
+        "draft_note_fix": 1,
+        "keep_guide": 14,
+        "needs_evidence": 8
+      },
+      "reply_candidates_curated": 39,
+      "source_run_replay_honestly_labeled": "v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0)",
+      "status": "PASS"
+    },
+    "corpus_census_summary_json": {
+      "path": "research-platform/frontend/document-reader/corpus-census-summary.json",
+      "final_in_scope_confirmed": 599,
+      "combined_unique_zebra_threads": 682,
+      "product_family_sum": 599,
+      "status": "PASS"
+    },
+    "extension_zips": {
+      "cws": {
+        "file": "techdocs-research-harness-v1.1.0-cws.zip",
+        "bytes": 917701,
+        "sha256": "daa3440bd262e1c241f0918c95ebff4cf6c7772842e42438ce3333220094debd",
+        "entries": 61,
+        "sha256sums_match": true,
+        "manifest_version": "1.1.0"
+      },
+      "firefox": {
+        "file": "techdocs-research-harness-v1.1.0-firefox.zip",
+        "bytes": 917786,
+        "sha256": "a45583e65853a134fb3e05b0cb8420ff52a8318ef6a26187d722124fc593fbd0",
+        "entries": 61,
+        "sha256sums_match": true,
+        "manifest_version": "1.1.0"
+      },
+      "sha256sums_lf_only": true,
+      "crlf_text_files": 0,
+      "cjk_text_files": 0,
+      "dev_tokens_hits": 0,
+      "differing_files_cws_vs_firefox": ["manifest.json"],
+      "doc_linter_all_rule_ids_count": 10,
+      "url_masking_swarm_board_and_universe_model": true,
+      "llm_provider_tool_choice_none_line": 662,
+      "console_ui_is_live_incomplete_line": 5193,
+      "status": "PASS"
+    },
+    "repo2_svgs_and_html": {
+      "svg_count": 30,
+      "max_svg_bytes": 24267,
+      "invalid_xml_svgs": 0,
+      "base64_png_remnants": 0,
+      "index_html_local_refs": 15,
+      "index_html_broken": 0,
+      "extension_html_local_refs": 19,
+      "extension_html_broken": 0,
+      "extension_html_100_hits_context": "4 hits all inside collapsible historical v1.0.0 demo video caption",
+      "extension_dir_zips_present": ["techdocs-research-harness-v1.0.2-cws.zip", "techdocs-research-harness-v1.0.2-firefox.zip"],
+      "status": "PASS_WITH_RELEASE_STAGING_GAP"
+    },
+    "version_parity_script": {
+      "command": "check_version_parity.py --expected 1.1.0",
+      "exit_code": 0,
+      "output": "OK: version parity holds at 1.1.0 across all code, packages, portal, and docs.",
+      "gap_noted": "Does not verify cross-repo hash equality of zebra-public-site-archive/docs/Zebra_Executive_Brief_2p.pdf vs R1 PDF"
+    }
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "severity": "BLOCKER",
+      "category": "packaging_and_content_parity",
+      "surface": "Repo 2 PDF (zebra-public-site-archive/docs/Zebra_Executive_Brief_2p.pdf)",
+      "summary": "Repo 2 serves a stale pre-v1.1.0 Executive Brief PDF (Dec 25 metrics, 0 clickable URI links, 'NORTHWESTERN FORGE' header) directly linked by docs/index.html and docs/extension.html.",
+      "evidence": "R2 PDF is 1,034,612 B (sha256 6ed4e7e4c1fa3de1440ecdfb4a0456091404377eaa15db8734e1fba2ba1535c0, matching R2 docs/SHA256SUMS), contains 0 URI link annotations, states '157 canonical merge-conflict pages, 5,149 raw markers', header 'NORTHWESTERN FORGE', and has 0 hits for '5,361', '14 infected', '103/157', 'OEMConfig', '41 unique', or 'v1.1.0' (plus 1 literal '<{7}' hit). By contrast R1 PDF is 1,104,255 B (sha256 27d5c93439e5f87cd17acce8291af5e23f480ec751c6d2628904e79571949019) with 44 clickable URI links and verified Dec 27 metrics.",
+      "recommended_fix": "Copy the verified Dec 27 R1 Zebra_Executive_Brief_2p.pdf (sha256 27d5c934...) into zebra-public-site-archive/docs/, regenerate docs/SHA256SUMS (LF), and add a cross-repo PDF SHA-256 check to check_version_parity.py."
+    },
+    {
+      "id": "F-002",
+      "severity": "MAJOR",
+      "category": "runtime_status_pill",
+      "surface": "D2 Extension (console-ui.mjs:5193-5234; v110_live_test_a_done.png)",
+      "summary": "isLiveIncomplete precedence over isLiveActive is correctly implemented, but handleSwarmSnapshotUpdate has no branch to clear/update #run-status-pill on COMPLETED, and the captured finished Live Test A screen still reads 'Live Run · Running (6/6)'.",
+      "evidence": "In console-ui.mjs:5193-5214, isLiveIncomplete takes precedence over isLiveActive (!isLiveIncomplete), rendering 'Live Run · Incomplete (done/total)' for INCOMPLETE/STOPPED/budgetCapReached/plan.stopped. However lines 5214-5234 only handle (isLiveActive || isLiveIncomplete); if snapStatus is COMPLETED and applyRunToUi does not re-run afterwards, #run-status-pill can remain stale. Visual capture v110_live_test_a_done.png shows 'Live Run · Running (6/6)' alongside 'Finished checking 1 question.'",
+      "recommended_fix": "Add explicit COMPLETED/FAILED/CANCELLED pill handling (or invoke applyRunToUi sync) inside handleSwarmSnapshotUpdate and re-capture v110_live_test_a_done.png post-patch."
+    },
+    {
+      "id": "F-003",
+      "severity": "MAJOR",
+      "category": "display_sanitization",
+      "surface": "D2 Extension (swarm-board.mjs:208-214, universe-model.mjs:201-207; v110_05_swarm_graph_v110.png)",
+      "summary": "Internal ID 'ADHOC-1-c8ed6e5f' and raw local model slug 'nvidia/Qwen3.8-Flash-Next-FP4-Local' leaked in v110_05_swarm_graph_v110.png; swarm-board.mjs and universe-model.mjs still only sanitize 'ADHOC-real-*' rather than 'ADHOC-<n>-*'.",
+      "evidence": "v110_05_swarm_graph_v110.png (mtime 00:47:54, 3 min before swarm-ui.mjs mtime 00:50:56) shows 'Milestone: intake+docs complete (1 case: ADHOC-1-c8ed6e5f, ...)' and model pill 'nvidia/Qwen3.8-Flash-Next-FP4-Local' in the live test run. swarm-ui.mjs:295 was subsequently patched to mask ADHOC-\\d+-<hex>, but swarm-board.mjs:208-214 and universe-model.mjs:201-207 only match ADHOC-real-*.",
+      "recommended_fix": "Mirror the ADHOC-\\d+-<hex> rule from swarm-ui.mjs:295 into swarm-board.mjs and universe-model.mjs (keeping packaged ZIPs free of dev model strings, already verified 0 hits), and re-capture v110_05_swarm_graph_v110.png."
+    },
+    {
+      "id": "F-004",
+      "severity": "MAJOR",
+      "category": "release_staging",
+      "surface": "Repo 2 GitHub Pages (docs/extension.html:127-138; docs/extension/)",
+      "summary": "docs/extension.html honestly reads 'Pending v1.1.0 release upload', while docs/extension/ still holds superseded v1.0.2 ZIP archives instead of finalized v1.1.0 packages.",
+      "evidence": "docs/extension/ contains techdocs-research-harness-v1.0.2-cws.zip (909,230 B) and v1.0.2-firefox.zip (909,314 B). Finalized v1.1.0 ZIPs (917,701 B / 917,786 B) exist in R1 browser-harness/cws-release/ and match R1 SHA256SUMS.",
+      "recommended_fix": "When publishing v1.1.0, upload the v1.1.0 CWS/Firefox ZIPs + SHA256SUMS to docs/extension/ (or GitHub Releases), wire download anchors in extension.html, and refresh docs/SHA256SUMS."
+    },
+    {
+      "id": "F-005",
+      "severity": "MINOR",
+      "category": "ui_copy_truncation",
+      "surface": "D2 Extension (domain-skills.mjs:303; v110_live_test_a_done.png)",
+      "summary": "Single-answer card heading truncates mid-word with no ellipsis ('...returned as a st').",
+      "evidence": "domain-skills.mjs:303 executes title = firstSentence.slice(0, 96).trim(); leaving 'In DataWedge 15.0, the ENUMERATE_SCANNERS API page says the list of scanners is returned as a st' with no word boundary or trailing ellipsis.",
+      "recommended_fix": "Use word-boundary truncation with '…' when length exceeds 96 chars."
+    },
+    {
+      "id": "F-006",
+      "severity": "MINOR",
+      "category": "visual_capture_mismatch",
+      "surface": "D1 Portal (d1_ui_1440_tab3_midnight.png; portal-v2.js:11,295-303)",
+      "summary": "Top-right theme toggle displays '● Sunlit Paper' (with blue dot) while Midnight dark mode is visibly rendered.",
+      "evidence": "d1_ui_1440_tab3_midnight.png (mtime 00:43:17, after portal-v2.js mtime 00:42:46) shows dark Midnight palette with label 'Sunlit Paper'. portal-v2.js:11 defines dark: 'Midnight' and line 303 updates #theme-toggle-label inside applyTheme(), suggesting the capture script set data-paper='dark' directly without invoking applyTheme().",
+      "recommended_fix": "Re-capture Midnight mode by clicking #theme-toggle (exercising applyTheme()) to confirm label updates to 'Midnight'."
+    },
+    {
+      "id": "F-007",
+      "severity": "MINOR",
+      "category": "semantic_color_consistency",
+      "surface": "D1 PDF p1 vs D1 Portal Tab 1 & Tab 3",
+      "summary": "Minor cross-surface semantic color drift across charts and disposition legends.",
+      "evidence": "In exec_brief_p1.png, 'Draft-note fix (1)' is red while in D1 Portal Tab 3 it is neutral gray ('Note correction (1)'). In exec_brief_p1.png left chart, blue denotes '9 newly found portals' and brown denotes 'Prior non-JS (*partial)', whereas Portal Tab 1 uses brown for 'HTML / head conflict' and red for 'JS crash (mxJSON)'; also full-width green 'Clean ✓' bars visually look longer than StageNow's broken bar.",
+      "recommended_fix": "Unify 'Draft-note fix' to neutral slate across PDF and Portal, and consider rendering clean controls as compact badges or dashed zero-width tracks instead of 100%-width green bars."
+    },
+    {
+      "id": "F-008",
+      "severity": "MINOR",
+      "category": "mid_run_ui_clarity",
+      "surface": "D2 Extension (v110_mid_run_pill.png)",
+      "summary": "Mid-run state shows all 5 green checkmarks from the prior Sample Study while the topbar pill displays 'Live Run · Running (0/4)'.",
+      "evidence": "v110_mid_run_pill.png shows stale Sample Study progress cards alongside an active live run pill.",
+      "recommended_fix": "Reset or dim stepper cards to 'Starting…' as soon as a live run is dispatched."
+    },
+    {
+      "id": "F-009",
+      "severity": "MINOR",
+      "category": "mobile_layout",
+      "surface": "D2 Extension (v110_04_mobile_380_swarm.png)",
+      "summary": "At 380px width, the 'Graph' subtab wraps onto a lone full-width row beneath 'Overview / Board 16 / Members 6 (+1 check)'.",
+      "evidence": "Visible in v110_04_mobile_380_swarm.png; no overlap or horizontal overflow.",
+      "recommended_fix": "Use compact labels or horizontal scroll / 2x2 grid for Swarm subtabs on <=420px viewports."
+    },
+    {
+      "id": "F-010",
+      "severity": "MINOR",
+      "category": "visual_polish",
+      "surface": "D2 Extension (v110_06_reports_hairline_v110.png)",
+      "summary": "Four adjacent KPI cards ('2', '4', '2 / 6', '1') abut rounded corners with small white wedge notches at seams.",
+      "evidence": "Visible in v110_06_reports_hairline_v110.png.",
+      "recommended_fix": "Add a small gap (e.g., 8-12px) or flatten interior border-radii for a segmented strip."
+    },
+    {
+      "id": "F-011",
+      "severity": "MINOR",
+      "category": "label_formatting",
+      "surface": "D2 Extension (v110_live_test_a_done.png)",
+      "summary": "Knowledge Map node label splits compound product name 'DataWedge' as 'DW 15 · In Data Wedge'.",
+      "evidence": "Visible in bottom graph pane of v110_live_test_a_done.png.",
+      "recommended_fix": "Preserve proper casing/spacing for 'DataWedge' in auto-generated node short labels."
+    },
+    {
+      "id": "F-012",
+      "severity": "NOTE",
+      "category": "historical_baseline_wording",
+      "surface": "D1 PDF p1 (exec_brief_p1.png)",
+      "summary": "Single occurrence of 'Dec 25' ('0 fixed since Dec 25; sqrt scale') is an intentional historical comparison matching liveMergeConflicts.fixedSinceDec25 === 0, not stale data.",
+      "evidence": "Confirmed in R1 Zebra_Executive_Brief_2p.pdf and live-browse-20261225.json.",
+      "recommended_fix": "None required."
+    },
+    {
+      "id": "F-013",
+      "severity": "NOTE",
+      "category": "verified_pass",
+      "surface": "R1 PDF (research-platform/frontend/document-reader/Zebra_Executive_Brief_2p.pdf)",
+      "summary": "R1 Executive Brief PDF passes all page-count, URI link, encoding, stale-token, and N=599 arithmetic checks.",
+      "evidence": "2 pages, 44 clickable URI links (11 p1 + 33 p2), 0 U+FFFD, 0 CJK, 0 'notfifty', 0 '<{7}', 7 rows sum to 599 (187+137+90+65+65+37+18).",
+      "recommended_fix": "None required; copy this exact file to Repo 2 (see F-001)."
+    },
+    {
+      "id": "F-014",
+      "severity": "NOTE",
+      "category": "verified_label",
+      "surface": "D1 Portal Tab 3 (zebra-cases.csv; d1_ui_390_tab3_fold.png)",
+      "summary": "'Core 57 CSV / Excel' label accurately matches zebra-cases.csv (57 data rows: 39 public forum archived + 15 public forum + 3 historical external reference). On 390px mobile, the separate filtered 'CSV' button lacks a distinguishing label.",
+      "evidence": "CSV row audit verified 57 rows in research-platform/frontend/document-reader/zebra-cases.csv.",
+      "recommended_fix": "Optional: rename secondary filter export button to 'Filtered CSV' for clarity."
+    },
+    {
+      "id": "F-015",
+      "severity": "NOTE",
+      "category": "verified_pass",
+      "surface": "Extension v1.1.0 ZIPs, JSON datasets, Repo 2 SVGs & HTML links, parity script",
+      "summary": "Both v1.1.0 ZIPs (CWS 917,701 B; Firefox 917,786 B; 61 entries each; only manifest.json differs) match pure-LF SHA256SUMS with 0 CRLF, 0 CJK, 0 dev tokens, 10 doc-linter rules, working URL masking, tool_choice:'none' fallback, 30 clean SVGs (<25 KB, valid XML, 0 base64 PNG), 0 broken local links in index.html/extension.html, and exit 0 from check_version_parity.py --expected 1.1.0.",
+      "evidence": "All ADHOC- and <{7} hits inside ZIPs are regex/label definitions rather than runtime leaks. live-browse-20261225.json, corpus-v2.json, and corpus-census-summary.json all reconcile exactly. All 4 '1.0.0' occurrences in docs/extension.html refer strictly to the collapsible earlier walkthrough video.",
+      "recommended_fix": "None required."
+    }
+  ]
+}

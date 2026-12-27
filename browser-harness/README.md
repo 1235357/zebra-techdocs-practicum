@@ -2,13 +2,13 @@
 
 <img src="extension/icons/icon-128.png" alt="Zebra TechDocs Assistant Icon" width="84" height="84" />
 
-# Zebra TechDocs Assistant (`v1.0.2`)
+# Zebra TechDocs Assistant (`v1.1.0`)
 
 <p>
   <img src="https://img.shields.io/badge/Chrome_%2B_Firefox-Manifest_V3-0284C7?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome & Firefox MV3" />
   <img src="https://img.shields.io/badge/3D_Knowledge_Map-Zero_Dependencies-047857?style=flat-square" alt="3D Knowledge Map Zero Dependencies" />
   <img src="https://img.shields.io/badge/CWS_Item-fkjggallnfglobmgnmcjhhpbabpcdnbp-0F766E?style=flat-square" alt="CWS Item ID" />
-  <img src="https://img.shields.io/badge/Release-v1.0.2_Parity_Verified-155E4A?style=flat-square" alt="v1.0.2 Parity Verified" />
+  <img src="https://img.shields.io/badge/Release-v1.1.0_Parity_Verified-155E4A?style=flat-square" alt="v1.1.0 Parity Verified" />
   <img src="https://img.shields.io/badge/Database_Cost-%240%2Fmonth-334155?style=flat-square" alt="$0/month DB Cost" />
 </p>
 
@@ -22,10 +22,10 @@
 
 ## 1. Quick Start
 
-### Option A · Install via Chrome Web Store or Deterministic Store Packages (`v1.0.2`)
+### Option A · Install via Chrome Web Store or Deterministic Store Packages (`v1.1.0`)
 - **Listing:** [`https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`](https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp)
-- **Deterministic Chrome Web Store Package (`--cws-pure`):** [`cws-release/techdocs-research-harness-v1.0.2-cws.zip`](cws-release/techdocs-research-harness-v1.0.2-cws.zip) (verified by [`cws-release/SHA256SUMS`](cws-release/SHA256SUMS))
-- **Deterministic Firefox 140+ MV3 Package (`--firefox`):** [`cws-release/techdocs-research-harness-v1.0.2-firefox.zip`](cws-release/techdocs-research-harness-v1.0.2-firefox.zip)
+- **Deterministic Chrome Web Store Package (`--cws-pure`):** [`cws-release/techdocs-research-harness-v1.1.0-cws.zip`](cws-release/techdocs-research-harness-v1.1.0-cws.zip) (verified by [`cws-release/SHA256SUMS`](cws-release/SHA256SUMS))
+- **Deterministic Firefox 140+ MV3 Package (`--firefox`):** [`cws-release/techdocs-research-harness-v1.1.0-firefox.zip`](cws-release/techdocs-research-harness-v1.1.0-firefox.zip)
 
 ### Option B · Load Unpacked Locally (Chrome `v120+` &amp; Firefox `140+`)
 See the step-by-step **[`LOAD-UNPACKED.md`](LOAD-UNPACKED.md)** guide for developer unpacked, CWS Pure unpacked, and Firefox `about:debugging` loading.
@@ -39,7 +39,7 @@ See the step-by-step **[`LOAD-UNPACKED.md`](LOAD-UNPACKED.md)** guide for develo
 
 | View | What You Can Do |
 |---|---|
-| **1. `Ask & Audit`** | Follow the `1 → 2 → 3` setup strip, explore the built-in **6-case verified Zebra sample study** or **`Preview 20-Case Team Audit`** immediately on first launch, run the zero-key **`Quick Guide Check (No Key)`** (`9` deterministic checks, incl. unresolved Git merge-conflict markers), choose **Answer One Question**, or **Audit Forum Posts** (visible URL box + client-side `.csv`/`.txt` dropzone, up to 100 cases in waves). |
+| **1. `Ask & Audit`** | Follow the `1 → 2 → 3` setup strip, explore the built-in **6-case verified Zebra sample study** or **`Preview 20-Case Team Audit`** immediately on first launch, run the zero-key **`Quick Guide Check (No Key)`** (`10` deterministic checks, incl. unresolved Git merge-conflict markers, inline `<script>` breaks, and broken internal anchors), choose **Answer One Question**, or **Audit Forum Posts** (visible URL box + client-side `.csv`/`.txt` dropzone, up to 100 cases in waves). |
 | **2. `Swarm`** | Follow a calm plain-English **Conversation** alongside **Overview** (`Live Progress Universe`, 4 semantic threads, `Snapshot:` diff reel), **Board** (`Simple View` / `Developer Log`), **Members** (chat-bubble drawer, `Automated Check` vs AI agents), and **Graph** (default **Knowledge Universe** constellation + `Agent Network` toggle), linked directly to `Report & Replies`. |
 | **3. `Knowledge Map`** | Explore the interactive orbital Knowledge Map (`All Orbits`, `Suggested Fixes`, `Ready Answers`, `Official Guides`, `Patterns`) with **Quick-Jump Item** dropdown (`#select-uni-jump`), inline **Before / After wording diff** (`#uni-node-diff`), copyable replies, and direct links to official guides or report cards. |
 | **4. `Report & Replies`** | Scan **60s Executive Brief**, **Top Recurring Writing Rules** (with `Filter Cases` & `Inspect on Map`), **Developer vs. Official Vocabulary** checks, **Blocking / Clarity** wording diffs with inline **`Edit wording`** (`Save Edit` / `Revert to AI Draft`) + consolidated patch bundle `.md`, separate **Needs Device Info** vs **Timed Out / Retry Needed**, 14-column CSV/Excel, and a real 2-page **Print / Save PDF Brief**. |
@@ -53,8 +53,8 @@ See the step-by-step **[`LOAD-UNPACKED.md`](LOAD-UNPACKED.md)** guide for develo
 # Run all core, 3D Knowledge Map, Studio UI, Zero-Jargon, and CWS/Firefox compliance tests
 node --test browser-harness/tests/*.test.mjs
 
-# Verify repository-wide v1.0.2 version parity
-python browser-harness/scripts/check_version_parity.py --expected 1.0.2
+# Verify repository-wide v1.1.0 version parity
+python browser-harness/scripts/check_version_parity.py --expected 1.1.0
 
 # Build & validate byte-deterministic zero-wildcard 61-entry CWS Pure ZIP + SHA256SUMS
 python browser-harness/scripts/build_cws_release.py --cws-pure
@@ -62,7 +62,7 @@ python browser-harness/scripts/build_cws_release.py --cws-pure
 # Build & validate byte-deterministic 61-entry Firefox 140+ MV3 ZIP (preserves SHA256SUMS)
 python browser-harness/scripts/build_cws_release.py --firefox
 
-# Regenerate plain-English v1.0.2 icons, promo tiles & 5x 1280x800 RGB store screenshots
+# Regenerate plain-English v1.1.0 icons, promo tiles & 5x 1280x800 RGB store screenshots
 python browser-harness/scripts/build_cws_release.py --store-assets-only
 ```
 

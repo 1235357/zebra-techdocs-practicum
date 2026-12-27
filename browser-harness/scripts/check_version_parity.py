@@ -188,7 +188,7 @@ def check_version_parity(expected: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify repository-wide TechDocs Research Harness version parity.")
-    parser.add_argument("--expected", default="1.0.2", help="Expected semantic version (default: 1.0.2).")
+    parser.add_argument("--expected", default="1.1.0", help="Expected semantic version (default: 1.1.0).")
     args = parser.parse_args()
 
     errors = check_version_parity(args.expected)

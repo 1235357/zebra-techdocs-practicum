@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v1.0.2 -->
+<!-- Zebra TechDocs Assistant v1.1.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -137,7 +137,10 @@
             <div class="panel workbench-panel">
               <div class="console-col-head">
                 <span class="eyebrow">Question &amp; Scope</span>
-                <button id="btn-collapse-console-left" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="console-left-col" aria-label="Collapse Ask panel">Collapse</button>
+                <div class="btn-row">
+                  <button id="btn-restore-console-right" class="btn-sm btn-ghost" type="button" hidden>Show Progress Panel</button>
+                  <button id="btn-collapse-console-left" class="btn-sm btn-ghost" type="button" aria-expanded="true" aria-controls="console-left-col" aria-label="Collapse Ask panel">Collapse</button>
+                </div>
               </div>
               <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
                 <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Answer One Question</button>
@@ -426,7 +429,6 @@
               <div id="console-node-summary" class="muted">Hover or click any planet to inspect Zebra guides and questions.</div>
 
               <div class="btn-row">
-                <button id="btn-restore-console-right" class="btn-sm btn-ghost" type="button" hidden>Show Progress Panel</button>
                 <button id="btn-open-universe-view" class="btn-sm" type="button">Explore Full Knowledge Map →</button>
                 <button id="btn-open-report-cta" class="btn-primary btn-sm" type="button" disabled>Open Report &amp; Replies →</button>
               </div>
@@ -673,6 +675,7 @@
                   <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>
                   <option value="google_gemini">Google Gemini (Recommended)</option>
                   <option value="openai_api">OpenAI (GPT)</option>
+                  <option value="academic_custom">Academic / Custom Server (Configured Below)</option>
                 </select>
               </div>
 
@@ -764,7 +767,7 @@
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.0.2</span>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.1.0</span>
               </div>
 
               <p class="muted">

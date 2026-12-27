@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v1.0.2
+// Zebra TechDocs Assistant Controller — v1.1.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -103,7 +103,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '1.0.2';
+export const STUDIO_VERSION = '1.1.0';
 export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
 
 export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
@@ -2245,9 +2245,31 @@ export function renderSingleAnswerCardDom(
   const guideRow = cardEl.querySelector('#single-answer-guide-row') || doc.getElementById('single-answer-guide-row');
   const copyBtn = cardEl.querySelector('#btn-copy-single-reply') || doc.getElementById('btn-copy-single-reply');
 
+  const rawEntry = ledger[0] || {};
+  const isRetryNeeded = Boolean(
+    rawEntry.needsRetry ||
+    rawEntry.outcomeStatus === 'TIMED_OUT_RETRY' ||
+    row.outcomeStatus === 'TIMED_OUT_RETRY' ||
+    rawEntry.terminalReason
+  );
   if (titleEl) titleEl.textContent = sanitizeVisibleDisplayText(row.title);
-  if (badgeEl) setStatusPill(badgeEl, row.plainVerdictLabel, row.verdictTone);
-  if (bodyEl) bodyEl.textContent = sanitizeVisibleDisplayText(row.plainTakeaway);
+  if (badgeEl) {
+    if (isRetryNeeded) {
+      setStatusPill(badgeEl, 'Needs Retry', 'danger');
+    } else {
+      setStatusPill(badgeEl, row.plainVerdictLabel, row.verdictTone);
+    }
+  }
+  if (bodyEl) {
+    const advs = Array.isArray(rawEntry.linterAdvisories) ? rawEntry.linterAdvisories : [];
+    const baseBody = sanitizeVisibleDisplayText(row.plainTakeaway || rawEntry.cautiousAnswer || '');
+    if (isRetryNeeded && advs.length > 0 && !/guide check still flagged/i.test(baseBody)) {
+      const topList = advs.slice(0, 2).map((a) => `${a.severity}: ${a.title || a.ruleId}`).join(' · ');
+      bodyEl.textContent = `${baseBody} Automated check flagged ${advs.length} item${advs.length === 1 ? '' : 's'}: ${topList}.`;
+    } else {
+      bodyEl.textContent = baseBody;
+    }
+  }
 
   if (guideRow) {
     clearChildren(guideRow);
@@ -2934,18 +2956,26 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
   }
 
   const total = Number(result.counts?.total ?? result.findings?.length ?? 0);
-  const checksRun = Number(result.checksRun || 4);
+  const advisories = Array.isArray(result.advisories) ? result.advisories : [];
+  const checksRun = Number(result.checksRun || 10);
   const skipped = Array.isArray(result.skippedChecks) ? result.skippedChecks : [];
   if (pill) {
     if (result.status === 'CLEAR' || total === 0) {
-      setStatusPill(pill, `All ${checksRun} Checks Clear`, 'ok');
+      setStatusPill(
+        pill,
+        advisories.length > 0
+          ? `All ${checksRun} Checks Clear · ${advisories.length} Advisory`
+          : `All ${checksRun} Checks Clear`,
+        advisories.length > 0 ? 'info' : 'ok'
+      );
     } else {
       setStatusPill(pill, `${total} Issue${total === 1 ? '' : 's'} Flagged`, 'warn');
     }
   }
   if (meta) {
     const skipNote = skipped.length ? ` · ${skipped.length} URL/HTML check${skipped.length === 1 ? '' : 's'} skipped` : '';
-    meta.textContent = `Checked: ${sanitizeVisibleDisplayText(sourceLabel)} · ${checksRun} instant writing checks completed locally${skipNote}.`;
+    const advNote = advisories.length ? ` · ${advisories.length} Android 14+ advisory` : '';
+    meta.textContent = `Checked: ${sanitizeVisibleDisplayText(sourceLabel)} · ${checksRun} instant writing checks completed locally${skipNote}${advNote}.`;
     meta.hidden = false;
   }
   if (copyBtn) {
@@ -2956,17 +2986,23 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
   if (list) {
     clearChildren(list);
     const findings = Array.isArray(result.findings) ? result.findings : [];
-    if (!findings.length) {
+    if (!findings.length && !advisories.length) {
       list.appendChild(
         makeEl('div', 'lint-clear-box', `Pass — all ${checksRun} writing checks passed on this guide excerpt.`)
       );
     } else {
+      if (!findings.length) {
+        list.appendChild(
+          makeEl('div', 'lint-clear-box', `All ${checksRun} core checks passed. Review the advisory note below.`)
+        );
+      }
       for (const f of findings) {
         const sev = f.severity === 'HIGH' ? 'HIGH' : f.severity === 'LOW' ? 'LOW' : 'MEDIUM';
         const item = makeEl('article', 'lint-finding');
         item.dataset.severity = sev;
         const head = makeEl('div', 'lint-finding-head');
         head.appendChild(makeEl('span', 'lint-finding-title', sanitizeVisibleDisplayText(f.title || 'Flagged Item')));
+        const headRight = makeEl('div', 'btn-row');
         const sevPill = makeEl('span', '');
         const sevLabel =
           sev === 'HIGH'
@@ -2976,7 +3012,22 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
               : 'Flagged · Worth Updating';
         const sevTone = sev === 'HIGH' ? 'danger' : sev === 'LOW' ? 'info' : 'warn';
         setStatusPill(sevPill, sevLabel, sevTone);
-        head.appendChild(sevPill);
+        headRight.appendChild(sevPill);
+        const copyOneBtn = makeEl('button', 'btn-sm', 'Copy');
+        copyOneBtn.type = 'button';
+        copyOneBtn.addEventListener('click', () => {
+          const snippet = [
+            `[${sev}] ${f.title || 'Flagged Item'}`,
+            f.detail || '',
+            f.verbatimEvidence ? `Evidence: ${f.verbatimEvidence}` : '',
+            f.suggestedAction ? `Suggested edit: ${f.suggestedAction}` : '',
+          ].filter(Boolean).join('\n');
+          globalThis.navigator?.clipboard?.writeText?.(snippet).catch?.(() => {});
+          copyOneBtn.textContent = 'Copied';
+          setTimeout(() => { copyOneBtn.textContent = 'Copy'; }, 1200);
+        });
+        headRight.appendChild(copyOneBtn);
+        head.appendChild(headRight);
         item.appendChild(head);
 
         if (f.detail) {
@@ -2986,9 +3037,24 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
           item.appendChild(makeEl('blockquote', 'lint-evidence-quote', sanitizeVisibleDisplayText(f.verbatimEvidence)));
         }
         if (f.suggestedAction) {
-          item.appendChild(makeEl('p', '', `Suggested edit: ${sanitizeVisibleDisplayText(f.suggestedAction)}`));
+          const diffBox = makeEl('div', 'lint-diff-preview', `+ Suggested edit: ${sanitizeVisibleDisplayText(f.suggestedAction)}`);
+          item.appendChild(diffBox);
         }
         list.appendChild(item);
+      }
+      for (const adv of advisories) {
+        const advBox = makeEl('article', 'lint-advisory-box');
+        const head = makeEl('div', 'lint-finding-head');
+        head.appendChild(makeEl('span', 'lint-finding-title', sanitizeVisibleDisplayText(adv.title || 'Platform Advisory')));
+        const advPill = makeEl('span', '');
+        setStatusPill(advPill, 'Advisory · Android 14+', 'info');
+        head.appendChild(advPill);
+        advBox.appendChild(head);
+        if (adv.detail) advBox.appendChild(makeEl('p', 'muted', sanitizeVisibleDisplayText(adv.detail)));
+        if (adv.suggestedAction) {
+          advBox.appendChild(makeEl('div', 'lint-diff-preview', `+ ${sanitizeVisibleDisplayText(adv.suggestedAction)}`));
+        }
+        list.appendChild(advBox);
       }
     }
   }
@@ -3007,12 +3073,12 @@ async function runInstantLintOnOpenTab() {
     if (!granted) {
       if (pill) setStatusPill(pill, 'Access Needed', 'warn');
       if (meta) {
-        meta.textContent = 'Allow techdocs.zebra.com access in Chrome to scan open tabs automatically — or switch to "Paste URL / HTML / Text" above to run the 9 local checks right now.';
+        meta.textContent = 'Allow techdocs.zebra.com access in Chrome to scan open tabs automatically — or switch to "Paste URL / HTML / Text" above to run the 10 local checks right now.';
         meta.hidden = false;
       }
       if (list) {
         clearChildren(list);
-        list.appendChild(makeEl('div', 'alert-box alert-warn', 'Site access for techdocs.zebra.com was not granted yet. Click "Paste URL / HTML / Text" or try a built-in Sample Check to run all 9 offline checks immediately.'));
+        list.appendChild(makeEl('div', 'alert-box alert-warn', 'Site access for techdocs.zebra.com was not granted yet. Click "Paste URL / HTML / Text" or try a built-in Sample Check to run all 10 offline checks immediately.'));
       }
       return null;
     }
@@ -3054,6 +3120,31 @@ function runInstantLintPaste() {
   return renderInstantLintResult(result, input.title || rawUrl || 'Pasted Guide Excerpt');
 }
 
+function clearInstantLintErrorState(statusLabel, tone, titleText, detailText) {
+  state.lastLintResult = null;
+  const pill = $('instant-lint-status-pill');
+  const meta = $('instant-lint-meta');
+  const list = $('instant-lint-results');
+  const copyBtn = $('btn-copy-lint-checklist');
+  if ($('input-lint-text')) $('input-lint-text').value = '';
+  if (pill) setStatusPill(pill, statusLabel, tone);
+  if (meta) {
+    meta.textContent = detailText;
+    meta.hidden = false;
+  }
+  if (list) {
+    clearChildren(list);
+    const errCard = makeEl('div', 'lint-not-found-card');
+    errCard.appendChild(makeEl('strong', '', titleText));
+    errCard.appendChild(makeEl('p', 'muted', detailText));
+    list.appendChild(errCard);
+  }
+  if (copyBtn) {
+    copyBtn.disabled = true;
+    copyBtn.textContent = 'Copy Writer Checklist';
+  }
+}
+
 async function runInstantLintFetchUrl() {
   const meta = $('instant-lint-meta');
   const rawUrl = String($('input-lint-url')?.value || '').trim();
@@ -3061,24 +3152,15 @@ async function runInstantLintFetchUrl() {
   try {
     parsed = new URL(rawUrl);
   } catch {
-    if (meta) {
-      meta.textContent = 'Enter a valid https://techdocs.zebra.com/ page URL first.';
-      meta.hidden = false;
-    }
+    clearInstantLintErrorState('Invalid URL', 'warn', 'Invalid TechDocs address', 'Enter a valid https://techdocs.zebra.com/ page URL first.');
     return null;
   }
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'techdocs.zebra.com') {
-    if (meta) {
-      meta.textContent = 'Only https://techdocs.zebra.com/ pages can be fetched directly.';
-      meta.hidden = false;
-    }
+    clearInstantLintErrorState('Unsupported URL', 'warn', 'Only TechDocs URLs supported', 'Only https://techdocs.zebra.com/ pages can be fetched directly.');
     return null;
   }
   if (parsed.search) {
-    if (meta) {
-      meta.textContent = 'Remove query parameters from the TechDocs URL before fetching.';
-      meta.hidden = false;
-    }
+    clearInstantLintErrorState('Check URL', 'warn', 'Remove query parameters', 'Remove query parameters from the TechDocs URL before fetching.');
     return null;
   }
   const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
@@ -3099,39 +3181,32 @@ async function runInstantLintFetchUrl() {
       ...(abortController ? { signal: abortController.signal } : {}),
     });
     if (!resp.ok) {
-      if (meta) {
-        meta.textContent = `TechDocs returned HTTP ${resp.status} for that URL — check the address or paste HTML directly.`;
-        meta.hidden = false;
-      }
+      const label = resp.status === 404 ? 'Page not found (HTTP 404)' : `Fetch failed (HTTP ${resp.status})`;
+      const detail = resp.status === 404
+        ? `TechDocs returned HTTP 404 for ${parsed.href}. Previous findings were cleared — verify the page address or paste HTML directly.`
+        : `TechDocs returned HTTP ${resp.status} for that URL — previous findings were cleared. Check the address or paste HTML directly.`;
+      clearInstantLintErrorState(label, resp.status === 404 ? 'warn' : 'danger', label, detail);
       return null;
     }
     const contentLen = Number(resp.headers?.get?.('content-length') || 0);
     if (contentLen > 1500000) {
-      if (meta) {
-        meta.textContent = 'Fetched page exceeds the 1.5 MB local safety bound. Paste the relevant section instead.';
-        meta.hidden = false;
-      }
+      clearInstantLintErrorState('Page too large', 'warn', 'Page exceeds 1.5 MB limit', 'Fetched page exceeds the 1.5 MB local safety bound. Paste the relevant section instead.');
       return null;
     }
     const html = await resp.text();
     if (html.length > 1500000) {
-      if (meta) {
-        meta.textContent = 'Fetched page exceeds the 1.5 MB local safety bound. Paste the relevant section instead.';
-        meta.hidden = false;
-      }
+      clearInstantLintErrorState('Page too large', 'warn', 'Page exceeds 1.5 MB limit', 'Fetched page exceeds the 1.5 MB local safety bound. Paste the relevant section instead.');
       return null;
     }
     if ($('input-lint-text')) $('input-lint-text').value = html;
     const input = extractLintInputFromHtml(html, parsed.href, { doc: getInertParserDoc() });
     return renderInstantLintResult(lintOfficialGuideText(input), input.title || parsed.href);
   } catch (err) {
-    if (meta) {
-      meta.textContent =
-        err?.name === 'AbortError'
-          ? 'TechDocs request timed out after 15 seconds. Paste the page HTML or text directly.'
-          : 'Could not fetch that TechDocs page right now. Paste the page HTML or text directly.';
-      meta.hidden = false;
-    }
+    const detail =
+      err?.name === 'AbortError'
+        ? 'TechDocs request timed out after 15 seconds. Previous findings were cleared — paste the page HTML or text directly.'
+        : 'Could not fetch that TechDocs page right now. Previous findings were cleared — paste the page HTML or text directly.';
+    clearInstantLintErrorState(err?.name === 'AbortError' ? 'Timed Out' : 'Fetch Error', 'danger', 'Could not load TechDocs page', detail);
     return null;
   } finally {
     if (timeoutId !== null) clearTimeout(timeoutId);
@@ -3178,10 +3253,18 @@ export function renderExecutiveBriefDom(
   const isRecordedSwarmRun = Boolean(
     run?.isRecordedSwarmStudy ||
     run?.isRecordedSwarmRun ||
-    String(run?.runId || '').startsWith('swarm-run-')
+    run?.provenance === 'RECORDED_SWARM_REPLAY'
+  );
+  const isLiveSwarmRun = Boolean(
+    !isRecordedSwarmRun &&
+    !vm.isBuiltinShowcase &&
+    (run?.provenance === 'LOCAL_BROWSER_MULTI_AGENT_SWARM' || String(run?.runId || '').startsWith('swarm-run-'))
   );
   if (isRecordedSwarmRun) {
     headerBar.appendChild(makeEl('span', 'pill pill-info', 'Recorded Team Audit', doc));
+  } else if (isLiveSwarmRun) {
+    const liveStatus = run?.status === 'RUNNING' ? 'Live Run · Running' : (run?.status === 'STOPPED_BUDGET_REACHED' ? 'Live Run · Needs Retry' : 'Live Team Audit');
+    headerBar.appendChild(makeEl('span', `pill ${run?.status === 'STOPPED_BUDGET_REACHED' ? 'pill-danger' : 'pill-info'}`, liveStatus, doc));
   } else if (!vm.isBuiltinShowcase) {
     headerBar.appendChild(makeEl('span', 'pill pill-info', `Analysis ${vm.runIdShort}`, doc));
   }
@@ -3350,20 +3433,62 @@ export function renderExecutiveBriefDom(
       : []),
   ];
 
-  const cardsGrid = makeEl('div', 'exec-brief-cards report-outcome-grid', null, doc);
-  for (const card of fourCards) {
-    const btn = makeEl('button', `exec-brief-card report-outcome-card ${card.tone}`, null, doc);
+  const strip = makeEl('div', 'exec-hairline-strip', null, doc);
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', 'Summary counts');
+  const stripItems = [
+    {
+      id: 'top-recurring-patterns',
+      cls: 'is-info',
+      num: templateLineagePatternCount > 0 ? `${independentPatternCount} (+${templateLineagePatternCount})` : String(independentPatternCount),
+      label: templateLineagePatternCount > 0 ? 'Patterns (+ template)' : 'Recurring Patterns',
+      pressed: false,
+      onClick: () => {
+        const det = $('details-report-patterns');
+        if (det) det.open = true;
+        det?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      },
+    },
+    {
+      id: 'outcome-1-action',
+      cls: fixCount > 0 ? 'is-warn' : '',
+      num: vmFixes?.value ?? String(fixCount),
+      label: 'Suggested Doc Fixes',
+      pressed: state.caseFilter === 'DOCUMENTATION_REVIEW_CANDIDATE' && state.caseAnswerabilityFilter === 'ALL',
+      onClick: () => applyCrossFilter({ disposition: 'DOCUMENTATION_REVIEW_CANDIDATE', focusCases: true }),
+    },
+    {
+      id: 'outcome-2-ready',
+      cls: readyCompleteCount > 0 ? 'is-ok' : '',
+      num: readyCardValue,
+      label: 'Ready Cited Replies',
+      sub: partialCitedCount > 0 ? `+ ${partialCitedCount} partial cited` : '',
+      pressed: state.caseAnswerabilityFilter === 'COMPLETE',
+      onClick: () => applyCrossFilter({ answerability: 'COMPLETE', focusCases: true }),
+    },
+    {
+      id: timedOutCount > 0 ? 'timed-out-retry' : 'needs-device-info',
+      cls: timedOutCount > 0 ? 'is-warn' : '',
+      num: timedOutCount > 0 ? `${infoCount} / ${timedOutCount}` : String(infoCount),
+      label: timedOutCount > 0 ? 'Needs Info / Retry' : 'Needs Device Info',
+      pressed: state.caseFilter === (timedOutCount > 0 ? 'TIMED_OUT_RETRY' : 'UNRESOLVED') && state.caseAnswerabilityFilter === 'ALL',
+      onClick: () => applyCrossFilter({ disposition: timedOutCount > 0 ? 'TIMED_OUT_RETRY' : 'UNRESOLVED', focusCases: true }),
+    },
+  ];
+  for (const item of stripItems) {
+    const btn = makeEl('button', `exec-hairline-cell ${item.cls}`.trim(), null, doc);
     btn.type = 'button';
-    btn.dataset.cardId = card.id;
-    btn.setAttribute('aria-pressed', String(card.pressed));
-    btn.appendChild(makeEl('span', 'eyebrow report-outcome-eyebrow', sanitizeVisibleDisplayText(card.eyebrow), doc));
-    btn.appendChild(makeEl('span', 'exec-brief-val report-outcome-val', sanitizeVisibleDisplayText(card.value), doc));
-    btn.appendChild(makeEl('span', 'exec-brief-title report-outcome-title', sanitizeVisibleDisplayText(card.title), doc));
-    btn.appendChild(makeEl('span', 'muted report-outcome-detail', sanitizeVisibleDisplayText(card.detail), doc));
-    btn.addEventListener('click', card.onClick);
-    cardsGrid.appendChild(btn);
+    btn.dataset.cardId = item.id;
+    btn.setAttribute('aria-pressed', String(item.pressed));
+    btn.appendChild(makeEl('span', 'exec-hairline-num', sanitizeVisibleDisplayText(item.num), doc));
+    btn.appendChild(makeEl('span', 'exec-hairline-label', sanitizeVisibleDisplayText(item.label), doc));
+    if (item.sub) {
+      btn.appendChild(makeEl('span', 'exec-hairline-sub', sanitizeVisibleDisplayText(item.sub), doc));
+    }
+    btn.addEventListener('click', item.onClick);
+    strip.appendChild(btn);
   }
-  summaryEl.appendChild(cardsGrid);
+  summaryEl.appendChild(strip);
   return vm;
 }
 
@@ -4805,7 +4930,17 @@ export function renderMetricsBarDom(mb, run, doc = globalThis.document) {
     mb.textContent = 'Run: none · Status: IDLE';
     return;
   }
-  const scoutCount = run.scoutSummary?.admittedDocs?.length || 0;
+  let scoutCount = run.scoutSummary?.admittedDocs?.length || 0;
+  if (scoutCount === 0 && Array.isArray(run.caseLedger)) {
+    const uniq = new Set();
+    for (const c of run.caseLedger) {
+      for (const ev of c?.evidence || []) {
+        const u = String(ev?.url || '').split('#')[0];
+        if (u) uniq.add(u);
+      }
+    }
+    scoutCount = uniq.size;
+  }
   const rawRunId = String(run.runId || '');
   const shortRunTag = rawRunId.length >= 8 ? rawRunId.slice(-8) : rawRunId;
   const items = [
@@ -4904,7 +5039,7 @@ function renderRunHistoryOptions(selectedRunId = null) {
     !activeRun.isBuiltinShowcase &&
     (activeRun.isRecordedSwarmStudy ||
       activeRun.isRecordedSwarmRun ||
-      String(activeRun.runId || '').startsWith('swarm-run-'))
+      activeRun.provenance === 'RECORDED_SWARM_REPLAY')
   );
   if (isActiveRecorded && !state.runsList.some((r) => r.runId === activeRun.runId)) {
     const n = activeRun.caseLedger?.length || 0;
@@ -4919,12 +5054,12 @@ function renderRunHistoryOptions(selectedRunId = null) {
     if (!r?.runId || seenRunIds.has(r.runId)) continue;
     seenRunIds.add(r.runId);
     const n = r.caseLedger?.length || 0;
-    const isRec = Boolean(r.isRecordedSwarmStudy || r.isRecordedSwarmRun || String(r.runId || '').startsWith('swarm-run-'));
+    const isRec = Boolean(r.isRecordedSwarmStudy || r.isRecordedSwarmRun || r.provenance === 'RECORDED_SWARM_REPLAY');
     const rId = String(r.runId || '');
     const rTag = rId.length >= 8 ? rId.slice(-8) : rId;
     const label = isRec
       ? `Recorded Team Audit (${n} ${n === 1 ? 'Case' : 'Cases'})`
-      : `${rTag} · ${formatHumanRunStatus(r.status).label} (${n} question${n === 1 ? '' : 's'})`;
+      : `Live · ${rTag} · ${formatHumanRunStatus(r.status).label} (${n} question${n === 1 ? '' : 's'})`;
     const opt = makeEl('option', '', label);
     opt.value = r.runId;
     if (r.runId === effSelectedId) opt.selected = true;
@@ -5035,6 +5170,110 @@ function readVerifierConfigForRun(primaryCfg = state.providerConfig, primaryKey 
   }
 }
 
+export function resolveLiveSwarmBannerState(snapshot) {
+  if (!snapshot || snapshot.read_only) return null;
+  const snapStatus = String(snapshot?.anchor?.status || snapshot?.status || '').toUpperCase();
+  const snapMembers = Array.isArray(snapshot?.members) ? snapshot.members : [];
+  const hasWorkingMember = snapMembers.some(
+    (m) =>
+      m &&
+      m.phase !== 'KILLED' &&
+      m.wake_mode !== 'mentions' &&
+      m.wake_mode !== 'anything' &&
+      !m.stopped_reason &&
+      !m.paused_for_quota
+  );
+  const tasks = Array.isArray(snapshot?.plan?.tasks) ? snapshot.plan.tasks : [];
+  const totalTasks = tasks.length || 0;
+  const doneTasks = tasks.filter((t) => t?.status === 'done' || t?.status === 'completed').length;
+  const countSuffix = totalTasks > 0 ? ` (${doneTasks}/${totalTasks})` : '';
+
+  const isLiveIncomplete =
+    snapStatus === 'INCOMPLETE' ||
+    snapStatus === 'STOPPED' ||
+    Boolean(snapshot?.meta?.budgetCapReached) ||
+    snapshot?.plan?.status === 'stopped';
+  if (isLiveIncomplete) {
+    return {
+      kind: 'incomplete',
+      pillLabel: `Live Run · Incomplete (${doneTasks}/${totalTasks})`,
+      pillTone: 'danger',
+      stageLabel: 'INCOMPLETE',
+      doneTasks,
+      totalTasks,
+    };
+  }
+  if (snapStatus === 'COMPLETED') {
+    return {
+      kind: 'completed',
+      pillLabel: `Live Run · Completed${countSuffix}`,
+      pillTone: 'ok',
+      stageLabel: 'COMPLETED',
+      doneTasks,
+      totalTasks,
+    };
+  }
+  if (snapStatus === 'FAILED') {
+    return {
+      kind: 'failed',
+      pillLabel: `Live Run · Failed${countSuffix}`,
+      pillTone: 'danger',
+      stageLabel: 'FAILED',
+      doneTasks,
+      totalTasks,
+    };
+  }
+  if (snapStatus === 'CANCELLED') {
+    return {
+      kind: 'cancelled',
+      pillLabel: `Live Run · Cancelled${countSuffix}`,
+      pillTone: 'danger',
+      stageLabel: 'CANCELLED',
+      doneTasks,
+      totalTasks,
+    };
+  }
+  const isLiveActive =
+    snapStatus === 'RUNNING' ||
+    snapStatus === 'ACTIVE' ||
+    snapStatus === 'WORKING' ||
+    (hasWorkingMember && snapStatus !== 'PAUSED');
+  if (isLiveActive) {
+    return {
+      kind: 'active',
+      pillLabel: `Live Run · Running (${doneTasks}/${totalTasks})`,
+      pillTone: 'info',
+      stageLabel: 'LIVE SWARM',
+      doneTasks,
+      totalTasks,
+    };
+  }
+  return null;
+}
+
+export function resetLiveProgressForStart(
+  stepperEl,
+  sentenceEl,
+  singleAnswerCardEl,
+  sentenceText = 'Starting live check against official Zebra TechDocs…',
+  doc = globalThis.document
+) {
+  if (stepperEl && doc) {
+    renderHumanStepperDom(stepperEl, sentenceEl, null, doc);
+    const firstStep =
+      stepperEl.firstElementChild || stepperEl.children?.[0] || stepperEl.childNodes?.[0] || null;
+    if (firstStep?.dataset) {
+      firstStep.dataset.state = 'active';
+    }
+  }
+  if (sentenceEl && sentenceText) {
+    sentenceEl.textContent = sanitizeVisibleDisplayText(sentenceText);
+  }
+  if (singleAnswerCardEl) {
+    singleAnswerCardEl.hidden = true;
+  }
+}
+
 function handleSwarmSnapshotUpdate(snapshot) {
   if (state.isPageUnloading) return;
   if (snapshot) {
@@ -5048,8 +5287,43 @@ function handleSwarmSnapshotUpdate(snapshot) {
   }
   state.activeSwarmSnapshot = snapshot || null;
   updateSwarmNavBadge(snapshot || null);
-  publishLiveStatusSnapshot(snapshot || null);
-  swarmUiCtrl?.setSnapshot(snapshot || null);
+
+  // Keep topbar status pill, metrics-bar, stepper, Graph, and Reports honestly synced during & after live Swarm runs
+  const banner = resolveLiveSwarmBannerState(snapshot);
+  if (banner) {
+    const runStatusPill = $('run-status-pill');
+    if (runStatusPill) {
+      setStatusPill(runStatusPill, banner.pillLabel, banner.pillTone);
+      runStatusPill.hidden = false;
+    }
+    const mb = $('metrics-bar');
+    if (mb) {
+      const sid = String(snapshot?.anchor?.swarm_id || snapshot?.swarm_id || '');
+      const shortId = sid ? sid.slice(-8) : 'live';
+      const callCount = Number(snapshot?.meta?.llmCallsUsed ?? snapshot?.meta?.executionSpans?.length ?? 0);
+      mb.textContent = `Run: ${shortId} · Stage: ${banner.stageLabel} · AI Calls: ${callCount} · Steps: ${banner.doneTasks}/${banner.totalTasks}`;
+    }
+    if (
+      banner.kind === 'active' &&
+      (!state.activeRun || state.activeRun.isBuiltinShowcase || state.activeRun.status !== 'RUNNING')
+    ) {
+      const stepNote =
+        banner.totalTasks > 0
+          ? `Live run in progress (${banner.doneTasks}/${banner.totalTasks} tasks complete)…`
+          : 'Starting live check against official Zebra TechDocs…';
+      resetLiveProgressForStart($('human-stepper'), $('live-progress-sentence'), $('single-answer-card'), stepNote);
+    }
+    try {
+      updateUniverseGraphs();
+    } catch {}
+  }
+
+  try {
+    publishLiveStatusSnapshot(snapshot || null);
+  } catch {}
+  try {
+    swarmUiCtrl?.setSnapshot(snapshot || null);
+  } catch {}
 }
 
 function ensureLiveSwarmRuntime() {
@@ -5176,6 +5450,11 @@ async function applyRunToUi(run) {
     setWorkbenchFeedback(
       `Analysis complete (${run.caseLedger?.length || 0} question${(run.caseLedger?.length || 0) === 1 ? '' : 's'} checked). Open Report & Replies or explore the Knowledge Map.`,
       'ok'
+    );
+  } else if (!isShowcase && (run.status === 'STOPPED_BUDGET_REACHED' || run.status === 'FAILED')) {
+    setWorkbenchFeedback(
+      'Run stopped before finishing all AI checks. Review any automated guide findings below or retry with a higher call budget.',
+      'danger'
     );
   }
 
@@ -5447,6 +5726,12 @@ async function handleActiveTabCtaClick() {
         if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
         if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
         if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
+        resetLiveProgressForStart(
+          $('human-stepper'),
+          $('live-progress-sentence'),
+          $('single-answer-card'),
+          'Analyzing your open forum post against official Zebra guides…'
+        );
         setWorkbenchFeedback('Analyzing your open forum post against official Zebra guides…', 'ok');
 
         try {
@@ -5469,7 +5754,7 @@ async function handleActiveTabCtaClick() {
             budget: {
               maxCases: 1,
               maxGateIterations: Number($('input-max-iter')?.value) || 1,
-              maxModelCalls: 18,
+              maxModelCalls: 30,
             },
             allowRepeatRuns: true,
             autoScoutTechDocs: true,
@@ -5541,7 +5826,20 @@ async function handleRunQuickTriageClick() {
     if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
     if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
     if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
+    resetLiveProgressForStart(
+      $('human-stepper'),
+      $('live-progress-sentence'),
+      $('single-answer-card'),
+      'Searching official Zebra TechDocs and drafting a verified answer…'
+    );
     setWorkbenchFeedback('Searching official Zebra TechDocs and drafting a verified answer…', 'ok');
+    if ($('run-status-pill')) {
+      setStatusPill($('run-status-pill'), 'Live Run · Starting…', 'info');
+      $('run-status-pill').hidden = false;
+    }
+    if ($('metrics-bar')) {
+      $('metrics-bar').textContent = 'Run: live · Stage: STARTING · AI Calls: 0/30';
+    }
 
     try {
       const selectedEngine = $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm');
@@ -5564,7 +5862,7 @@ async function handleRunQuickTriageClick() {
         budget: {
           maxCases: 1,
           maxGateIterations: Math.max(1, Number($('input-max-iter')?.value) || 1),
-          maxModelCalls: 18,
+          maxModelCalls: 30,
         },
         allowRepeatRuns: true,
         autoScoutTechDocs: true,
@@ -6503,8 +6801,15 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   $('select-provider-preset')?.addEventListener('change', () => {
     state.dirtyBeforeHydration.provider = true;
     state.providerProbedOk = null;
+    const chosenVal = $('select-provider-preset').value;
+    if (chosenVal === 'academic_custom') {
+      if ($('details-custom-endpoint')) $('details-custom-endpoint').open = true;
+      updateTopbarProviderPill();
+      swarmUiCtrl?.refreshMeta?.();
+      return;
+    }
     if ($('select-academic-preset')) $('select-academic-preset').value = '';
-    const preset = PROVIDER_PRESETS[$('select-provider-preset').value];
+    const preset = PROVIDER_PRESETS[chosenVal];
     if (preset) {
       if ($('input-base-url')) $('input-base-url').value = preset.baseUrl;
       if ($('input-model-id')) $('input-model-id').value = preset.isOfflineMode ? '' : preset.defaultModel;
@@ -6534,6 +6839,9 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     const academicId = resolveProviderPresetId($('select-academic-preset')?.value || '');
     const preset = PROVIDER_PRESETS[academicId];
     if (preset) {
+      if ($('select-provider-preset') && [...($('select-provider-preset').options || [])].some((o) => o.value === 'academic_custom')) {
+        $('select-provider-preset').value = 'academic_custom';
+      }
       if ($('input-base-url')) $('input-base-url').value = preset.baseUrl;
       if ($('input-model-id')) $('input-model-id').value = preset.defaultModel;
       clearFieldInvalid('input-base-url', 'err-base-url');
@@ -6980,6 +7288,12 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
       if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
       if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
+      resetLiveProgressForStart(
+        $('human-stepper'),
+        $('live-progress-sentence'),
+        $('single-answer-card'),
+        'Starting live analysis against official Zebra guides…'
+      );
       setWorkbenchFeedback('Starting analysis against official Zebra guides…', 'ok');
 
       const selectedEngine = $('select-audit-engine')?.value === 'pipeline' ? 'pipeline' : (state.activeEngine || 'swarm');
@@ -7669,7 +7983,8 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     const pid = state.providerConfig.presetId || DEFAULT_UI_PRESET_ID;
     const isPrimary = pid === 'no_ai_key' || pid === 'google_gemini' || pid === 'openai_api';
     if ($('select-provider-preset')) {
-      $('select-provider-preset').value = isPrimary ? pid : 'no_ai_key';
+      const hasAcadOpt = [...($('select-provider-preset').options || [])].some((o) => o.value === 'academic_custom');
+      $('select-provider-preset').value = isPrimary ? pid : (hasAcadOpt ? 'academic_custom' : 'no_ai_key');
     }
     if ($('select-academic-preset')) {
       const uiAcademicVal = pid === 'custom_openai' ? 'custom_openai' : (isPrimary ? '' : (state.providerConfig.requiresTlsTrustNote ? 'academic_https' : 'academic_http'));

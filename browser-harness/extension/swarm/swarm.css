@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.0.2 */
+/* Zebra TechDocs Assistant v1.1.0 */
 /* Swarm Workbench, Knowledge Universe, Display/Filters Popovers & Executive Brief Print Styles
  * Wave-12 Sunlit Paper / Forest Ink / optional Midnight Ink tokens.
  * Unboxed flat-surface hierarchy: <= 15 literal `1px solid` rules, <= 2 scroll containers,
@@ -2572,4 +2572,41 @@
   .swarm-helper-pill { font-size: 0.8rem; }
 
   .swarm-modal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+
+  .swarm-handoff-chip > summary {
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--brand, #002fa7);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--brand-soft, #ebf0fc);
+  }
+  .swarm-handoff-chip-body {
+    padding: 8px 6px 2px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .swarm-routine-toggle {
+    align-self: flex-start;
+    margin-block-end: 6px;
+    font-size: 0.8rem;
+  }
+
+  /* Fix clipped detail box in Knowledge Universe SVG inspector */
+  .ku-insp-notes,
+  .ku-rule-note,
+  .ku-insp-wrap,
+  .swarm-graph-inspector {
+    overflow: visible;
+    block-size: auto;
+    min-block-size: 0;
+  }
+
+  /* Remove redundant Hide Chat button on narrow mobile screens where Swarm | Chat switcher is active */
+  @media (max-width: 720px) {
+    #swarm-btn-toggle-split {
+      display: none;
+    }
+  }
 }

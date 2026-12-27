@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.0.2
+// Zebra TechDocs Assistant v1.1.0
 // 1:1 Docked Resizable Conversation | Swarm Split Workbench (Overview | Board | Members | Graph).
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="",
 // zero ASCII arrows in UI strings, zero dev hostnames, full ARIA & MockDOM safety.
@@ -292,8 +292,9 @@ const SWARM_ENUM_DISPLAY = Object.freeze([
   [/\btemplate-lineage\s+spread\b/gi, 'shared source template'],
   [/\bHTTP\s+200\s+edition-bound\b/gi, 'exact edition verified'],
   [/(^|[\s(])#(\d{1,5})(?=[\s).,;:!?]|$)/g, '$1'],
+  [/\b(?:ADHOC-\d+-)([0-9a-f]{4})[0-9a-f]{2,12}\b/gi, (_m, shortHex) => `Case ${String(shortHex).toUpperCase()}`],
   [/\b(?:ADHOC-real-|ADHOC-sample-|ADHOC-DW15-|ADHOC-DW-LIVE-|SHOW-)[A-Za-z0-9_-]+/gi, 'TechDocs API check'],
-  [/\bF-[0-9a-f]{6,16}\b/gi, 'forum question'],
+  [/\bF-([0-9a-f]{4})[0-9a-f]{2,12}\b/gi, (_m, shortHex) => `Case ${String(shortHex).toUpperCase()}`],
   [/\[done\]\s*Wave\s+[A-Z0-9]+\s+complete\s*[—–-]\s*/gi, 'Batch complete — '],
   [/\[done\]\s*/gi, ''],
   [/\bWave\s+[A-Z0-9]+\b/gi, 'Audit batch'],
@@ -1140,36 +1141,38 @@ export function computeMentionGraphEdges(messages, members, upToSeq, snapshot = 
     return a.name.localeCompare(b.name, undefined, { numeric: true });
   });
 
-  // Clean layered topological layout (Coordinator top → Workers middle → Verifiers & Checks bottom)
+  // Clean layered topological columns (Coordinator → Checks → Workers → Verifiers & Writer)
   const coordNodes = nodes.filter((n) => n.isCoordinator || n.name === 'user');
-  const verifierNodes = nodes.filter((n) => !n.isCoordinator && n.name !== 'user' && (/^verifier/i.test(n.name) || n.name === 'writer'));
   const checkNodes = nodes.filter((n) => !n.isCoordinator && n.name !== 'user' && isAutomatedCheckMember(n));
+  const verifierNodes = nodes.filter((n) => !n.isCoordinator && n.name !== 'user' && (/^verifier/i.test(n.name) || n.name === 'writer'));
   const workerNodes = nodes.filter((n) => !n.isCoordinator && n.name !== 'user' && !verifierNodes.includes(n) && !checkNodes.includes(n));
 
-  const placeRow = (list, yPos, viewW, stepX = 148) => {
+  const placeColumn = (list, xPos, viewH, stepY = 58) => {
     if (!list.length) return;
-    const perRow = Math.min(list.length, Math.max(1, Math.floor((viewW - 120) / stepX)));
+    const totalH = (list.length - 1) * stepY;
+    const startY = Math.max(56, Math.round(viewH / 2 - totalH / 2));
     list.forEach((n, idx) => {
-      const rowIdx = Math.floor(idx / perRow);
-      const colIdx = idx % perRow;
-      const inThisRow = Math.min(perRow, list.length - rowIdx * perRow);
-      const rowW = (inThisRow - 1) * stepX;
-      n.x = Math.round(viewW / 2 - rowW / 2 + colIdx * stepX);
-      n.y = Math.round(yPos + rowIdx * 68);
+      n.x = Math.round(xPos);
+      n.y = Math.round(startY + idx * stepY);
     });
   };
 
-  const maxRowItems = Math.max(1, coordNodes.length, Math.min(6, workerNodes.length), verifierNodes.length + checkNodes.length);
-  const viewWidth = Math.max(760, maxRowItems * 150 + 120);
-  const workerRows = Math.max(1, Math.ceil(workerNodes.length / Math.max(1, Math.floor((viewWidth - 120) / 148))));
-  const topY = 66;
-  const workerStartY = 166;
-  const bottomY = workerStartY + workerRows * 76 + 34;
-  const viewHeight = Math.max(420, bottomY + 100);
+  const maxCol = Math.max(1, coordNodes.length, checkNodes.length, Math.min(8, Math.ceil(workerNodes.length / 2)), verifierNodes.length);
+  const workerCols = workerNodes.length > 8 ? 2 : 1;
+  const viewWidth = Math.max(920, workerCols > 1 ? 1060 : 880);
+  const viewHeight = Math.max(460, maxCol * 60 + 110);
 
-  placeRow(coordNodes, topY, viewWidth, 180);
-  placeRow(workerNodes, workerStartY, viewWidth, 148);
-  placeRow([...verifierNodes, ...checkNodes], bottomY, viewWidth, 148);
+  placeColumn(coordNodes, 100, viewHeight, 72);
+  placeColumn(checkNodes, 290, viewHeight, 72);
+  if (workerCols === 2) {
+    const half = Math.ceil(workerNodes.length / 2);
+    placeColumn(workerNodes.slice(0, half), 490, viewHeight, 56);
+    placeColumn(workerNodes.slice(half), 680, viewHeight, 56);
+    placeColumn(verifierNodes, 890, viewHeight, 68);
+  } else {
+    placeColumn(workerNodes, 510, viewHeight, 58);
+    placeColumn(verifierNodes, 740, viewHeight, 68);
+  }
 
   const edges = [...edgeMap.values()].sort((a, b) => b.weight - a.weight || b.lastSeq - a.lastSeq);
   return { nodes, edges, activePost, viewBox: { width: viewWidth, height: viewHeight } };
@@ -1208,7 +1211,12 @@ function appendTokenizedMessageBody(container, text, { raw = false, onMentionCli
           rawSpan.setAttribute('data-raw-evidence', 'true');
           parent.appendChild(rawSpan);
         } else {
-          const cleanChunk = formatSwarmDisplayText(plainChunk, { raw: false });
+          const leadSpace = /^\s/.test(plainChunk) ? ' ' : '';
+          const trailSpace = /\s$/.test(plainChunk) ? ' ' : '';
+          const innerClean = formatSwarmDisplayText(plainChunk, { raw: false });
+          const cleanChunk = innerClean
+            ? `${leadSpace}${innerClean}${trailSpace}`
+            : (leadSpace || trailSpace ? ' ' : '');
           if (cleanChunk) parent.appendChild(doc.createTextNode(cleanChunk));
         }
       }
@@ -1265,7 +1273,9 @@ function appendTokenizedMessageBody(container, text, { raw = false, onMentionCli
         rawSpan.setAttribute('data-raw-evidence', 'true');
         parent.appendChild(rawSpan);
       } else {
-        const cleanTail = formatSwarmDisplayText(tail, { raw: false });
+        const leadSpace = /^\s/.test(tail) ? ' ' : '';
+        const innerTail = formatSwarmDisplayText(tail, { raw: false });
+        const cleanTail = innerTail ? `${leadSpace}${innerTail}` : (leadSpace ? ' ' : '');
         if (cleanTail) parent.appendChild(doc.createTextNode(cleanTail));
       }
     }
@@ -3114,8 +3124,17 @@ export function createSwarmUiController({
     if (refs.devModeBtn) refs.devModeBtn.setAttribute('aria-pressed', String(uiState.devMode));
 
     const liveMemberCount = members.filter((m) => (uiState.showWatchdog || !isWatchdogMember(m)) && deriveMemberState(m, uiState.snapshot) !== 'killed').length;
-    if (refs.tabCounts.board) refs.tabCounts.board.textContent = String(messages.length);
-    if (refs.tabCounts.members) refs.tabCounts.members.textContent = String(liveMemberCount);
+    const hiddenWatchdogCount = !uiState.showWatchdog
+      ? members.filter((m) => isWatchdogMember(m) && deriveMemberState(m, uiState.snapshot) !== 'killed').length
+      : 0;
+    const visibleBoardCount = getVisibleBoardMessages(messages, members, normalizeChannelRegistry(uiState.snapshot, messages)).length;
+    const hiddenBoardCount = Math.max(0, messages.length - visibleBoardCount);
+    if (refs.tabCounts.board) {
+      refs.tabCounts.board.textContent = hiddenBoardCount > 0 ? `${visibleBoardCount} (+${hiddenBoardCount})` : String(messages.length);
+    }
+    if (refs.tabCounts.members) {
+      refs.tabCounts.members.textContent = hiddenWatchdogCount > 0 ? `${liveMemberCount} (+${hiddenWatchdogCount} check)` : String(liveMemberCount);
+    }
 
     // Clear quota_pause banner when any member is paused on rate limit
     if (refs.quotaAlert) {
@@ -3188,36 +3207,46 @@ export function createSwarmUiController({
       refs.feedbackEl.hidden = true;
     }
 
-    // Actionable #intake errors (Grant Site Access / Capture Active Tab)
+    // Actionable #intake errors (only show Grant Site Access for permission errors, NEVER for HTTP 404!)
     const scoutErrors = Array.isArray(uiState.snapshot?.meta?.scoutErrors) ? uiState.snapshot.meta.scoutErrors : [];
     clearChildren(refs.intakeAlert);
     if (scoutErrors.length > 0) {
       refs.intakeAlert.hidden = false;
       const firstErr = scoutErrors[0];
+      const errMsg = String(firstErr?.message || firstErr?.errorType || 'Source page could not be fetched directly.');
+      const isHttp404 = /\b404\b|not\s+found/i.test(errMsg) || Number(firstErr?.status) === 404;
       refs.intakeAlert.appendChild(
         makeEl('strong', '', `${scoutErrors.length} intake fetch issue${scoutErrors.length === 1 ? '' : 's'}`, doc)
       );
       refs.intakeAlert.appendChild(
-        makeEl('span', '', formatSwarmDisplayText(firstErr?.message || firstErr?.errorType || 'Source page could not be fetched directly.', { raw: uiState.raw }), doc)
+        makeEl(
+          'span',
+          '',
+          isHttp404
+            ? `Page not found (HTTP 404): ${formatSwarmDisplayText(errMsg, { raw: uiState.raw })}`
+            : formatSwarmDisplayText(errMsg, { raw: uiState.raw }),
+          doc
+        )
       );
-      const actRow = makeEl('div', 'btn-row', null, doc);
-      const grantBtn = makeEl('button', 'btn-primary btn-sm', 'Grant Site Access', doc);
-      grantBtn.id = 'swarm-intake-grant-access';
-      grantBtn.type = 'button';
-      grantBtn.addEventListener('click', () => {
-        // Call synchronously inside click handler for MV3 user-gesture permission grant!
-        const origins = ['https://techdocs.zebra.com/*', 'https://developer.zebra.com/*'];
-        onRequestSiteAccess?.(origins);
-      });
-      actRow.appendChild(grantBtn);
-      const captureBtn = makeEl('button', 'btn-sm', 'Capture Active Tab', doc);
-      captureBtn.id = 'swarm-intake-capture-tab';
-      captureBtn.type = 'button';
-      captureBtn.addEventListener('click', () => {
-        onCaptureActiveTab?.(firstErr?.url || '');
-      });
-      actRow.appendChild(captureBtn);
-      refs.intakeAlert.appendChild(actRow);
+      if (!isHttp404) {
+        const actRow = makeEl('div', 'btn-row', null, doc);
+        const grantBtn = makeEl('button', 'btn-primary btn-sm', 'Grant Site Access', doc);
+        grantBtn.id = 'swarm-intake-grant-access';
+        grantBtn.type = 'button';
+        grantBtn.addEventListener('click', () => {
+          const origins = ['https://techdocs.zebra.com/*', 'https://developer.zebra.com/*'];
+          onRequestSiteAccess?.(origins);
+        });
+        actRow.appendChild(grantBtn);
+        const captureBtn = makeEl('button', 'btn-sm', 'Capture Active Tab', doc);
+        captureBtn.id = 'swarm-intake-capture-tab';
+        captureBtn.type = 'button';
+        captureBtn.addEventListener('click', () => {
+          onCaptureActiveTab?.(firstErr?.url || '');
+        });
+        actRow.appendChild(captureBtn);
+        refs.intakeAlert.appendChild(actRow);
+      }
     } else {
       refs.intakeAlert.hidden = true;
     }
@@ -3346,19 +3375,43 @@ export function createSwarmUiController({
         const convoDisplay = isUser || isDm
           ? String(m.text || '')
           : resolveMessageDisplayText(m, { raw: false, devMode: false });
-        appendTokenizedMessageBody(body, convoDisplay, {
-          raw: false,
-          doc,
-          diff: m.diff || (m.originalExcerpt && m.proposedWording ? { originalExcerpt: m.originalExcerpt, proposedWording: m.proposedWording } : null),
-          onMentionClick: (tok) => {
-            if (!tok.startsWith('@#')) {
-              uiState.memberFilter = tok.slice(1).toLowerCase() === 'all' ? 'all' : tok.slice(1).toLowerCase();
-              uiState.activeTab = 'board';
-              uiState.sidePanelOpen = true;
-              patchAll();
-            }
-          },
-        });
+        const isLongSummary = !isUser && !isDm && (convoDisplay.length > 260 || /^Batch\s+Summary:/i.test(convoDisplay));
+        if (isLongSummary) {
+          const det = makeEl('details', 'swarm-handoff-chip', null, doc);
+          const firstLine = convoDisplay.split(/\n/)[0].replace(/^Batch\s+Summary:\s*/i, '');
+          const chipLabel = firstLine.length > 78 ? `${firstLine.slice(0, 76).trim()}…` : firstLine;
+          det.appendChild(makeEl('summary', '', chipLabel || 'Batch Summary · click to expand', doc));
+          const expandedBody = makeEl('div', 'swarm-handoff-chip-body', null, doc);
+          appendTokenizedMessageBody(expandedBody, convoDisplay, {
+            raw: false,
+            doc,
+            diff: m.diff || (m.originalExcerpt && m.proposedWording ? { originalExcerpt: m.originalExcerpt, proposedWording: m.proposedWording } : null),
+            onMentionClick: (tok) => {
+              if (!tok.startsWith('@#')) {
+                uiState.memberFilter = tok.slice(1).toLowerCase() === 'all' ? 'all' : tok.slice(1).toLowerCase();
+                uiState.activeTab = 'board';
+                uiState.sidePanelOpen = true;
+                patchAll();
+              }
+            },
+          });
+          det.appendChild(expandedBody);
+          body.appendChild(det);
+        } else {
+          appendTokenizedMessageBody(body, convoDisplay, {
+            raw: false,
+            doc,
+            diff: m.diff || (m.originalExcerpt && m.proposedWording ? { originalExcerpt: m.originalExcerpt, proposedWording: m.proposedWording } : null),
+            onMentionClick: (tok) => {
+              if (!tok.startsWith('@#')) {
+                uiState.memberFilter = tok.slice(1).toLowerCase() === 'all' ? 'all' : tok.slice(1).toLowerCase();
+                uiState.activeTab = 'board';
+                uiState.sidePanelOpen = true;
+                patchAll();
+              }
+            },
+          });
+        }
         card.appendChild(body);
         refs.convoStream.appendChild(card);
       }
@@ -4496,6 +4549,10 @@ export function createSwarmUiController({
     } else if (msg.isAutomatedCheck === true || isAutomatedCheckMember(senderMember || msg.agent)) {
       senderGroup.appendChild(makeEl('span', 'swarm-check-pill', 'Automated Check', doc));
     }
+    const rawMsgCheck = String(msg.summaryText || msg.text || '');
+    if (/\b8-rule\b/i.test(rawMsgCheck)) {
+      senderGroup.appendChild(makeEl('span', 'pill', 'v1.0.0 8-rule trace (→ 10 in v1.1.0)', doc));
+    }
     head.appendChild(senderGroup);
 
     const rightMeta = makeEl('div', 'swarm-post-sender-group', null, doc);
@@ -4664,7 +4721,30 @@ export function createSwarmUiController({
     }
     if (emptyEl) emptyEl.remove?.();
 
-    const desiredSeqs = new Set(visibleMessages.map((m) => Number(m.seq)));
+    const isRoutineHeartbeat = (m) => {
+      if (uiState.devMode || uiState.raw || uiState.searchQuery.trim() || uiState.memberFilter !== 'all' || uiState.channelFilter !== 'all') return false;
+      const t = String(m?.summaryText || m?.text || '');
+      return /^(?:Started automatic progress health check|Started automated official guide search|Intake complete:|Docs lint complete:|Started cross-question writing pattern check)/i.test(t.trim());
+    };
+    const routineMsgs = visibleMessages.filter(isRoutineHeartbeat);
+    const substantiveMsgs = visibleMessages.filter((m) => !isRoutineHeartbeat(m));
+    let routineToggleNode = feed.querySelector?.('.swarm-routine-toggle') || null;
+    if (routineMsgs.length > 0 && uiState.showRoutinePosts !== true) {
+      if (!routineToggleNode) {
+        routineToggleNode = makeEl('button', 'swarm-routine-toggle btn-sm btn-ghost', '', doc);
+        routineToggleNode.type = 'button';
+        routineToggleNode.addEventListener('click', () => {
+          uiState.showRoutinePosts = true;
+          patchBoardFeed(getCurrentMessages(), getCurrentMembers(), normalizeChannelRegistry(uiState.snapshot, getCurrentMessages()));
+        });
+      }
+      routineToggleNode.textContent = `Show routine status updates (${routineMsgs.length})`;
+    } else if (routineToggleNode) {
+      routineToggleNode.remove?.();
+      routineToggleNode = null;
+    }
+
+    const desiredSeqs = new Set((uiState.showRoutinePosts ? visibleMessages : substantiveMsgs).map((m) => Number(m.seq)));
     // Remove obsolete keyed article nodes
     for (const [seq, rec] of [...boardFeedNodes.entries()]) {
       if (!desiredSeqs.has(seq)) {
@@ -4684,8 +4764,9 @@ export function createSwarmUiController({
 
     // Build ordered desired node sequence and reconcile in-place preserving untouched article DOM nodes!
     const orderedNodes = [];
+    if (routineToggleNode) orderedNodes.push(routineToggleNode);
     let insertedUnread = false;
-    for (const msg of visibleMessages) {
+    for (const msg of (uiState.showRoutinePosts ? visibleMessages : substantiveMsgs)) {
       const seqNum = Number(msg.seq);
       if (!insertedUnread && unreadAfterSeq !== null && seqNum > unreadAfterSeq) {
         if (!boardUnreadNode) {

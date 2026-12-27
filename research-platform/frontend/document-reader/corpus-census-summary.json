@@ -6,7 +6,7 @@
   "tierLegend": {
     "core54": "Core 54 (Deep Audited — human-reviewed evidence packets; 0 Zebra-approved edits)",
     "existingOtherMcSw": "Existing Corpus-v2 Non-Core (Pilot 50 / Title 107 / Targeted 7 / Harness 7 — AI pattern overlay only; original dispositions preserved in corpus-v2.json)",
-    "ai_census": "Full-Scope AI Screening (not manually reviewed by Zebra)"
+    "ai_census": "Pass-2 AI-Screened (14 clean draft replies; automated screening, NOT human- or Zebra-verified)"
   },
   "funnel": {
     "baselineCaptureFunnel": {
@@ -124,7 +124,9 @@
     "localTechDocsTotalQueued": 3603,
     "hygieneAuditDowngrades": 4,
     "hygieneScopeExclusions": 12,
-    "cleanAiReplyDrafts": 14
+    "cleanAiReplyDrafts": 14,
+    "cleanAiReplyDraftsLabel": "Pass-2 AI-Screened (14)",
+    "aiReplyVerificationStatus": "pass2_ai_screened_not_human_verified"
   },
   "productPatternMatrix": {
     "totalInScope": 599,
@@ -170,7 +172,8 @@
         "outcomes": {
           "candidate_edit": 12,
           "keep_guide": 7,
-          "needs_evidence": 168
+          "needs_evidence": 168,
+          "draft_note_fix": 0
         }
       },
       {
@@ -196,7 +199,8 @@
         "outcomes": {
           "candidate_edit": 11,
           "keep_guide": 11,
-          "needs_evidence": 115
+          "needs_evidence": 115,
+          "draft_note_fix": 0
         }
       },
       {
@@ -222,7 +226,8 @@
         "outcomes": {
           "candidate_edit": 6,
           "keep_guide": 2,
-          "needs_evidence": 57
+          "needs_evidence": 57,
+          "draft_note_fix": 0
         }
       },
       {
@@ -246,7 +251,8 @@
           "insufficient_info": 66.2
         },
         "outcomes": {
-          "candidate_edit": 5,
+          "candidate_edit": 4,
+          "draft_note_fix": 1,
           "keep_guide": 1,
           "needs_evidence": 59
         }
@@ -274,7 +280,8 @@
         "outcomes": {
           "candidate_edit": 2,
           "keep_guide": 5,
-          "needs_evidence": 30
+          "needs_evidence": 30,
+          "draft_note_fix": 0
         }
       },
       {
@@ -300,7 +307,8 @@
         "outcomes": {
           "candidate_edit": 2,
           "keep_guide": 2,
-          "needs_evidence": 14
+          "needs_evidence": 14,
+          "draft_note_fix": 0
         }
       },
       {
@@ -326,7 +334,8 @@
         "outcomes": {
           "candidate_edit": 0,
           "keep_guide": 3,
-          "needs_evidence": 87
+          "needs_evidence": 87,
+          "draft_note_fix": 0
         }
       }
     ]
@@ -401,8 +410,12 @@
   "outcomeBreakdown": {
     "core54": {
       "candidate_edit": {
-        "count": 32,
-        "pct": 59.3
+        "count": 31,
+        "pct": 57.4
+      },
+      "draft_note_fix": {
+        "count": 1,
+        "pct": 1.9
       },
       "keep_guide": {
         "count": 14,
@@ -455,8 +468,12 @@
     },
     "fullInScopeCombined": {
       "candidate_edit": {
-        "count": 38,
-        "pct": 6.3
+        "count": 37,
+        "pct": 6.2
+      },
+      "draft_note_fix": {
+        "count": 1,
+        "pct": 0.2
       },
       "keep_guide": {
         "count": 31,

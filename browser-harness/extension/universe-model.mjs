@@ -175,10 +175,11 @@ export function formatHumanRunStatus(status) {
       return { label: 'Paused', tone: 'warn' };
     case 'COMPLETED_PENDING_HUMAN_REVIEW':
       return { label: 'Review Ready', tone: 'ok' };
+    case 'STOPPED_BUDGET_REACHED':
+      return { label: 'Needs Retry · Incomplete', tone: 'danger' };
     case 'FAILED':
     case 'INTERRUPTED_NEEDS_DECISION':
     case 'STOPPED_INSUFFICIENT_EVIDENCE':
-    case 'STOPPED_BUDGET_REACHED':
     case 'CANCELLED':
       return { label: 'Needs Attention', tone: 'danger' };
     default:
@@ -203,7 +204,9 @@ const DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\bADHOC-real-dw-softscan\b/gi, 'DataWedge soft scan trigger'],
   [/\bADHOC-real-ehs-links\b/gi, 'Enterprise Home Screen link removal'],
   [/\bADHOC-real-eb-btnbar1\b/gi, 'Enterprise Browser ButtonBar'],
+  [/\b(?:ADHOC-\d+-)([0-9a-f]{4})[0-9a-f]{2,12}\b/gi, (_m, shortHex) => `Case ${String(shortHex).toUpperCase()}`],
   [/\bADHOC-real-[A-Za-z0-9_-]+\b/gi, 'Single Question'],
+  [/\bF-([0-9a-f]{4})[0-9a-f]{2,12}\b/gi, (_m, shortHex) => `Case ${String(shortHex).toUpperCase()}`],
   [/\bNuget\b/g, 'NuGet'],
   [/\bGetScanStat\b/g, 'GetScannerStatus'],
   // Internal Swarm tool & RPC names
@@ -541,15 +544,31 @@ const GENERIC_GUIDE_HEADINGS = new Set([
   'details',
 ]);
 
+const PROTECTED_COMPOUND_WORDS = Object.freeze([
+  'DataWedge',
+  'StageNow',
+  'OEMConfig',
+  'LinkOS',
+  'WebView',
+  'JavaScript',
+]);
+
 function splitMashedAndCamelTokens(raw) {
   let out = String(raw || '');
   for (const [slug, label] of Object.entries(MASHED_SLUG_LABELS)) {
     out = out.replace(new RegExp(`\\b${slug}\\b`, 'gi'), label);
   }
+  const saved = [];
+  for (const word of PROTECTED_COMPOUND_WORDS) {
+    out = out.replace(new RegExp(`\\b${word}\\b`, 'g'), (match) => {
+      const idx = saved.push(match) - 1;
+      return `\uE010${idx}\uE011`;
+    });
+  }
   out = out
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
-  return out;
+  return out.replace(/\uE010(\d+)\uE011/g, (_m, idx) => saved[Number(idx)] ?? '');
 }
 
 function stripTrailingStopWords(text) {

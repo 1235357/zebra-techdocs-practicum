@@ -211,11 +211,13 @@ const SWARM_DISPLAY_SANITIZE_RULES = Object.freeze([
   [/\bADHOC-real-dw-softscan\b/gi, 'DataWedge soft scan trigger'],
   [/\bADHOC-real-ehs-links\b/gi, 'Enterprise Home Screen link removal'],
   [/\bADHOC-real-eb-btnbar1\b/gi, 'Enterprise Browser ButtonBar'],
+  [/\b(?:ADHOC-\d+-)([0-9a-f]{4})[0-9a-f]{2,12}\b/gi, (_m, shortHex) => `Case ${String(shortHex).toUpperCase()}`],
   [/\bADHOC-real-[A-Za-z0-9_-]+\b/gi, 'Single Question'],
   [/\bF-32d21ab0ec1d\b/gi, 'Enterprise Browser CC600 scanner'],
   [/\bF-58f41d1f1568\b/gi, 'DataWedge Pause/Resume power button'],
   [/\bF-74344283a861\b/gi, 'DataWedge keystroke output setup'],
   [/\bF-4793bb1b8c64\b/gi, 'DataWedge Angular/Ionic profile intent'],
+  [/\bF-([0-9a-f]{4})[0-9a-f]{2,12}\b/gi, (_m, shortHex) => `Case ${String(shortHex).toUpperCase()}`],
   [/\blist_doc_sections\b/gi, 'guide section list'],
   [/\bsearch_doc_sections\b/gi, 'guide section search'],
   [/\bread_doc_section\b/gi, 'guide section reader'],
@@ -301,14 +303,19 @@ export function sanitizeVisibleDisplayText(rawText, { raw = false } = {}) {
   const input = String(rawText ?? '');
   if (!input) return '';
   if (raw === true) return input;
-  let out = input;
+  const preserved = [];
+  let out = input.replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`]+`|https?:\/\/[^\s<>()"']+|Fork(?:ed)?\s+from\s+#\d+)/gi, (tok) => {
+    const idx = preserved.push(tok) - 1;
+    return `\uE000URL${idx}\uE001`;
+  });
   for (const [pattern, replacement] of SWARM_DISPLAY_SANITIZE_RULES) {
     out = out.replace(pattern, replacement);
   }
-  return out
+  out = out
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+  return out.replace(/\uE000URL(\d+)\uE001/g, (_m, i) => preserved[Number(i)] || '');
 }
 
 function buildPlainMessageSummary(msg) {
@@ -326,7 +333,7 @@ function buildPlainMessageSummary(msg) {
       return 'Started automated official guide search and version check.';
     }
     if (target === 'docs') {
-      return 'Started automated 9-rule official documentation check.';
+      return 'Started automated 10-rule official documentation check.';
     }
     if (target === 'patterns') {
       return 'Started cross-question writing pattern check.';
