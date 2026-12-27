@@ -35,7 +35,7 @@ class ReaderTests(unittest.TestCase):
   conf={'VERCEL_ENV':'production','VERCEL_PROJECT_PRODUCTION_URL':PUBLIC_HOST,'VERCEL_GIT_COMMIT_REF':'main'}
   with TestClient(create_vercel_app(conf)) as c:
    home=c.get('/')
-   self.assertIn('href="/document-reader/project-shift.html"',home.text)
+   self.assertNotIn('href="/document-reader/project-shift.html"',home.text)
    for name,mime in [('project-shift.html','text/html'),('project-shift.css','text/css'),('project-shift-comparison.svg','image/svg+xml')]:
     resp=c.get('/document-reader/'+name)
     self.assertEqual(resp.status_code,200)
