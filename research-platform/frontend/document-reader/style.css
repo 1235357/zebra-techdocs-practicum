@@ -2051,6 +2051,9 @@ dialog.portal-modal::backdrop {
 .toast.is-visible { opacity: 1; transform: translateY(0); }
 
 /* ==================== Legacy #reader-workspace (#doc=...) ==================== */
+body:has(#reader-workspace:not([hidden])) .portal-footer {
+  display: none;
+}
 .workspace {
   width: min(56rem, 92vw);
   margin: 2rem auto 4rem;
