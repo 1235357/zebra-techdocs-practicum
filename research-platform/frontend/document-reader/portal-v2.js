@@ -1782,7 +1782,7 @@
       prodSel.addEventListener('change', function () { explorerState.product = prodSel.value; renderCasesResults(corpus, resultsHost, metaLine); });
 
       if (explorerState.cohorts.aiCensus && !Array.isArray(censusRows)) {
-        root.appendChild(el('p', { className: 'muted-note', text: censusRowsError ? ('Unable to load AI-screened rows (' + censusRowsError + ').') : 'Loading 457 AI-screened threads…' }));
+        root.appendChild(el('p', { className: 'muted-note', text: censusRowsError ? ('Unable to load AI-screened rows (' + censusRowsError + ').') : 'Loading 1,214 AI-screened threads…' }));
       }
       root.appendChild(metaLine);
       root.appendChild(resultsHost);
