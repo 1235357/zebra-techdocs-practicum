@@ -2403,7 +2403,7 @@ function buildInitialSemanticPlan(swarmId, title, goal, concurrency, maxTurnsPer
   const now = new Date().toISOString();
   const tasks = [
     { id: 'intake-scout', thread: 'intake', owner: 'scout', title: 'Collect & verify public sources', status: 'pending', updatedAt: now },
-    { id: 'intake-docs', thread: 'intake', owner: 'docs', title: 'Run 8-rule docs linter advisories', status: 'pending', updatedAt: now },
+    { id: 'intake-docs', thread: 'intake', owner: 'docs', title: 'Run 9-rule docs linter advisories', status: 'pending', updatedAt: now },
     { id: 'synth-writer', thread: 'synthesize', owner: 'writer', title: 'Draft grounded doc edits', status: 'pending', updatedAt: now },
     { id: 'synth-patterns', thread: 'synthesize', owner: 'patterns', title: 'Synthesize root-cause patterns', status: 'pending', updatedAt: now },
   ];

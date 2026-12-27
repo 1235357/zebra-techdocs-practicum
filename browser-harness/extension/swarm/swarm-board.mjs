@@ -326,7 +326,7 @@ function buildPlainMessageSummary(msg) {
       return 'Started automated official guide search and version check.';
     }
     if (target === 'docs') {
-      return 'Started automated 8-rule official documentation check.';
+      return 'Started automated 9-rule official documentation check.';
     }
     if (target === 'patterns') {
       return 'Started cross-question writing pattern check.';

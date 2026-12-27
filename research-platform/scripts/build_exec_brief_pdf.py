@@ -927,7 +927,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 
       <div class="callout" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0; padding:5pt 7.5pt;">
         <div class="kicker" style="color:var(--violet);">Optional Reusable Browser Assistant (Deliverable 2 · v1.0.2)</div>
-        <p style="font-size:6.5pt; line-height:1.28;"><strong>$0/mo · Zero database · Human sign-off.</strong> Runs locally w/ Zebra’s own Gemini/OpenAI key (~$0.01–$0.05 / 10 single Q&amp;As). Separate <strong>{swarm['curatedCases']}-case pilot</strong> (0 HTTP 4xx/5xx): flagged <strong>10 suggested doc fixes ({swarm['verifiedDrafts']} drafts)</strong>, left <strong>{swarm['noChangeControls']} clear guides untouched</strong>, held <strong>{swarm['needsDeviceInfo']} for device info</strong>, and flagged <strong>{swarm['timedOutRetry']} timeouts for retry</strong> (10+5+3+2=20).</p>
+        <p style="font-size:6.5pt; line-height:1.28;"><strong>$0/mo · Zero database · 9 offline checks ($0 key).</strong> Catches raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers &amp; 5/5 broken live DW 15 APIs offline. Optional Gemini/OpenAI key (~$0.01–$0.05/10 Q&amp;As). Separate <strong>{swarm['curatedCases']}-case pilot</strong>: <strong>10 doc fixes ({swarm['verifiedDrafts']} drafts)</strong>, <strong>{swarm['noChangeControls']} clear</strong>, <strong>{swarm['needsDeviceInfo']} info</strong>, <strong>{swarm['timedOutRetry']} timeouts</strong>.</p>
       </div>
     </div>
 

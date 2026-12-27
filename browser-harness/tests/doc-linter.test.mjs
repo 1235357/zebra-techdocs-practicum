@@ -340,3 +340,24 @@ test('LINT_SAMPLE_GUIDES and formatLintReportMarkdown produce plain-English zero
   assert.match(clearMd, /All 9 checks clear/);
   assertZeroBannedJargon(clearMd, 'clear checklist');
 });
+
+test('Rule 8c catches Return Values "string array" prose vs ArrayList<Bundle> sample code without false-positiving clean guides', () => {
+  const enumRes = lintOfficialGuideText({
+    url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/enumeratescanners/',
+    title: 'Enumerate Scanners',
+    bodyText: 'Return Values: The list of scanners is returned as a string array inside RESULT_ENUMERATE_SCANNERS.',
+    codeSnippets: ['ArrayList<Bundle> scannerList = (ArrayList<Bundle>) intent.getSerializableExtra("com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS");'],
+  });
+  assert.equal(enumRes.checksRun, 9);
+  assert.ok(
+    enumRes.findings.some((f) => f.ruleId === 'type-declaration-mismatch' && f.severity === 'HIGH'),
+    'Rule 8c must flag string array prose vs ArrayList<Bundle> sample code'
+  );
+  const cleanRes = lintOfficialGuideText({
+    url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/getactiveprofile/',
+    title: 'Get Active Profile',
+    bodyText: 'Return Values: Returns the active profile name as a String extra.',
+    codeSnippets: ['String activeProfile = intent.getStringExtra("com.symbol.datawedge.api.RESULT_GET_ACTIVE_PROFILE");'],
+  });
+  assert.equal(cleanRes.counts.high, 0, 'Clean Get Active Profile guide must stay CLEAR');
+});

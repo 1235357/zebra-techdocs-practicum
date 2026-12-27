@@ -2997,14 +2997,22 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
 
 async function runInstantLintOnOpenTab() {
   const meta = $('instant-lint-meta');
+  const list = $('instant-lint-results');
+  const pill = $('instant-lint-status-pill');
   const card = $('instant-lint-card');
   if (card) card.hidden = false;
+  if (pill) setStatusPill(pill, 'Checking tab…', 'neutral');
   try {
     const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
     if (!granted) {
+      if (pill) setStatusPill(pill, 'Access Needed', 'warn');
       if (meta) {
-        meta.textContent = 'Site access for techdocs.zebra.com was not granted. Paste guide text or choose a sample check.';
+        meta.textContent = 'Allow techdocs.zebra.com access in Chrome to scan open tabs automatically — or switch to "Paste URL / HTML / Text" above to run the 9 local checks right now.';
         meta.hidden = false;
+      }
+      if (list) {
+        clearChildren(list);
+        list.appendChild(makeEl('div', 'alert-box alert-warn', 'Site access for techdocs.zebra.com was not granted yet. Click "Paste URL / HTML / Text" or try a built-in Sample Check to run all 9 offline checks immediately.'));
       }
       return null;
     }
@@ -3013,9 +3021,15 @@ async function runInstantLintOnOpenTab() {
     const result = lintOfficialGuideText(extracted);
     return renderInstantLintResult(result, extracted.title || captured.title || 'Open TechDocs Tab');
   } catch (err) {
+    if (pill) setStatusPill(pill, 'No TechDocs Tab', 'warn');
+    const msg = err?.message || 'Open a https://techdocs.zebra.com/ guide tab first, or switch to "Paste URL / HTML / Text" to check pasted guide content offline.';
     if (meta) {
-      meta.textContent = err?.message || 'No open Zebra TechDocs tab was detected right now. Paste guide text or try a sample.';
+      meta.textContent = msg;
       meta.hidden = false;
+    }
+    if (list) {
+      clearChildren(list);
+      list.appendChild(makeEl('div', 'alert-box alert-warn', msg));
     }
     return null;
   }

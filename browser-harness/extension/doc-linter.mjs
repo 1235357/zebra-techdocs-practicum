@@ -852,6 +852,20 @@ export function lintOfficialGuideText({
         }
       }
     }
+    // 8c: prose describes "returned as a string array" while sample code reads ArrayList<Bundle> / getParcelableArrayListExtra
+    const strArrProse = proseOnly.match(/\breturned\s+as\s+a\s+string\s+array\b/i);
+    const parcelableCode = codeText.match(/\bArrayList<\s*Bundle\s*>|\bgetParcelableArrayListExtra\b/);
+    if (strArrProse && parcelableCode && !seenTypeIssues.has('8c|string-array-vs-bundle-list')) {
+      seenTypeIssues.add('8c|string-array-vs-bundle-list');
+      pushFinding(
+        'type-declaration-mismatch',
+        'HIGH',
+        'Return Values prose says "string array" while sample code reads ArrayList<Bundle>',
+        'The prose states the result is returned as a string array, whereas the sample code reads an ArrayList<Bundle>.',
+        `Prose: "${strArrProse[0]}" vs code sample: "${parcelableCode[0]}"`,
+        'Confirm the runtime container type with engineering and align the Return Values description and field types with the sample code.'
+      );
+    }
   }
 
   const high = findings.filter((f) => f.severity === 'HIGH').length;

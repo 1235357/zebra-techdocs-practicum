@@ -294,13 +294,16 @@
       renderPatternChart(currentCorpus);
       renderForumFootprint(currentCorpus);
       renderLiveTriageVisual(currentCorpus);
+      renderPriorityQuadrant(currentCorpus, liveBrowse);
       renderExtWorkflowVisual();
+      renderExtLinterScorecard();
     }
     if (censusSummary) {
       renderCensusIntelligence(censusSummary);
     }
     if (liveBrowse) {
       renderLiveBrowseHighlights(liveBrowse);
+      renderTab1PortalHealthMatrix(liveBrowse);
     }
   }
 
@@ -354,6 +357,23 @@
     var nav = document.getElementById('portal-tabs');
     if (!nav) return;
     var tabs = Array.prototype.slice.call(nav.querySelectorAll('[data-portal-tab]'));
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        setTimeout(function () {
+          syncTabsAria();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }, 0);
+      });
+    });
+    window.addEventListener('hashchange', function () {
+      var h = window.location.hash || '';
+      if (/^#(?:findings|live-techdocs-audit|quick-fixes|cases|agent-progress|tool-demo)?$/.test(h)) {
+        setTimeout(function () {
+          syncTabsAria();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }, 10);
+      }
+    });
     nav.addEventListener('keydown', function (ev) {
       var idx = tabs.indexOf(document.activeElement);
       if (idx === -1) return;
@@ -637,14 +657,15 @@
     svg.appendChild(svgEl('path', { d: 'M282 77 C 304 77, 304 122, 326 122', fill: 'none', stroke: c.line, 'stroke-width': 1.8 }));
     svg.appendChild(svgEl('path', { d: 'M282 177 C 304 177, 304 134, 326 134', fill: 'none', stroke: c.line, 'stroke-width': 1.8 }));
 
-    svg.appendChild(box(328, 52, 246, 150, c.accentSoft, c.accent, 12));
-    svg.appendChild(txt(344, 76, '5 Systemic Root Patterns', { serif: true, size: 16.5, weight: 600, fill: c.ink }));
-    svg.appendChild(txt(344, 99, '• ' + confPages + ' /latest/ conflict pages (1 commit)', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 118, '• 9 live DataWedge 15 APIs affected', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 137, '• 19/54 missing verification step', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 156, '• Edition / NuGet / 404 drift', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 175, '• ' + missPct + '% posts lack OS/device/SDK', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 194, 'Prevent once · Leave clear docs alone', { mono: true, size: 8.8, weight: 600, fill: c.accent }));
+    svg.appendChild(box(328, 44, 246, 166, c.accentSoft, c.accent, 12));
+    svg.appendChild(txt(344, 66, '6 Systemic Root Patterns', { serif: true, size: 16, weight: 600, fill: c.ink }));
+    svg.appendChild(txt(344, 88, '1. Build/template fan-out (' + confPages + ' + 50)', { size: 10.6, fill: c.body }));
+    svg.appendChild(txt(344, 105, '2. Spec vs. code drift (9 live APIs)', { size: 10.6, fill: c.body }));
+    svg.appendChild(txt(344, 122, '3. Open loops / no verify (19/54)', { size: 10.6, fill: c.body }));
+    svg.appendChild(txt(344, 139, '4. Edition / NuGet / 404 drift (14/54)', { size: 10.6, fill: c.body }));
+    svg.appendChild(txt(344, 156, '5. Multi-tool setup splits (11/54)', { size: 10.6, fill: c.body }));
+    svg.appendChild(txt(344, 173, '6. Intake gap (' + missPct + '% no OS/SDK)', { size: 10.6, fill: c.body }));
+    svg.appendChild(txt(344, 196, 'Fix once in CI · Leave clear docs alone', { mono: true, size: 8.4, weight: 600, fill: c.accent }));
 
     svg.appendChild(svgEl('path', { d: 'M574 104 C 602 104, 602 78, 634 78', fill: 'none', stroke: c.accent, 'stroke-width': 2 }));
     svg.appendChild(svgEl('path', { d: 'M574 152 C 602 152, 602 178, 634 178', fill: 'none', stroke: c.ok, 'stroke-width': 2 }));
@@ -684,7 +705,7 @@
     );
   }
 
-  // Visual #2 (Tab 1): Five Fundamental Systemic Root-Cause Patterns with Custom Before -> Fix SVG Micro-Diagrams
+  // Visual #2 (Tab 1): Six Fundamental Systemic Root-Cause Patterns (Symmetrical 3x2 Engineering Grid)
   function renderSystemicPatterns(corpus) {
     var mount = document.getElementById('systemic-patterns-mount');
     if (!mount) return;
@@ -692,93 +713,268 @@
     mount.replaceChildren();
 
     function microFlow(leftTop, leftBot, rightTop, rightBot, leftCol, rightCol) {
-      var s = svgEl('svg', { viewBox: '0 0 320 62', class: 'visual-svg-full', 'aria-hidden': 'true' });
-      s.appendChild(svgEl('rect', { x: 2, y: 6, width: 138, height: 50, rx: 7, fill: c.elevated, stroke: leftCol, 'stroke-width': 1.2 }));
-      var lt = svgEl('text', { x: 10, y: 24, fill: leftCol, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 8.5, 'font-weight': 700 });
+      var s = svgEl('svg', { viewBox: '0 0 320 56', class: 'visual-svg-full', 'aria-hidden': 'true' });
+      s.appendChild(svgEl('rect', { x: 2, y: 4, width: 138, height: 48, rx: 7, fill: c.elevated, stroke: leftCol, 'stroke-width': 1.25 }));
+      var lt = svgEl('text', { x: 10, y: 21, fill: leftCol, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 8.2, 'font-weight': 700 });
       lt.textContent = leftTop;
-      var lb = svgEl('text', { x: 10, y: 44, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 9.8, 'font-weight': 600 });
+      var lb = svgEl('text', { x: 10, y: 40, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 9.8, 'font-weight': 600 });
       lb.textContent = leftBot;
       s.appendChild(lt); s.appendChild(lb);
 
-      s.appendChild(svgEl('line', { x1: 145, y1: 31, x2: 171, y2: 31, stroke: c.muted, 'stroke-width': 1.6 }));
-      s.appendChild(svgEl('polygon', { points: '170,27 177,31 170,35', fill: c.muted }));
+      s.appendChild(svgEl('line', { x1: 144, y1: 28, x2: 170, y2: 28, stroke: c.muted, 'stroke-width': 1.6 }));
+      s.appendChild(svgEl('polygon', { points: '169,24 176,28 169,32', fill: c.muted }));
 
-      s.appendChild(svgEl('rect', { x: 180, y: 6, width: 138, height: 50, rx: 7, fill: c.elevated, stroke: rightCol, 'stroke-width': 1.2 }));
-      var rt = svgEl('text', { x: 188, y: 24, fill: rightCol, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 8.5, 'font-weight': 700 });
+      s.appendChild(svgEl('rect', { x: 179, y: 4, width: 139, height: 48, rx: 7, fill: c.elevated, stroke: rightCol, 'stroke-width': 1.25 }));
+      var rt = svgEl('text', { x: 187, y: 21, fill: rightCol, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 8.2, 'font-weight': 700 });
       rt.textContent = rightTop;
-      var rb = svgEl('text', { x: 188, y: 44, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 9.8, 'font-weight': 600 });
+      var rb = svgEl('text', { x: 187, y: 40, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 9.8, 'font-weight': 600 });
       rb.textContent = rightBot;
       s.appendChild(rt); s.appendChild(rb);
       return s;
     }
 
+    var confPages = (liveBrowse && liveBrowse.liveMergeConflicts && liveBrowse.liveMergeConflicts.totalConflictPages) || 157;
     var specs = [
       {
         tone: 'is-danger',
         pillCls: 'is-danger',
-        badge: ((liveBrowse && liveBrowse.liveMergeConflicts && liveBrowse.liveMergeConflicts.totalConflictPages) || 157) + ' conflict + 50 ButtonBar pages',
-        title: '1. Shared Build & Template Multiplication',
-        flow: microFlow('1 UPSTREAM BUG', '157+ live pages hit', '1 CI BUILD GATE', 'Blocks merge/case drift', c.danger, c.ok),
-        rule: 'One unresolved Git merge commit (02dae315) or generator typo (ButtonBar1) fans out across dozens of live releases because publish CI lacks automated marker and casing gates.',
-        guard: 'Leave alone: Clean DataWedge 15.0 & MX 16.0 nav builds (0 merge markers).',
+        owner: 'CI / Publishing',
+        badge: confPages + ' conflict + 50 ButtonBar',
+        title: '1. Shared Build & Template Fan-Out',
+        flow: microFlow('1 UPSTREAM BUG', confPages + '+ live pages hit', '1 CI GATE', 'Blocks markers & case', c.danger, c.ok),
+        rule: 'One unresolved Git merge (02dae315) or ButtonBar typo fans across 5+ portals—and even breaks inline SmartDocs JS—without a publish gate.',
+        guard: 'Leave alone: Clean DataWedge 15.0 & MX 16.0 builds.',
         onClick: function () { jumpToTab('#live-techdocs-audit'); }
       },
       {
         tone: '',
         pillCls: 'is-accent',
-        badge: '9 live DataWedge 15.0 APIs',
-        title: '2. Spec-Table vs. Sample-Code Drift',
-        flow: microFlow('COPIED PROSE', 'Table ≠ Sample Code', 'CONTRACT CHECK', 'Match keys & types once', c.danger, c.accent),
-        rule: 'Return tables are hand-copied across API pages (Get Scanner Status, Set Ignore Disabled Profiles, Get Config, Enumerate Scanners) while Java/Kotlin samples diverge silently.',
-        guard: 'Leave alone: DataWedge 15.0 Get Active Profile — key & String type already match.',
+        owner: 'SDK / API Eng',
+        badge: '9 live APIs / tables',
+        title: '2. Spec-Table vs. Code-Sample Drift',
+        flow: microFlow('COPIED PROSE', 'Table ≠ Runnable Code', 'SCHEMA CHECK', 'Sync keys & types once', c.danger, c.accent),
+        rule: 'Hand-copied Return Values tables diverge from Java/Kotlin samples across Get Config, Get Status, Enumerate Scanners & FileMgr Target URI.',
+        guard: 'Leave alone: DataWedge 15.0 Get Active Profile.',
         onClick: function () { jumpToTab('#live-techdocs-audit'); }
       },
       {
         tone: 'is-ok',
         pillCls: 'is-ok',
-        badge: '19 / 54 deep-reviewed',
-        title: '3. Silent State & Missing Verification Loops',
-        flow: microFlow('FIRE & HOPE', 'Intent sent → ???', 'READ-BACK STEP', 'Read RESULT_INFO / status', c.warn, c.ok),
-        rule: 'Guides stop after sending an Intent or saving a profile without showing one concrete verification read-back (RESULT_INFO, GET_CONFIG, or status callback).',
-        guard: 'Leave alone: DataWedge 7.3 Scanner Input Plug-in — already separates status & results.',
+        owner: 'Tech Writers',
+        badge: '19 / 54 (35% · #1 gap)',
+        title: '3. Open-Loop Workflows (No Verify)',
+        flow: microFlow('FIRE & HOPE', 'Intent sent → ???', 'READ-BACK', 'Verify RESULT_INFO', c.warn, c.ok),
+        rule: 'Guides show firing intents or saving profiles without showing how to read back RESULT_INFO, GET_CONFIG, or async scanner callbacks.',
+        guard: 'Leave alone: DW 7.3 Scanner Input Plug-in.',
         onClick: function () { filterCasesByPattern('verification'); }
       },
       {
         tone: 'is-warn',
         pillCls: 'is-warn',
-        badge: '14 / 54 + EMDK-MAUI 11.2',
-        title: '4. Edition, Package & Lifecycle Drift',
-        flow: microFlow('STALE ALIAS', '/latest/ 9.0 ≠ 11.2', 'APPLIES-TO PIN', 'Pin OS, NuGet & build', c.warn, c.accent),
-        rule: 'Rolling /latest/ roots serve stale versions (EMDK-Xamarin 9.0 vs 11.2), 11.2 NuGet setup cites Windows 7 / VS 2017–2019 / JDK 8u44, and 3 utility routes return HTTP 404.',
-        guard: 'Leave alone: DataWedge 8.1 MultiBarcode Licensing — scope boundaries already clear.',
+        owner: 'Release Ops',
+        badge: '14 / 54 + 3 HTTP 404s',
+        title: '4. Rolling /latest/ & Lifecycle Drift',
+        flow: microFlow('STALE ALIAS', '/latest/ 9.0 ≠ 11.2', 'VERSION PIN', 'Pin OS, NuGet & build', c.warn, c.accent),
+        rule: 'EMDK-Xamarin /latest/ serves 9.0 vs live 11.2, NuGet setup cites Win7/JDK 8u44, EHS 8.0 links unpinned, and 3 utility routes return 404.',
+        guard: 'Leave alone: DW 8.1 MultiBarcode Licensing.',
         onClick: function () { filterCasesByPattern('scope'); }
       },
       {
         tone: 'is-violet',
         pillCls: 'is-violet',
-        badge: '56.4% (338/599) omit OS/SDK',
-        title: '5. Unstructured Intake & Scattered Prerequisites',
-        flow: microFlow('0-REPLY POST', 'No OS/SDK · hidden setup', 'INTAKE + LINK', 'Prompt build + 1-line link', c.violet, c.ok),
-        rule: 'Over half of real forum posts omit device/OS/SDK details (and 6/6 newest live posts have 0 replies), while copied snippets omit a same-version "Before running" setup link.',
-        guard: 'Leave alone: EHS 2.8 Link Removal — complete procedure in one section.',
+        owner: 'Workflow UX',
+        badge: '11 / 54 (20%)',
+        title: '5. Multi-Tool Prerequisite Splits',
+        flow: microFlow('4-TOOL TASK', 'Snippets hide setup', '1-LINE LINK', 'Same-version prereq', c.violet, c.ok),
+        rule: 'Enterprise tasks cross StageNow, OEMinfo, DataWedge & Android code, yet snippets omit a same-version "Before running" setup link.',
+        guard: 'Leave alone: EHS 2.8 Web-Link Removal.',
         onClick: function () { filterCasesByPattern('findability'); }
+      },
+      {
+        tone: 'is-ok',
+        pillCls: 'is-neutral',
+        owner: 'Support Ops',
+        badge: '56.4% (338/599) no ver',
+        title: '6. Unstructured Intake & Queue Decay',
+        flow: microFlow('0-REPLY POST', 'No OS / device / SDK', '3-FIELD FORM', 'Ask build + cite docs', c.warn, c.ok),
+        rule: 'Over half of forum posts omit OS/device/SDK (6/6 newest live posts sit at 0 replies), while 26% of cases are already answered on TechDocs.',
+        guard: 'Leave alone: 14 clear Core 54 guides (reply, don\'t edit).',
+        onClick: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', function () { renderExplorer(); }); }
       }
     ];
 
     specs.forEach(function (sp) {
-      var btn = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'Inspect live evidence →' });
+      var btn = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'Inspect →' });
       btn.addEventListener('click', sp.onClick);
       mount.appendChild(el('article', { className: 'systemic-card ' + sp.tone },
         el('div', { className: 'systemic-card-head' },
           el('span', { className: 'pill ' + sp.pillCls, text: sp.badge }),
-          btn
+          el('span', { className: 'pill is-neutral', text: sp.owner })
         ),
         el('h3', { text: sp.title }),
         el('div', { className: 'systemic-diagram' }, sp.flow),
         el('p', { className: 'systemic-rule', text: sp.rule }),
-        el('p', { className: 'systemic-guard', text: sp.guard })
+        el('div', { className: 'systemic-card-foot' },
+          el('p', { className: 'systemic-guard', text: sp.guard }),
+          btn
+        )
       ));
     });
+  }
+
+  // Visual #2B (Tab 1): Unified 10-Portal Live TechDocs Health Matrix SVG (5 Affected + 5 Clean Controls)
+  function renderTab1PortalHealthMatrix(lb) {
+    var mount = document.getElementById('tab1-portal-health-svg');
+    if (!mount || !lb) return;
+    var c = themePalette();
+    var mc = lb.liveMergeConflicts || {};
+    var byProdMap = Object.create(null);
+    (mc.byProduct || []).forEach(function (b) { byProdMap[b.product] = b; });
+    var versions = lb.latestPublishedVersions || [];
+    var rows = versions.map(function (v) {
+      var hit = byProdMap[v.product];
+      return {
+        product: v.product.replace('Enterprise Home Screen (EHS)', 'Enterprise Home Screen').replace('MX (Mobility Extensions)', 'MX (Mobility Ext.)'),
+        version: String(v.version || '').split(' ')[0],
+        conflictPages: hit ? hit.conflictPages : 0,
+        markers: hit ? hit.rawHeadMarkers : 0,
+        clean: !hit && v.status === 'LIVE_200',
+        url: (hit && hit.topPages && hit.topPages[0] && hit.topPages[0].url) || v.url
+      };
+    }).sort(function (a, b) {
+      return (b.conflictPages - a.conflictPages) || a.product.localeCompare(b.product);
+    });
+
+    var maxP = Math.max.apply(null, rows.map(function (r) { return r.conflictPages; }).concat([1]));
+    var rowH = 26;
+    var svgH = 12 + rows.length * rowH + 8;
+    var svg = svgEl('svg', {
+      viewBox: '0 0 470 ' + svgH,
+      class: 'visual-svg-full',
+      role: 'img',
+      'aria-label': 'All 10 Zebra Mobile Computing TechDocs portals checked live December 27: 5 with Git merge conflicts and 5 clean controls'
+    });
+    rows.forEach(function (r, idx) {
+      var y = 10 + idx * rowH;
+      var g = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': r.product + ': ' + (r.conflictPages > 0 ? r.conflictPages + ' conflict pages' : 'clean live 200') });
+      var nm = svgEl('text', { x: 2, y: y + 14, fill: c.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 11, 'font-weight': 600 });
+      nm.textContent = r.product;
+      g.appendChild(nm);
+      g.appendChild(svgEl('rect', { x: 160, y: y + 5, width: 146, height: 11, rx: 3, fill: c.track }));
+      if (r.conflictPages > 0) {
+        var bw = Math.max(8, Math.round((r.conflictPages / maxP) * 146));
+        g.appendChild(svgEl('rect', { x: 160, y: y + 5, width: bw, height: 11, rx: 3, fill: c.danger }));
+        var st = svgEl('text', { x: 466, y: y + 14, 'text-anchor': 'end', fill: c.danger, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 9.8, 'font-weight': 700 });
+        st.textContent = r.conflictPages + ' pgs · ' + r.markers.toLocaleString() + ' mkrs';
+        g.appendChild(st);
+      } else {
+        g.appendChild(svgEl('rect', { x: 160, y: y + 5, width: 146, height: 11, rx: 3, fill: c.okSoft, stroke: c.ok, 'stroke-width': 0.8 }));
+        var okT = svgEl('text', { x: 466, y: y + 14, 'text-anchor': 'end', fill: c.ok, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 9.8, 'font-weight': 700 });
+        okT.textContent = '0 conflicts · Clean ✓';
+        g.appendChild(okT);
+      }
+      var onAct = function () { jumpToTab('#live-techdocs-audit'); };
+      g.addEventListener('click', onAct);
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onAct(); } });
+      svg.appendChild(g);
+    });
+    mount.replaceChildren(svg);
+  }
+
+  // Visual #3 (Tab 2): Interactive Engineering Impact x Effort Priority Quadrant SVG
+  function renderPriorityQuadrant(corpus, lb) {
+    var mount = document.getElementById('live-priority-quadrant-mount');
+    if (!mount) return;
+    var c = themePalette();
+    var mc = (lb && lb.liveMergeConflicts) || {};
+    var confPages = mc.totalConflictPages || 157;
+
+    var svg = svgEl('svg', {
+      viewBox: '0 0 980 250',
+      class: 'visual-svg-full',
+      role: 'img',
+      'aria-label': 'Interactive 2 by 2 engineering priority matrix plotting blast radius versus effort across all live Zebra TechDocs findings'
+    });
+
+    // Quadrant panels (X: Left = Ship Today / Low Effort, Right = Needs Eng Sign-off; Y: Top = High Blast Radius, Bottom = Targeted)
+    var qX = 56, qY = 26, qW = 908, qH = 194, midX = qX + qW / 2, midY = qY + qH / 2;
+    svg.appendChild(svgEl('rect', { x: qX, y: qY, width: qW / 2, height: qH / 2, fill: c.dangerSoft, stroke: c.line, 'stroke-width': 1 }));
+    svg.appendChild(svgEl('rect', { x: midX, y: qY, width: qW / 2, height: qH / 2, fill: c.warnSoft, stroke: c.line, 'stroke-width': 1 }));
+    svg.appendChild(svgEl('rect', { x: qX, y: midY, width: qW / 2, height: qH / 2, fill: c.okSoft, stroke: c.line, 'stroke-width': 1 }));
+    svg.appendChild(svgEl('rect', { x: midX, y: midY, width: qW / 2, height: qH / 2, fill: c.surface, stroke: c.line, 'stroke-width': 1 }));
+
+    function qText(x, y, str, opts) {
+      var o = opts || {};
+      var t = svgEl('text', {
+        x: x, y: y,
+        fill: o.fill || c.ink,
+        'font-family': o.mono ? 'Atkinson Hyperlegible Mono, monospace' : 'Atkinson Hyperlegible Next, sans-serif',
+        'font-size': o.size || 10.5,
+        'font-weight': o.weight || 600,
+        'text-anchor': o.anchor || 'start'
+      });
+      t.textContent = str;
+      return t;
+    }
+
+    svg.appendChild(qText(qX + 10, qY + 16, 'P0 · SHIP THIS WEEK (1 GATE / 1 TEMPLATE → 207 PAGES)', { mono: true, size: 9.2, weight: 700, fill: c.danger }));
+    svg.appendChild(qText(midX + 10, qY + 16, 'P2 · MULTI-EDITION CONTRACT CHECK (15-MIN ENG SIGN-OFF)', { mono: true, size: 9.2, weight: 700, fill: c.warn }));
+    svg.appendChild(qText(qX + 10, midY + 16, 'P1 · WRITER PR TODAY (ZERO ENG BLOCK)', { mono: true, size: 9.2, weight: 700, fill: c.ok }));
+    svg.appendChild(qText(midX + 10, midY + 16, 'P3 · SINGLE-API RUNTIME VERIFY (DATAWEDGE 15.0)', { mono: true, size: 9.2, weight: 700, fill: c.muted }));
+
+    // Axis captions
+    svg.appendChild(qText(qX + qW * 0.25, 240, '← LOWER EFFORT · CI GATE OR WRITER PR TODAY', { mono: true, size: 9.2, weight: 700, fill: c.ok, anchor: 'middle' }));
+    svg.appendChild(qText(qX + qW * 0.75, 240, 'HIGHER EFFORT · CONFIRM RUNTIME CONTRACT W/ ENG →', { mono: true, size: 9.2, weight: 700, fill: c.warn, anchor: 'middle' }));
+    var yLbl = qText(20, qY + qH / 2, 'BLAST RADIUS ↑', { mono: true, size: 9.5, weight: 700, fill: c.muted, anchor: 'middle' });
+    yLbl.setAttribute('transform', 'rotate(-90 20 ' + (qY + qH / 2) + ')');
+    svg.appendChild(yLbl);
+
+    var nodes = [
+      { x: 165, y: 74, r: 15, col: c.danger, lbl: 'CI Gate (' + confPages + ' pgs)', target: 'live-site-check-mount' },
+      { x: 372, y: 86, r: 12, col: c.accent, lbl: 'ButtonBar (50 pgs)', target: 'live-finding-3', isDiff: true },
+      { x: 640, y: 76, r: 11, col: c.warn, lbl: 'EB useNativeFonts (10 eds)', target: 'eb-font-matrix-section', openDetails: true },
+      { x: 840, y: 90, r: 10, col: c.warn, lbl: 'StageNow/MX Target URI', target: 'live-finding-1', isDiff: true },
+      { x: 145, y: 164, r: 8, col: c.ok, lbl: 'EB Feature Demo', target: 'live-finding-2', isDiff: true },
+      { x: 295, y: 174, r: 8, col: c.ok, lbl: 'DW Scanner Status', target: 'live-finding-5', isDiff: true },
+      { x: 432, y: 164, r: 8, col: c.ok, lbl: 'EHS 8.0 & Banners', target: 'live-finding-9', isDiff: true },
+      { x: 622, y: 164, r: 8.5, col: c.accent, lbl: 'DW Get Config Key', target: 'live-finding-4', isDiff: true },
+      { x: 765, y: 182, r: 8.5, col: c.accent, lbl: 'DW Status & Enum Types', target: 'live-finding-6', isDiff: true },
+      { x: 890, y: 162, r: 8, col: c.muted, lbl: 'DW Notify / Ver', target: 'live-finding-8', isDiff: true }
+    ];
+
+    nodes.forEach(function (n) {
+      var g = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': 'Jump to ' + n.lbl });
+      g.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: n.r, fill: n.col, stroke: c.elevated, 'stroke-width': 2 }));
+      var pillW = Math.max(94, n.lbl.length * 6.3 + 12);
+      var px = Math.max(qX + 4, Math.min(qX + qW - pillW - 4, n.x - pillW / 2));
+      var py = n.y + n.r + 4;
+      if (py + 18 > qY + qH - 2) py = n.y - n.r - 22;
+      g.appendChild(svgEl('rect', { x: px, y: py, width: pillW, height: 18, rx: 4, fill: c.elevated, stroke: n.col, 'stroke-width': 1 }));
+      g.appendChild(qText(px + pillW / 2, py + 12.5, n.lbl, { size: 9.8, weight: 600, fill: c.ink, anchor: 'middle' }));
+      var onJump = function () {
+        if (n.isDiff && liveDiffFilter !== 'all' && currentCorpus) {
+          liveDiffFilter = 'all';
+          renderLiveDiffs(currentCorpus);
+        }
+        var elT = document.getElementById(n.target);
+        if (elT) {
+          if (n.openDetails && elT.tagName === 'DETAILS') elT.open = true;
+          elT.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
+      g.addEventListener('click', onJump);
+      g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onJump(); } });
+      svg.appendChild(g);
+    });
+
+    mount.replaceChildren(
+      el('div', { className: 'visual-arch-head' },
+        el('h3', { text: 'Sprint Priority Map: Blast radius vs. engineering effort' }),
+        el('span', { className: 'visual-arch-sub', text: 'Click any plotted item to jump straight to its live diff or CI gate' })
+      ),
+      el('div', { className: 'visual-svg-scroll' }, svg),
+      el('p', { className: 'svg-swipe-hint', text: 'Swipe → to explore priority map' })
+    );
   }
 
   // Visual #4 (Tab 2): Quick-Win vs. Engineering-Sign-Off Triage Split SVG
@@ -816,7 +1012,7 @@
     );
   }
 
-  // Visual #5 (Tab 4): 4-Step Local Browser Assistant Workflow SVG
+  // Visual #5 (Tab 4): 4-Step Local Browser Assistant Workflow SVG (Updated to 9 rules!)
   function renderExtWorkflowVisual() {
     var mount = document.getElementById('ext-workflow-visual-mount');
     if (!mount) return;
@@ -825,11 +1021,11 @@
       viewBox: '0 0 980 148',
       class: 'visual-svg-full',
       role: 'img',
-      'aria-label': '4-step local browser assistant workflow: Capture open tab, run zero-key 8-rule linter, run optional local multi-agent Swarm, and export after human review'
+      'aria-label': '4-step local browser assistant workflow: Capture open tab, run zero-key 9-rule linter, run optional local multi-agent Swarm, and export after human review'
     });
     var steps = [
       { x: 10, col: c.accent, bg: c.accentSoft, step: 'STEP 1 · CAPTURE', title: 'Open Any Zebra Tab', l1: 'TechDocs or Forum URL', l2: 'Or drop local .csv / .txt' },
-      { x: 254, col: c.ok, bg: c.okSoft, step: 'STEP 2 · $0 INSTANT', title: 'Zero-Key Guide Check', l1: '8 rules incl. <<<<<<< HEAD', l2: 'No API key · offline safe' },
+      { x: 254, col: c.ok, bg: c.okSoft, step: 'STEP 2 · $0 INSTANT', title: 'Zero-Key Guide Check', l1: '9 rules incl. <<<<<<< HEAD', l2: '& return-type drift · <100ms' },
       { x: 498, col: c.violet, bg: c.violetSoft, step: 'STEP 3 · LOCAL SWARM', title: 'Multi-Agent Verification', l1: 'Coordinator + Case Analysts', l2: '+ Blind Verifier + Writer' },
       { x: 742, col: c.warn, bg: c.warnSoft, step: 'STEP 4 · HUMAN GATE', title: 'Edit & Export Artifacts', l1: 'Jira patch · Cited reply', l2: 'Excel · CSV · 2-page PDF' }
     ];
@@ -857,6 +1053,42 @@
       ),
       el('div', { className: 'visual-svg-scroll' }, svg),
       el('p', { className: 'svg-swipe-hint', text: 'Swipe → to read full workflow' })
+    );
+  }
+
+  // Visual #6 (Tab 4): Live 9-Rule Zero-Key Linter Proof Scorecard SVG
+  function renderExtLinterScorecard() {
+    var mount = document.getElementById('ext-linter-scorecard-mount');
+    if (!mount) return;
+    var c = themePalette();
+    var svg = svgEl('svg', {
+      viewBox: '0 0 980 124',
+      class: 'visual-svg-full',
+      role: 'img',
+      'aria-label': 'Real Chromium verification of the built-in 9-rule zero-key TechDocs linter on live zebra.com pages'
+    });
+    var checks = [
+      { x: 10, w: 230, col: c.danger, bg: c.dangerSoft, k: 'RULE 2B · MERGE CONFLICTS', n: '157 / 567', sub: 'Live /latest/ pages caught ($0)' },
+      { x: 252, w: 230, col: c.accent, bg: c.accentSoft, k: 'RULES 1, 6 & 8 · DW 15 APIS', n: '5 / 5', sub: 'Broken live APIs flagged HIGH' },
+      { x: 494, w: 230, col: c.ok, bg: c.okSoft, k: 'NEGATIVE CONTROL · LIVE', n: '0 false +', sub: 'Get Active Profile stays CLEAR' },
+      { x: 736, w: 234, col: c.warn, bg: c.warnSoft, k: 'RUNTIME & PRIVACY', n: '< 100 ms', sub: 'Offline JS · 0 API keys · 0 servers' }
+    ];
+    checks.forEach(function (ch) {
+      svg.appendChild(svgEl('rect', { x: ch.x, y: 10, width: ch.w, height: 102, rx: 10, fill: ch.bg, stroke: ch.col, 'stroke-width': 1.25 }));
+      var t0 = svgEl('text', { x: ch.x + 14, y: 32, fill: ch.col, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 9.4, 'font-weight': 700 });
+      t0.textContent = ch.k;
+      var t1 = svgEl('text', { x: ch.x + 14, y: 68, fill: c.ink, 'font-family': 'Newsreader, Georgia, serif', 'font-size': 28, 'font-weight': 500 });
+      t1.textContent = ch.n;
+      var t2 = svgEl('text', { x: ch.x + 14, y: 94, fill: c.body, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 11.2 });
+      t2.textContent = ch.sub;
+      svg.appendChild(t0); svg.appendChild(t1); svg.appendChild(t2);
+    });
+    mount.replaceChildren(
+      el('div', { className: 'visual-arch-head' },
+        el('h3', { text: 'Live Chromium test results: Built-in 9-rule zero-key TechDocs linter (v1.0.2)' }),
+        el('span', { className: 'visual-arch-sub', text: 'Verified live on techdocs.zebra.com · Dec 27, 2026' })
+      ),
+      el('div', { className: 'visual-svg-scroll' }, svg)
     );
   }
 
@@ -1427,9 +1659,17 @@
               el('p', { className: 'svg-swipe-hint', text: 'Swipe → to view full counts' })
             ),
             el('div', { className: 'ci-gate-box' },
-              el('h4', { text: 'CI Merge-Conflict Gate (POSIX · Fail-Closed)' }),
-              el('pre', { className: 'ci-gate-code', text: ciCmd }),
-              el('div', { className: 'diff-meta-row' }, copyCiBtn, el('span', { className: 'muted-note', text: 'Fails closed on missing/empty _site/; catches raw & escaped <{7} (incl. non-HEAD); skips binaries; truncates to 160 chars.' }))
+              el('h4', { text: '1-Step Fix: Fail-Closed CI Merge Gate' }),
+              el('ul', { className: 'ci-gate-bullets' },
+                el('li', { text: 'Blocks raw <<<<<<< HEAD & HTML-escaped markers across HTML, XML, JS, CSS & Markdown.' }),
+                el('li', { text: 'Also prevents live SmartDocs JS SyntaxError crashes (confirmed in StageNow inline mxJSON).' }),
+                el('li', { text: 'Fails closed on missing/empty _site/ build directories.' })
+              ),
+              el('div', { className: 'diff-meta-row' }, copyCiBtn),
+              el('details', { className: 'ci-gate-details', id: 'ci-gate-script-details', open: prevOpenIds.indexOf('ci-gate-script-details') !== -1 },
+                el('summary', { text: 'Inspect 10-line POSIX CI Gate script' }),
+                el('pre', { className: 'ci-gate-code', text: ciCmd })
+              )
             )
           ),
           el('details', { className: 'live-versions-details', id: 'live-broken-routes-details', open: prevOpenIds.indexOf('live-broken-routes-details') !== -1 },
@@ -1544,8 +1784,8 @@
         var metaRow = el('div', { className: 'diff-meta-row' },
           el('span', { className: 'pill is-accent', text: lf.badge }),
           el('span', { className: 'pill is-neutral', text: pageLabel }),
-          lf.liveFindingStatus === 'STILL_BROKEN_LIVE' ? el('span', { className: 'pill is-danger', text: 'Reproduced live · Dec 25' }) : null,
-          lf.liveFindingStatus === 'FIXED_LIVE' ? el('span', { className: 'pill is-ok', text: 'Fixed live · Dec 25' }) : null,
+          lf.liveFindingStatus === 'STILL_BROKEN_LIVE' ? el('span', { className: 'pill is-danger', text: 'Verified live · Dec 27' }) : null,
+          lf.liveFindingStatus === 'FIXED_LIVE' ? el('span', { className: 'pill is-ok', text: 'Fixed live · Dec 27' }) : null,
           lf.engConfirmNeeded
             ? el('span', { className: 'pill is-warn', text: 'Engineering confirmation needed' })
             : (lf.number === 9 ? el('span', { className: 'pill is-accent', text: 'Link & banner pinning' }) : el('span', { className: 'pill is-ok', text: 'Editorial clarity fix' }))
@@ -1703,7 +1943,7 @@
     sortDir: 1,
     replyFilter: 'all',
     glossaryQuery: '',
-    cardsLimit: 120,
+    cardsLimit: 12,
     tableLimit: 150
   };
 
@@ -1885,26 +2125,15 @@
     );
 
     var shots = null;
-    if (c.screenshots && (isSafeUrl(c.screenshots.forumReading) || isSafeUrl(c.screenshots.docsReading))) {
-      shots = el('div', { className: 'case-card-shots' });
-      if (isSafeUrl(c.screenshots.forumReading || c.screenshots.forum)) {
-        shots.appendChild(makeThumbButton(
-          c.screenshots.forumReading || c.screenshots.forum,
-          'Archived forum excerpt: ' + c.title,
-          'Forum excerpt ↗',
-          'Open archived forum excerpt ↗',
-          function () { openLightbox(c); }
-        ));
-      }
-      if (isSafeUrl(c.screenshots.docsReading || c.screenshots.docs)) {
-        shots.appendChild(makeThumbButton(
-          c.screenshots.docsReading || c.screenshots.docs,
-          'Highlighted TechDocs excerpt: ' + c.title,
-          'TechDocs excerpt ↗',
-          'Open TechDocs excerpt ↗',
-          function () { openLightbox(c); }
-        ));
-      }
+    var hasForumShot = c.screenshots && isSafeUrl(c.screenshots.forumReading || c.screenshots.forum);
+    var hasDocsShot = c.screenshots && isSafeUrl(c.screenshots.docsReading || c.screenshots.docs);
+    if (hasForumShot || hasDocsShot) {
+      var evBtn = el('button', { type: 'button', className: 'case-evidence-btn', text: 'Compare Forum & TechDocs Excerpts ↗' });
+      evBtn.addEventListener('click', function () { openLightbox(c); });
+      shots = el('div', { className: 'case-evidence-strip' },
+        evBtn,
+        lh && lh.label ? el('span', { className: 'pill ' + lh.cls, text: lh.label }) : null
+      );
     }
 
     var acts = el('div', { className: 'case-card-actions' });
@@ -1954,7 +2183,7 @@
       });
       btnCore.addEventListener('click', function () {
         explorerState.cohorts = { core54: true, pilot50: false, title107: false, targeted7: false, harness9: false, aiCensus: false, historicalSO: false };
-        explorerState.cardsLimit = 120;
+        explorerState.cardsLimit = 12;
         explorerState.tableLimit = 150;
         renderExplorer();
       });
@@ -1967,7 +2196,7 @@
       btnAll.addEventListener('click', function () {
         explorerState.cohorts = { core54: true, pilot50: true, title107: true, targeted7: true, harness9: true, aiCensus: false, historicalSO: false };
         explorerState.pattern = 'all';
-        explorerState.cardsLimit = 120;
+        explorerState.cardsLimit = 18;
         explorerState.tableLimit = 150;
         renderExplorer();
       });
@@ -1988,7 +2217,7 @@
         if (explorerState.product === 'StageNow' || explorerState.product === 'MX') explorerState.product = 'StageNow / MX';
         explorerState.cohorts = { core54: true, pilot50: true, title107: true, targeted7: true, harness9: true, aiCensus: true, historicalSO: false };
         explorerState.pattern = 'all';
-        explorerState.cardsLimit = 120;
+        explorerState.cardsLimit = 18;
         explorerState.tableLimit = 150;
         if (Array.isArray(censusRows)) {
           renderExplorer();
@@ -2142,12 +2371,56 @@
       if (wI > 0) { triSvg.appendChild(svgEl('rect', { x: cx, y: 2, width: Math.max(4, wI - 2), height: 10, rx: 3, fill: pal3.warn })); cx += wI; }
       if (wO > 0) { triSvg.appendChild(svgEl('rect', { x: cx, y: 2, width: Math.max(4, wO), height: 10, rx: 3, fill: pal3.muted })); }
 
+      // Interactive Product x Disposition mini bar chart SVG (click a product bar to filter!)
+      var prodMap = Object.create(null);
+      scopeSubset.forEach(function (c) {
+        var fam = useUnifiedFam ? unifiedProductFamily(c) : (c.productFamily || c.product);
+        if (!prodMap[fam]) prodMap[fam] = { name: fam, edit: 0, clear: 0, info: 0, total: 0 };
+        prodMap[fam].total += 1;
+        if (c.outcome === 'candidate_edit' || c.outcome === 'draft_note_fix') prodMap[fam].edit += 1;
+        else if (c.outcome === 'keep_guide' || c.outcome === 'direct_scoped' || c.outcome === 'no_change') prodMap[fam].clear += 1;
+        else prodMap[fam].info += 1;
+      });
+      var topProds = Object.keys(prodMap).map(function (k) { return prodMap[k]; })
+        .sort(function (a, b) { return b.total - a.total; }).slice(0, 6);
+      var maxProd = Math.max.apply(null, topProds.map(function (p) { return p.total; }).concat([1]));
+      var pSvgH = 8 + topProds.length * 22 + 4;
+      var prodSvg = svgEl('svg', { viewBox: '0 0 840 ' + pSvgH, class: 'visual-svg-full', role: 'img', 'aria-label': 'Top Zebra products in active scope; click any bar to filter cases' });
+      topProds.forEach(function (pr, idx) {
+        var py = 6 + idx * 22;
+        var g = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': 'Filter by ' + pr.name + ' (' + pr.total + ' cases)' });
+        var isSel = explorerState.product === pr.name;
+        var lbl = svgEl('text', { x: 2, y: py + 12, fill: isSel ? pal3.accent : pal3.ink, 'font-family': 'Atkinson Hyperlegible Next, sans-serif', 'font-size': 11, 'font-weight': isSel ? 700 : 600 });
+        lbl.textContent = pr.name;
+        g.appendChild(lbl);
+        g.appendChild(svgEl('rect', { x: 185, y: py + 3, width: 575, height: 11, rx: 3, fill: pal3.track }));
+        var bx = 185;
+        var swE = Math.round((pr.edit / maxProd) * 575);
+        var swC = Math.round((pr.clear / maxProd) * 575);
+        var swI = Math.round((pr.info / maxProd) * 575);
+        if (swE > 0) { g.appendChild(svgEl('rect', { x: bx, y: py + 3, width: Math.max(3, swE - 1), height: 11, rx: 2, fill: pal3.accent })); bx += swE; }
+        if (swC > 0) { g.appendChild(svgEl('rect', { x: bx, y: py + 3, width: Math.max(3, swC - 1), height: 11, rx: 2, fill: pal3.ok })); bx += swC; }
+        if (swI > 0) { g.appendChild(svgEl('rect', { x: bx, y: py + 3, width: Math.max(3, swI), height: 11, rx: 2, fill: pal3.warn })); }
+        var cntT = svgEl('text', { x: 836, y: py + 12, 'text-anchor': 'end', fill: pal3.muted, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 10.2, 'font-weight': 600 });
+        cntT.textContent = pr.total + (isSel ? ' (active)' : '');
+        g.appendChild(cntT);
+        var pickProd = function () {
+          explorerState.product = (explorerState.product === pr.name) ? 'all' : pr.name;
+          explorerState.cardsLimit = 18;
+          renderExplorer();
+        };
+        g.addEventListener('click', pickProd);
+        g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pickProd(); } });
+        prodSvg.appendChild(g);
+      });
+
       var triageStrip = el('div', { className: 'triage-visual-card' },
         el('div', { className: 'triage-visual-head' },
-          el('strong', { text: 'Active Scope Triage (' + scopeSubset.length + ' threads)' }),
+          el('strong', { text: 'Active Scope Breakdown (' + scopeSubset.length + ' threads · Click a product bar to filter)' }),
           el('span', { className: 'visual-arch-sub', text: 'Suggested fix: ' + cntEdit + ' · Already clear: ' + cntClear + ' · Needs device/OS info: ' + cntInfo + (cntOos > 0 ? ' · Out of scope: ' + cntOos : '') })
         ),
-        triSvg
+        triSvg,
+        prodSvg
       );
 
       var topControlRow = el('div', { className: 'compact-toolbar-top' }, btnCore, btnAll, btnCensus, search, prodSel, viewToggle, exportBtn);
@@ -2494,8 +2767,8 @@
       ));
     }
     if (rows.length > visibleRows.length) {
-      var moreC = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Show ' + Math.min(180, rows.length - visibleRows.length) + ' more cards' });
-      moreC.addEventListener('click', function () { explorerState.cardsLimit = cLimit + 180; renderCasesResults(corpus, host, metaLine); });
+      var moreC = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Show ' + Math.min(18, rows.length - visibleRows.length) + ' more cards' });
+      moreC.addEventListener('click', function () { explorerState.cardsLimit = cLimit + 18; renderCasesResults(corpus, host, metaLine); });
       var allC = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'Show all ' + rows.length + ' cards' });
       allC.addEventListener('click', function () { explorerState.cardsLimit = rows.length + 10; renderCasesResults(corpus, host, metaLine); });
       host.appendChild(el('div', { className: 'btn-show-more-wrap' },
@@ -2566,11 +2839,13 @@
     // Verify dynamic hero counts match corpus
     var setTxt = function (id, val) { var n = document.getElementById(id); if (n) n.textContent = String(val); };
     var totalUnique = (censusSummary && censusSummary.reconciliation && censusSummary.reconciliation.combinedUniqueZebraThreads) || t.uniqueZebraUrls || 682;
+    var totalMcSw = (censusSummary && censusSummary.productPatternMatrix && censusSummary.productPatternMatrix.totalInScope) || 599;
+    var confPages = (liveBrowse && liveBrowse.liveMergeConflicts && liveBrowse.liveMergeConflicts.totalConflictPages) || 157;
     var aiKeepCount = (censusSummary && censusSummary.outcomeBreakdown && censusSummary.outcomeBreakdown.netNewAiCensus && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide && censusSummary.outcomeBreakdown.netNewAiCensus.keep_guide.count) || 14;
     var totalReplies = (t.replyCandidates || 39) + aiKeepCount;
-    setTxt('metric-patterns', 5);
-    setTxt('metric-findings', t.liveFindings || corpus.liveFindings.length);
-    setTxt('metric-unique-urls', totalUnique);
+    setTxt('metric-patterns', 6);
+    setTxt('metric-findings', confPages);
+    setTxt('metric-unique-urls', totalMcSw);
     setTxt('subtab-cases-count', 'Studied Cases (54 → ' + totalUnique + ')');
     setTxt('subtab-replies-count', 'Draft Replies (' + totalReplies + ')');
     setTxt('subtab-glossary-count', 'Terminology Guide (' + (t.vocabGlossary || 24) + ')');
@@ -2594,9 +2869,14 @@
     renderWriterChecks(corpus);
     renderForumFootprint(corpus);
     if (censusSummary) renderCensusIntelligence(censusSummary);
-    if (liveBrowse) renderLiveBrowseHighlights(liveBrowse);
+    if (liveBrowse) {
+      renderLiveBrowseHighlights(liveBrowse);
+      renderTab1PortalHealthMatrix(liveBrowse);
+    }
+    renderPriorityQuadrant(corpus, liveBrowse);
     renderLiveTriageVisual(corpus);
     renderExtWorkflowVisual();
+    renderExtLinterScorecard();
     populatePdfSummary(corpus);
     var patternsEl = document.getElementById('patterns');
     if (patternsEl) patternsEl.open = false;

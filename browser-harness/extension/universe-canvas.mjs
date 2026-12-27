@@ -2241,6 +2241,7 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
 
     let bestBox = candidates[0];
     let bestScore = Infinity;
+    let bestOv = Infinity;
     for (let i = 0; i < candidates.length; i++) {
       const cand = candidates[i];
       const ov = totalOverlap(cand);
@@ -2249,12 +2250,18 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
       if (ov === 0) {
         bestBox = cand;
         bestScore = score;
+        bestOv = 0;
         break;
       }
       if (score < bestScore) {
         bestScore = score;
         bestBox = cand;
+        bestOv = ov;
       }
+    }
+    // Never pile secondary pills on top of each other or over node circles (dots still have hover titles & click inspection)
+    if (!isSun && !isSelected && node.kind !== 'product' && bestOv > 0) {
+      continue;
     }
     occupiedBoxes.push(bestBox);
 
