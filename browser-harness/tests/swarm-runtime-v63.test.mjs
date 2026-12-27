@@ -204,7 +204,7 @@ test('v0.63 doc-linter Rule 4 widens for #target-uri upload while excluding Sour
     title: 'File Manager · StageNow 5.4',
     bodyText: '#target-uri Shown if: File Action is "Upload File(s)". Parm value input rules: String containing the URI of the source file.',
   });
-  assert.equal(snHit.checksRun, 8);
+  assert.equal(snHit.checksRun, 9);
   assert.ok(snHit.findings.some(f => f.ruleId === 'direction-field-conflict' && f.severity === 'HIGH'));
 
   // Legitimate Source URI row right after Target URI must NOT false-positive!
@@ -213,7 +213,7 @@ test('v0.63 doc-linter Rule 4 widens for #target-uri upload while excluding Sour
     title: 'File Manager · StageNow 5.4',
     bodyText: 'Target URI Used to copy from the device to a remote server. Source URI Used to identify the local file. Parm value input rules: String containing the URI of the source file.',
   });
-  assert.equal(legitSourceRow.checksRun, 8);
+  assert.equal(legitSourceRow.checksRun, 9);
   assert.equal(legitSourceRow.findings.some(f => f.ruleId === 'direction-field-conflict'), false);
 });
 
@@ -1211,12 +1211,12 @@ test('v0.63 qa-r2 P0/P1 regressions: submit_verdict error resilience + park, 8-r
     const legacyRes = lintCachedOfficialDoc(cachedDoc);
     assert.equal(legacyRes.checksRun, 4);
     const fullRes = lintCachedOfficialDoc(cachedDoc, rawHtml);
-    assert.equal(fullRes.checksRun, 8);
+    assert.equal(fullRes.checksRun, 9);
     assert.ok(fullRes.findings.some(f => f.ruleId === 'unpinned-latest-link' && f.severity === 'MEDIUM'));
 
     const archiveHtml = `<html><head><meta http-equiv="refresh" content="0;url=https://zebra-techdocs-archive.netlify.app/ehs/2-8/guide/settings/"><title>EHS 2.8 Settings</title></head><body><h1>Enterprise Home Screen 2.8</h1><p>To remove a web link delete the link tag from enterprisehomescreen.xml and redeploy.</p></body></html>`;
     const archiveRes = lintCachedOfficialDoc({ url: 'https://techdocs.zebra.com/ehs/2-8/guide/settings/', blocks: [] }, archiveHtml);
-    assert.equal(archiveRes.checksRun, 8);
+    assert.equal(archiveRes.checksRun, 9);
     assert.ok(archiveRes.findings.some(f => f.ruleId === 'archive-redirect-stub'));
   }
 
@@ -1373,7 +1373,7 @@ test('v0.63 qa-r2 P0/P1 regressions: submit_verdict error resilience + park, 8-r
       });
       assert.equal(res.ok, true, res.error);
       // 8-rule lint ran live with rawHtml (catching unpinned-latest-link MEDIUM) and rawHtml never appears in snapshot JSON
-      assert.equal(res.data.snapshot.meta.docsLintSummary[0].checksRun, 8);
+      assert.equal(res.data.snapshot.meta.docsLintSummary[0].checksRun, 9);
       assert.ok(res.data.snapshot.meta.docsLintSummary[0].medium >= 1);
       assert.equal(JSON.stringify(res.data.snapshot).includes('<h2 id="linkremoval">'), false);
       // Coordinator saw concludedCases; Pass-1 complete posted strictly once

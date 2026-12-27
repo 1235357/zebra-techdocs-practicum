@@ -1,14 +1,15 @@
-// Zero-key deterministic 8-rule guide checker for Zebra TechDocs Assistant.
+// Zero-key deterministic 9-rule guide checker for Zebra TechDocs Assistant.
 // Pure ES module: zero DOM globals required, zero network calls, zero external packages,
 // zero model key needed. Safe in browser popups, side panels, workers, and Node unit tests.
 
 import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
 
-export const LINT_RULES_VERSION = '1.0.0';
+export const LINT_RULES_VERSION = '1.0.2';
 
 export const ALL_RULE_IDS = Object.freeze([
   'symbol-name-mismatch',
   'edition-banner-mismatch',
+  'git-merge-conflict-marker',
   'unpinned-latest-link',
   'direction-field-conflict',
   'copy-pasted-return-mismatch',
@@ -19,6 +20,7 @@ export const ALL_RULE_IDS = Object.freeze([
 
 const HTML_OR_URL_ONLY_RULES = Object.freeze([
   'edition-banner-mismatch',
+  'git-merge-conflict-marker',
   'unpinned-latest-link',
   'stale-older-edition-link',
   'archive-redirect-stub',
@@ -111,6 +113,26 @@ function decodeHtmlEntities(raw) {
         : ' ';
     })
     .replace(/&amp;/gi, '&');
+}
+
+const CONFLICT_START_SENTINEL = '\uE002CONFLICT_START\uE003';
+const CONFLICT_END_SENTINEL = '\uE002CONFLICT_END\uE003';
+
+function extractRenderedConflictText(rawHtml, fullBody) {
+  const raw = String(rawHtml || '');
+  if (!raw.trim()) {
+    return String(fullBody || '');
+  }
+  let scrubbed = stripNonVisibleMarkup(raw);
+  scrubbed = stripBalancedElements(scrubbed, ['template', 'pre', 'code']);
+  const bodyMatch = scrubbed.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+  const scopeHtml = bodyMatch ? bodyMatch[1] : scrubbed;
+  const protectedHtml = scopeHtml
+    .replace(/(?:&lt;){7}|(?<!<)<{7}(?!<)/gi, CONFLICT_START_SENTINEL)
+    .replace(/(?:&gt;){7}|(?<!>)>{7}(?!>)/gi, CONFLICT_END_SENTINEL);
+  return stripTagsPreservingInlineTokens(protectedHtml)
+    .replaceAll(CONFLICT_START_SENTINEL, '<<<<<<<')
+    .replaceAll(CONFLICT_END_SENTINEL, '>>>>>>>');
 }
 
 function stripNonVisibleMarkup(rawHtml) {
@@ -575,19 +597,38 @@ export function lintOfficialGuideText({
     );
   }
 
-  // Rule 2b: raw Git merge-conflict markers in published HTML/banner (HIGH; keeps checksRun === 8)
-  const rawConflictSource = `${String(rawHtml || '')}\n${fullBody}`;
-  const rawHeadMatches = rawConflictSource.match(/<<<<<<< HEAD|&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD/g) || [];
-  if (rawHeadMatches.length > 0) {
-    const tailHashMatch = rawConflictSource.match(/(?:>>>>>>>|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)\s*([0-9a-f]{7,40})/);
-    const commitHint = tailHashMatch ? ` (commit ${tailHashMatch[1].slice(0, 8)})` : '';
+  // Rule 2b: git-merge-conflict-marker (HIGH) — scans rendered HTML once (no raw+decoded double-count),
+  // skips <script>/<style>/<noscript>/<template>/HTML comments/<pre>/<code>, and matches all branch labels.
+  const conflictSource = extractRenderedConflictText(rawHtml, fullBody);
+  const conflictRe = /(?<!<)<{7}(?!<)(?:[ \t]+([^\r\n]*)|(?=[ \t]*(?:$|[\r\n])))/gm;
+  const conflictBlocks = [];
+  let cmHit;
+  while ((cmHit = conflictRe.exec(conflictSource)) !== null) {
+    const label = normalizeWhitespace(String(cmHit[1] || '').split(/\s+/)[0] || '');
+    const tailSlice = conflictSource.slice(cmHit.index, cmHit.index + 600);
+    const tailHash = tailSlice.match(/(?<!>)>{7}(?!>)[ \t]*([0-9a-f]{7,40})\b/i)?.[1]?.slice(0, 8) || '';
+    conflictBlocks.push({ label, tailHash, idx: cmHit.index });
+  }
+  const uniqueConflictStarts = [];
+  const seenOffsets = new Set();
+  for (const blk of conflictBlocks) {
+    if (seenOffsets.has(blk.idx)) continue;
+    seenOffsets.add(blk.idx);
+    uniqueConflictStarts.push(blk);
+  }
+  if (uniqueConflictStarts.length > 0) {
+    const firstHash = uniqueConflictStarts.find((b) => b.tailHash)?.tailHash || '';
+    const commitHint = firstHash ? ` (commit ${firstHash})` : '';
+    const labels = [...new Set(uniqueConflictStarts.map((b) => b.label).filter(Boolean))];
+    const sampleMarker = labels.length > 0 ? `<<<<<<< ${labels[0]}` : '<<<<<<<';
+    const count = uniqueConflictStarts.length;
     pushFinding(
-      'edition-banner-mismatch',
+      'git-merge-conflict-marker',
       'HIGH',
       'Unresolved Git merge-conflict markers found in published guide HTML',
-      `Detected ${rawHeadMatches.length} raw "<<<<<<< HEAD" merge-conflict marker${rawHeadMatches.length === 1 ? '' : 's'}${commitHint} rendered in this page. Navigation and version headers may display duplicate or conflicting releases.`,
-      `<<<<<<< HEAD (${rawHeadMatches.length} marker${rawHeadMatches.length === 1 ? '' : 's'}${commitHint})`,
-      'Resolve the Git conflict in the shared header or page source template and add a CI pre-publish check that blocks builds containing "<<<<<<< HEAD".'
+      `Detected ${count} unresolved "${sampleMarker}" merge-conflict marker${count === 1 ? '' : 's'}${commitHint} rendered in this page. Navigation and version headers may display duplicate or conflicting releases.`,
+      `${sampleMarker} (${count} marker${count === 1 ? '' : 's'}${commitHint})`,
+      'Resolve the Git conflict in the shared header or page source template and add a CI pre-publish check that blocks builds containing unresolved conflict markers.'
     );
   }
 
@@ -833,7 +874,7 @@ export function lintOfficialGuideText({
 export function formatLintReportMarkdown(result) {
   const safeResult = result && typeof result === 'object' ? result : {};
   const findings = Array.isArray(safeResult.findings) ? safeResult.findings : [];
-  const checksRun = Number.isFinite(Number(safeResult.checksRun)) ? Number(safeResult.checksRun) : 8;
+  const checksRun = Number.isFinite(Number(safeResult.checksRun)) ? Number(safeResult.checksRun) : ALL_RULE_IDS.length;
   const skippedChecks = Array.isArray(safeResult.skippedChecks) ? safeResult.skippedChecks : [];
   const lines = [];
 

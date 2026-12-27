@@ -565,9 +565,9 @@ test('Wave 1C hygiene: zero innerHTML, zero inline styles, zero dev tokens, zero
     assert.deepEqual(bad, [], `${rel} contains ASCII "->" in string literal(s)`);
   }
 
-  assert.ok(contents['harness.html'].includes('v1.0.1'), 'Expected v1.0.1 in harness.html');
-  assert.ok(contents['console.css'].includes('v1.0.1'), 'Expected v1.0.1 in console.css');
-  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.1'"), 'Expected 1.0.1 in console-ui.mjs');
+  assert.ok(contents['harness.html'].includes('v1.0.2'), 'Expected v1.0.2 in harness.html');
+  assert.ok(contents['console.css'].includes('v1.0.2'), 'Expected v1.0.2 in console.css');
+  assert.ok(contents['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.2'"), 'Expected 1.0.2 in console-ui.mjs');
   assert.ok(contents['console.css'].includes('grid-template-columns: repeat(5, minmax(0, 1fr))'), 'Compact .app-nav must use 5 columns');
   assert.ok(contents['harness.html'].includes('swarm/swarm.css'), 'harness.html must link swarm/swarm.css');
   assert.ok(contents['harness.html'].includes('id="nav-swarm"'), 'harness.html must include #nav-swarm');

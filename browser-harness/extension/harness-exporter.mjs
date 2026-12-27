@@ -59,7 +59,7 @@ const LIVE_STATUS_LABELS = Object.freeze({
   FIXED_LIVE: 'Fixed Live',
   ARCHIVE_STUB: 'Archive / Redirect Stub',
   CONTROL: 'Clean Control',
-  UNKNOWN: 'Unchecked',
+  UNKNOWN: 'Pending Review',
 });
 
 const EDIT_TIER_LABELS = Object.freeze({
@@ -69,7 +69,7 @@ const EDIT_TIER_LABELS = Object.freeze({
 });
 
 export function formatHumanLiveStatus(status) {
-  return LIVE_STATUS_LABELS[String(status || '').trim().toUpperCase()] || 'Unchecked';
+  return LIVE_STATUS_LABELS[String(status || '').trim().toUpperCase()] || 'Pending Review';
 }
 
 export function formatHumanEditTier(tier) {
@@ -1629,8 +1629,12 @@ export function buildHarnessPrintExecutiveBriefHtml(
       .replace(/\bskippedCases\b/gi, 'unloaded forum links')
       .replace(/\bmaxTokens=\d+\s*@writer\s+completion\s+pass\b/gi, 'per-case drafting pass')
       .replace(/\b@writer\b/gi, 'drafting pass')
+      .replace(/\bcandidate\(s\)/gi, 'candidates')
+      .replace(/\bcontrol\(s\)/gi, 'controls')
+      .replace(/\bcase\(s\)/gi, 'questions')
       .replace(/\bpattern\(s\)/gi, 'patterns')
       .replace(/\bdraft\(s\)/gi, 'drafts')
+      .replace(/(\d+)\s+timed-out\s+retry\b/gi, '$1 timed-out checks')
       .trim();
 
   const recurringRows = (summary.patterns || []).filter(
@@ -1649,7 +1653,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
             <td><strong>${htmlEscape(cleanText(hp.themeLabel))}</strong></td>
             <td><span class="tier tier-${hp.editTier === 'BLOCKING' ? 'blocking' : 'clarity'}">${htmlEscape(formatHumanEditTier(hp.editTier))}</span></td>
             <td>${htmlEscape(threadsLabel)}</td>
-            <td>${htmlEscape(truncateAtWord(cleanText(hp.recommendation), 145))}</td>
+            <td>${htmlEscape(truncateAtWord(cleanText(hp.recommendation), 195))}</td>
           </tr>`;
         })
         .join('\n')
@@ -1684,7 +1688,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
     .filter(x => x.eff.effectiveDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && x.c.proposedRevisionDraft)
     .sort((a, b) => (a.editTier === 'BLOCKING' ? -1 : 1) - (b.editTier === 'BLOCKING' ? -1 : 1));
   const seenDiffKeys = new Set();
-  const diffCandidates = [];
+  const dedupedDiffs = [];
   for (const item of sortedDiffCandidates) {
     const d = item.c.proposedRevisionDraft;
     const urlKey = String(d.targetUrl || '').split('#')[0].replace(/\/+$/, '').toLowerCase();
@@ -1692,9 +1696,13 @@ export function buildHarnessPrintExecutiveBriefHtml(
     const dedupKey = `${urlKey}|${secKey}`;
     if (urlKey && seenDiffKeys.has(dedupKey)) continue;
     if (urlKey) seenDiffKeys.add(dedupKey);
-    diffCandidates.push(item);
-    if (diffCandidates.length >= 5) break;
+    dedupedDiffs.push(item);
   }
+  const diffCandidates = dedupedDiffs.slice(0, 5);
+  const diffShowingNote =
+    dedupedDiffs.length > diffCandidates.length
+      ? `<p class="muted diff-showing-note">Showing top ${diffCandidates.length} of ${dedupedDiffs.length} suggested edits (Blocking first). Full edit queue is included in the Markdown Patch Bundle and CSV/Excel exports.</p>`
+      : '';
 
   const SPECIFIC_API_HEADINGS = {
     getprofileslist: 'GetProfilesList',
@@ -1715,9 +1723,9 @@ export function buildHarnessPrintExecutiveBriefHtml(
             ? SPECIFIC_API_HEADINGS[apiKeyMatch]
             : cleanText(d.sectionHeading || c.title || 'Target Section');
           const heading = truncateAtWord(baseHeading, 64);
-          const before = truncateAtWord(cleanText(d.originalExcerpt || ''), 168);
-          const after = truncateAtWord(cleanText(stripDraftPrefix(getEffectiveProposedWording(d))), 225);
-          const engQ = truncateAtWord(cleanText(d.engineeringVerificationQuestion || ''), 148);
+          const before = truncateAtWord(cleanText(d.originalExcerpt || ''), 210);
+          const after = truncateAtWord(cleanText(stripDraftPrefix(getEffectiveProposedWording(d))), 320);
+          const engQ = truncateAtWord(cleanText(d.engineeringVerificationQuestion || ''), 175);
           const safeUrl = validateSafeTechDocsHyperlink(d.targetUrl);
           const engBadge = eff.pendingEngCheck ? '<span class="badge badge-eng">Pending Eng Check</span>' : '';
           return `<article class="diff-item">
@@ -1735,7 +1743,7 @@ export function buildHarnessPrintExecutiveBriefHtml(
             </div>
             <div class="diff-foot">
               ${engQ ? `<span><strong>Engineering check:</strong> ${htmlEscape(engQ)}</span>` : ''}
-              ${safeUrl ? `${engQ ? ' &nbsp;·&nbsp; ' : ''}<a href="${htmlEscape(safeUrl)}">TechDocs</a>` : ''}
+              ${safeUrl ? `<span class="diff-link-wrap">${engQ ? '&nbsp;·&nbsp;' : ''}<a href="${htmlEscape(safeUrl)}">TechDocs</a></span>` : ''}
             </div>
           </article>`;
         })
@@ -1796,7 +1804,8 @@ export function buildHarnessPrintExecutiveBriefHtml(
   .badge-eng{background:#f8f3e7;color:#7d5612;border-color:#7d5612}
   .diff-item{background:${paper};border-bottom:1px solid ${line};border-left:2.5px solid ${accent};padding:5px 8px;margin-bottom:5px;break-inside:avoid}
   .diff-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:8.3pt;margin-bottom:2px;color:${ink}}
-  .diff-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:7.5pt;line-height:1.3}
+  .diff-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:7.5pt;line-height:1.3}
+  .diff-cols>div,.diff-foot{min-width:0;overflow-wrap:anywhere;word-break:break-word}
   .col-lbl{font-weight:700;color:${ink}}
   .diff-foot{font-size:7.1pt;color:${muted};margin-top:2px}
   .limits-list{margin:3px 0 6px;padding-left:16px;font-size:8pt}
@@ -1847,6 +1856,17 @@ ${styleBlock}
     <tbody>${vocabHtml}</tbody>
   </table>
 
+  <h2>Audit Outcome Snapshot</h2>
+  <table class="brief-scope-table">
+    <thead><tr><th>Bucket</th><th>Count</th><th>Recommended Editorial Action</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Suggested Doc Fixes</strong></td><td class="num">${summary.reviewCandidateCount}</td><td>Review Before → After edits on Page 2 and confirm runtime behavior with engineering.</td></tr>
+      <tr><td><strong>Docs Already Clear</strong></td><td class="num">${summary.noChangeCount}</td><td>Leave published TechDocs unchanged; draft verified replies from exact-version sections.</td></tr>
+      <tr><td><strong>Needs Device Info</strong></td><td class="num">${summary.needsDeviceInfoCount}</td><td>Request exact device build, OS level, or product version before editing docs.</td></tr>
+      <tr><td><strong>Timed Out / Retry Needed</strong></td><td class="num">${summary.timedOutRetryCount}</td><td>Re-run timed-out worker checks separately so they are not confused with missing info.</td></tr>
+    </tbody>
+  </table>
+
   <footer class="brief-footer">
     <span>Page 1 of 2 · ${htmlEscape(footerLabel)}</span>
     <span>Independent cross-case patterns separated from edition template clones</span>
@@ -1858,7 +1878,7 @@ ${styleBlock}
     <span class="eyebrow">Page 2 · Actionable Edits &amp; Honest Limits</span>
     <h2>Ready CMS Diffs (Blocking &amp; Clarity)</h2>
   </header>
-
+  ${diffShowingNote}
   ${diffsHtml}
 
   <h2>Honest Limitations &amp; Engineering Checks</h2>

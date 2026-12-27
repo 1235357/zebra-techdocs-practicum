@@ -587,7 +587,7 @@ test('8-rule doc-linter catches rules 5, 6, 7, 8, skips 4 rules on plain text, a
     bodyText: 'Return Values Returns a String of the name of the active DataWedge Profile EXTRA NAME: "com.symbol.datawedge.api.RESULT_SCANNER_STATUS"',
   });
   assert.equal(plainRes.checksRun, 4);
-  assert.equal(plainRes.skippedChecks.length, 4);
+  assert.equal(plainRes.skippedChecks.length, 5);
   assert.ok(plainRes.findings.some((f) => f.ruleId === 'copy-pasted-return-mismatch' && f.severity === 'HIGH'));
 
   // Rule 6: EOL-guarded link suppressed; unguarded >= 2 major gap flagged

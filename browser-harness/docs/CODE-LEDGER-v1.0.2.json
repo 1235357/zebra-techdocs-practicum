@@ -1,0 +1,139 @@
+{
+  "schema": "zebra-techdocs-code-ledger/v1",
+  "version": "1.0.2",
+  "reviewer": "gf-accept-v102",
+  "reviewed_at": "2026-12-27T01:30:00Z",
+  "visual_verdict": "no_blockers",
+  "code_verdict": "PASS",
+  "summary": "Fresh-context Phase 4 Goldfish acceptance review of Zebra v1.0.2 Engineering Handoff Release across Deliverable 1 (research-platform/ portal + 2p Executive Brief PDF) and Deliverable 2 (browser-harness/ v1.0.2 Chrome/Firefox ZIPs + 2p print brief). Pass 1 blind-inspected 25 PNGs (all 21 required D1/D2 captures plus 4 targeted D1 zoom/light checks) before reading any source files. Pass 2 verified bytes, SHA-256 checksums, JSON cross-sums, deduplication, Rule 2b merge-conflict linting, URL preservation, ZIP hygiene, version parity (EXIT=0), and frontend DOM/dev-token cleanliness. Result: 0 BLOCKER, 0 MAJOR, 2 MINOR, 4 NOTE — cleared for release.",
+  "open_severity_counts": {
+    "BLOCKER": 0,
+    "MAJOR": 0,
+    "MINOR": 2,
+    "NOTE": 4
+  },
+  "deliverable_verdicts": {
+    "deliverable_1_portal_and_pdf": "PASS (0 BLOCKER, 0 MAJOR, 2 MINOR, 1 NOTE) — canonical 157/5,149 deduplicated Dec 27 sweep, N=599 census math, Blast-Radius bar order, CI gate, 390px SVGs, and PDF verified; 2 minor label/slice polish items logged.",
+    "deliverable_2_extension_and_print_pdf": "PASS (0 BLOCKER, 0 MAJOR, 0 MINOR, 3 NOTE) — v1.0.2 CWS/Firefox ZIPs (61 entries each, exact LF SHA256SUMS), 9-rule Rule 2b linter, verbatim /csp/ URL preservation, 3-theme Narrator bar 1:1 color harmony, Settings diagnostics, and 2p print PDF verified."
+  },
+  "gate_a_images_inspected": [
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/pdf_page_1.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/pdf_page_2_final.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/pdf_p1_core54_zoom.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_patterns_1440_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_core54_1440_forest.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_core54_1440_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_census_matrix_1440_midnight.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_census_lb_1440_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t2_blast_ci_1440_midnight.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t2_blast_ci_1440_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t3_toolbar_682_1440_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t4_top_1440_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_hero_390_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t1_arch_390_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t2_blast_390_light.png",
+    "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t4_4step_390_light.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/02_quick_check_escaped_conflict_1440.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/03b_narrator_bar_light.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/04b_narrator_bar_forest.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/05b_narrator_bar_dark.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/09_swarm_board_380.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/10_swarm_graph_1440.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/12_settings_advanced_diag_1440.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/14_pdf_brief_page_1.png",
+    "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/15_pdf_brief_page_2.png"
+  ],
+  "findings": [
+    {
+      "id": "F-102-01",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/scripts/build_exec_brief_pdf.py:119,128; research-platform/frontend/document-reader/Zebra_Executive_Brief_2p.pdf",
+      "image_ref": "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/pdf_page_1.png",
+      "summary": "PDF page 1 chart 'Open-forum volume & missing-version gap (N = 599)' slices sorted rows via [:6], displaying 6 products summing to 581 (335 omitting OS/device/SDK) and omitting OEMinfo / OEMConfig (18 threads, 3 no ver / 17%) with no 'Top 6' note, even though short_names on line 128 maps 'OEMinfo / Config', the chart title says N = 599, and the legend reports 338/599 = 56.4%. Underlying JSON and Tab 1 Portal heatmap show all 7 rows summing to 599.",
+      "recommended_fix": "Remove [:6] in build_shift_svg() and tighten row_h from 14 to 12 so all 7 rows sum to 599 visually, or add '(top 6 of 7 shown; OEMinfo/Config 18 omitted)' to the chart subhead.",
+      "status": "open"
+    },
+    {
+      "id": "F-102-02",
+      "gate": "Gate A + Gate B",
+      "severity": "MINOR",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/portal-v2.js:828,832",
+      "image_ref": "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t4_top_1440_light.png; c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t4_4step_390_light.png",
+      "summary": "Tab 4's 4-step workflow SVG Step 2 label and aria-label still read '8 rules incl. <<<<<<< HEAD' / 'zero-key 8-rule linter', whereas doc-linter.mjs exports 9 rules (ALL_RULE_IDS.length === 9) and D2 Quick Check (02_quick_check_escaped_conflict_1440.png) correctly reports '9 instant writing checks completed locally.'",
+      "recommended_fix": "Update portal-v2.js lines 828 and 832 from '8-rule'/'8 rules' to '9-rule'/'9 rules'.",
+      "status": "open"
+    },
+    {
+      "id": "F-102-03",
+      "gate": "Gate B",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/doc-linter.mjs:593",
+      "image_ref": "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/02_quick_check_escaped_conflict_1440.png",
+      "summary": "Rule 2b tail-commit regex /(?<!>)>{7}(?!>)[ \\t]*([0-9a-f]{7,40})\\b/i omits an optional ':' delimiter after >>>>>>>, so payloads formatted as '>>>>>>>: 02dae315...' still fire exactly 1 HIGH git-merge-conflict-marker finding without double-counting, but report '<<<<<<< HEAD (1 marker)' instead of appending '(commit 02dae315)'.",
+      "recommended_fix": "Allow optional colon after >>>>>>> via [ \\t:]* in doc-linter.mjs:593 on the next patch cycle.",
+      "status": "open"
+    },
+    {
+      "id": "F-102-04",
+      "gate": "Gate A",
+      "severity": "NOTE",
+      "deliverable": "D1",
+      "file": "research-platform/frontend/document-reader/index.html; research-platform/frontend/document-reader/style.css",
+      "image_ref": "c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t2_blast_390_light.png; c2840d85-790c-4265-8077-66f993f2531c/v102_d1/t4_4step_390_light.png",
+      "summary": "At 390px, all three key SVGs (arch, blast-radius, 4-step) render cleanly with zero sticky-header occlusion and explicit 'Swipe ->' cues. Minor polish nit: the operational Q&A table directly beneath the 4-step workflow SVG scrolls horizontally without its own swipe cue.",
+      "recommended_fix": "Optional: add a small 'Swipe -> to view full table' caption above the Tab 4 table on narrow screens.",
+      "status": "open"
+    },
+    {
+      "id": "F-102-05",
+      "gate": "Gate A",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs",
+      "image_ref": "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/10_swarm_graph_1440.png; fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/15_pdf_brief_page_2.png",
+      "summary": "Two minor polish items: (1) 10_swarm_graph_1440.png was captured with a ~10px vertical scroll offset clipping the top half of the 'Zebra TechDocs Assistant' wordmark (tabs, Knowledge Universe, and diff card remain crisp and legible); (2) 15_pdf_brief_page_2.png truncates 4 of 5 'Engineering check:' notes cleanly with '... · TechDocs' (intended brief summary cap; zero 'techdo' mid-word truncations across either PDF).",
+      "recommended_fix": "Optional: scroll to top before recapturing 10_swarm_graph_1440.png.",
+      "status": "open"
+    },
+    {
+      "id": "F-102-06",
+      "gate": "Gate A + Gate B",
+      "severity": "NOTE",
+      "deliverable": "D2",
+      "file": "browser-harness/extension/swarm/swarm-ui.mjs",
+      "image_ref": "fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/09_swarm_board_380.png; fb1eebca-cd35-459c-995f-54beb568c1eb/v102_d2/10_swarm_graph_1440.png",
+      "summary": "Preserved v1.0.1 non-blocking context: default showWatchdog: false hides @monitor so the Members tab label reads 'Members 27' (consistent across 09_swarm_board_380.png and 10_swarm_graph_1440.png) while full rosters count 28.",
+      "recommended_fix": "Optional: label 'Members 27 (+1 check)' on a future polish pass.",
+      "status": "open"
+    }
+  ],
+  "checks_verified": [
+    "Gate A Pass 1 blind pixel cold read completed on 25 PNGs (all 21 assigned D1/D2 captures + 4 extra D1 zoom/light checks) before inspecting source files; visual_verdict = no_blockers.",
+    "Blast-Radius visual bar ordering (t2_blast_ci_1440_midnight.png, t2_blast_390_light.png): StageNow 72 pgs / 2,477 mkrs > EMDK for MAUI/Xamarin 36 pgs / 1,404 mkrs > EMDK for Android 35 pgs / 1,171 mkrs > Device Tracker 8 pgs / 43 mkrs > EHS 6 pgs / 54 mkrs; strictly descending by page count (72+36+35+8+6=157, 2477+1404+1171+43+54=5149), zero shorter bar above longer bar; CI fail-closed POSIX gate crisp and legible.",
+    "Color harmony across themes: D2 Narrator bars (03b_narrator_bar_light.png, 04b_narrator_bar_forest.png, 05b_narrator_bar_dark.png) show 1:1 hue match between stacked bar segments and pills (blue 10 suggested fixes, forest/seafoam green 5 already clear, amber/gold 3 need device info, crimson/coral 2 timed out), zero 1.60:1 green-on-green collision, zero neon hexes, aligned with D1 Core-54 palette across Light, Forest, and PDF p1 zoom.",
+    "390px mobile legibility (t1_hero_390_light.png, t1_arch_390_light.png, t2_blast_390_light.png, t4_4step_390_light.png, 09_swarm_board_380.png): zero sticky-header occlusion, clean 2x2 tab grid, readable SVGs with explicit 'Swipe ->' cues, crisp 380px Swarm board cards.",
+    "D1 Quick/Portal/PDF math consistency: 682 unique Zebra URLs (599 MC SW + 50 AI out-of-scope + 33 RFID; 54 deep + 171 curated + 457 net-new AI), 685 active Tab 3 rows (511 tagged + 174 curated non-Core; 36+55+550+44=685), 53 clean draft replies (39 curated + 14 AI-screened), 9 live disagreements, 157 /latest/ conflict pages / 5,149 raw HEAD markers from commit 02dae315, 0/57 hardware tests, 14 post-Oct-26 forum threads. (See F-102-01 for PDF p1 top-6 bar slice.)",
+    "D2 Quick Guide Check (02_quick_check_escaped_conflict_1440.png): URL preserved verbatim as https://techdocs.zebra.com/stagenow/latest/csp/file/ (zero '/configuration module/file/' mutation), '1 Issue Flagged' for 1 escaped conflict marker (zero double-count), '9 instant writing checks completed locally.'",
+    "D2 PDF brief (14_pdf_brief_page_1.png, 15_pdf_brief_page_2.png) & D1 PDF (pdf_page_1.png, pdf_page_2_final.png): both exactly 2 pages (fitz), well-balanced page 1 and page 2, D1 bytes=1,036,261 sha256=544776342808df2b678b4e04429aa1db07579bb615eaaf38461c49114c9517ce, D2 v102_brief.pdf bytes=383,111; regex scan confirms zero 'techdo' mid-word truncations on all 4 pages.",
+    "D2 Settings Diagnostics (12_settings_advanced_diag_1440.png): displays v1.0.2, No AI Key (Quick Guide Check), Custom HTTPS Model Settings, Run Endpoint Diagnostics, measured browser storage (817.7 KB of 10.0 GB; 207 B of 10.0 MB).",
+    "live-browse-20261225.json: 45,077 B, crlf=0, cr=0, bom=false, trailing_lf=true, cjk=0, sha256=6806f1cb4fd9ee825dc6b71e085996a4560531f5c31845f2e60e38ba5df782e4; liveMergeConflicts.deduplicatedByCanonicalUrl===true, duplicateBodyGroups===0, 157 exact/canonical unique URLs (0 slash/no-slash dupes, 0 trailing slashes, 0 non-https URLs, 0 empty sha256Prefix, 0 zero-marker entries), sum(rawHeadMarkers)===5149, byProduct exact match with pages (StageNow 72/2477, EMDK-MAUI 36/1404, EMDK-Android 35/1171, Device Tracker 8/43, EHS 6/54), cleanPortalsChecked (348) + affected (219) = 567.",
+    "corpus-census-summary.json: 39,668 B, crlf=0, cr=0, bom=false, trailing_lf=true, cjk=0, sha256=b20761becf5c97eb103e6975bc64dbadbfdec725b93fde76378ef6e41cf9e5f0; N=599 verified across productPatternMatrix (7 rows sum=599, columnTotals sum=599, outcomes 38+31+530=599, insufficient_info=338/599=56.4%), outcomeBreakdown (fullInScopeCombined=599, core54=54, existingOtherMcSwAiOverlay=138, netNewAiCensus=457), core54VsFullComparison (core54Count sum=54, fullCount sum=599), coverageGapLeaderboard (426+173=599, top15=159).",
+    "doc-linter.mjs (38,935 B, crlf=0, bom=false, trailing_lf=true, cjk=0, sha256=764b990b6ed4088d...): ALL_RULE_IDS.length===9 incl. 'git-merge-conflict-marker'. Live Node tests confirmed: (1) 1 escaped &lt; marker -> 1 finding; (2) 1 raw marker -> 1 finding with commit hash 02dae315; (3) markers inside <script>/<style>/<!-- -->/<pre>/<code>/<noscript>/<template> -> 0 findings; (5) &#60;/&#x3e; numeric entities + non-HEAD branch 'feature/nav' -> 1 finding; (6) <pre> + 1 escaped -> 1 finding; (7) 1 raw + 1 escaped outside code -> 2 markers reported in 1 finding; (8) inline <code> -> 0 findings.",
+    "universe-model.mjs (56,341 B, crlf=0, bom=false, trailing_lf=true, cjk=0, sha256=a8ec46ab5b9ef13c...): Live Node tests confirmed sanitizeVisibleDisplayText() preserves https:// URLs verbatim (incl. /stagenow/latest/csp/file/, ?x=CSP#csp, /emdk-for-xamarin/, /enterprise-browser/) while still humanizing standalone prose 'CSP' to 'configuration module'.",
+    "v1.0.2 CWS ZIP (techdocs-research-harness-v1.0.2-cws.zip): 908,582 B, 61 entries, manifest.version=1.0.2, permissions=['activeTab','scripting','storage','sidePanel','alarms'], sha256=d032416a9281ef5e98b46eeb309158cc1d9eb3c315f4f8f095ea4e9c47d01bff (matches SHA256SUMS), 0 CRLF, 0 BOM, 0 dev tokens, 0 neon hexes, 0 .map/.test/.bak/.DS_Store.",
+    "v1.0.2 Firefox ZIP (techdocs-research-harness-v1.0.2-firefox.zip): 908,666 B, 61 entries, manifest.version=1.0.2, gecko.id=techdocs-research-harness@zhentongye.dev, strict_min_version=140.0, data_collection_permissions.required=['none'], permissions=['activeTab','scripting','storage','alarms'], sha256=0f70df9abd62532e4a9e42f4a3650f1b49fb12a915eef1a15d0b751ee63f500c (matches SHA256SUMS), 0 CRLF, 0 BOM, 0 dev tokens, 0 neon hexes.",
+    "browser-harness/cws-release/SHA256SUMS: 218 B, dual-entry, crlf=0, cr=0, bom=false, trailing_lf=true, exact SHA-256 match for both v1.0.2 ZIPs.",
+    "check_version_parity.py --expected 1.0.2: EXIT=0 ('OK: version parity holds at 1.0.2 across all code, packages, portal, and docs.').",
+    "Portal frontend hygiene (index.html 245,311 B, portal-v2.js 140,371 B, style.css 78,634 B): all crlf=0, cr=0, bom=false, trailing_lf=true, cjk=0; 0 project-shift.html links in index.html or portal-v2.js; 0 innerHTML/outerHTML/insertAdjacentHTML/document.write/setAttribute('style')/dev-token hits."
+  ],
+  "limitations": [
+    "No live browser reload of the packed Chrome/Firefox v1.0.2 ZIPs, no live LLM API-key calls, no live Zebra TechDocs re-crawl, and no Zebra hardware testing were executed during this read-only review (0/57 hardware tests).",
+    "Gate A inspected the 21 assigned screenshots plus 4 supplemental D1 PNGs; unrequested screenshots (e.g., D2 01_popup, 11_knowledge_map, 13_settings_380) were not re-read in this pass.",
+    "Only browser-harness/docs/CODE-LEDGER-v1.0.2.json was created; no source files were modified, and no git commit/push was executed.",
+    "Private conversation transcripts were never accessed."
+  ]
+}

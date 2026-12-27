@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [1.0.2] — 2026-12-26
+
+### Fixed
+- **Deliverable 2 Cold-Read & Operator Audit Fixes (`browser-harness/`):**
+  - **`MAJOR #1` · Accurate 9-Rule Git Merge-Conflict Linter (`doc-linter.mjs`, `popup.js`)**: Promoted unresolved Git conflict detection to dedicated `ruleId: "git-merge-conflict-marker"` (`checksRun === 9` on HTML/URL pages, `4` on plain text). Scans rendered `<body>` **once** (eliminating raw + DOMParser double-counting), strips `<script>`, `<style>`, `<noscript>`, `<template>`, `<!-- -->`, `<pre>`, and `<code>` before scanning, and catches all conflict branch labels (`HEAD`, `main`, `Updated upstream`, variable spaces, standalone `<<<<<<<`) plus HTML-escaped `&lt;&lt;&lt;&lt;&lt;&lt;&lt;`.
+  - **`MAJOR #2` · URL-Safe Display Sanitizer (`universe-model.mjs`)**: Masks `https?://` URLs before applying display jargon replacements so `/\bCSP\b/gi` never corrupts live TechDocs URLs (e.g. `/stagenow/latest/csp/file/` renders verbatim).
+  - **`MAJOR #3` · Narrator Brief Outcome Bar & Theme Parity (`swarm/swarm-ui.mjs`, `swarm/swarm.css`)**: Replaced distorted `preserveAspectRatio="none"` rounded rects and mismatched pill colors with flat crisp `viewBox="0 0 1000 10"` cumulative segments inside a rounded overflow-clipped container, aligned 1:1 with semantic pills across Light, Forest Ink (Cobalt `#1d4996` vs Emerald `#155e4a`), and Dark themes (`0` inline `style=""`).
+  - **`MAJOR #4` · Documentation & Replay Provenance Hygiene (`browser-harness/README.md`, `LOAD-UNPACKED.md`, `swarm/swarm-recorded-run.mjs`)**: Fixed `"4 views"` → `5`, `14-Case` → `20-Case`, popup appearance switcher wording (`Auto / Light / Dark`), canonical `Academic / Custom Server URL` + `Run Endpoint Diagnostics`, scrubbed `campus_research-gpu-node` & local model identifiers, repaired two truncated wave-5 URLs, and honestly labeled replay provenance (`20-case replay recorded on v1.0.0`).
+  - **`MINOR` Polish (`universe-canvas.mjs`, `swarm/swarm-ui.mjs`, `swarm/swarm-board.mjs`, `harness-exporter.mjs`, `harness.html`, `console-ui.mjs`, `console.css`)**: Normalized `Swarm · Graph` guide URL deduplication (`18` Official Guides matching `Knowledge Map`), removed raw `#c`/`#e`/`#d`/`#v` chips, hid `Fork from #N` on Read-Only Simple View replay, scrubbed lowercase `insufficient` and `(s)` plurals, moved `#connection-check-card` directly inside `#details-custom-endpoint` under `Run Endpoint Diagnostics`, tightened 2-page PDF Brief spacing (`Audit Outcome Snapshot`, larger diff budgets, `Pending Review`, `Showing top 5 of N`, non-wrapping `· TechDocs`), prevented recorded preview from flipping Quick Start to `3/3`, shortened 380px API-key/search placeholders, aligned `Show Health Check (@monitor)`, and updated `LINT_RULES_VERSION` / `HOOK_CATALOG_VERSION` / `STUDIO_VERSION` to `1.0.2`.
+
+---
+
 ## [1.0.1] — 2026-12-25
 
 ### Fixed

@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.0.1
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.0.2
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -1481,7 +1481,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
   return api;
 }
 
-// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.0.1) ----------
+// ---------- Live CSP-Safe SVG Knowledge Universe Constellation (v1.0.2) ----------
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -1644,16 +1644,21 @@ export function buildKnowledgeUniverseFromSwarmSnapshot(snapshot, linkedRun = nu
 
       const firstEv = (c.evidence || [])[0];
       if (firstEv && (firstEv.url || firstEv.sectionHeading)) {
-        const gKey = String(firstEv.url || `${prod.slug}:${firstEv.sectionHeading}`);
+        const normUrl = firstEv.url
+          ? String(firstEv.url).split('#')[0].replace(/\/+$/, '').toLowerCase()
+          : '';
+        const gKey = normUrl || `${prod.slug}:${String(firstEv.sectionHeading || '').trim().toLowerCase()}`;
         const gId = `guide:${gKey}`;
         if (!guidesMap.has(gId)) {
+          const urlSlug = normUrl ? normUrl.split('/').filter(Boolean).pop() || '' : '';
+          const rawHead = firstEv.sectionHeading || `${prod.label} Guide`;
           guidesMap.set(gId, {
             id: gId,
             kind: 'guide',
             productSlug: prod.slug,
             colorKey: 'guide',
-            label: cleanKuLabel(firstEv.sectionHeading || `${prod.label} Guide`, 34),
-            shortLabel: cleanKuLabel(firstEv.sectionHeading || `${prod.label} Guide`, 20),
+            label: cleanKuLabel(rawHead, 38),
+            shortLabel: cleanKuLabel(urlSlug && rawHead.length > 26 ? `${prod.label}: ${urlSlug}` : rawHead, 22),
             url: firstEv.url || '',
             badgeLabel: 'Official Guide',
             contextNote: `${prod.label} official TechDocs section`,
@@ -2360,7 +2365,7 @@ export function renderKnowledgeUniverseInspector(
     if (!bodyText && !linkUrl) return;
     const item = kuDomEl('div', `ku-rule-note ${cls}`, null, doc);
     const meta = kuDomEl('div', 'ku-rule-head', null, doc);
-    meta.appendChild(kuDomEl('span', 'ku-rule-code', code, doc));
+    if (code) meta.appendChild(kuDomEl('span', 'ku-rule-code', code, doc));
     meta.appendChild(kuDomEl('span', 'ku-rule-label', label, doc));
     item.appendChild(meta);
     if (bodyText) {
@@ -2387,17 +2392,17 @@ export function renderKnowledgeUniverseInspector(
     notesGrid.appendChild(item);
   };
 
-  appendRuleNote('#c', 'Context', node.contextNote || node.summary || node.subtitle || '', 'is-role-c');
-  appendRuleNote('#e', 'Official Guide Evidence', node.quoteSnippet || node.evidenceNote || '', 'is-role-e', node.evidenceUrl || node.url || '');
+  appendRuleNote('', 'Context', node.contextNote || node.summary || node.subtitle || '', 'is-role-c');
+  appendRuleNote('', 'Official Guide Evidence', node.quoteSnippet || node.evidenceNote || '', 'is-role-e', node.evidenceUrl || node.url || '');
   if (node.diffNote && (node.diffNote.originalExcerpt || node.diffNote.proposedWording)) {
     const diffText = [
       node.diffNote.originalExcerpt ? `Before: ${node.diffNote.originalExcerpt}` : '',
       node.diffNote.proposedWording ? `After: ${node.diffNote.proposedWording}` : '',
       node.diffNote.engineeringQuestion ? `Check with Engineering: ${node.diffNote.engineeringQuestion}` : '',
     ].filter(Boolean).join(' · ');
-    appendRuleNote('#d', 'Suggested Doc Fix', diffText, 'is-role-d');
+    appendRuleNote('', 'Suggested Doc Fix', diffText, 'is-role-d');
   }
-  appendRuleNote('#v', 'Verification & Outcome', node.verificationNote || '', 'is-role-v');
+  appendRuleNote('', 'Verification & Outcome', node.verificationNote || '', 'is-role-v');
 
   container.appendChild(notesGrid);
 }

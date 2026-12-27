@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Documentation improvement cases</title>
-<meta name="description" content="Independent documentation audit of Zebra Mobile Computing Software: 4 reusable writer checks, 9 confirmed live TechDocs disagreements, 104 live /latest/ pages with Git merge conflicts (commit 02dae315), 682 unique analyzed Zebra forum threads (599 confirmed MC SW), and 53 clean draft replies.">
+<meta name="description" content="Independent documentation audit of Zebra Mobile Computing Software: 4 reusable writer checks, 9 confirmed live TechDocs disagreements, 157 unique /latest/ pages (5,149 raw markers) with Git merge conflicts (commit 02dae315), 682 unique analyzed Zebra forum threads (599 confirmed MC SW), and 53 clean draft replies.">
 <link rel="icon" type="image/svg+xml" href="/document-reader/favicon.svg">
 <link rel="stylesheet" href="/document-reader/style.css">
 <script src="/document-reader/knowledge-universe.js" defer></script>
@@ -45,7 +45,7 @@
   <div id="tab-panel-findings" class="portal-panel" role="tabpanel" aria-labelledby="tab-findings">
     <section class="hero" aria-labelledby="findings-title">
       <div>
-        <p class="eyebrow">Zebra Engineering &amp; TechDocs Maintenance Handoff · Dec 26, 2026</p>
+        <p class="eyebrow">Zebra Engineering &amp; TechDocs Maintenance Handoff · Dec 27, 2026</p>
         <h1 id="findings-title">Fix the <span class="nowrap-phrase"><em class="brush-accent">pattern<svg viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10.5 C 48 4.2, 126 3.5, 178 9.2"/></svg></em>,</span> not fifty threads.</h1>
         <p class="hero-lead">Five systemic build, template, and API-contract patterns explain recurring developer confusion across Zebra Mobile Computing software. Fix shared templates and CI gates once; answer clear questions from today&rsquo;s guides without unnecessary rewrites.</p>
         <div class="hero-actions">
@@ -66,15 +66,15 @@
         <li class="hero-metric">
           <span class="metric-num" id="metric-findings">9</span>
           <div>
-            <p class="metric-title">Live content disagreements + 104 conflict pages</p>
-            <p class="metric-desc">Verified live Dec 26 on <code>techdocs.zebra.com</code> — incl. 1 ButtonBar template (50 pages) &amp; commit <code>02dae315</code> (104 pages).</p>
+            <p class="metric-title">Live content disagreements + 157 conflict pages</p>
+            <p class="metric-desc">Verified live Dec 27 on <code>techdocs.zebra.com</code> — incl. 1 ButtonBar template (50 pages) &amp; commit <code>02dae315</code> (157 unique pages, 5,149 markers).</p>
           </div>
         </li>
         <li class="hero-metric">
           <span class="metric-num" id="metric-unique-urls">682</span>
           <div>
             <p class="metric-title">Unique Zebra threads screened</p>
-            <p class="metric-desc">599 confirmed Mobile Computing SW (54 deep-reviewed + 545 AI-screened); printers, scanners &amp; RFID excluded.</p>
+            <p class="metric-desc">599 confirmed MC SW (54 deep + 545 AI) + 50 AI out-of-scope + 33 RFID-only.</p>
           </div>
         </li>
       </ul>
@@ -137,10 +137,10 @@
       <div id="forum-footprint-mount" class="footprint-grid"></div>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page Brief (PDF)</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 Workbook (.xlsx)</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 Table (.csv)</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54+3 SO) .xlsx</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54+3 SO) .csv</a>
       </div>
-      <p class="muted-note">Historical research appendix (archived Nov 2026 notes, superseded by this report): <a href="/document-reader/methods.html">Original methodology notes</a> · <a href="/document-reader/project-shift.html">Initial ButtonBar 50-module index</a>.</p>
+      <p class="muted-note">Historical research appendix (archived Nov 2026 notes, superseded by this report): <a href="/document-reader/methods.html">Original methodology notes</a>.</p>
     </details>
   </div>
 
@@ -149,11 +149,11 @@
     <section id="live-techdocs-audit" aria-labelledby="live-audit-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Engineering maintenance queue · Verified live on techdocs.zebra.com · <span class="nowrap-phrase">Dec 26, 2026</span></p>
+          <p class="section-kicker">Engineering maintenance queue · Verified live on techdocs.zebra.com · <span class="nowrap-phrase">Dec 27, 2026</span></p>
           <h2 id="live-audit-title">Live publishing defects &amp; nine confirmed content fixes</h2>
         </div>
         <div class="diff-meta-row">
-          <span class="pill is-danger">104 conflict pages (1 CI gate)</span>
+          <span class="pill is-danger">157 conflict pages (1 CI gate)</span>
           <span class="pill is-accent">1 template → 50 pages</span>
           <span class="pill is-ok">9/9 reproduced live</span>
         </div>
@@ -252,8 +252,8 @@
         <h2 tabindex="-1" id="case-review-title">Developer questions, cited replies, and terminology guide</h2>
       </div>
       <div class="diff-meta-row">
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 CSV</a>
-        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 Excel (.xlsx)</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54+3 SO) CSV</a>
+        <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.xlsx" download="zebra-case-review-20261130.xlsx" title="57 rows: 54 public Zebra forum cases + 3 historical Stack Overflow references">Core 57 (54+3 SO) Excel</a>
       </div>
     </div>
     <div class="subtabs" role="tablist" aria-label="Explorer sub-views">
@@ -269,12 +269,12 @@
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Optional reusable browser assistant · Deliverable 2 · v1.0.1</p>
+          <p class="section-kicker">Optional reusable browser assistant · Deliverable 2 · v1.0.2</p>
           <h2 id="agent-progress-title">Turn this exact audit workflow into a browser assistant</h2>
-          <p class="section-intro">You do <strong>not</strong> need to install anything to read or act on Tabs 1–3. If Zebra wants to run this same pattern-finding and reply-drafting workflow on future forum posts, <strong>Zebra TechDocs Assistant v1.0.1</strong> packages the process into a simple Chrome or Firefox extension—with zero servers, zero databases, and mandatory human sign-off.</p>
+          <p class="section-intro">You do <strong>not</strong> need to install anything to read or act on Tabs 1–3. If Zebra wants to run this same pattern-finding and reply-drafting workflow on future forum posts, <strong>Zebra TechDocs Assistant v1.0.2</strong> packages the process into a simple Chrome or Firefox extension—with zero servers, zero databases, and mandatory human sign-off.</p>
           <div class="hero-actions">
             <a class="btn-primary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Open Extension Guide ↗</a>
-            <a class="btn-secondary" href="https://1235357.github.io/zebra-public-site-archive/extension/techdocs-research-harness-v1.0.1-cws.zip" target="_blank" rel="noopener noreferrer">Download Extension v1.0.1 (.zip) ↗</a>
+            <a class="btn-secondary" href="https://1235357.github.io/zebra-public-site-archive/extension/techdocs-research-harness-v1.0.2-cws.zip" target="_blank" rel="noopener noreferrer">Download Extension v1.0.2 (.zip) ↗</a>
             <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy</a>
           </div>
         </div>
@@ -354,7 +354,7 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Zhentong (Tony) Ye · Northwestern FORGE · Public Zebra Developer Portal &amp; TechDocs only · Live re-verified Dec 26, 2026 · 0 Zebra-approved edits; 0/57 hardware tests</span>
+  <span>Zhentong (Tony) Ye · Northwestern FORGE · Public Zebra Developer Portal &amp; TechDocs only · Live re-verified Dec 27, 2026 · 0 Zebra-approved edits; 0/57 hardware tests</span>
   <a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page Brief (PDF)</a>
 </footer>
 
@@ -370,7 +370,7 @@
   </div>
   <div id="pdf-modal-summary" class="pdf-preview-wrap" hidden></div>
   <iframe id="pdf-modal-frame" class="modal-pdf-frame" title="Zebra Executive Brief 2-Page PDF preview"></iframe>
-  <p id="pdf-modal-meta" class="modal-pdf-note">Self-hosted Zebra_Executive_Brief_2p.pdf (2 pages · 966 KiB). Use &ldquo;Open in new tab&rdquo; or &ldquo;Download PDF&rdquo; above if your browser disables inline PDF rendering.</p>
+  <p id="pdf-modal-meta" class="modal-pdf-note">Self-hosted Zebra_Executive_Brief_2p.pdf (2 pages · 1,012 KiB). Use &ldquo;Open in new tab&rdquo; or &ldquo;Download PDF&rdquo; above if your browser disables inline PDF rendering.</p>
 </dialog>
 
 <dialog id="lightbox-modal" class="portal-modal" aria-labelledby="lightbox-title">

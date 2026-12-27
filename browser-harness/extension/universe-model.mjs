@@ -330,14 +330,19 @@ export function sanitizeVisibleDisplayText(rawText, { raw = false } = {}) {
   const input = String(rawText ?? '');
   if (!input) return '';
   if (raw === true) return input;
-  let out = input;
+  const preservedUrls = [];
+  let out = input.replace(/https?:\/\/[^\s<>)"']+/gi, (url) => {
+    const idx = preservedUrls.push(url) - 1;
+    return `\uE000URL${idx}\uE001`;
+  });
   for (const [pattern, replacement] of DISPLAY_SANITIZE_RULES) {
     out = out.replace(pattern, replacement);
   }
-  return out
+  out = out
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+  return out.replace(/\uE000URL(\d+)\uE001/g, (_m, i) => preservedUrls[Number(i)] || '');
 }
 
 const EDITION_PRODUCT_RULES = Object.freeze([

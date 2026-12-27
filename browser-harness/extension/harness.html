@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v1.0.1 -->
+<!-- Zebra TechDocs Assistant v1.0.2 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -523,7 +523,7 @@
           </div>
         </section>
 
-        <!-- VIEW 3: REPORT & REPLIES (Kapa.ai + Vale + Fern Customer-First Order) -->
+        <!-- VIEW 4: REPORT & REPLIES (Kapa.ai + Vale + Fern Customer-First Order) -->
         <section id="view-reports" class="studio-view" data-view="reports" aria-labelledby="heading-patterns-export" hidden>
           <div class="panel" id="reports-summary-panel">
             <div class="panel-head">
@@ -658,7 +658,7 @@
           </div>
         </section>
 
-        <!-- VIEW 4: SETTINGS (Balanced 2-Column Layout, Verifier demoted to Advanced) -->
+        <!-- VIEW 5: SETTINGS (Balanced 2-Column Layout, Verifier demoted to Advanced) -->
         <section id="view-settings" class="studio-view" data-view="settings" aria-labelledby="heading-settings-ai" hidden>
           <div class="settings-grid">
             <!-- CARD 1: AI MODEL CONNECTION -->
@@ -682,7 +682,7 @@
 
               <div class="field-group">
                 <label class="field-label" for="input-api-key">API Key (Stored in Browser Memory Only)</label>
-                <input id="input-api-key" type="password" placeholder="Not needed for Quick Guide Check; required for Gemini or OpenAI">
+                <input id="input-api-key" type="password" placeholder="Optional; Gemini or OpenAI key">
               </div>
 
               <div class="btn-row">
@@ -691,7 +691,6 @@
               </div>
 
               <div id="provider-alert" class="alert-box alert-ok">Offline Quick Guide Check is ready ($0/month). Choose Google Gemini or OpenAI above to run full AI audits.</div>
-              <div id="connection-check-card" class="connection-check-card" role="status" aria-live="polite" hidden></div>
 
               <details id="details-custom-endpoint" class="advanced-details">
                 <summary>Academic / Custom Server URL</summary>
@@ -699,6 +698,7 @@
                   <div class="btn-row">
                     <button id="btn-run-connection-check" class="btn-sm" type="button">Run Endpoint Diagnostics</button>
                   </div>
+                  <div id="connection-check-card" class="connection-check-card" role="status" aria-live="polite" hidden></div>
                   <div class="field-group">
                     <label class="field-label" for="select-academic-preset">Academic or Custom Preset</label>
                     <select id="select-academic-preset">
@@ -764,7 +764,7 @@
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.0.1</span>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.0.2</span>
               </div>
 
               <p class="muted">

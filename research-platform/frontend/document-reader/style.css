@@ -1193,14 +1193,16 @@ html.has-theater { overflow: hidden; }
   border-radius: 2px;
   display: inline-block;
 }
-.cd-edit { background: #155e4a; }
-.cd-keep { background: #002fa7; }
+.cd-edit { background: #002fa7; }
+.cd-keep { background: #155e4a; }
 .cd-ev { background: #8c5a18; }
-.cd-note { background: #4e4480; }
-html[data-paper="dark"] .cd-edit { background: #6fc7ae; }
-html[data-paper="dark"] .cd-keep { background: #8ab0ff; }
+.cd-note { background: #9e3b28; }
+html[data-paper="forest"] .cd-edit { background: #1f4e79; }
+html[data-paper="forest"] .cd-keep { background: #155e4a; }
+html[data-paper="dark"] .cd-edit { background: #8ab0ff; }
+html[data-paper="dark"] .cd-keep { background: #6fc7ae; }
 html[data-paper="dark"] .cd-ev { background: #e5be73; }
-html[data-paper="dark"] .cd-note { background: #b6abeb; }
+html[data-paper="dark"] .cd-note { background: #e8957e; }
 .chart-row-hit { cursor: pointer; }
 .chart-row-hit:hover rect.chart-row-bg { opacity: 1; }
 
@@ -2326,7 +2328,7 @@ body:has(#reader-workspace:not([hidden])) .portal-footer {
 }
 .cohort-disclosure[open] > summary { margin-bottom: 0.45rem; color: var(--ink); }
 
-/* ==================== Full-Population Census Intelligence (N = 611) ==================== */
+/* ==================== Full-Population Census Intelligence (N = 599) ==================== */
 .census-kpi-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2440,7 +2442,9 @@ body:has(#reader-workspace:not([hidden])) .portal-footer {
 html[data-paper="dark"] .hm-1 { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 html[data-paper="dark"] .hm-2 { background: color-mix(in srgb, var(--accent) 24%, transparent); }
 html[data-paper="dark"] .hm-3 { background: color-mix(in srgb, var(--accent) 36%, transparent); }
-html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%, transparent); color: #121417; }
+html[data-paper="dark"] .hm-3 .hm-pct { color: #e2e8f6; }
+html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 52%, transparent); color: #121417; }
+html[data-paper="dark"] .hm-4 .hm-pct { color: #182033; }
 .hm-pct {
   display: block;
   font: 430 0.67rem/1.15 var(--font-mono);
@@ -2471,7 +2475,7 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
 }
 .lb-row {
   display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) 12rem 10.6rem;
+  grid-template-columns: 2.2rem minmax(0, 1fr) 11rem 12.2rem;
   gap: 0.35rem 0.9rem;
   align-items: center;
   padding: 0.6rem 0.25rem;
@@ -2511,7 +2515,7 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
 }
 .lb-stats {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.28rem 0.48rem;
@@ -2682,6 +2686,9 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   font: 440 0.81rem/1.42 var(--font-reading);
   color: var(--body);
 }
+.live-hygiene-list li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .live-hygiene-list li,
 .live-hygiene-list code,
 .live-hygiene-list a {
@@ -2742,6 +2749,19 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   font: 500 0.76rem/1.3 var(--font-mono);
   color: var(--muted);
 }
+.visual-svg-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.svg-swipe-hint {
+  display: none;
+  margin: 0.35rem 0 0;
+  font: 520 0.72rem/1.3 var(--font-mono);
+  color: var(--muted);
+}
 .visual-svg-full {
   display: block;
   width: 100%;
@@ -2756,10 +2776,11 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
 
 .systemic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19.5rem), 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.9rem;
 }
 .systemic-card {
+  grid-column: span 2;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
@@ -2770,16 +2791,34 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   border-radius: var(--r-md);
   border-top: 2px solid var(--accent);
 }
+.systemic-card:nth-child(4),
+.systemic-card:nth-child(5) {
+  grid-column: span 3;
+}
 .systemic-card.is-danger { border-top-color: var(--danger); }
 .systemic-card.is-ok { border-top-color: var(--ok); }
 .systemic-card.is-warn { border-top-color: var(--warn); }
 .systemic-card.is-violet { border-top-color: var(--violet); }
 .systemic-card-head {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.35rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+}
+.systemic-card-head .btn-quiet {
+  padding-inline: 0;
+  min-height: 1.55rem;
+}
+@media(max-width:1040px) {
+  .systemic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .systemic-card,
+  .systemic-card:nth-child(4),
+  .systemic-card:nth-child(5) { grid-column: auto; }
+  .systemic-card:nth-child(5) { grid-column: 1 / -1; }
+}
+@media(max-width:680px) {
+  .systemic-grid { grid-template-columns: 1fr; }
+  .systemic-card:nth-child(5) { grid-column: auto; }
 }
 .systemic-card h3 {
   margin: 0;
@@ -2900,8 +2939,13 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   gap: 0.5rem;
 }
 .compact-toolbar-top .filter-search {
-  flex: 1 1 13rem;
-  min-width: 11rem;
+  flex: 1 1 16.5rem;
+  min-width: 14rem;
+}
+.scope-pills-note {
+  margin: 0.1rem 0 0;
+  font: 430 0.77rem/1.42 var(--font-reading);
+  color: var(--muted);
 }
 @media(max-width:960px) {
   .blast-split { grid-template-columns: 1fr; }
@@ -2950,10 +2994,31 @@ html[data-paper="dark"] .hm-4 { background: color-mix(in srgb, var(--accent) 50%
   .census-funnel-grid { grid-template-columns: 1fr; }
   .lb-row { grid-template-columns: 1.8rem minmax(0, 1fr) auto; }
   .lb-bar-svg { grid-column: 2 / -1; }
+  .live-hygiene-list li:last-child:nth-child(odd) { grid-column: auto; }
 }
 
 @media(max-width:760px) {
   :root { --frame: calc(100% - 1.5rem); }
+  .masthead {
+    position: static;
+    backdrop-filter: none;
+    background: var(--sheet);
+  }
+  .visual-svg-scroll > svg {
+    min-width: 720px;
+    width: 720px;
+    max-width: none;
+  }
+  .visual-svg-scroll.is-blast-scroll > svg {
+    min-width: 500px;
+    width: 500px;
+    max-width: none;
+  }
+  .svg-swipe-hint { display: block; }
+  .compact-toolbar-top .filter-search {
+    min-width: 100%;
+    flex: 1 1 100%;
+  }
   .masthead-inner {
     flex-wrap: wrap;
     align-items: center;

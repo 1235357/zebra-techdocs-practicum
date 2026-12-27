@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v1.0.1
+/* Zebra TechDocs Assistant — v1.0.2
  * Wave-12 Qingzhi 2.0 (Sunlit Paper + Forest Ink) and optional Midnight Ink 2.0 tokens,
  * flat unboxed editorial surface rhythm, self-hosted OFL variable fonts (Newsreader,
  * Atkinson Hyperlegible Next/Mono), Match System scheme, WCAG 2.1 AA + 1.4.11 contrast,
@@ -3396,11 +3396,11 @@
 
     #print-brief-host h2 {
       font-family: var(--font-serif);
-      font-size: 11.2pt;
+      font-size: 11.4pt;
       line-height: 1.2;
       color: #181715;
-      margin: 10px 0 5px;
-      padding-block-end: 2px;
+      margin: 13px 0 6px;
+      padding-block-end: 3px;
       border-block-end: 1px solid #aba9a4;
       break-after: avoid;
       page-break-after: avoid;
@@ -3465,7 +3465,7 @@
     #print-brief-host th,
     #print-brief-host td {
       border-block-end: 1px solid #c7c4c0;
-      padding: 4px 6px;
+      padding: 5px 6px;
       text-align: left;
       vertical-align: top;
     }
@@ -3556,6 +3556,13 @@
       line-height: 1.32;
     }
 
+    #print-brief-host .diff-cols > div,
+    #print-brief-host .diff-foot {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
     #print-brief-host .col-lbl {
       font-weight: 700;
       color: #181715;
@@ -3565,6 +3572,23 @@
       font-size: 7.1pt;
       color: #585653;
       margin-block-start: 3px;
+    }
+
+    #print-brief-host .diff-link-wrap {
+      white-space: nowrap;
+    }
+
+    #print-brief-host .diff-showing-note {
+      font-size: 7.4pt;
+      margin: 2px 0 6px;
+    }
+
+    #print-brief-host .brief-page-2 h2 {
+      margin: 9px 0 4px;
+    }
+
+    #print-brief-host .brief-scope-table td {
+      padding: 5px 6px;
     }
 
     #print-brief-host .limits-list {
@@ -3726,7 +3750,7 @@
     gap: 10px;
   }
 
-  /* v1.0.1 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
+  /* v1.0.2 Onboarding Strip, URL Upload Zone, Blocker Hint, Inline Edit & Connection Check */
   .setup-strip-wrap {
     background-color: var(--paper-2);
     border-radius: var(--radius-sm);

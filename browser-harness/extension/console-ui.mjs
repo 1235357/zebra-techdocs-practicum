@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v1.0.1
+// Zebra TechDocs Assistant Controller — v1.0.2
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -103,7 +103,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '1.0.1';
+export const STUDIO_VERSION = '1.0.2';
 export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
 
 export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
@@ -1314,8 +1314,8 @@ function syncOnboardingStrip() {
   const forumUrls = parseUrlLinesSync('input-forum-urls');
   const step3Done = Boolean(
     forumUrls.length > 0 ||
-    state.runsList.some((r) => !r?.isBuiltinShowcase) ||
-    (state.activeRun && !state.activeRun.isBuiltinShowcase)
+    state.runsList.some((r) => !r?.isBuiltinShowcase && !r?.isRecordedSwarmStudy) ||
+    (state.activeRun && !state.activeRun.isBuiltinShowcase && !state.activeRun.isRecordedSwarmStudy)
   );
   const items = [
     [1, step1Done],
@@ -3249,11 +3249,16 @@ export function renderExecutiveBriefDom(
     readyCompleteCount > 0 || partialCitedCount === 0
       ? `${readyCompleteCount} / ${totalCases}`
       : (vmReplies?.value ?? `${readyCompleteCount} / ${totalCases}`);
+  const clearCount = effList.filter((x) => x.eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE' && !x.timedOut).length;
+  const readyGapNote =
+    clearCount > readyCompleteCount
+      ? ` (${clearCount - readyCompleteCount} already-clear ${clearCount - readyCompleteCount === 1 ? 'case has' : 'cases have'} a partial or pending reply draft)`
+      : '';
   const readyCardDetail =
     readyCompleteCount > 0 && partialCitedCount > 0
-      ? `+ ${partialCitedCount} partial cited ${partialCitedCount === 1 ? 'reply' : 'replies'} · Verified against exact-version guides.`
+      ? `+ ${partialCitedCount} partial cited ${partialCitedCount === 1 ? 'reply' : 'replies'} · Verified against exact-version guides.${readyGapNote}`
       : readyCompleteCount > 0
-      ? `${readyCompleteCount} question${readyCompleteCount === 1 ? '' : 's'} answered directly from exact-version guides.`
+      ? `${readyCompleteCount} question${readyCompleteCount === 1 ? '' : 's'} answered directly from exact-version guides.${readyGapNote}`
       : partialCitedCount > 0
       ? `${partialCitedCount} partial cited ${partialCitedCount === 1 ? 'reply' : 'replies'} verified against exact-version guides.`
       : 'Inspect open questions below for follow-up guidance.';

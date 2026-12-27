@@ -306,10 +306,10 @@ test('v1.0.1 P1-4, P1-8, P1-11, P2-1, P2-5 & recorded summary consistency', () =
 
   const rec = cloneRecordedSwarmBundle();
   assert.equal(/5 need info/i.test(JSON.stringify(rec)), false, 'No stale 5 need info in recorded bundle');
-  assert.equal(STUDIO_VERSION, '1.0.1');
+  assert.equal(STUDIO_VERSION, '1.0.2');
 });
 
-test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflicts (checksRun===8), Members Simple View scrubs action=/reason=, and Settings deduplicates check button', async () => {
+test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflicts (checksRun===9, dedicated ruleId), Members Simple View scrubs action=/reason=, and Settings deduplicates check button', async () => {
   const res = lintOfficialGuideText({
     url: 'https://techdocs.zebra.com/stagenow/latest/csp/file/',
     title: 'File Manager - TechDocs',
@@ -317,10 +317,10 @@ test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflic
     bodyText: 'File Manager guide.',
     hasHtmlSource: true,
   });
-  assert.equal(res.checksRun, 8, 'Linter keeps exact 8-rule contract');
+  assert.equal(res.checksRun, 9, 'Linter runs 9 deterministic checks on HTML/URL pages');
   assert.ok(
-    res.findings.some((f) => f.ruleId === 'edition-banner-mismatch' && /merge-conflict/i.test(f.title) && f.severity === 'HIGH'),
-    'Zero-key linter catches raw <<<<<<< HEAD merge-conflict markers as HIGH'
+    res.findings.some((f) => f.ruleId === 'git-merge-conflict-marker' && /merge-conflict/i.test(f.title) && f.severity === 'HIGH'),
+    'Zero-key linter catches raw <<<<<<< HEAD merge-conflict markers under dedicated git-merge-conflict-marker ruleId'
   );
 
   const memberClean = formatSwarmDisplayText(

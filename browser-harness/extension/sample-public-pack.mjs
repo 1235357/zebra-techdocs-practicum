@@ -1,4 +1,4 @@
-// Verified Public Zebra EMC Evaluation Pack v2.0.0 (Zero internal SPRs, zero forum replies).
+// Verified Public Zebra TechDocs Evaluation Pack v2.0.0 (Zero internal SPRs, zero forum replies).
 // Contains 10 SHA-256-verified author-only public forum HTML snapshots from developer.zebra.com
 // spanning DataWedge, Enterprise Browser, EMDK for Android, and EMDK for Xamarin,
 // paired with 17 live version-verified official TechDocs URLs on techdocs.zebra.com.
@@ -106,4 +106,4 @@ export const ZERO_URL_AUTONOMOUS_SCOUT_FORUM_URLS = Object.freeze([
   'https://developer.zebra.com/thread/34497',
 ]);
 
-export const DEFAULT_PUBLIC_PACK_GOAL = 'Evaluate Zebra EMC developer forum first-posts against exact-edition TechDocs: separate pre-post developer find/apply barriers (Outcome A) from post-post grounded AI answerability (Outcome B), synthesize recurring cross-case documentation patterns (>=2 independent cases), identify negative controls where existing docs suffice, and withhold edits when version/patch applicability is unverified.';
+export const DEFAULT_PUBLIC_PACK_GOAL = 'Evaluate public Zebra developer forum first-posts against exact-edition TechDocs: separate pre-post developer find/apply barriers from post-post grounded AI answerability, synthesize recurring cross-case documentation patterns (>=2 independent cases), identify controls where existing docs suffice, and withhold edits when version/patch applicability is unverified.';

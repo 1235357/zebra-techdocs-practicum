@@ -521,6 +521,7 @@ def main():
             "corpusV2TotalZebraUrls": funnel_step1["corpusV2TotalZebraUrls"],
             "corpusV2McSwInCensus": funnel_step1["corpusV2InCensus"],
             "corpusV2McSwByCohort": funnel_step1["corpusV2InCensusByCohort"],
+            "existingOverlayAiOutOfScope": sum(1 for x in ai_overlay if x["outcome"] == "out_of_scope"),
             "corpusV2RfidOutsideMcSw": funnel_step1["corpusV2NotInCensus"],
             "corpusV2RfidByFamily": funnel_step1["corpusV2NotInCensusByFamily"],
             "netNewThreadsScreened": len(ai_net_new),

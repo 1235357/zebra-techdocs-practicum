@@ -82,6 +82,11 @@ def build_pattern_svg(patterns: list[dict]) -> str:
                     f'<text x="{cx + seg_w / 2:.1f}" y="{y + 10.5}" text-anchor="middle" '
                     f'font-family="Atkinson Mono" font-size="7.0" font-weight="700" fill="#fbfaf8">{val}</text>'
                 )
+            elif key == "draft_note_fix":
+                rows_svg.append(
+                    f'<text x="{cx + max(seg_w - 1.1, 2.0) + 2.8:.1f}" y="{y + 10.5}" text-anchor="start" '
+                    f'font-family="Atkinson Mono" font-size="6.4" font-weight="700" fill="{colors[key]}">{val}</text>'
+                )
             cx += seg_w
         rows_svg.append(
             f'<text x="{bar_x + bar_w + 8}" y="{y + 10.5}" font-family="Atkinson Mono" '
@@ -240,7 +245,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     top5_rows = "".join(
         f"""
         <tr>
-          <td class="mono">{esc(p['url'].replace('https://techdocs.zebra.com/', ''))}</td>
+          <td class="mono" style="overflow-wrap:anywhere;">{esc(p['url'].replace('https://techdocs.zebra.com/', '')).replace('/tutorial/', '/tutorial/<wbr>').replace('emdk-for-android/', 'emdk-for-android/<wbr>')}</td>
           <td class="right mono"><strong>{p['totalThreads']}</strong></td>
           <td class="right"><span class="tag {'tag-warn' if p['liveState'] == 'CONFLICT_LIVE' else ('tag-ok' if p['liveState'] == 'LIVE_200' else 'tag-warn')}">{'Conflict' if p['liveState'] == 'CONFLICT_LIVE' else ('Live 200' if p['liveState'] == 'LIVE_200' else 'Stub')}</span></td>
         </tr>
@@ -333,10 +338,13 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     broken_404_ids = ", ".join(x["id"] for x in limits["brokenDocs404"])
     broken_anc_ids = ", ".join(x["id"] for x in limits["brokenAnchors"])
 
+    # Also check legacy straight single quotes in PDF text? Keep code identifiers exact.
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Zhentong (Tony) Ye">
+<meta name="keywords" content="Zebra TechDocs, Mobile Computing Software, DataWedge, StageNow, EMDK, Documentation Audit">
 <title>Zebra TechDocs Documentation Study — Executive Brief (2 Pages)</title>
 <style>
   @font-face {{
@@ -784,7 +792,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <section class="page">
   <header class="masthead">
     <span><strong>Zhentong (Tony) Ye · Northwestern FORGE</strong> · Zebra Mobile Computing Software</span>
-    <span>Executive Brief · December 26, 2026</span>
+    <span>Executive Brief · December 27, 2026</span>
   </header>
 
   <h1>Fix the pattern, <em>not fifty threads.<svg class="brush-line" viewBox="0 0 260 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7 C 68 2, 175 1, 258 6" stroke="#002fa7" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.65"/></svg></em></h1>
@@ -817,7 +825,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div class="outcome">
       <div class="kicker">Outcome 1 · Prevent Future Questions</div>
       <h2>Fix shared templates &amp; publish CI once</h2>
-      <p>Core 54 shows <strong>31 repeatable doc improvements</strong> (1 ButtonBar template spans <strong>50 active pages</strong>). Our Dec 26 live sweep also caught <strong>{mc['totalConflictPages']} <code>/latest/</code> pages</strong> ({mc['totalRawMarkers']:,} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers across 5 portals) from one unresolved Git merge commit—fixable with a single CI publish check.</p>
+      <p>Core 54 shows <strong>31 repeatable doc improvements</strong> (1 ButtonBar template spans <strong>50 active pages</strong>). Our canonical Dec 27 live sweep ({mc['totalPagesChecked']} unique URLs) also caught <strong>{mc['totalConflictPages']} <code>/latest/</code> pages</strong> ({mc['totalRawMarkers']:,} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers across {mc['affectedProductsCount']} portals) from one unresolved Git merge commit—fixable with a fail-closed CI publish gate.</p>
     </div>
     <div class="outcome ok">
       <div class="kicker">Outcome 2 · Answer From Today’s Docs</div>
@@ -857,7 +865,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <footer class="footer">
-    <span>Zhentong (Tony) Ye · Northwestern FORGE · Independent practicum study (not official Zebra docs) · Live re-verified Dec 26, 2026</span>
+    <span>Zhentong (Tony) Ye · Northwestern FORGE · Independent practicum study (not official Zebra docs) · Live re-verified Dec 27, 2026</span>
     <span class="pg">Page 1 of 2</span>
   </footer>
 </section>
@@ -866,11 +874,11 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <section class="page">
   <header class="masthead">
     <span><strong>Action Plan, Live Findings &amp; Evidence Integrity</strong> · Zhentong (Tony) Ye · Zebra TechDocs Study</span>
-    <span>Executive Brief · December 26, 2026</span>
+    <span>Executive Brief · December 27, 2026</span>
   </header>
 
-  <h2 class="page2-h">Nine live TechDocs disagreements &amp; verified Dec 26 site sweep</h2>
-  <p class="page2-lead">Re-verified live on <strong>techdocs.zebra.com (Dec 26, 2026)</strong>: all <strong>9/9 disagreements still reproduce</strong> on active branches (or retired banner pages). Confirm every “Eng check” contract item once before editing inherited releases.</p>
+  <h2 class="page2-h">Nine live TechDocs disagreements &amp; verified Dec 27 site sweep</h2>
+  <p class="page2-lead">Re-verified live on <strong>techdocs.zebra.com (Dec 25–27, 2026)</strong>: all <strong>9/9 disagreements still reproduce</strong> on active branches (or retired banner pages). Confirm every “Eng check” contract item once before editing inherited releases.</p>
 
   <table>
     <thead>
@@ -896,20 +904,20 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       <div class="chart-band" style="padding:6pt 9pt 5pt; margin-bottom:7pt;">
         {cohort_svg}
         <p style="font-size:6.6pt; color:var(--muted); margin-top:3pt; line-height:1.28;">
-          <strong>{total_in_scope} confirmed MC SW</strong> (Core 54 deep + {total_in_scope - 54} AI-screened) + <strong>{ai_oos} AI out-of-scope</strong> + <strong>33 RFID-only</strong> = <strong>{total_unique} unique Zebra URLs</strong> (+3 redacted, +3 SO separate).
+          <strong>{total_in_scope} confirmed MC SW</strong> (Core 54 deep + {total_in_scope - 54} AI-screened) + <strong>{ai_oos} AI out-of-scope</strong> + <strong>33 RFID-only</strong> = <strong>{total_unique} unique Zebra URLs</strong> (Curated 171 = 132 MC SW + 33 RFID + 6 OOS; +3 redacted &amp; +3 SO separate).
         </p>
       </div>
 
       <div class="section-h" style="margin-bottom:4pt;">
         <span>Top 5 frequently matched TechDocs pages</span>
-        <span class="sh-meta">Dec 26 live status</span>
+        <span class="sh-meta">Dec 27 live status</span>
       </div>
       <table style="font-size:6.35pt; margin-bottom:6.5pt;">
         <thead>
           <tr>
             <th>TechDocs path (most matched open-forum threads)</th>
             <th class="right" style="width:28pt;">n</th>
-            <th class="right" style="width:44pt;">Dec 26</th>
+            <th class="right" style="width:44pt;">Dec 27</th>
           </tr>
         </thead>
         <tbody>
@@ -918,7 +926,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       </table>
 
       <div class="callout" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0; padding:5pt 7.5pt;">
-        <div class="kicker" style="color:var(--violet);">Optional Reusable Browser Assistant (Deliverable 2 · v1.0.1)</div>
+        <div class="kicker" style="color:var(--violet);">Optional Reusable Browser Assistant (Deliverable 2 · v1.0.2)</div>
         <p style="font-size:6.5pt; line-height:1.28;"><strong>$0/mo · Zero database · Human sign-off.</strong> Runs locally w/ Zebra’s own Gemini/OpenAI key (~$0.01–$0.05 / 10 single Q&amp;As). Separate <strong>{swarm['curatedCases']}-case pilot</strong> (0 HTTP 4xx/5xx): flagged <strong>10 suggested doc fixes ({swarm['verifiedDrafts']} drafts)</strong>, left <strong>{swarm['noChangeControls']} clear guides untouched</strong>, held <strong>{swarm['needsDeviceInfo']} for device info</strong>, and flagged <strong>{swarm['timedOutRetry']} timeouts for retry</strong> (10+5+3+2=20).</p>
       </div>
     </div>
@@ -926,7 +934,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div>
       <div class="section-h">
         <span>Developer → Official glossary</span>
-        <span class="sh-meta">{len(glossary)} grounded terms</span>
+        <span class="sh-meta">5 of {len(glossary)} shown</span>
       </div>
       <table class="glossary-table" style="font-size:6.65pt; margin-bottom:7pt;">
         <thead>
@@ -942,9 +950,9 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       </table>
 
       <div class="callout warn-bar" style="margin-bottom:6pt; padding:5pt 7.5pt;">
-        <div class="kicker" style="color:var(--danger);">Urgent Publishing Catch · Dec 26 Live Sweep (194 Pages)</div>
-        <p style="font-size:6.65pt; line-height:1.3; color:#4b2218;">
-          <strong>{mc['totalConflictPages']} live <code>/latest/</code> pages expose {mc['totalRawMarkers']:,} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers</strong> from one merge commit (<code>02dae315</code>): StageNow (46 / 2,062), EMDK-MAUI (43 / 1,735), Device Tracker (9 / 41), EHS (5 / 47), EMDK-Android (1 / 2). Fix once in shared nav templates + add a 1-line CI pre-publish check. Also confirmed 3 HTTP 404 utility routes.
+        <div class="kicker" style="color:var(--danger);">Urgent Publishing Catch · Dec 27 Sweep ({mc['totalPagesChecked']} URLs)</div>
+        <p style="font-size:6.55pt; line-height:1.3; color:#4b2218;">
+          <strong>{mc['totalConflictPages']} unique <code>/latest/</code> pages expose {mc['totalRawMarkers']:,} raw <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> markers</strong> from one merge commit (<code>02dae315</code>; 0 dup URLs/bodies): {", ".join(f"{bp['product'].replace('Enterprise Home Screen (EHS)','EHS').replace('EMDK for MAUI / Xamarin','EMDK-MAUI').replace('EMDK for Android','EMDK-Android')} ({bp['conflictPages']} / {bp['rawHeadMarkers']:,})" for bp in mc['byProduct'])}. Fix once in shared nav templates + add a fail-closed CI gate. Also confirmed 3 HTTP 404 utility routes.
         </p>
       </div>
 
@@ -961,7 +969,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div class="step-box">
       <span class="step-num">Step 1 · This Week</span>
       <div class="step-title">Add CI conflict gate &amp; clear copy fixes</div>
-      Resolve commit <code>02dae315</code> across 104 <code>/latest/</code> pages + add CI <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> check; fix EB Feature Demo Step 4, DW <code>Get Scanner Status</code>, and 50-page <code>buttonBar1</code> template.
+      Resolve commit <code>02dae315</code> across {mc['totalConflictPages']} unique <code>/latest/</code> pages + add fail-closed CI <code>&lt;&#123;7&#125;</code> gate; fix EB Feature Demo Step 4, DW <code>Get Scanner Status</code>, and 50-page <code>buttonBar1</code> template.
     </div>
     <div class="step-box">
       <span class="step-num">Step 2 · Engineering Check</span>
@@ -1030,8 +1038,28 @@ def main() -> None:
                 prefer_css_page_size=True,
             )
             browser.close()
+        # Stamp clean PDF metadata (Author, Title, Subject, Keywords) via pypdf
+        from pypdf import PdfReader, PdfWriter
+        reader = PdfReader(str(OUT_PDF))
+        writer = PdfWriter()
+        writer.append_pages_from_reader(reader)
+        writer.add_metadata({
+            "/Title": "Zebra TechDocs Documentation Study — Executive Brief (2 Pages)",
+            "/Author": "Zhentong (Tony) Ye",
+            "/Subject": (
+                f"Independent documentation audit of Zebra Mobile Computing Software "
+                f"(N={census['productPatternMatrix']['totalInScope']} MC SW, "
+                f"{census['reconciliation']['combinedUniqueZebraThreads']} unique URLs, "
+                f"{live_browse['liveMergeConflicts']['totalConflictPages']} canonical merge-conflict pages, "
+                f"{live_browse['liveMergeConflicts']['totalRawMarkers']:,} raw markers)"
+            ),
+            "/Keywords": "Zebra TechDocs, DataWedge, StageNow, EMDK, Enterprise Browser, EHS, Documentation Audit, CI Gate",
+            "/Creator": "Playwright Chromium + pypdf",
+        })
+        with OUT_PDF.open("wb") as fh:
+            writer.write(fh)
         print(f"LOADED_FONTS={sorted(set(loaded))}")
-        print(f"WROTE {OUT_PDF} ({OUT_PDF.stat().st_size:,} bytes, {OUT_PDF.stat().st_size / 1024:.1f} KB)")
+        print(f"WROTE {OUT_PDF} ({OUT_PDF.stat().st_size:,} bytes, {OUT_PDF.stat().st_size / 1024:.1f} KB, {len(reader.pages)} pages)")
     finally:
         tmp_html.unlink(missing_ok=True)
 

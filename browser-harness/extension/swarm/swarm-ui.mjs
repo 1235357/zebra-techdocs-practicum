@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.0.0
+// Zebra TechDocs Assistant v1.0.2
 // 1:1 Docked Resizable Conversation | Swarm Split Workbench (Overview | Board | Members | Graph).
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="",
 // zero ASCII arrows in UI strings, zero dev hostnames, full ARIA & MockDOM safety.
@@ -367,6 +367,15 @@ const SWARM_ENUM_DISPLAY = Object.freeze([
   [/,?\s*reason\s*=\s*"([^"]*)$/gi, ' — $1'],
   [/\bmaintained\s+first\s+check\s+AI\s+sugg\w*/gi, 'confirmed initial review'],
   [/\bmaintained\s+first\s+check\b/gi, 'confirmed initial review'],
+  [/\bcase\(s\)/gi, 'cases'],
+  [/\berror\(s\)/gi, 'errors'],
+  [/\bmismatch\(es\)/gi, 'mismatches'],
+  [/\bcandidate\(s\)/gi, 'candidates'],
+  [/\bcontrol\(s\)/gi, 'controls'],
+  [/\breviewed\s+Suggested\s+Doc\s+Fix\b/gi, 'marked as Suggested Doc Fix'],
+  [/\bNot\s+insufficient\b/gi, 'Sufficient'],
+  [/\binsufficient-evidence\b/gi, 'needs device info'],
+  [/\binsufficient\b/gi, 'needs device info'],
   [/\bINSUFFICIENT\b/g, 'Needs device info'],
   [/\bDIRECT_AND_COMPLETE\b/gi, 'clear and complete'],
   [/\bFRAGMENTED_MULTI_PAGE\b/gi, 'spread across multiple pages'],
@@ -3447,37 +3456,54 @@ export function createSwarmUiController({
       const nClr = Number(oc.already_clear) || 0;
       const nInf = Number(oc.needs_info) || 0;
       const nTo = Number(oc.timed_out) || 0;
+      const barWrap = makeEl('div', 'swarm-narrator-bar-wrap', null, doc);
+      barWrap.setAttribute('role', 'img');
+      barWrap.setAttribute(
+        'aria-label',
+        `Case outcome bar: ${nFix} suggested fixes, ${nClr} already clear, ${nInf} need device info, ${nTo} timed out`
+      );
       const barSvg = makeSvgEl('svg', {
         class: 'swarm-narrator-bar-svg',
-        viewBox: '0 0 400 10',
+        viewBox: '0 0 1000 10',
         preserveAspectRatio: 'none',
-        role: 'img',
-        'aria-label': `Case outcome bar: ${nFix} suggested fixes, ${nClr} already clear, ${nInf} need device info, ${nTo} timed out`,
+        'aria-hidden': 'true',
       }, null, doc);
-      let bx = 0;
       const segs = [
-        [nFix, 'var(--swarm-brand, #002fa7)'],
-        [nClr, 'var(--status-ok, #155e4a)'],
-        [nInf, 'var(--status-warn, #7d5612)'],
-        [nTo, 'var(--status-danger, #9e3b28)'],
-      ];
-      for (const [val, fill] of segs) {
-        if (val <= 0) continue;
-        const sw = Math.max(6, Math.round((val / totN) * 400));
-        barSvg.appendChild(makeSvgEl('rect', { x: String(bx), y: '1', width: String(Math.max(4, sw - 2)), height: '8', rx: '3', fill }, null, doc));
-        bx += sw;
-      }
-      narratorCard.appendChild(barSvg);
+        [nFix, 'is-fix'],
+        [nClr, 'is-clear'],
+        [nInf, 'is-info'],
+        [nTo, 'is-timeout'],
+      ].filter(([val]) => val > 0);
+      const gapUnits = segs.length > 1 ? 4 : 0;
+      let cumVal = 0;
+      const totalSegVal = Math.max(totN, segs.reduce((acc, [v]) => acc + v, 0));
+      segs.forEach(([val, cls], idx) => {
+        const x0 = Math.round((cumVal / totalSegVal) * 1000);
+        cumVal += val;
+        const x1 = idx === segs.length - 1 ? 1000 : Math.round((cumVal / totalSegVal) * 1000);
+        const start = idx === 0 ? x0 : x0 + Math.floor(gapUnits / 2);
+        const end = idx === segs.length - 1 ? x1 : x1 - Math.ceil(gapUnits / 2);
+        const w = Math.max(0, end - start);
+        if (w <= 0) return;
+        barSvg.appendChild(makeSvgEl('rect', {
+          class: `swarm-nar-seg ${cls}`,
+          x: String(start),
+          y: '0',
+          width: String(w),
+          height: '10',
+          rx: '0',
+        }, null, doc));
+      });
+      barWrap.appendChild(barSvg);
+      narratorCard.appendChild(barWrap);
       const countsRow = makeEl('div', 'swarm-narrator-counts', null, doc);
-      countsRow.appendChild(makeEl('span', 'pill pill-warn', `${Number(oc.suggested_fix) || 0} suggested fixes`, doc));
-      countsRow.appendChild(makeEl('span', 'pill pill-ok', `${Number(oc.already_clear) || 0} already clear`, doc));
-      if (Number(oc.needs_info) > 0) {
-        countsRow.appendChild(
-          makeEl('span', 'pill', `${Number(oc.needs_info)} need device info`, doc)
-        );
+      countsRow.appendChild(makeEl('span', 'pill swarm-nar-pill is-fix', `${nFix} suggested fixes`, doc));
+      countsRow.appendChild(makeEl('span', 'pill swarm-nar-pill is-clear', `${nClr} already clear`, doc));
+      if (nInf > 0) {
+        countsRow.appendChild(makeEl('span', 'pill swarm-nar-pill is-info', `${nInf} need device info`, doc));
       }
-      if (Number(oc.timed_out) > 0) {
-        countsRow.appendChild(makeEl('span', 'pill pill-warn', `${Number(oc.timed_out)} timed out`, doc));
+      if (nTo > 0) {
+        countsRow.appendChild(makeEl('span', 'pill swarm-nar-pill is-timeout', `${nTo} timed out`, doc));
       }
       if (Number(oc.hold_for_review) > 0) countsRow.appendChild(makeEl('span', 'pill', `${Number(oc.hold_for_review)} held`, doc));
       narratorCard.appendChild(countsRow);
@@ -4114,7 +4140,7 @@ export function createSwarmUiController({
     searchInput.id = 'swarm-board-search';
     searchInput.type = 'search';
     searchInput.setAttribute('aria-label', 'Search message board');
-    searchInput.placeholder = 'Search posts, topic, or @member…';
+    searchInput.placeholder = 'Search posts or @member…';
     searchInput.addEventListener('input', () => {
       uiState.searchQuery = String(searchInput.value || '');
       patchBoardFeed(getCurrentMessages(), getCurrentMembers(), normalizeChannelRegistry(uiState.snapshot, getCurrentMessages()));
@@ -4516,13 +4542,15 @@ export function createSwarmUiController({
       });
       postActions.appendChild(expBtn);
     }
-    const forkBtn = makeEl('button', 'btn-sm btn-ghost swarm-fork-btn', `Fork from #${seqNum}`, doc);
-    forkBtn.type = 'button';
-    forkBtn.setAttribute('aria-label', `Fork swarm checkpoint from post ${seqNum}`);
-    forkBtn.addEventListener('click', () => {
-      void handleForkFromSeq(seqNum);
-    });
-    postActions.appendChild(forkBtn);
+    if (!getEffReadOnly() || uiState.devMode) {
+      const forkBtn = makeEl('button', 'btn-sm btn-ghost swarm-fork-btn', `Fork from #${seqNum}`, doc);
+      forkBtn.type = 'button';
+      forkBtn.setAttribute('aria-label', `Fork swarm checkpoint from post ${seqNum}`);
+      forkBtn.addEventListener('click', () => {
+        void handleForkFromSeq(seqNum);
+      });
+      postActions.appendChild(forkBtn);
+    }
     post.appendChild(postActions);
 
     return post;
@@ -4832,7 +4860,7 @@ export function createSwarmUiController({
       membersSearchInputRef.value = uiState.membersSearchQuery;
     }
     refs.membersWatchdogBtn.setAttribute('aria-pressed', String(uiState.showWatchdog));
-    refs.membersWatchdogBtn.textContent = uiState.showWatchdog ? 'Hide Watchdog (@monitor)' : 'Show Watchdog (@monitor)';
+    refs.membersWatchdogBtn.textContent = uiState.showWatchdog ? 'Hide Health Check (@monitor)' : 'Show Health Check (@monitor)';
     refs.membersWatchdogBtn.hidden = false;
 
     const q = uiState.membersSearchQuery.trim().toLowerCase();

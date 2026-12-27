@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.0.1 */
+/* Zebra TechDocs Assistant v1.0.2 */
 /* Swarm Workbench, Knowledge Universe, Display/Filters Popovers & Executive Brief Print Styles
  * Wave-12 Sunlit Paper / Forest Ink / optional Midnight Ink tokens.
  * Unboxed flat-surface hierarchy: <= 15 literal `1px solid` rules, <= 2 scroll containers,
@@ -15,6 +15,18 @@
     --swarm-line-ui: var(--line-ui, #85827c);
     --swarm-brand: var(--brand, #002fa7);
     --swarm-brand-soft: var(--brand-soft, #ebf0fc);
+    --nar-fix: #002fa7;
+    --nar-fix-fg: #002fa7;
+    --nar-fix-bg: #ebf0fc;
+    --nar-clear: #155e4a;
+    --nar-clear-fg: #155e4a;
+    --nar-clear-bg: #edf6f3;
+    --nar-info: #9a650f;
+    --nar-info-fg: #7d5612;
+    --nar-info-bg: #f8f3e7;
+    --nar-timeout: #9e3b28;
+    --nar-timeout-fg: #9e3b28;
+    --nar-timeout-bg: #faf1ef;
     --swarm-role-c: var(--role-c, var(--brand, #002fa7));
     --swarm-role-e: var(--role-e, var(--orbit-guide, #334268));
     --swarm-role-d: var(--role-t, var(--status-danger, #9e3b28));
@@ -33,6 +45,18 @@
     --swarm-line-ui: var(--line-ui, #6e7f72);
     --swarm-brand: var(--brand, #1d3b2a);
     --swarm-brand-soft: var(--brand-soft, #e4ede5);
+    --nar-fix: #1d4996;
+    --nar-fix-fg: #1d4996;
+    --nar-fix-bg: #dde7f7;
+    --nar-clear: #155e4a;
+    --nar-clear-fg: #155e4a;
+    --nar-clear-bg: #e8f2ee;
+    --nar-info: #9a650f;
+    --nar-info-fg: #7d5612;
+    --nar-info-bg: #f4efe2;
+    --nar-timeout: #9e3b28;
+    --nar-timeout-fg: #9e3b28;
+    --nar-timeout-bg: #f7eeeb;
     --swarm-role-c: var(--role-c, #1d3b2a);
     --swarm-role-e: var(--role-e, #2d4c3e);
     --swarm-role-d: var(--role-t, #9e3b28);
@@ -50,6 +74,18 @@
     --swarm-line-ui: var(--line-ui, #7d7a73);
     --swarm-brand: var(--brand, #8ab0ff);
     --swarm-brand-soft: var(--brand-soft, #212b3d);
+    --nar-fix: #8ab0ff;
+    --nar-fix-fg: #8ab0ff;
+    --nar-fix-bg: #212b3d;
+    --nar-clear: #6fc7ae;
+    --nar-clear-fg: #6fc7ae;
+    --nar-clear-bg: #152822;
+    --nar-info: #e5be73;
+    --nar-info-fg: #e5be73;
+    --nar-info-bg: #2d2314;
+    --nar-timeout: #e8957e;
+    --nar-timeout-fg: #e8957e;
+    --nar-timeout-bg: #301b16;
     --swarm-role-c: var(--role-c, #8ab0ff);
     --swarm-role-e: var(--role-e, #9db0d4);
     --swarm-role-d: var(--role-t, #e8957e);
@@ -68,6 +104,18 @@
       --swarm-line-ui: var(--line-ui, #7d7a73);
       --swarm-brand: var(--brand, #8ab0ff);
       --swarm-brand-soft: var(--brand-soft, #212b3d);
+      --nar-fix: #8ab0ff;
+      --nar-fix-fg: #8ab0ff;
+      --nar-fix-bg: #212b3d;
+      --nar-clear: #6fc7ae;
+      --nar-clear-fg: #6fc7ae;
+      --nar-clear-bg: #152822;
+      --nar-info: #e5be73;
+      --nar-info-fg: #e5be73;
+      --nar-info-bg: #2d2314;
+      --nar-timeout: #e8957e;
+      --nar-timeout-fg: #e8957e;
+      --nar-timeout-bg: #301b16;
       --swarm-role-c: var(--role-c, #8ab0ff);
       --swarm-role-e: var(--role-e, #9db0d4);
       --swarm-role-d: var(--role-t, #e8957e);
@@ -1890,8 +1938,29 @@
   /* Board Tab (Unboxed Hairline Posts) */
   .swarm-board-toolbar { display: flex; flex-direction: column; gap: 8px; }
   .swarm-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .swarm-narrator-bar-svg { display: block; inline-size: 100%; block-size: 10px; margin-block: 4px 2px; }
-  .swarm-filter-selects { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .swarm-narrator-bar-wrap {
+    display: block;
+    inline-size: 100%;
+    block-size: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    background-color: var(--swarm-surface-2);
+    margin-block: 4px 2px;
+  }
+  .swarm-narrator-bar-svg { display: block; inline-size: 100%; block-size: 10px; }
+  .swarm-nar-seg.is-fix { fill: var(--nar-fix); }
+  .swarm-nar-seg.is-clear { fill: var(--nar-clear); }
+  .swarm-nar-seg.is-info { fill: var(--nar-info); }
+  .swarm-nar-seg.is-timeout { fill: var(--nar-timeout); }
+  .swarm-nar-pill.is-fix { color: var(--nar-fix-fg); background-color: var(--nar-fix-bg); }
+  .swarm-nar-pill.is-clear { color: var(--nar-clear-fg); background-color: var(--nar-clear-bg); }
+  .swarm-nar-pill.is-info { color: var(--nar-info-fg); background-color: var(--nar-info-bg); }
+  .swarm-nar-pill.is-timeout { color: var(--nar-timeout-fg); background-color: var(--nar-timeout-bg); }
+  .swarm-filter-selects { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+  @media (max-width: 520px) {
+    .swarm-filter-selects { inline-size: 100%; }
+    .swarm-filter-selects .swarm-select { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; }
+  }
   .swarm-search-wrap { display: flex; align-items: center; gap: 4px; flex: 1 1 180px; min-inline-size: 160px; }
 
   .swarm-search-input {
@@ -2420,7 +2489,7 @@
     .swarm-member-card.is-focused { outline: 2px solid Highlight; }
   }
 
-  /* v1.0.1 Narrator Brief, Parallel Gantt Timeline, Channel Manager, Helper Tree, Fork UI & Evidence Thumbnails */
+  /* v1.0.2 Narrator Brief, Parallel Gantt Timeline, Channel Manager, Helper Tree, Fork UI & Evidence Thumbnails */
   .swarm-narrator-card {
     display: flex;
     flex-direction: column;

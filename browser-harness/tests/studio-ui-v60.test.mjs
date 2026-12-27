@@ -510,7 +510,7 @@ function createNoopCtx17() {
 // ---------- v0.60/v0.61/v0.62 Compatibility Tests ----------
 
 test('v1.0.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm files + version parity markers', async () => {
-  assert.equal(STUDIO_VERSION, '1.0.1');
+  assert.equal(STUDIO_VERSION, '1.0.2');
   const files = [
     'harness.html',
     'console-ui.mjs',
@@ -529,9 +529,9 @@ test('v1.0.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm
   const contents = await Promise.all(files.map((f) => fs.readFile(path.join(extDir, f), 'utf8')));
   const byFile = Object.fromEntries(files.map((f, i) => [f, contents[i]]));
 
-  assert.ok(byFile['harness.html'].includes('v1.0.1'));
-  assert.ok(byFile['universe-canvas.mjs'].includes('v1.0.1'));
-  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.1'"));
+  assert.ok(byFile['harness.html'].includes('v1.0.2'));
+  assert.ok(byFile['universe-canvas.mjs'].includes('v1.0.2'));
+  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '1.0.2'"));
 
   const renderedHtml = byFile['harness.html']
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -662,7 +662,7 @@ test('v1.0.0: Built-in showcase auto-loads on real empty IndexedDB only, keeps #
     const card0 = briefHost.querySelector('[data-card-id="outcome-2-ready"]');
     assert.ok(card0.textContent.includes('2 / 6'), `Expected READY REPLIES 2 / 6 (COMPLETE), got: ${card0.textContent}`);
     assert.ok(card0.textContent.includes('+ 3 partial cited replies'), `Expected partial cited replies to stay 3 after NEEDS_ENGINEERING_CHECK, got: ${card0.textContent}`);
-    assert.equal(briefHost.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row removed in v1.0.1');
+    assert.equal(briefHost.querySelectorAll('.exec-case-row').length, 0, 'Duplicate .exec-case-row removed in v1.0.2');
 
     const updatedCard = byId.get('cases-container').querySelectorAll('.case-card').find((c) => c.dataset.caseId === 'SHOW-SN-FILEMGR');
     assert.ok(updatedCard.textContent.includes('Pending Eng Check'), 'Expected Pending Eng Check pill');

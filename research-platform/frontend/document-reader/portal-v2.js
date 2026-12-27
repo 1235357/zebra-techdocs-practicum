@@ -391,7 +391,7 @@
   }
 
   // Modals (PDF Preview with crisp Sunlit Paper 2-page fallback + Screenshot Lightbox)
-  var pdfSizeLabel = '1011 KiB';
+  var pdfSizeLabel = '1,012 KiB';
   function populatePdfSummary(corpus) {
     var host = document.getElementById('pdf-modal-summary');
     if (!host || !corpus) return;
@@ -417,7 +417,7 @@
           el('ul', { className: 'pdf-preview-list' },
             el('li', { text: totalUnique + ' unique Zebra forum threads screened (' + totalInScope + ' confirmed MC SW: 54 deep-reviewed + ' + (totalInScope - 54) + ' AI-screened; 50 out-of-scope & 33 RFID-only kept separate).' }),
             el('li', { text: '56.4% (' + ((mat.columnTotals && mat.columnTotals.insufficient_info) || 338) + '/' + totalInScope + ') of open-forum Mobile Computing posts omit OS, device, or SDK details — showing why upfront intake prompts beat guesswork.' }),
-            el('li', { text: (t.liveFindings || 9) + ' confirmed live content disagreements (incl. 1 ButtonBar template spanning 50 pages) + ' + (mc.totalConflictPages || 104) + ' /latest/ pages hit by 1 Git merge commit.' }),
+            el('li', { text: (t.liveFindings || 9) + ' confirmed live content disagreements (incl. 1 ButtonBar template spanning 50 pages) + ' + (mc.totalConflictPages || 157) + ' unique /latest/ pages hit by 1 Git merge commit.' }),
             el('li', { text: totalReplies + ' clean draft replies (' + (t.replyCandidates || 39) + ' curated + ' + aiReplies + ' AI-screened, all confirming version first); hardware tests: 0/57 (not run).' })
           )
         ),
@@ -428,9 +428,9 @@
           ),
           el('h4', { text: 'Live disagreements, publishing-pipeline catch & action plan' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: 'Urgent Dec 26 live sweep (194 pages): ' + (mc.totalConflictPages || 104) + ' /latest/ pages across 5 portals expose ' + ((mc.totalRawMarkers || 3887).toLocaleString()) + ' raw <<<<<<< HEAD markers from commit 02dae315 — fixable with 1 CI check.' }),
-            el('li', { text: 'Top matched TechDocs pages & Developer → Official glossary grounded in live TechDocs editions (EHS /latest/ guides flagged Conflict live).' }),
-            el('li', { text: 'Optional Browser Assistant (v1.0.1 · $0/mo, zero database): separate 20-case pilot flagged 10 suggested doc fixes (' + (sw.verifiedDrafts || 9) + ' drafts), left ' + (sw.noChangeControls || 5) + ' clear guides unchanged, held ' + (sw.needsDeviceInfo || 3) + ' for device info, and flagged ' + (sw.timedOutRetry || 2) + ' timeouts for retry.' })
+            el('li', { text: 'Dec 27 canonical live sweep (' + (mc.totalPagesChecked || 567) + ' unique pages): ' + (mc.totalConflictPages || 157) + ' /latest/ pages across ' + (mc.affectedProductsCount || 5) + ' portals expose ' + ((mc.totalRawMarkers || 5149).toLocaleString()) + ' raw <<<<<<< HEAD markers from commit 02dae315 — fixable with 1 fail-closed CI gate.' }),
+            el('li', { text: 'Top matched TechDocs pages & Developer → Official glossary grounded in live TechDocs editions (EHS & StageNow /latest/ guides flagged Conflict live).' }),
+            el('li', { text: 'Optional Browser Assistant (v1.0.2 · $0/mo, zero database): separate 20-case pilot flagged 10 suggested doc fixes (' + (sw.verifiedDrafts || 9) + ' drafts), left ' + (sw.noChangeControls || 5) + ' clear guides unchanged, held ' + (sw.needsDeviceInfo || 3) + ' for device info, and flagged ' + (sw.timedOutRetry || 2) + ' timeouts for retry.' })
           )
         )
       )
@@ -585,8 +585,9 @@
     if (!mount) return;
     var c = themePalette();
     var mc = (liveBrowse && liveBrowse.liveMergeConflicts) || {};
-    var confPages = mc.totalConflictPages || 104;
-    var confMarkers = mc.totalRawMarkers || 3887;
+    var confPages = mc.totalConflictPages || 157;
+    var confMarkers = mc.totalRawMarkers || 5149;
+    var totalCheckedPages = mc.totalPagesChecked || 567;
     var mat = (censusSummary && censusSummary.productPatternMatrix) || {};
     var totalMc = mat.totalInScope || 599;
     var missPct = (mat.columnPct && mat.columnPct.insufficient_info != null) ? mat.columnPct.insufficient_info.toFixed(1) : '56.4';
@@ -597,7 +598,7 @@
       viewBox: '0 0 980 236',
       class: 'visual-svg-full',
       role: 'img',
-      'aria-label': 'Visual diagnostic map showing how 599 Mobile Computing forum threads and 194 live TechDocs pages split into Engineering CI/Template Fixes and Cited Support Replies'
+      'aria-label': 'Visual diagnostic map showing how ' + totalMc + ' Mobile Computing forum threads and ' + totalCheckedPages + ' unique live TechDocs pages split into Engineering CI/Template Fixes and Cited Support Replies'
     });
 
     function box(x, y, w, h, fill, stroke, rx) {
@@ -629,8 +630,8 @@
 
     svg.appendChild(box(16, 134, 266, 86, c.surface, c.line, 10));
     svg.appendChild(txt(30, 156, 'Live techdocs.zebra.com Sweep', { size: 13.5, weight: 700 }));
-    svg.appendChild(txt(30, 177, '194 /latest/ + 42 DW 15 API pages', { mono: true, size: 11.2, weight: 600, fill: c.danger }));
-    svg.appendChild(txt(30, 196, 'Verified live Dec 26, 2026 in Chromium', { size: 11, fill: c.muted }));
+    svg.appendChild(txt(30, 177, totalCheckedPages + ' /latest/ + 42 DW 15 API pages', { mono: true, size: 10.6, weight: 600, fill: c.danger }));
+    svg.appendChild(txt(30, 196, 'Canonical sweep Dec 27, 2026', { size: 11, fill: c.muted }));
     svg.appendChild(txt(30, 211, 'Zero hardware tests; zero Zebra edits', { size: 10.5, fill: c.muted }));
 
     svg.appendChild(svgEl('path', { d: 'M282 77 C 304 77, 304 122, 326 122', fill: 'none', stroke: c.line, 'stroke-width': 1.8 }));
@@ -638,8 +639,8 @@
 
     svg.appendChild(box(328, 52, 246, 150, c.accentSoft, c.accent, 12));
     svg.appendChild(txt(344, 76, '5 Systemic Root Patterns', { serif: true, size: 16.5, weight: 600, fill: c.ink }));
-    svg.appendChild(txt(344, 99, '• 104 /latest/ conflict pages (1 commit)', { size: 11.2, fill: c.body }));
-    svg.appendChild(txt(344, 118, '• 8 DataWedge 15 API spec ≠ code', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 99, '• ' + confPages + ' /latest/ conflict pages (1 commit)', { size: 11.2, fill: c.body }));
+    svg.appendChild(txt(344, 118, '• 9 live DataWedge 15 APIs affected', { size: 11.2, fill: c.body }));
     svg.appendChild(txt(344, 137, '• 19/54 missing verification step', { size: 11.2, fill: c.body }));
     svg.appendChild(txt(344, 156, '• Edition / NuGet / 404 drift', { size: 11.2, fill: c.body }));
     svg.appendChild(txt(344, 175, '• ' + missPct + '% posts lack OS/device/SDK', { size: 11.2, fill: c.body }));
@@ -648,7 +649,7 @@
     svg.appendChild(svgEl('path', { d: 'M574 104 C 602 104, 602 78, 634 78', fill: 'none', stroke: c.accent, 'stroke-width': 2 }));
     svg.appendChild(svgEl('path', { d: 'M574 152 C 602 152, 602 178, 634 178', fill: 'none', stroke: c.ok, 'stroke-width': 2 }));
 
-    var g1 = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': 'Open Engineering Fix Queue: 104 merge-conflict pages, 50 ButtonBar pages, 9 live content fixes' });
+    var g1 = svgEl('g', { class: 'svg-click-node', tabindex: '0', role: 'button', 'aria-label': 'Open Engineering Fix Queue: ' + confPages + ' merge-conflict pages, 50 ButtonBar pages, 9 live content fixes' });
     g1.appendChild(box(636, 34, 328, 88, c.dangerSoft, c.danger, 10));
     g1.appendChild(txt(652, 56, 'LEVER 1 · ENGINEERING & DOCS CI', { mono: true, size: 10, weight: 700, fill: c.danger }));
     g1.appendChild(txt(652, 77, 'Fix shared templates & publish CI once', { size: 13.5, weight: 700, fill: c.ink }));
@@ -675,10 +676,11 @@
 
     mount.replaceChildren(
       el('div', { className: 'visual-arch-head' },
-        el('h3', { text: 'At a glance: From 599 developer threads & 236 live TechDocs pages to two maintenance levers' }),
+        el('h3', { text: 'At a glance: From ' + totalMc + ' developer threads & ' + (totalCheckedPages + 42) + ' live TechDocs page checks to two maintenance levers' }),
         el('span', { className: 'visual-arch-sub', text: 'Click either lever on the right to inspect fixes or ready replies' })
       ),
-      svg
+      el('div', { className: 'visual-svg-scroll' }, svg),
+      el('p', { className: 'svg-swipe-hint', text: 'Swipe → to read full diagram' })
     );
   }
 
@@ -714,9 +716,9 @@
       {
         tone: 'is-danger',
         pillCls: 'is-danger',
-        badge: '104 conflict + 50 ButtonBar pages',
+        badge: ((liveBrowse && liveBrowse.liveMergeConflicts && liveBrowse.liveMergeConflicts.totalConflictPages) || 157) + ' conflict + 50 ButtonBar pages',
         title: '1. Shared Build & Template Multiplication',
-        flow: microFlow('1 UPSTREAM BUG', '104+ live pages hit', '1 CI BUILD GATE', 'Blocks merge/case drift', c.danger, c.ok),
+        flow: microFlow('1 UPSTREAM BUG', '157+ live pages hit', '1 CI BUILD GATE', 'Blocks merge/case drift', c.danger, c.ok),
         rule: 'One unresolved Git merge commit (02dae315) or generator typo (ButtonBar1) fans out across dozens of live releases because publish CI lacks automated marker and casing gates.',
         guard: 'Leave alone: Clean DataWedge 15.0 & MX 16.0 nav builds (0 merge markers).',
         onClick: function () { jumpToTab('#live-techdocs-audit'); }
@@ -724,7 +726,7 @@
       {
         tone: '',
         pillCls: 'is-accent',
-        badge: '8 live DataWedge 15.0 APIs',
+        badge: '9 live DataWedge 15.0 APIs',
         title: '2. Spec-Table vs. Sample-Code Drift',
         flow: microFlow('COPIED PROSE', 'Table ≠ Sample Code', 'CONTRACT CHECK', 'Match keys & types once', c.danger, c.accent),
         rule: 'Return tables are hand-copied across API pages (Get Scanner Status, Set Ignore Disabled Profiles, Get Config, Enumerate Scanners) while Java/Kotlin samples diverge silently.',
@@ -794,9 +796,9 @@
     var wLink = Math.max(40, 840 - wCopy - wEng);
 
     var svg = svgEl('svg', { viewBox: '0 0 840 24', class: 'visual-svg-full', role: 'img', 'aria-label': 'Triage breakdown of 9 live TechDocs disagreements' });
-    svg.appendChild(svgEl('rect', { x: 0, y: 4, width: Math.max(8, wCopy - 3), height: 16, rx: 4, fill: c.ok }));
+    svg.appendChild(svgEl('rect', { x: 0, y: 4, width: Math.max(8, wCopy - 3), height: 16, rx: 4, fill: c.paper === 'forest' ? '#1f4e79' : c.accent }));
     svg.appendChild(svgEl('rect', { x: wCopy, y: 4, width: Math.max(8, wEng - 3), height: 16, rx: 4, fill: c.warn }));
-    svg.appendChild(svgEl('rect', { x: wCopy + wEng, y: 4, width: Math.max(8, wLink), height: 16, rx: 4, fill: c.accent }));
+    svg.appendChild(svgEl('rect', { x: wCopy + wEng, y: 4, width: Math.max(8, wLink), height: 16, rx: 4, fill: c.ok }));
 
     mount.replaceChildren(
       el('div', { className: 'triage-visual-card' },
@@ -853,7 +855,8 @@
         el('h3', { text: 'How the browser assistant turns this audit into a repeatable team workflow' }),
         el('span', { className: 'visual-arch-sub', text: '100% browser-local · $0/mo server · human review required before every export' })
       ),
-      svg
+      el('div', { className: 'visual-svg-scroll' }, svg),
+      el('p', { className: 'svg-swipe-hint', text: 'Swipe → to read full workflow' })
     );
   }
 
@@ -862,16 +865,18 @@
     if (!wrap) return;
     wrap.replaceChildren();
 
-    var isDark = document.documentElement.getAttribute('data-paper') === 'dark';
-    var ink = isDark ? '#eceae4' : '#121417';
-    var muted = isDark ? '#9ca3b0' : '#555b68';
-    var rowHover = isDark ? '#212630' : '#f3f3ef';
-    var track = isDark ? '#232830' : '#ecebe6';
+    var paper = document.documentElement.getAttribute('data-paper') || 'light';
+    var isDark = paper === 'dark';
+    var isForest = paper === 'forest';
+    var ink = isDark ? '#eceae4' : (isForest ? '#18261d' : '#121417');
+    var muted = isDark ? '#9ca3b0' : (isForest ? '#506357' : '#555b68');
+    var rowHover = isDark ? '#212630' : (isForest ? '#eaf0e7' : '#f3f3ef');
+    var track = isDark ? '#232830' : (isForest ? '#e3ece0' : '#ecebe6');
     var colors = {
-      edit: isDark ? '#6fc7ae' : '#155e4a',
-      keep: isDark ? '#8ab0ff' : '#002fa7',
+      edit: isDark ? '#8ab0ff' : (isForest ? '#1f4e79' : '#002fa7'),
+      keep: isDark ? '#6fc7ae' : '#155e4a',
       ev: isDark ? '#e5be73' : '#8c5a18',
-      note: isDark ? '#b6abeb' : '#4e4480'
+      note: isDark ? '#e8957e' : '#9e3b28'
     };
 
     var width = 760;
@@ -1058,7 +1063,7 @@
     ));
   }
 
-  // Full-Population Census Intelligence (N = 611 confirmed MC SW, 682 unique Zebra URLs)
+  // Full-Population Census Intelligence (N = 599 confirmed MC SW, 682 unique Zebra URLs)
   function shortTechDocsPath(url) {
     return String(url || '').replace(/^https:\/\/techdocs\.zebra\.com\//, '');
   }
@@ -1092,6 +1097,10 @@
   function renderCensusIntelligence(summary) {
     var mount = document.getElementById('census-intelligence-mount');
     if (!mount || !summary) return;
+    var prevMatrixEl = document.getElementById('census-matrix-details');
+    var prevLbEl = document.getElementById('census-leaderboard-details');
+    var keepMatrixOpen = !!(prevMatrixEl && prevMatrixEl.open);
+    var keepLbOpen = !!(prevLbEl && prevLbEl.open);
     mount.replaceChildren();
 
     var paper = document.documentElement.getAttribute('data-paper') || 'light';
@@ -1158,7 +1167,7 @@
     });
     mount.appendChild(el('div', { className: 'fp-card' },
       el('h3', { text: 'Confirmed Mobile Computing questions by product (N = ' + totalInScope + ')' }),
-      el('p', { className: 'fp-sub', text: 'Click any product family to inspect its threads in Replies & Cases. Printers, standalone scanners, and RFID SDK threads are excluded.' }),
+      el('p', { className: 'fp-sub', text: 'Single-label primary product assigned per thread (compare multi-label keyword mentions inside Data accounting below). Printers, standalone scanners, and RFID SDK threads are excluded.' }),
       prodBars
     ));
 
@@ -1200,7 +1209,7 @@
     totalRowTds.push(el('td', { className: 'hm-cell', text: editTot + ' / ' + keepTot }));
     hBody.appendChild(el('tr', { className: 'hm-total-row' }, totalRowTds));
 
-    mount.appendChild(el('details', { className: 'research-detail', id: 'census-matrix-details' },
+    mount.appendChild(el('details', { className: 'research-detail', id: 'census-matrix-details', open: keepMatrixOpen },
       el('summary', { text: 'Expand full Product × Pattern breakdown (N = ' + totalInScope + ' confirmed Mobile Computing threads)' }),
       el('p', { className: 'muted-note', text: 'Core 54 threads were deep-reviewed against live TechDocs; the remaining ' + (totalInScope - 54) + ' threads were AI-screened from opening posts only against 490/3,603 saved local pages. Because missing local pages or omitted versions increase Needs Info and generic-guide matches, do not treat AI screening percentages as identical to manual audit rates.' }),
       el('div', { className: 'table-wrap' },
@@ -1253,31 +1262,34 @@
       ));
     });
 
-    mount.appendChild(el('details', { className: 'research-detail', id: 'census-leaderboard-details' },
-      el('summary', { text: 'Expand Top 15 most frequently matched TechDocs pages (' + (lb.top15TotalThreads || 159) + ' / ' + (lb.matchedDocThreads || 434) + ' matched threads)' }),
-      el('p', { className: 'muted-note', text: 'Note: generic landing pages (such as DataWedge Get Started or FAQ) accumulate higher counts when local retrieval lacked a narrower API page. Pages marked Conflict live currently expose raw <<<<<<< HEAD markers on techdocs.zebra.com (verified Dec 26, 2026).' }),
+    mount.appendChild(el('details', { className: 'research-detail', id: 'census-leaderboard-details', open: keepLbOpen },
+      el('summary', { text: 'Expand Top 15 most frequently matched TechDocs pages (' + (lb.top15TotalThreads || 159) + ' / ' + (lb.matchedDocThreads || 426) + ' matched threads)' }),
+      el('p', { className: 'muted-note', text: 'Note: generic landing pages (such as DataWedge Get Started or FAQ) accumulate higher counts when local retrieval lacked a narrower API page. Pages marked Conflict live currently expose raw <<<<<<< HEAD markers on techdocs.zebra.com (verified Dec 27, 2026).' }),
       lbList
     ));
   }
 
-  // Live Site Check (Dec 26, 2026) — full 194-page /latest/ merge-conflict sweep, 404 utility routes, latest versions & verified post-Oct 26 pulse
+  // Live Site Check (Dec 27, 2026) — canonical rstrip('/')-deduplicated /latest/ merge-conflict sweep, 404 utility routes, latest versions & verified post-Oct 26 pulse
   function renderLiveBrowseHighlights(lb) {
     if (!lb) return;
     var mc = lb.liveMergeConflicts || {};
-    var byProd = mc.byProduct || [];
+    var byProd = (mc.byProduct || []).slice().sort(function (a, b) {
+      return (b.conflictPages - a.conflictPages) || (b.rawHeadMarkers - a.rawHeadMarkers) || String(a.product).localeCompare(String(b.product));
+    });
     var pages = mc.pages || [];
     var pulse = lb.postOct26ForumPulse || {};
     var broken = lb.brokenUtilityRoutes || [];
     var versions = lb.latestPublishedVersions || [];
-    var totalConfPages = mc.totalConflictPages || pages.length || 104;
-    var totalMarkers = mc.totalRawMarkers || 3887;
+    var totalConfPages = mc.totalConflictPages || pages.length || 157;
+    var totalMarkers = mc.totalRawMarkers || 5149;
+    var totalChecked = mc.totalPagesChecked || 567;
     var prodCount = mc.affectedProductsCount || byProd.length || 5;
     var shortCommit = String(mc.rootCauseCommit || '02dae315').slice(0, 8);
 
     // 1. Tab 1 compact 2-line strip right below Outcomes
     var tab1Mount = document.getElementById('live-browse-summary-mount');
     if (tab1Mount) {
-      var jumpLink = el('a', { href: '#live-techdocs-audit', text: 'Inspect all ' + prodCount + ' affected portals & 1-line CI fix →' });
+      var jumpLink = el('a', { href: '#live-techdocs-audit', text: 'Inspect all ' + prodCount + ' affected portals & CI gate →' });
       jumpLink.addEventListener('click', function (ev) {
         ev.preventDefault();
         jumpToTab('#live-techdocs-audit', function () {
@@ -1296,11 +1308,11 @@
         );
       });
       tab1Mount.replaceChildren(
-        el('div', { className: 'live-pulse-strip', role: 'note', 'aria-label': 'Live site check December 26, 2026' },
+        el('div', { className: 'live-pulse-strip', role: 'note', 'aria-label': 'Live site check December 27, 2026' },
           el('div', { className: 'live-pulse-item' },
-            el('span', { className: 'live-pulse-kicker', text: 'Urgent Live Catch · Dec 26' }),
-            el('strong', { text: totalConfPages + ' live /latest/ TechDocs pages (' + totalMarkers.toLocaleString() + ' raw <<<<<<< HEAD markers)' }),
-            ' across ' + prodCount + ' Mobile Computing portals share one unresolved Git merge commit (',
+            el('span', { className: 'live-pulse-kicker', text: 'Urgent Live Catch · Dec 27' }),
+            el('strong', { text: totalConfPages + ' unique /latest/ TechDocs pages (' + totalMarkers.toLocaleString() + ' raw <<<<<<< HEAD markers)' }),
+            ' across ' + prodCount + ' Mobile Computing portals (' + totalChecked + ' canonical URLs checked) share one unresolved Git merge commit (',
             el('code', { text: shortCommit }),
             '). ',
             jumpLink
@@ -1315,9 +1327,11 @@
       );
     }
 
-    // 2. Tab 2 Visual Blast-Radius Chart + 1-Line CI Gate Card (replaces dense text grid!)
+    // 2. Tab 2 Visual Blast-Radius Chart (sorted & scaled strictly by conflictPages!) + Fail-Closed CI Merge-Conflict Gate Card
     var tab2Mount = document.getElementById('live-site-check-mount');
     if (tab2Mount) {
+      var prevOpenIds = [];
+      tab2Mount.querySelectorAll('details[id][open]').forEach(function (d) { prevOpenIds.push(d.id); });
       var pal = themePalette();
       var maxPages = Math.max.apply(null, byProd.map(function (b) { return b.conflictPages; }).concat([1]));
       var rowH = 34;
@@ -1326,10 +1340,10 @@
         viewBox: '0 0 540 ' + svgH,
         class: 'visual-svg-full',
         role: 'img',
-        'aria-label': 'Blast radius of commit 02dae315 across 5 Zebra Mobile Computing portals totaling 104 live pages and 3,887 markers'
+        'aria-label': 'Blast radius of commit ' + shortCommit + ' across ' + prodCount + ' Zebra Mobile Computing portals totaling ' + totalConfPages + ' unique live pages and ' + totalMarkers.toLocaleString() + ' raw markers, sorted by unique conflict pages'
       });
-      var hdr = svgEl('text', { x: 2, y: 14, fill: pal.muted, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 10, 'font-weight': 700 });
-      hdr.textContent = 'LIVE /LATEST/ PAGES AFFECTED BY COMMIT ' + shortCommit.toUpperCase() + ' (CLICK ANY BAR TO OPEN LIVE PAGE)';
+      var hdr = svgEl('text', { x: 2, y: 14, fill: pal.muted, 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 9.6, 'font-weight': 700 });
+      hdr.textContent = 'UNIQUE /LATEST/ CONFLICT PAGES (SORTED & SCALED BY PAGE COUNT · CLICK BAR)';
       blastSvg.appendChild(hdr);
       byProd.forEach(function (bp, idx) {
         var y = 26 + idx * rowH;
@@ -1352,9 +1366,20 @@
         blastSvg.appendChild(g);
       });
 
-      var ciCmd = '# Add to TechDocs publish CI before deploy:\nif grep -rn "<<<<<<< HEAD" _site/; then\n  echo "BLOCKED: unresolved Git merge conflict in built HTML" >&2\n  exit 1\nfi';
-      var copyCiBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy 1-Line CI Gate' });
-      copyCiBtn.addEventListener('click', function () { copyText(ciCmd, 'Copied CI pre-publish merge-conflict gate'); });
+      var ciCmd = [
+        'dir=_site',
+        '[ -d "$dir" ] || { echo "ERROR: missing $dir" >&2; exit 2; }',
+        'n=$(find "$dir" -type f \\( -name \'*.html\' -o -name \'*.htm\' -o -name \'*.xml\' -o -name \'*.js\' -o -name \'*.css\' -o -name \'*.md\' \\) | wc -l | tr -d \' \')',
+        '[ "$n" -gt 0 ] || { echo "ERROR: no site files in $dir" >&2; exit 2; }',
+        'hits=$(find "$dir" -type f \\( -name \'*.html\' -o -name \'*.htm\' -o -name \'*.xml\' -o -name \'*.js\' -o -name \'*.css\' -o -name \'*.md\' \\) -exec grep -EInH \'(<{7}|(&lt;|&#0*60;|&#x0*3c;){7})\' {} + 2>/dev/null | cut -c1-160 || true)',
+        'if [ -n "$hits" ]; then',
+        '  printf \'BLOCKED: merge-conflict marker(s) found:\\n%s\\n\' "$hits" >&2',
+        '  exit 1',
+        'fi',
+        'echo "OK: scanned $n built files, 0 conflict markers."'
+      ].join('\n');
+      var copyCiBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy CI Gate' });
+      copyCiBtn.addEventListener('click', function () { copyText(ciCmd, 'Copied fail-closed CI Merge-Conflict Gate'); });
 
       var brokenItems = broken.map(function (b) {
         return el('li', null,
@@ -1378,7 +1403,7 @@
       });
       var apiSweep = lb.liveApiAndPrereqSweep || null;
       var apiSweepDetails = apiSweep && Array.isArray(apiSweep.highlights) && apiSweep.highlights.length
-        ? el('details', { className: 'live-versions-details' },
+        ? el('details', { className: 'live-versions-details', id: 'live-api-sweep-details', open: prevOpenIds.indexOf('live-api-sweep-details') !== -1 },
             el('summary', { text: 'Additional Dec 26 live checks: ' + (apiSweep.dataWedge15ApiPagesChecked || 42) + ' DataWedge 15.0 API pages & EMDK-MAUI 11.2 prerequisites (' + apiSweep.highlights.length + ' findings)' }),
             el('ul', { className: 'live-hygiene-list' }, apiSweep.highlights.map(function (h) {
               return el('li', null,
@@ -1393,36 +1418,43 @@
       tab2Mount.replaceChildren(
         el('aside', { className: 'live-hygiene-alert', 'aria-labelledby': 'live-hygiene-title' },
           el('div', { className: 'live-hygiene-head' },
-            el('h3', { id: 'live-hygiene-title', text: 'Urgent publishing-pipeline catch (Dec 26, 2026): ' + totalConfPages + ' live /latest/ pages expose ' + totalMarkers.toLocaleString() + ' raw Git merge-conflict markers' }),
+            el('h3', { id: 'live-hygiene-title', text: 'Urgent publishing-pipeline catch (Dec 27, 2026): ' + totalConfPages + ' unique /latest/ pages expose ' + totalMarkers.toLocaleString() + ' raw Git merge-conflict markers' }),
             el('span', { className: 'pill is-danger', text: '1 shared merge commit (' + shortCommit + ')' })
           ),
           el('div', { className: 'blast-split' },
-            el('div', { className: 'blast-chart-card' }, blastSvg),
+            el('div', { className: 'blast-chart-card' },
+              el('div', { className: 'visual-svg-scroll is-blast-scroll' }, blastSvg),
+              el('p', { className: 'svg-swipe-hint', text: 'Swipe → to view full counts' })
+            ),
             el('div', { className: 'ci-gate-box' },
-              el('h4', { text: 'Root Fix: Resolve shared nav merge + add 1 CI check' }),
+              el('h4', { text: 'CI Merge-Conflict Gate (POSIX · Fail-Closed)' }),
               el('pre', { className: 'ci-gate-code', text: ciCmd }),
-              el('div', { className: 'diff-meta-row' }, copyCiBtn, el('span', { className: 'muted-note', text: 'Zero-key Browser Assistant also flags this live.' }))
+              el('div', { className: 'diff-meta-row' }, copyCiBtn, el('span', { className: 'muted-note', text: 'Fails closed on missing/empty _site/; catches raw & escaped <{7} (incl. non-HEAD); skips binaries; truncates to 160 chars.' }))
             )
           ),
-          el('details', { className: 'live-versions-details' },
+          el('details', { className: 'live-versions-details', id: 'live-broken-routes-details', open: prevOpenIds.indexOf('live-broken-routes-details') !== -1 },
             el('summary', { text: 'Confirmed HTTP 404 utility routes (' + broken.length + ' routes with live alternatives)' }),
             el('ul', { className: 'live-hygiene-list' }, brokenItems)
           ),
           apiSweepDetails,
-          el('details', { className: 'live-versions-details' },
-            el('summary', { text: 'Latest published TechDocs versions verified Dec 26, 2026 (' + versions.length + ' products)' }),
+          el('details', { className: 'live-versions-details', id: 'live-versions-list-details', open: prevOpenIds.indexOf('live-versions-list-details') !== -1 },
+            el('summary', { text: 'Latest published TechDocs versions verified Dec 27, 2026 (' + versions.length + ' products)' }),
             el('div', { className: 'table-wrap' },
               el('table', { className: 'editorial-table' },
                 el('thead', null, el('tr', null,
                   el('th', { text: 'Product' }),
                   el('th', { text: 'Latest live version' }),
                   el('th', { text: 'Status' }),
-                  el('th', { text: 'Dec 26 observation' }),
+                  el('th', { text: 'Dec 27 observation' }),
                   el('th', { text: 'Link' })
                 )),
                 vBody
               )
             )
+          ),
+          el('p', { className: 'scope-pills-note' },
+            'Canonical rstrip(\'/\')-deduplicated sweep across ' + totalChecked + ' URLs (0 duplicate URLs, 0 duplicate HTML bodies). ',
+            el('a', { href: '/document-reader/live-browse-20261225.json', target: '_blank', rel: 'noopener noreferrer', text: 'Inspect full ' + totalConfPages + '-URL list (JSON) ↗' })
           )
         )
       );
@@ -1514,7 +1546,9 @@
           el('span', { className: 'pill is-neutral', text: pageLabel }),
           lf.liveFindingStatus === 'STILL_BROKEN_LIVE' ? el('span', { className: 'pill is-danger', text: 'Reproduced live · Dec 25' }) : null,
           lf.liveFindingStatus === 'FIXED_LIVE' ? el('span', { className: 'pill is-ok', text: 'Fixed live · Dec 25' }) : null,
-          lf.engConfirmNeeded ? el('span', { className: 'pill is-warn', text: 'Engineering confirmation needed' }) : el('span', { className: 'pill is-ok', text: 'Editorial clarity fix' })
+          lf.engConfirmNeeded
+            ? el('span', { className: 'pill is-warn', text: 'Engineering confirmation needed' })
+            : (lf.number === 9 ? el('span', { className: 'pill is-accent', text: 'Link & banner pinning' }) : el('span', { className: 'pill is-ok', text: 'Editorial clarity fix' }))
         );
 
         var linksDiv = el('div', { className: 'diff-links' });
@@ -1756,7 +1790,13 @@
     var useUnifiedFam = !!explorerState.cohorts.aiCensus;
     return getMergedCases(corpus).filter(function (c) {
       if (!explorerState.cohorts[c.cohort]) return false;
-      if (explorerState.pattern !== 'all' && c.patternKey !== explorerState.pattern) return false;
+      if (explorerState.pattern !== 'all') {
+        if (explorerState.pattern === 'unclassified') {
+          if (c.patternKey) return false;
+        } else if (c.patternKey !== explorerState.pattern) {
+          return false;
+        }
+      }
       var fam = useUnifiedFam ? unifiedProductFamily(c) : (c.productFamily || c.product);
       if (explorerState.product !== 'all' && fam !== explorerState.product && (c.productFamily || c.product) !== explorerState.product) return false;
       if (q) {
@@ -2019,6 +2059,12 @@
         pSpecs.push({ k: 'insufficient_info', label: 'Needs info (' + (patCounts.insufficient_info || 0) + ')' });
         pSpecs.push({ k: 'out_of_scope', label: 'Out of scope (' + (patCounts.out_of_scope || 0) + ')' });
       }
+      if (patCounts.none > 0) {
+        pSpecs.push({ k: 'unclassified', label: (explorerState.cohorts.aiCensus ? 'Curated non-Core (' : 'Unassigned pass (') + patCounts.none + ')' });
+      }
+      var patternScopeNote = (explorerState.cohorts.aiCensus && patCounts.none > 0)
+        ? el('p', { className: 'scope-pills-note', text: 'Per-row pattern pills cover all ' + scopeSubset.length + ' active rows: ' + (scopeSubset.length - patCounts.none) + ' tagged (Core 54 + 457 net-new AI) + ' + patCounts.none + ' curated non-Core rows preserving original pass dispositions. Tab 1\'s N = 599 Heatmap also folds in the 132 in-scope AI overlay counts.' })
+        : null;
       pSpecs.forEach(function (ps) {
         var b = el('button', { type: 'button', className: 'chip-btn', 'aria-pressed': String(explorerState.pattern === ps.k), text: ps.label });
         b.addEventListener('click', function () {
@@ -2034,7 +2080,7 @@
       var search = el('input', {
         type: 'search',
         className: 'filter-search',
-        placeholder: 'Search developer questions, products, or causes…',
+        placeholder: 'Search questions, products, IDs',
         'aria-label': 'Search cases'
       });
       search.value = explorerState.query;
@@ -2108,7 +2154,7 @@
       var metaLine = el('div', { className: 'result-meta' });
       var resultsHost = el('div', { id: 'cases-results-host' });
 
-      root.appendChild(el('div', { className: 'compact-toolbar' }, topControlRow, patternRow, datasetDisclosure));
+      root.appendChild(el('div', { className: 'compact-toolbar' }, topControlRow, patternRow, patternScopeNote, datasetDisclosure));
       root.appendChild(triageStrip);
       if (explorerState.cohorts.aiCensus && !Array.isArray(censusRows)) {
         if (censusRowsError) {
@@ -2142,7 +2188,7 @@
         { k: 'pilot50', label: 'Original-docs pilot (5)' },
         { k: 'title107', label: 'Broader title audit (20)' },
         { k: 'aiCensus', label: 'AI-Screened · Unreviewed (' + aiReplyCount + ')' },
-        { k: 'version', label: 'Asks to confirm version' }
+        { k: 'version', label: 'Confirms version' }
       ].forEach(function (sp) {
         var b = el('button', { type: 'button', className: 'chip-btn' + (sp.k === 'aiCensus' ? ' is-census-toggle' : ''), 'aria-pressed': String(explorerState.replyFilter === sp.k), text: sp.label });
         b.addEventListener('click', function () { explorerState.replyFilter = sp.k; renderExplorer(); });
@@ -2490,7 +2536,7 @@
         el('span', { className: 'pill is-neutral', text: 'Counted separately from the 682-thread study' })
       ),
       el('h3', { className: 'diff-card-title', text: 'How the browser assistant performed on 20 real Zebra cases' }),
-      el('p', { className: 'muted-note', text: 'Using the same multi-agent team workflow built into the extension (v1.0.0 local-model run; v1.0.1 ships polish fixes), the assistant audited 20 public Zebra questions against exact-version TechDocs—separating recurring patterns from already-clear pages without server infrastructure.' }),
+      el('p', { className: 'muted-note', text: 'Using the same multi-agent team workflow built into the extension (v1.0.0 local-model run; v1.0.2 ships latest fixes), the assistant audited 20 public Zebra questions against exact-version TechDocs—separating recurring patterns from already-clear pages without server infrastructure.' }),
       pSvg,
       el('div', { className: 'swarm-stats' },
         el('div', { className: 'scope-stat' }, el('p', { className: 'n', text: '10' }), el('p', { className: 'lbl', text: 'Suggested doc fixes (' + (sw.verifiedDrafts != null ? sw.verifiedDrafts : 9) + ' drafted)' })),

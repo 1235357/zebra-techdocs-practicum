@@ -1,6 +1,6 @@
 {
   "schema": "zebra-techdocs-census/v1",
-  "generatedDateUtc": "2026-12-26",
+  "generatedDateUtc": "2026-12-27",
   "snapshotDate": "2026-10-26",
   "modelProvenance": "local OpenAI-compatible model (Qwen3.8-Flash-Next-FP4)",
   "tierLegend": {
@@ -69,7 +69,9 @@
     "netNewThreadsScreened": 457,
     "netNewInScopeConfirmed": 413,
     "netNewAiOutOfScope": 44,
-    "combinedUniqueZebraThreads": 682
+    "combinedUniqueZebraThreads": 682,
+    "existingOverlayAiOutOfScope": 6,
+    "inScopeReconciliationNote": "192 corpus-v2 MC SW - 6 existing overlay AI out_of_scope + 413 net-new AI in-scope = 599 confirmed MC SW."
   },
   "passStats": {
     "threadsEvaluatedByModel": 595,
@@ -339,7 +341,7 @@
         "core54Pct": 35.2,
         "fullCount": 55,
         "fullPct": 9.2,
-        "deltaPctPoints": -26.2,
+        "deltaPctPoints": -26.0,
         "core54ShareAmong4GapPct": 35.2,
         "fullShareAmong4GapPct": 22.3,
         "deltaAmong4GapPts": -12.9
@@ -350,7 +352,7 @@
         "core54Pct": 25.9,
         "fullCount": 30,
         "fullPct": 5.0,
-        "deltaPctPoints": -20.8,
+        "deltaPctPoints": -20.9,
         "core54ShareAmong4GapPct": 25.9,
         "fullShareAmong4GapPct": 12.1,
         "deltaAmong4GapPts": -13.8
@@ -361,7 +363,7 @@
         "core54Pct": 20.4,
         "fullCount": 126,
         "fullPct": 21.0,
-        "deltaPctPoints": 1.0,
+        "deltaPctPoints": 0.6,
         "core54ShareAmong4GapPct": 20.4,
         "fullShareAmong4GapPct": 51.0,
         "deltaAmong4GapPts": 30.6
@@ -372,7 +374,7 @@
         "core54Pct": 18.5,
         "fullCount": 36,
         "fullPct": 6.0,
-        "deltaPctPoints": -12.6,
+        "deltaPctPoints": -12.5,
         "core54ShareAmong4GapPct": 18.5,
         "fullShareAmong4GapPct": 14.6,
         "deltaAmong4GapPts": -3.9
@@ -391,10 +393,10 @@
         "core54Pct": 0.0,
         "fullCount": 338,
         "fullPct": 56.4,
-        "deltaPctPoints": 56.3
+        "deltaPctPoints": 56.4
       }
     ],
-    "caveat": "Different audit methods ? not a direct apples-to-apples rate shift: Core 54 deep-audited full threads against live TechDocs, whereas wider screening evaluated opening posts only against 490/3,603 saved local pages."
+    "caveat": "Different audit methods — not a direct apples-to-apples rate shift: Core 54 deep-audited full threads against live TechDocs, whereas wider screening evaluated opening posts only against 490/3,603 saved local pages."
   },
   "outcomeBreakdown": {
     "core54": {
@@ -453,16 +455,16 @@
     },
     "fullInScopeCombined": {
       "candidate_edit": {
-        "count": 42,
-        "pct": 6.9
+        "count": 38,
+        "pct": 6.3
       },
       "keep_guide": {
-        "count": 32,
+        "count": 31,
         "pct": 5.2
       },
       "needs_evidence": {
-        "count": 537,
-        "pct": 87.9
+        "count": 530,
+        "pct": 88.5
       },
       "out_of_scope": {
         "count": 0,
@@ -471,23 +473,23 @@
     }
   },
   "coverageGapLeaderboard": {
-    "matchedDocThreads": 434,
-    "unmatchedDocThreads": 177,
+    "matchedDocThreads": 426,
+    "unmatchedDocThreads": 173,
     "uniqueTechDocsPagesMatched": 181,
     "top15TotalThreads": 159,
-    "top15ShareOfMatchedPct": 36.6,
-    "top15ShareOfInScopePct": 26.0,
+    "top15ShareOfMatchedPct": 37.3,
+    "top15ShareOfInScopePct": 26.5,
     "pages": [
       {
         "url": "https://techdocs.zebra.com/datawedge/15-0/guide/gettingstarted",
         "title": "Get Started",
         "product": "datawedge",
         "totalThreads": 24,
-        "shareOfInScopePct": 3.9,
-        "shareOfMatchedPct": 5.5,
+        "shareOfInScopePct": 4.0,
+        "shareOfMatchedPct": 5.6,
         "candidateEdit": 0,
         "keepGuide": 1,
-        "needsEvidence": 21,
+        "needsEvidence": 23,
         "core54Count": 0,
         "netNewCount": 19,
         "overlayCount": 5,
@@ -507,11 +509,11 @@
         "title": "Zebra EMDK Setup",
         "product": "emdk-for-android",
         "totalThreads": 13,
-        "shareOfInScopePct": 2.1,
-        "shareOfMatchedPct": 3.0,
+        "shareOfInScopePct": 2.2,
+        "shareOfMatchedPct": 3.1,
         "candidateEdit": 1,
         "keepGuide": 1,
-        "needsEvidence": 10,
+        "needsEvidence": 11,
         "core54Count": 0,
         "netNewCount": 10,
         "overlayCount": 3,
@@ -531,8 +533,8 @@
         "title": "Zebra EHS Advanced Settings",
         "product": "ehs",
         "totalThreads": 13,
-        "shareOfInScopePct": 2.1,
-        "shareOfMatchedPct": 3.0,
+        "shareOfInScopePct": 2.2,
+        "shareOfMatchedPct": 3.1,
         "candidateEdit": 0,
         "keepGuide": 0,
         "needsEvidence": 13,
@@ -555,8 +557,8 @@
         "title": "Using Bluetooth Scanner API",
         "product": "emdk-for-android",
         "totalThreads": 13,
-        "shareOfInScopePct": 2.1,
-        "shareOfMatchedPct": 3.0,
+        "shareOfInScopePct": 2.2,
+        "shareOfMatchedPct": 3.1,
         "candidateEdit": 0,
         "keepGuide": 0,
         "needsEvidence": 13,
@@ -651,7 +653,7 @@
         "title": "Profiles",
         "product": "stagenow",
         "totalThreads": 10,
-        "shareOfInScopePct": 1.6,
+        "shareOfInScopePct": 1.7,
         "shareOfMatchedPct": 2.3,
         "candidateEdit": 0,
         "keepGuide": 0,
@@ -659,7 +661,7 @@
         "core54Count": 0,
         "netNewCount": 6,
         "overlayCount": 4,
-        "liveState": "LIVE_200",
+        "liveState": "CONFLICT_LIVE",
         "liveHttpStatus": 200,
         "isArchiveStub": false,
         "anchorVerified": null,
@@ -676,7 +678,7 @@
         "product": "emdk-for-android",
         "totalThreads": 8,
         "shareOfInScopePct": 1.3,
-        "shareOfMatchedPct": 1.8,
+        "shareOfMatchedPct": 1.9,
         "candidateEdit": 2,
         "keepGuide": 0,
         "needsEvidence": 6,
@@ -700,10 +702,10 @@
         "product": "ehs",
         "totalThreads": 8,
         "shareOfInScopePct": 1.3,
-        "shareOfMatchedPct": 1.8,
+        "shareOfMatchedPct": 1.9,
         "candidateEdit": 0,
         "keepGuide": 0,
-        "needsEvidence": 7,
+        "needsEvidence": 8,
         "core54Count": 0,
         "netNewCount": 4,
         "overlayCount": 4,
@@ -724,7 +726,7 @@
         "product": "datawedge",
         "totalThreads": 8,
         "shareOfInScopePct": 1.3,
-        "shareOfMatchedPct": 1.8,
+        "shareOfMatchedPct": 1.9,
         "candidateEdit": 0,
         "keepGuide": 0,
         "needsEvidence": 8,
@@ -747,7 +749,7 @@
         "title": "Zebra EHS Special Features",
         "product": "ehs",
         "totalThreads": 7,
-        "shareOfInScopePct": 1.1,
+        "shareOfInScopePct": 1.2,
         "shareOfMatchedPct": 1.6,
         "candidateEdit": 0,
         "keepGuide": 1,
@@ -771,7 +773,7 @@
         "title": "StageNow Troubleshooting",
         "product": "stagenow",
         "totalThreads": 7,
-        "shareOfInScopePct": 1.1,
+        "shareOfInScopePct": 1.2,
         "shareOfMatchedPct": 1.6,
         "candidateEdit": 0,
         "keepGuide": 1,
@@ -779,7 +781,7 @@
         "core54Count": 0,
         "netNewCount": 6,
         "overlayCount": 1,
-        "liveState": "LIVE_200",
+        "liveState": "CONFLICT_LIVE",
         "liveHttpStatus": 200,
         "isArchiveStub": false,
         "anchorVerified": null,

@@ -203,7 +203,7 @@ function normalizeAnalystOrColdRow(rawRow, caseItem, roleName) {
 function buildDeterministicWriterOutput(run) {
   const patternSummary = run.patterns || synthesizeCrossCasePatterns(run.caseLedger, run.humanReviews);
   const executiveSummary = [
-    `Evaluated ${patternSummary.totalUniqueCases} unique public Zebra EMC forum case(s) under ${run.providerSnapshot.model}.`,
+    `Evaluated ${patternSummary.totalUniqueCases} unique public Zebra forum questions under ${run.providerSnapshot.model}.`,
     `Outcome A (Pre-post Find & Apply) & Outcome B (Grounded AI Answerability): ${patternSummary.reviewCandidateCount} documentation review candidate(s), ${patternSummary.noChangeCount} sufficient-documentation negative control(s), and ${patternSummary.unresolvedCount} unresolved/context-dependent case(s).`,
     patternSummary.establishedCandidatePatterns > 0
       ? `${patternSummary.establishedCandidatePatterns} candidate cross-case theme(s) reached >=2 independent cases (pending human maintainer signoff).`

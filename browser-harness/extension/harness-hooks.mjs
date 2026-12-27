@@ -1,7 +1,7 @@
 // Declarative lifecycle hook registry and runtime ledger for TechDocs Research Harness Studio.
 // Zero network calls, zero DOM/innerHTML assumptions — safe in SW, browser, and Node tests.
 
-export const HOOK_CATALOG_VERSION = '1.0.0';
+export const HOOK_CATALOG_VERSION = '1.0.2';
 
 export const HOOK_CATEGORIES = Object.freeze({
   safety: { id: 'safety', label: 'Safety Guard', colorToken: 'orange' },

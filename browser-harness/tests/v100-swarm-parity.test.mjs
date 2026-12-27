@@ -442,9 +442,9 @@ test('v1.0.0 Add Worker, VERIFIER_BULK_SPAWN_FORBIDDEN, Helper Tree, Bulk Model 
   const wdBtn = root.querySelector('#swarm-members-toggle-watchdog');
   assert.ok(wdBtn, 'Expected Watchdog toggle button in Members tab');
   assert.equal(wdBtn.hidden, false, 'Show Watchdog (@monitor) toggle must remain visible in Simple View');
-  assert.match(wdBtn.textContent, /Show Watchdog/);
+  assert.match(wdBtn.textContent, /Show Health Check/);
   await wdBtn.dispatch('click');
-  assert.match(wdBtn.textContent, /Hide Watchdog/);
+  assert.match(wdBtn.textContent, /Hide Health Check/);
   assert.ok(root.querySelector('[data-member="monitor"]'), 'Expected @monitor visible after toggling on');
 
   rt.dispose();
@@ -676,12 +676,12 @@ test('v1.0.0 F-06 prose scrub, F-07 failed Pause/Resume/Cancel feedback & F-08 2
   assert.equal(okFile.ok, true);
 
   // Version check & dual-entry SHA256SUMS check
-  assert.equal(STUDIO_VERSION, '1.0.1');
+  assert.equal(STUDIO_VERSION, '1.0.2');
   const sums = await fs.readFile(path.join(harnessRoot, 'cws-release', 'SHA256SUMS'), 'utf8');
   const lines = sums.trim().split(/\r?\n/).filter(Boolean);
   assert.equal(lines.length, 2, `Expected 2 SHA256SUMS entries (CWS + Firefox), got: ${lines.join(' | ')}`);
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.1-cws.zip')));
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.1-firefox.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.2-cws.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.0.2-firefox.zip')));
 });
 
 test('v1.0.0 ad-hoc role="worker" without case-N slice routes to generic_worker and does not stall', async () => {
