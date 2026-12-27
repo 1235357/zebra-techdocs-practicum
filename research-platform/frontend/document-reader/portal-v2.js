@@ -353,12 +353,20 @@
     }
   }
 
+  function resetTopForTab() {
+    window.scrollTo(0, 0);
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () { window.scrollTo(0, 0); });
+    }
+    setTimeout(function () { window.scrollTo(0, 0); }, 40);
+  }
+
   function jumpToTab(hash, after) {
     if (window.location.hash !== hash) window.location.hash = hash;
     setTimeout(function () {
       syncTabsAria();
-      window.scrollTo(0, 0);
-      if (after) after();
+      if (!after) resetTopForTab();
+      else after();
     }, 30);
   }
 
@@ -368,7 +376,7 @@
     var tabs = Array.prototype.slice.call(nav.querySelectorAll('[data-portal-tab]'));
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        setTimeout(function () { syncTabsAria(); window.scrollTo(0, 0); }, 0);
+        setTimeout(function () { syncTabsAria(); resetTopForTab(); }, 0);
       });
     });
     nav.addEventListener('keydown', function (ev) {
@@ -381,7 +389,14 @@
       else if (ev.key === 'End') next = tabs.length - 1;
       if (next !== -1) { ev.preventDefault(); tabs[next].focus(); tabs[next].click(); }
     });
-    window.addEventListener('hashchange', function () { setTimeout(syncTabsAria, 10); });
+    window.addEventListener('hashchange', function () {
+      var h = window.location.hash || '';
+      var isRootTab = /^#(?:findings|live-techdocs-audit|quick-fixes|cases|agent-progress|tool-demo)?$/.test(h);
+      setTimeout(function () {
+        syncTabsAria();
+        if (isRootTab) resetTopForTab();
+      }, 10);
+    });
     setTimeout(syncTabsAria, 0);
   }
 
@@ -407,7 +422,7 @@
           el('ul', { className: 'pdf-preview-list' },
             el('li', { text: '31 suggested doc edits + 1 audit note fix (kept separate), 14 already-clear guides left unchanged, 8 needing device logs/eng check.' }),
             el('li', { text: 'Search & crawl hygiene: robots.txt points to zebra-stage.github.io; sitemap.xml covers 4/46 portals and indexes /test.html; 20+ live 404s.' }),
-            el('li', { text: 'Optional Browser Assistant v1.1.0: 10 instant offline checks ($0/mo, zero servers), tested live in Chromium (<431 ms, 0 false positives).' })
+            el('li', { text: 'Optional Browser Assistant v1.1.0: 10 instant offline checks ($0/mo, zero servers), tested live in Chromium (<560 ms, 0 false positives).' })
           )
         )
       )
@@ -834,12 +849,12 @@
     var items = [
       { cx: 175, cy: 62,  r: 22, fill: 'var(--danger)', text: 'Merge Gate (180+ pgs)', tx: 206, ty: 67, anchor: 'start', target: 'gate-banner-anchor' },
       { cx: 345, cy: 108, r: 17, fill: 'var(--fix)',    text: 'ButtonBar (50 pgs)',    tx: 345, ty: 141, anchor: 'middle', target: 'live-finding-3', isDiff: true },
-      { cx: 215, cy: 138, r: 14, fill: 'var(--warn)',   text: 'DW15 Ordered (39)',     tx: 215, ty: 168, anchor: 'middle', target: 'dw15-sweep-anchor' },
+      { cx: 215, cy: 138, r: 14, fill: 'var(--fix)',    text: 'DW15 Ordered (39)',     tx: 215, ty: 168, anchor: 'middle', target: 'dw15-sweep-anchor' },
       { cx: 405, cy: 170, r: 12, fill: 'var(--fix)',    text: 'Broken #example (16)',  tx: 405, ty: 197, anchor: 'middle', target: 'dw15-sweep-anchor' },
       { cx: 615, cy: 148, r: 12, fill: 'var(--warn)',   text: 'EB useNativeFonts (10 eds)', tx: 634, ty: 153, anchor: 'start', target: 'eb-font-matrix-section', openDetails: true },
       { cx: 816, cy: 186, r: 10, fill: 'var(--warn)',   text: 'Target URI (3)',        tx: 834, ty: 191, anchor: 'start', target: 'live-finding-1', isDiff: true },
       { cx: 160, cy: 222, r: 9,  fill: 'var(--ok)',     text: 'EHS 8.0 / EB Demo',     tx: 176, ty: 227, anchor: 'start', target: 'live-finding-9', isDiff: true },
-      { cx: 595, cy: 222, r: 10, fill: 'var(--fix)',    text: 'DW15 Get Config + Status', tx: 612, ty: 227, anchor: 'start', target: 'live-finding-4', isDiff: true }
+      { cx: 595, cy: 222, r: 10, fill: 'var(--warn)',   text: 'DW15 Get Config + Status', tx: 612, ty: 227, anchor: 'start', target: 'live-finding-4', isDiff: true }
     ];
 
     items.forEach(function (it) {
@@ -1587,7 +1602,7 @@
         el('div', { className: 'scope-stat is-warn' }, el('p', { className: 'n', text: String(sw.needsDeviceInfo || 3) }), el('p', { className: 'lbl', text: 'Held for device info' })),
         el('div', { className: 'scope-stat is-danger' }, el('p', { className: 'n', text: String(sw.timedOutRetry || 2) }), el('p', { className: 'lbl', text: 'Timed out for retry' }))
       ),
-      el('p', { className: 'muted-note', text: 'Honest live test note: Zero-key Quick Guide Check finishes in <431 ms with 0 false positives. Multi-agent Swarm runs are token-heavy (~7.5M tokens recorded for 20 cases); use Quick Guide Check first for day-to-day PR reviews.' })
+      el('p', { className: 'muted-note', text: 'Honest live test note: Zero-key Quick Guide Check finishes in <560 ms with 0 false positives. Multi-agent Swarm runs are token-heavy (~7.5M tokens recorded for 20 cases); use Quick Guide Check first for day-to-day PR reviews.' })
     );
   }
 

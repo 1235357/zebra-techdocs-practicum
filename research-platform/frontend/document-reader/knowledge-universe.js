@@ -377,7 +377,9 @@
       { key: 'clarity', label: 'P2 API Drift', dot: 'dot-clarity' },
       { key: 'verification', label: 'P3 Open Loop', dot: 'dot-verification' },
       { key: 'scope', label: 'P4 /latest/', dot: 'dot-scope' },
-      { key: 'findability', label: 'P5 Prereqs', dot: 'dot-findability' }
+      { key: 'findability', label: 'P5 Prereqs', dot: 'dot-findability' },
+      { key: 'intake', label: 'P6 Intake', dot: 'dot-intake' },
+      { key: 'seo', label: 'P7 SEO/404', dot: 'dot-seo' }
     ].forEach(function (ls) {
       var btn = el('button', { type: 'button', className: 'chip-btn', 'aria-pressed': String(ls.key === 'all') },
         ls.dot ? el('span', { className: 'dot ' + ls.dot, 'aria-hidden': 'true' }) : null,

@@ -752,6 +752,18 @@ svg.hbar-track.is-lg { height: 1rem; min-height: 16px; border-radius: 0.28rem; }
   color: var(--muted);
 }
 .pcard-foot .btn-quiet { padding-inline: 0.25rem; min-height: 1.75rem; font-size: 0.8rem; }
+@media (min-width: 1020px) {
+  .pcard:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(14rem, 1fr) minmax(0, 1.35fr) auto;
+    align-items: center;
+    gap: 0.65rem 1.25rem;
+    padding: 0.85rem 0;
+  }
+  .pcard:last-child:nth-child(3n + 1) .pcard-foot { margin-top: 0; gap: 0.9rem; }
+}
+#findings { scroll-margin-top: 8rem; }
 
 /* ==================== Monday-Morning Zero-Infra Scorecard ==================== */
 .monday-grid {
@@ -825,6 +837,8 @@ svg.hbar-track.is-lg { height: 1rem; min-height: 16px; border-radius: 0.28rem; }
 .dot-findability { background: var(--violet); }
 .dot-clarity { background: var(--fix); }
 .dot-collision { background: var(--danger); }
+.dot-intake { background: var(--warn); }
+.dot-seo { background: var(--neutral-ink); }
 
 .sky-shell {
   display: grid;
@@ -1402,6 +1416,7 @@ html[data-paper="dark"] .demo-video-play-pill { color: #121417; border-color: #1
   font: 480 0.78rem/1.5 var(--font-mono); color: var(--muted);
 }
 .portal-footer a { font-family: var(--font-reading); font-size: 0.82rem; }
+.portal-footer-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
 
 /* ==================== Modals & Evidence Comparison Lightbox ==================== */
 dialog.portal-modal {
