@@ -89,12 +89,12 @@
     "canonicalizationRule": "https://techdocs.zebra.com<collapsed_path_rstrip_slash>",
     "duplicateBodyGroups": 0,
     "isLowerBound": false,
-    "topLevelPortalsProbed": 46,
-    "totalPagesChecked": 2252,
-    "totalPagesCheckedNote": "Complete Wave 1 crawl across all 14 infected portals (including full dcs/rfid: 1,176 canonical URLs checked, 0 queued, 1,116 HTTP 200, 59 HTTP 404) + 197 live Enterprise Browser API pages + 50 EB guide pages + 77 EMDK for Android sample/tutorial/guide pages + clean control portals (DW 94, MX 65, EB 260 prior, OEMinfo 5) + 4-URL entry probes on the 28 remaining top-level portals.",
-    "totalConflictPages": 180,
-    "totalRawMarkers": 5361,
-    "affectedProductsCount": 14,
+    "topLevelPortalsProbed": 58,
+    "totalPagesChecked": 2687,
+    "totalPagesCheckedNote": "Exhaustive Dec 27 site-wide live crawl across all 58 top-level TechDocs portals: 2,687 canonical URLs checked, 2,274 unique live HTTP 200 pages linted with all 10 deterministic rules (603 flagged = 26.5%). Caught 4 additional infected portals missed by v1.2.0 (DataWedge root /datawedge, Link-OS, Zebra Data Service, LifeGuard) plus 30 additional DCS scanner conflict pages.",
+    "totalConflictPages": 217,
+    "totalRawMarkers": 5377,
+    "affectedProductsCount": 18,
     "originallyTracked157Pages": 157,
     "originallyTracked5149Markers": 5149,
     "fixedSinceDec25": 0,
@@ -109,7 +109,7 @@
       "affectedProductsCount": 5,
       "reason": "Dec 25/26 sweep missed 9 additional infected top-level portals (including OEMConfig, falsely marked clean), under-stated blast radius as 'shared nav templates', and missed 103 broken var mxJSON <script> blocks causing live JS SyntaxError."
     },
-    "rootCauseSummary": "A two-era release-branch merge collision (2022-23 HEAD vs 2026 commit 02dae315830b971ac8f78a902c76e9804c7e72ea) leaked 5,361 exact raw <<<<<<< HEAD markers across 14 top-level TechDocs portals (180 exact canonical /latest/+root pages; 100% complete crawl including all 1,176 dcs/rfid URLs = 3p/13m, 0 fixed since Dec 25; plus 5 linked live /oemconfig/11-5/* pages with 23 extra markers = 185p/5,384m total). Across all 180 pages, 103 (57.2%; 103/157 = 65.6% in core portals) break inline <script> (var mxJSON) with 1,661 markers — verified in live Chromium to throw SyntaxError: Unexpected token '<<' — 19 pages (221 markers) corrupt HTML <table> elements, 13 pages (23 markers) inject conflict markers into <head>, and wireless-insights/latest/ even exposes a nested 8-caret rename collision against oemconfig/11-2/index.html.",
+    "rootCauseSummary": "Exhaustive 58-portal live sweep (2,687 canonical URLs, 2,274 unique HTTP 200 pages) confirmed 18 infected portals (up from 14 in v1.2.0 ? newly catching /datawedge root, /lifeguard/search, /link-os/latest/demos, /zds/faq+/setup, and 33 DCS scanner+RFID pages): 217 exact live conflict pages, 5,377 raw <<<<<<< HEAD markers from commit 02dae315, 103 inline var mxJSON JS-crash pages (1,661 script markers), 28 <head>-corrupted pages, and 20 <table>-corrupted pages.",
     "htmlContextBreakdown157": {
       "totalPages": 157,
       "totalMarkers": 5149,
@@ -273,480 +273,423 @@
     ],
     "byProduct": [
       {
-        "slug": "stagenow",
+        "portalSlug": "stagenow",
         "product": "StageNow",
-        "inPriorDec25Sweep": true,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 80,
+        "checkedPages": 79,
         "conflictPages": 72,
-        "rawHeadMarkers": 2477,
-        "mxjsonBrokenScriptPages": 45,
-        "scriptMarkers": 654,
+        "rawHeadMarkers": 2452,
+        "jsCrashPages": 45,
+        "jsScriptMarkers": 654,
+        "headConflictPages": 0,
         "tableConflictPages": 6,
-        "tableConflictMarkers": 61,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 3,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/stagenow/latest/csp/audio",
-            "rawHeadMarkers": 123
+            "markers": 123,
+            "scriptMarkers": 48
           },
           {
             "url": "https://techdocs.zebra.com/stagenow/latest/csp/cellular",
-            "rawHeadMarkers": 91
+            "markers": 91,
+            "scriptMarkers": 35
           },
           {
             "url": "https://techdocs.zebra.com/stagenow/latest/csp/access",
-            "rawHeadMarkers": 82
+            "markers": 82,
+            "scriptMarkers": 32
           }
-        ],
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 3,
-        "commentConflictMarkers": 4
+        ]
       },
       {
-        "slug": "emdk-for-xamarin",
-        "product": "EMDK for MAUI / Xamarin",
-        "inPriorDec25Sweep": true,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 51,
-        "conflictPages": 36,
-        "rawHeadMarkers": 1404,
-        "mxjsonBrokenScriptPages": 29,
-        "scriptMarkers": 524,
-        "tableConflictPages": 7,
-        "tableConflictMarkers": 140,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 4,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
-        "topPages": [
-          {
-            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi",
-            "rawHeadMarkers": 126
-          },
-          {
-            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/audiomgr",
-            "rawHeadMarkers": 111
-          },
-          {
-            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/compatibility",
-            "rawHeadMarkers": 91
-          }
-        ],
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 3,
-        "commentConflictMarkers": 3
-      },
-      {
-        "slug": "emdk-for-android",
+        "portalSlug": "emdk-for-android",
         "product": "EMDK for Android",
-        "inPriorDec25Sweep": true,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 68,
-        "conflictPages": 35,
-        "rawHeadMarkers": 1171,
-        "mxjsonBrokenScriptPages": 29,
-        "scriptMarkers": 483,
-        "tableConflictPages": 5,
-        "tableConflictMarkers": 19,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 1,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
+        "checkedPages": 335,
+        "conflictPages": 39,
+        "rawHeadMarkers": 1183,
+        "jsCrashPages": 29,
+        "jsScriptMarkers": 483,
+        "headConflictPages": 0,
+        "tableConflictPages": 6,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr",
-            "rawHeadMarkers": 104
+            "markers": 104,
+            "scriptMarkers": 44
           },
           {
             "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/uimgr",
-            "rawHeadMarkers": 86
+            "markers": 86,
+            "scriptMarkers": 35
           },
           {
             "url": "https://techdocs.zebra.com/emdk-for-android/latest/mx/wifi",
-            "rawHeadMarkers": 73
+            "markers": 73,
+            "scriptMarkers": 33
           }
-        ],
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 3,
-        "commentConflictMarkers": 5
+        ]
       },
       {
-        "slug": "devicetracker",
-        "product": "Device Tracker",
-        "inPriorDec25Sweep": true,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 14,
-        "conflictPages": 8,
-        "rawHeadMarkers": 43,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
-        "tableConflictPages": 1,
-        "tableConflictMarkers": 1,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 0,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
+        "portalSlug": "emdk-for-xamarin",
+        "product": "EMDK for MAUI / Xamarin",
+        "checkedPages": 53,
+        "conflictPages": 36,
+        "rawHeadMarkers": 1344,
+        "jsCrashPages": 29,
+        "jsScriptMarkers": 524,
+        "headConflictPages": 0,
+        "tableConflictPages": 7,
         "topPages": [
           {
-            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone",
-            "rawHeadMarkers": 11
+            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi",
+            "markers": 126,
+            "scriptMarkers": 50
           },
           {
-            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config",
-            "rawHeadMarkers": 10
+            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/audiomgr",
+            "markers": 111,
+            "scriptMarkers": 47
           },
           {
-            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/setup",
-            "rawHeadMarkers": 7
+            "url": "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/cellularmgr",
+            "markers": 86,
+            "scriptMarkers": 41
           }
-        ],
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 1,
-        "commentConflictMarkers": 1
+        ]
       },
       {
-        "slug": "ehs",
-        "product": "Enterprise Home Screen (EHS)",
-        "inPriorDec25Sweep": true,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 8,
-        "conflictPages": 6,
-        "rawHeadMarkers": 54,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
+        "portalSlug": "dcs",
+        "product": "DCS (Scanners & RFID SDK)",
+        "checkedPages": 1031,
+        "conflictPages": 33,
+        "rawHeadMarkers": 93,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 13,
         "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 1,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 1,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
-        "topPages": [
-          {
-            "url": "https://techdocs.zebra.com/ehs/latest/guide/about",
-            "rawHeadMarkers": 15
-          },
-          {
-            "url": "https://techdocs.zebra.com/ehs/latest/guide/setup",
-            "rawHeadMarkers": 9
-          },
-          {
-            "url": "https://techdocs.zebra.com/ehs/latest/guide/features",
-            "rawHeadMarkers": 8
-          }
-        ],
-        "inHeadConflictMarkers": 1,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
-      },
-      {
-        "slug": "wireless-insights",
-        "product": "Wireless Insights",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 8,
-        "conflictPages": 5,
-        "rawHeadMarkers": 80,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
-        "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 4,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 0,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
-        "topPages": [
-          {
-            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/license",
-            "rawHeadMarkers": 30
-          },
-          {
-            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/setup",
-            "rawHeadMarkers": 27
-          },
-          {
-            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/about",
-            "rawHeadMarkers": 13
-          }
-        ],
-        "inHeadConflictMarkers": 8,
-        "commentConflictPages": 2,
-        "commentConflictMarkers": 18
-      },
-      {
-        "slug": "bti",
-        "product": "Bluetooth Insights",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 6,
-        "conflictPages": 5,
-        "rawHeadMarkers": 11,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
-        "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 1,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 1,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
-        "topPages": [
-          {
-            "url": "https://techdocs.zebra.com/bti/1-0/setup",
-            "rawHeadMarkers": 5
-          },
-          {
-            "url": "https://techdocs.zebra.com/bti",
-            "rawHeadMarkers": 2
-          },
-          {
-            "url": "https://techdocs.zebra.com/bti/1-0/api",
-            "rawHeadMarkers": 2
-          }
-        ],
-        "inHeadConflictMarkers": 1,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
-      },
-      {
-        "slug": "zwc",
-        "product": "Zebra Workstation Connect",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 10,
-        "conflictPages": 4,
-        "rawHeadMarkers": 88,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
-        "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 4,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 1,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
-        "topPages": [
-          {
-            "url": "https://techdocs.zebra.com/zwc/latest/setup",
-            "rawHeadMarkers": 27
-          },
-          {
-            "url": "https://techdocs.zebra.com/zwc/latest/usage",
-            "rawHeadMarkers": 26
-          },
-          {
-            "url": "https://techdocs.zebra.com/zwc/latest/about",
-            "rawHeadMarkers": 20
-          }
-        ],
-        "inHeadConflictMarkers": 8,
-        "commentConflictPages": 4,
-        "commentConflictMarkers": 5
-      },
-      {
-        "slug": "dcs/rfid",
-        "product": "DCS / RFID SDK (incl. iOS RFID)",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 1176,
-        "conflictPages": 3,
-        "rawHeadMarkers": 13,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
-        "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 1,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 59,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial",
-            "rawHeadMarkers": 8
+            "markers": 8,
+            "scriptMarkers": 0
           },
           {
-            "url": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/rfidsdkforios",
-            "rawHeadMarkers": 4
+            "url": "https://techdocs.zebra.com/dcs/scanners/wmi/about",
+            "markers": 5,
+            "scriptMarkers": 0
           },
           {
-            "url": "https://techdocs.zebra.com/dcs/rfid",
-            "rawHeadMarkers": 1
+            "url": "https://techdocs.zebra.com/dcs/scanners/twain/about",
+            "markers": 5,
+            "scriptMarkers": 0
           }
-        ],
-        "pagesHttp200": 1116,
-        "uniqueHttp200Bodies": 1107,
-        "duplicateBodyGroupsCount": 9,
-        "latestRouteStatus": 404,
-        "wrongTitleNote": "https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/rfidsdkforios renders <title> 'RFID SDK Manual for Android - Zebra Technologies Techdocs' on an iOS RFID page.",
-        "inHeadConflictMarkers": 1,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
+        ]
       },
       {
-        "slug": "det",
+        "portalSlug": "devicetracker",
+        "product": "Device Tracker",
+        "checkedPages": 12,
+        "conflictPages": 8,
+        "rawHeadMarkers": 43,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 0,
+        "tableConflictPages": 1,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone",
+            "markers": 11,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/config",
+            "markers": 10,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/devicetracker/latest/guide/setup",
+            "markers": 7,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "ehs",
+        "product": "Enterprise Home Screen (EHS)",
+        "checkedPages": 8,
+        "conflictPages": 6,
+        "rawHeadMarkers": 54,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 1,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/ehs/latest/guide/about",
+            "markers": 15,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/ehs/latest/guide/setup",
+            "markers": 9,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/ehs/latest/guide/features",
+            "markers": 8,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "zwc",
+        "product": "Workstation Connect",
+        "checkedPages": 5,
+        "conflictPages": 5,
+        "rawHeadMarkers": 89,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 5,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/zwc/latest/setup",
+            "markers": 27,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/zwc/latest/usage",
+            "markers": 26,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/zwc/latest/about",
+            "markers": 20,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "wireless-insights",
+        "product": "Wireless Insights",
+        "checkedPages": 9,
+        "conflictPages": 5,
+        "rawHeadMarkers": 80,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 4,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/license",
+            "markers": 30,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/setup",
+            "markers": 27,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/wireless-insights/latest/guide/about",
+            "markers": 13,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "link-os",
+        "product": "Link-OS (Printers)",
+        "checkedPages": 28,
+        "conflictPages": 2,
+        "rawHeadMarkers": 9,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 1,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/link-os/latest/demos",
+            "markers": 8,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/link-os/latest/demos/browser-print",
+            "markers": 1,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "det",
         "product": "Data Encryption Tool",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 4,
+        "checkedPages": 3,
         "conflictPages": 2,
         "rawHeadMarkers": 8,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 1,
         "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 1,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 0,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/det/latest",
-            "rawHeadMarkers": 6
+            "markers": 6,
+            "scriptMarkers": 0
           },
           {
             "url": "https://techdocs.zebra.com/det/latest/guide/about",
-            "rawHeadMarkers": 2
+            "markers": 2,
+            "scriptMarkers": 0
           }
-        ],
-        "inHeadConflictMarkers": 3,
-        "commentConflictPages": 2,
-        "commentConflictMarkers": 2
+        ]
       },
       {
-        "slug": "oemconfig",
+        "portalSlug": "zds",
+        "product": "Zebra Data Service (ZDS)",
+        "checkedPages": 5,
+        "conflictPages": 2,
+        "rawHeadMarkers": 4,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 0,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/zds/setup",
+            "markers": 3,
+            "scriptMarkers": 0
+          },
+          {
+            "url": "https://techdocs.zebra.com/zds/faq",
+            "markers": 1,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "oemconfig",
         "product": "OEMConfig",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": true,
-        "pagesChecked": 41,
+        "checkedPages": 7,
         "conflictPages": 1,
         "rawHeadMarkers": 5,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 0,
         "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 11,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/oemconfig/latest",
-            "rawHeadMarkers": 5
+            "markers": 5,
+            "scriptMarkers": 0
           }
-        ],
-        "linkedVersioned115ConflictPages": 5,
-        "linkedVersioned115RawMarkers": 23,
-        "linkedVersioned115HeadConflicts": 5,
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
+        ]
       },
       {
-        "slug": "ssm",
-        "product": "Secure Storage Manager (SSM)",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 10,
+        "portalSlug": "ssm",
+        "product": "Secure Storage Mgr (SSM)",
+        "checkedPages": 8,
         "conflictPages": 1,
         "rawHeadMarkers": 4,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 0,
         "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 1,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/ssm/latest",
-            "rawHeadMarkers": 4
+            "markers": 4,
+            "scriptMarkers": 0
           }
-        ],
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
+        ]
       },
       {
-        "slug": "bestpractices",
-        "product": "Best Practices & Guides",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 4,
+        "portalSlug": "bestpractices",
+        "product": "Best Practices",
+        "checkedPages": 4,
         "conflictPages": 1,
         "rawHeadMarkers": 2,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 0,
         "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 0,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 0,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/bestpractices",
-            "rawHeadMarkers": 2
+            "markers": 2,
+            "scriptMarkers": 0
           }
-        ],
-        "inHeadConflictMarkers": 0,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
+        ]
       },
       {
-        "slug": "zebradna",
+        "portalSlug": "bti",
+        "product": "Bluetooth Insights",
+        "checkedPages": 4,
+        "conflictPages": 1,
+        "rawHeadMarkers": 2,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 1,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/bti",
+            "markers": 2,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "datawedge",
+        "product": "DataWedge (root)",
+        "checkedPages": 92,
+        "conflictPages": 1,
+        "rawHeadMarkers": 2,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 1,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/datawedge",
+            "markers": 2,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "lifeguard",
+        "product": "LifeGuard",
+        "checkedPages": 8,
+        "conflictPages": 1,
+        "rawHeadMarkers": 2,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 0,
+        "tableConflictPages": 0,
+        "topPages": [
+          {
+            "url": "https://techdocs.zebra.com/lifeguard/search",
+            "markers": 2,
+            "scriptMarkers": 0
+          }
+        ]
+      },
+      {
+        "portalSlug": "zebradna",
         "product": "Zebra DNA Cloud",
-        "inPriorDec25Sweep": false,
-        "previouslyMisclassifiedClean": false,
-        "pagesChecked": 39,
+        "checkedPages": 12,
         "conflictPages": 1,
         "rawHeadMarkers": 1,
-        "mxjsonBrokenScriptPages": 0,
-        "scriptMarkers": 0,
+        "jsCrashPages": 0,
+        "jsScriptMarkers": 0,
+        "headConflictPages": 1,
         "tableConflictPages": 0,
-        "tableConflictMarkers": 0,
-        "inHeadConflictPages": 1,
-        "crawlComplete": true,
-        "queueRemaining": 0,
-        "errors404Count": 9,
-        "rootCommit": "02dae315830b971ac8f78a902c76e9804c7e72ea",
-        "lowerBoundNote": null,
         "topPages": [
           {
             "url": "https://techdocs.zebra.com/zebradna",
-            "rawHeadMarkers": 1
+            "markers": 1,
+            "scriptMarkers": 0
           }
-        ],
-        "inHeadConflictMarkers": 1,
-        "commentConflictPages": 0,
-        "commentConflictMarkers": 0
+        ]
       }
     ],
     "pages": [
@@ -3151,7 +3094,10 @@
       "commentConflictPages": 18,
       "commentConflictMarkers": 38,
       "nestedRenameConflictDetail": "wireless-insights/latest/ embeds a nested 8-caret conflict (<<<<<<<< HEAD:wireless-insights/latest/index.html vs >>>>>>>> 02dae315830b971ac8f78a902c76e9804c7e72ea:oemconfig/11-2/index.html), accounting for 5,361 <<<<<<< HEAD matches vs 5,360 =======/>>>>>>> delimiters."
-    }
+    },
+    "uniqueLive200Pages": 2274,
+    "headConflictPages": 28,
+    "tableConflictPages": 20
   },
   "brokenUtilityRoutes": [
     {
@@ -3893,5 +3839,138 @@
         "issue": "Broken internal #installemdkplugin anchor and EOL prerequisites listing Windows 7/8/8.1, macOS 10.10.5 Yosemite, and Android Studio 2.2."
       }
     ]
+  },
+  "fullSite58PortalAudit": {
+    "checkedAt": "2026-12-27",
+    "portalsAudited": 58,
+    "canonicalUrlsChecked": 2687,
+    "uniqueLive200Pages": 2274,
+    "infectedPortalsCount": 18,
+    "newlyCaughtPortalsVsV120": [
+      "datawedge (/datawedge)",
+      "lifeguard (/lifeguard/search)",
+      "link-os (/link-os/latest/demos)",
+      "zds (/zds/faq & /zds/setup)"
+    ],
+    "totalConflictPages": 217,
+    "totalConflictMarkers": 5377,
+    "scriptConflictPages": 103,
+    "headConflictPages": 28,
+    "tableConflictPages": 20,
+    "docLinterRun": {
+      "engine": "browser-harness/extension/doc-linter.mjs (10 deterministic rules, v1.2.0)",
+      "elapsedMs": 10691,
+      "uniquePagesLinted": 2274,
+      "pagesClean": 1671,
+      "pagesFlaggedAny": 603,
+      "pagesFlaggedPct": 26.5,
+      "pagesFlaggedHigh": 224,
+      "totalFindings": 660,
+      "byRule": {
+        "broken-internal-anchor": 353,
+        "git-merge-conflict-marker": 212,
+        "archive-redirect-stub": 7,
+        "unpinned-latest-link": 79,
+        "type-declaration-mismatch": 4,
+        "symbol-name-mismatch": 1,
+        "copy-pasted-return-mismatch": 2,
+        "direction-field-conflict": 2
+      }
+    },
+    "brokenInternalAnchors": {
+      "pagesAffected": 124,
+      "totalBrokenAnchors": 194,
+      "notableExamples": [
+        {
+          "portal": "ai-datacapture",
+          "url": "https://techdocs.zebra.com/ai-datacapture/latest/textocr",
+          "anchors": [
+            "#textdetecdtion",
+            "#textocrgroupersettings"
+          ]
+        },
+        {
+          "portal": "identityguardian",
+          "url": "https://techdocs.zebra.com/identityguardian/latest/usage",
+          "anchors": [
+            "#printsharebarcodezcreatorzcreator",
+            "#printsharebarcodezcreatorebarcode"
+          ]
+        },
+        {
+          "portal": "deviceguardian",
+          "url": "https://techdocs.zebra.com/deviceguardian/latest/config",
+          "anchors": [
+            "#adduser",
+            "#importdevices",
+            "#manageenrollment"
+          ]
+        },
+        {
+          "portal": "rxlogger",
+          "url": "https://techdocs.zebra.com/rxlogger/latest/guide/modules",
+          "anchors": [
+            "15 broken #anchors across 3 pages"
+          ]
+        },
+        {
+          "portal": "lifeguard",
+          "url": "https://techdocs.zebra.com/lifeguard/faq",
+          "anchors": [
+            "3/3 FAQ jump anchors dead"
+          ]
+        },
+        {
+          "portal": "datawedge",
+          "url": "https://techdocs.zebra.com/datawedge/latest/guide/about",
+          "anchors": [
+            "#newindatawedge130 (plus 16/41 API #example)"
+          ]
+        }
+      ]
+    },
+    "liveHttp404s": {
+      "totalUnique404s": 239,
+      "activelyLinkedFromLivePages": 134,
+      "missingLeadingSlashExamples": [
+        {
+          "404": "/ehs/latest/guide/mx/uimgr",
+          "linkedFrom": "/ehs/latest/guide/features"
+        },
+        {
+          "404": "/deviceguardian/latest/setup/mx/persistmgr",
+          "linkedFrom": "/deviceguardian/latest/setup"
+        },
+        {
+          "404": "/emdk-for-xamarin/nuget",
+          "linkedFrom": "/emdk-for-xamarin/latest"
+        },
+        {
+          "404": "/emdk-for-xamarin/maui",
+          "linkedFrom": "/emdk-for-xamarin/latest"
+        },
+        {
+          "404": "/datawedge/latest/guide/samples/tutorial-ReceiveScannedData",
+          "linkedFrom": "/datawedge/latest/guide/faq"
+        },
+        {
+          "404": "/dcs/scanners/sms-linux/setup/>",
+          "linkedFrom": "/dcs/scanners"
+        }
+      ]
+    },
+    "sendBroadcastSiteWide": {
+      "pagesUsingSendBroadcast": 69,
+      "pagesMentioningSendOrderedBroadcast": 1,
+      "gapPct": 98.6
+    },
+    "staleEolPrerequisites": {
+      "pagesAffected": 30,
+      "win7Xp": 16,
+      "vs2012To2019": 13,
+      "jdk8OrAndroidStudio1to3": 4,
+      "macosYosemite": 2,
+      "jcenter": 2
+    }
   }
 }

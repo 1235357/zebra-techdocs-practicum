@@ -20,13 +20,13 @@
   var STEP_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥'];
 
   var PRODUCT_GROUPS = [
-    { key: 'DataWedge', label: 'DataWedge', mc599: 137, missing599: 51, inc: 0.08, asc: 0.35, match: ['DataWedge', 'Notify', 'Import Config', 'SET_CONFIG', 'Scanner Input Plug-in', 'Soft Scan Trigger'] },
-    { key: 'EMDK', label: 'EMDK / MAUI', mc599: 187, missing599: 118, inc: -0.10, asc: 1.15, match: ['EMDK', 'EMDK (Xamarin/MAUI)', 'EMDK / Xamarin', 'EMDK for Android', 'EMDK for MAUI / Xamarin'] },
-    { key: 'StageNow', label: 'StageNow', mc599: 65, missing599: 32, inc: 0.12, asc: 2.05, match: ['StageNow'] },
-    { key: 'Enterprise Browser', label: 'Enterprise Browser', shortLabel: 'Ent. Browser', mc599: 65, missing599: 43, inc: -0.09, asc: 2.95, match: ['Enterprise Browser'] },
-    { key: 'EHS', label: 'Enterprise Home Screen', shortLabel: 'EHS', mc599: 37, missing599: 15, inc: 0.11, asc: 3.90, match: ['EHS', 'Enterprise Home Screen'] },
-    { key: 'MX', label: 'MX', mc599: 90, missing599: 76, inc: -0.07, asc: 4.80, match: ['MX', 'Mobility DNA / Other MC SW'] },
-    { key: 'OEMinfo', label: 'OEMinfo / Config', shortLabel: 'OEMinfo', mc599: 18, missing599: 3, inc: 0.09, asc: 5.55, match: ['OEMinfo', 'OEMConfig', 'OEMinfo / OEMConfig'] },
+    { key: 'DataWedge', label: 'DataWedge', mc599: 145, missing599: 54, inc: 0.08, asc: 0.35, match: ['DataWedge', 'Notify', 'Import Config', 'SET_CONFIG', 'Scanner Input Plug-in', 'Soft Scan Trigger'] },
+    { key: 'EMDK', label: 'EMDK / MAUI', mc599: 227, missing599: 138, inc: -0.10, asc: 1.15, match: ['EMDK', 'EMDK (Xamarin/MAUI)', 'EMDK / Xamarin', 'EMDK for Android', 'EMDK for MAUI / Xamarin'] },
+    { key: 'StageNow', label: 'StageNow', mc599: 103, missing599: 55, inc: 0.12, asc: 2.05, match: ['StageNow'] },
+    { key: 'Enterprise Browser', label: 'Enterprise Browser', shortLabel: 'Ent. Browser', mc599: 92, missing599: 58, inc: -0.09, asc: 2.95, match: ['Enterprise Browser'] },
+    { key: 'EHS', label: 'Enterprise Home Screen', shortLabel: 'EHS', mc599: 42, missing599: 17, inc: 0.11, asc: 3.90, match: ['EHS', 'Enterprise Home Screen'] },
+    { key: 'MX', label: 'MX / DNA / OS', mc599: 275, missing599: 242, inc: -0.07, asc: 4.80, match: ['MX', 'Mobility DNA / Other MC SW'] },
+    { key: 'OEMinfo', label: 'OEMinfo / Config', shortLabel: 'OEMinfo', mc599: 21, missing599: 6, inc: 0.09, asc: 5.55, match: ['OEMinfo', 'OEMConfig', 'OEMinfo / OEMConfig'] },
     { key: 'RFID', label: 'RFID (Excluded · 33)', shortLabel: 'RFID (Excl.)', excluded: true, mc599: 0, missing599: 0, inc: -0.06, asc: 0.9, match: ['RFID'] }
   ];
 
@@ -44,7 +44,11 @@
     { slug: 'oemconfig', label: 'OEMConfig (1p · 5m)', short: 'OEMCfg 1p', parent: 'OEMinfo', pages: 1, markers: 5, jsPages: 0, url: 'https://techdocs.zebra.com/oemconfig/latest/' },
     { slug: 'ssm', label: 'Secure Storage Mgr (1p · 4m)', short: 'SSM 1p', parent: 'OEMinfo', pages: 1, markers: 4, jsPages: 0, url: 'https://techdocs.zebra.com/ssm/latest/' },
     { slug: 'bestpractices', label: 'Best Practices (1p · 2m)', short: 'BestPrac 1p', parent: 'DataWedge', pages: 1, markers: 2, jsPages: 0, url: 'https://techdocs.zebra.com/bestpractices/' },
-    { slug: 'zebradna', label: 'Zebra DNA Cloud (1p · 1m)', short: 'ZebraDNA 1p', parent: 'Enterprise Browser', pages: 1, markers: 1, jsPages: 0, url: 'https://techdocs.zebra.com/zebradna/' }
+    { slug: 'zebradna', label: 'Zebra DNA Cloud (1p · 1m)', short: 'ZebraDNA 1p', parent: 'Enterprise Browser', pages: 1, markers: 1, jsPages: 0, url: 'https://techdocs.zebra.com/zebradna/' },
+    { slug: 'datawedge-root', label: 'DataWedge root (1p · 2m)', short: 'DW root 1p', parent: 'DataWedge', pages: 1, markers: 2, jsPages: 0, url: 'https://techdocs.zebra.com/datawedge' },
+    { slug: 'link-os', label: 'Link-OS Demos (2p · 9m)', short: 'Link-OS 2p', parent: 'MX', pages: 2, markers: 9, jsPages: 0, url: 'https://techdocs.zebra.com/link-os/latest/demos' },
+    { slug: 'zds', label: 'Zebra Data Service (2p · 4m)', short: 'ZDS 2p', parent: 'OEMinfo', pages: 2, markers: 4, jsPages: 0, url: 'https://techdocs.zebra.com/zds/setup' },
+    { slug: 'lifeguard', label: 'LifeGuard Search (1p · 2m)', short: 'LifeGuard 1p', parent: 'EHS', pages: 1, markers: 2, jsPages: 0, url: 'https://techdocs.zebra.com/lifeguard/search' }
   ];
 
   var OUTCOME_LABEL = {
@@ -73,13 +77,13 @@
   };
 
   var SYSTEMIC_NODES = [
-    { key: 'collision', label: 'P1 · Branch Crash', fullTitle: 'P1. Release-Branch Collision & JS Crash', subtitle: '14 portals · 180 exact pages · 5,361 markers · 103 mxJSON JS crashes', summary: 'Two-era merge commit 02dae315 breaks inline SmartDocs JavaScript (mxJSON SyntaxError) on 103/180 pages and injects 13 <head> conflicts across 7 portals.', tone: 'danger' },
-    { key: 'clarity', label: 'P2 · API Drift', fullTitle: 'P2. API-Index-to-Sample Drift', subtitle: '70 EB re2x casing · 41 DW15 APIs (0/39 ordered) · 23 #anchors', summary: 'DW 15 /api/ recommends sendOrderedBroadcast(), yet 0/39 samples use it, 23 pages have broken internal #anchors, and 70 EB re2x modules fail JS casing.', tone: 'fix' },
-    { key: 'verification', label: 'P3 · Open Loop', fullTitle: 'P3. Open-Loop Workflows (No Verify)', subtitle: '19 of 54 deep-reviewed · 55 of 599 MC SW', summary: 'Guides show firing intents or saving configs without reading back RESULT_INFO, GET_CONFIG, or async callbacks.', tone: 'ok' },
-    { key: 'scope', label: 'P4 · /latest/ Drift', fullTitle: 'P4. Rolling /latest/ & Lifecycle Drift', subtitle: '14 of 54 + EB→DW 5.6 (404) & EMDK skew', summary: 'OEMConfig /latest/ serves 11.5 vs 11.9, EMDK-Xamarin root serves 9.0 vs 11.2, MX lists 16.0 vs 15.4 matrix, and EB latest links to 404 DataWedge 5.6.', tone: 'warn' },
-    { key: 'findability', label: 'P5 · Split Prereqs', fullTitle: 'P5. Multi-Tool Prerequisite Splits', subtitle: '11 of 54 deep-reviewed · 126 of 599 MC SW', summary: 'Enterprise tasks cross StageNow, OEMinfo, DataWedge, and app code without a pinned same-version setup link; EMDK setup still cites jcenter() & Win 7.', tone: 'violet' },
-    { key: 'intake', label: 'P6 · Intake Gap', fullTitle: 'P6. Unstructured Intake & Queue Decay', subtitle: '338 of 599 (56.4%) omit OS / device / SDK', summary: 'Over half of open-forum Mobile Computing questions omit device, OS, or SDK details — ask 3 fields upfront before rewriting docs.', tone: 'warn' },
-    { key: 'seo', label: 'P7 · Search & 404', fullTitle: 'P7. Search, Crawl & 404 Governance', subtitle: '104 live 404s · sitemap 4/46 · staging robots.txt', summary: 'robots.txt points to zebra-stage.github.io, sitemap.xml covers 4/46 portals and indexes /test.html, and Wave 1 found 104 unique live 404s.', tone: 'neutral' }
+    { key: 'collision', label: 'P1 · Branch Crash', fullTitle: 'P1. Release-Branch Collision & JS Crash', subtitle: '18 portals · 217 exact pages · 5,377 markers · 103 mxJSON JS crashes', summary: 'Two-era merge commit 02dae315 breaks inline SmartDocs JS on 103 pages and corrupts 28 <head> blocks & 20 tables across 18 portals (incl. /datawedge root, /lifeguard, /link-os, /zds & 33 DCS pages).', tone: 'danger' },
+    { key: 'clarity', label: 'P2 · API Drift', fullTitle: 'P2. API-Index-to-Sample Drift', subtitle: '68/69 sendBroadcast · 124 #anchor pgs · 70 EB re2x', summary: '68 of 69 live sendBroadcast() pages omit sendOrderedBroadcast(), 124 live pages carry 194 broken internal #anchors, and 70 EB re2x modules fail JS casing.', tone: 'fix' },
+    { key: 'verification', label: 'P3 · Open Loop', fullTitle: 'P3. Open-Loop Workflows (No Verify)', subtitle: '19/54 Core · 61/905 MC SW · Dec 16 PS30J', summary: 'Guides show firing intents or saving configs without reading back RESULT_INFO, GET_CONFIG, or runtime state (confirmed again on Dec 16 DW 15.0.109 PS30J).', tone: 'ok' },
+    { key: 'scope', label: 'P4 · /latest/ & EOL', fullTitle: 'P4. Rolling /latest/ & EOL Prereq Drift', subtitle: '30 live EOL pages · 52 MAUI · 92 Android 11–15', summary: '30 live pages still cite Win7/XP, VS 2012–2019, JDK 8, Yosemite & jcenter(); /emdk-for-xamarin/latest links to 404 /nuget & /maui.', tone: 'warn' },
+    { key: 'findability', label: 'P5 · Vocab & Stack', fullTitle: 'P5. Vocabulary Bias & Cross-Platform Splits', subtitle: '80–100% vocab gap · 149 Flutter/RN/PWA · 167/905 MC', summary: '80% asking for Serial/MAC omit OEMinfo and 100% asking for scan keys omit KeyMappingMgr; 149 threads build on Flutter/RN/Cordova/PWA.', tone: 'violet' },
+    { key: 'intake', label: 'P6 · Intake Gap', fullTitle: 'P6. Unstructured Intake & Queue Decay', subtitle: '586/905 (64.8%) omit OS/SDK · 58 replies ready', summary: 'Nearly two-thirds of confirmed MC SW forum questions omit device, OS, or SDK details — ask 3 fields upfront before rewriting docs.', tone: 'warn' },
+    { key: 'seo', label: 'P7 · Search & 404', fullTitle: 'P7. Search, Crawl & 404 Governance', subtitle: '239 live 404s (134 linked) · missing /mx/ slash', summary: '134 live HTTP 404s are actively linked from live pages (EHS & DeviceGuardian drop leading / on mx/ links); robots.txt leaks zebra-stage.github.io.', tone: 'neutral' }
   ];
 
   function el(tag, attrs) {
@@ -234,8 +238,8 @@
       tone: 'fix',
       label: 'Zebra TechDocs Core',
       fullTitle: 'Zebra TechDocs Core Audit (Dec 27, 2026)',
-      subtitle: '14 infected portals · 180 exact pages · 5,361 markers · 599 MC SW threads',
-      summary: 'Central hub connecting 7 systemic publishing/API/intake patterns, 7 in-scope Mobile Computing product families, 14 live-crawled infected portals, 9 verified live disagreements, and 54 deep-reviewed forum diffs (682 total screened).',
+      subtitle: '18 infected portals (58 swept) · 217 exact pages · 5,377 markers · 905 MC SW (1,439 / 2,935)',
+      summary: 'Central hub connecting 7 systemic patterns, 7 Mobile Computing product families, 18 infected portals (2,274 live pages linted; 603 flagged), 9 verified live disagreements, and 54 human deep-reviewed diffs across 1,439 individually screened Zebra threads (2,935 full portal).',
       a: 0, inc: 0, asc: 0, basePhase: 0, omega: 0, baseRadius: 20,
       wx: 0, wy: 0, wz: 0
     });
@@ -475,7 +479,7 @@
     var lastTs = 0;
 
     container.replaceChildren();
-    var countPill = el('span', { className: 'sky-count', id: 'sky-count-pill', text: 'Core · 7 patterns · 7 products · 14 portals · 54 deep cases' });
+    var countPill = el('span', { className: 'sky-count', id: 'sky-count-pill', text: 'Core · 7 patterns · 7 products · 18 infected portals · 54 deep cases' });
     var lensWrap = el('div', { className: 'sky-lenses', role: 'group', 'aria-label': 'Filter map by pattern' });
     var lensButtons = {};
     [
@@ -607,7 +611,7 @@
     var zoomInBtn = el('button', { type: 'button', text: '+', 'aria-label': 'Zoom in' });
     var lodPill = el('span', { className: 'sky-lod-pill', text: 'System view' });
     var cur225Btn = el('button', { type: 'button', className: 'sky-scope-btn', 'aria-pressed': 'false', text: '+ 225 Curated' });
-    var mc599Btn = el('button', { type: 'button', className: 'sky-scope-btn', 'aria-pressed': 'false', text: '+ 599 MC SW Halos' });
+    var mc599Btn = el('button', { type: 'button', className: 'sky-scope-btn', 'aria-pressed': 'false', text: '+ 905 MC SW Halos' });
     var inspectorToggleBtn = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Hide panel' });
     var resetBtn = el('button', { type: 'button', text: 'Reset 3D' });
     var theaterBtn = el('button', { type: 'button', className: 'sky-theater', 'aria-pressed': 'false', text: 'Full view' });
@@ -692,8 +696,8 @@
           else visInScope++;
         }
       });
-      var parts = ['7 patterns', '7 products', '14 portals'];
-      if (state.show599Halos) parts.push('599 MC SW halos');
+      var parts = ['7 patterns', '7 products', '18 infected portals'];
+      if (state.show599Halos) parts.push('905 MC SW halos');
       parts.push(state.show225 ? (visInScope + ' curated + ' + visRfid + ' RFID') : '54 deep cases');
       countPill.textContent = parts.join(' · ');
 
