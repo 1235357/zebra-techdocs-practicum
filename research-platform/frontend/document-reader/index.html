@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Zebra TechDocs Maintenance Report</title>
-<meta name="description" content="Live audit of Zebra Mobile Computing Software TechDocs: 14 portals with release-branch merge conflicts (180+ pages, 103 mxJSON JS crashes), 41 DataWedge 15.0 APIs, 682 screened forum threads (599 MC SW), 7 systemic patterns, and optional v1.1.0 browser assistant.">
+<meta name="description" content="Live audit of Zebra Mobile Computing Software TechDocs: 14 portals with release-branch merge conflicts (180 exact pages, 5,361 markers, 103 mxJSON JS crashes), 70 Enterprise Browser re2x JS casing mismatches, 41 DataWedge 15.0 APIs, 104 live 404s, 682 screened forum threads (599 MC SW), 7 systemic patterns, and optional v1.2.0 browser assistant (v1.1.0 CWS pending review).">
 <link rel="icon" type="image/svg+xml" href="/document-reader/favicon.svg">
 <link rel="stylesheet" href="/document-reader/style.css">
 <script src="/document-reader/knowledge-universe.js" defer></script>
@@ -17,9 +17,9 @@
 <header class="masthead">
   <div class="masthead-inner">
     <div class="brand-group">
-      <a class="brand-mark" href="#findings">Zebra TechDocs</a>
-      <span class="brand-sep" aria-hidden="true">·</span>
-      <span class="brand-sub">Maintenance Report</span>
+      <a class="brand-home" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Zhentong (Tony) Ye</a>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <a class="brand-mark" href="#findings">Zebra TechDocs Report</a>
     </div>
     <nav id="portal-tabs" class="portal-tabs" role="tablist" aria-label="Report sections">
       <a class="portal-tab is-active" id="tab-findings" role="tab" aria-selected="true" aria-controls="tab-panel-findings" data-portal-tab="findings" href="#findings" aria-current="page"><span class="tab-num">1</span>Summary</a>
@@ -29,6 +29,8 @@
     </nav>
     <div class="masthead-right">
       <button type="button" class="masthead-pdf-btn" data-open-pdf="1">2-Page PDF</button>
+      <a class="masthead-spine-link" href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
+      <a class="masthead-spine-link is-strong" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a>
       <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch reading paper theme">
         <span class="theme-dot" aria-hidden="true"></span>
         <span id="theme-toggle-label">Sunlit Paper</span>
@@ -44,34 +46,35 @@
   <div id="tab-panel-findings" class="portal-panel" role="tabpanel" aria-labelledby="tab-findings">
     <section class="hero" aria-labelledby="findings-title">
       <div>
-        <p class="eyebrow">Mobile Computing Software · Verified Live Dec 27, 2026</p>
+        <p class="eyebrow">Mobile Computing Software · Complete Live Sweep Dec 27, 2026</p>
         <h1 id="findings-title">Fix the <span class="nowrap-phrase"><em class="brush-accent">pattern<svg viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10.5 C 48 4.2, 126 3.5, 178 9.2"/></svg></em>,</span> not fifty threads.</h1>
-        <p class="hero-lead">Seven systemic publishing, API-sample, and intake patterns drive recurring Zebra developer confusion. One merge gate and shared templates solve hundreds of pages at once.</p>
+        <p class="hero-lead">Seven systemic publishing, API-sample, and intake patterns drive recurring Zebra developer confusion. One CI merge gate and shared templates fix 180 live pages and 70 API docs at once.</p>
         <div class="hero-actions">
           <button type="button" class="btn-primary" data-open-pdf="1">2-Page Executive Brief</button>
           <a class="btn-secondary" href="#live-techdocs-audit">Open Fix Queue →</a>
+          <a class="btn-quiet" href="#cases">Browse 599 MC SW Threads</a>
         </div>
       </div>
       <ul class="hero-metrics" aria-label="Key audit metrics">
         <li class="hero-metric is-danger">
           <span class="metric-num" id="metric-portals">14</span>
           <div>
-            <p class="metric-title">portals / 180+ pages broken</p>
-            <p class="metric-desc">Two-era merge 02dae315 · 5,361+ markers</p>
+            <p class="metric-title">portals / 180 exact conflict pages</p>
+            <p class="metric-desc">Merge 02dae315 · 5,361 markers · 13 &lt;head&gt; breaks</p>
           </div>
         </li>
         <li class="hero-metric is-danger">
-          <span class="metric-num" id="metric-js">103/157</span>
+          <span class="metric-num" id="metric-js">103/180</span>
           <div>
             <p class="metric-title">live JS crashes (mxJSON)</p>
-            <p class="metric-desc">SmartDocs filters throw SyntaxError</p>
+            <p class="metric-desc">70 EB re2x casing mismatches · 104 live 404s</p>
           </div>
         </li>
         <li class="hero-metric is-fix">
           <span class="metric-num" id="metric-unique-urls">599</span>
           <div>
             <p class="metric-title">MC SW threads · 7 patterns</p>
-            <p class="metric-desc">682 screened · 53 clean draft replies</p>
+            <p class="metric-desc">682 screened · 53 cited replies · 56.4% no version</p>
           </div>
         </li>
       </ul>
@@ -79,25 +82,31 @@
 
     <section class="viz-panel" aria-labelledby="portal-chart-heading">
       <div class="viz-head">
-        <h2 id="portal-chart-heading">14 infected portals &amp; clean controls (live Dec 27, 2026)</h2>
-        <span class="viz-sub">Click any bar to inspect the CI gate &amp; diffs</span>
+        <h2 id="portal-chart-heading">14 complete infected portals (180 exact pages · 5,361 markers) &amp; clean controls</h2>
+        <span class="viz-sub">All 14 crawls 100% complete Dec 27 · Click any bar for CI gate &amp; diffs</span>
       </div>
       <div id="tab1-portal-bars"><p class="muted-note">Loading live portal telemetry…</p></div>
       <div class="legend-inline" aria-label="Portal chart key">
-        <span><i class="ldot is-danger" aria-hidden="true"></i>JS crash (mxJSON)</span>
-        <span><i class="ldot is-warn" aria-hidden="true"></i>HTML / head conflict</span>
-        <span><i class="ldot is-ok" aria-hidden="true"></i>Clean control (0 conflicts)</span>
+        <span><i class="ldot is-danger" aria-hidden="true"></i>JS crash (103/180 mxJSON)</span>
+        <span><i class="ldot is-warn" aria-hidden="true"></i>HTML / &lt;head&gt; conflict (13 &lt;head&gt; pgs)</span>
+        <span><i class="ldot is-ok" aria-hidden="true"></i>Clean control (0 merge conflicts)</span>
       </div>
     </section>
 
+    <section class="report-block" aria-labelledby="outcome-flow-heading">
+      <p class="section-kicker">Two-outcome evidence flow · Every claim linked to live TechDocs or Oct 26 archive</p>
+      <h2 id="outcome-flow-heading">How 682 threads &amp; 46 live portals route into two concrete outcomes</h2>
+      <div id="outcome-flow-mount" class="sankey-tray"></div>
+    </section>
+
     <section class="report-block" aria-labelledby="micro-demos-heading">
-      <p class="section-kicker">Interactive comparisons · Toggle current vs. fixed</p>
+      <p class="section-kicker">Interactive visual schematics · Toggle current live state vs. fixed</p>
       <h2 id="micro-demos-heading">Three failures you can inspect in five seconds</h2>
       <div id="micro-demos-mount" class="demo-grid"></div>
     </section>
 
     <section class="report-block" aria-labelledby="root-patterns-heading">
-      <p class="section-kicker">Systemic root causes · 7 engineering &amp; docs owners</p>
+      <p class="section-kicker">Systemic root-cause blueprints · 7 engineering &amp; docs owners</p>
       <h2 id="root-patterns-heading">Seven patterns behind recurring TechDocs friction</h2>
       <div id="systemic-patterns-mount" class="pattern-card-grid"></div>
     </section>
@@ -109,22 +118,22 @@
         <div class="monday-col is-danger">
           <p class="monday-kicker">Day 1 · CI / Publishing</p>
           <h3>Ship 1 merge gate</h3>
-          <p>Block conflict markers &amp; inline JS syntax errors before publish — clears 14 portals (180+ pages) permanently.</p>
+          <p>Block conflict markers &amp; inline JS syntax errors before publish — clears all 14 portals (180 exact pages, 5,361 markers) permanently.</p>
         </div>
         <div class="monday-col is-fix">
           <p class="monday-kicker">Week 1 · Writers &amp; API</p>
           <h3>Apply exact diffs</h3>
-          <p>Fix 1 ButtonBar template (50 pages), sync DW 15 sendOrderedBroadcast &amp; #example anchors, fix robots.txt staging link.</p>
+          <p>Fix 70 EB re2x casing mismatches (50 ButtonBar + 1 Layout + 19 APIs), sync 39 DW 15 snippets &amp; 23 broken #anchors, repair robots.txt.</p>
         </div>
         <div class="monday-col is-ok">
           <p class="monday-kicker">Ongoing · Support</p>
           <h3>Cite, don&rsquo;t rewrite</h3>
-          <p>Use 53 ready replies grounded in clear docs; ask OS/device/SDK upfront for the 56.4% missing versions.</p>
+          <p>Use 53 ready replies grounded in clear docs; ask OS/device/SDK upfront for the 338/599 (56.4%) missing versions.</p>
         </div>
         <div class="monday-col is-warn">
           <p class="monday-kicker">Optional · Zero Servers</p>
-          <h3>Browser check v1.1.0</h3>
-          <p>10 instant offline checks before PR merge — zero database, zero cloud spend, human sign-off required.</p>
+          <h3>Assistant v1.2.0</h3>
+          <p>10 instant offline checks in &lt;560 ms (CWS v1.1.0 pending review; v1.2.0 offline package + native /swarm replay graph).</p>
         </div>
       </div>
     </section>
@@ -133,7 +142,7 @@
       <p class="section-kicker">Evidence breakdown · Core 54 deep review vs. N = 599 MC SW</p>
       <h2 id="health-dual-heading">Where doc gaps &amp; missing-version questions concentrate</h2>
       <div class="dual-grid">
-        <div>
+        <div class="chart-sheet">
           <div class="viz-head"><h3>Core 54 by pattern (click to filter)</h3></div>
           <div id="core54-bars-mount"></div>
           <div class="legend-inline">
@@ -143,12 +152,12 @@
             <span><i class="ldot is-neutral" aria-hidden="true"></i>Note fix (1)</span>
           </div>
         </div>
-        <div>
+        <div class="chart-sheet">
           <div class="viz-head"><h3>All 599 MC SW threads by product</h3></div>
           <div id="product-volume-bars-mount"></div>
           <div class="legend-inline">
-            <span><i class="ldot is-fix" aria-hidden="true"></i>Version/details stated</span>
-            <span><i class="ldot is-warn" aria-hidden="true"></i>Missing OS/device/SDK (56.4%)</span>
+            <span><i class="ldot is-fix" aria-hidden="true"></i>Version/details stated (261)</span>
+            <span><i class="ldot is-warn" aria-hidden="true"></i>Missing OS/device/SDK (338 · 56.4%)</span>
           </div>
         </div>
       </div>
@@ -171,7 +180,7 @@
         <div class="scope-stat is-warn"><p class="n">8</p><p class="lbl">Needs device logs / eng check</p></div>
         <div class="scope-stat is-neutral"><p class="n">1</p><p class="lbl">Audit note correction (separate)</p></div>
       </div>
-      <p class="muted-note">682 unique public Zebra forum threads screened: 599 confirmed Mobile Computing SW (54 deep-reviewed + 545 AI-screened) + 50 out-of-scope + 33 RFID excluded controls. Forum live re-fetch is blocked by HTTP 403 bot protection; Oct 26 archived quotes are paired with Dec 27 live TechDocs verification. Zero Zebra-approved edits and 0/57 hardware tests claimed.</p>
+      <p class="muted-note">682 unique public Zebra forum threads screened: 599 confirmed Mobile Computing SW (54 deep-reviewed + 545 AI-screened) + 50 out-of-scope + 33 RFID excluded controls. Complete Dec 27 live crawl across 46 portals (2,252 pages checked, including all 1,176 dcs/rfid URLs): 180 exact canonical /latest/+root conflict pages (5,361 markers; 185p / 5,384m incl. 5 linked /oemconfig/11-5/* pages) and 104 unique live 404s. Forum live re-fetch is blocked by HTTP 403 bot protection; Oct 26 archived quotes are paired with Dec 27 live TechDocs verification. Zero Zebra-approved edits and 0/57 hardware tests claimed.</p>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page Brief (PDF)</a>
         <a class="btn-secondary btn-sm" href="/document-reader/methods.html">Evidence methodology</a>
@@ -186,33 +195,39 @@
     <section id="live-techdocs-audit" aria-labelledby="live-audit-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Verified live on techdocs.zebra.com · Dec 27, 2026</p>
+          <p class="section-kicker">Verified live on techdocs.zebra.com · Complete Wave 1 sweep Dec 27, 2026</p>
           <h1 class="page-h1" id="live-audit-title">Live publishing defects &amp; exact diffs</h1>
         </div>
         <div class="diff-meta-row">
-          <span class="pill is-danger">14 portals · 180+ conflict pgs</span>
-          <span class="pill is-fix">1 template → 50 pgs</span>
+          <span class="pill is-danger">14 portals · 180 exact conflict pgs</span>
+          <span class="pill is-fix">70 EB re2x casing</span>
+          <span class="pill is-warn">23 broken #anchors</span>
           <span class="pill is-ok">9/9 reproduced live</span>
         </div>
       </div>
 
       <div id="live-priority-bubble-mount" class="priority-band" aria-label="Priority matrix"></div>
 
-      <div id="dw15-sweep-anchor" class="sweep-grid" aria-label="DataWedge 15.0 full API sweep">
+      <div id="dw15-sweep-anchor" class="sweep-grid" aria-label="Live API, anchor, and 404 sweep">
         <article class="sweep-card is-danger">
           <p class="sweep-big">0 / 39</p>
           <p class="sweep-title">DW 15 samples mention sendOrderedBroadcast()</p>
-          <p class="sweep-sub">Index warns Android 14 delays sendBroadcast(), yet 0 of 39 individual API sample pages propagate it.</p>
-        </article>
-        <article class="sweep-card is-warn">
-          <p class="sweep-big">16 / 41</p>
-          <p class="sweep-title">Broken #example template anchors (39%)</p>
-          <p class="sweep-sub">Links point to #example while the actual heading ID is id="examplecode" across 16 DW 15 API pages.</p>
+          <p class="sweep-sub">API index warns Android 14 delays sendBroadcast(), yet 0 of 39 individual API sample pages propagate it.</p>
         </article>
         <article class="sweep-card is-fix">
-          <p class="sweep-big">5 APIs</p>
-          <p class="sweep-title">Contract mismatches + //TODO + Scoped Storage</p>
-          <p class="sweep-sub">Includes setignoredisabledprofiles, enumerateworkflows, getdisabledapplist, getconfig //TODO, and importconfig /sdcard.</p>
+          <p class="sweep-big">70 pages</p>
+          <p class="sweep-title">Enterprise Browser re2x JS casing mismatches</p>
+          <p class="sweep-sub">50 ButtonBar1–50 + 1 ButtonBarLayout + 19 non-ButtonBar APIs (AudioCapture, keyCapture, RawSensor, SignatureCapture, etc.).</p>
+        </article>
+        <article class="sweep-card is-warn">
+          <p class="sweep-big">23 pages</p>
+          <p class="sweep-title">Broken internal #anchor links across 3 portals</p>
+          <p class="sweep-sub">16 DW 15 #example links (heading is #examplecode) + 6 EB API/guide anchors + 1 EMDK setup #installemdkplugin.</p>
+        </article>
+        <article class="sweep-card is-danger">
+          <p class="sweep-big">104 404s</p>
+          <p class="sweep-title">Live 404s + EOL jcenter() &amp; Win7/Yosemite setup</p>
+          <p class="sweep-sub">59 dcs/rfid + 28 nav/utility + 17 other crawl 404s = 104 (both EB→DW 5.6 links 404); EMDK 15.2 tutorials still use jcenter(), Win 7, macOS 10.10.5 &amp; AS 2.2.</p>
         </article>
       </div>
 
@@ -238,12 +253,12 @@
           <article class="roadmap-card">
             <span class="pill is-fix">Terminology</span>
             <h3>Automated prose linting (Vale)</h3>
-            <p>Catch casing bugs (buttonBar1 vs ButtonBar1) and ambiguous phrasing automatically before merge.</p>
+            <p>Catch casing bugs (70 EB re2x modules incl. buttonBar1 &amp; audioCapture) and ambiguous phrasing automatically before merge.</p>
           </article>
           <article class="roadmap-card">
             <span class="pill is-ok">Links &amp; Anchors</span>
             <h3>Regression checks (Doc Detective)</h3>
-            <p>Block fresh 404s and broken #example anchors on every PR while stamping verified dates.</p>
+            <p>Block fresh 404s (104 found live) and broken #anchors (23 pages across DW15, EB, EMDK) on every PR while stamping verified dates.</p>
           </article>
           <article class="roadmap-card">
             <span class="pill is-warn">Memory</span>
@@ -270,7 +285,7 @@
   <section id="cases" class="portal-panel" role="tabpanel" aria-labelledby="tab-cases" hidden>
     <div class="section-head">
       <div>
-        <p class="section-kicker">Human review before posting · Unified disposition colors</p>
+        <p class="section-kicker">Full 599 MC SW (682 screened) panorama + Core 54 deep diffs · Unified mineral inks</p>
         <h1 class="page-h1" tabindex="-1" id="case-review-title">Replies, cases &amp; terminology</h1>
       </div>
       <div class="diff-meta-row">
@@ -286,30 +301,37 @@
     <div id="explorer-root"></div>
   </section>
 
-  <!-- TAB 4: ASSISTANT TOOL (v1.1.0, 10 offline checks) -->
+  <!-- TAB 4: ASSISTANT TOOL (v1.2.0 offline + v1.1.0 CWS pending review) -->
   <div id="tab-panel-tool" class="portal-panel" role="tabpanel" aria-labelledby="tab-tool" hidden>
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Optional local browser extension · v1.1.0</p>
+          <p class="section-kicker">Optional local browser extension · v1.2.0 offline · CWS v1.1.0 pending review</p>
           <h1 class="page-h1" id="agent-progress-title">Browser assistant for ongoing reviews</h1>
-          <p class="section-intro">Turn this exact audit workflow into a browser assistant — no install required for Tabs 1–3. For ongoing PR checks, <strong>Zebra TechDocs Assistant v1.1.0</strong> runs <strong>10 instant offline checks</strong> (merge conflicts + inline JS crash, broken #anchors, sendOrderedBroadcast, and return-type drift) locally in Chrome or Firefox.</p>
+          <p class="section-intro">Turn this exact audit workflow into a browser assistant — no install required for Tabs 1–3. For ongoing PR checks, <strong>Zebra TechDocs Assistant v1.2.0</strong> runs <strong>10 instant offline checks</strong> (merge conflicts + inline JS crash, broken #anchors, sendOrderedBroadcast, and return-type drift) in <strong>&lt;560 ms</strong> locally in Chrome or Firefox, and adds a <strong>1:1 Google Native <code>/swarm</code> replay graph</strong> for transparent multi-agent review.</p>
+          <div class="diff-meta-row tool-status-row">
+            <a class="pill is-warn pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.1.0 Pending Review ↗</a>
+            <span class="pill is-ok">v1.2.0 Offline Package Ready</span>
+            <span class="pill is-fix">10 Offline Checks · &lt;560 ms</span>
+          </div>
           <div class="hero-actions">
-            <a class="btn-primary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Open Extension Guide ↗</a>
-            <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy</a>
+            <a class="btn-primary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Download v1.2.0 &amp; Guide ↗</a>
+            <a class="btn-secondary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">CWS Listing (v1.1.0) ↗</a>
+            <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy (incl. alarms)</a>
           </div>
         </div>
         <ul class="ext-rows">
-          <li><strong>$0 / month · Zero servers</strong><span>Runs locally in browser storage; zero cloud hosting or database deployment.</span></li>
-          <li><strong>10 offline checks · No AI key</strong><span>Flags merge markers, JS crashes, broken #anchors &amp; API mismatches in &lt;560 ms.</span></li>
+          <li><strong>$0 / month · Zero servers</strong><span>Runs locally in browser storage; zero cloud hosting, telemetry, or database deployment.</span></li>
+          <li><strong>10 offline checks · &lt;560 ms · No AI key</strong><span>Flags merge markers, mxJSON JS crashes, broken #anchors &amp; API mismatches deterministically.</span></li>
+          <li><strong>v1.2.0 Native /swarm replay graph</strong><span>1:1 Google Native /swarm execution board, Sunlit Paper 2.0 UI, and local MV3 <code>alarms</code> run watchdog.</span></li>
           <li><strong>Human sign-off required</strong><span>Edit every suggested reply or diff inline before copying or exporting.</span></li>
         </ul>
       </div>
 
       <div class="workflow-steps" aria-label="4-step assistant workflow">
         <article class="wf-step"><p class="wf-kicker">STEP 1 · CAPTURE</p><h3>Open any Zebra tab</h3><p>Scan live TechDocs directly or drop local CSV/text batches.</p></article>
-        <article class="wf-step is-ok"><p class="wf-kicker">STEP 2 · $0 INSTANT</p><h3>10 offline checks</h3><p>Catches merge markers, JS breaks, #anchors &amp; API drift.</p></article>
-        <article class="wf-step is-violet"><p class="wf-kicker">STEP 3 · OPTIONAL AI</p><h3>Session-key review</h3><p>Quote-checked drafts using your own API key (memory only).</p></article>
+        <article class="wf-step is-ok"><p class="wf-kicker">STEP 2 · $0 INSTANT</p><h3>10 offline checks</h3><p>Catches merge markers, JS breaks, #anchors &amp; API drift in &lt;560 ms.</p></article>
+        <article class="wf-step is-violet"><p class="wf-kicker">STEP 3 · OPTIONAL /SWARM</p><h3>Session-key review</h3><p>Quote-checked drafts with 1:1 native /swarm replay graph (RAM-only key).</p></article>
         <article class="wf-step is-warn"><p class="wf-kicker">STEP 4 · HUMAN GATE</p><h3>Edit &amp; export</h3><p>Copy PR diffs, cited replies, CSV, Excel, or 2-page PDF.</p></article>
       </div>
 
@@ -320,7 +342,7 @@
           <article class="score-tile is-ok"><p class="score-kicker">Quick Check Speed</p><p class="score-num">&lt;560 ms</p><p class="score-sub">Live 300 KB TechDocs pages, 0 keys</p></article>
           <article class="score-tile is-fix"><p class="score-kicker">DW 15 Live Bugs</p><p class="score-num">5 / 5</p><p class="score-sub">Caught HIGH incl. broken #anchors</p></article>
           <article class="score-tile is-ok"><p class="score-kicker">Negative Control</p><p class="score-num">0 false+</p><p class="score-sub">Clean guides stay CLEAR</p></article>
-          <article class="score-tile is-warn"><p class="score-kicker">Live Swarm Limits</p><p class="score-num">Heavy</p><p class="score-sub">High token use; prefer Quick Check first</p></article>
+          <article class="score-tile is-fix"><p class="score-kicker">v1.2.0 Live Swarm</p><p class="score-num">47 s / 6 calls</p><p class="score-sub">Live Single-Q completed · 20.2k tok · 1 diff · 3-case batch: 112 s / 11 calls</p></article>
         </div>
       </section>
 
@@ -328,10 +350,10 @@
         <p class="section-kicker">Operations at a glance</p>
         <h2 id="ops-qa-heading">Cost, checks &amp; browser support</h2>
         <div class="ops-stat-grid">
-          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo</span><h4>Zero cloud infrastructure</h4><p>All captures and editable drafts stay inside local browser storage.</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo</span><h4>Zero cloud infrastructure</h4><p>All captures, /swarm replays, and editable drafts stay inside local browser storage.</p></article>
           <article class="ops-stat-card"><span class="pill is-fix">~$0.01–0.05 / 10Q</span><h4>Optional BYO API key</h4><p>Connects directly over HTTPS in session memory only, wiped on close.</p></article>
-          <article class="ops-stat-card"><span class="pill is-ok">10 instant checks</span><h4>Deterministic &amp; offline</h4><p>Covers raw merge markers, mxJSON JS crash, broken #anchors &amp; sendOrderedBroadcast.</p></article>
-          <article class="ops-stat-card"><span class="pill is-neutral">v1.1.0</span><h4>Chrome &amp; Firefox</h4><p>Zero runtime dependencies; simple static package maintenance.</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">10 instant checks</span><h4>Deterministic &amp; offline</h4><p>Covers raw merge markers, mxJSON JS crash, broken #anchors &amp; sendOrderedBroadcast in &lt;560 ms.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">v1.2.0 offline · CWS v1.1.0</span><h4>Chrome &amp; Firefox · 1:1 /swarm UI</h4><p>Zero runtime dependencies; local MV3 <code>alarms</code> watchdog during active runs (zero notifications).</p></article>
         </div>
       </section>
 
@@ -367,8 +389,8 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Zhentong (Tony) Ye · Northwestern FORGE · Public Zebra Developer Portal &amp; TechDocs only · Re-verified Dec 27, 2026 · 0 Zebra-approved edits; 0/57 hardware tests</span>
-  <span class="portal-footer-links"><a href="/document-reader/methods.html">Evidence methodology</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>Download 2-Page Brief (PDF)</a></span>
+  <span>Zhentong (Tony) Ye · Public Zebra Developer Portal &amp; TechDocs only · Complete live sweep Dec 27, 2026 · 0 Zebra-approved edits; 0/57 hardware tests</span>
+  <span class="portal-footer-links"><a href="/document-reader/methods.html">Methods</a><span aria-hidden="true">·</span><a href="/document-reader/privacy-policy.html">Privacy</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a><span aria-hidden="true">·</span><a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a><span aria-hidden="true">·</span><a href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a></span>
 </footer>
 
 <dialog id="pdf-modal" class="portal-modal" aria-labelledby="pdf-modal-title">

@@ -1,53 +1,53 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Sunlit Paper 2.0 (light), Forest Ink (Wave 12), and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v1.1.0.",
+  "$description": "Sunlit Paper 2.0 Voice B (light), Forest Ink, and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v1.2.0.",
   "theme": {
     "light": {
-      "$description": "Qingzhi 2.0 (Variant A) — warm cotton archival paper with International Klein Blue and printmaking mineral inks.",
+      "$description": "Sunlit Paper 2.0 Voice B — neutral sunlit cotton paper (#fafaf8) with International Klein Blue (#002fa7) and tamed printmaking mineral inks.",
       "$type": "color",
       "sheet": {
-        "$value": "#fbfaf8",
-        "$description": "Primary app canvas (flat warm cotton rag)"
+        "$value": "#fafaf8",
+        "$description": "Primary app canvas (sunlit cotton rag, OKLCH C <= 0.003)"
       },
       "elevated": {
-        "$value": "#fffefa",
+        "$value": "#fdfdfb",
         "$description": "Elevated paper cards, active panel, reading surfaces, popovers"
       },
       "surface": {
-        "$value": "#f5f4f1",
+        "$value": "#f3f3ef",
         "$description": "Quiet strips, sidebars, headers, recessed rows"
       },
       "surface2": {
-        "$value": "#ecebe7",
+        "$value": "#ecece6",
         "$description": "Recessed wells, hover tints"
       },
       "ink": {
-        "$value": "#181715",
-        "$description": "Display headings, active labels (>= 16.3:1)"
+        "$value": "#121417",
+        "$description": "Display headings, active labels (>= 16.5:1)"
       },
       "body": {
-        "$value": "#2b2926",
-        "$description": "Prose body copy (>= 12.16:1 on all light grounds including #ecebe7)"
+        "$value": "#252830",
+        "$description": "Prose body copy (>= 12.1:1 on all light grounds including #ecece6)"
       },
       "muted": {
-        "$value": "#585653",
-        "$description": "Labels, timestamps, meta (>= 6.1:1)"
+        "$value": "#555b68",
+        "$description": "Labels, timestamps, meta (>= 5.6:1 on all light grounds)"
       },
       "line": {
-        "$value": "#c7c4c0",
+        "$value": "#d5d5ce",
         "$description": "Soft structural hairlines only"
       },
       "lineSubtle": {
-        "$value": "#d8d6d2",
+        "$value": "#e4e4df",
         "$description": "Row dividers, soft internal rules"
       },
       "lineStrong": {
-        "$value": "#aba9a4",
-        "$description": "Quiet editorial hairlines (Wave 12 horizontal rules; never used for 4-sided box soup)"
+        "$value": "#9e9e96",
+        "$description": "Quiet editorial hairlines (horizontal rules; never used for 4-sided box soup)"
       },
       "lineUi": {
-        "$value": "#85827c",
-        "$description": "Interactive form input and button borders only (>= 3.48:1 light, WCAG 1.4.11 PASS)"
+        "$value": "#7d7e78",
+        "$description": "Interactive form input and button borders only (>= 3.39:1 light, WCAG 1.4.11 PASS)"
       },
       "accent": {
         "$value": "#002fa7",
@@ -63,7 +63,7 @@
       },
       "ok": {
         "$value": "#155e4a",
-        "$description": "Celadon Pine: ready answer, verified (>= 6.98:1)"
+        "$description": "Celadon Pine: ready answer, verified (>= 6.4:1)"
       },
       "okSoft": {
         "$value": "#edf6f3",
@@ -71,7 +71,7 @@
       },
       "danger": {
         "$value": "#9e3b28",
-        "$description": "Mineral Terracotta: doc fix, error (>= 6.07:1)"
+        "$description": "Mineral Terracotta: doc fix, error (>= 5.6:1)"
       },
       "dangerSoft": {
         "$value": "#faf1ef",
@@ -79,7 +79,7 @@
       },
       "warn": {
         "$value": "#7d5612",
-        "$description": "Mineral Ochre: needs info, caution (>= 5.90:1)"
+        "$description": "Mineral Ochre: needs info, caution (>= 5.4:1)"
       },
       "warnSoft": {
         "$value": "#f8f3e7",
@@ -87,7 +87,7 @@
       },
       "neutral": {
         "$value": "#495163",
-        "$description": "Mineral Slate: context, metadata (>= 7.17:1)"
+        "$description": "Mineral Slate: context, metadata (>= 6.7:1)"
       },
       "neutralSoft": {
         "$value": "#f2f3f6",
@@ -95,7 +95,7 @@
       },
       "prussian": {
         "$value": "#1d4996",
-        "$description": "Secondary product orbit series (>= 6.89:1)"
+        "$description": "Secondary product orbit series (>= 6.4:1)"
       },
       "prussianSoft": {
         "$value": "#dde7f7",
@@ -103,7 +103,7 @@
       },
       "blueprint": {
         "$value": "#334268",
-        "$description": "Official guide orbit nodes (>= 7.86:1)"
+        "$description": "Official guide orbit nodes (>= 7.3:1)"
       },
       "blueprintSoft": {
         "$value": "#e1e5f0",
@@ -111,7 +111,7 @@
       },
       "plum": {
         "$value": "#4e4480",
-        "$description": "Cross-case pattern diamonds (>= 7.36:1)"
+        "$description": "Cross-case pattern diamonds (>= 6.8:1)"
       },
       "plumSoft": {
         "$value": "#efedf7",
@@ -119,7 +119,7 @@
       }
     },
     "forest": {
-      "$description": "Forest Ink (Wave 12 Qingzhi 2.0 companion) — cool botanical cotton paper with deep pine ink.",
+      "$description": "Forest Ink (Sunlit Paper 2.0 companion) — cool botanical cotton paper with deep pine ink.",
       "$type": "color",
       "sheet": {
         "$value": "#f8f9f5",
@@ -159,7 +159,7 @@
       },
       "lineStrong": {
         "$value": "#9ca89d",
-        "$description": "Quiet editorial hairlines (Wave 12 horizontal rules)"
+        "$description": "Quiet editorial hairlines"
       },
       "lineUi": {
         "$value": "#6e7f72",
@@ -211,51 +211,51 @@
       }
     },
     "dark": {
-      "$description": "Midnight Ink 2.0 (Optional Display mode) — warm low-glare reading night theme paired with Qingzhi 2.0.",
+      "$description": "Midnight Ink 2.0 (Optional Display mode) — low-glare reading night theme paired with Sunlit Paper 2.0 Voice B.",
       "$type": "color",
       "sheet": {
-        "$value": "#100f0d",
+        "$value": "#121417",
         "$description": "Primary dark app canvas"
       },
       "elevated": {
-        "$value": "#161513",
+        "$value": "#181b20",
         "$description": "Cards, active panel, reading surfaces, modals"
       },
       "surface": {
-        "$value": "#161513",
+        "$value": "#181b20",
         "$description": "Sidebars, headers, segmented tracks"
       },
       "surface2": {
-        "$value": "#1f1e1b",
+        "$value": "#1f242c",
         "$description": "Recessed wells, hover tints, lifted dark tray"
       },
       "ink": {
-        "$value": "#f4f3ef",
-        "$description": "Display headings, active labels (>= 16.3:1)"
+        "$value": "#eceae4",
+        "$description": "Display headings, active labels (>= 12.7:1)"
       },
       "body": {
-        "$value": "#e2e0da",
-        "$description": "Prose body copy (>= 12.16:1)"
+        "$value": "#d5d7dd",
+        "$description": "Prose body copy (>= 10.6:1)"
       },
       "muted": {
-        "$value": "#b9b7b2",
-        "$description": "Labels, timestamps, meta (>= 6.1:1)"
+        "$value": "#9ca3b0",
+        "$description": "Labels, timestamps, meta (>= 5.7:1)"
       },
       "line": {
-        "$value": "#393833",
+        "$value": "#2d323b",
         "$description": "Soft structural hairlines only"
       },
       "lineSubtle": {
-        "$value": "#2f2e2a",
+        "$value": "#232830",
         "$description": "Row dividers, soft internal rules"
       },
       "lineStrong": {
-        "$value": "#4a4842",
+        "$value": "#616977",
         "$description": "Quiet editorial hairlines on dark paper"
       },
       "lineUi": {
-        "$value": "#7d7a73",
-        "$description": "Interactive form input and button borders only (>= 3.89:1 dark, WCAG 1.4.11 PASS)"
+        "$value": "#828a99",
+        "$description": "Interactive form input and button borders only (>= 4.0:1 dark, WCAG 1.4.11 PASS)"
       },
       "accent": {
         "$value": "#8ab0ff",

@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v1.1.0
+// Zebra TechDocs Assistant Controller — v1.2.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -92,6 +92,7 @@ import {
 } from './showcase-run.mjs';
 import {
   LINT_SAMPLE_GUIDES,
+  V120_ZERO_KEY_SAMPLES,
   extractLintInputFromHtml,
   formatLintReportMarkdown,
   lintOfficialGuideText,
@@ -103,7 +104,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '1.1.0';
+export const STUDIO_VERSION = '1.2.0';
 export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
 
 export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
@@ -1952,17 +1953,37 @@ function applyAppearance({ theme = state.theme, scheme = state.scheme, save = tr
 }
 
 function setWorkbenchMode(mode) {
-  state.activeMode = mode === 'batch' ? 'batch' : 'single';
-  const isSingle = state.activeMode === 'single';
+  const hasLintTab = Boolean($('mode-btn-lint'));
+  const normalized = mode === 'batch' ? 'batch' : (mode === 'lint' && hasLintTab ? 'lint' : 'single');
+  state.activeMode = normalized;
+  const isLint = normalized === 'lint';
+  const isSingle = normalized === 'single';
+  const isBatch = normalized === 'batch';
+  const lintBtn = $('mode-btn-lint');
   const singleBtn = $('mode-btn-single');
   const batchBtn = $('mode-btn-batch');
   const singlePane = $('quick-triage-card');
   const batchPane = $('batch-audit-card');
+  const lintCard = $('instant-lint-card');
+  const consentBox = $('consent-callout-box');
+  const consentPrompt = $('inline-consent-prompt');
 
+  lintBtn?.setAttribute('aria-selected', String(isLint));
   singleBtn?.setAttribute('aria-selected', String(isSingle));
-  batchBtn?.setAttribute('aria-selected', String(!isSingle));
+  batchBtn?.setAttribute('aria-selected', String(isBatch));
   if (singlePane) singlePane.hidden = !isSingle;
-  if (batchPane) batchPane.hidden = isSingle;
+  if (batchPane) batchPane.hidden = !isBatch;
+  if (consentBox) consentBox.hidden = isLint;
+  if (isLint && consentPrompt) consentPrompt.hidden = true;
+  if (lintCard) {
+    if (isLint) {
+      lintCard.hidden = false;
+      state.lintDetailsOpen = true;
+    } else if (hasLintTab) {
+      lintCard.hidden = true;
+      state.lintDetailsOpen = false;
+    }
+  }
 }
 
 function applyViewDom(viewName) {
@@ -1977,6 +1998,9 @@ function applyViewDom(viewName) {
     } else {
       btn.removeAttribute('aria-current');
     }
+  }
+  if (viewName === 'swarm' && !state.activeSwarmSnapshot && !state.runningRunId && state.hydrated) {
+    swarmUiCtrl?.triggerPreviewRecorded?.();
   }
   syncActiveUniverseCanvases();
 }
@@ -2915,24 +2939,38 @@ function setLintMode(mode) {
   }
 }
 
+function runZeroKeySampleGuide(sample, label) {
+  const input = sample?.rawHtml
+    ? extractLintInputFromHtml(sample.rawHtml, sample.url || '', { doc: getInertParserDoc() })
+    : (sample?.input || sample);
+  const result = lintOfficialGuideText(input);
+  return renderInstantLintResult(result, label);
+}
+
 function populateInstantLintSamples() {
-  const wrap = $('instant-lint-samples');
-  if (!wrap) return;
-  clearChildren(wrap);
-  const samples = Array.isArray(LINT_SAMPLE_GUIDES) ? LINT_SAMPLE_GUIDES : [];
-  for (const sample of samples) {
-    const label =
-      LINT_SAMPLE_SHORT_LABELS[sample.id] ||
-      sanitizeVisibleDisplayText(sample.label || sample.title || 'Sample Guide');
-    const btn = makeEl('button', 'btn-sm', label);
-    btn.type = 'button';
-    if (sample.id) btn.dataset.lintSampleId = sample.id;
-    btn.addEventListener('click', () => {
-      const result = lintOfficialGuideText(sample.input || sample);
-      renderInstantLintResult(result, label);
-    });
-    wrap.appendChild(btn);
-  }
+  const v120Samples = Array.isArray(V120_ZERO_KEY_SAMPLES) && V120_ZERO_KEY_SAMPLES.length
+    ? V120_ZERO_KEY_SAMPLES
+    : (Array.isArray(LINT_SAMPLE_GUIDES) ? LINT_SAMPLE_GUIDES : []);
+
+  const renderButtonsInto = (container, list) => {
+    if (!container) return;
+    clearChildren(container);
+    for (const sample of list) {
+      const label =
+        LINT_SAMPLE_SHORT_LABELS[sample.id] ||
+        sanitizeVisibleDisplayText(sample.label || sample.title || 'Sample Guide');
+      const btn = makeEl('button', 'btn-sm', label);
+      btn.type = 'button';
+      if (sample.id) btn.dataset.lintSampleId = sample.id;
+      btn.addEventListener('click', () => {
+        runZeroKeySampleGuide(sample, label);
+      });
+      container.appendChild(btn);
+    }
+  };
+
+  renderButtonsInto($('instant-lint-quick-samples'), v120Samples);
+  renderButtonsInto($('instant-lint-samples'), v120Samples);
 }
 
 export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs guide') {
@@ -3340,12 +3378,8 @@ export function renderExecutiveBriefDom(
 
   const vmCardById = new Map((vm.cards || []).map((card) => [card.id, card]));
   const vmFixes = vmCardById.get('outcome-1-action');
-  const vmReplies = vmCardById.get('outcome-2-ready');
   const totalCases = ledger.length;
-  const readyCardValue =
-    readyCompleteCount > 0 || partialCitedCount === 0
-      ? `${readyCompleteCount} / ${totalCases}`
-      : (vmReplies?.value ?? `${readyCompleteCount} / ${totalCases}`);
+  const readyCardValue = `${readyCompleteCount} / ${totalCases}`;
   const clearCount = effList.filter((x) => x.eff.effectiveDisposition === 'NO_CHANGE_CANDIDATE' && !x.timedOut).length;
   const readyGapNote =
     clearCount > readyCompleteCount
@@ -6314,9 +6348,11 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     $('quick-triage-question').value = prefillQ;
   }
   if (searchParams.get('paste') === '1') {
+    setWorkbenchMode('lint');
     if ($('instant-lint-card')) $('instant-lint-card').hidden = false;
     setLintMode('paste');
   } else if (searchParams.get('lint') === '1') {
+    setWorkbenchMode('lint');
     if ($('instant-lint-card')) $('instant-lint-card').hidden = false;
     setLintMode('tab');
   }
@@ -6348,8 +6384,18 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   });
 
   // Segmented Workbench Mode Switch
-  $('mode-btn-single')?.addEventListener('click', () => setWorkbenchMode('single'));
-  $('mode-btn-batch')?.addEventListener('click', () => setWorkbenchMode('batch'));
+  $('mode-btn-lint')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.mode = true;
+    setWorkbenchMode('lint');
+  });
+  $('mode-btn-single')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.mode = true;
+    setWorkbenchMode('single');
+  });
+  $('mode-btn-batch')?.addEventListener('click', () => {
+    state.dirtyBeforeHydration.mode = true;
+    setWorkbenchMode('batch');
+  });
 
   // Inline consent confirm button
   $('btn-inline-confirm-consent')?.addEventListener('click', async () => {
@@ -6425,8 +6471,13 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     if (val) selectUniverseNodeFromJump(val);
   });
 
-  // Zero-Key Quick Guide Check (progressive disclosure + 3-mode paste check)
+  // Zero-Key Quick Guide Check (first-class mode tab + progressive fallback)
   $('btn-instant-lint')?.addEventListener('click', () => {
+    if ($('mode-btn-lint')) {
+      setWorkbenchMode('lint');
+      $('instant-lint-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
     const card = $('instant-lint-card');
     if (!card) return;
     card.hidden = !card.hidden;
@@ -6442,6 +6493,9 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       card.hidden = true;
     }
     state.lintDetailsOpen = false;
+    if (state.activeMode === 'lint') {
+      setWorkbenchMode('single');
+    }
   });
   $('lint-mode-tab')?.addEventListener('click', () => setLintMode('tab'));
   $('lint-mode-paste')?.addEventListener('click', () => setLintMode('paste'));
@@ -7996,6 +8050,16 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   }
   updateTopbarProviderPill();
 
+  // Zero-Key First UX: default Ask & Audit to Instant Guide Check (No Key · 10 Rules) when No AI Key is active
+  if (
+    !state.dirtyBeforeHydration.mode &&
+    !prefillQ &&
+    $('mode-btn-lint') &&
+    (state.providerConfig?.isOfflineMode || state.providerConfig?.presetId === 'no_ai_key')
+  ) {
+    setWorkbenchMode('lint');
+  }
+
   const usedCustomStoreOpener = typeof openRunStoreFn === 'function';
   const storeOpener = usedCustomStoreOpener
     ? openRunStoreFn
@@ -8034,6 +8098,9 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
           const latestSnap = await swarmStoreInstance.getSnapshot?.(latestId);
           if (latestSnap) handleSwarmSnapshotUpdate(latestSnap);
         }
+      } else {
+        // Zero-Blank Cold Start: auto-hydrate verified 20-case Swarm replay when no live session exists
+        await swarmUiCtrl?.triggerPreviewRecorded?.();
       }
     } catch {
       swarmStoreInstance = null;

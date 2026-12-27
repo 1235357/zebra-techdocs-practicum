@@ -167,7 +167,7 @@ function makeMiniDom() {
 }
 
 test('v1.0.2 MAJOR #1: doc-linter git-merge-conflict-marker counts uniquely, skips unrendered/code, matches all branches', () => {
-  assert.equal(LINT_RULES_VERSION, '1.1.0');
+  assert.equal(LINT_RULES_VERSION, '1.2.0');
   assert.equal(ALL_RULE_IDS.length, 10);
   assert.ok(ALL_RULE_IDS.includes('git-merge-conflict-marker'));
 
@@ -331,6 +331,6 @@ test('v1.0.2 MAJOR #4 + MINORs: replay hygiene, Graph 18==18 parity, no #c/#e/#d
   const diagCard = html.indexOf('id="connection-check-card"');
   assert.ok(detStart < diagBtn && diagBtn < diagCard && diagCard < detEnd, 'connection-check-card must render inside #details-custom-endpoint below its trigger');
   assert.equal(/\sstyle\s*=/i.test(html), false);
-  assert.equal(STUDIO_VERSION, '1.1.0');
-  assert.equal(HOOK_CATALOG_VERSION, '1.1.0');
+  assert.equal(STUDIO_VERSION, '1.2.0');
+  assert.equal(HOOK_CATALOG_VERSION, '1.2.0');
 });

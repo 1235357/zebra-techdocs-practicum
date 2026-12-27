@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v1.1.0 -->
+<!-- Zebra TechDocs Assistant v1.2.0 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -143,8 +143,9 @@
                 </div>
               </div>
               <div class="mode-switch" role="tablist" aria-label="Analysis Mode">
-                <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Answer One Question</button>
-                <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Audit Forum Posts</button>
+                <button id="mode-btn-lint" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="instant-lint-card">Instant Guide Check (No Key · 10 Rules)</button>
+                <button id="mode-btn-single" class="mode-tab-btn" type="button" role="tab" aria-selected="true" aria-controls="quick-triage-card">Ask 1 Question (AI)</button>
+                <button id="mode-btn-batch" class="mode-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="batch-audit-card">Swarm Batch Audit (AI)</button>
               </div>
 
               <!-- SHARED CONSENT PROMPT (ALWAYS ABOVE SUBMIT IN BOTH MODES) -->
@@ -308,17 +309,21 @@
               <div id="workbench-feedback" class="alert-box" hidden></div>
             </div>
 
-            <!-- ZERO-KEY QUICK GUIDE CHECK (PROGRESSIVE DISCLOSURE) -->
-            <section id="instant-lint-card" class="panel instant-lint-card" hidden aria-label="Quick Guide Check">
+            <!-- ZERO-KEY INSTANT GUIDE CHECK (FIRST-CLASS MODE TAB & PROGRESSIVE PANEL) -->
+            <section id="instant-lint-card" class="panel instant-lint-card" role="tabpanel" aria-labelledby="mode-btn-lint" hidden aria-label="Instant Guide Check">
               <div class="panel-head">
-                <h2 class="studio-h2">Quick Guide Check</h2>
+                <h2 class="studio-h2">Instant Guide Check (No Key · 10 Rules)</h2>
                 <div class="btn-row">
-                  <span id="instant-lint-status-pill" class="pill">Ready</span>
+                  <span id="instant-lint-status-pill" class="pill pill-ok">10 Rules Ready</span>
                   <button id="btn-maximize-lint" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
                   <button id="btn-close-instant-lint" class="btn-sm" type="button">Close</button>
                 </div>
               </div>
-              <p class="muted">Run instant local checks on an open TechDocs guide, pasted text, or sample — no AI key needed.</p>
+              <p class="muted">Run 10 deterministic offline checks on an open Zebra TechDocs guide, pasted URL/HTML, or 1-click sample — zero AI key required.</p>
+              <div class="lint-quick-samples-strip" aria-label="1-Click Sample Guide Checks">
+                <span class="lint-quick-samples-label">Try a 1-Click Sample (No Key):</span>
+                <div id="instant-lint-quick-samples" class="btn-row"></div>
+              </div>
               <div id="instant-lint-mode-row" class="btn-row" role="group" aria-label="Guide Check Source">
                 <button id="lint-mode-tab" class="btn-sm btn-primary" type="button" aria-pressed="true">Check Open Tab</button>
                 <button id="lint-mode-paste" class="btn-sm" type="button" aria-pressed="false">Paste URL / HTML / Text</button>

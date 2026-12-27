@@ -639,7 +639,7 @@ test('v1.0.0 polish: @layer utilities overrides, popup/background guards, consol
 
   // 2. popup.css [hidden], popup.js guards & checksRun=8, background.js activeFocused-only match
   assert.match(popupCss, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
-  assert.match(popupJs, /result\?\.checksRun\s*\|\|\s*9/);
+  assert.match(popupJs, /result\?\.checksRun\s*\|\|\s*10/);
   assert.match(popupJs, /activeTabKind\s*!==\s*'internal'/);
   assert.match(popupJs, /activeTabKind\s*!==\s*'non-zebra'/);
   assert.match(popupJs, /await Promise\.all\(\[tabsReadyPromise,\s*inspectReadyPromise\]\)/);

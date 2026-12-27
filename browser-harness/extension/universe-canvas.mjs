@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.1.0
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.2.0
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -48,14 +48,14 @@ const KU_SURFACE_TOKENS = Object.freeze({
     slate: '#495163',
     brassCore: '#f6ead0',
     brassRing: '#8c6318',
-    sheet: '#fbfaf8',
-    elevated: '#fffefa',
-    surface: '#f5f4f1',
-    ink: '#181715',
-    body: '#2b2926',
-    muted: '#585653',
-    line: '#aba9a4',
-    lineUi: '#85827c',
+    sheet: '#fafaf8',
+    elevated: '#fdfdfb',
+    surface: '#f3f3ef',
+    ink: '#121417',
+    body: '#252830',
+    muted: '#555b68',
+    line: '#9e9e96',
+    lineUi: '#7d7e78',
   }),
   forest: Object.freeze({
     secondary: '#2d4c3e',
@@ -76,14 +76,14 @@ const KU_SURFACE_TOKENS = Object.freeze({
     slate: '#b9c0ce',
     brassCore: '#362a16',
     brassRing: '#e5be73',
-    sheet: '#100f0d',
-    elevated: '#161513',
-    surface: '#1f1e1b',
-    ink: '#f4f3ef',
-    body: '#e2e0da',
-    muted: '#b9b7b2',
-    line: '#4a4842',
-    lineUi: '#7d7a73',
+    sheet: '#121417',
+    elevated: '#181b20',
+    surface: '#1f242c',
+    ink: '#eceae4',
+    body: '#d5d7dd',
+    muted: '#9ca3b0',
+    line: '#616977',
+    lineUi: '#828a99',
   }),
 });
 

@@ -1,6 +1,6 @@
-/* Zebra TechDocs Maintenance Portal (Sunlit Paper / Qingzhi)
+/* Zebra TechDocs Maintenance Portal — Sunlit Paper 2.0 (Qingzhi 2.0)
  * Pure CSP-safe DOM creation (createElement / textContent / createElementNS; zero inline styles).
- * Unified semantic palette across all 4 tabs, Light / Forest / Midnight.
+ * Unified mineral-ink semantic palette across all 4 tabs, Light / Forest / Midnight.
  */
 (function () {
   'use strict';
@@ -10,30 +10,30 @@
   var THEMES = ['light', 'forest', 'dark'];
   var THEME_LABEL = { light: 'Sunlit Paper', forest: 'Forest', dark: 'Midnight' };
 
-  // Canonical 14 infected top-level portals + clean controls (live Dec 27, 2026 verification)
-  // Automatically overridden if live-browse JSON supplies an updated portal list.
+  // Canonical 14 complete infected portals (Wave 1 exact Dec 27, 2026) + clean controls.
+  // Automatically hydrated from live-browse-20261225.json when loaded.
   var DEFAULT_PORTAL_DATA = [
-    { slug: 'stagenow', product: 'StageNow', conflictPages: 72, markers: 2477, jsPages: 45, jsMarkers: 654, url: 'https://techdocs.zebra.com/stagenow/latest/csp/audio/' },
-    { slug: 'emdk-for-xamarin', product: 'EMDK for MAUI / Xamarin', conflictPages: 36, markers: 1404, jsPages: 29, jsMarkers: 524, url: 'https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/' },
-    { slug: 'emdk-for-android', product: 'EMDK for Android', conflictPages: 35, markers: 1171, jsPages: 29, jsMarkers: 483, url: 'https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr/' },
-    { slug: 'devicetracker', product: 'Device Tracker', conflictPages: 8, markers: 43, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone/' },
-    { slug: 'ehs', product: 'Enterprise Home Screen', conflictPages: 6, markers: 54, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/ehs/latest/guide/about/' },
-    { slug: 'wireless-insights', product: 'Wireless Insights', conflictPages: 5, markers: 80, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/wireless-insights/latest/guide/license/' },
-    { slug: 'bti', product: 'Bluetooth Insights', conflictPages: 5, markers: 11, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/bti/1-0/setup/' },
-    { slug: 'zwc', product: 'Workstation Connect', conflictPages: 4, markers: 88, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/zwc/latest/about/' },
-    { slug: 'dcs/rfid', product: 'DCS / RFID SDK (296 queued)', conflictPages: 3, markers: 13, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/', lowerBound: true },
-    { slug: 'det', product: 'Data Encryption Tool', conflictPages: 2, markers: 8, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/det/latest/' },
-    { slug: 'oemconfig', product: 'OEMConfig (11.5 vs 11.9)', conflictPages: 1, markers: 5, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/oemconfig/latest/' },
-    { slug: 'ssm', product: 'Secure Storage Manager', conflictPages: 1, markers: 4, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/ssm/latest/' },
-    { slug: 'bestpractices', product: 'Best Practices Guides', conflictPages: 1, markers: 2, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/bestpractices/' },
-    { slug: 'zebradna', product: 'Zebra DNA Cloud', conflictPages: 1, markers: 1, jsPages: 0, jsMarkers: 0, url: 'https://techdocs.zebra.com/zebradna/' },
-    { slug: 'datawedge', product: 'DataWedge 15.0 (41 APIs)', conflictPages: 0, markers: 0, jsPages: 0, jsMarkers: 0, clean: true, url: 'https://techdocs.zebra.com/datawedge/latest/guide/about/' },
-    { slug: 'mx', product: 'MX 16.0 (Clean build)', conflictPages: 0, markers: 0, jsPages: 0, jsMarkers: 0, clean: true, url: 'https://techdocs.zebra.com/mx/overview/' },
-    { slug: 'enterprise-browser', product: 'Enterprise Browser 5.6', conflictPages: 0, markers: 0, jsPages: 0, jsMarkers: 0, clean: true, url: 'https://techdocs.zebra.com/enterprise-browser/latest/guide/about/' },
-    { slug: 'oeminfo', product: 'OEMinfo 9.0.1', conflictPages: 0, markers: 0, jsPages: 0, jsMarkers: 0, clean: true, url: 'https://techdocs.zebra.com/oeminfo/about/' }
+    { slug: 'stagenow', product: 'StageNow', conflictPages: 72, markers: 2477, jsPages: 45, headPages: 0, url: 'https://techdocs.zebra.com/stagenow/latest/csp/audio/' },
+    { slug: 'emdk-for-xamarin', product: 'EMDK MAUI / Xamarin', conflictPages: 36, markers: 1404, jsPages: 29, headPages: 0, url: 'https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/' },
+    { slug: 'emdk-for-android', product: 'EMDK for Android', conflictPages: 35, markers: 1171, jsPages: 29, headPages: 0, url: 'https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr/' },
+    { slug: 'devicetracker', product: 'Device Tracker', conflictPages: 8, markers: 43, jsPages: 0, headPages: 0, url: 'https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone/' },
+    { slug: 'ehs', product: 'Enterprise Home Screen', conflictPages: 6, markers: 54, jsPages: 0, headPages: 1, url: 'https://techdocs.zebra.com/ehs/latest/guide/about/' },
+    { slug: 'wireless-insights', product: 'Wireless Insights', conflictPages: 5, markers: 80, jsPages: 0, headPages: 4, url: 'https://techdocs.zebra.com/wireless-insights/latest/guide/license/' },
+    { slug: 'bti', product: 'Bluetooth Insights', conflictPages: 5, markers: 11, jsPages: 0, headPages: 1, url: 'https://techdocs.zebra.com/bti/1-0/setup/' },
+    { slug: 'zwc', product: 'Workstation Connect', conflictPages: 4, markers: 88, jsPages: 0, headPages: 4, url: 'https://techdocs.zebra.com/zwc/latest/about/' },
+    { slug: 'dcs/rfid', product: 'DCS / RFID SDK', conflictPages: 3, markers: 13, jsPages: 0, headPages: 1, url: 'https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/' },
+    { slug: 'det', product: 'Data Encryption Tool', conflictPages: 2, markers: 8, jsPages: 0, headPages: 1, url: 'https://techdocs.zebra.com/det/latest/' },
+    { slug: 'oemconfig', product: 'OEMConfig (/latest/)', conflictPages: 1, markers: 5, jsPages: 0, headPages: 0, url: 'https://techdocs.zebra.com/oemconfig/latest/' },
+    { slug: 'ssm', product: 'Secure Storage Mgr', conflictPages: 1, markers: 4, jsPages: 0, headPages: 0, url: 'https://techdocs.zebra.com/ssm/latest/' },
+    { slug: 'bestpractices', product: 'Best Practices', conflictPages: 1, markers: 2, jsPages: 0, headPages: 0, url: 'https://techdocs.zebra.com/bestpractices/' },
+    { slug: 'zebradna', product: 'Zebra DNA Cloud', conflictPages: 1, markers: 1, jsPages: 0, headPages: 1, url: 'https://techdocs.zebra.com/zebradna/' },
+    { slug: 'datawedge', product: 'DataWedge 15.0 (41 APIs)', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/datawedge/latest/guide/about/' },
+    { slug: 'mx', product: 'MX 16.0 (Clean build)', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/mx/overview/' },
+    { slug: 'enterprise-browser', product: 'Enterprise Browser 5.6', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/enterprise-browser/latest/guide/about/' },
+    { slug: 'oeminfo', product: 'OEMinfo 9.0.1', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/oeminfo/about/' }
   ];
 
-  // Unified Semantic Disposition Map (NEVER inverted across tabs!)
+  // Unified Mineral-Ink Disposition Map (NEVER inverted across tabs or themes!)
   var OUTCOME_META = {
     candidate_edit:      { label: 'Suggested doc fix',     pill: 'is-fix',     card: 'is-fix',     bucket: 'fix' },
     keep_guide:          { label: 'Docs already clear',    pill: 'is-ok',      card: 'is-ok',      bucket: 'clear' },
@@ -142,6 +142,21 @@
     return node;
   }
 
+  function svgText(x, y, text, opts) {
+    var o = opts || {};
+    var t = svgEl('text', {
+      x: x,
+      y: y,
+      'text-anchor': o.anchor || 'start',
+      fill: o.fill || 'var(--ink)',
+      'font-family': o.mono ? 'Atkinson Hyperlegible Mono, monospace' : (o.serif ? 'Newsreader, Georgia, serif' : 'Atkinson Hyperlegible Next, sans-serif'),
+      'font-size': o.size || 12.5,
+      'font-weight': o.weight || 500
+    });
+    t.textContent = String(text);
+    return t;
+  }
+
   function isSafeUrl(url) {
     if (typeof url !== 'string' || !url) return false;
     if (url.charAt(0) === '/' && url.charAt(1) !== '/') return true;
@@ -168,10 +183,6 @@
     if (raw === 'EMDK / Xamarin') return 'EMDK / Xamarin / MAUI';
     if (raw === 'StageNow' || raw === 'MX') return 'StageNow / MX';
     return raw;
-  }
-
-  function shortTechDocsPath(url) {
-    return String(url || '').replace(/^https:\/\/techdocs\.zebra\.com\//, '');
   }
 
   function humanizeReplyDraft(c) {
@@ -258,16 +269,17 @@
     return String(name || '')
       .replace(/\s*\(incl\.[^)]*\)/i, '')
       .replace(/\s*\(EHS\)/i, '')
+      .replace(/\s*\(SSM\)/i, '')
       .replace(/Secure Storage Manager/i, 'Secure Storage Mgr')
       .replace(/Zebra Workstation Connect/i, 'Workstation Connect')
       .replace(/EMDK for MAUI \/ Xamarin/i, 'EMDK MAUI / Xamarin')
       .replace(/Best Practices & Guides/i, 'Best Practices');
   }
 
-  // Extract 14-portal list cleanly from updated live-browse JSON if present, else canonical Dec 27 audit data
+  // Extract exact 14-portal list from Wave 1 live-browse JSON (crawlComplete: true -> 0 lowerBound hedging!)
   function getPortalRows() {
     var mc = (liveBrowse && liveBrowse.liveMergeConflicts) || {};
-    var bp = mc.byProduct || mc.portals14 || [];
+    var bp = mc.byProduct || [];
     if (bp.length >= 14) {
       var rows = bp.map(function (b) {
         return {
@@ -276,22 +288,30 @@
           conflictPages: Number(b.conflictPages || 0),
           markers: Number(b.rawHeadMarkers || b.markers || 0),
           jsPages: Number(b.mxjsonBrokenScriptPages || b.mxjsonScriptPages || b.jsPages || 0),
-          lowerBound: !!b.lowerBound || /rfid/i.test(String(b.slug || '')),
+          headPages: Number(b.inHeadConflictPages || 0),
+          crawlComplete: b.crawlComplete !== false,
           url: (b.topPages && b.topPages[0] && b.topPages[0].url) || b.url || 'https://techdocs.zebra.com/'
         };
       });
       var cleanControls = [
-        { product: 'DataWedge 15.0', conflictPages: 0, markers: 0, jsPages: 0, clean: true, url: 'https://techdocs.zebra.com/datawedge/latest/guide/about/' },
-        { product: 'MX 16.0', conflictPages: 0, markers: 0, jsPages: 0, clean: true, url: 'https://techdocs.zebra.com/mx/overview/' },
-        { product: 'Enterprise Browser 5.6', conflictPages: 0, markers: 0, jsPages: 0, clean: true, url: 'https://techdocs.zebra.com/enterprise-browser/latest/guide/about/' },
-        { product: 'OEMinfo 9.0.1', conflictPages: 0, markers: 0, jsPages: 0, clean: true, url: 'https://techdocs.zebra.com/oeminfo/about/' }
+        { slug: 'datawedge', product: 'DataWedge 15.0 (41 APIs)', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/datawedge/latest/guide/about/' },
+        { slug: 'mx', product: 'MX 16.0 (Clean build)', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/mx/overview/' },
+        { slug: 'enterprise-browser', product: 'Enterprise Browser 5.6', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/enterprise-browser/latest/guide/about/' },
+        { slug: 'oeminfo', product: 'OEMinfo 9.0.1', conflictPages: 0, markers: 0, jsPages: 0, headPages: 0, clean: true, url: 'https://techdocs.zebra.com/oeminfo/about/' }
       ];
       return rows.concat(cleanControls);
     }
     return DEFAULT_PORTAL_DATA;
   }
 
-  // ==================== Theme & Navigation ====================
+  // ==================== Embed Mode, Theme & Navigation ====================
+  function initEmbedMode() {
+    var qs = (window.location && window.location.search) || '';
+    if (/(?:^\?|&)(?:embed|present)=1(?:&|$)/i.test(qs)) {
+      document.documentElement.classList.add('is-embedded');
+    }
+  }
+
   function applyTheme(theme) {
     var t = THEMES.indexOf(theme) !== -1 ? theme : 'light';
     document.documentElement.setAttribute('data-paper', t);
@@ -305,6 +325,9 @@
     try { localStorage.setItem(THEME_KEY, t); } catch (_e) { /* private mode */ }
     if (universeApi && universeApi.refreshTheme) universeApi.refreshTheme();
     if (currentCorpus) {
+      renderOutcomeFlowSankey();
+      renderMicroDemos();
+      renderSystemicCards();
       renderPriorityBubbleChart(currentCorpus);
       renderExplorer();
     }
@@ -400,29 +423,29 @@
     setTimeout(syncTabsAria, 0);
   }
 
-  // ==================== PDF Modal (ZERO HEAD requests -> 0 console 404s!) ====================
-  function populatePdfSummary(corpus) {
+  // ==================== PDF Modal & Evidence Lightbox ====================
+  function populatePdfSummary() {
     var host = document.getElementById('pdf-modal-summary');
     if (!host) return;
     host.replaceChildren(
-      el('p', { className: 'pdf-preview-kicker', text: 'Quick 2-page summary preview — use Open in new tab or Download PDF above for the full formatted vector PDF.' }),
+      el('p', { className: 'pdf-preview-kicker', text: 'Quick 2-page summary preview — use Open in new tab or Download PDF above for the full vector PDF.' }),
       el('div', { className: 'pdf-preview-grid' },
         el('article', { className: 'pdf-preview-card' },
           el('span', { className: 'pill is-danger', text: 'Page 1 · Executive Summary' }),
           el('h4', { text: 'Fix the pattern, not fifty threads.' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: '14 infected top-level TechDocs portals (180+ pages, 5,361+ conflict markers from commit 02dae315) — including 103/157 inline mxJSON JavaScript crashes.' }),
-            el('li', { text: 'DataWedge 15.0 full sweep (41 unique APIs): 0/39 sendBroadcast samples mention sendOrderedBroadcast(), 16/41 link broken #example anchors.' }),
-            el('li', { text: '682 unique Zebra forum threads screened (599 confirmed MC SW · 50 out-of-scope · 33 RFID excluded); 56.4% omit OS/device/SDK info.' })
+            el('li', { text: '14 complete infected TechDocs portals: 180 exact /latest/+root pages, 5,361 raw markers (commit 02dae315), 103/180 mxJSON JS crashes, and 13 <head> conflicts.' }),
+            el('li', { text: '70 live Enterprise Browser re2x JS casing mismatches (50 ButtonBar + 1 Layout + 19 other APIs), 0/39 DW 15 ordered broadcast samples, 23 broken #anchor pages, and 104 live 404s.' }),
+            el('li', { text: '682 unique Zebra forum threads screened (599 confirmed MC SW · 50 out-of-scope · 33 RFID excluded); 338/599 (56.4%) omit OS/device/SDK info.' })
           )
         ),
         el('article', { className: 'pdf-preview-card' },
           el('span', { className: 'pill is-ok', text: 'Page 2 · Fixes & Monday Plan' }),
           el('h4', { text: '7 patterns, exact owners & zero new platform' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: '31 suggested doc edits + 1 audit note fix (kept separate), 14 already-clear guides left unchanged, 8 needing device logs/eng check.' }),
-            el('li', { text: 'Search & crawl hygiene: robots.txt points to zebra-stage.github.io; sitemap.xml covers 4/46 portals and indexes /test.html; 20+ live 404s.' }),
-            el('li', { text: 'Optional Browser Assistant v1.1.0: 10 instant offline checks ($0/mo, zero servers), tested live in Chromium (<560 ms, 0 false positives).' })
+            el('li', { text: 'Core 54 deep diffs: 31 suggested doc edits + 1 audit note fix (kept separate), 14 already-clear guides left untouched, 8 needing device logs/eng check.' }),
+            el('li', { text: 'Search & crawl hygiene: robots.txt points to zebra-stage.github.io; sitemap.xml covers 4/46 portals and indexes /test.html; EMDK tutorials still cite jcenter() & Win 7/Yosemite.' }),
+            el('li', { text: 'Optional Browser Assistant v1.2.0 (CWS v1.1.0 pending review): 10 instant offline checks in <560 ms, 1:1 native /swarm replay graph, $0/mo, zero servers.' })
           )
         )
       )
@@ -478,7 +501,6 @@
     }
   }
 
-  // ==================== Tab 3 Evidence Lightbox (Readable Quote vs Excerpt Cards + Aspect-Ratio Gate!) ====================
   function openLightbox(c) {
     var lbDialog = document.getElementById('lightbox-modal');
     var lbTitle = document.getElementById('lightbox-title');
@@ -500,10 +522,7 @@
       img.addEventListener('load', function () {
         var nw = img.naturalWidth || 0;
         var nh = img.naturalHeight || 0;
-        // Only display screenshots that are genuinely readable (no squished 518x30px strips!)
-        if (nh >= 130 && (nw / Math.max(1, nh)) <= 4.6) {
-          fig.hidden = false;
-        }
+        if (nh >= 130 && (nw / Math.max(1, nh)) <= 4.6) fig.hidden = false;
       });
       img.addEventListener('error', function () { fig.hidden = true; });
       fig.appendChild(img);
@@ -546,7 +565,7 @@
     if (typeof lbDialog.showModal === 'function') lbDialog.showModal();
   }
 
-  // ==================== Tab 1: 14-Portal Chart, 3 Interactive Micro-Demos, 7 Pattern Cards, Core 54 Bars ====================
+  // ==================== Tab 1: Portal Bars, Two-Outcome Sankey, 3 Visual Schematics, 7 Pattern Blueprints ====================
   function renderPortalHealthBars() {
     var mount = document.getElementById('tab1-portal-bars');
     if (!mount) return;
@@ -558,7 +577,7 @@
       var btn = el('button', {
         type: 'button',
         className: 'hbar-row',
-        'aria-label': r.product + ': ' + (r.clean ? '0 conflicts' : r.conflictPages + ' conflict pages, ' + r.markers + ' markers')
+        'aria-label': r.product + ': ' + (r.clean ? '0 conflicts' : r.conflictPages + ' exact conflict pages, ' + r.markers + ' raw markers')
       });
       var barSvg = svgEl('svg', { viewBox: '0 0 200 12', preserveAspectRatio: 'none', className: 'hbar-track', 'aria-hidden': 'true' });
       barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: 200, height: 12, rx: 3, fill: 'var(--track)' }));
@@ -571,9 +590,11 @@
           barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: Math.max(6, jsW), height: 12, rx: 2, fill: 'var(--danger)' }));
         }
         if (r.conflictPages > r.jsPages) {
-          barSvg.appendChild(svgEl('rect', { x: jsW > 0 ? jsW + 1 : 0, y: 0, width: Math.max(4, htmlW), height: 12, rx: 2, fill: 'var(--warn)' }));
+          barSvg.appendChild(svgEl('rect', { x: jsW > 0 ? jsW + 1 : 0, y: 0, width: Math.max(5, htmlW), height: 12, rx: 2, fill: 'var(--warn)' }));
         }
-        valTxt = r.conflictPages + (r.lowerBound ? '+' : '') + (r.jsPages > 0 ? (' · ' + r.jsPages + ' JS') : 'p');
+        valTxt = r.jsPages > 0
+          ? (r.conflictPages + 'p · ' + r.jsPages + ' JS')
+          : (r.conflictPages + 'p · ' + r.markers);
         valCls += r.jsPages > 0 ? ' is-danger' : ' is-warn';
       } else {
         barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: 200, height: 12, rx: 3, fill: 'var(--ok)', opacity: '0.32' }));
@@ -587,6 +608,128 @@
       svgGrid.appendChild(btn);
     });
     mount.appendChild(svgGrid);
+  }
+
+  function renderOutcomeFlowSankey() {
+    var mount = document.getElementById('outcome-flow-mount');
+    if (!mount) return;
+    var W = 1020, H = 320;
+    var svg = svgEl('svg', {
+      viewBox: '0 0 ' + W + ' ' + H,
+      className: 'sankey-svg',
+      role: 'img',
+      'aria-label': 'Two-outcome evidence flow connecting 682 public forum threads and 46 live TechDocs portals into Outcome 1 systemic fixes and Outcome 2 direct cited replies'
+    });
+
+    function ribbon(x1, y1a, y1b, x2, y2a, y2b, fill, opacity) {
+      var mx = (x1 + x2) * 0.5;
+      var d = [
+        'M', x1, y1a,
+        'C', mx, y1a, mx, y2a, x2, y2a,
+        'L', x2, y2b,
+        'C', mx, y2b, mx, y1b, x1, y1b,
+        'Z'
+      ].join(' ');
+      return svgEl('path', { d: d, fill: fill, opacity: opacity });
+    }
+
+    function flowStroke(x1, y1, x2, y2, stroke) {
+      var mx = (x1 + x2) * 0.5;
+      var d = ['M', x1, y1, 'C', mx, y1, mx, y2, x2, y2].join(' ');
+      return svgEl('path', { d: d, fill: 'none', stroke: stroke, 'stroke-width': 1.75, opacity: '0.78' });
+    }
+
+    // Smooth mineral-ink Sankey ribbons (Left inputs -> Center verification -> Right 2 outcomes)
+    svg.appendChild(ribbon(256, 44, 122, 346, 86, 154, 'var(--fix)', '0.16'));
+    svg.appendChild(flowStroke(256, 83, 346, 120, 'var(--fix)'));
+    svg.appendChild(ribbon(256, 194, 272, 346, 164, 232, 'var(--danger)', '0.16'));
+    svg.appendChild(flowStroke(256, 233, 346, 198, 'var(--danger)'));
+
+    svg.appendChild(ribbon(558, 86, 156, 650, 36, 130, 'var(--danger)', '0.17'));
+    svg.appendChild(flowStroke(558, 121, 650, 83, 'var(--danger)'));
+    svg.appendChild(ribbon(558, 164, 234, 650, 188, 282, 'var(--ok)', '0.19'));
+    svg.appendChild(flowStroke(558, 199, 650, 235, 'var(--ok)'));
+
+    function cardBox(x, y, w, h, topColor, fillBg) {
+      var g = svgEl('g');
+      g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: h, rx: 7, fill: fillBg || 'var(--elevated)', stroke: 'var(--line)', 'stroke-width': 1 }));
+      g.appendChild(svgEl('rect', { x: x, y: y, width: w, height: 4, rx: 2, fill: topColor }));
+      return g;
+    }
+
+    // Left Top: 682 Forum Threads
+    var leftTop = cardBox(10, 20, 246, 126, 'var(--fix)');
+    leftTop.appendChild(svgText(26, 46, 'INPUT 1 · DEVELOPER FORUM', { mono: true, size: 12, weight: 600, fill: 'var(--fix)' }));
+    leftTop.appendChild(svgText(26, 72, '682 Screened Threads', { serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
+    leftTop.appendChild(svgText(26, 95, '599 confirmed MC SW', { size: 13, weight: 600, fill: 'var(--body)' }));
+    leftTop.appendChild(svgText(26, 115, '50 out-of-scope · 33 RFID excl.', { size: 12.5, fill: 'var(--muted)' }));
+    leftTop.appendChild(svgText(26, 135, 'Oct 26 archive (403 WAF live)', { mono: true, size: 12, fill: 'var(--muted)' }));
+    svg.appendChild(leftTop);
+
+    // Left Bottom: 46 Live Portals
+    var leftBot = cardBox(10, 172, 246, 126, 'var(--danger)');
+    leftBot.appendChild(svgText(26, 198, 'INPUT 2 · LIVE TECHDOCS', { mono: true, size: 12, weight: 600, fill: 'var(--danger)' }));
+    leftBot.appendChild(svgText(26, 224, '46 Live Portals Swept', { serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
+    leftBot.appendChild(svgText(26, 247, '2,252 pages checked Dec 27', { size: 13, weight: 600, fill: 'var(--body)' }));
+    leftBot.appendChild(svgText(26, 267, '14 infected · 104 live 404s', { size: 12.5, fill: 'var(--muted)' }));
+    leftBot.appendChild(svgText(26, 287, '100% complete incl. dcs/rfid', { mono: true, size: 12, fill: 'var(--muted)' }));
+    svg.appendChild(leftBot);
+
+    // Center: Evidence Gate / Pattern Triage (generous 212px width)
+    var center = cardBox(346, 68, 212, 184, 'var(--ink)');
+    center.appendChild(svgText(452, 96, 'EVIDENCE GATE', { anchor: 'middle', mono: true, size: 12, weight: 700, fill: 'var(--muted)' }));
+    center.appendChild(svgText(452, 124, 'Live Verification', { anchor: 'middle', serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
+    center.appendChild(svgText(452, 146, '& Pattern Triage', { anchor: 'middle', serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
+    center.appendChild(svgEl('line', { x1: 368, y1: 162, x2: 536, y2: 162, stroke: 'var(--line-subtle)', 'stroke-width': 1 }));
+    center.appendChild(svgText(452, 186, '7 Systemic Patterns', { anchor: 'middle', size: 13, weight: 600, fill: 'var(--accent)' }));
+    center.appendChild(svgText(452, 208, 'Core 54 Deep Diffs', { anchor: 'middle', size: 12.5, fill: 'var(--body)' }));
+    center.appendChild(svgText(452, 232, '0 guesses · 0 mock runs', { anchor: 'middle', mono: true, size: 12, fill: 'var(--muted)' }));
+    svg.appendChild(center);
+
+    // Right Top: Outcome 1 — Fix Systemic Gaps Once (generous 360px width)
+    var out1 = cardBox(650, 16, 360, 136, 'var(--danger)');
+    out1.appendChild(svgText(668, 42, 'OUTCOME 1 · FIX SYSTEMIC GAPS ONCE', { mono: true, size: 12, weight: 700, fill: 'var(--danger)' }));
+    out1.appendChild(svgText(668, 68, '14 Portals · 180 Exact Pages', { serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
+    out1.appendChild(svgText(668, 92, '5,361 markers · 103 mxJSON JS crashes', { size: 13, weight: 600, fill: 'var(--body)' }));
+    out1.appendChild(svgText(668, 113, '70 EB re2x casing · 41 DW15 APIs swept', { size: 12.5, fill: 'var(--muted)' }));
+    out1.appendChild(svgText(668, 136, '23 #anchors · 31 Core 54 doc diffs', { mono: true, size: 12, fill: 'var(--fix)' }));
+    svg.appendChild(out1);
+
+    // Right Bottom: Outcome 2 — Answer From Today's Docs (generous 360px width)
+    var out2 = cardBox(650, 168, 360, 136, 'var(--ok)');
+    out2.appendChild(svgText(668, 194, 'OUTCOME 2 · ANSWER FROM TODAY’S DOCS', { mono: true, size: 12, weight: 700, fill: 'var(--ok)' }));
+    out2.appendChild(svgText(668, 220, '53 Cited Replies · 0 Doc Edits', { serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
+    out2.appendChild(svgText(668, 244, '39 curated + 14 Pass-2 AI-screened drafts', { size: 13, weight: 600, fill: 'var(--body)' }));
+    out2.appendChild(svgText(668, 265, '14/54 deep guides already clear (untouched)', { size: 12.5, fill: 'var(--muted)' }));
+    out2.appendChild(svgText(668, 288, '338/599 (56.4%) ask OS/SDK upfront', { mono: true, size: 12, fill: 'var(--warn)' }));
+    svg.appendChild(out2);
+
+    // Subtle directional chevrons along ribbons
+    [
+      { x: 301, y: 102, c: 'var(--fix)' },
+      { x: 301, y: 215, c: 'var(--danger)' },
+      { x: 604, y: 102, c: 'var(--danger)' },
+      { x: 604, y: 217, c: 'var(--ok)' }
+    ].forEach(function (ch) {
+      svg.appendChild(svgEl('path', {
+        d: 'M ' + (ch.x - 4) + ' ' + (ch.y - 5) + ' L ' + (ch.x + 3) + ' ' + ch.y + ' L ' + (ch.x - 4) + ' ' + (ch.y + 5),
+        fill: 'none', stroke: ch.c, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      }));
+    });
+
+    var btnFix = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Inspect Outcome 1 Fixes →' });
+    btnFix.addEventListener('click', function () { jumpToTab('#live-techdocs-audit'); });
+    var btnRep = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Inspect Outcome 2 Replies →' });
+    btnRep.addEventListener('click', function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); });
+
+    mount.replaceChildren(
+      el('p', { className: 'sankey-mobile-cue', text: 'Swipe diagram horizontally to view both outcomes →' }),
+      el('div', { className: 'sankey-svg-wrap' }, svg),
+      el('div', { className: 'sankey-footer' },
+        el('p', { className: 'sankey-footer-note', text: 'Zero doc edits proposed where official pages already answer the question; every fix links to a live URL or archived quote.' }),
+        el('div', { className: 'diff-meta-row' }, btnFix, btnRep)
+      )
+    );
   }
 
   function makeSvgStackedBar(segs, total, height, cls) {
@@ -606,6 +749,123 @@
     return svg;
   }
 
+  // Build crisp mineral-ink schematic SVGs for the 3 interactive Failure Micro-Demos
+  function buildDemoSchematicSvg(key, isFixed) {
+    var svg = svgEl('svg', { viewBox: '0 0 360 184', className: 'demo-svg', 'aria-hidden': 'true' });
+
+    function nodeRect(x, y, w, h, fill, stroke, dash) {
+      return svgEl('rect', {
+        x: x, y: y, width: w, height: h, rx: 6,
+        fill: fill, stroke: stroke, 'stroke-width': 1.5,
+        'stroke-dasharray': dash || null
+      });
+    }
+    function arrowDown(x, y1, y2, color) {
+      var g = svgEl('g');
+      g.appendChild(svgEl('line', { x1: x, y1: y1, x2: x, y2: y2 - 4, stroke: color, 'stroke-width': 1.8 }));
+      g.appendChild(svgEl('path', { d: 'M ' + (x - 4.5) + ' ' + (y2 - 7) + ' L ' + x + ' ' + y2 + ' L ' + (x + 4.5) + ' ' + (y2 - 7), fill: 'none', stroke: color, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      return g;
+    }
+
+    if (key === 'mxjson') {
+      // Two branch source boxes at top
+      svg.appendChild(nodeRect(14, 10, 148, 36, 'var(--elevated)', 'var(--warn)'));
+      svg.appendChild(svgText(88, 32, '2022–23 HEAD', { anchor: 'middle', mono: true, size: 12.5, weight: 600, fill: 'var(--warn)' }));
+      svg.appendChild(nodeRect(198, 10, 148, 36, 'var(--elevated)', 'var(--fix)'));
+      svg.appendChild(svgText(272, 32, '2026 02dae315', { anchor: 'middle', mono: true, size: 12.5, weight: 600, fill: 'var(--fix)' }));
+
+      if (!isFixed) {
+        // Converging collision lines into red <script> box
+        svg.appendChild(svgEl('path', { d: 'M 88 46 L 154 74 M 272 46 L 206 74', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }));
+        svg.appendChild(nodeRect(26, 72, 308, 46, 'var(--danger-soft)', 'var(--danger)', '5 3'));
+        svg.appendChild(svgEl('circle', { cx: 48, cy: 95, r: 11, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(48, 99.5, '✕', { anchor: 'middle', size: 13, weight: 700, fill: 'var(--elevated)' }));
+        svg.appendChild(svgText(68, 91, '<script> var mxJSON = <<<<<<<', { mono: true, size: 12, weight: 700, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(68, 109, '103 / 180 pages · 1,661 script markers', { size: 12, fill: 'var(--body)' }));
+        svg.appendChild(arrowDown(180, 118, 138, 'var(--danger)'));
+        svg.appendChild(nodeRect(44, 138, 272, 36, 'var(--elevated)', 'var(--danger)'));
+        svg.appendChild(svgText(180, 160, 'SyntaxError · SmartDocs Filter Dead', { anchor: 'middle', size: 12.5, weight: 700, fill: 'var(--danger)' }));
+      } else {
+        // Clean CI gate shield
+        svg.appendChild(svgEl('path', { d: 'M 88 46 L 154 72 M 272 46 L 206 72', fill: 'none', stroke: 'var(--ok)', 'stroke-width': 1.8 }));
+        svg.appendChild(nodeRect(26, 72, 308, 46, 'var(--ok-soft)', 'var(--ok)'));
+        svg.appendChild(svgEl('circle', { cx: 48, cy: 95, r: 11, fill: 'var(--ok)' }));
+        svg.appendChild(svgText(48, 99.5, '✓', { anchor: 'middle', size: 13, weight: 700, fill: 'var(--elevated)' }));
+        svg.appendChild(svgText(68, 91, 'CI Merge + JS Syntax Gate', { mono: true, size: 12.5, weight: 700, fill: 'var(--ok)' }));
+        svg.appendChild(svgText(68, 109, 'Blocks conflict markers before publish', { size: 12, fill: 'var(--body)' }));
+        svg.appendChild(arrowDown(180, 118, 138, 'var(--ok)'));
+        svg.appendChild(nodeRect(44, 138, 272, 36, 'var(--elevated)', 'var(--ok)'));
+        svg.appendChild(svgText(180, 160, 'Valid mxJSON · SmartDocs Filter Ready', { anchor: 'middle', size: 12.5, weight: 700, fill: 'var(--ok)' }));
+      }
+      return svg;
+    }
+
+    if (key === 'dwcfg') {
+      if (!isFixed) {
+        // Split spec table vs sample code with red mismatch bolt
+        svg.appendChild(nodeRect(10, 14, 152, 92, 'var(--elevated)', 'var(--warn)'));
+        svg.appendChild(svgText(22, 36, 'SPEC TABLE', { mono: true, size: 12, weight: 700, fill: 'var(--warn)' }));
+        svg.appendChild(svgText(22, 58, 'GET_CONFIG', { mono: true, size: 12, weight: 600, fill: 'var(--ink)' }));
+        svg.appendChild(svgText(22, 74, '_RESULT', { mono: true, size: 12, weight: 600, fill: 'var(--ink)' }));
+        svg.appendChild(svgText(22, 94, 'Ordered warning', { size: 12, fill: 'var(--muted)' }));
+
+        svg.appendChild(nodeRect(198, 14, 152, 92, 'var(--danger-soft)', 'var(--danger)', '4 3'));
+        svg.appendChild(svgText(210, 36, 'SAMPLE CODE', { mono: true, size: 12, weight: 700, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(210, 58, 'RESULT_GET', { mono: true, size: 12, weight: 600, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(210, 74, '_CONFIG', { mono: true, size: 12, weight: 600, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(210, 94, '0/39 ordered', { mono: true, size: 12, weight: 600, fill: 'var(--danger)' }));
+
+        // Center mismatch badge
+        svg.appendChild(svgEl('line', { x1: 162, y1: 60, x2: 198, y2: 60, stroke: 'var(--danger)', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('circle', { cx: 180, cy: 60, r: 13, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(180, 64.5, '≠', { anchor: 'middle', size: 14, weight: 700, fill: 'var(--elevated)' }));
+
+        // Bottom anchor break bar
+        svg.appendChild(nodeRect(14, 128, 332, 44, 'var(--elevated)', 'var(--danger)'));
+        svg.appendChild(svgText(180, 147, '16/41 broken #example · //TODO stub', { anchor: 'middle', mono: true, size: 12, weight: 600, fill: 'var(--danger)' }));
+        svg.appendChild(svgText(180, 164, 'Copy-paste fails silently on Android 14+', { anchor: 'middle', size: 12, fill: 'var(--muted)' }));
+      } else {
+        // Unified single-source schema at top feeding aligned spec + sample + anchor
+        svg.appendChild(nodeRect(36, 10, 288, 42, 'var(--fix-soft)', 'var(--fix)'));
+        svg.appendChild(svgText(180, 35, 'Single-Source API Spec & Snippets', { anchor: 'middle', size: 13, weight: 700, fill: 'var(--fix)' }));
+
+        svg.appendChild(svgEl('path', { d: 'M 120 52 L 88 78 M 240 52 L 272 78', fill: 'none', stroke: 'var(--ok)', 'stroke-width': 1.8 }));
+        svg.appendChild(nodeRect(12, 78, 158, 48, 'var(--ok-soft)', 'var(--ok)'));
+        svg.appendChild(svgText(91, 98, 'Spec Table ✓', { anchor: 'middle', size: 12.5, weight: 700, fill: 'var(--ok)' }));
+        svg.appendChild(svgText(91, 116, 'RESULT_GET_CONFIG', { anchor: 'middle', mono: true, size: 12, fill: 'var(--ink)' }));
+
+        svg.appendChild(nodeRect(190, 78, 158, 48, 'var(--ok-soft)', 'var(--ok)'));
+        svg.appendChild(svgText(269, 98, 'Sample Code ✓', { anchor: 'middle', size: 12.5, weight: 700, fill: 'var(--ok)' }));
+        svg.appendChild(svgText(269, 116, 'sendOrderedBroadcast', { anchor: 'middle', mono: true, size: 12, fill: 'var(--ink)' }));
+
+        svg.appendChild(nodeRect(36, 138, 288, 36, 'var(--elevated)', 'var(--ok)'));
+        svg.appendChild(svgText(180, 160, 'Synced keys · Working #examplecode ✓', { anchor: 'middle', size: 12.5, weight: 600, fill: 'var(--ok)' }));
+      }
+      return svg;
+    }
+
+    // Demo 3: EHS 2.8 Clean Control / Decision Gate
+    svg.appendChild(nodeRect(44, 10, 272, 34, 'var(--elevated)', 'var(--fix)'));
+    svg.appendChild(svgText(180, 31, isFixed ? 'Question · Exact Edition (EHS 2.8)' : 'Forum Question · No OS / SDK Stated', { anchor: 'middle', size: 12.5, weight: 600, fill: 'var(--ink)' }));
+    svg.appendChild(arrowDown(180, 44, 62, isFixed ? 'var(--ok)' : 'var(--warn)'));
+
+    // Decision diamond
+    var dColor = isFixed ? 'var(--ok)' : 'var(--warn)';
+    var dFill = isFixed ? 'var(--ok-soft)' : 'var(--warn-soft)';
+    svg.appendChild(svgEl('polygon', { points: '180,62 308,92 180,122 52,92', fill: dFill, stroke: dColor, 'stroke-width': 1.6 }));
+    svg.appendChild(svgText(180, 96, isFixed ? 'Guide Already Clear?' : 'Version Missing? (56.4%)', { anchor: 'middle', size: 12.5, weight: 700, fill: dColor }));
+    svg.appendChild(arrowDown(180, 122, 140, dColor));
+
+    if (!isFixed) {
+      svg.appendChild(nodeRect(24, 140, 312, 34, 'var(--warn-soft)', 'var(--warn)'));
+      svg.appendChild(svgText(180, 161, 'Ask OS / Device / SDK First · Hold Edit', { anchor: 'middle', size: 12.5, weight: 700, fill: 'var(--warn)' }));
+    } else {
+      svg.appendChild(nodeRect(24, 140, 312, 34, 'var(--ok-soft)', 'var(--ok)'));
+      svg.appendChild(svgText(180, 161, 'Cite Directly · Leave Guide Untouched ✓', { anchor: 'middle', size: 12.5, weight: 700, fill: 'var(--ok)' }));
+    }
+    return svg;
+  }
+
   function renderMicroDemos() {
     var mount = document.getElementById('micro-demos-mount');
     if (!mount) return;
@@ -613,56 +873,26 @@
       {
         key: 'mxjson',
         title: 'StageNow mxJSON JS Crash',
-        aLabel: 'Current Broken Doc',
+        aLabel: 'Current Live State',
         bLabel: 'After Merge Gate',
-        broken: [
-          { cls: 'is-warn', text: '2022–23 HEAD + 02dae315 merge' },
-          { cls: 'is-danger', text: 'var mxJSON = <<<<<<< HEAD' },
-          { cls: 'is-danger', text: 'SyntaxError · SmartDocs filter dead' }
-        ],
-        fixed: [
-          { cls: 'is-ok', text: 'CI Gate blocks conflict markers' },
-          { cls: 'is-ok', text: 'JS syntax check passes on <script>' },
-          { cls: 'is-ok', text: 'SmartDocs filter loads cleanly ✓' }
-        ],
-        capBroken: 'Live on 103 of 157 checked pages (StageNow 45, EMDK-MAUI 29, EMDK-Android 29).',
-        capFixed: 'One pre-publish gate prevents all 14 portals from shipping raw markers.'
+        capBroken: 'Live on 103 of 180 exact pages (StageNow 45, EMDK-MAUI 29, EMDK-Android 29) — verified SyntaxError in Chromium.',
+        capFixed: 'One pre-publish CI gate clears all 14 portals (180 exact pages, 5,361 raw markers) permanently.'
       },
       {
         key: 'dwcfg',
-        title: 'DataWedge 15 Get Config',
-        aLabel: 'Current Broken Doc',
-        bLabel: 'Fixed Guide',
-        broken: [
-          { cls: 'is-warn', text: 'Spec table: GET_CONFIG_RESULT' },
-          { cls: 'is-danger', text: 'Sample code: RESULT_GET_CONFIG' },
-          { cls: 'is-danger', text: '//TODO consume the params' }
-        ],
-        fixed: [
-          { cls: 'is-ok', text: 'Table + code match RESULT_GET_CONFIG' },
-          { cls: 'is-fix', text: 'Notes sendOrderedBroadcast() (Android 14+)' },
-          { cls: 'is-ok', text: 'Working #examplecode anchor ✓' }
-        ],
-        capBroken: 'Same API-index-to-sample gap leaves 0/39 DW 15 snippets updated and 16/41 links broken.',
-        capFixed: 'Single-source sample generation keeps spec tables, keys, and anchors aligned.'
+        title: 'DataWedge 15 API Drift',
+        aLabel: 'Current Live State',
+        bLabel: 'Fixed Single Source',
+        capBroken: 'API index warns Android 14 delays sendBroadcast(), yet 0/39 samples update it and 16/41 links miss #examplecode.',
+        capFixed: 'Single-source schema generation keeps spec tables, code samples, and anchor IDs synchronized.'
       },
       {
         key: 'ehs',
-        title: 'EHS 2.8 Web-Link Removal',
+        title: 'EHS 2.8 Clean Control',
         aLabel: 'Ask Version First',
         bLabel: 'Clean Control',
-        broken: [
-          { cls: 'is-warn', text: 'Forum post omits EHS version' },
-          { cls: 'is-fix', text: 'Support asks: "Which EHS build?"' },
-          { cls: 'is-ok', text: 'Zero premature doc rewrite' }
-        ],
-        fixed: [
-          { cls: 'is-ok', text: 'EHS 2.8 guide already explains steps' },
-          { cls: 'is-ok', text: 'Cite official page directly in reply' },
-          { cls: 'is-ok', text: 'Leave docs unchanged ✓' }
-        ],
-        capBroken: '56.4% of Mobile Computing posts omit device, OS, or SDK version.',
-        capFixed: 'Proves restraint: 14 of 54 deep-reviewed guides need zero edits.'
+        capBroken: '338 of 599 (56.4%) Mobile Computing posts omit device, OS, or SDK build — ask upfront instead of guessing.',
+        capFixed: 'Proves editorial restraint: 14 of 54 deep-reviewed guides already answer the question and need zero edits.'
       }
     ];
 
@@ -674,33 +904,49 @@
       b1.addEventListener('click', function () { demoStates[sp.key] = 'broken'; renderMicroDemos(); });
       b2.addEventListener('click', function () { demoStates[sp.key] = 'fixed'; renderMicroDemos(); });
 
-      var nodes = isFixed ? sp.fixed : sp.broken;
-      var flow = el('div', { className: 'demo-flow' });
-      nodes.forEach(function (n, idx) {
-        if (idx > 0) flow.appendChild(el('span', { className: 'demo-arrow', text: '↓', 'aria-hidden': 'true' }));
-        flow.appendChild(el('div', { className: 'demo-node ' + n.cls, text: n.text }));
-      });
-
       mount.appendChild(el('article', { className: 'demo-card ' + (isFixed ? 'is-fixed' : 'is-broken') },
         el('h3', { text: sp.title }),
         el('div', { className: 'seg-group', role: 'group', 'aria-label': sp.title + ' state toggle' }, b1, b2),
-        flow,
+        el('div', { className: 'demo-svg-stage' }, buildDemoSchematicSvg(sp.key, isFixed)),
         el('p', { className: 'demo-caption', text: isFixed ? sp.capFixed : sp.capBroken })
       ));
     });
+  }
+
+  // Editorial Before -> Fix schematic SVG inside each of the 7 Pattern Blueprint cards (>= 12px labels, generous breathing room!)
+  function buildPatternSchematicSvg(badTop, badSub, goodTop, goodSub, badTone) {
+    var svg = svgEl('svg', { viewBox: '0 0 376 68', className: 'pcard-svg', 'aria-hidden': 'true' });
+    var bStroke = badTone === 'danger' ? 'var(--danger)' : (badTone === 'fix' ? 'var(--fix)' : (badTone === 'violet' ? 'var(--violet)' : 'var(--warn)'));
+    var bFill = badTone === 'danger' ? 'var(--danger-soft)' : (badTone === 'fix' ? 'var(--fix-soft)' : (badTone === 'violet' ? 'var(--violet-soft)' : 'var(--warn-soft)'));
+
+    // Before box (164px wide)
+    svg.appendChild(svgEl('rect', { x: 2, y: 5, width: 164, height: 58, rx: 5, fill: bFill, stroke: bStroke, 'stroke-width': 1.3, 'stroke-dasharray': '4 2.5' }));
+    svg.appendChild(svgText(14, 27, badTop, { mono: true, size: 12, weight: 700, fill: bStroke }));
+    svg.appendChild(svgText(14, 48, badSub, { size: 12, fill: 'var(--body)' }));
+
+    // Center arrow bridge
+    svg.appendChild(svgEl('line', { x1: 173, y1: 34, x2: 201, y2: 34, stroke: 'var(--ink)', 'stroke-width': 1.8 }));
+    svg.appendChild(svgEl('path', { d: 'M 196 28 L 203 34 L 196 40', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+
+    // Fix box (164px wide)
+    svg.appendChild(svgEl('rect', { x: 210, y: 5, width: 164, height: 58, rx: 5, fill: 'var(--ok-soft)', stroke: 'var(--ok)', 'stroke-width': 1.4 }));
+    svg.appendChild(svgText(222, 27, goodTop, { mono: true, size: 12, weight: 700, fill: 'var(--ok)' }));
+    svg.appendChild(svgText(222, 48, goodSub, { size: 12, fill: 'var(--body)' }));
+
+    return svg;
   }
 
   function renderSystemicCards() {
     var mount = document.getElementById('systemic-patterns-mount');
     if (!mount) return;
     var cards = [
-      { tone: 'is-danger', pill: 'is-danger', owner: 'CI / Publishing', title: 'P1. Branch Collision & JS Crash', bad: '14 portals · 103 JS crashes', good: '1 CI merge + JS gate', stat: '180+ pages · 5,361+ markers', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-fix', pill: 'is-fix', owner: 'SDK / API', title: 'P2. API-Index-to-Sample Drift', bad: '0/39 ordered · 16/41 #example', good: 'Generated single-source samples', stat: '41 DW 15 APIs swept', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-ok', pill: 'is-ok', owner: 'Tech Writers', title: 'P3. Open-Loop Workflows', bad: 'Fire intent → silent failure', good: 'Read back RESULT_INFO', stat: '19 / 54 deep-reviewed', act: function () { filterCasesByPattern('verification'); } },
-      { tone: 'is-warn', pill: 'is-warn', owner: 'Release Ops', title: 'P4. Rolling /latest/ Drift', bad: 'OEMConfig 11.5 ≠ 15.4 · EB → DW 5.6', good: 'Atomic /latest/ flips', stat: '14 / 54 + 4 portals skewed', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-neutral', pill: 'is-violet', owner: 'Workflow UX', title: 'P5. Multi-Tool Prereq Splits', bad: '4-tool setup hidden', good: '1-line versioned prereq link', stat: '11 / 54 deep-reviewed', act: function () { filterCasesByPattern('findability'); } },
-      { tone: 'is-warn', pill: 'is-warn', owner: 'Support Ops', title: 'P6. Unstructured Intake Gap', bad: '56.4% omit OS / SDK', good: '3-field intake + cite docs', stat: '338 / 599 threads', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } },
-      { tone: 'is-neutral', pill: 'is-neutral', owner: 'Web / SEO', title: 'P7. Search, Crawl & 404 Governance', bad: 'zebra-stage.github.io · /test.html', good: 'CI sitemap + link check', stat: '22 live 404s · 4/46 sitemap', act: function () { jumpToTab('#live-techdocs-audit'); } }
+      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'CI / Publishing', title: 'P1. Branch Collision & JS Crash', badTop: '180 pgs · 103 JS', badSub: '14 portals · 13 <head>', goodTop: '1 CI Merge Gate', goodSub: 'Blocks markers + JS', stat: '5,361 exact raw markers', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-fix', pill: 'is-fix', badTone: 'fix', owner: 'SDK / API', title: 'P2. API-Index-to-Sample Drift', badTop: '70 EB · 0/39 DW', badSub: '23 broken #anchors', goodTop: '1-Source Schema', goodSub: 'Synced code + IDs ✓', stat: '41 DW15 + 197 EB APIs', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Tech Writers', title: 'P3. Open-Loop Workflows', badTop: 'Fire Intent → ?', badSub: 'No callback / check', goodTop: 'Read RESULT_INFO', goodSub: 'Closed-loop verify ✓', stat: '19 / 54 Core · 55 / 599 MC', act: function () { filterCasesByPattern('verification'); } },
+      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Release Ops', title: 'P4. Rolling /latest/ Drift', badTop: '/latest/ Skewed', badSub: 'EB→DW 5.6 · EMDK 7.3', goodTop: 'Atomic /latest/', goodSub: 'Pinned edition links', stat: '14 / 54 Core · 30 / 599 MC', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Workflow UX', title: 'P5. Multi-Tool Prereq Splits', badTop: '4-Tool Split', badSub: 'jcenter() · Win 7', goodTop: '1-Line Prereq', goodSub: 'Pinned tool chain ✓', stat: '11 / 54 Core · 126 / 599 MC', act: function () { filterCasesByPattern('findability'); } },
+      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Support Ops', title: 'P6. Unstructured Intake Gap', badTop: '56.4% No Version', badSub: '338/599 omit OS/SDK', goodTop: '3-Field Intake', goodSub: 'Cite 53 ready replies', stat: '338 / 599 MC SW threads', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } },
+      { tone: 'is-neutral', pill: 'is-neutral', badTone: 'danger', owner: 'Web / SEO', title: 'P7. Search, Crawl & 404 Governance', badTop: '104 Live 404s', badSub: '4/46 map · stage leak', goodTop: 'CI Crawl Check', goodSub: '46/46 clean index ✓', stat: '59 dcs/rfid + 28 nav/utility + 17 other crawl 404s = 104', act: function () { jumpToTab('#live-techdocs-audit'); } }
     ];
     mount.replaceChildren();
     cards.forEach(function (c) {
@@ -711,11 +957,7 @@
           el('span', { className: 'pill ' + c.pill, text: c.owner })
         ),
         el('h3', { text: c.title }),
-        el('div', { className: 'pcard-flow' },
-          el('span', { className: 'pcard-bad', text: c.bad }),
-          el('span', { text: '→', 'aria-hidden': 'true' }),
-          el('span', { className: 'pcard-good', text: c.good })
-        ),
+        el('div', { className: 'pcard-blueprint' }, buildPatternSchematicSvg(c.badTop, c.badSub, c.goodTop, c.goodSub, c.badTone)),
         el('div', { className: 'pcard-foot' }, el('span', { text: c.stat }), btn)
       ));
     });
@@ -744,8 +986,8 @@
     mount.replaceChildren(wrap);
   }
 
-  function renderProductVolumeBars(summary) {
-    var mount = document.getElementById('product-volume-bars-mount');
+  function renderProductVolumeBars(summary, targetEl) {
+    var mount = targetEl || document.getElementById('product-volume-bars-mount');
     if (!mount) return;
     var mat = (summary && summary.productPatternMatrix) || {};
     var rows = (mat.rows || []).slice().sort(function (a, b) { return b.total - a.total; });
@@ -758,7 +1000,7 @@
     rows.forEach(function (r) {
       var miss = (r.patterns && r.patterns.insufficient_info) || 0;
       var rest = Math.max(0, r.total - miss);
-      var btn = el('button', { type: 'button', className: 'hbar-row', 'aria-label': r.productFamily + ': ' + r.total + ' threads' });
+      var btn = el('button', { type: 'button', className: 'hbar-row', 'aria-label': r.productFamily + ': ' + r.total + ' threads (' + miss + ' missing version)' });
       var bar = makeSvgStackedBar([
         { val: rest, fill: 'var(--fix)' },
         { val: miss, fill: 'var(--warn)' }
@@ -805,62 +1047,47 @@
     });
   }
 
-  // ==================== Tab 2: Bubble Priority Matrix, DW15 + SEO Strips, 2-Col Collapsible Diffs ====================
+  // ==================== Tab 2: Priority Bubble Matrix, CI/SEO Banner, Collapsible Diffs ====================
   function renderPriorityBubbleChart(corpus) {
     var mount = document.getElementById('live-priority-bubble-mount');
     if (!mount) return;
 
-    // Log-scaled Y = log10(pagesAffected), X = Effort (1=CI/Template/Writer today, 2=Eng verify)
-    // Carefully positioned coordinates guarantee ZERO label/border collisions!
-    var W = 960, H = 300, pL = 68, pR = 26, pT = 30, pB = 46;
+    var W = 960, H = 306, pL = 68, pR = 24, pT = 30, pB = 46;
     var svg = svgEl('svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       className: 'bubble-svg',
       role: 'img',
-      'aria-label': 'Priority bubble matrix plotting log of affected pages against engineering effort across live TechDocs issues'
+      'aria-label': 'Priority bubble matrix plotting affected pages on a log scale against engineering effort across live TechDocs findings'
     });
 
-    // Gridlines (subtle single-axis hairlines — NO boxy borders!)
     [1, 10, 50, 180].forEach(function (pg) {
       var y = pT + (1 - Math.log10(pg) / Math.log10(260)) * (H - pT - pB);
       svg.appendChild(svgEl('line', { x1: pL, y1: y, x2: W - pR, y2: y, stroke: 'var(--line-subtle)', 'stroke-width': 1 }));
-      var t = svgEl('text', { x: pL - 10, y: y + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-family': 'Atkinson Hyperlegible Mono, monospace', 'font-size': 12 });
-      t.textContent = pg + 'p';
-      svg.appendChild(t);
+      svg.appendChild(svgText(pL - 10, y + 4, pg + 'p', { anchor: 'end', mono: true, size: 12, fill: 'var(--muted)' }));
     });
-    // Vertical midpoint divider
     var midX = pL + (W - pL - pR) * 0.5;
     svg.appendChild(svgEl('line', { x1: midX, y1: pT, x2: midX, y2: H - pB, stroke: 'var(--line)', 'stroke-dasharray': '4 5', 'stroke-width': 1.2 }));
 
-    function lbl(x, y, s, anchor, fill, weight, size) {
-      var t = svgEl('text', {
-        x: x, y: y, 'text-anchor': anchor || 'middle', fill: fill || 'var(--muted)',
-        'font-family': 'Atkinson Hyperlegible Next, sans-serif',
-        'font-size': size || 12, 'font-weight': weight || 600
-      });
-      t.textContent = s;
-      return t;
-    }
+    svg.appendChild(svgText(pL + (midX - pL) * 0.5, 18, 'LOWER EFFORT · CI GATE / WRITER PR', { anchor: 'middle', size: 12, weight: 700, fill: 'var(--ok)' }));
+    svg.appendChild(svgText(midX + (W - pR - midX) * 0.5, 18, 'VERIFY CONTRACT · 15-MIN ENG CHECK', { anchor: 'middle', size: 12, weight: 700, fill: 'var(--warn)' }));
+    svg.appendChild(svgText(pL + (W - pL - pR) * 0.5, H - 10, 'Effort to fix (left = ship this week · right = confirm runtime contract once)  |  Bubble area proportional to pages affected', { anchor: 'middle', size: 12, weight: 500, fill: 'var(--muted)' }));
 
-    svg.appendChild(lbl(pL + (midX - pL) * 0.5, 18, 'LOWER EFFORT · CI GATE / WRITER PR', 'middle', 'var(--ok)', 700, 12));
-    svg.appendChild(lbl(midX + (W - pR - midX) * 0.5, 18, 'VERIFY CONTRACT · 15-MIN ENG CHECK', 'middle', 'var(--warn)', 700, 12));
-    svg.appendChild(lbl(pL + (W - pL - pR) * 0.5, H - 10, 'Effort to fix (left = ship this week · right = confirm runtime contract once)  |  Bubble area ∝ pages affected', 'middle', 'var(--muted)', 500, 12));
-
+    // Keep DW15 Ordered (39) in Klein Blue (var(--fix)) and DW15 Get Config + Status in Ochre (var(--warn))!
     var items = [
-      { cx: 175, cy: 62,  r: 22, fill: 'var(--danger)', text: 'Merge Gate (180+ pgs)', tx: 206, ty: 67, anchor: 'start', target: 'gate-banner-anchor' },
-      { cx: 345, cy: 108, r: 17, fill: 'var(--fix)',    text: 'ButtonBar (50 pgs)',    tx: 345, ty: 141, anchor: 'middle', target: 'live-finding-3', isDiff: true },
-      { cx: 215, cy: 138, r: 14, fill: 'var(--fix)',    text: 'DW15 Ordered (39)',     tx: 215, ty: 168, anchor: 'middle', target: 'dw15-sweep-anchor' },
-      { cx: 405, cy: 170, r: 12, fill: 'var(--fix)',    text: 'Broken #example (16)',  tx: 405, ty: 197, anchor: 'middle', target: 'dw15-sweep-anchor' },
-      { cx: 615, cy: 148, r: 12, fill: 'var(--warn)',   text: 'EB useNativeFonts (10 eds)', tx: 634, ty: 153, anchor: 'start', target: 'eb-font-matrix-section', openDetails: true },
-      { cx: 816, cy: 186, r: 10, fill: 'var(--warn)',   text: 'Target URI (3)',        tx: 834, ty: 191, anchor: 'start', target: 'live-finding-1', isDiff: true },
-      { cx: 160, cy: 222, r: 9,  fill: 'var(--ok)',     text: 'EHS 8.0 / EB Demo',     tx: 176, ty: 227, anchor: 'start', target: 'live-finding-9', isDiff: true },
-      { cx: 595, cy: 222, r: 10, fill: 'var(--warn)',   text: 'DW15 Get Config + Status', tx: 612, ty: 227, anchor: 'start', target: 'live-finding-4', isDiff: true }
+      { cx: 162, cy: 62,  r: 22, fill: 'var(--danger)', text: 'Merge Gate (180 pgs · 5,361m)', tx: 192, ty: 67,  anchor: 'start',  target: 'gate-banner-anchor' },
+      { cx: 344, cy: 102, r: 18, fill: 'var(--fix)',    text: 'EB re2x Casing (70 pgs)',        tx: 344, ty: 136, anchor: 'middle', target: 'live-finding-3', isDiff: true },
+      { cx: 196, cy: 136, r: 15, fill: 'var(--fix)',    text: 'DW15 Ordered (39)',              tx: 196, ty: 168, anchor: 'middle', target: 'dw15-sweep-anchor' },
+      { cx: 392, cy: 166, r: 13, fill: 'var(--fix)',    text: 'Broken #anchors (23 pgs)',       tx: 392, ty: 195, anchor: 'middle', target: 'dw15-sweep-anchor' },
+      { cx: 604, cy: 146, r: 12, fill: 'var(--warn)',   text: 'EB useNativeFonts (10 eds)',     tx: 623, ty: 151, anchor: 'start',  target: 'eb-font-matrix-section', openDetails: true },
+      { cx: 816, cy: 186, r: 10, fill: 'var(--warn)',   text: 'Target URI (3)',                 tx: 833, ty: 191, anchor: 'start',  target: 'live-finding-1', isDiff: true },
+      { cx: 152, cy: 222, r: 9.5, fill: 'var(--ok)',    text: 'EHS 8.0 / EB→DW 5.6 (404)',      tx: 169, ty: 227, anchor: 'start',  target: 'live-finding-9', isDiff: true },
+      { cx: 590, cy: 222, r: 10, fill: 'var(--warn)',   text: 'DW15 Get Config + Status',       tx: 607, ty: 227, anchor: 'start',  target: 'live-finding-4', isDiff: true }
     ];
 
     items.forEach(function (it) {
       var g = svgEl('g', { class: 'bubble-svg-node', tabindex: '0', role: 'button', 'aria-label': 'Jump to ' + it.text });
-      g.appendChild(svgEl('circle', { cx: it.cx, cy: it.cy, r: it.r, fill: it.fill, opacity: '0.88', stroke: 'var(--elevated)', 'stroke-width': 2 }));
-      g.appendChild(lbl(it.tx, it.ty, it.text, it.anchor, 'var(--ink)', 600, 12));
+      g.appendChild(svgEl('circle', { cx: it.cx, cy: it.cy, r: it.r, fill: it.fill, opacity: '0.9', stroke: 'var(--elevated)', 'stroke-width': 2 }));
+      g.appendChild(svgText(it.tx, it.ty, it.text, { anchor: it.anchor, size: 12.5, weight: 600, fill: 'var(--ink)' }));
       var go = function () {
         if (it.isDiff && liveDiffFilter !== 'all' && corpus) {
           liveDiffFilter = 'all';
@@ -885,9 +1112,9 @@
       ),
       el('div', { className: 'bubble-svg-wrap' }, svg),
       el('div', { className: 'legend-inline' },
-        el('span', null, el('i', { className: 'ldot is-danger' }), 'P0 Merge / JS Crash'),
-        el('span', null, el('i', { className: 'ldot is-fix' }), 'Suggested Doc Fix / Writer PR'),
-        el('span', null, el('i', { className: 'ldot is-warn' }), 'Needs Eng Check (incl. EB useNativeFonts: 1 shared table across 10 editions)'),
+        el('span', null, el('i', { className: 'ldot is-danger' }), 'P0 Merge / JS Crash (180 pgs · 5,361m)'),
+        el('span', null, el('i', { className: 'ldot is-fix' }), 'Writer / SDK PR (70 EB re2x · 39 DW15 · 23 #anchors)'),
+        el('span', null, el('i', { className: 'ldot is-warn' }), 'Needs Eng Check (EB useNativeFonts · DW15 Get Config · Target URI)'),
         el('span', null, el('i', { className: 'ldot is-ok' }), 'Link & Banner Pinning')
       )
     );
@@ -909,13 +1136,16 @@
 
     var portalTableBody = el('tbody');
     getPortalRows().filter(function (r) { return r.conflictPages > 0; }).forEach(function (r) {
+      var impactPill = r.jsPages > 0
+        ? el('span', { className: 'pill is-danger', text: r.jsPages + ' mxJSON JS crashes' })
+        : (r.headPages > 0
+          ? el('span', { className: 'pill is-warn', text: r.headPages + ' <head> + HTML conflict' })
+          : el('span', { className: 'pill is-warn', text: 'HTML conflict' }));
       portalTableBody.appendChild(el('tr', null,
         el('td', { className: 'td-title', text: r.product }),
-        el('td', { className: 'mono', text: r.conflictPages + (r.lowerBound ? '+' : '') }),
-        el('td', { className: 'mono', text: r.markers.toLocaleString() + (r.lowerBound ? '+' : '') }),
-        el('td', null, r.jsPages > 0
-          ? el('span', { className: 'pill is-danger', text: r.jsPages + ' mxJSON JS crashes' })
-          : el('span', { className: 'pill is-warn', text: 'HTML / head conflict' })),
+        el('td', { className: 'mono', text: String(r.conflictPages) }),
+        el('td', { className: 'mono', text: r.markers.toLocaleString() }),
+        el('td', null, impactPill),
         el('td', null, isSafeUrl(r.url) ? el('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', text: 'Verify ↗' }) : '—')
       ));
     });
@@ -924,16 +1154,16 @@
       el('section', { className: 'gate-banner', id: 'gate-banner-anchor', 'aria-labelledby': 'gate-banner-title' },
         el('div', null,
           el('h3', { id: 'gate-banner-title', text: '1-Step P0 Fix: Block merge markers & broken inline JS in CI' }),
-          el('p', { text: '14 live portals (180+ pages, 5,361+ raw markers) collide a 2022–23 branch (HEAD) with 2026 commit 02dae315. 103 of 157 tracked pages throw a runtime SyntaxError inside var mxJSON — breaking SmartDocs filtering.' }),
+          el('p', { text: '14 complete portals (180 exact /latest/+root pages, 5,361 raw markers; 185p / 5,384m incl. 5 linked /oemconfig/11-5/* pages; 0 fixed since Dec 25) collide 2022–23 HEAD with commit 02dae315. 103/180 pages crash inline var mxJSON (1,661 markers), 19 break HTML tables (221 markers), and 13 corrupt <head> across 7 portals.' }),
           el('div', { className: 'diff-meta-row' }, copyBtn),
           el('details', { className: 'research-detail' },
-            el('summary', null, el('span', { className: 'summary-title', text: 'View publish-gate script & 14-portal table' })),
+            el('summary', null, el('span', { className: 'summary-title', text: 'View publish-gate script & complete 14-portal table' })),
             el('pre', { className: 'ci-gate-code', text: ciCmd }),
             el('div', { className: 'table-wrap' },
               el('table', { className: 'editorial-table' },
                 el('thead', null, el('tr', null,
-                  el('th', { text: 'Portal' }),
-                  el('th', { text: 'Conflict pgs' }),
+                  el('th', { text: 'Portal (100% crawled)' }),
+                  el('th', { text: 'Exact pgs' }),
                   el('th', { text: 'Markers' }),
                   el('th', { text: 'Impact' }),
                   el('th', { text: 'Source' })
@@ -944,14 +1174,14 @@
           )
         ),
         el('div', null,
-          el('h3', { text: 'Live SEO, Crawl & 404 Governance Gaps (New)' }),
+          el('h3', { text: 'Live SEO, Crawl, 404 & EOL Hygiene Sweep' }),
           el('ul', { className: 'seo-list' },
             el('li', null, el('strong', { text: 'robots.txt staging leak: ' }), 'points Sitemap to ', el('code', { text: 'zebra-stage.github.io' }), '.'),
             el('li', null, el('strong', { text: 'sitemap.xml blind spot: ' }), 'covers 4/46 portals & indexes ', el('code', { text: '/test.html' }), ' ("utiltiescomp").'),
-            el('li', null, el('strong', { text: 'Wrong title tag: ' }), el('code', { text: '/lifeguard/' }), ' renders "Zebra Data Service".'),
-            el('li', null, el('strong', { text: '22 live 404s: ' }), 'incl. EB samples, OEMConfig mc/https, 6 ZebraDNA routes.'),
-            el('li', null, el('strong', { text: 'MX skew: ' }), 'overview lists MX 16.0; compatibility stops at 15.4.'),
-            el('li', null, el('strong', { text: 'EB → DW 5.6: ' }), 'Enterprise Browser latest still links to 2016 DataWedge 5.6.')
+            el('li', null, el('strong', { text: '104 unique live 404s: ' }), '59 in ', el('code', { text: 'dcs/rfid' }), ' (1,176 checked) + 28 nav/utility + 17 other crawl 404s = 104 (incl. both EB→DW 5.6 links).'),
+            el('li', null, el('strong', { text: '70 EB re2x casing bugs: ' }), '50 ButtonBar + 1 Layout + 19 non-ButtonBar modules (AudioCapture, keyCapture, RawSensor).'),
+            el('li', null, el('strong', { text: 'EMDK 15.2 EOL setup: ' }), 'tutorial still uses ', el('code', { text: 'jcenter()' }), '; setup lists Win 7, macOS 10.10.5 Yosemite & AS 2.2.'),
+            el('li', null, el('strong', { text: 'Wrong titles & skew: ' }), el('code', { text: '/lifeguard/' }), ' says "Zebra Data Service"; iOS RFID says "Android"; MX 16.0 ≠ 15.4 matrix.')
           )
         )
       )
@@ -1125,7 +1355,7 @@
     });
   }
 
-  // ==================== Tab 3: Linear 1-Row Triage + Strictly Reconciled Bars ====================
+  // ==================== Tab 3: Dual-Scale 599 MC SW / Core 54 Panorama + Linear Triage ====================
   function normalizeCensusRow(r) {
     var ed = r.editionStated ? String(r.editionStated) : 'Unspecified';
     var fam = r.productFamily || 'Out of Scope';
@@ -1345,6 +1575,54 @@
     }
   }
 
+  function buildDualScalePanorama(isCore54, isCur225, isAll682, scopeSeg) {
+    var mc599Mount = el('div');
+    renderProductVolumeBars(censusSummary, mc599Mount);
+
+    var coreBar = makeSvgStackedBar([
+      { val: 31, fill: 'var(--fix)' },
+      { val: 14, fill: 'var(--ok)' },
+      { val: 8, fill: 'var(--warn)' },
+      { val: 1, fill: 'var(--neutral-ink)' }
+    ], 54, 16, 'hbar-track is-lg');
+
+    return el('section', { className: 'tab3-panorama', id: 'tab3-panorama', 'aria-label': 'Dual-scale corpus panorama' },
+      el('div', { className: 'panorama-top' },
+        el('div', null,
+          el('h2', { text: 'Dual-Scale Corpus Panorama · Full 599 MC SW (682) + Core 54' })
+        ),
+        scopeSeg
+      ),
+      el('div', { className: 'panorama-grid' },
+        el('div', { className: 'panorama-col' },
+          el('div', { className: 'panorama-col-head' },
+            el('h3', { text: 'Full 599 MC SW by Product (682 Screened)' }),
+            el('span', { className: 'panorama-col-stat', text: '338/599 (56.4%) omit OS/SDK' })
+          ),
+          mc599Mount,
+          el('div', { className: 'legend-inline' },
+            el('span', null, el('i', { className: 'ldot is-fix' }), 'Details stated (261)'),
+            el('span', null, el('i', { className: 'ldot is-warn' }), 'Missing OS/device/SDK (338 · 56.4%)')
+          )
+        ),
+        el('div', { className: 'panorama-col is-core' },
+          el('div', { className: 'panorama-col-head' },
+            el('h3', { text: 'Core 54 Deep-Reviewed Diffs' }),
+            el('span', { className: 'panorama-col-stat', text: '31 + 14 + 8 + 1 = 54' })
+          ),
+          coreBar,
+          el('div', { className: 'panorama-kpi-strip' },
+            el('div', { className: 'panorama-kpi is-fix' }, el('strong', { text: '31' }), el('span', { text: 'Doc fix' })),
+            el('div', { className: 'panorama-kpi is-ok' }, el('strong', { text: '14' }), el('span', { text: 'Already clear' })),
+            el('div', { className: 'panorama-kpi is-warn' }, el('strong', { text: '8' }), el('span', { text: 'Needs info' })),
+            el('div', { className: 'panorama-kpi is-neutral' }, el('strong', { text: '1' }), el('span', { text: 'Audit note' }))
+          ),
+          el('p', { className: 'muted-note', text: 'Reconciliation: 599 confirmed MC SW (54 deep + 545 AI-screened) + 50 out-of-scope + 33 RFID excluded controls = 682 screened threads. Zero URLs double-counted.' })
+        )
+      )
+    );
+  }
+
   function renderExplorer() {
     var corpus = currentCorpus;
     var root = document.getElementById('explorer-root');
@@ -1359,11 +1637,11 @@
       var isCur225 = !isAll682 && !!explorerState.cohorts.pilot50;
       var isCore54 = !isAll682 && !isCur225;
 
-      var scopeSeg = el('div', { className: 'seg-group', role: 'group', 'aria-label': 'Thread scope' });
+      var scopeSeg = el('div', { className: 'seg-group', role: 'group', 'aria-label': 'Thread scope switch' });
       [
-        { lbl: 'Core 54', active: isCore54, fn: function () { explorerState.cohorts = { core54: true, pilot50: false, title107: false, targeted7: false, harness9: false, aiCensus: false, historicalSO: false }; explorerState.cardsLimit = 18; renderExplorer(); } },
+        { lbl: 'Core 54 Deep Diffs', active: isCore54, fn: function () { explorerState.cohorts = { core54: true, pilot50: false, title107: false, targeted7: false, harness9: false, aiCensus: false, historicalSO: false }; explorerState.cardsLimit = 18; renderExplorer(); } },
         { lbl: '225 Curated', active: isCur225, fn: function () { explorerState.cohorts = { core54: true, pilot50: true, title107: true, targeted7: true, harness9: true, aiCensus: false, historicalSO: false }; explorerState.cardsLimit = 18; renderExplorer(); } },
-        { lbl: '682 All', active: isAll682, fn: function () {
+        { lbl: 'All 599 MC SW (682)', active: isAll682, fn: function () {
             explorerState.cohorts = { core54: true, pilot50: true, title107: true, targeted7: true, harness9: true, aiCensus: true, historicalSO: false };
             if (Array.isArray(censusRows)) renderExplorer();
             else { renderExplorer(); ensureCensusRows(renderExplorer); }
@@ -1374,7 +1652,10 @@
         scopeSeg.appendChild(b);
       });
 
-      var search = el('input', { type: 'search', className: 'filter-search', placeholder: 'Search questions or products…', 'aria-label': 'Search cases' });
+      // Upfront Dual-Scale Panorama (Full 599 MC SW / 682 + Core 54 side by side!)
+      root.appendChild(buildDualScalePanorama(isCore54, isCur225, isAll682, scopeSeg));
+
+      var search = el('input', { type: 'search', className: 'filter-search', placeholder: 'Search questions, products, or IDs…', 'aria-label': 'Search cases' });
       search.value = explorerState.query;
       var useUnified = !!explorerState.cohorts.aiCensus;
       var pSeen = Object.create(null), prods = [];
@@ -1419,12 +1700,12 @@
         )
       );
 
-      var exportBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'CSV' });
+      var exportBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Export CSV' });
       exportBtn.addEventListener('click', function () { exportFilteredCsv(getFilteredCases(corpus)); });
 
-      root.appendChild(el('div', { className: 'linear-bar' }, scopeSeg, search, prodSel, morePop, exportBtn));
+      root.appendChild(el('div', { className: 'linear-bar' }, search, prodSel, morePop, exportBtn));
 
-      // STRICT RECONCILIATION: count EVERY SINGLE row cleanly; NEVER merge candidate_edit (31) + draft_note_fix (1) = 32!
+      // Active Scope Reconciliation (strictly preserves candidate_edit: 31 separate from draft_note_fix: 1)
       var cntFix = 0, cntClear = 0, cntInfo = 0, cntNote = 0, cntExcl = 0;
       var prodMap = Object.create(null);
       scopeSubset.forEach(function (c) {
@@ -1441,7 +1722,6 @@
         prodMap[fam].total++;
       });
 
-      // Guarantee bar sum === scopeSubset.length STRICTLY (show ALL products — zero silent .slice(0,6)!)
       var allProds = Object.keys(prodMap).map(function (k) { return prodMap[k]; }).sort(function (a, b) { return b.total - a.total; });
       var prodSum = allProds.reduce(function (acc, p) { return acc + p.total; }, 0);
       var maxP = Math.max.apply(null, allProds.map(function (p) { return p.total; }).concat([1]));
@@ -1476,7 +1756,7 @@
 
       root.appendChild(el('div', { className: 'scope-breakdown-box' },
         el('div', { className: 'scope-head-row' },
-          el('strong', { text: 'Active Scope Breakdown (' + scopeSubset.length + ' threads · Click product to filter)' }),
+          el('strong', { text: 'Active Filter Slice (' + scopeSubset.length + ' threads · Click product to filter)' }),
           el('span', { className: 'scope-summary-line', text: summaryParts.join(' · ') })
         ),
         pList,
@@ -1592,17 +1872,17 @@
     if (!box || !sw) return;
     box.replaceChildren(
       el('div', { className: 'diff-meta-row' },
-        el('span', { className: 'pill is-ok', text: 'Recorded 20-case pilot (v1.0.0 · 8 rules → 10 in v1.1.0)' }),
+        el('span', { className: 'pill is-ok', text: 'Recorded 20-case pilot (v1.0.0 · upgraded to v1.2.0 w/ 10 rules + /swarm UI)' }),
         el('span', { className: 'pill is-neutral', text: 'Counted separately from the 682-thread audit' })
       ),
-      el('h3', { className: 'diff-card-title', text: 'Recorded 20-case pilot outcome & honest live limits' }),
+      el('h3', { className: 'diff-card-title', text: 'Recorded 20-case pilot outcome & v1.2.0 native /swarm replay graph' }),
       el('div', { className: 'swarm-stats' },
         el('div', { className: 'scope-stat is-fix' }, el('p', { className: 'n', text: '10' }), el('p', { className: 'lbl', text: 'Suggested fixes (' + (sw.verifiedDrafts || 9) + ' drafted)' })),
         el('div', { className: 'scope-stat is-ok' }, el('p', { className: 'n', text: String(sw.noChangeControls || 5) }), el('p', { className: 'lbl', text: 'Clear guides unchanged' })),
         el('div', { className: 'scope-stat is-warn' }, el('p', { className: 'n', text: String(sw.needsDeviceInfo || 3) }), el('p', { className: 'lbl', text: 'Held for device info' })),
         el('div', { className: 'scope-stat is-danger' }, el('p', { className: 'n', text: String(sw.timedOutRetry || 2) }), el('p', { className: 'lbl', text: 'Timed out for retry' }))
       ),
-      el('p', { className: 'muted-note', text: 'Honest live test note: Zero-key Quick Guide Check finishes in <560 ms with 0 false positives. Multi-agent Swarm runs are token-heavy (~7.5M tokens recorded for 20 cases); use Quick Guide Check first for day-to-day PR reviews.' })
+      el('p', { className: 'muted-note', text: 'Honest live test note: Zero-key Quick Guide Check finishes in <560 ms with 0 false positives across 10 offline checks. Multi-agent Swarm runs are token-heavy (~7.5M tokens recorded for 20 cases); v1.2.0 adds a 1:1 Google Native /swarm replay graph so every agent span and board handoff is inspectable locally.' })
     );
   }
 
@@ -1632,6 +1912,7 @@
     setTxt('subtab-glossary-count', 'Terminology (' + (t.vocabGlossary || 24) + ')');
 
     renderPortalHealthBars();
+    renderOutcomeFlowSankey();
     renderMicroDemos();
     renderSystemicCards();
     renderCore54Bars(corpus);
@@ -1642,13 +1923,15 @@
     renderLiveDiffs(corpus);
     renderExplorer();
     renderExtensionSwarm(corpus);
-    populatePdfSummary(corpus);
+    populatePdfSummary();
 
     var skyRoot = document.getElementById('sky');
     if (skyRoot && window.ZebraKnowledgeUniverse) {
       universeApi = window.ZebraKnowledgeUniverse.mount({
         root: skyRoot,
         corpus: corpus,
+        liveBrowse: liveBrowse,
+        censusSummary: censusSummary,
         onJumpToDiff: jumpToDiff,
         onOpenLightbox: openLightbox,
         onCopyReply: function (c) { copyText(humanizeReplyDraft(c), 'Draft reply copied'); },
@@ -1668,6 +1951,7 @@
   }
 
   function boot() {
+    initEmbedMode();
     initTheme();
     initTabKeyboard();
     initModals();

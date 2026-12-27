@@ -306,7 +306,7 @@ test('v1.0.1 P1-4, P1-8, P1-11, P2-1, P2-5 & recorded summary consistency', () =
 
   const rec = cloneRecordedSwarmBundle();
   assert.equal(/5 need info/i.test(JSON.stringify(rec)), false, 'No stale 5 need info in recorded bundle');
-  assert.equal(STUDIO_VERSION, '1.1.0');
+  assert.equal(STUDIO_VERSION, '1.2.0');
 });
 
 test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflicts (checksRun===9, dedicated ruleId), Members Simple View scrubs action=/reason=, and Settings deduplicates check button', async () => {

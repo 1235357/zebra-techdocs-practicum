@@ -2455,6 +2455,7 @@ export function createHarnessOrchestrator({
                 explicitConsent,
                 autoScoutTechDocs,
                 allowRepeatRuns,
+                fastHybrid: !usingExplicitFactory,
                 hookConfig: normalizeHookConfig(hookConfig || {}),
                 providerConfig: validatedProvider,
                 apiKey,

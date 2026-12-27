@@ -71,13 +71,13 @@ test('v1.0.0 tokens/sunlit-paper.json ships Wave-12 light + forest + optional da
   const { light, forest, dark } = doc.theme || {};
   assert.ok(light && forest && dark, 'Must define theme.light, theme.forest, and theme.dark');
 
-  // Canonical Wave-12 Light (Qingzhi 2.0)
-  assert.equal(light.sheet.$value, '#fbfaf8');
-  assert.equal(light.elevated.$value, '#fffefa');
-  assert.equal(light.surface.$value, '#f5f4f1');
-  assert.equal(light.ink.$value, '#181715');
-  assert.equal(light.lineStrong.$value, '#aba9a4');
-  assert.equal(light.lineUi.$value, '#85827c');
+  // Canonical Sunlit Paper 2.0 Voice B Light
+  assert.equal(light.sheet.$value, '#fafaf8');
+  assert.equal(light.elevated.$value, '#fdfdfb');
+  assert.equal(light.surface.$value, '#f3f3ef');
+  assert.equal(light.ink.$value, '#121417');
+  assert.equal(light.lineStrong.$value, '#9e9e96');
+  assert.equal(light.lineUi.$value, '#7d7e78');
   assert.equal(light.accent.$value, '#002fa7');
 
   // Canonical Wave-12 Forest Ink
@@ -89,12 +89,12 @@ test('v1.0.0 tokens/sunlit-paper.json ships Wave-12 light + forest + optional da
   assert.equal(forest.lineUi.$value, '#6e7f72');
   assert.equal(forest.accent.$value, '#1d3b2a');
 
-  // Optional Midnight Ink 2.0 preserved
-  assert.equal(dark.sheet.$value, '#100f0d');
-  assert.equal(dark.elevated.$value, '#161513');
-  assert.equal(dark.ink.$value, '#f4f3ef');
-  assert.equal(dark.lineStrong.$value, '#4a4842');
-  assert.equal(dark.lineUi.$value, '#7d7a73');
+  // Optional Midnight Ink 2.0 Voice B preserved
+  assert.equal(dark.sheet.$value, '#121417');
+  assert.equal(dark.elevated.$value, '#181b20');
+  assert.equal(dark.ink.$value, '#eceae4');
+  assert.equal(dark.lineStrong.$value, '#616977');
+  assert.equal(dark.lineUi.$value, '#828a99');
 
   for (const [modeName, pal, fgKeys] of [
     ['light', light, ['ink', 'body', 'muted', 'accent', 'ok', 'danger', 'warn', 'neutral', 'prussian', 'blueprint', 'plum']],

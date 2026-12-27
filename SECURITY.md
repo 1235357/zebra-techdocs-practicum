@@ -4,13 +4,13 @@
 
 | Component | Version | Security Support |
 |---|---|---|
-| Browser-Native Zebra TechDocs Assistant (`browser-harness/`) | `v1.1.x` | Active |
+| Browser-Native Zebra TechDocs Assistant (`browser-harness/`) | `v1.2.x` | Active |
 | Live Vercel Client Report Portal (`research-platform/`) | `main` (Dec 27, 2026) | Active |
 | Earlier Practicum Prototypes (`demo/`, `prototype/`) | Archived | Historical Reference Only |
 
 ---
 
-## Built-In Security & Privacy Guarantees (`v1.1.0`)
+## Built-In Security & Privacy Guarantees (`v1.2.0`)
 
 1. **Zero Backend Server & Zero External Database:** All captured public documentation snapshots, version audits, and run checkpoints live exclusively in browser-local Chrome `IndexedDB` and `chrome.storage`.
 2. **RAM-Only API Key Isolation:** Optional user-supplied Google Gemini or OpenAI API keys are stored strictly in volatile `chrome.storage.session`, transmitted directly from the user's browser over HTTPS to the chosen endpoint, never written to `IndexedDB` or exported files, and cleared automatically when Chrome closes.
@@ -25,6 +25,6 @@
 Please **do not** open a public GitHub issue with sensitive details, API keys, or private customer data.
 
 Report security concerns directly to the maintainer:
-- **Email:** `zhentongye2028@u.northwestern.edu`
+- **Email:** `zye1235357@gmail.com`
 
 Include the affected component/version, minimal reproduction steps using synthetic inputs, and expected vs. observed behavior.

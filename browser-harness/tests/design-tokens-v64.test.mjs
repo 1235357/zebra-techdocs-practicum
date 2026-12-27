@@ -142,15 +142,15 @@ test('v1.0.0 tokens/sunlit-paper.json is canonical Variant A with WCAG AA & 1.4.
   const dark = doc.theme?.dark;
   assert.ok(light && dark, 'Must define theme.light and theme.dark');
 
-  // Assert exact Variant A (not cool-neutral Variant B #fafaf8 / #121417)
-  assert.equal(light.sheet.$value, '#fbfaf8');
-  assert.equal(light.elevated.$value, '#fffefa');
-  assert.equal(light.surface.$value, '#f5f4f1');
-  assert.equal(light.surface2.$value, '#ecebe7');
-  assert.equal(light.ink.$value, '#181715');
-  assert.equal(light.body.$value, '#2b2926');
-  assert.equal(light.muted.$value, '#585653');
-  assert.equal(light.lineUi.$value, '#85827c');
+  // Assert exact Sunlit Paper 2.0 Voice B tokens
+  assert.equal(light.sheet.$value, '#fafaf8');
+  assert.equal(light.elevated.$value, '#fdfdfb');
+  assert.equal(light.surface.$value, '#f3f3ef');
+  assert.equal(light.surface2.$value, '#ecece6');
+  assert.equal(light.ink.$value, '#121417');
+  assert.equal(light.body.$value, '#252830');
+  assert.equal(light.muted.$value, '#555b68');
+  assert.equal(light.lineUi.$value, '#7d7e78');
   assert.equal(light.accent.$value, '#002fa7');
   assert.equal(light.accentSoft.$value, '#ebf0fc');
   assert.equal(light.ok.$value, '#155e4a');
@@ -162,14 +162,14 @@ test('v1.0.0 tokens/sunlit-paper.json is canonical Variant A with WCAG AA & 1.4.
   assert.equal(light.plum.$value, '#4e4480');
   assert.equal(light.plumSoft.$value, '#efedf7');
 
-  assert.equal(dark.sheet.$value, '#100f0d');
-  assert.equal(dark.elevated.$value, '#161513');
-  assert.equal(dark.surface.$value, '#161513');
-  assert.equal(dark.surface2.$value, '#1f1e1b');
-  assert.equal(dark.ink.$value, '#f4f3ef');
-  assert.equal(dark.body.$value, '#e2e0da');
-  assert.equal(dark.muted.$value, '#b9b7b2');
-  assert.equal(dark.lineUi.$value, '#7d7a73');
+  assert.equal(dark.sheet.$value, '#121417');
+  assert.equal(dark.elevated.$value, '#181b20');
+  assert.equal(dark.surface.$value, '#181b20');
+  assert.equal(dark.surface2.$value, '#1f242c');
+  assert.equal(dark.ink.$value, '#eceae4');
+  assert.equal(dark.body.$value, '#d5d7dd');
+  assert.equal(dark.muted.$value, '#9ca3b0');
+  assert.equal(dark.lineUi.$value, '#828a99');
   assert.equal(dark.accent.$value, '#8ab0ff');
   assert.equal(dark.accentSoft.$value, '#212b3d');
   assert.equal(dark.ok.$value, '#6fc7ae');

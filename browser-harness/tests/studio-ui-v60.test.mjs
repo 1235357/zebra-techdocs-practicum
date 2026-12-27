@@ -510,7 +510,7 @@ function createNoopCtx17() {
 // ---------- v0.60/v0.61/v0.62 Compatibility Tests ----------
 
 test('v1.0.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm files + version parity markers', async () => {
-  assert.equal(STUDIO_VERSION, '1.1.0');
+  assert.equal(STUDIO_VERSION, '1.2.0');
   const files = [
     'harness.html',
     'console-ui.mjs',
@@ -529,9 +529,9 @@ test('v1.0.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm
   const contents = await Promise.all(files.map((f) => fs.readFile(path.join(extDir, f), 'utf8')));
   const byFile = Object.fromEntries(files.map((f, i) => [f, contents[i]]));
 
-  assert.ok(byFile['harness.html'].includes('v1.1.0'));
-  assert.ok(byFile['universe-canvas.mjs'].includes('v1.1.0'));
-  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '1.1.0'"));
+  assert.ok(byFile['harness.html'].includes('v1.2.0'));
+  assert.ok(byFile['universe-canvas.mjs'].includes('v1.2.0'));
+  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '1.2.0'"));
 
   const renderedHtml = byFile['harness.html']
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -744,11 +744,12 @@ test('v1.0.0: Empty Executive Brief CTA, 3-item takeaways, 4-card lead order, no
     assert.equal(host.querySelectorAll('.exec-hairline-cell')[3].querySelector('.exec-hairline-num').textContent, '1');
     assert.equal(host.querySelectorAll('button').length, 4, 'Must render 4 clickable phrasing-only KPI buttons');
 
-    // Audit fixture shows non-contradictory 1 / 9 READY REPLIES at lead card index 2
+    // Audit fixture (0 COMPLETE + 1 PARTIAL) shows non-contradictory 0 / 9 + "+ 1 partial cited" matching takeaway subtitle
     const auditRun = JSON.parse(await fs.readFile(auditFixturePath, 'utf8'));
     const auditVm = renderExecutiveBriefDom(host, auditRun, { doc });
     assert.equal(auditVm.readyReplyCount, 1);
-    assert.equal(host.querySelectorAll('.exec-hairline-cell')[2].querySelector('.exec-hairline-num').textContent, '1 / 9');
+    assert.equal(host.querySelectorAll('.exec-hairline-cell')[2].querySelector('.exec-hairline-num').textContent, '0 / 9');
+    assert.ok(host.querySelectorAll('.exec-hairline-cell')[2].textContent.includes('+ 1 partial cited'));
 
     // Merged duplicate claim text + 3-claim upfront + .more-quotes-details
     const multiClaimRun = {

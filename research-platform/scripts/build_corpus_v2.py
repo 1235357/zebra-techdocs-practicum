@@ -26,8 +26,10 @@ GENERATED_DATE_CST = "2026-12-27"
 SNAPSHOT_DATE = "2026-10-26"
 LINK_CHECK_DATE = "2026-12-11"
 LIVE_DEEP_AUDIT_DATE = "2026-12-27"
-EXTENSION_VERSION = "1.1.0"
+EXTENSION_VERSION = "1.2.0"
 EXTENSION_CHECKS = 10
+CWS_ITEM_ID = "fkjggallnfglobmgnmcjhhpbabpcdnbp"
+CWS_STATUS = "Pending review (v1.1.0 submitted); v1.2.0 offline package available"
 ARCHIVE_BASE_URL = "https://1235357.github.io/zebra-public-site-archive"
 
 FORBIDDEN_DEV_TOKENS = (
@@ -1134,7 +1136,10 @@ def build_storylines() -> list[dict[str, Any]]:
 def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any]) -> list[dict[str, Any]]:
     mc = live_browse["liveMergeConflicts"]
     ctx = mc["htmlContextBreakdown157"]
+    ctx_all = mc.get("htmlContextBreakdownAll180") or ctx
+    oem115 = mc.get("oemconfigLinked115") or {"pages": 0, "rawMarkers": 0}
     api = live_browse["liveApiAndPrereqSweep"]
+    ee = live_browse.get("ebAndEmdkLiveSweep") or {}
     seo = live_browse["seoAndCrawlGovernance"]
     pulse = live_browse["postOct26ForumPulse"]
     mat = census["productPatternMatrix"]
@@ -1145,6 +1150,15 @@ def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any])
     miss_n = mat["columnTotals"]["insufficient_info"]
     miss_pct = mat["columnPct"]["insufficient_info"]
     short_commit = mc["rootCauseCommit"][:8]
+    eb_js_tot = ee.get("ebJsCasingMismatchesTotal", 70)
+    eb_js_beyond = ee.get("ebJsCasingBeyondButtonBarCount", 20)
+    eb_emdk_ba = (
+        ee.get("ebApiBrokenAnchorPagesCount", 2)
+        + ee.get("ebGuideBrokenAnchorPagesCount", 4)
+        + ee.get("emdkBrokenAnchorPagesCount", 1)
+    )
+    rfid_404 = seo.get("dcsRfid404Count", 59)
+    tot_404 = seo.get("totalUnique404sAcrossWave1Crawl", seo["live404UtilityNavRoutesCount"])
     return [
         {
             "id": "p1",
@@ -1152,19 +1166,27 @@ def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any])
             "title": "Branch Collision & JS SyntaxError",
             "owner": "CI / Publishing",
             "severity": "P0",
-            "headlineMetric": f"{mc['affectedProductsCount']} portals · {mc['totalConflictPages']}+ pages · {mc['totalRawMarkers']:,}+ markers · {ctx['mxjsonScriptPages']}/157 broken JS",
-            "summary": (
-                f"Two-era release-branch collision (2022–23 HEAD vs 2026 commit {short_commit}) across "
-                f"{mc['affectedProductsCount']} top-level TechDocs portals (incl. OEMConfig, previously misclassified clean). "
-                f"Breaks {ctx['mxjsonScriptPages']}/{ctx['totalPages']} ({ctx['mxjsonSharePct']}%) inline var mxJSON <script> blocks "
-                f"({ctx['mxjsonScriptMarkers']:,} markers, live JS SyntaxError), {ctx['tableConflictPages']} HTML tables "
-                f"({ctx['tableConflictMarkers']} markers), and 50/50 Enterprise Browser ButtonBar templates."
+            "headlineMetric": (
+                f"{mc['affectedProductsCount']} portals · {mc['totalConflictPages']} exact /latest/ pages "
+                f"({mc['totalRawMarkers']:,} markers) · {ctx_all['mxjsonScriptPages']}/{mc['totalConflictPages']} broken JS · {eb_js_tot} EB casing"
             ),
-            "fix": "Resolve commit 02dae315 once, add an automated CI publish gate blocking conflict markers and invalid inline JS, and lowercase buttonBarN in the generator.",
+            "summary": (
+                f"Two-era release-branch collision (2022–23 HEAD vs 2026 commit {short_commit}) across all "
+                f"{mc['affectedProductsCount']} infected portals — now 100% crawled including full dcs/rfid "
+                f"({mc.get('dcsRfidPagesChecked', 1176):,} URLs, 0 queued = 3p/13m), plus {oem115['pages']} linked "
+                f"/oemconfig/11-5/* pages ({oem115['rawMarkers']} extra markers). Breaks {ctx_all['mxjsonScriptPages']}/{mc['totalConflictPages']} "
+                f"({ctx_all['mxjsonSharePct']}%; {ctx['mxjsonScriptPages']}/157 core) inline var mxJSON <script> blocks "
+                f"({ctx_all['mxjsonScriptMarkers']:,} markers, live JS SyntaxError), {ctx_all['tableConflictPages']} HTML tables "
+                f"({ctx_all['tableConflictMarkers']} markers), {ctx_all['headConflictPages']} <head> sections "
+                f"({ctx_all['headConflictMarkers']} markers), and {eb_js_tot} Enterprise Browser re2x JS casing templates "
+                f"(50 ButtonBar1..50 + ButtonBarLayout + {eb_js_beyond - 1} other re2x modules)."
+            ),
+            "fix": "Resolve commit 02dae315 once, add an automated CI publish gate blocking conflict markers and invalid inline JS, and fix JS object casing across all 70 EB re2x templates.",
             "evidenceUrls": [
                 "https://techdocs.zebra.com/stagenow/latest/csp/file/",
                 "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/",
                 "https://techdocs.zebra.com/oemconfig/latest/",
+                "https://techdocs.zebra.com/enterprise-browser/latest/api/re2x/AudioCapture/",
             ],
         },
         {
@@ -1173,19 +1195,23 @@ def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any])
             "title": "API-Index-to-Sample Propagation Drift",
             "owner": "SDK / API",
             "severity": "P0",
-            "headlineMetric": f"0/{api['sendBroadcastOnlyPagesNoWarning']} DW15 samples warn sendOrderedBroadcast · {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} broken #example",
+            "headlineMetric": (
+                f"0/{api['sendBroadcastOnlyPagesNoWarning']} DW15 ordered · {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} #example · "
+                f"{eb_js_tot} EB re2x casing · {eb_emdk_ba} EB/EMDK anchors"
+            ),
             "summary": (
                 f"Across all {api['dataWedge15ApiPagesChecked']} unique DataWedge 15.0 API URLs (not 42), the /api/ index warns Android 14 "
                 f"delays sendBroadcast() and recommends sendOrderedBroadcast(), yet 0/{api['sendBroadcastOnlyPagesNoWarning']} code-bearing "
                 f"individual pages carry that warning. {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} (39.0%) link "
                 f"href=\"#example\" instead of id=\"examplecode\"; 2 copy active-profile prose (getscannerstatus, setignoredisabledprofiles); "
-                f"4 contradict return types; getconfig ships //TODO; importconfig omits Scoped Storage."
+                f"4 contradict return types; getconfig ships //TODO; importconfig omits Scoped Storage. Wave 1 EB/EMDK sweeps also caught "
+                f"{eb_js_beyond} more re2x JS casing mismatches beyond ButtonBar1..50 and {eb_emdk_ba} EB/EMDK pages with broken internal #anchors."
             ),
-            "fix": "Single-source API samples from runtime contracts, propagate Android 14+ advisories into every snippet, and add a CI anchor validator.",
+            "fix": "Single-source API samples from runtime contracts, propagate Android 14+ advisories into every snippet, align JS object casing across all 70 EB re2x pages, and add a CI anchor validator.",
             "evidenceUrls": [
                 "https://techdocs.zebra.com/datawedge/15-0/guide/api/",
                 "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
-                "https://techdocs.zebra.com/datawedge/15-0/guide/api/setignoredisabledprofiles/",
+                "https://techdocs.zebra.com/enterprise-browser/latest/api/Intent/",
             ],
         },
         {
@@ -1208,17 +1234,18 @@ def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any])
             "title": "Rolling /latest/ & Lifecycle Drift",
             "owner": "Release Ops",
             "severity": "P1",
-            "headlineMetric": f"14/54 Core 54 · {scope_n}/{n_in} ({mat['columnPct']['scope']}%) · 4 cross-portal skews",
+            "headlineMetric": f"14/54 Core 54 · {scope_n}/{n_in} ({mat['columnPct']['scope']}%) · EB→DW 5.6 (404) · EMDK→7.3/11.0/13.0",
             "summary": (
-                "Rolling /latest/ pointers split across release eras: OEMConfig /latest/ (11.5 vs 11.9) vs /about/ (15.4); "
+                "Rolling /latest/ pointers split across release eras: OEMConfig /latest/ (11.5 vs 11.9, linking 5 infected /11-5/* pages) vs /about/ (15.4); "
                 "EMDK-MAUI /latest/ (9.0, ©2024) vs /guide/about/ (11.2, ©2026); MX /overview/ (16.0) vs /compatibility/ (15.4, /mx/16-0/ 404); "
-                "EB latest links to 2016 /datawedge/5-6/; EMDK-Android 15.2 body still cites JCenter below a deprecation banner."
+                "EB latest /featuredemo/ & /guide/datawedge/ link to 2016 /datawedge/5-6/ URLs that return HTTP 404; EMDK-Android /latest/ links to HTTP 404 /7-3/guide/about/, "
+                "10 /13-0/* URLs, and 66 /11-0/ sample links; tutBasicScanningAPI still links /6-10/api and instructs jcenter()."
             ),
-            "fix": "Enforce atomic /latest/ flips, pin cross-product links to explicit supported editions, and add 'Applies to' scope headers.",
+            "fix": "Enforce atomic /latest/ flips, pin cross-product links to live supported editions, remove HTTP 404 DW 5.6 / EMDK 7.3 links, and retire JCenter body prose.",
             "evidenceUrls": [
                 "https://techdocs.zebra.com/oemconfig/latest/about/",
-                "https://techdocs.zebra.com/mx/compatibility/",
                 "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/",
+                "https://techdocs.zebra.com/emdk-for-android/15-2/tutorial/tutBasicScanningAPI/",
             ],
         },
         {
@@ -1227,12 +1254,16 @@ def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any])
             "title": "Multi-Tool Prerequisite Splits",
             "owner": "Workflow UX",
             "severity": "P1",
-            "headlineMetric": f"11/54 Core 54 · {find_n}/{n_in} ({mat['columnPct']['findability']}%) screened MC SW",
-            "summary": "Setup steps scatter across StageNow, MX, EMDK, and DataWedge with missing same-version links; EMDK-MAUI 11.2 /guide/nuget/ still lists Windows 7 and VS 2017/2019.",
-            "fix": "Place a one-line 'Before running this code' prerequisite link next to copy-paste snippets and prune EOL OS/IDE lists.",
+            "headlineMetric": f"11/54 Core 54 · {find_n}/{n_in} ({mat['columnPct']['findability']}%) · Win7 / Yosemite / AS 2.2 / jcenter()",
+            "summary": (
+                "Setup steps scatter across StageNow, MX, EMDK, and DataWedge with missing same-version links; "
+                "EMDK-MAUI 11.2 /guide/nuget/ still lists Windows 7 and VS 2017/2019, while EMDK-Android /latest/guide/setup/ "
+                "still lists Windows 7, macOS 10.10.5 Yosemite, and Android Studio 2.2 (with broken #installemdkplugin)."
+            ),
+            "fix": "Place a one-line 'Before running this code' prerequisite link next to copy-paste snippets and prune EOL OS/IDE/repository lists.",
             "evidenceUrls": [
                 "https://techdocs.zebra.com/emdk-for-xamarin/11-2/guide/nuget/",
-                "https://techdocs.zebra.com/oeminfo/consume/",
+                "https://techdocs.zebra.com/emdk-for-android/latest/guide/setup/",
             ],
         },
         {
@@ -1258,12 +1289,13 @@ def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any])
             "title": "Search, Crawl & Portal-Index Governance",
             "owner": "Web / SEO",
             "severity": "P2",
-            "headlineMetric": f"sitemap {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals · {seo['live404UtilityNavRoutesCount']} live 404s · staging robots.txt",
+            "headlineMetric": f"sitemap {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals · {tot_404} live 404s ({rfid_404} dcs/rfid) · staging robots.txt",
             "summary": (
                 f"robots.txt declares Sitemap: {seo['robotsTxtSitemap']} (staging host via {seo['robotsTxtGenerator']}); "
                 f"sitemap.xml covers {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals ({seo['sitemapXmlTotalUrls']:,} URLs) "
                 f"while indexing /test.html ('{seo['testHtmlIndexed']['typo']}'); /lifeguard/ renders <title> '{seo['lifeguardWrongTitle']['title']}'; "
-                f"/zebradna/ carries wrong <meta title>; /news/ is frozen at ©{seo['newsFrozenCopyright']}; {seo['live404UtilityNavRoutesCount']} live 404 utility/nav routes."
+                f"/zebradna/ carries wrong <meta title>; iOS RFID page renders 'RFID SDK Manual for Android'; /news/ is frozen at ©{seo['newsFrozenCopyright']}; "
+                f"{tot_404} unique live 404 routes ({rfid_404} in completed dcs/rfid + {seo['live404UtilityNavRoutesCount']} highlighted utility/nav 404s)."
             ),
             "fix": "Generate robots.txt and sitemap.xml in CI from deployed routes, block staging hosts, validate unique <title> tags, and enforce zero internal 404s.",
             "evidenceUrls": [
@@ -1938,6 +1970,8 @@ def main() -> None:
         "liveDeepAuditDate": LIVE_DEEP_AUDIT_DATE,
         "extensionVersion": EXTENSION_VERSION,
         "extensionChecks": EXTENSION_CHECKS,
+        "cwsItemId": CWS_ITEM_ID,
+        "cwsStatus": CWS_STATUS,
         "archiveBaseUrl": ARCHIVE_BASE_URL,
         "totals": {
             "uniqueZebraUrls": unique_zebra_urls,
@@ -2044,8 +2078,10 @@ def main() -> None:
             "sourceRunId": "zebra-pilot-20case-v100",
             "extensionVersion": EXTENSION_VERSION,
             "extensionChecks": EXTENSION_CHECKS,
+            "cwsItemId": CWS_ITEM_ID,
+            "cwsStatus": CWS_STATUS,
             "sourceRunExtensionVersion": "v1.0.0",
-            "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, incl. broken #anchor & sendOrderedBroadcast).",
+            "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, now v1.2.0 offline package with native /swarm UI while v1.1.0 is pending CWS review).",
             "note": (
                 "Independent 20-question pilot run recorded in Zebra TechDocs Assistant v1.0.0 using a "
                 "local OpenAI-compatible model (counted separately from the 225-thread study above)."
@@ -2146,18 +2182,37 @@ def main() -> None:
                 "sweepWindowUtc": live_browse["sweepWindowUtc"],
                 "sourceFile": "/document-reader/live-browse-20261225.json",
                 "infectedPortals": live_browse["liveMergeConflicts"]["affectedProductsCount"],
+                "dcsRfidCrawlComplete": live_browse["liveMergeConflicts"].get("dcsRfidCrawlComplete", True),
+                "dcsRfidPagesChecked": live_browse["liveMergeConflicts"].get("dcsRfidPagesChecked", 1176),
+                "dcsRfidConflictPagesExact": live_browse["liveMergeConflicts"].get("dcsRfidConflictPagesExact", 3),
+                "dcsRfidRawMarkersExact": live_browse["liveMergeConflicts"].get("dcsRfidRawMarkersExact", 13),
+                "uniqueConflictPagesExact": live_browse["liveMergeConflicts"]["totalConflictPages"],
+                "rawHeadMarkersExact": live_browse["liveMergeConflicts"]["totalRawMarkers"],
                 "uniqueConflictPagesLowerBound": live_browse["liveMergeConflicts"]["totalConflictPages"],
                 "rawHeadMarkersLowerBound": live_browse["liveMergeConflicts"]["totalRawMarkers"],
+                "oemconfigLinked115Pages": (live_browse["liveMergeConflicts"].get("oemconfigLinked115") or {}).get("pages", 5),
+                "oemconfigLinked115Markers": (live_browse["liveMergeConflicts"].get("oemconfigLinked115") or {}).get("rawMarkers", 23),
                 "mxjsonBrokenScriptPagesIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["mxjsonScriptPages"],
                 "mxjsonScriptMarkersIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["mxjsonScriptMarkers"],
+                "mxjsonBrokenScriptPagesAll180": (live_browse["liveMergeConflicts"].get("htmlContextBreakdownAll180") or live_browse["liveMergeConflicts"]["htmlContextBreakdown157"])["mxjsonScriptPages"],
+                "mxjsonScriptMarkersAll180": (live_browse["liveMergeConflicts"].get("htmlContextBreakdownAll180") or live_browse["liveMergeConflicts"]["htmlContextBreakdown157"])["mxjsonScriptMarkers"],
+                "headConflictPagesAll180": (live_browse["liveMergeConflicts"].get("htmlContextBreakdownAll180") or {}).get("headConflictPages", 13),
                 "tableConflictPagesIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["tableConflictPages"],
                 "tableConflictMarkersIn157": live_browse["liveMergeConflicts"]["htmlContextBreakdown157"]["tableConflictMarkers"],
                 "dw15UniqueApiUrls": live_browse["liveApiAndPrereqSweep"]["dataWedge15ApiPagesChecked"],
                 "dw15SendBroadcastOnlyNoWarning": live_browse["liveApiAndPrereqSweep"]["sendBroadcastOnlyPagesNoWarning"],
                 "dw15BrokenExampleAnchors": live_browse["liveApiAndPrereqSweep"]["brokenExampleAnchorCount"],
+                "ebJsCasingMismatchesTotal": (live_browse.get("ebAndEmdkLiveSweep") or {}).get("ebJsCasingMismatchesTotal", 70),
+                "ebJsCasingBeyondButtonBarCount": (live_browse.get("ebAndEmdkLiveSweep") or {}).get("ebJsCasingBeyondButtonBarCount", 20),
+                "ebStaleDw56Links404Count": 2,
+                "ebBrokenInternalAnchorPages": live_browse["liveApiAndPrereqSweep"].get("ebBrokenInternalAnchorPages", 6),
+                "emdkBrokenInternalAnchorPages": live_browse["liveApiAndPrereqSweep"].get("emdkBrokenInternalAnchorPages", 1),
                 "live404UtilityNavRoutes": live_browse["seoAndCrawlGovernance"]["live404UtilityNavRoutesCount"],
+                "totalUnique404sAcrossWave1Crawl": live_browse["seoAndCrawlGovernance"].get("totalUnique404sAcrossWave1Crawl", 104),
                 "robotsTxtSitemapLeak": live_browse["seoAndCrawlGovernance"]["robotsTxtSitemap"],
                 "forumAutomatedStatus": live_browse["postOct26ForumPulse"]["automatedFetchStatus"],
+                "cwsItemId": CWS_ITEM_ID,
+                "cwsStatus": CWS_STATUS,
             },
             "linkHealthSummary": link_health_summary,
             "brokenDocs404": broken_404,
@@ -2185,6 +2240,8 @@ def main() -> None:
         "liveDeepAuditDate": LIVE_DEEP_AUDIT_DATE,
         "extensionVersion": EXTENSION_VERSION,
         "extensionChecks": EXTENSION_CHECKS,
+        "cwsItemId": CWS_ITEM_ID,
+        "cwsStatus": CWS_STATUS,
         "totals": corpus["totals"],
         "cohorts": corpus["cohorts"],
         "forumFootprint": corpus["forumFootprint"],

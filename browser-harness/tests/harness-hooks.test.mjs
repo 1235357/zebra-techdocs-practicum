@@ -17,7 +17,7 @@ import {
 import { buildHarnessEditorialHtmlReport } from '../extension/harness-exporter.mjs';
 
 test('Declarative hook registry exposes 9 hooks (3 locked safety, 6 configurable quality/telemetry) and locks safety guards', () => {
-  assert.equal(HOOK_CATALOG_VERSION, '1.1.0');
+  assert.equal(HOOK_CATALOG_VERSION, '1.2.0');
   assert.equal(HOOK_DEFINITIONS.length, 9);
 
   const locked = HOOK_DEFINITIONS.filter(h => h.locked);

@@ -1,34 +1,49 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-paper="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Privacy Policy — TechDocs Research Harness · Multi-Agent Audit</title>
+  <title>Privacy Policy — Zebra TechDocs Assistant (TechDocs Research Harness)</title>
+  <link rel="icon" type="image/svg+xml" href="/document-reader/favicon.svg">
   <link rel="stylesheet" href="/document-reader/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">Zebra documentation study</a>
-    <span class="independent">Independent project · Chrome Web Store Extension Privacy Policy</span>
+    <div class="topbar-brand">
+      <a class="topbar-home" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Zhentong (Tony) Ye</a>
+      <span class="topbar-sep" aria-hidden="true">/</span>
+      <a class="topbar-title" href="/">Zebra TechDocs Report</a>
+    </div>
+    <nav class="topbar-links" aria-label="Related pages">
+      <a href="/">← Live Report</a>
+      <a href="/document-reader/methods.html">Methods</a>
+      <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
+      <a class="topbar-portfolio" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a>
+    </nav>
   </header>
   <main>
     <p class="eyebrow">CHROME MANIFEST V3 EXTENSION · PRIVACY &amp; LIMITED USE DISCLOSURE</p>
-    <h1>Privacy Policy — TechDocs Research Harness · Multi-Agent Audit</h1>
-    <p class="scope"><strong>Effective Date:</strong> December 7, 2026 &nbsp;|&nbsp; <strong>Publisher Contact:</strong> zye1235357@gmail.com &nbsp;|&nbsp; <a href="/">← Back to Live Executive Report</a></p>
+    <h1>Privacy Policy — Zebra TechDocs Assistant (TechDocs Research Harness)</h1>
+    <p class="scope">
+      <strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp;
+      <strong>Chrome Web Store:</strong> <a href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer"><code>fkjggallnfglobmgnmcjhhpbabpcdnbp</code></a> (v1.1.0 Pending review; v1.2.0 offline package available) &nbsp;|&nbsp;
+      <strong>Publisher Contact:</strong> <code>zye1235357@gmail.com</code> &nbsp;|&nbsp;
+      <a href="/">← Back to Live Executive Report</a>
+    </p>
 
     <blockquote>
-      <strong>Non-Affiliation Notice:</strong> TechDocs Research Harness · Multi-Agent Audit is an independent academic research and technical documentation auditing extension. It is not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any third-party AI model provider.
+      <strong>Non-Affiliation Notice:</strong> Zebra TechDocs Assistant (TechDocs Research Harness) is an independent academic research and technical documentation auditing extension. It is not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any third-party AI model provider.
     </blockquote>
 
     <h2>1. Zero-Backend, 100% Local Browser Architecture</h2>
-    <p>This Chrome extension operates entirely inside your local Google Chrome browser using browser-native <code>IndexedDB</code> and <code>chrome.storage</code>. The publisher operates <strong>no backend servers, no analytics endpoints, no telemetry trackers, and no external databases</strong>.</p>
+    <p>This Chrome extension operates entirely inside your local browser profile using browser-native <code>IndexedDB</code> and <code>chrome.storage</code>. The publisher operates <strong>no backend servers, no analytics endpoints, no telemetry trackers, and no external databases</strong>. All 10 deterministic offline guide checks run locally with zero network requests and zero API keys.</p>
 
     <h2>2. Data Processed and Stored Locally</h2>
     <ul>
       <li><strong>Public Technical Documentation</strong> (<code>https://techdocs.zebra.com/*</code>): Fetched only when explicitly initiated by the user and stored locally in <code>IndexedDB</code> with SHA-256 content digests for verbatim quote verification.</li>
-      <li><strong>Public Developer Forum Author First Posts</strong> (<code>https://developer.zebra.com/*</code>): Only the original author's question post is extracted and stored locally; community reply threads are excluded.</li>
-      <li><strong>Research Runs &amp; Exports</strong>: Saved locally in <code>IndexedDB</code> so multi-agent runs can be paused, resumed, audited, and exported directly to Markdown (<code>.md</code>), CSV (<code>.csv</code>), Excel (<code>.xlsx</code>), or JSON (<code>.json</code>) on your computer.</li>
+      <li><strong>Public Developer Forum Author First Posts</strong> (<code>https://developer.zebra.com/*</code>): Only the original author&rsquo;s question post is extracted and stored locally when explicitly captured by the user; community reply threads are excluded.</li>
+      <li><strong>Research Runs &amp; Exports</strong>: Saved locally in <code>IndexedDB</code> so multi-agent runs and <code>/swarm</code> replay graphs can be paused, resumed, audited, and exported directly to Markdown (<code>.md</code>), CSV (<code>.csv</code>), Excel (<code>.xlsx</code>), or JSON (<code>.json</code>) on your computer.</li>
       <li><strong>Optional User API Keys (BYOK — RAM-Only)</strong>: Optional Google Gemini, OpenAI, or enterprise HTTPS API keys are stored strictly in volatile memory (<code>chrome.storage.session</code>), transmitted directly from your browser over HTTPS to your chosen provider, never written to <code>IndexedDB</code> or exported files, and automatically wiped when Chrome closes.</li>
     </ul>
 
@@ -39,13 +54,14 @@
     <ul>
       <li><code>activeTab</code> &amp; <code>scripting</code>: Used strictly when you click <em>Capture Forum Tab</em>, <em>Discover Links</em>, or <em>Capture TechDocs Tab</em> to read public HTML from an open tab without mutating the page.</li>
       <li><code>storage</code>: Stores non-sensitive endpoint preferences (<code>chrome.storage.local</code>) and volatile RAM-only session API keys (<code>chrome.storage.session</code>).</li>
-      <li><code>sidePanel</code>: Displays the research console inside Chrome's native Side Panel.</li>
+      <li><code>sidePanel</code>: Displays the research console inside Chrome&rsquo;s native Side Panel.</li>
+      <li><code>alarms</code>: Used strictly as a local Chrome Manifest V3 service-worker watchdog during active user-initiated multi-agent runs so long-running local orchestration is not silently dropped when Chrome suspends idle workers; cleared immediately when runs finish or pause, with <strong>zero notifications</strong> and <strong>zero background network calls</strong>.</li>
       <li><code>optional_host_permissions</code>: Dynamically requested via <code>chrome.permissions.request()</code> only for the specific HTTPS documentation, forum, or LLM API hosts you authorize.</li>
     </ul>
     <p>The extension complies strictly with the Chrome Web Store User Data Policy and Limited Use requirements. We never sell, rent, or transfer user data to third parties, never run ads or user profiling, and never collect browsing history outside the exact URLs or tabs you explicitly submit.</p>
 
     <h2>5. User Control, Deletion &amp; Contact</h2>
-    <p>Because all workspace records live exclusively inside your local Chrome profile, uninstalling the extension or clearing extension storage removes all local records permanently. For privacy inquiries, contact <code>zye1235357@gmail.com</code>.</p>
+    <p>Because all workspace records live exclusively inside your local Chrome profile, uninstalling the extension or clearing extension storage removes all local records permanently. For privacy inquiries or support, contact <code>zye1235357@gmail.com</code> or review the <a href="/">Zebra TechDocs Maintenance Report</a>.</p>
   </main>
 </body>
 </html>

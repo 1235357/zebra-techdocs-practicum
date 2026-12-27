@@ -1,18 +1,18 @@
-/* Zebra TechDocs Assistant v1.1.0 */
+/* Zebra TechDocs Assistant v1.2.0 */
 /* Swarm Workbench, Knowledge Universe, Display/Filters Popovers & Executive Brief Print Styles
- * Wave-12 Sunlit Paper / Forest Ink / optional Midnight Ink tokens.
+ * Sunlit Paper 2.0 Voice B / Forest Ink / optional Midnight Ink 2.0 tokens.
  * Unboxed flat-surface hierarchy: <= 15 literal `1px solid` rules, <= 2 scroll containers,
  * >= 0.78rem readability floor, zero inline styles, pure UTF-8 LF. */
 
 @layer components {
   :root {
-    --swarm-sheet: var(--sheet, var(--ground, #fbfaf8));
-    --swarm-elevated: var(--elevated, var(--paper, #fffefa));
-    --swarm-surface: var(--surface, var(--paper-2, #f5f4f1));
-    --swarm-surface-2: var(--surface-2, var(--paper-3, #ecebe7));
-    --swarm-line: var(--line, #d8d6d2);
-    --swarm-line-strong: var(--line-strong, #aba9a4);
-    --swarm-line-ui: var(--line-ui, #85827c);
+    --swarm-sheet: var(--sheet, var(--ground, #fafaf8));
+    --swarm-elevated: var(--elevated, var(--paper, #fdfdfb));
+    --swarm-surface: var(--surface, var(--paper-2, #f3f3ef));
+    --swarm-surface-2: var(--surface-2, var(--paper-3, #ecece6));
+    --swarm-line: var(--line, #d5d5ce);
+    --swarm-line-strong: var(--line-strong, #9e9e96);
+    --swarm-line-ui: var(--line-ui, #7d7e78);
     --swarm-brand: var(--brand, #002fa7);
     --swarm-brand-soft: var(--brand-soft, #ebf0fc);
     --nar-fix: #002fa7;
@@ -65,13 +65,13 @@
   }
 
   :root[data-scheme="dark"] {
-    --swarm-sheet: var(--sheet, var(--ground, #100f0d));
-    --swarm-elevated: var(--elevated, var(--paper, #161513));
-    --swarm-surface: var(--surface, var(--paper-2, #1f1e1b));
-    --swarm-surface-2: var(--surface-2, var(--paper-3, #282622));
-    --swarm-line: var(--line, #393833);
-    --swarm-line-strong: var(--line-strong, #4a4842);
-    --swarm-line-ui: var(--line-ui, #7d7a73);
+    --swarm-sheet: var(--sheet, var(--ground, #121417));
+    --swarm-elevated: var(--elevated, var(--paper, #181b20));
+    --swarm-surface: var(--surface, var(--paper-2, #181b20));
+    --swarm-surface-2: var(--surface-2, var(--paper-3, #1f242c));
+    --swarm-line: var(--line, #2d323b);
+    --swarm-line-strong: var(--line-strong, #616977);
+    --swarm-line-ui: var(--line-ui, #828a99);
     --swarm-brand: var(--brand, #8ab0ff);
     --swarm-brand-soft: var(--brand-soft, #212b3d);
     --nar-fix: #8ab0ff;
@@ -95,13 +95,13 @@
 
   @media (prefers-color-scheme: dark) {
     :root[data-scheme="system"] {
-      --swarm-sheet: var(--sheet, var(--ground, #100f0d));
-      --swarm-elevated: var(--elevated, var(--paper, #161513));
-      --swarm-surface: var(--surface, var(--paper-2, #1f1e1b));
-      --swarm-surface-2: var(--surface-2, var(--paper-3, #282622));
-      --swarm-line: var(--line, #393833);
-      --swarm-line-strong: var(--line-strong, #4a4842);
-      --swarm-line-ui: var(--line-ui, #7d7a73);
+      --swarm-sheet: var(--sheet, var(--ground, #121417));
+      --swarm-elevated: var(--elevated, var(--paper, #181b20));
+      --swarm-surface: var(--surface, var(--paper-2, #181b20));
+      --swarm-surface-2: var(--surface-2, var(--paper-3, #1f242c));
+      --swarm-line: var(--line, #2d323b);
+      --swarm-line-strong: var(--line-strong, #616977);
+      --swarm-line-ui: var(--line-ui, #828a99);
       --swarm-brand: var(--brand, #8ab0ff);
       --swarm-brand-soft: var(--brand-soft, #212b3d);
       --nar-fix: #8ab0ff;
@@ -2421,8 +2421,8 @@
   @media print {
     html,
     body {
-      background-color: #fbfaf8;
-      color: #181715;
+      background-color: #fafaf8;
+      color: #121417;
       font-size: 9.5pt;
       margin: 0;
       padding: 0;
@@ -2437,8 +2437,8 @@
     :root.is-printing-brief .print-brief-host {
       display: block;
       inline-size: 100%;
-      color: #181715;
-      background-color: #fbfaf8;
+      color: #121417;
+      background-color: #fafaf8;
     }
 
     .app-shell,
@@ -2563,7 +2563,7 @@
   .swarm-fork-origin-badge { font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
   .swarm-fork-return-btn { font-size: 0.78rem; white-space: nowrap; }
   .swarm-menu-sep:has(+ .swarm-menu-sep) { display: none; }
-  .swarm-graph-svg { inline-size: 100%; block-size: auto; min-block-size: 380px; display: block; }
+  .swarm-graph-svg { inline-size: 100%; block-size: 100%; max-block-size: 100%; min-block-size: 280px; display: block; }
 
   .swarm-member-card.is-helper-depth-1 { margin-inline-start: 18px; border-inline-start: 2px solid var(--swarm-line-ui); }
   .swarm-member-card.is-helper-depth-2 { margin-inline-start: 36px; border-inline-start: 2px solid var(--swarm-line-ui); }
@@ -2601,6 +2601,70 @@
     overflow: visible;
     block-size: auto;
     min-block-size: 0;
+  }
+
+  /* v1.2.0 Calm Recorded Replay Banner & Embedded 3D Knowledge Universe Stage */
+  .swarm-recorded-preview-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-inline-start: 3px solid var(--swarm-brand, #002fa7);
+    background-color: var(--swarm-brand-soft, #ebf0fc);
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .swarm-recorded-preview-banner[hidden] {
+    display: none;
+  }
+
+  .swarm-recorded-preview-text {
+    color: var(--ink);
+  }
+
+  .ku-canvas-stage {
+    position: relative;
+    inline-size: 100%;
+    block-size: 360px;
+    border-radius: 8px;
+    background-color: var(--swarm-sheet);
+    overflow: hidden;
+  }
+
+  .ku-3d-canvas {
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  .ku-3d-canvas:active {
+    cursor: grabbing;
+  }
+
+  .ku-stage-wrap.is-wide-map {
+    grid-template-columns: minmax(0, 1.8fr) minmax(240px, 0.85fr);
+  }
+
+  .ku-stage-wrap.is-wide-map .ku-canvas-stage {
+    block-size: 420px;
+  }
+
+  .ku-stage-wrap.is-maximized {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ku-stage-wrap.is-maximized .ku-canvas-stage {
+    block-size: 480px;
+  }
+
+  .ku-stage-wrap.is-maximized .ku-inspector-panel {
+    max-inline-size: 100%;
   }
 
   /* Remove redundant Hide Chat button on narrow mobile screens where Swarm | Chat switcher is active */

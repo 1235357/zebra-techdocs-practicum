@@ -4,7 +4,7 @@
 
 import { detectArchiveRedirect, stripBalancedElements } from './archive-detect.mjs';
 
-export const LINT_RULES_VERSION = '1.1.0';
+export const LINT_RULES_VERSION = '1.2.0';
 
 export const ALL_RULE_IDS = Object.freeze([
   'symbol-name-mismatch',
@@ -1107,5 +1107,71 @@ export const LINT_SAMPLE_GUIDES = Object.freeze([
       'if (extras.containsKey("com.symbol.datawedge.api.RESULT_GET_CONFIG")) { Bundle bundle = intent.getBundleExtra("com.symbol.datawedge.api.RESULT_GET_CONFIG"); }',
     ]),
     links: Object.freeze([]),
+  }),
+]);
+
+export const V120_ZERO_KEY_SAMPLES = Object.freeze([
+  Object.freeze({
+    id: 'stagenow-mxjson-crash',
+    label: 'StageNow mxJSON Crash',
+    product: 'stagenow',
+    edition: 'latest',
+    url: 'https://techdocs.zebra.com/stagenow/latest/csp/file/',
+    rawHtml:
+      '<!doctype html><html><head><title>File Manager - StageNow TechDocs</title><script>\n' +
+      'var mxJSON = {\n' +
+      '<<<<<<< HEAD\n' +
+      '"MX": "14.2"\n' +
+      '=======\n' +
+      '"MX": "14.3"\n' +
+      '>>>>>>> 02dae315830b971ac8f78a902c7e9804c7e72ea\n' +
+      '};\n' +
+      '</script></head><body><main><h1>File Manager</h1>' +
+      '<p><<<<<<< HEAD\nTarget URI for uploading a file from the device to a remote server.\n=======\nTarget URI for uploading a file from the device to a remote host.\n>>>>>>> 02dae315830b971ac8f78a902c7e9804c7e72ea</p>' +
+      '<p>Target URI Used to enter the location (URI) of the file to copy from the device to a remote server. Parm value input rules: String containing the URI of the source file. Shown if: File Action is "Upload File(s)".</p>' +
+      '</main></body></html>',
+  }),
+  Object.freeze({
+    id: 'dw15-broken-example',
+    label: 'DW 15 Broken #example',
+    product: 'datawedge',
+    edition: '15.0',
+    url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/',
+    rawHtml:
+      '<!doctype html><html><head><title>Set Config - DataWedge 15.0</title></head><body><main>' +
+      '<h1>DataWedge 15.0 · Set Config</h1>' +
+      '<p>See the <a href="#example">Example Code</a> section below for Java sample usage.</p>' +
+      '<h2 id="examplecode">Example Code</h2>' +
+      '<pre>Intent i = new Intent(); i.setAction("com.symbol.datawedge.api.ACTION"); i.putExtra("com.symbol.datawedge.api.SET_CONFIG", bMain); sendBroadcast(i);</pre>' +
+      '</main></body></html>',
+  }),
+  Object.freeze({
+    id: 'dw15-enumerate-scanners',
+    label: 'DW 15 Enumerate Scanners',
+    product: 'datawedge',
+    edition: '15.0',
+    url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/enumeratescanners/',
+    rawHtml:
+      '<!doctype html><html><head><title>Enumerate Scanners - DataWedge 15.0</title></head><body><main>' +
+      '<h1>DataWedge 15.0 · Enumerate Scanners</h1>' +
+      '<h2 id="returnvalues">Return Values</h2>' +
+      '<p>The list of scanners is returned as a string array in com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS.</p>' +
+      '<h2 id="examplecode">Example Code</h2>' +
+      '<pre>ArrayList&lt;Bundle&gt; scannerList = (ArrayList&lt;Bundle&gt;) intent.getSerializableExtra("com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS");\nsendBroadcast(dwIntent);</pre>' +
+      '</main></body></html>',
+  }),
+  Object.freeze({
+    id: 'clean-control',
+    label: 'Clean Control',
+    product: 'ehs',
+    edition: '5.0',
+    url: 'https://techdocs.zebra.com/ehs/5-0/guide/settings/',
+    rawHtml:
+      '<!doctype html><html><head><title>Enterprise Home Screen 5.0 · Settings</title></head><body><main>' +
+      '<h1>Enterprise Home Screen 5.0</h1>' +
+      '<p>Jump to <a href="#usb-debugging">USB Debugging</a> or review <a href="https://techdocs.zebra.com/ehs/5-0/guide/setup/">EHS 5.0 Setup</a>.</p>' +
+      '<h2 id="usb-debugging">USB Debugging</h2>' +
+      '<p>Configure usb_debugging explicitly in enterprisehomescreen.xml for Enterprise Home Screen 5.0 deployments.</p>' +
+      '</main></body></html>',
   }),
 ]);

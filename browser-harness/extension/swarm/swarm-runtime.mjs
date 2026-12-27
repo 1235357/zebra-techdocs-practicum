@@ -1,4 +1,4 @@
-// True event-driven autonomous Google Swarm runtime (v1.0.0).
+// True event-driven autonomous Google Swarm runtime (v1.2.0).
 // Single shared runtime registry, shadow-cache + serialized write-through queue,
 // live hardened WakeEngine, real LLM @coordinator, blind sharded @verifier-1..v,
 // sequential #review debate, @writer LLM w/ 6-rule anti-fluff gate, single-pass @patterns,
@@ -290,6 +290,182 @@ const SEMANTIC_THREAD_DEFS = Object.freeze([
   Object.freeze({ id: 'verify', label: 'Blind Verification', title: 'Blind Verification' }),
   Object.freeze({ id: 'synthesize', label: 'Synthesis & Drafts', title: 'Synthesis & Drafts' }),
 ]);
+
+const V120_SEMANTIC_THREAD_DEFS = Object.freeze([
+  Object.freeze({ id: 'intake', label: 'Intake & Fetch', title: 'Intake & Fetch' }),
+  Object.freeze({ id: 'lint', label: '10-Rule Offline Lint', title: '10-Rule Offline Lint' }),
+  Object.freeze({ id: 'cases', label: 'Grounded Case Analysis', title: 'Grounded Case Analysis' }),
+  Object.freeze({ id: 'verify', label: 'Blind Cold Verification', title: 'Blind Cold Verification' }),
+  Object.freeze({ id: 'synthesize', label: 'Pattern Synthesis', title: 'Pattern Synthesis' }),
+]);
+
+function getThreadDefsForSwarm(swarmCtx) {
+  return swarmCtx?.fastHybrid ? V120_SEMANTIC_THREAD_DEFS : SEMANTIC_THREAD_DEFS;
+}
+
+const PREPACK_STOPWORDS = new Set([
+  'that', 'this', 'with', 'from', 'have', 'does', 'what', 'when', 'where', 'which',
+  'will', 'your', 'about', 'there', 'their', 'into', 'only', 'also', 'been', 'were',
+  'zebra', 'techdocs', 'guide', 'page', 'docs', 'using', 'used', 'need', 'want',
+]);
+
+export function buildPrepackedCaseExcerpts(
+  caseItem,
+  officialDocsByDigest,
+  advisories = [],
+  { maxSections = 4, maxTotalChars = 3400 } = {}
+) {
+  if (!caseItem || !(officialDocsByDigest instanceof Map)) return [];
+  const digests = [...new Set([
+    ...(Array.isArray(caseItem.candidateDocDigests) ? caseItem.candidateDocDigests : []),
+    ...(Array.isArray(caseItem.evidence) ? caseItem.evidence.map(e => e?.sourceDigest).filter(Boolean) : []),
+  ])];
+  if (digests.length === 0) return [];
+
+  const qText = `${caseItem.title || ''} ${caseItem.question || ''}`.toLowerCase();
+  const qTokens = [...new Set(
+    qText
+      .split(/[^a-z0-9_]+/)
+      .filter(tok => tok.length >= 4 && !PREPACK_STOPWORDS.has(tok))
+  )].slice(0, 18);
+
+  const existingByAnchor = new Map();
+  for (const ev of Array.isArray(caseItem.evidence) ? caseItem.evidence : []) {
+    if (!ev?.sourceDigest) continue;
+    const hashIdx = String(ev.url || '').indexOf('#');
+    const anc = hashIdx >= 0 ? normalizeAnchorSlug(String(ev.url).slice(hashIdx + 1)) : '';
+    const key = `${ev.sourceDigest}::${anc || normalizeAnchorSlug(ev.sectionHeading || '')}`;
+    if (!existingByAnchor.has(key)) existingByAnchor.set(key, ev);
+  }
+  const existingSuppIds = new Set(
+    (Array.isArray(caseItem.supplementaryEvidence) ? caseItem.supplementaryEvidence : [])
+      .map(e => e?.id)
+      .filter(Boolean)
+  );
+  const advList = Array.isArray(advisories) ? advisories : [];
+
+  const scored = [];
+  for (const digest of digests) {
+    const doc = officialDocsByDigest.get(digest);
+    if (!doc) continue;
+    const sections = splitSections(doc);
+    const digest6 = String(digest).slice(0, 6) || '000000';
+    for (let sIdx = 0; sIdx < sections.length; sIdx += 1) {
+      const sec = sections[sIdx];
+      const joined = (Array.isArray(sec.blocks) ? sec.blocks : []).join('\n').trim();
+      if (!joined) continue;
+      const heading = String(sec.heading || '').trim();
+      const ancSlug = normalizeAnchorSlug(sec.anchor || heading || 'intro');
+      const lowerAll = `${heading}\n${joined}`.toLowerCase();
+
+      let score = 0;
+      const matchedAdv = advList.filter(a => {
+        if (a?.sourceDigest && a.sourceDigest !== digest) return false;
+        const aAnc = normalizeAnchorSlug(a?.anchor || a?.sectionHeading || '');
+        if (aAnc && ancSlug && aAnc === ancSlug) return true;
+        const vq = String(a?.verbatimEvidence || '').trim();
+        return vq.length >= 12 && mapNormalizedQuoteToRawOffsets(joined, vq).matched;
+      });
+      if (matchedAdv.length > 0) score += 70 + matchedAdv.length * 10;
+      if (/\b(?:return\s*values?|parameters?|example|code|syntax|usage|overview|target\s*uri|file\s*action|extra|intent)\b/i.test(heading)) {
+        score += 32;
+      }
+      let kwHits = 0;
+      for (const tok of qTokens) {
+        if (lowerAll.includes(tok)) kwHits += 1;
+      }
+      score += Math.min(44, kwHits * 9);
+      const evKey = `${digest}::${ancSlug}`;
+      const existingEv = existingByAnchor.get(evKey) || null;
+      if (existingEv) score += 16;
+      if (sIdx === 0) score += 6;
+
+      scored.push({
+        score,
+        sIdx,
+        doc,
+        digest,
+        digest6,
+        sec,
+        heading,
+        anchor: sec.anchor || null,
+        joined,
+        existingEv,
+      });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.sIdx - b.sIdx);
+  const picked = scored.slice(0, Math.max(1, maxSections));
+  if (picked.length === 0) return [];
+
+  const perSectionCap = Math.max(480, Math.floor(maxTotalChars / picked.length));
+  let budgetLeft = maxTotalChars;
+  const out = [];
+
+  if (!Array.isArray(caseItem.supplementaryEvidence)) {
+    caseItem.supplementaryEvidence = [];
+  }
+
+  for (const item of picked) {
+    if (budgetLeft <= 120) break;
+    const takeLen = Math.min(perSectionCap, budgetLeft, item.joined.length);
+    const snippet = item.joined.slice(0, takeLen);
+    budgetLeft -= snippet.length;
+
+    const firstBlkIdx = item.sec.blockIndices?.[0] ?? 0;
+    const docBlockIndices = Array.isArray(item.sec.blockIndices)
+      ? [...item.sec.blockIndices]
+      : [firstBlkIdx];
+    const url = item.anchor ? `${item.doc.url}#${item.anchor}` : item.doc.url;
+
+    const evidenceId = item.existingEv?.id || `DOC-${item.digest6}-${firstBlkIdx}`;
+    if (!item.existingEv && !existingSuppIds.has(evidenceId)) {
+      const sourceScope =
+        caseItem.evidenceMatchLevel === 'MINOR_LINE_PATCH'
+          ? 'MINOR_LINE_PATCH'
+          : caseItem.hasExactEditionEvidence
+          ? 'EXACT_EDITION_CANDIDATE'
+          : 'FAMILY_OR_MISSING';
+      caseItem.supplementaryEvidence.push({
+        id: evidenceId,
+        url,
+        facts: item.joined.slice(0, 4000),
+        sourceScope,
+        sourceDigest: item.digest,
+        sourceEdition: item.doc.edition,
+        product: item.doc.product,
+        sectionHeading: item.heading.slice(0, 160),
+        truncated: item.joined.length > 4000,
+        supplementary: true,
+        prepacked: true,
+        excerptLocator: {
+          sectionIndex: item.sIdx,
+          blockIndex: firstBlkIdx,
+          docBlockIndex: firstBlkIdx,
+          docBlockIndices,
+          start: 0,
+          end: Math.min(item.joined.length, 4000),
+        },
+      });
+      existingSuppIds.add(evidenceId);
+    }
+
+    out.push({
+      evidenceId,
+      docId: item.digest6,
+      docDigest: item.digest,
+      edition: item.doc.edition,
+      url,
+      anchor: item.anchor,
+      sectionHeading: item.heading.slice(0, 160),
+      facts: snippet,
+      truncated: item.joined.length > snippet.length,
+    });
+  }
+
+  return out;
+}
 
 const SHARED_RUNTIME_REGISTRY = new Map();
 
@@ -1506,7 +1682,9 @@ function buildPlanThreadsFromTasks(rawThreads, tasks) {
       const done = groupTasks.filter(t => t.status === 'done' || t.status === 'completed').length;
       const running = groupTasks.some(t => t.status === 'running' || t.status === 'working');
       const unresolved = groupTasks.some(t => t.status === 'unresolved' || t.status === 'stopped');
-      const def = SEMANTIC_THREAD_DEFS.find(d => d.id === gid);
+      const def =
+        V120_SEMANTIC_THREAD_DEFS.find(d => d.id === gid) ||
+        SEMANTIC_THREAD_DEFS.find(d => d.id === gid);
       const label = def ? def.label : gid === 'review' ? 'Review & Verify' : gid;
       out.push({
         id: gid,
@@ -2445,11 +2623,27 @@ function buildUrlValidators() {
   };
 }
 
-function buildInitialSemanticPlan(swarmId, title, goal, concurrency, maxTurnsPerWake, maxPeerRounds) {
+function buildInitialSemanticPlan(
+  swarmId,
+  title,
+  goal,
+  concurrency,
+  maxTurnsPerWake,
+  maxPeerRounds,
+  { fastHybrid = false } = {}
+) {
   const now = new Date().toISOString();
+  const threadDefs = fastHybrid ? V120_SEMANTIC_THREAD_DEFS : SEMANTIC_THREAD_DEFS;
   const tasks = [
     { id: 'intake-scout', thread: 'intake', owner: 'scout', title: 'Collect & verify public sources', status: 'pending', updatedAt: now },
-    { id: 'intake-docs', thread: 'intake', owner: 'docs', title: 'Run 9-rule docs linter advisories', status: 'pending', updatedAt: now },
+    {
+      id: 'intake-docs',
+      thread: fastHybrid ? 'lint' : 'intake',
+      owner: 'docs',
+      title: fastHybrid ? 'Run 10-rule docs linter advisories' : 'Run 9-rule docs linter advisories',
+      status: 'pending',
+      updatedAt: now,
+    },
     { id: 'synth-writer', thread: 'synthesize', owner: 'writer', title: 'Draft grounded doc edits', status: 'pending', updatedAt: now },
     { id: 'synth-patterns', thread: 'synthesize', owner: 'patterns', title: 'Synthesize root-cause patterns', status: 'pending', updatedAt: now },
   ];
@@ -2464,7 +2658,7 @@ function buildInitialSemanticPlan(swarmId, title, goal, concurrency, maxTurnsPer
     max_turns_per_wake: maxTurnsPerWake,
     max_peer_rounds: maxPeerRounds,
     tasks,
-    threads: buildPlanThreadsFromTasks(SEMANTIC_THREAD_DEFS.map(d => ({ ...d })), tasks),
+    threads: buildPlanThreadsFromTasks(threadDefs.map(d => ({ ...d })), tasks),
     updated_at: now,
   };
 }
@@ -3220,7 +3414,7 @@ export function createSwarmRuntime({
     task.status = status;
     Object.assign(task, extra, { updatedAt: new Date().toISOString() });
     plan.threads = buildPlanThreadsFromTasks(
-      SEMANTIC_THREAD_DEFS.map(d => ({ ...d })),
+      getThreadDefsForSwarm(swarmCtx).map(d => ({ ...d })),
       plan.tasks
     );
     plan.updated_at = new Date().toISOString();
@@ -3234,7 +3428,7 @@ export function createSwarmRuntime({
     const plan = swarmCtx.shadow.plan;
     const now = new Date().toISOString();
     const keepStatic = (plan.tasks || []).filter(
-      t => t.thread === 'intake' || t.thread === 'synthesize'
+      t => t.thread === 'intake' || t.thread === 'lint' || t.thread === 'synthesize'
     );
     const caseTasks = [];
     const verifyTasks = [];
@@ -3266,9 +3460,14 @@ export function createSwarmRuntime({
         updatedAt: now,
       });
     });
-    plan.tasks = [...keepStatic.filter(t => t.thread === 'intake'), ...caseTasks, ...verifyTasks, ...keepStatic.filter(t => t.thread === 'synthesize')];
+    plan.tasks = [
+      ...keepStatic.filter(t => t.thread === 'intake' || t.thread === 'lint'),
+      ...caseTasks,
+      ...verifyTasks,
+      ...keepStatic.filter(t => t.thread === 'synthesize'),
+    ];
     plan.threads = buildPlanThreadsFromTasks(
-      SEMANTIC_THREAD_DEFS.map(d => ({ ...d })),
+      getThreadDefsForSwarm(swarmCtx).map(d => ({ ...d })),
       plan.tasks
     );
     plan.updated_at = now;
@@ -3472,6 +3671,7 @@ export function createSwarmRuntime({
     isFollowUp = false,
     parseJsonFinal = true,
     allowTools = true,
+    toolChoiceOverride = undefined,
     maxTokensOverride = null,
     onToolResultHook = null,
     verdictAcceptedFn = () => false,
@@ -3599,7 +3799,12 @@ export function createSwarmRuntime({
         role: `${role}:${memberName}`,
         messages: reqMessages,
         tools: roleTools,
-        toolChoice: toolsOpen ? 'auto' : undefined,
+        toolChoice:
+          toolChoiceOverride !== undefined
+            ? toolChoiceOverride
+            : toolsOpen
+            ? 'auto'
+            : undefined,
         maxTokens: effectiveMaxTokens,
         consent: true,
         fetchFn,
@@ -4012,6 +4217,7 @@ export function createSwarmRuntime({
     advanceMemberReadToBatch(swarmCtx, 'scout', batch);
     const ds = swarmCtx.docState;
     const cs = swarmCtx.caseRuntimeState;
+    const scoutStartedMs = Date.now();
     setPlanTaskStatus(swarmCtx, 'intake-scout', 'running');
     try {
       const {
@@ -4354,6 +4560,18 @@ export function createSwarmRuntime({
         });
         void swarmCtx.wakeEngine?.flushNow?.();
       }
+      if (Array.isArray(swarmCtx.executionSpans)) {
+        swarmCtx.executionSpans.push({
+          id: `swarm:SCOUT:scout:${crypto.randomUUID().slice(0, 8)}`,
+          memberName: 'scout',
+          role: 'SCOUT',
+          isAutomatedCheck: true,
+          startedAtMs: scoutStartedMs,
+          endedAtMs: Date.now(),
+          tokensUsed: 0,
+          status: 'COMPLETED',
+        });
+      }
     } finally {
       swarmCtx.wakeEngine?.park('scout', {
         mentionsOnly: true,
@@ -4364,6 +4582,7 @@ export function createSwarmRuntime({
   async function runDocsMemberTurn(swarmCtx, batch) {
     advanceMemberReadToBatch(swarmCtx, 'docs', batch);
     const ds = swarmCtx.docState;
+    const docsStartedMs = Date.now();
     if (!ds.scoutDone) {
       ds.pendingDocsAfterScout = true;
       await postSystemMessage(
@@ -4467,6 +4686,18 @@ export function createSwarmRuntime({
         `@coordinator Docs lint complete: ${ds.docsLintSummary.length} doc scan(s), ${totalHigh} HIGH, ${totalMedium} MEDIUM, ${totalLow} LOW.`,
         { channel: 'main' }
       );
+      if (Array.isArray(swarmCtx.executionSpans)) {
+        swarmCtx.executionSpans.push({
+          id: `swarm:DOCS:docs:${crypto.randomUUID().slice(0, 8)}`,
+          memberName: 'docs',
+          role: 'DOCS',
+          isAutomatedCheck: true,
+          startedAtMs: docsStartedMs,
+          endedAtMs: Date.now(),
+          tokensUsed: 0,
+          status: 'COMPLETED',
+        });
+      }
     } finally {
       swarmCtx.wakeEngine?.park('docs', {
         mentionsOnly: true,
@@ -4734,10 +4965,13 @@ export function createSwarmRuntime({
       }
     }
 
+    const barrierMsg = swarmCtx.fastHybrid
+      ? `@coordinator [done] Shard ${verifierName} blind verification complete (${caseIds.length} case(s); ${disputed.length} disputed for #review).`
+      : `@coordinator Shard ${verifierName} Pass-1 barrier cleared (${caseIds.length} case(s); ${disputed.length} disputed for #review).`;
     await postSystemMessage(
       swarmCtx,
       verifierName,
-      `@coordinator Shard ${verifierName} Pass-1 barrier cleared (${caseIds.length} case(s); ${disputed.length} disputed for #review).`,
+      barrierMsg,
       { channel: 'main' }
     );
   }
@@ -4768,15 +5002,21 @@ export function createSwarmRuntime({
         const vRec = cs.pass1Verdicts.get(`verifier:${caseItem.id}`);
         const wRec = cs.pass1Verdicts.get(`worker:${caseItem.id}`);
         const sys = buildSwarmWorkerSystemPrompt(workerName);
+        const reviewPrepacked = swarmCtx.fastHybrid
+          ? (ds.prepackedByCaseId?.get(caseItem.id) || [])
+          : [];
         const userPrompt =
           `#review Debate (Round 2) for ${caseItem.id}.\n` +
           `Disagreement triggers: ${reviewMeta.reasons.join('; ')}.\n` +
           `Disputed evidence IDs: ${reviewMeta.disputedEvidenceIds.join(', ') || 'none'}.\n` +
           `${buildCompactVerdictSummaryForReview('Your Pass-1', wRec?.verdict, wRec?.check)}\n` +
           `${buildCompactVerdictSummaryForReview('Verifier Pass-1', vRec?.verdict, vRec?.check)}\n` +
+          (reviewPrepacked.length > 0
+            ? `Verbatim Pre-packed Official Excerpts JSON (copy quotes verbatim from these blocks): ${JSON.stringify(reviewPrepacked)}\n`
+            : '') +
           `${buildSwarmEnumReminderText()}\n` +
           'If you located and read the core section covering the user question, set "coreSectionLocated": true. ' +
-          'Re-inspect disputed doc sections if needed, and return updated JSON WITH non-empty challengeReason (>=12 chars) explaining why you hold or revise.';
+          'Return ONLY the updated final JSON object WITH non-empty challengeReason (>=12 chars) explaining why you hold or revise.';
 
         const res = await callRoleModelWithLoop({
           swarmCtx,
@@ -4789,6 +5029,9 @@ export function createSwarmRuntime({
           userPrompt,
           signal,
           iteration: 1,
+          maxTurns: swarmCtx.fastHybrid ? 1 : maxTurnsPerWake,
+          allowTools: !swarmCtx.fastHybrid,
+          toolChoiceOverride: swarmCtx.fastHybrid ? 'none' : undefined,
           verdictAcceptedFn: () => cs.submittedReviewByCaller.has(`${workerName}::${caseItem.id}`),
         });
 
@@ -4838,12 +5081,30 @@ export function createSwarmRuntime({
       setPlanTaskStatus(swarmCtx, `case-${idx + 1}`, 'running');
       const casePayload = prepareColdCasePromptPayload([caseItem])[0];
       const advisories = ds.advisoriesByCaseId.get(caseItem.id) || [];
+      const prepackedExcerpts = swarmCtx.fastHybrid
+        ? (ds.prepackedByCaseId?.get(caseItem.id) ||
+            buildPrepackedCaseExcerpts(caseItem, ds.officialDocsByDigest, advisories, { maxSections: 4, maxTotalChars: 4800 }))
+        : [];
       const { cfg, key } = resolveMemberCfg(swarmCtx, workerName);
       const sys = buildSwarmWorkerSystemPrompt(workerName);
-      const userPrompt =
-        `Case Input JSON: ${JSON.stringify(casePayload)}\n` +
-        `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
-        'Submit your grounded JSON assessment via submit_verdict or final JSON. Tools stay open if you want to read/search more doc sections or post a concise note to #cases.';
+      const directFastJson = Boolean(swarmCtx.fastHybrid && prepackedExcerpts.length > 0);
+      const userPrompt = swarmCtx.fastHybrid
+        ? `Case Input JSON: ${JSON.stringify(casePayload)}\n` +
+          `Pre-packed Digest-Pinned Official Excerpts JSON: ${JSON.stringify(prepackedExcerpts)}\n` +
+          `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
+          `${buildSwarmEnumReminderText()}\n` +
+          (directFastJson
+            ? 'Tools are closed for this fast grounded pass. All top official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Copy quotes verbatim from those blocks (matching the exact evidenceId) and return ONLY the single final JSON assessment object.'
+            : 'Key official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Cite verbatim quotes from those blocks and return your grounded JSON assessment immediately via submit_verdict or final JSON.')
+        : `Case Input JSON: ${JSON.stringify(casePayload)}\n` +
+          `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
+          'Submit your grounded JSON assessment via submit_verdict or final JSON. Tools stay open if you want to read/search more doc sections or post a concise note to #cases.';
+
+      const workerMaxTurns = directFastJson
+        ? 1
+        : swarmCtx.fastHybrid
+        ? (ds.batch.length === 1 ? 2 : 3)
+        : Math.min(maxTurnsPerWake, 4);
 
       const res = await callRoleModelWithLoop({
         swarmCtx,
@@ -4856,9 +5117,37 @@ export function createSwarmRuntime({
         userPrompt,
         signal,
         iteration: 0,
-        maxTurns: Math.min(maxTurnsPerWake, 4),
+        maxTurns: workerMaxTurns,
+        allowTools: !directFastJson,
+        toolChoiceOverride: directFastJson ? 'none' : undefined,
         verdictAcceptedFn: () => cs.submittedPass1ByCaller.has(`${workerName}::${caseItem.id}`),
       });
+
+      const vName = cs.shardOfCase.get(caseItem.id);
+      const emitWorkerPass1Posts = async (rec) => {
+        if (swarmCtx.fastHybrid && rec?.verdict) {
+          const validCount = (rec.check?.verifiedClaims || []).filter(vc => vc.quotesValid).length;
+          const anchorNote = rec.verdict.defectiveAnchor ? ` (#${rec.verdict.defectiveAnchor})` : '';
+          await postSystemMessage(
+            swarmCtx,
+            workerName,
+            `Grounded finding for ${caseItem.id}: action=${rec.verdict.writerAction}, rootCause=${rec.verdict.rootCauseKey}${anchorNote}, ${validCount} verified quote(s).`,
+            { channel: 'cases' }
+          );
+        }
+        if (!cs.pass1AnnouncedSet.has(caseItem.id)) {
+          cs.pass1AnnouncedSet.add(caseItem.id);
+          const handoffText = swarmCtx.fastHybrid && vName
+            ? `@${vName} Pass-1 complete for ${caseItem.id} — ready for blind verification.`
+            : `Pass-1 complete for ${caseItem.id}.`;
+          await postSystemMessage(
+            swarmCtx,
+            workerName,
+            handoffText,
+            { channel: 'main' }
+          );
+        }
+      };
 
       if (!res.ok) {
         const tReason = classifyRuntimeTerminalOutcome(res.errorCode, res.error);
@@ -4893,26 +5182,11 @@ export function createSwarmRuntime({
         });
         cs.pass1Verdicts.set(`worker:${caseItem.id}`, rec);
         cs.latestVerdicts.set(`worker:${caseItem.id}`, rec);
-        if (!cs.pass1AnnouncedSet.has(caseItem.id)) {
-          cs.pass1AnnouncedSet.add(caseItem.id);
-          await postSystemMessage(
-            swarmCtx,
-            workerName,
-            `Pass-1 complete for ${caseItem.id}.`,
-            { channel: 'main' }
-          );
-        }
-      } else if (cs.pass1Verdicts.has(`worker:${caseItem.id}`) && !cs.pass1AnnouncedSet.has(caseItem.id)) {
-        cs.pass1AnnouncedSet.add(caseItem.id);
-        await postSystemMessage(
-          swarmCtx,
-          workerName,
-          `Pass-1 complete for ${caseItem.id}.`,
-          { channel: 'main' }
-        );
+        await emitWorkerPass1Posts(rec);
+      } else if (cs.pass1Verdicts.has(`worker:${caseItem.id}`)) {
+        await emitWorkerPass1Posts(cs.pass1Verdicts.get(`worker:${caseItem.id}`));
       }
 
-      const vName = cs.shardOfCase.get(caseItem.id);
       if (vName) await checkShardBarrierAndNotify(swarmCtx, vName);
     } finally {
       updateMemberTool(swarmCtx, workerName, null);
@@ -4957,15 +5231,21 @@ export function createSwarmRuntime({
           }
         }
 
+        const reviewPrepacked = swarmCtx.fastHybrid
+          ? (ds.prepackedByCaseId?.get(cid) || [])
+          : [];
         const userPrompt =
           `#review Debate (Round 2) for ${cid}.\n` +
           `Disagreement triggers: ${reviewMeta.reasons.join('; ')}.\n` +
           `Disputed evidence IDs: ${reviewMeta.disputedEvidenceIds.join(', ') || 'none'}.\n` +
           `${buildCompactVerdictSummaryForReview('Worker Round-2', wRec?.verdict, wRec?.check)}\n` +
           `${buildCompactVerdictSummaryForReview('Your Pass-1', vRec?.verdict, vRec?.check)}\n` +
+          (reviewPrepacked.length > 0
+            ? `Verbatim Pre-packed Official Excerpts JSON (copy quotes verbatim from these blocks): ${JSON.stringify(reviewPrepacked)}\n`
+            : '') +
           `${buildSwarmEnumReminderText()}\n` +
           'If the worker revised to NO_CHANGE / DIRECT_AND_COMPLETE citing valid exact-edition evidence covering the core question AND zero unrefuted HIGH linter advisories remain, confirm writerAction:"NO_CHANGE", humanFindApply:"DIRECT_AND_COMPLETE", coreTaskAnswerability:"COMPLETE", primaryTheme:"NO_DOCUMENTATION_CHANGE_NEEDED", rootCauseKey:"doc-complete-no-defect", coreSectionLocated:true with challengeReason explaining the resolution (do NOT default to UNRESOLVED or INSUFFICIENT when exact-edition evidence answers the core task). ' +
-          'Return updated independent JSON WITH non-empty challengeReason (>=12 chars). Do NOT silently flip without citing exact evidence.';
+          'Return ONLY the updated independent JSON object WITH non-empty challengeReason (>=12 chars). Do NOT silently flip without citing exact evidence.';
 
         const res = await callRoleModelWithLoop({
           swarmCtx,
@@ -4978,6 +5258,9 @@ export function createSwarmRuntime({
           userPrompt,
           signal,
           iteration: 1,
+          maxTurns: swarmCtx.fastHybrid ? 1 : maxTurnsPerWake,
+          allowTools: !swarmCtx.fastHybrid,
+          toolChoiceOverride: swarmCtx.fastHybrid ? 'none' : undefined,
           verdictAcceptedFn: () => cs.submittedReviewByCaller.has(`${verifierName}::${cid}`),
         });
 
@@ -5030,13 +5313,25 @@ export function createSwarmRuntime({
         setPlanTaskStatus(swarmCtx, `verify-${caseIdx + 1}`, 'running');
         const casePayload = prepareColdCasePromptPayload([caseItem])[0];
         const advisories = ds.advisoriesByCaseId.get(cid) || [];
+        const prepackedExcerpts = swarmCtx.fastHybrid
+          ? (ds.prepackedByCaseId?.get(cid) ||
+              buildPrepackedCaseExcerpts(caseItem, ds.officialDocsByDigest, advisories, { maxSections: 4, maxTotalChars: 4800 }))
+          : [];
+        const directFastJson = Boolean(swarmCtx.fastHybrid && prepackedExcerpts.length > 0);
         const blindPartition = `${verifierName}::${cid}::blind`;
 
         // STRICT PASS-1 BLINDNESS: ZERO worker claims, ZERO worker writerAction, ZERO worker rationales!
-        const userPrompt =
-          `Frozen Case Input JSON (BLIND PASS 1 — ZERO worker verdict/claims provided): ${JSON.stringify(casePayload)}\n` +
-          `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
-          'Perform an independent audit and submit via submit_verdict or final JSON. Post concise blind status only to #verify.';
+        const userPrompt = swarmCtx.fastHybrid
+          ? `Frozen Case Input JSON (BLIND PASS 1 — ZERO worker verdict/claims provided): ${JSON.stringify(casePayload)}\n` +
+            `Pre-packed Digest-Pinned Official Excerpts JSON: ${JSON.stringify(prepackedExcerpts)}\n` +
+            `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
+            `${buildSwarmEnumReminderText()}\n` +
+            (directFastJson
+              ? 'Tools are closed for this fast blind pass. All top official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Copy quotes verbatim from those blocks (matching the exact evidenceId) and return ONLY the single final JSON assessment object.'
+              : 'Perform a strictly blind independent quote check using the pre-packed evidence blocks (E* / DOC-*) and return your JSON verdict immediately via submit_verdict or final JSON.')
+          : `Frozen Case Input JSON (BLIND PASS 1 — ZERO worker verdict/claims provided): ${JSON.stringify(casePayload)}\n` +
+            `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
+            'Perform an independent audit and submit via submit_verdict or final JSON. Post concise blind status only to #verify.';
 
         const res = await callRoleModelWithLoop({
           swarmCtx,
@@ -5049,7 +5344,9 @@ export function createSwarmRuntime({
           userPrompt,
           signal,
           iteration: 0,
-          maxTurns: Math.min(maxTurnsPerWake, 4),
+          maxTurns: directFastJson ? 1 : (swarmCtx.fastHybrid ? 2 : Math.min(maxTurnsPerWake, 4)),
+          allowTools: !directFastJson,
+          toolChoiceOverride: directFastJson ? 'none' : undefined,
           verdictAcceptedFn: () => cs.submittedPass1ByCaller.has(`${verifierName}::${cid}`),
         });
 
@@ -5238,6 +5535,9 @@ export function createSwarmRuntime({
           userPrompt: `Draft edits for confirmed candidate JSON (return {"drafts":[{...}]} with exactly 1 draft): ${JSON.stringify(buildPayload([candidate]))}`,
           signal,
           iteration: 0,
+          maxTurns: 1,
+          allowTools: false,
+          toolChoiceOverride: 'none',
           maxTokensOverride: writerMaxTokens,
         });
         if (pass1Res.ok && pass1Res.data) {
@@ -5272,6 +5572,9 @@ export function createSwarmRuntime({
             JSON.stringify(buildPayload([retryCandidate], rejectionMap)),
           signal,
           iteration: 1,
+          maxTurns: 1,
+          allowTools: false,
+          toolChoiceOverride: 'none',
           maxTokensOverride: writerMaxTokens,
         });
         if (pass2Res.ok && pass2Res.data) {
@@ -5415,6 +5718,7 @@ export function createSwarmRuntime({
   async function runPatternsTurn(swarmCtx, batch) {
     advanceMemberReadToBatch(swarmCtx, 'patterns', batch);
     const cs = swarmCtx.caseRuntimeState;
+    const patternsStartedMs = Date.now();
     setPlanTaskStatus(swarmCtx, 'synth-patterns', 'running');
     try {
       const finalizedLedger = swarmCtx.docState.batch.map(
@@ -5477,6 +5781,18 @@ export function createSwarmRuntime({
         `@coordinator Patterns complete: ${patterns.establishedCandidatePatterns} pattern(s) established.`,
         { channel: 'main' }
       );
+      if (Array.isArray(swarmCtx.executionSpans)) {
+        swarmCtx.executionSpans.push({
+          id: `swarm:PATTERNS:patterns:${crypto.randomUUID().slice(0, 8)}`,
+          memberName: 'patterns',
+          role: 'PATTERNS',
+          isAutomatedCheck: true,
+          startedAtMs: patternsStartedMs,
+          endedAtMs: Date.now(),
+          tokensUsed: 0,
+          status: 'COMPLETED',
+        });
+      }
     } finally {
       swarmCtx.wakeEngine?.park('patterns', {
         mentionsOnly: true,
@@ -5973,6 +6289,9 @@ export function createSwarmRuntime({
     const isDm =
       Array.isArray(batch) &&
       batch.some(b => typeof b?.reason === 'string' && b.reason.endsWith(':user_dm'));
+    if (swarmCtx.hybridOrchestrating && !isDm) {
+      return Promise.resolve();
+    }
     const pendingDmQueue = swarmCtx.pendingDmTexts.get(memberName);
     const queuedDmText = isDm && pendingDmQueue?.length > 0 ? pendingDmQueue.shift() : null;
     const isPriority = memberName === 'coordinator' || isDm;
@@ -6072,6 +6391,7 @@ export function createSwarmRuntime({
     budget,
     runInputs,
     workflowMode = 'zebra_audit',
+    fastHybrid = false,
   }) {
     const resolvedWorkflowMode = VALID_WORKFLOW_MODES.includes(workflowMode) ? workflowMode : 'zebra_audit';
     const channelRegistry = {};
@@ -6094,6 +6414,9 @@ export function createSwarmRuntime({
       realStore,
       store: null,
       workflowMode: resolvedWorkflowMode,
+      fastHybrid: Boolean(fastHybrid),
+      hybridOrchestrating: false,
+      hybridPauseResolve: null,
       shadow: {
         swarm_id: swarmId,
         title,
@@ -6136,6 +6459,7 @@ export function createSwarmRuntime({
         rawHtmlByUrl: new Map(),
         advisoriesByCaseId: new Map(),
         supplementaryByCaseId: new Map(),
+        prepackedByCaseId: new Map(),
         docsLintSummary: [],
         scoutErrors: [],
         quarantinedDocs: [],
@@ -6231,6 +6555,368 @@ export function createSwarmRuntime({
     return swarmCtx;
   }
 
+  async function runFastHybridOrchestration(swarmCtx, signal) {
+    const ds = swarmCtx.docState;
+    const cs = swarmCtx.caseRuntimeState;
+    const cfgPair = swarmCtx.configSnapshot;
+    const swarmId = swarmCtx.swarmId;
+    swarmCtx.hybridOrchestrating = true;
+
+    const setMemberWake = (memberName, wakeMode) => {
+      const m = swarmCtx.shadow.members.find(x => x.name === memberName);
+      if (!m || m.phase === 'KILLED') return;
+      m.wake_mode = wakeMode;
+      swarmCtx.shadow.revision += 1;
+      scheduleEmitSnapshot(swarmId, { immediate: true });
+    };
+
+    const waitIfPaused = async () => {
+      while (swarmCtx.userPaused && !swarmCtx.cancelled && !signal?.aborted) {
+        await new Promise(resolve => {
+          swarmCtx.hybridPauseResolve = resolve;
+        });
+        swarmCtx.hybridPauseResolve = null;
+      }
+    };
+
+    const isAborted = () => Boolean(signal?.aborted || swarmCtx.cancelled || swarmCtx.failed);
+
+    const spawnViaCoordinator = async args => {
+      const toolCtx = buildToolContext(swarmCtx, 'coordinator');
+      return executeSwarmTool(toolCtx, 'swarm', { action: 'add', ...args });
+    };
+
+    const subscribeViaCoordinator = async (channel, member) => {
+      const toolCtx = buildToolContext(swarmCtx, 'coordinator');
+      return executeSwarmTool(toolCtx, 'swarm', {
+        action: 'channel',
+        op: 'subscribe',
+        channel,
+        member,
+      });
+    };
+
+    try {
+      await waitIfPaused();
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+        return;
+      }
+
+      // 1. Deterministic @scout (0 LLM calls, local HTML fetch + SHA-256 digest pinning)
+      await spawnViaCoordinator({
+        name: 'scout',
+        role: 'scout',
+        model: 'deterministic-scout',
+        channels: ['main', 'intake'],
+        brief: 'Fetch official Zebra TechDocs pages, verify versions, and pin SHA-256 section digests locally (0 LLM calls).',
+      });
+      setMemberWake('scout', 'working');
+      await runScoutMemberTurn(swarmCtx, [], signal);
+      setMemberWake('scout', 'mentions');
+
+      await waitIfPaused();
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+        return;
+      }
+
+      // 2. Deterministic @docs (0 LLM calls, 10-rule doc-linter.mjs)
+      await spawnViaCoordinator({
+        name: 'docs',
+        role: 'docs',
+        model: 'deterministic-linter',
+        channels: ['main', 'intake', 'docs', 'cases'],
+        brief: 'Run all 10 deterministic TechDocs lint rules locally and post structured #docs and #cases advisories (0 LLM calls).',
+      });
+      setMemberWake('docs', 'working');
+      await runDocsMemberTurn(swarmCtx, []);
+      setMemberWake('docs', 'mentions');
+
+      await waitIfPaused();
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+        return;
+      }
+
+      // 3. Pre-pack bounded digest-pinned excerpts ONCE deterministically (race-free before parallel Pass 1)
+      if (ds.batch.length > 0) {
+        for (const c of ds.batch) {
+          const advs = ds.advisoriesByCaseId.get(c.id) || [];
+          const pre = buildPrepackedCaseExcerpts(c, ds.officialDocsByDigest, advs, {
+            maxSections: 4,
+            maxTotalChars: 4800,
+          });
+          ds.prepackedByCaseId.set(c.id, pre);
+        }
+        for (let idx = 0; idx < ds.batch.length; idx += 1) {
+          const c = ds.batch[idx];
+          await spawnViaCoordinator({
+            name: `case-${idx + 1}`,
+            role: 'worker',
+            workspace: 'share',
+            channels: ['main', 'intake', 'docs', 'cases'],
+            brief: `Audit ${c.id} (${c.edition || 'official guide'}) using pre-packed digest-pinned excerpts and #docs advisories, then hand off neutrally to your blind verifier.`,
+          });
+        }
+        cs.casesSpawned = true;
+
+        const shardNames = [...cs.casesOfShard.keys()];
+        for (const shardName of shardNames) {
+          const shardIds = cs.casesOfShard.get(shardName) || [];
+          await spawnViaCoordinator({
+            name: shardName,
+            role: 'verifier',
+            model: cfgPair.verifier.model,
+            providerPreset: cfgPair.verifier.presetId,
+            baseUrl: cfgPair.verifier.baseUrl,
+            channels: ['main', 'intake', 'docs', 'verify'],
+            brief: `Perform fresh-context blind verification for ${shardIds.join(', ')} using frozen official excerpts only, then report [done] to @coordinator.`,
+          });
+        }
+        cs.verifiersSpawned = true;
+
+        // Run @case-1..N AND strictly blind @verifier-1..v Pass 1 concurrently!
+        // Zero worker claims are ever passed to blind verifiers, and checkShardBarrierAndNotify waits for both.
+        const workerNames = ds.batch.map((_, idx) => `case-${idx + 1}`);
+        const maxConc = Math.max(1, Math.min(3, swarmCtx.workerConcurrency || 2));
+        let cursor = 0;
+        const workerPool = Array.from({ length: Math.min(maxConc, workerNames.length) }, async () => {
+          while (cursor < workerNames.length) {
+            await waitIfPaused();
+            if (isAborted()) return;
+            const myIdx = cursor;
+            cursor += 1;
+            const wName = workerNames[myIdx];
+            setMemberWake(wName, 'working');
+            try {
+              await runCaseWorkerTurn(swarmCtx, wName, [], signal);
+            } finally {
+              setMemberWake(wName, 'mentions');
+            }
+          }
+        });
+        const verifierPool = Promise.all(
+          shardNames.map(async shardName => {
+            await waitIfPaused();
+            if (isAborted()) return;
+            setMemberWake(shardName, 'working');
+            try {
+              await runVerifierTurn(swarmCtx, shardName, [], signal);
+            } finally {
+              setMemberWake(shardName, 'mentions');
+            }
+          })
+        );
+        await Promise.all([...workerPool, verifierPool]);
+
+        await waitIfPaused();
+        if (isAborted()) {
+          swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+          return;
+        }
+
+        // 4. Concise #review debate ONLY for disputed cases (1 round max)
+        for (let idx = 0; idx < ds.batch.length; idx += 1) {
+          const c = ds.batch[idx];
+          if (cs.reviewState.get(c.id) !== 'pending') continue;
+          await waitIfPaused();
+          if (isAborted()) {
+            swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+            return;
+          }
+          const wName = `case-${idx + 1}`;
+          const vName = cs.shardOfCase.get(c.id) || 'verifier-1';
+          await subscribeViaCoordinator('review', wName);
+          await subscribeViaCoordinator('review', vName);
+          cs.reviewState.set(c.id, 'active');
+          cs.activeReviewPairs.add(`${wName}::${vName}`);
+          await postSystemMessage(
+            swarmCtx,
+            'coordinator',
+            `@${wName} @${vName} Resolve Pass-1 disagreement for ${c.id} in 1 concise round.`,
+            { channel: 'review' }
+          );
+          setMemberWake(wName, 'working');
+          try {
+            await runCaseWorkerTurn(swarmCtx, wName, [], signal);
+          } finally {
+            setMemberWake(wName, 'mentions');
+          }
+          setMemberWake(vName, 'working');
+          try {
+            await runVerifierTurn(swarmCtx, vName, [], signal);
+          } finally {
+            setMemberWake(vName, 'mentions');
+          }
+        }
+
+        // Guarantee every batch case is adjudicated cleanly
+        for (const c of ds.batch) {
+          if (!cs.finalCaseEntries.has(c.id)) {
+            await finalizeCaseAdjudication(swarmCtx, c.id);
+          }
+        }
+
+        await waitIfPaused();
+        if (isAborted()) {
+          swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+          return;
+        }
+
+        // 5. @writer (allowTools: false, maxTurns: 1 per review candidate)
+        const reviewCandidates = [...cs.finalCaseEntries.values()].filter(
+          c => c.finalDisposition === 'DOCUMENTATION_REVIEW_CANDIDATE' && isAdjudicableEvidence(c)
+        );
+        if (reviewCandidates.length > 0) {
+          await spawnViaCoordinator({
+            name: 'writer',
+            role: 'writer',
+            channels: ['main', 'cases', 'verify', 'review'],
+            brief: `Draft verified before-and-after documentation wording edits for ${reviewCandidates.length} confirmed review candidate(s).`,
+          });
+          setMemberWake('writer', 'working');
+          try {
+            await runWriterTurn(swarmCtx, [], signal);
+          } finally {
+            setMemberWake('writer', 'mentions');
+          }
+        } else {
+          cs.writerDone = true;
+          setPlanTaskStatus(swarmCtx, 'synth-writer', 'done');
+        }
+      } else {
+        cs.writerDone = true;
+        setPlanTaskStatus(swarmCtx, 'synth-writer', 'done');
+      }
+
+      await waitIfPaused();
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+        return;
+      }
+
+      // 6. Deterministic @patterns (0 LLM calls)
+      await spawnViaCoordinator({
+        name: 'patterns',
+        role: 'patterns',
+        model: 'deterministic-patterns',
+        channels: ['main', 'patterns'],
+        brief: 'Group verified cases into cross-case documentation patterns and negative controls locally (0 LLM calls).',
+      });
+      setMemberWake('patterns', 'working');
+      await runPatternsTurn(swarmCtx, []);
+      setMemberWake('patterns', 'mentions');
+
+      await waitIfPaused();
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+        return;
+      }
+
+      // 7. Single-turn @coordinator final synthesis (tool_choice: 'none', allowTools: false, maxTurns: 1)
+      const finalizedLedger = ds.batch
+        .map(c => cs.finalCaseEntries.get(c.id))
+        .filter(Boolean);
+      const finalPatterns =
+        cs.finalPatterns ||
+        synthesizeCrossCasePatterns(finalizedLedger, [], { groupByRootCauseKey: true });
+      const groundedClosing = buildGroundedExecutiveSummary({
+        patterns: finalPatterns,
+        caseLedger: finalizedLedger,
+        primaryModel: cfgPair.primary.model,
+        verifierModel: cfgPair.verifier.model,
+        isCrossModel: cfgPair.isCrossModel,
+        verifiedDraftCount: cs.verifiedDraftCount,
+        quarantinedCount: cs.quarantinedDrafts.length,
+      });
+
+      let synthClosing = '';
+      if (
+        swarmCtx.budget.llmCallsUsed < swarmCtx.budget.maxTotalLlmCalls &&
+        swarmCtx.budget.coordinatorLlmCalls < swarmCtx.budget.maxCoordinatorTurns
+      ) {
+        const statusDigest = buildCoordinatorStatusDigest(swarmCtx);
+        const compactCases = finalizedLedger.map(c => ({
+          id: c.id,
+          edition: c.edition,
+          disposition: c.finalDisposition,
+          rootCauseKey: c.rootCauseKey,
+          defectiveAnchor: c.defectiveAnchor || null,
+          hasVerifiedDraft: Boolean(c.proposedRevisionDraft),
+        }));
+        const { cfg, key } = resolveMemberCfg(swarmCtx, 'coordinator');
+        setMemberWake('coordinator', 'working');
+        try {
+          const synthRes = await callRoleModelWithLoop({
+            swarmCtx,
+            memberName: 'coordinator',
+            partitionKey: 'coordinator',
+            role: 'COORDINATOR',
+            cfg,
+            key,
+            systemPrompt:
+              'You are @coordinator closing a completed Zebra TechDocs Swarm audit. ' +
+              SHARED_DATA_BOUNDARY_RULE +
+              ' Tools are closed. Reply in 2 to 4 concise plain-English sentences starting literally with "[done] ", citing ONLY the exact admitted editions, root-cause keys, and verified counts provided.',
+            userPrompt:
+              `Authoritative Completed Swarm Summary JSON:\n` +
+              JSON.stringify({
+                admittedEditions: statusDigest.admittedEditions,
+                cases: compactCases,
+                verifiedDraftCount: cs.verifiedDraftCount,
+                quarantinedDraftCount: cs.quarantinedDrafts.length,
+                establishedPatterns: finalPatterns.establishedCandidatePatterns,
+                groundedClosing,
+              }),
+            signal,
+            maxTurns: 1,
+            allowTools: false,
+            toolChoiceOverride: 'none',
+            parseJsonFinal: false,
+          });
+          if (synthRes.ok && typeof synthRes.text === 'string' && synthRes.text.trim()) {
+            const rawText = synthRes.text.trim();
+            synthClosing = rawText.startsWith('[done]') ? rawText : `[done] ${rawText}`;
+          }
+        } finally {
+          setMemberWake('coordinator', 'mentions');
+        }
+      }
+
+      if (!synthClosing) {
+        synthClosing = `[done] ${groundedClosing}`;
+      }
+      await postSystemMessage(swarmCtx, 'coordinator', synthClosing, { channel: 'main' });
+      await postSystemMessage(
+        swarmCtx,
+        'coordinator',
+        `Grounded Run Summary (authoritative; full drafts in run.writerReport): ${groundedClosing}`,
+        { channel: 'main' }
+      );
+
+      const allTimedOut = finalizedLedger.length > 0 && finalizedLedger.every(c => c.needsRetry);
+      const hitBudget =
+        Boolean(swarmCtx.shadow.meta.budgetCapReached) ||
+        finalizedLedger.some(c => c.terminalReason === 'BUDGET_EXHAUSTED');
+      swarmCtx.hybridOrchestrating = false;
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+      } else if (allTimedOut || hitBudget) {
+        swarmCtx.finishSwarm('INCOMPLETE', 'Stopped before finishing all checks.');
+      } else {
+        swarmCtx.finishSwarm('COMPLETED');
+      }
+    } catch (err) {
+      swarmCtx.hybridOrchestrating = false;
+      if (isAborted()) {
+        swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+      } else {
+        swarmCtx.finishSwarm('FAILED', safeStr(err?.message || 'Fast-hybrid swarm orchestration failed', 240));
+      }
+    }
+  }
+
   return {
     SWARM_RUNTIME_DEFAULTS,
     buildSwarmPlanSnapshot,
@@ -6294,6 +6980,7 @@ export function createSwarmRuntime({
       auditStore: callAuditStore = null,
       sourceStore: callSourceStore = null,
       workflowMode = runtimeOptions.workflowMode || 'zebra_audit',
+      fastHybrid = false,
       captureTabScreenshot = false,
       liveTabCapture = null,
       onSwarmCreated = null,
@@ -6403,6 +7090,7 @@ export function createSwarmRuntime({
         anchor: anchorWithLink,
         title,
         workflowMode: resolvedWorkflowMode,
+        fastHybrid: Boolean(fastHybrid && resolvedWorkflowMode === 'zebra_audit'),
         configSnapshot: cfgPair,
         budget: {
           maxTotalLlmCalls,
@@ -6553,16 +7241,21 @@ export function createSwarmRuntime({
           cleanGoal,
           concurrency,
           maxTurnsPerWake,
-          maxPeerRounds
+          maxPeerRounds,
+          { fastHybrid: swarmCtx.fastHybrid }
         );
         await swarmCtx.store.putPlan(swarmId, initialPlan);
         scheduleEmitSnapshot(swarmId, { immediate: true });
 
         monitor.start();
 
-        // Trigger the real LLM @coordinator strictly through wakeEngine!
-        wakeEngine.wakeMember('coordinator', { forceDirect: true, trigger: 'start' });
-        void wakeEngine.flushNow?.();
+        if (swarmCtx.fastHybrid) {
+          void runFastHybridOrchestration(swarmCtx, swarmCtx.rootController.signal);
+        } else {
+          // Trigger the real LLM @coordinator strictly through wakeEngine!
+          wakeEngine.wakeMember('coordinator', { forceDirect: true, trigger: 'start' });
+          void wakeEngine.flushNow?.();
+        }
 
         async function persistTelemetryMeta() {
           const wakeStats = swarmCtx.wakeEngine?.getStats
@@ -6671,7 +7364,7 @@ export function createSwarmRuntime({
         if (swarmCtx.shadow.plan) {
           swarmCtx.shadow.plan.status = runEndedIncomplete ? 'stopped' : 'completed';
           swarmCtx.shadow.plan.threads = buildPlanThreadsFromTasks(
-            SEMANTIC_THREAD_DEFS.map(d => ({ ...d })),
+            getThreadDefsForSwarm(swarmCtx).map(d => ({ ...d })),
             swarmCtx.shadow.plan.tasks
           );
           swarmCtx.shadow.plan.updated_at = new Date().toISOString();
@@ -7037,6 +7730,12 @@ export function createSwarmRuntime({
           } catch {}
         });
         swarmCtx.wakeEngine?.resumeDispatch?.();
+        if (typeof swarmCtx.hybridPauseResolve === 'function') {
+          try {
+            swarmCtx.hybridPauseResolve();
+          } catch {}
+          swarmCtx.hybridPauseResolve = null;
+        }
         for (const memberName of interrupted) {
           swarmCtx.wakeEngine?.wakeMember?.(memberName, {
             forceDirect: true,
@@ -7071,6 +7770,12 @@ export function createSwarmRuntime({
         }
         swarmCtx.memberControllers.clear();
         swarmCtx.rootController?.abort(new Error('Swarm cancelled by user'));
+        if (typeof swarmCtx.hybridPauseResolve === 'function') {
+          try {
+            swarmCtx.hybridPauseResolve();
+          } catch {}
+          swarmCtx.hybridPauseResolve = null;
+        }
         swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
         scheduleEmitSnapshot(swarmId, { immediate: true });
       }

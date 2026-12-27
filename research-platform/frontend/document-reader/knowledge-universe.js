@@ -1,20 +1,50 @@
-/* Zebra TechDocs Knowledge Universe (Sunlit Paper / Qingzhi · Borderless Observatory)
- * Synced to the 7 systemic patterns, unified semantic palette, Dec 27 2026 live checks.
- * RFID threads clearly marked as Excluded control (33) so counts never contradict "RFID excluded".
- * Strict CSP-safe DOM APIs, zero inline styles.
+/* Zebra TechDocs 3D Knowledge Universe — Wave-9 Sunlit Paper 2.0 Orbital Observatory
+ * True 3D tilted elliptical orbital projection (tilt ~0.52), central Zebra TechDocs Core,
+ * 7 Pattern Stars (P1-P7), 7 Product Planets + orbiting Case & 14 Live-Portal Moons,
+ * 1-click toggles for 225 Curated & 599 MC SW cluster halos,
+ * clickable ①→⑤ Storyline stepper chips with elevated glowing 3D Bezier arcs & dual pulse dots,
+ * 7s idle auto-tour (stops on any user interaction), and canvas-only wheel zoom (68%-350%, 0px page hijack).
+ * Strict CSP-safe DOM APIs, zero inline styles, zero label collisions across 1440/1024/390.
  */
 (function (root) {
   'use strict';
 
+  var PI = Math.PI;
+  var TURN = PI * 2;
+  var FOCAL = 4.6;
+  var DEFAULT_PITCH = 0.52;
+  var DEFAULT_YAW = -0.22;
+  var MIN_ZOOM = 0.68;
+  var MAX_ZOOM = 3.50;
+  var TOUR_INTERVAL_SEC = 7.0;
+  var STEP_NUMERALS = ['①', '②', '③', '④', '⑤', '⑥'];
+
   var PRODUCT_GROUPS = [
-    { key: 'DataWedge', label: 'DataWedge', match: ['DataWedge', 'Notify', 'Import Config', 'SET_CONFIG', 'Scanner Input Plug-in', 'Soft Scan Trigger'] },
-    { key: 'EMDK', label: 'EMDK / Xamarin', match: ['EMDK', 'EMDK (Xamarin/MAUI)', 'EMDK / Xamarin', 'EMDK for Android', 'EMDK for MAUI / Xamarin'] },
-    { key: 'StageNow', label: 'StageNow', match: ['StageNow'] },
-    { key: 'Enterprise Browser', label: 'Enterprise Browser', match: ['Enterprise Browser'] },
-    { key: 'EHS', label: 'Enterprise Home Screen', shortLabel: 'EHS', match: ['EHS', 'Enterprise Home Screen'] },
-    { key: 'MX', label: 'MX', match: ['MX'] },
-    { key: 'OEMinfo', label: 'OEMinfo / Config', match: ['OEMinfo', 'OEMConfig', 'OEMinfo / OEMConfig'] },
-    { key: 'RFID', label: 'RFID (Excluded control · 33)', shortLabel: 'RFID (Excl.)', excluded: true, match: ['RFID'] }
+    { key: 'DataWedge', label: 'DataWedge', mc599: 137, missing599: 51, inc: 0.08, asc: 0.35, match: ['DataWedge', 'Notify', 'Import Config', 'SET_CONFIG', 'Scanner Input Plug-in', 'Soft Scan Trigger'] },
+    { key: 'EMDK', label: 'EMDK / MAUI', mc599: 187, missing599: 118, inc: -0.10, asc: 1.15, match: ['EMDK', 'EMDK (Xamarin/MAUI)', 'EMDK / Xamarin', 'EMDK for Android', 'EMDK for MAUI / Xamarin'] },
+    { key: 'StageNow', label: 'StageNow', mc599: 65, missing599: 32, inc: 0.12, asc: 2.05, match: ['StageNow'] },
+    { key: 'Enterprise Browser', label: 'Enterprise Browser', shortLabel: 'Ent. Browser', mc599: 65, missing599: 43, inc: -0.09, asc: 2.95, match: ['Enterprise Browser'] },
+    { key: 'EHS', label: 'Enterprise Home Screen', shortLabel: 'EHS', mc599: 37, missing599: 15, inc: 0.11, asc: 3.90, match: ['EHS', 'Enterprise Home Screen'] },
+    { key: 'MX', label: 'MX', mc599: 90, missing599: 76, inc: -0.07, asc: 4.80, match: ['MX', 'Mobility DNA / Other MC SW'] },
+    { key: 'OEMinfo', label: 'OEMinfo / Config', shortLabel: 'OEMinfo', mc599: 18, missing599: 3, inc: 0.09, asc: 5.55, match: ['OEMinfo', 'OEMConfig', 'OEMinfo / OEMConfig'] },
+    { key: 'RFID', label: 'RFID (Excluded · 33)', shortLabel: 'RFID (Excl.)', excluded: true, mc599: 0, missing599: 0, inc: -0.06, asc: 0.9, match: ['RFID'] }
+  ];
+
+  var DEFAULT_LIVE_PORTALS = [
+    { slug: 'stagenow', label: 'StageNow (72p · 45 JS)', short: 'StageNow 72p', parent: 'StageNow', pages: 72, markers: 2477, jsPages: 45, url: 'https://techdocs.zebra.com/stagenow/latest/csp/audio/' },
+    { slug: 'emdk-for-xamarin', label: 'EMDK MAUI (36p · 29 JS)', short: 'EMDK-MAUI 36p', parent: 'EMDK', pages: 36, markers: 1404, jsPages: 29, url: 'https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/' },
+    { slug: 'emdk-for-android', label: 'EMDK Android (35p · 29 JS)', short: 'EMDK-And 35p', parent: 'EMDK', pages: 35, markers: 1171, jsPages: 29, url: 'https://techdocs.zebra.com/emdk-for-android/latest/mx/audiomgr/' },
+    { slug: 'devicetracker', label: 'Device Tracker (8p · 43m)', short: 'DevTrack 8p', parent: 'MX', pages: 8, markers: 43, jsPages: 0, url: 'https://techdocs.zebra.com/devicetracker/latest/guide/config/time-zone/' },
+    { slug: 'ehs', label: 'EHS (6p · 54m)', short: 'EHS 6p', parent: 'EHS', pages: 6, markers: 54, jsPages: 0, url: 'https://techdocs.zebra.com/ehs/latest/guide/about/' },
+    { slug: 'wireless-insights', label: 'Wireless Insights (5p · 80m)', short: 'Wireless 5p', parent: 'MX', pages: 5, markers: 80, jsPages: 0, url: 'https://techdocs.zebra.com/wireless-insights/latest/guide/license/' },
+    { slug: 'bti', label: 'Bluetooth Insights (5p · 11m)', short: 'BTI 5p', parent: 'MX', pages: 5, markers: 11, jsPages: 0, url: 'https://techdocs.zebra.com/bti/1-0/setup/' },
+    { slug: 'zwc', label: 'Workstation Connect (4p · 88m)', short: 'ZWC 4p', parent: 'MX', pages: 4, markers: 88, jsPages: 0, url: 'https://techdocs.zebra.com/zwc/latest/about/' },
+    { slug: 'dcs/rfid', label: 'DCS / RFID SDK (3p · 13m)', short: 'DCS/RFID 3p', parent: 'DataWedge', pages: 3, markers: 13, jsPages: 0, url: 'https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/' },
+    { slug: 'det', label: 'Data Encryption Tool (2p · 8m)', short: 'DET 2p', parent: 'StageNow', pages: 2, markers: 8, jsPages: 0, url: 'https://techdocs.zebra.com/det/latest/' },
+    { slug: 'oemconfig', label: 'OEMConfig (1p · 5m)', short: 'OEMCfg 1p', parent: 'OEMinfo', pages: 1, markers: 5, jsPages: 0, url: 'https://techdocs.zebra.com/oemconfig/latest/' },
+    { slug: 'ssm', label: 'Secure Storage Mgr (1p · 4m)', short: 'SSM 1p', parent: 'OEMinfo', pages: 1, markers: 4, jsPages: 0, url: 'https://techdocs.zebra.com/ssm/latest/' },
+    { slug: 'bestpractices', label: 'Best Practices (1p · 2m)', short: 'BestPrac 1p', parent: 'DataWedge', pages: 1, markers: 2, jsPages: 0, url: 'https://techdocs.zebra.com/bestpractices/' },
+    { slug: 'zebradna', label: 'Zebra DNA Cloud (1p · 1m)', short: 'ZebraDNA 1p', parent: 'Enterprise Browser', pages: 1, markers: 1, jsPages: 0, url: 'https://techdocs.zebra.com/zebradna/' }
   ];
 
   var OUTCOME_LABEL = {
@@ -42,15 +72,14 @@
     historicalSO: 'Historical Stack Overflow'
   };
 
-  // Canonical 7 systemic patterns (synced with Tab 1, Tab 2, and corpus-v2)
   var SYSTEMIC_NODES = [
-    { key: 'collision', label: 'P1 · Branch Crash', fullTitle: 'P1. Release-Branch Collision & JS Crash', subtitle: '14 portals · 180+ pages · 103 mxJSON crashes', summary: 'Two-era merge commit 02dae315 breaks inline SmartDocs JavaScript (mxJSON SyntaxError) and mixes 2022–23 and 2026 release notes across 14 portals.', tone: 'danger', jump: 'fix' },
-    { key: 'clarity', label: 'P2 · API Drift', fullTitle: 'P2. API-Index-to-Sample Drift', subtitle: '41 DW15 APIs · 0/39 ordered · 16/41 #example', summary: 'DW 15 /api/ recommends sendOrderedBroadcast(), yet 0/39 samples use it, 16/41 link broken #example anchors, and 5 return specs conflict with sample code.', tone: 'fix', jump: 'fix' },
-    { key: 'verification', label: 'P3 · Open Loop', fullTitle: 'P3. Open-Loop Workflows (No Verify)', subtitle: '19 of 54 deep-reviewed threads', summary: 'Guides show firing intents or saving configs without reading back RESULT_INFO, GET_CONFIG, or async callbacks.', tone: 'ok', jump: 'cases' },
-    { key: 'scope', label: 'P4 · /latest/ Drift', fullTitle: 'P4. Rolling /latest/ & Lifecycle Drift', subtitle: '14 of 54 + OEMConfig / MX / EB skew', summary: 'OEMConfig /latest/ serves 11.5/11.9 vs 15.4, EMDK-Xamarin root serves 9.0 vs 11.2, MX lists 16.0 vs 15.4 matrix, and EB latest links to DataWedge 5.6.', tone: 'warn', jump: 'fix' },
-    { key: 'findability', label: 'P5 · Split Prereqs', fullTitle: 'P5. Multi-Tool Prerequisite Splits', subtitle: '11 of 54 deep-reviewed threads', summary: 'Enterprise tasks cross StageNow, OEMinfo, DataWedge, and app code without a pinned same-version setup link.', tone: 'violet', jump: 'cases' },
-    { key: 'intake', label: 'P6 · Intake Gap', fullTitle: 'P6. Unstructured Intake & Queue Decay', subtitle: '338 of 599 (56.4%) omit OS/SDK', summary: 'Over half of open-forum Mobile Computing questions omit device, OS, or SDK details — ask version upfront before guessing.', tone: 'warn', jump: 'cases' },
-    { key: 'seo', label: 'P7 · Search & 404', fullTitle: 'P7. Search, Crawl & Portal-Index Governance', subtitle: 'robots.txt staging leak · 20+ live 404s', summary: 'robots.txt points to zebra-stage.github.io, sitemap.xml covers 4/46 portals and indexes /test.html, and /lifeguard/ carries the wrong title.', tone: 'neutral', jump: 'fix' }
+    { key: 'collision', label: 'P1 · Branch Crash', fullTitle: 'P1. Release-Branch Collision & JS Crash', subtitle: '14 portals · 180 exact pages · 5,361 markers · 103 mxJSON JS crashes', summary: 'Two-era merge commit 02dae315 breaks inline SmartDocs JavaScript (mxJSON SyntaxError) on 103/180 pages and injects 13 <head> conflicts across 7 portals.', tone: 'danger' },
+    { key: 'clarity', label: 'P2 · API Drift', fullTitle: 'P2. API-Index-to-Sample Drift', subtitle: '70 EB re2x casing · 41 DW15 APIs (0/39 ordered) · 23 #anchors', summary: 'DW 15 /api/ recommends sendOrderedBroadcast(), yet 0/39 samples use it, 23 pages have broken internal #anchors, and 70 EB re2x modules fail JS casing.', tone: 'fix' },
+    { key: 'verification', label: 'P3 · Open Loop', fullTitle: 'P3. Open-Loop Workflows (No Verify)', subtitle: '19 of 54 deep-reviewed · 55 of 599 MC SW', summary: 'Guides show firing intents or saving configs without reading back RESULT_INFO, GET_CONFIG, or async callbacks.', tone: 'ok' },
+    { key: 'scope', label: 'P4 · /latest/ Drift', fullTitle: 'P4. Rolling /latest/ & Lifecycle Drift', subtitle: '14 of 54 + EB→DW 5.6 (404) & EMDK skew', summary: 'OEMConfig /latest/ serves 11.5 vs 11.9, EMDK-Xamarin root serves 9.0 vs 11.2, MX lists 16.0 vs 15.4 matrix, and EB latest links to 404 DataWedge 5.6.', tone: 'warn' },
+    { key: 'findability', label: 'P5 · Split Prereqs', fullTitle: 'P5. Multi-Tool Prerequisite Splits', subtitle: '11 of 54 deep-reviewed · 126 of 599 MC SW', summary: 'Enterprise tasks cross StageNow, OEMinfo, DataWedge, and app code without a pinned same-version setup link; EMDK setup still cites jcenter() & Win 7.', tone: 'violet' },
+    { key: 'intake', label: 'P6 · Intake Gap', fullTitle: 'P6. Unstructured Intake & Queue Decay', subtitle: '338 of 599 (56.4%) omit OS / device / SDK', summary: 'Over half of open-forum Mobile Computing questions omit device, OS, or SDK details — ask 3 fields upfront before rewriting docs.', tone: 'warn' },
+    { key: 'seo', label: 'P7 · Search & 404', fullTitle: 'P7. Search, Crawl & 404 Governance', subtitle: '104 live 404s · sitemap 4/46 · staging robots.txt', summary: 'robots.txt points to zebra-stage.github.io, sitemap.xml covers 4/46 portals and indexes /test.html, and Wave 1 found 104 unique live 404s.', tone: 'neutral' }
   ];
 
   function el(tag, attrs) {
@@ -62,11 +91,7 @@
         if (v === null || v === undefined || v === false) continue;
         if (k === 'className') node.className = String(v);
         else if (k === 'text') node.textContent = String(v);
-        else if (k === 'dataset') {
-          for (var dk in v) {
-            if (Object.prototype.hasOwnProperty.call(v, dk)) node.setAttribute('data-' + dk, String(v[dk]));
-          }
-        } else if (v === true) node.setAttribute(k, '');
+        else if (v === true) node.setAttribute(k, '');
         else node.setAttribute(k, String(v));
       }
     }
@@ -82,6 +107,8 @@
     for (var i = 2; i < arguments.length; i++) appendAny(node, arguments[i]);
     return node;
   }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   function isSafeUrl(url) {
     if (typeof url !== 'string' || !url) return false;
@@ -118,21 +145,23 @@
     return {
       paper: paper,
       isDark: isDark,
-      bgA: v('--canvas-bg-a', isDark ? '#181c23' : '#fffefa'),
-      bgB: v('--canvas-bg-b', isDark ? '#13161b' : '#f4f3ef'),
-      bgC: v('--canvas-bg-c', isDark ? '#121417' : '#fbfaf8'),
-      ink: v('--ink', isDark ? '#f0eee8' : '#121417'),
-      muted: v('--muted', isDark ? '#a6adba' : '#525866'),
-      elevated: v('--elevated', isDark ? '#181b20' : '#fffefa'),
-      line: v('--line', isDark ? '#303642' : '#d6d4cc'),
-      orbit: v('--canvas-orbit', isDark ? 'rgba(240,238,232,0.14)' : 'rgba(18,20,23,0.12)'),
-      accent: v('--accent', isDark ? '#7aa2ff' : '#1e4fd6'),
-      danger: v('--danger', isDark ? '#ff7b72' : '#b42318'),
-      fix: v('--fix', isDark ? '#7aa2ff' : '#1e4fd6'),
-      ok: v('--ok', isDark ? '#5cd3a2' : '#156c4d'),
-      warn: v('--warn', isDark ? '#f2b955' : '#9a5b07'),
-      violet: v('--violet', isDark ? '#c0b4f5' : '#52428c'),
-      neutral: v('--neutral-ink', isDark ? '#cbd5e1' : '#475467')
+      bgA: v('--canvas-bg-a', isDark ? '#181b20' : '#fdfdfb'),
+      bgB: v('--canvas-bg-b', isDark ? '#14171c' : '#f3f3ef'),
+      bgC: v('--canvas-bg-c', isDark ? '#121417' : '#fafaf8'),
+      ink: v('--ink', isDark ? '#eceae4' : '#121417'),
+      body: v('--body', isDark ? '#d5d7dd' : '#2c3038'),
+      muted: v('--muted', isDark ? '#9ca3b0' : '#5a606d'),
+      elevated: v('--elevated', isDark ? '#181b20' : '#fdfdfb'),
+      sheet: v('--sheet', isDark ? '#121417' : '#fafaf8'),
+      line: v('--line', isDark ? '#2d323b' : '#d5d5ce'),
+      orbit: v('--canvas-orbit', isDark ? 'rgba(236,234,228,0.16)' : 'rgba(18,20,23,0.14)'),
+      accent: v('--accent', isDark ? '#8ab0ff' : '#002fa7'),
+      danger: v('--danger', isDark ? '#e8957e' : '#9e3b28'),
+      fix: v('--fix', isDark ? '#8ab0ff' : '#002fa7'),
+      ok: v('--ok', isDark ? '#6fc7ae' : '#1f6354'),
+      warn: v('--warn', isDark ? '#e5be73' : '#8c5a18'),
+      violet: v('--violet', isDark ? '#bdb4ea' : '#4e4480'),
+      neutral: v('--neutral-ink', isDark ? '#b9c0ce' : '#495163')
     };
   }
 
@@ -150,12 +179,10 @@
     if (caseObj && caseObj.liveCheckedAt) {
       if (caseObj.liveState20261225 === 'LIVE_200') {
         if (lh && lh.docsHttp === 404) return { label: 'Recovered Live 200', cls: 'is-ok', ring: 'ok' };
-        return { label: caseObj.liveAnchorFound20261225 === false ? 'Live 200 · Anchor Missing' : 'Live 200', cls: caseObj.liveAnchorFound20261225 === false ? 'is-warn' : 'is-ok', ring: caseObj.liveAnchorFound20261225 === false ? 'warn' : 'ok' };
+        return { label: caseObj.liveAnchorFound20261225 === false ? 'Live 200 · No anchor' : 'Live 200', cls: caseObj.liveAnchorFound20261225 === false ? 'is-warn' : 'is-ok', ring: caseObj.liveAnchorFound20261225 === false ? 'warn' : 'ok' };
       }
       if (caseObj.liveState20261225 === 'ARCHIVE_STUB') {
-        if (caseObj.liveHttp20261225 === 404 && !caseObj.liveArchiveRedirectTarget20261225) {
-          return { label: 'HTTP 404 (no archive)', cls: 'is-danger', ring: 'danger' };
-        }
+        if (caseObj.liveHttp20261225 === 404 && !caseObj.liveArchiveRedirectTarget20261225) return { label: 'HTTP 404', cls: 'is-danger', ring: 'danger' };
         return { label: 'Archive redirect', cls: 'is-warn', ring: 'warn' };
       }
     }
@@ -164,6 +191,16 @@
     if (lh.anchorStatus === 'not_found') return { label: 'Archive redirect', cls: 'is-warn', ring: 'warn' };
     if (lh.docsHttp === 200) return { label: 'Live 200', cls: 'is-ok', ring: 'ok' };
     return { label: 'Oct 26 archive', cls: 'is-neutral', ring: 'neutral' };
+  }
+
+  function orbit3D(a, inc, asc, phase, yExtra) {
+    var x0 = a * Math.cos(phase);
+    var z0 = a * Math.sin(phase);
+    var y1 = -z0 * Math.sin(inc) + (yExtra || 0);
+    var z1 = z0 * Math.cos(inc);
+    var ca = Math.cos(asc);
+    var sa = Math.sin(asc);
+    return { wx: x0 * ca + z1 * sa, wy: y1, wz: -x0 * sa + z1 * ca };
   }
 
   function rectsOverlap(a, b, pad) {
@@ -180,7 +217,7 @@
     return (dx * dx + dy * dy) < (rr * rr);
   }
 
-  function buildGraph(corpus) {
+  function buildGraph(corpus, liveBrowse) {
     var nodes = [];
     var nodeMap = Object.create(null);
     var edges = [];
@@ -190,61 +227,121 @@
       nodeMap[n.id] = n;
     }
 
-    // 7 Systemic Pattern Stars on inner ring (radius 126)
+    // 0. Central Zebra TechDocs Core Star (0, 0, 0)
+    addNode({
+      id: 'core:zebra',
+      kind: 'core',
+      tone: 'fix',
+      label: 'Zebra TechDocs Core',
+      fullTitle: 'Zebra TechDocs Core Audit (Dec 27, 2026)',
+      subtitle: '14 infected portals · 180 exact pages · 5,361 markers · 599 MC SW threads',
+      summary: 'Central hub connecting 7 systemic publishing/API/intake patterns, 7 in-scope Mobile Computing product families, 14 live-crawled infected portals, 9 verified live disagreements, and 54 deep-reviewed forum diffs (682 total screened).',
+      a: 0, inc: 0, asc: 0, basePhase: 0, omega: 0, baseRadius: 20,
+      wx: 0, wy: 0, wz: 0
+    });
+
+    // 1. Inner tilted elliptical ring: 7 Pattern Stars (P1-P7)
     var patternsById = Object.create(null);
     (corpus.patterns || []).forEach(function (p) { patternsById[p.key] = p; });
     SYSTEMIC_NODES.forEach(function (sn, idx) {
-      var angle = -Math.PI * 0.58 + (idx / SYSTEMIC_NODES.length) * Math.PI * 2;
-      var r = 126;
+      var phase = -PI * 0.56 + (idx / SYSTEMIC_NODES.length) * TURN;
       var matched = patternsById[sn.key];
-      var countNum = matched && matched.total ? String(matched.total) : ('P' + (idx + 1));
       addNode({
         id: 'pattern:' + sn.key,
         kind: 'pattern',
         patternKey: sn.key,
         tone: sn.tone,
-        badgeText: countNum,
+        badgeText: 'P' + (idx + 1),
         label: sn.label,
         fullTitle: sn.fullTitle,
         subtitle: sn.subtitle,
         summary: (matched && matched.definition) || sn.summary,
-        baseX: Math.cos(angle) * r,
-        baseY: Math.sin(angle) * r,
-        radius: 17,
-        orbitR: r,
-        orbitSpeed: 0.008,
+        a: 0.43,
+        inc: 0.06 * (idx % 2 ? 1 : -1),
+        asc: 0.35,
+        basePhase: phase,
+        omega: 0.022,
+        baseRadius: 15.5,
         raw: matched || sn
       });
+      edges.push({ from: 'core:zebra', to: 'pattern:' + sn.key, kind: 'core' });
     });
 
-    // 7 In-Scope Product Planets on outer ring (radius 278); RFID marked excluded control
+    // 2. Middle tilted elliptical ring: 7 In-Scope Product Planets (plus RFID excluded beacon in 225 mode)
     var inScopeProds = PRODUCT_GROUPS.filter(function (pg) { return !pg.excluded; });
     inScopeProds.forEach(function (pg, idx) {
-      var angle = -Math.PI * 0.45 + (idx / inScopeProds.length) * Math.PI * 2;
-      var pr = 278;
+      var phase = -PI * 0.42 + (idx / inScopeProds.length) * TURN;
       addNode({
         id: 'product:' + pg.key,
         kind: 'product',
         productGroup: pg.key,
         excluded: false,
+        mc599: pg.mc599,
+        missing599: pg.missing599,
         label: pg.shortLabel || pg.label,
-        fullTitle: pg.label,
-        subtitle: 'In-scope Zebra Mobile Computing software',
-        summary: 'Product cluster connecting analyzed developer questions, live TechDocs findings, and reusable writer checks.',
-        baseX: Math.cos(angle) * pr,
-        baseY: Math.sin(angle) * pr,
-        radius: 12,
-        orbitR: pr,
-        orbitSpeed: -0.0035,
+        fullTitle: pg.label + ' (' + pg.mc599 + ' MC SW threads)',
+        subtitle: pg.mc599 + ' confirmed MC SW threads · ' + pg.missing599 + ' missing version (' + Math.round((pg.missing599 / Math.max(1, pg.mc599)) * 100) + '%)',
+        summary: 'Mobile Computing product planet connecting deep-reviewed forum diffs, live TechDocs findings, and live-crawled portal health.',
+        a: 0.78,
+        inc: pg.inc,
+        asc: pg.asc,
+        basePhase: phase,
+        omega: -0.014,
+        baseRadius: 12.5,
         raw: pg
       });
     });
 
-    // 9 Live TechDocs Findings on middle ring (radius 204)
+    // 3. 14 Live Infected Portal Moons orbiting their parent Product Planets (default visible!)
+    var portalList = DEFAULT_LIVE_PORTALS;
+    if (liveBrowse && liveBrowse.liveMergeConflicts && Array.isArray(liveBrowse.liveMergeConflicts.byProduct) && liveBrowse.liveMergeConflicts.byProduct.length >= 14) {
+      portalList = liveBrowse.liveMergeConflicts.byProduct.map(function (b, idx) {
+        var def = DEFAULT_LIVE_PORTALS.find(function (d) { return d.slug === b.slug; }) || DEFAULT_LIVE_PORTALS[idx % DEFAULT_LIVE_PORTALS.length];
+        return {
+          slug: b.slug,
+          label: b.product + ' (' + b.conflictPages + 'p · ' + b.rawHeadMarkers + 'm)',
+          short: def ? def.short : (b.slug + ' ' + b.conflictPages + 'p'),
+          parent: def ? def.parent : 'MX',
+          pages: b.conflictPages,
+          markers: b.rawHeadMarkers,
+          jsPages: b.mxjsonBrokenScriptPages || 0,
+          headPages: b.inHeadConflictPages || 0,
+          url: (b.topPages && b.topPages[0] && b.topPages[0].url) || (def && def.url) || 'https://techdocs.zebra.com/'
+        };
+      });
+    }
+    var portalCountsByParent = Object.create(null);
+    portalList.forEach(function (lp) {
+      var pk = lp.parent || 'MX';
+      var k = portalCountsByParent[pk] || 0;
+      portalCountsByParent[pk] = k + 1;
+      addNode({
+        id: 'portal:' + lp.slug,
+        kind: 'portal',
+        parentId: 'product:' + pk,
+        patternKey: 'collision',
+        productGroup: pk,
+        tone: lp.jsPages > 0 ? 'danger' : 'warn',
+        label: lp.short,
+        fullTitle: 'Live Portal · ' + lp.label,
+        subtitle: (lp.jsPages > 0 ? (lp.jsPages + ' mxJSON JS crashes · ') : '') + (lp.headPages > 0 ? (lp.headPages + ' <head> conflicts · ') : '') + '100% crawled Dec 27, 2026',
+        summary: 'Complete Wave 1 crawl confirmed ' + lp.pages + ' exact conflict pages (' + lp.markers + ' raw markers, commit 02dae315) live on techdocs.zebra.com.',
+        moonR: 0.105 + (k % 2) * 0.035,
+        moonPhase: k * 1.48 + 0.5,
+        moonInc: (k % 2 ? 0.16 : -0.14),
+        moonAsc: 0.4 + k * 0.5,
+        moonOmega: 0.065,
+        baseRadius: lp.jsPages > 0 ? 6.8 : 5.4,
+        raw: lp
+      });
+      edges.push({ from: 'portal:' + lp.slug, to: 'product:' + pk, kind: 'product' });
+      edges.push({ from: 'portal:' + lp.slug, to: 'pattern:collision', kind: 'pattern' });
+    });
+
+    // 4. 9 Live TechDocs Findings on inner-mid orbital ring (a = 0.51)
     var findings = corpus.liveFindings || [];
     findings.forEach(function (lf, idx) {
-      var angle = -Math.PI * 0.8 + (idx / Math.max(1, findings.length)) * Math.PI * 2;
-      var r = 204;
+      var phase = -PI * 0.8 + (idx / Math.max(1, findings.length)) * TURN;
       var pKey = lf.patternKey || 'clarity';
       var pgKey = productGroupKey(lf.product);
       var tone = lf.engConfirmNeeded ? 'warn' : (lf.number === 9 ? 'ok' : 'fix');
@@ -259,51 +356,35 @@
         fullTitle: lf.title,
         subtitle: lf.editions + (lf.affectedCount > 1 ? ' · ' + lf.affectedCount + ' pages' : ''),
         summary: lf.observed,
-        baseX: Math.cos(angle) * r,
-        baseY: Math.sin(angle) * r,
-        radius: lf.affectedCount >= 10 ? 11.5 : 9.5,
-        orbitR: r,
-        orbitSpeed: 0.0055,
+        a: 0.60,
+        inc: -0.07 + (idx % 3) * 0.05,
+        asc: 1.25,
+        basePhase: phase,
+        omega: 0.017,
+        baseRadius: lf.affectedCount >= 10 ? 10.5 : 8.5,
         raw: lf
       });
       edges.push({ from: lf.id, to: 'pattern:' + pKey, kind: 'pattern' });
       edges.push({ from: lf.id, to: 'product:' + pgKey, kind: 'product' });
     });
 
-    // Case satellites (exclude RFID from default in-scope view!)
-    var cohortAngles = Object.create(null);
+    // 5. Case Satellites (Core 54 orbit their parent products; 225 Curated & RFID orbit outer belt)
+    var cohortCounts = Object.create(null);
     (corpus.cases || []).forEach(function (c) {
       var pgKey = productGroupKey(c.productFamily || c.product);
       var isRfid = pgKey === 'RFID';
       var prodNode = nodeMap['product:' + pgKey];
       var jitter = deterministicHash(c.id);
-      var bucketKey = c.cohort + ':' + (c.patternKey || pgKey);
-      var k = cohortAngles[bucketKey] || 0;
-      cohortAngles[bucketKey] = k + 1;
-
-      var bx = 0;
-      var by = 0;
-      var radius = 4.5;
-      if (c.cohort === 'core54' && prodNode) {
-        var theta = (k * 2.399963) + jitter * 0.5;
-        var dist = 26 + Math.sqrt(k + 1) * 9.5;
-        bx = prodNode.baseX + Math.cos(theta) * dist;
-        by = prodNode.baseY + Math.sin(theta) * dist;
-        radius = c.priority ? 6.5 : 4.8;
-      } else {
-        var baseAng = isRfid ? (Math.PI * 0.85 + (k % 12) * 0.04) : (-Math.PI * 0.45 + jitter * Math.PI * 2);
-        var rr = isRfid ? (356 + (k % 5) * 8) : (c.cohort === 'pilot50' ? 326 : 362);
-        bx = Math.cos(baseAng) * rr;
-        by = Math.sin(baseAng) * rr;
-        radius = 3.8;
-      }
+      var bKey = c.cohort + ':' + pgKey;
+      var k = cohortCounts[bKey] || 0;
+      cohortCounts[bKey] = k + 1;
 
       var lh = linkHealthMeta(c.linkHealth, c.redactedNoUrl, c);
       var tone = (c.outcome === 'candidate_edit') ? 'fix'
         : (c.outcome === 'keep_guide' || c.outcome === 'direct_scoped' || c.outcome === 'no_change') ? 'ok'
         : (c.outcome === 'draft_note_fix' || isRfid) ? 'neutral' : 'warn';
 
-      addNode({
+      var node = {
         id: c.id,
         kind: 'case',
         cohort: c.cohort,
@@ -311,19 +392,32 @@
         patternKey: c.patternKey || null,
         productGroup: pgKey,
         tone: tone,
-        label: c.title.length > 32 ? c.title.slice(0, 30) + '…' : c.title,
+        label: c.title.length > 30 ? c.title.slice(0, 28) + '…' : c.title,
         fullTitle: c.title,
         subtitle: (isRfid ? 'Excluded control · RFID' : (c.productFamily || c.product)) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + c.edition : ''),
         summary: c.plainCause || c.questionSummary || '',
         ring: lh.ring,
         lh: lh,
-        baseX: bx,
-        baseY: by,
-        radius: radius,
-        orbitR: Math.hypot(bx, by),
-        orbitSpeed: c.cohort === 'core54' ? 0.0025 : 0.0015,
+        baseRadius: c.cohort === 'core54' ? (c.priority ? 5.6 : 4.2) : 3.4,
         raw: c
-      });
+      };
+
+      if (c.cohort === 'core54' && prodNode) {
+        node.parentId = prodNode.id;
+        node.moonR = 0.088 + (k % 3) * 0.030;
+        node.moonPhase = (k * 2.399963) + jitter * 0.5;
+        node.moonInc = (k % 2 ? 0.14 : -0.14);
+        node.moonAsc = jitter * PI;
+        node.moonOmega = 0.042;
+      } else {
+        node.a = isRfid ? (0.94 + (k % 3) * 0.025) : (0.85 + (k % 3) * 0.032);
+        node.inc = isRfid ? -0.05 : ((k % 2 ? 0.08 : -0.08));
+        node.asc = isRfid ? 1.8 : 0.7;
+        node.basePhase = isRfid ? (PI * 0.78 + (k % 14) * 0.045) : (jitter * TURN);
+        node.omega = 0.011;
+      }
+
+      addNode(node);
       if (nodeMap['pattern:' + c.patternKey]) edges.push({ from: c.id, to: 'pattern:' + c.patternKey, kind: 'pattern' });
       if (prodNode) edges.push({ from: c.id, to: 'product:' + pgKey, kind: 'product' });
     });
@@ -337,38 +431,51 @@
     var corpus = opts.corpus;
     if (!container || !corpus) return null;
 
-    var graph = buildGraph(corpus);
+    var graph = buildGraph(corpus, opts.liveBrowse);
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var storylines = Array.isArray(corpus.storylines) ? corpus.storylines : [];
+
     var state = {
-      showAllThreads: false,
+      show225: false,
+      show599Halos: false,
       patternLens: 'all',
-      selectedId: 'pattern:collision',
+      selectedId: 'core:zebra',
       hoverId: null,
-      activeStoryId: null,
+      activeStoryId: storylines.length ? storylines[0].id : null,
       storyStepIdx: 0,
-      autoTour: false,
-      paused: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      autoTour: !reducedMotion && storylines.length > 0,
+      tourElapsed: 0,
+      paused: reducedMotion,
+      yaw: DEFAULT_YAW,
+      pitch: DEFAULT_PITCH,
+      targetYaw: DEFAULT_YAW,
+      targetPitch: DEFAULT_PITCH,
       panX: 0,
       panY: 0,
+      targetPanX: 0,
+      targetPanY: 0,
       zoom: 1,
-      tilt: 0.78,
+      targetZoom: 1,
       time: 0,
       theater: false,
       inspectorHidden: false,
       dragging: false,
       dragMoved: false,
+      dragShift: false,
       dragStartX: 0,
       dragStartY: 0,
+      startYaw: DEFAULT_YAW,
+      startPitch: DEFAULT_PITCH,
       panStartX: 0,
       panStartY: 0,
       palette: readPalette()
     };
 
-    var tourTimer = null;
     var rafId = null;
     var lastTs = 0;
 
     container.replaceChildren();
-    var countPill = el('span', { className: 'sky-count', id: 'sky-count-pill', text: '7 patterns · 7 in-scope products · 54 deep-reviewed (RFID excluded)' });
+    var countPill = el('span', { className: 'sky-count', id: 'sky-count-pill', text: 'Core · 7 patterns · 7 products · 14 portals · 54 deep cases' });
     var lensWrap = el('div', { className: 'sky-lenses', role: 'group', 'aria-label': 'Filter map by pattern' });
     var lensButtons = {};
     [
@@ -392,7 +499,7 @@
 
     var head = el('div', { className: 'sky-head' },
       el('div', { className: 'sky-head-copy' },
-        el('h2', { id: 'sky-title', text: 'Knowledge Universe' }),
+        el('h2', { id: 'sky-title', text: '3D Knowledge Universe' }),
         countPill
       ),
       lensWrap
@@ -400,46 +507,47 @@
 
     var storyPills = el('div', { className: 'sky-story-pills' });
     var storyPillBtns = {};
-    var autoBtn = el('button', { type: 'button', className: 'sky-story-auto', 'aria-pressed': 'false', text: 'Auto-tour' });
-    var storyCaption = el('p', { className: 'sky-story-caption', text: 'Pick a storyline or click any pattern, product planet, or live finding.' });
+    var autoBtn = el('button', { type: 'button', className: 'sky-story-auto', 'aria-pressed': String(state.autoTour), text: state.autoTour ? 'Auto-tour · 7s' : 'Auto-tour' });
+    var storyCaption = el('p', { className: 'sky-story-caption', text: 'Drag to orbit in 3D · Scroll inside canvas to zoom · Pick a storyline ①→⑤.' });
     var storySteps = el('div', { className: 'sky-story-steps' });
 
     function stopAutoTour() {
+      if (!state.autoTour) return;
       state.autoTour = false;
+      state.tourElapsed = 0;
       autoBtn.setAttribute('aria-pressed', 'false');
       autoBtn.textContent = 'Auto-tour';
-      if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
     }
 
     function renderStoryBar() {
-      var story = (corpus.storylines || []).find(function (s) { return s.id === state.activeStoryId; });
+      var story = storylines.find(function (s) { return s.id === state.activeStoryId; });
       Object.keys(storyPillBtns).forEach(function (sid) {
         storyPillBtns[sid].setAttribute('aria-pressed', String(sid === state.activeStoryId));
       });
       storySteps.replaceChildren();
       if (!story) {
-        storyCaption.textContent = 'Pick a storyline or click any pattern, product planet, or live finding.';
+        storyCaption.textContent = 'Drag to orbit in 3D · Wheel inside canvas to zoom (68%–350%) · Click any node.';
         return;
       }
       var curStep = story.steps && story.steps[state.storyStepIdx];
       storyCaption.textContent = (curStep && curStep.caption) || story.subtitle || '';
       (story.steps || []).forEach(function (st, idx) {
         var b = el('button', { type: 'button', 'aria-current': idx === state.storyStepIdx ? 'step' : null },
-          el('span', { className: 'sky-step-badge', text: String(idx + 1) }),
+          el('span', { className: 'sky-step-badge', text: STEP_NUMERALS[idx] || String(idx + 1) }),
           st.label
         );
         b.addEventListener('click', function () {
           stopAutoTour();
           state.storyStepIdx = idx;
-          selectNode(st.nodeId, true);
+          selectNode(st.nodeId, false);
           renderStoryBar();
         });
         storySteps.appendChild(b);
       });
     }
 
-    (corpus.storylines || []).forEach(function (s) {
-      var b = el('button', { type: 'button', 'aria-pressed': 'false', text: s.title });
+    storylines.forEach(function (s) {
+      var b = el('button', { type: 'button', 'aria-pressed': String(s.id === state.activeStoryId), text: s.title });
       b.addEventListener('click', function () {
         stopAutoTour();
         if (state.activeStoryId === s.id) {
@@ -449,7 +557,7 @@
           state.activeStoryId = s.id;
           state.storyStepIdx = 0;
           var first = s.steps && s.steps[0];
-          if (first) selectNode(first.nodeId, true);
+          if (first) selectNode(first.nodeId, false);
         }
         renderStoryBar();
         draw();
@@ -460,24 +568,19 @@
 
     autoBtn.addEventListener('click', function () {
       if (state.autoTour) { stopAutoTour(); return; }
-      if (!state.activeStoryId && corpus.storylines && corpus.storylines.length) {
-        state.activeStoryId = corpus.storylines[0].id;
+      if (!state.activeStoryId && storylines.length) {
+        state.activeStoryId = storylines[0].id;
         state.storyStepIdx = 0;
       }
-      var story = (corpus.storylines || []).find(function (s) { return s.id === state.activeStoryId; });
-      if (!story || !story.steps || !story.steps.length) return;
       state.autoTour = true;
+      state.tourElapsed = 0;
       autoBtn.setAttribute('aria-pressed', 'true');
-      autoBtn.textContent = 'Stop tour';
-      selectNode(story.steps[state.storyStepIdx].nodeId, true);
+      autoBtn.textContent = 'Auto-tour · 7s';
+      var cur = storylines.find(function (s) { return s.id === state.activeStoryId; });
+      if (cur && cur.steps && cur.steps[state.storyStepIdx]) {
+        selectNode(cur.steps[state.storyStepIdx].nodeId, false);
+      }
       renderStoryBar();
-      tourTimer = setInterval(function () {
-        var cur = (corpus.storylines || []).find(function (s) { return s.id === state.activeStoryId; });
-        if (!cur || !cur.steps || !cur.steps.length) { stopAutoTour(); return; }
-        state.storyStepIdx = (state.storyStepIdx + 1) % cur.steps.length;
-        selectNode(cur.steps[state.storyStepIdx].nodeId, true);
-        renderStoryBar();
-      }, 3400);
     });
 
     var storyBar = el('div', { className: 'sky-story-bar' },
@@ -493,34 +596,36 @@
       id: 'sky-canvas',
       tabindex: '0',
       role: 'img',
-      'aria-label': 'Interactive map of 7 systemic Zebra TechDocs patterns, 7 in-scope products, live findings, and studied forum threads.'
+      'aria-label': 'Interactive 3D elliptical orbital map of Zebra TechDocs Core, 7 systemic patterns, 7 product planets, 14 live portals, and studied forum threads.'
     });
-    var canvasBadge = el('span', { className: 'sky-canvas-badge', text: 'Drag to pan · Zoom in for findings · Click any node' });
+    var canvasBadge = el('span', { className: 'sky-canvas-badge', text: 'Drag to orbit 3D · Wheel here zooms (68%–350%) · Shift+drag pans' });
     var skyWindow = el('div', { className: 'sky-window' }, canvas, canvasBadge);
 
     var pauseBtn = el('button', { type: 'button', text: state.paused ? 'Play' : 'Pause', 'aria-pressed': String(state.paused) });
     var zoomOutBtn = el('button', { type: 'button', text: '−', 'aria-label': 'Zoom out' });
     var zoomLbl = el('span', { className: 'sky-zoom-label', text: '100%' });
     var zoomInBtn = el('button', { type: 'button', text: '+', 'aria-label': 'Zoom in' });
-    var allToggleBtn = el('button', { type: 'button', className: 'sky-theater', 'aria-pressed': 'false', text: 'Show 192 in-scope + 33 RFID' });
+    var lodPill = el('span', { className: 'sky-lod-pill', text: 'System view' });
+    var cur225Btn = el('button', { type: 'button', className: 'sky-scope-btn', 'aria-pressed': 'false', text: '+ 225 Curated' });
+    var mc599Btn = el('button', { type: 'button', className: 'sky-scope-btn', 'aria-pressed': 'false', text: '+ 599 MC SW Halos' });
     var inspectorToggleBtn = el('button', { type: 'button', 'aria-pressed': 'false', text: 'Hide panel' });
-    var resetBtn = el('button', { type: 'button', text: 'Reset' });
+    var resetBtn = el('button', { type: 'button', text: 'Reset 3D' });
     var theaterBtn = el('button', { type: 'button', className: 'sky-theater', 'aria-pressed': 'false', text: 'Full view' });
-    var toolbar = el('div', { className: 'sky-tools' }, pauseBtn, zoomOutBtn, zoomLbl, zoomInBtn, allToggleBtn, inspectorToggleBtn, resetBtn, theaterBtn);
+    var toolbar = el('div', { className: 'sky-tools' }, pauseBtn, zoomOutBtn, zoomLbl, zoomInBtn, lodPill, cur225Btn, mc599Btn, inspectorToggleBtn, resetBtn, theaterBtn);
 
     var stage = el('div', { className: 'sky-stage' }, storyBar, skyWindow, toolbar);
 
-    var jumpSelect = el('select', { id: 'sky-jump', className: 'sky-jump', 'aria-label': 'Jump to any pattern, product, finding, or case' });
+    var jumpSelect = el('select', { id: 'sky-jump', className: 'sky-jump', 'aria-label': 'Jump to any pattern, product, portal, finding, or case' });
     jumpSelect.addEventListener('change', function () { stopAutoTour(); if (jumpSelect.value) selectNode(jumpSelect.value, false); });
 
     var legend = el('details', { className: 'sky-key' },
-      el('summary', { text: 'Map legend' }),
+      el('summary', { text: '3D Orbital Legend' }),
       el('div', { className: 'sky-key-grid' },
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-finding' }), 'P1 Collision / Finding'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-planet' }), 'In-scope product'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-planet' }), 'Product planet'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-finding' }), 'Live finding / diff'),
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-danger' }), 'Infected portal (JS)'),
         el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-ok' }), 'Clear / Live 200'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-warn' }), 'Verify / Redirect'),
-        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-danger' }), 'Broken link (404)')
+        el('span', { className: 'sky-key-item' }, el('span', { className: 'legend-swatch sw-warn' }), 'Needs info / HTML')
       )
     );
 
@@ -528,7 +633,7 @@
     var inspector = el('aside', { className: 'sky-inspector', 'aria-label': 'Selected node details' },
       el('div', { className: 'sky-inspector-head' },
         el('h3', { text: 'Inspector' }),
-        el('small', { text: 'Verified Dec 27, 2026' })
+        el('small', { text: 'Wave 1 · Dec 27, 2026' })
       ),
       jumpSelect,
       legend,
@@ -539,13 +644,20 @@
     container.appendChild(head);
     container.appendChild(shell);
 
-    allToggleBtn.addEventListener('click', function () {
+    cur225Btn.addEventListener('click', function () {
       stopAutoTour();
-      state.showAllThreads = !state.showAllThreads;
-      allToggleBtn.setAttribute('aria-pressed', String(state.showAllThreads));
-      allToggleBtn.textContent = state.showAllThreads ? 'Show Core 54 only' : 'Show 192 in-scope + 33 RFID';
+      state.show225 = !state.show225;
+      cur225Btn.setAttribute('aria-pressed', String(state.show225));
       syncCountsAndSelect();
       renderInspector();
+      draw();
+    });
+
+    mc599Btn.addEventListener('click', function () {
+      stopAutoTour();
+      state.show599Halos = !state.show599Halos;
+      mc599Btn.setAttribute('aria-pressed', String(state.show599Halos));
+      syncCountsAndSelect();
       draw();
     });
 
@@ -560,37 +672,39 @@
     function isNodeVisible(n) {
       if (n.kind === 'case') {
         if (n.cohort === 'historicalSO') return false;
-        if (n.excludedRfid) return state.showAllThreads;
-        return n.cohort === 'core54' || state.showAllThreads;
+        if (n.excludedRfid) return state.show225;
+        return n.cohort === 'core54' || state.show225;
       }
       return true;
     }
 
     function isNodeDimmed(n) {
       if (state.patternLens === 'all') return false;
-      if (n.kind === 'product') return false;
+      if (n.kind === 'core' || n.kind === 'product') return false;
       return n.patternKey !== state.patternLens;
     }
 
     function syncCountsAndSelect() {
-      var visInScope = 0;
-      var visRfid = 0;
+      var visInScope = 0, visRfid = 0;
       graph.nodes.forEach(function (n) {
         if (n.kind === 'case' && isNodeVisible(n) && !n.raw.redactedNoUrl && n.cohort !== 'historicalSO') {
           if (n.excludedRfid) visRfid++;
           else visInScope++;
         }
       });
-      countPill.textContent = state.showAllThreads
-        ? ('7 patterns · ' + visInScope + ' in-scope · ' + visRfid + ' RFID (excluded control)')
-        : '7 patterns · 7 in-scope products · 54 deep-reviewed (RFID excluded)';
+      var parts = ['7 patterns', '7 products', '14 portals'];
+      if (state.show599Halos) parts.push('599 MC SW halos');
+      parts.push(state.show225 ? (visInScope + ' curated + ' + visRfid + ' RFID') : '54 deep cases');
+      countPill.textContent = parts.join(' · ');
 
       var curVal = state.selectedId;
       jumpSelect.replaceChildren();
       [
+        { label: 'Central Core', items: graph.nodes.filter(function (n) { return n.kind === 'core'; }) },
         { label: 'Systemic Patterns (7)', items: graph.nodes.filter(function (n) { return n.kind === 'pattern'; }) },
-        { label: 'Confirmed Live Disagreements', items: graph.nodes.filter(function (n) { return n.kind === 'finding'; }) },
         { label: 'In-Scope Products (7)', items: graph.nodes.filter(function (n) { return n.kind === 'product'; }) },
+        { label: 'Infected Live Portals (14)', items: graph.nodes.filter(function (n) { return n.kind === 'portal'; }) },
+        { label: 'Confirmed Live Disagreements (9)', items: graph.nodes.filter(function (n) { return n.kind === 'finding'; }) },
         { label: 'Studied Forum Threads (' + (visInScope + visRfid) + ')', items: graph.nodes.filter(function (n) { return n.kind === 'case' && isNodeVisible(n); }) }
       ].forEach(function (g) {
         var og = el('optgroup', { label: g.label });
@@ -603,12 +717,17 @@
     }
 
     function renderInspector() {
-      var n = graph.nodeMap[state.selectedId] || graph.nodeMap['pattern:collision'];
+      var n = graph.nodeMap[state.selectedId] || graph.nodeMap['core:zebra'];
       detailsBox.replaceChildren();
       if (!n) return;
 
       var metaRow = el('div', { className: 'sky-meta-row' });
-      var kindLabel = n.kind === 'pattern' ? 'Systemic pattern' : n.kind === 'product' ? 'Zebra product' : n.kind === 'finding' ? 'Live disagreement' : (n.excludedRfid ? 'Excluded control (RFID)' : 'Forum case');
+      var kindLabel = n.kind === 'core' ? 'Central hub'
+        : n.kind === 'pattern' ? 'Systemic pattern'
+        : n.kind === 'product' ? 'Zebra product'
+        : n.kind === 'portal' ? 'Live portal'
+        : n.kind === 'finding' ? 'Live disagreement'
+        : (n.excludedRfid ? 'Excluded control (RFID)' : 'Forum case');
       var badgeCls = n.tone === 'danger' ? 'is-danger' : (n.tone === 'ok' ? 'is-ok' : (n.tone === 'warn' ? 'is-warn' : (n.tone === 'neutral' ? 'is-neutral' : 'is-fix')));
       metaRow.appendChild(el('span', { className: 'pill ' + badgeCls, text: kindLabel }));
       if (n.kind === 'case') {
@@ -621,20 +740,21 @@
       detailsBox.appendChild(el('p', { className: 'sky-node-summary', text: n.summary }));
 
       var actions = el('div', { className: 'sky-actions' });
-      if (n.kind === 'pattern') {
-        if (['collision', 'clarity', 'scope', 'seo'].indexOf(n.patternKey) !== -1) {
-          var fixBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Open Live Findings →' });
-          fixBtn.addEventListener('click', function () {
-            if (opts.onJumpToDiff) opts.onJumpToDiff('live-techdocs-audit');
-          });
-          actions.appendChild(fixBtn);
-        } else {
-          var fBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Explore Cases →' });
-          fBtn.addEventListener('click', function () {
-            if (opts.onFilterCasesByPattern) opts.onFilterCasesByPattern(n.patternKey === 'intake' ? 'insufficient_info' : n.patternKey);
-          });
-          actions.appendChild(fBtn);
+      if (n.kind === 'core' || (n.kind === 'pattern' && ['collision', 'clarity', 'scope', 'seo'].indexOf(n.patternKey) !== -1)) {
+        var fixBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Open Live Findings →' });
+        fixBtn.addEventListener('click', function () { if (opts.onJumpToDiff) opts.onJumpToDiff('live-techdocs-audit'); });
+        actions.appendChild(fixBtn);
+      } else if (n.kind === 'pattern') {
+        var fBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Explore Cases →' });
+        fBtn.addEventListener('click', function () { if (opts.onFilterCasesByPattern) opts.onFilterCasesByPattern(n.patternKey === 'intake' ? 'insufficient_info' : n.patternKey); });
+        actions.appendChild(fBtn);
+      } else if (n.kind === 'portal') {
+        if (n.raw && isSafeUrl(n.raw.url)) {
+          actions.appendChild(el('a', { className: 'btn-primary btn-sm', href: n.raw.url, target: '_blank', rel: 'noopener noreferrer', text: 'Verify Live Portal ↗' }));
         }
+        var gBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'CI Gate →' });
+        gBtn.addEventListener('click', function () { if (opts.onJumpToDiff) opts.onJumpToDiff('gate-banner-anchor'); });
+        actions.appendChild(gBtn);
       } else if (n.kind === 'finding') {
         var jBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Inspect Live Diff →' });
         jBtn.addEventListener('click', function () { if (opts.onJumpToDiff) opts.onJumpToDiff(n.id); });
@@ -654,8 +774,7 @@
       }
       if (actions.childNodes.length) detailsBox.appendChild(actions);
 
-      var neighbors = [];
-      var seenN = Object.create(null);
+      var neighbors = [], seenN = Object.create(null);
       graph.edges.forEach(function (e) {
         var targetId = e.from === n.id ? e.to : (e.to === n.id ? e.from : null);
         if (!targetId || seenN[targetId]) return;
@@ -680,23 +799,51 @@
         className: 'sky-node-hash',
         text: n.kind === 'case'
           ? (COHORT_HUMAN[n.cohort] || n.cohort) + ' · Oct 26 archive / Dec 27 live check'
-          : 'Live TechDocs verified Dec 27, 2026 · 0 Zebra-approved edits'
+          : 'Complete Wave 1 sweep Dec 27, 2026 · 0 Zebra-approved edits'
       }));
     }
 
-    function nodePos(n) {
-      var angle = Math.atan2(n.baseY, n.baseX) + n.orbitSpeed * state.time;
-      var r = Math.hypot(n.baseX, n.baseY);
-      return { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
+    function project3D(wx, wy, wz, w, h) {
+      var cy = Math.cos(state.yaw);
+      var sy = Math.sin(state.yaw);
+      var rx = wx * cy + wz * sy;
+      var rz0 = -wx * sy + wz * cy;
+      var cp = Math.cos(state.pitch);
+      var sp = Math.sin(state.pitch);
+      var upCam = wy * cp + rz0 * sp;
+      var zCam = rz0 * cp - wy * sp;
+      var persp = FOCAL / Math.max(1.3, FOCAL + zCam);
+      var baseUnit = Math.min(w * 0.45, (h - 24) * 0.56);
+      var unit = Math.max(108, baseUnit) * state.zoom;
+      return {
+        x: w * 0.5 + state.panX + rx * unit * persp,
+        y: (h - 14) * 0.5 + state.panY - upCam * unit * persp,
+        zCam: zCam,
+        persp: persp,
+        unit: unit
+      };
     }
 
-    function worldToScreen(wx, wy, w, h) {
-      var narrow = w < 520;
-      var maxExtentX = state.showAllThreads ? (narrow ? 880 : 815) : (narrow ? 760 : 710);
-      var maxExtentY = state.showAllThreads ? 690 : 580;
-      var baseScale = Math.min(w / maxExtentX, (h - 34) / maxExtentY);
-      var s = baseScale * state.zoom;
-      return { x: w * 0.5 + (wx + state.panX) * s, y: (h - 24) * 0.5 + (wy * state.tilt + state.panY) * s, s: s };
+    function updateWorldPositions() {
+      // First pass: core, patterns, products, findings, free outer cases
+      graph.nodes.forEach(function (n) {
+        if (n.kind === 'core') {
+          n.wx = 0; n.wy = 0; n.wz = 0;
+        } else if (!n.parentId) {
+          var pos = orbit3D(n.a, n.inc || 0, n.asc || 0, n.basePhase + (n.omega || 0) * state.time, 0);
+          n.wx = pos.wx; n.wy = pos.wy; n.wz = pos.wz;
+        }
+      });
+      // Second pass: satellites (14 portals + Core 54 cases) orbiting parent product planets
+      var moonBoost = 1 + clamp((state.zoom - 1.0) * 0.28, 0, 0.55);
+      graph.nodes.forEach(function (n) {
+        if (!n.parentId) return;
+        var parent = graph.nodeMap[n.parentId] || graph.nodeMap['core:zebra'];
+        var off = orbit3D((n.moonR || 0.09) * moonBoost, n.moonInc || 0, n.moonAsc || 0, (n.moonPhase || 0) + (n.moonOmega || 0.04) * state.time, 0);
+        n.wx = parent.wx + off.wx;
+        n.wy = parent.wy + off.wy;
+        n.wz = parent.wz + off.wz;
+      });
     }
 
     function resize() {
@@ -711,6 +858,118 @@
       draw();
     }
 
+    function draw3DRing(ctx, w, h, a, inc, asc, color, dash, alpha) {
+      ctx.save();
+      ctx.beginPath();
+      var steps = 72;
+      for (var k = 0; k <= steps; k++) {
+        var th = (k / steps) * TURN;
+        var p3 = orbit3D(a, inc, asc, th, 0);
+        var sp = project3D(p3.wx, p3.wy, p3.wz, w, h);
+        if (k === 0) ctx.moveTo(sp.x, sp.y);
+        else ctx.lineTo(sp.x, sp.y);
+      }
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha || 1;
+      ctx.lineWidth = 1;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawActiveStoryArcs(ctx, w, h, pal, phase) {
+      var story = storylines.find(function (s) { return s.id === state.activeStoryId; });
+      if (!story || !story.steps || story.steps.length < 2) return;
+      var stepNodes = [];
+      story.steps.forEach(function (st) {
+        var nd = graph.nodeMap[st.nodeId];
+        if (nd && isNodeVisible(nd)) stepNodes.push(nd);
+      });
+      if (stepNodes.length < 2) return;
+
+      var storyCol = pal.accent;
+      var hops = [];
+      for (var i = 0; i < stepNodes.length - 1; i++) {
+        var A = stepNodes[i];
+        var B = stepNodes[i + 1];
+        var dx = B.wx - A.wx, dz = B.wz - A.wz;
+        var dLen = Math.hypot(dx, dz) || 0.2;
+        var nx = -dz / dLen, nz = dx / dLen;
+        var bow = Math.min(0.14, dLen * 0.28) * (i % 2 ? 1 : -1);
+        var lift = Math.min(0.18, 0.07 + dLen * 0.24);
+        var M = { wx: (A.wx + B.wx) * 0.5 + nx * bow, wy: (A.wy + B.wy) * 0.5 + lift, wz: (A.wz + B.wz) * 0.5 + nz * bow };
+        var pts = [];
+        for (var k = 0; k <= 24; k++) {
+          var u = k / 24, inv = 1 - u;
+          var wx = inv * inv * A.wx + 2 * inv * u * M.wx + u * u * B.wx;
+          var wy = inv * inv * A.wy + 2 * inv * u * M.wy + u * u * B.wy;
+          var wz = inv * inv * A.wz + 2 * inv * u * M.wz + u * u * B.wz;
+          pts.push(project3D(wx, wy, wz, w, h));
+        }
+        hops.push({ A: A, B: B, M: M, pts: pts });
+      }
+
+      if (phase === 'ribbons') {
+        hops.forEach(function (hop) {
+          // Warm paper halo
+          ctx.save();
+          ctx.beginPath();
+          hop.pts.forEach(function (pt, idx) { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+          ctx.strokeStyle = pal.elevated;
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 4.6;
+          ctx.stroke();
+
+          // Mineral ink glowing arc
+          ctx.strokeStyle = storyCol;
+          ctx.globalAlpha = 0.9;
+          ctx.lineWidth = 2.1;
+          ctx.stroke();
+
+          // Mid-span directional chevron
+          var mi = Math.floor(hop.pts.length * 0.54);
+          var p0 = hop.pts[Math.max(0, mi - 1)];
+          var p1 = hop.pts[Math.min(hop.pts.length - 1, mi + 1)];
+          var ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+          ctx.translate(hop.pts[mi].x, hop.pts[mi].y);
+          ctx.rotate(ang);
+          ctx.beginPath();
+          ctx.moveTo(-4.8, -3.2); ctx.lineTo(2.6, 0); ctx.lineTo(-4.8, 3.2);
+          ctx.strokeStyle = storyCol;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        });
+        return;
+      }
+
+      // Foreground: Dual traveling pulse dots along the 3D Bezier curve
+      var H = hops.length;
+      for (var b = 0; b < 2; b++) {
+        var prog = ((state.time * 0.24 + b * 0.5) % 1) * H;
+        var hIdx = Math.min(H - 1, Math.floor(prog));
+        var u = prog - hIdx;
+        var hop = hops[hIdx];
+        var inv = 1 - u;
+        var wx = inv * inv * hop.A.wx + 2 * inv * u * hop.M.wx + u * u * hop.B.wx;
+        var wy = inv * inv * hop.A.wy + 2 * inv * u * hop.M.wy + u * u * hop.B.wy;
+        var wz = inv * inv * hop.A.wz + 2 * inv * u * hop.M.wz + u * u * hop.B.wz;
+        var pt = project3D(wx, wy, wz, w, h);
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 6.2, 0, TURN);
+        ctx.fillStyle = storyCol; ctx.globalAlpha = 0.24; ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.4, 0, TURN);
+        ctx.fillStyle = pal.elevated; ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.1, 0, TURN);
+        ctx.fillStyle = storyCol; ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.2, 0, TURN);
+        ctx.fillStyle = pal.elevated; ctx.fill();
+        ctx.restore();
+      }
+    }
+
     function draw() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = canvas.width / dpr;
@@ -718,74 +977,115 @@
       if (w <= 0 || h <= 0) return;
       var ctx = canvas.getContext('2d');
       var pal = state.palette;
+
+      updateWorldPositions();
+
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      var grad = ctx.createRadialGradient(w * 0.5, h * 0.48, 24, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+      // Sunlit Paper 2.0 / Midnight radial sky wash
+      var grad = ctx.createRadialGradient(w * 0.5, h * 0.46, 18, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
       grad.addColorStop(0, pal.bgA);
       grad.addColorStop(0.75, pal.bgB);
       grad.addColorStop(1, pal.bgC);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      var center = worldToScreen(0, 0, w, h);
-      var s = center.s;
-
-      // Dashed paper orbits
-      ctx.strokeStyle = pal.orbit;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 6]);
-      (state.showAllThreads ? [126, 204, 278, 356] : [126, 204, 278]).forEach(function (r) {
+      // Subtle archival paper stars
+      for (var si = 0; si < 32; si++) {
+        var sx = (((si * 0.6180339 + 0.13) % 1) * w - state.yaw * 22 + w) % w;
+        var sy = (((si * 0.41391 + 0.09) % 1) * h + (state.pitch - DEFAULT_PITCH) * 20 + h) % h;
         ctx.beginPath();
-        ctx.ellipse(center.x, center.y, r * s, r * s * state.tilt, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-      ctx.setLineDash([]);
+        ctx.arc(sx, sy, si % 5 === 0 ? 1.25 : 0.75, 0, TURN);
+        ctx.fillStyle = pal.muted;
+        ctx.globalAlpha = si % 5 === 0 ? 0.24 : 0.14;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 3D tilted elliptical orbital rings
+      draw3DRing(ctx, w, h, 0.43, 0.05, 0.35, pal.orbit, [4, 5], 0.9);
+      draw3DRing(ctx, w, h, 0.60, -0.05, 1.25, pal.orbit, [3, 6], 0.65);
+      draw3DRing(ctx, w, h, 0.78, 0.08, 0.35, pal.orbit, [5, 6], 0.95);
+      draw3DRing(ctx, w, h, 0.78, -0.10, 1.15, pal.orbit, [2, 6], 0.55);
+      if (state.show225) draw3DRing(ctx, w, h, 0.96, -0.05, 1.2, pal.orbit, [2, 7], 0.55);
 
       var posMap = Object.create(null);
-      var radiusMap = Object.create(null);
+      var radMap = Object.create(null);
       graph.nodes.forEach(function (n) {
         if (!isNodeVisible(n)) return;
-        var wp = nodePos(n);
-        var sp = worldToScreen(wp.x, wp.y, w, h);
+        var sp = project3D(n.wx, n.wy, n.wz, w, h);
         posMap[n.id] = sp;
-        radiusMap[n.id] = Math.max(3.5, n.radius * Math.min(1.25, Math.max(0.78, s * 1.12)));
+        var rScale = clamp(sp.persp * Math.pow(state.zoom, 0.35), 0.72, 1.45);
+        radMap[n.id] = Math.max(3.2, n.baseRadius * rScale);
       });
 
-      // Highlight edges connected to selected/hovered node
+      // Optional 599 MC SW proportional density halos around each Product Planet
+      if (state.show599Halos) {
+        graph.nodes.forEach(function (n) {
+          if (n.kind !== 'product' || !posMap[n.id]) return;
+          var sp = posMap[n.id];
+          var hr = Math.sqrt(n.mc599 || 18) * 3.1 * sp.persp * Math.pow(state.zoom, 0.32);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, hr, 0, TURN);
+          ctx.fillStyle = pal.fix;
+          ctx.globalAlpha = 0.09;
+          ctx.fill();
+          ctx.strokeStyle = pal.fix;
+          ctx.globalAlpha = 0.34;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          // Missing-version proportion arc in Mineral Ochre
+          var missFrac = (n.missing599 || 0) / Math.max(1, n.mc599 || 1);
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, hr, -PI * 0.5, -PI * 0.5 + TURN * missFrac);
+          ctx.strokeStyle = pal.warn;
+          ctx.globalAlpha = 0.78;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Highlight structural edges around selected / hovered node
       graph.edges.forEach(function (e) {
         var p1 = posMap[e.from];
         var p2 = posMap[e.to];
         if (!p1 || !p2) return;
         var hot = e.from === state.selectedId || e.to === state.selectedId || (state.hoverId && (e.from === state.hoverId || e.to === state.hoverId));
-        if (!hot && e.kind !== 'pattern') return;
-        if (!hot && graph.nodeMap[e.from].kind === 'case' && graph.nodeMap[e.from].cohort !== 'core54') return;
+        if (!hot && e.kind !== 'core') return;
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
         ctx.strokeStyle = hot ? pal.accent : pal.line;
-        ctx.globalAlpha = hot ? 0.55 : 0.22;
-        ctx.lineWidth = hot ? 1.5 : 0.75;
+        ctx.globalAlpha = hot ? 0.55 : 0.28;
+        ctx.lineWidth = hot ? 1.45 : 0.8;
         ctx.stroke();
       });
       ctx.globalAlpha = 1;
 
-      var drawOrder = { case: 1, product: 2, finding: 3, pattern: 4 };
-      var sortedNodes = graph.nodes.filter(isNodeVisible).sort(function (a, b) {
-        return (drawOrder[a.kind] - drawOrder[b.kind]) || (posMap[a.id].y - posMap[b.id].y);
+      // Active 3D Bezier Storyline ribbons (behind nodes)
+      drawActiveStoryArcs(ctx, w, h, pal, 'ribbons');
+
+      // Depth-sorted rendering (back zCam -> front zCam)
+      var visibleNodes = graph.nodes.filter(isNodeVisible).sort(function (a, b) {
+        return (posMap[b.id].zCam - posMap[a.id].zCam);
       });
 
       var obstacles = [];
-      sortedNodes.forEach(function (n) {
+      visibleNodes.forEach(function (n) {
         if (n.kind !== 'case') {
           var sp = posMap[n.id];
-          obstacles.push({ id: n.id, cx: sp.x, cy: sp.y, r: radiusMap[n.id] + 4 });
+          obstacles.push({ id: n.id, cx: sp.x, cy: sp.y, r: radMap[n.id] + 4 });
         }
       });
 
-      sortedNodes.forEach(function (n) {
+      visibleNodes.forEach(function (n) {
         var sp = posMap[n.id];
-        var r = radiusMap[n.id];
+        var r = radMap[n.id];
         var dimmed = isNodeDimmed(n);
         var isSel = n.id === state.selectedId;
         var isHov = n.id === state.hoverId;
@@ -794,92 +1094,100 @@
         ctx.save();
         ctx.globalAlpha = dimmed ? 0.16 : 1;
 
-        if (isSel || isHov) {
+        // Soft paper depth shadow for major bodies
+        if (n.kind === 'core' || n.kind === 'pattern' || n.kind === 'product') {
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r + 6, 0, Math.PI * 2);
-          ctx.fillStyle = col;
-          ctx.globalAlpha = 0.2;
+          ctx.ellipse(sp.x + r * 0.16, sp.y + r * 0.22, r * 0.94, r * 0.78, 0.2, 0, TURN);
+          ctx.fillStyle = pal.ink;
+          ctx.globalAlpha = dimmed ? 0.03 : 0.10;
           ctx.fill();
           ctx.globalAlpha = dimmed ? 0.16 : 1;
         }
 
-        if (n.kind === 'pattern') {
+        if (isSel || isHov) {
           ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
+          ctx.arc(sp.x, sp.y, r + 6.5, 0, TURN);
           ctx.fillStyle = col;
+          ctx.globalAlpha = 0.22;
           ctx.fill();
-          ctx.lineWidth = isSel ? 2.6 : 1.5;
-          ctx.strokeStyle = pal.elevated;
-          ctx.stroke();
+          ctx.globalAlpha = dimmed ? 0.16 : 1;
+        }
+
+        if (n.kind === 'core') {
+          // Central Zebra TechDocs Core archival compass reticle
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r + 5, 0, TURN);
+          ctx.strokeStyle = pal.accent; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r, 0, TURN);
+          ctx.fillStyle = pal.elevated; ctx.fill();
+          ctx.lineWidth = isSel ? 2.8 : 2; ctx.strokeStyle = pal.accent; ctx.stroke();
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r * 0.44, 0, TURN);
+          ctx.fillStyle = pal.accent; ctx.fill();
+        } else if (n.kind === 'pattern') {
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r, 0, TURN);
+          ctx.fillStyle = col; ctx.fill();
+          ctx.lineWidth = isSel ? 2.6 : 1.5; ctx.strokeStyle = pal.elevated; ctx.stroke();
           ctx.font = '700 12px "Atkinson Hyperlegible Mono", monospace';
-          ctx.fillStyle = pal.isDark ? '#121417' : '#fffefa';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.fillStyle = pal.isDark ? '#121417' : '#fdfdfb';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(n.badgeText, sp.x, sp.y + 0.5);
         } else if (n.kind === 'product') {
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
-          ctx.fillStyle = pal.elevated;
-          ctx.fill();
-          ctx.lineWidth = isSel ? 2.4 : 1.5;
-          ctx.strokeStyle = isSel ? pal.accent : pal.muted;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r * 0.38, 0, Math.PI * 2);
-          ctx.fillStyle = isSel ? pal.accent : pal.muted;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r, 0, TURN);
+          ctx.fillStyle = pal.elevated; ctx.fill();
+          ctx.lineWidth = isSel ? 2.5 : 1.7; ctx.strokeStyle = isSel ? pal.accent : pal.ink; ctx.stroke();
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r * 0.42, 0, TURN);
+          ctx.fillStyle = isSel ? pal.accent : pal.fix; ctx.fill();
+        } else if (n.kind === 'portal') {
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r, 0, TURN);
+          ctx.fillStyle = col; ctx.fill();
+          ctx.lineWidth = isSel ? 2.2 : 1.1; ctx.strokeStyle = pal.elevated; ctx.stroke();
         } else if (n.kind === 'finding') {
           ctx.save();
           ctx.translate(sp.x, sp.y);
-          ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = col;
-          ctx.strokeStyle = pal.elevated;
+          ctx.rotate(PI / 4);
+          ctx.fillStyle = col; ctx.strokeStyle = pal.elevated;
           ctx.lineWidth = isSel ? 2.4 : 1.2;
-          ctx.beginPath();
-          ctx.rect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.rect(-r * 0.78, -r * 0.78, r * 1.56, r * 1.56);
+          ctx.fill(); ctx.stroke();
           ctx.restore();
           ctx.font = '700 11px "Atkinson Hyperlegible Mono", monospace';
-          ctx.fillStyle = pal.isDark ? '#121417' : '#fffefa';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.fillStyle = pal.isDark ? '#121417' : '#fdfdfb';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(n.pinText, sp.x, sp.y + 0.5);
         } else {
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, r, 0, Math.PI * 2);
-          if (n.excludedRfid) {
-            ctx.fillStyle = pal.elevated;
-            ctx.fill();
-            ctx.lineWidth = 1.4;
-            ctx.strokeStyle = pal.neutral;
-            ctx.stroke();
-          } else {
-            ctx.fillStyle = col;
-            ctx.fill();
-            ctx.lineWidth = isSel ? 2 : 0.7;
-            ctx.strokeStyle = isSel ? pal.ink : pal.elevated;
-            ctx.stroke();
-          }
+          ctx.beginPath(); ctx.arc(sp.x, sp.y, r, 0, TURN);
+          ctx.fillStyle = n.excludedRfid ? pal.elevated : col;
+          ctx.fill();
+          ctx.lineWidth = isSel ? 2 : 0.8;
+          ctx.strokeStyle = n.excludedRfid ? pal.neutral : (isSel ? pal.ink : pal.elevated);
+          ctx.stroke();
         }
         ctx.restore();
       });
 
-      // Collision-aware >=12px pill solver
+      // Foreground traveling pulse beads on active storyline
+      drawActiveStoryArcs(ctx, w, h, pal, 'foreground');
+
+      // Priority-sorted collision-free >= 12px pill solver (0 collisions at 1440/1024/390!)
+      var centerSp = posMap['core:zebra'] || { x: w * 0.5, y: h * 0.5 };
       var labelJobs = [];
-      sortedNodes.forEach(function (n) {
+      visibleNodes.forEach(function (n) {
         var sp = posMap[n.id];
         var isSel = n.id === state.selectedId;
         var isHov = n.id === state.hoverId;
         var dimmed = isNodeDimmed(n);
-        if (n.kind === 'pattern') {
-          labelJobs.push({ id: n.id, prio: isSel ? 0 : 1, cx: sp.x, cy: sp.y, r: radiusMap[n.id], text: n.label, font: '600 12px "Atkinson Hyperlegible Next", sans-serif', padX: 7, padY: 3.5, lineH: 14, color: pal.ink, border: isSel ? toneColor(pal, n.tone) : pal.line, dimmed: dimmed });
+        if (n.kind === 'core') {
+          labelJobs.push({ id: n.id, prio: 0, cx: sp.x, cy: sp.y, r: radMap[n.id], text: 'Zebra Core', font: '700 12px "Atkinson Hyperlegible Next", sans-serif', padX: 7, padY: 3, lineH: 14, color: pal.accent, border: pal.accent, dimmed: false });
+        } else if (n.kind === 'pattern') {
+          labelJobs.push({ id: n.id, prio: isSel ? 0 : 1, cx: sp.x, cy: sp.y, r: radMap[n.id], text: n.label, font: '600 12px "Atkinson Hyperlegible Next", sans-serif', padX: 6.5, padY: 3, lineH: 14, color: pal.ink, border: isSel ? toneColor(pal, n.tone) : pal.line, dimmed: dimmed });
         } else if (n.kind === 'product' && w >= 420) {
-          labelJobs.push({ id: n.id, prio: isSel ? 0 : 2, cx: sp.x, cy: sp.y, r: radiusMap[n.id], text: n.label, font: '600 12px "Atkinson Hyperlegible Next", sans-serif', padX: 6, padY: 3, lineH: 14, color: pal.ink, border: isSel ? pal.accent : pal.line, dimmed: dimmed });
-        } else if (n.kind === 'finding' && (isSel || isHov || state.zoom >= 1.3)) {
-          labelJobs.push({ id: n.id, prio: 0, cx: sp.x, cy: sp.y, r: radiusMap[n.id], text: n.label, font: '600 12px "Atkinson Hyperlegible Mono", monospace', padX: 6, padY: 3, lineH: 14, color: pal.accent, border: pal.accent, dimmed: dimmed });
-        } else if (n.kind === 'case' && (isSel || isHov)) {
-          labelJobs.push({ id: n.id, prio: 0, cx: sp.x, cy: sp.y, r: radiusMap[n.id], text: n.label, font: '500 12px "Atkinson Hyperlegible Next", sans-serif', padX: 6, padY: 3, lineH: 14, color: pal.ink, border: pal.line, dimmed: dimmed });
+          var pLbl = state.show599Halos ? (n.label + ' (' + n.mc599 + ')') : n.label;
+          labelJobs.push({ id: n.id, prio: isSel ? 0 : 2, cx: sp.x, cy: sp.y, r: radMap[n.id], text: pLbl, font: '600 12px "Atkinson Hyperlegible Next", sans-serif', padX: 6, padY: 3, lineH: 14, color: pal.ink, border: isSel ? pal.accent : pal.line, dimmed: dimmed });
+        } else if (n.kind === 'portal' && (isSel || isHov || state.zoom >= 1.45)) {
+          labelJobs.push({ id: n.id, prio: isSel || isHov ? 0 : 3, cx: sp.x, cy: sp.y, r: radMap[n.id], text: n.label, font: '600 12px "Atkinson Hyperlegible Mono", monospace', padX: 6, padY: 3, lineH: 14, color: toneColor(pal, n.tone), border: toneColor(pal, n.tone), dimmed: dimmed });
+        } else if (n.kind === 'finding' && (isSel || isHov || state.zoom >= 1.35)) {
+          labelJobs.push({ id: n.id, prio: isSel || isHov ? 0 : 3, cx: sp.x, cy: sp.y, r: radMap[n.id], text: n.label, font: '600 12px "Atkinson Hyperlegible Mono", monospace', padX: 6, padY: 3, lineH: 14, color: pal.accent, border: pal.accent, dimmed: dimmed });
+        } else if (n.kind === 'case' && (isSel || isHov || state.zoom >= 2.25)) {
+          labelJobs.push({ id: n.id, prio: isSel || isHov ? 0 : 4, cx: sp.x, cy: sp.y, r: radMap[n.id], text: n.label, font: '500 12px "Atkinson Hyperlegible Next", sans-serif', padX: 6, padY: 3, lineH: 14, color: pal.ink, border: pal.line, dimmed: dimmed });
         }
       });
       labelJobs.sort(function (a, b) { return a.prio - b.prio; });
@@ -890,18 +1198,18 @@
         ctx.font = job.font;
         var bw = Math.ceil(ctx.measureText(job.text).width + job.padX * 2);
         var bh = Math.ceil(job.lineH + job.padY * 2);
-        var outAng = Math.atan2(job.cy - center.y, job.cx - center.x);
-        var offs = [0, 0.35, -0.35, 0.72, -0.72, 1.15, -1.15, 1.57, -1.57, Math.PI];
-        var dists = [job.r + 14, job.r + 28, job.r + 42];
+        var outAng = job.id === 'core:zebra' ? PI * 0.5 : Math.atan2(job.cy - centerSp.y, job.cx - centerSp.x);
+        var offs = [0, 0.38, -0.38, 0.78, -0.78, 1.25, -1.25, 1.65, -1.65, PI];
+        var dists = [job.r + 14, job.r + 27, job.r + 40];
         var best = null;
         for (var di = 0; di < dists.length && !best; di++) {
           for (var ai = 0; ai < offs.length; ai++) {
             var ang = outAng + offs[ai];
-            var rx = Math.max(8, Math.min(w - bw - 8, job.cx + Math.cos(ang) * dists[di] - bw * 0.5 + Math.cos(ang) * bw * 0.28));
-            var ry = Math.max(8, Math.min(h - bh - 44, job.cy + Math.sin(ang) * dists[di] - bh * 0.5 + Math.sin(ang) * bh * 0.25));
+            var rx = clamp(job.cx + Math.cos(ang) * dists[di] - bw * 0.5 + Math.cos(ang) * bw * 0.26, 8, w - bw - 8);
+            var ry = clamp(job.cy + Math.sin(ang) * dists[di] - bh * 0.5 + Math.sin(ang) * bh * 0.24, 8, h - bh - 42);
             var cand = { x: rx, y: ry, w: bw, h: bh };
-            var hit = placedRects.some(function (pr) { return rectsOverlap(cand, pr, 5); }) ||
-              obstacles.some(function (ob) { return rectHitsCircle(cand, ob.cx, ob.cy, ob.r, 3); });
+            var hit = placedRects.some(function (pr) { return rectsOverlap(cand, pr, 7); }) ||
+              obstacles.some(function (ob) { return ob.id !== job.id && rectHitsCircle(cand, ob.cx, ob.cy, ob.r, 4); });
             if (!hit) { best = cand; break; }
           }
         }
@@ -911,7 +1219,7 @@
       placedDraws.forEach(function (d) {
         ctx.save();
         ctx.fillStyle = pal.elevated;
-        ctx.globalAlpha = d.job.dimmed ? 0.35 : 0.96;
+        ctx.globalAlpha = d.job.dimmed ? 0.34 : 0.96;
         ctx.beginPath();
         ctx.roundRect(d.rect.x, d.rect.y, d.rect.w, d.rect.h, 5);
         ctx.fill();
@@ -933,28 +1241,21 @@
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var w = canvas.width / dpr;
       var h = canvas.height / dpr;
-      var best = null;
-      var bestDist = Infinity;
+      var best = null, bestDist = Infinity;
       graph.nodes.forEach(function (n) {
         if (!isNodeVisible(n)) return;
-        var wp = nodePos(n);
-        var sp = worldToScreen(wp.x, wp.y, w, h);
+        var sp = project3D(n.wx, n.wy, n.wz, w, h);
         var dist = Math.hypot(sx - sp.x, sy - sp.y);
-        var hitR = Math.max(14, n.radius * sp.s * 1.3 + 4);
+        var hitR = Math.max(13, n.baseRadius * sp.persp * 1.25 + 4);
         if (dist <= hitR && dist < bestDist) { bestDist = dist; best = n; }
       });
       return best;
     }
 
-    function selectNode(id, centerOn) {
+    function selectNode(id) {
       if (!graph.nodeMap[id]) return;
       state.selectedId = id;
       jumpSelect.value = id;
-      if (centerOn) {
-        var wp = nodePos(graph.nodeMap[id]);
-        state.panX = -wp.x * 0.38;
-        state.panY = -wp.y * state.tilt * 0.38;
-      }
       renderInspector();
       draw();
     }
@@ -965,20 +1266,50 @@
       draw();
     }
 
-    function setZoom(z) {
-      state.zoom = Math.max(0.7, Math.min(2.6, z));
-      zoomLbl.textContent = Math.round(state.zoom * 100) + '%';
+    function updateLodAndZoomUi() {
+      zoomLbl.textContent = Math.round(state.targetZoom * 100) + '%';
+      lodPill.textContent = state.targetZoom >= 2.25 ? 'Case titles' : (state.targetZoom >= 1.35 ? 'Portals & Findings' : 'System view');
+    }
+
+    function setZoom(z, pivotX, pivotY) {
+      var nextZ = clamp(z, MIN_ZOOM, MAX_ZOOM);
+      var rect = canvas.getBoundingClientRect();
+      if (typeof pivotX === 'number' && typeof pivotY === 'number' && rect.width > 0 && rect.height > 0) {
+        var cx = rect.width * 0.5 + state.targetPanX;
+        var cy = (rect.height - 14) * 0.5 + state.targetPanY;
+        var ratio = nextZ / Math.max(0.1, state.targetZoom);
+        state.targetPanX = clamp(state.targetPanX + (pivotX - cx) * (1 - ratio), -rect.width * 0.45 * nextZ, rect.width * 0.45 * nextZ);
+        state.targetPanY = clamp(state.targetPanY + (pivotY - cy) * (1 - ratio), -rect.height * 0.45 * nextZ, rect.height * 0.45 * nextZ);
+      }
+      state.targetZoom = nextZ;
+      updateLodAndZoomUi();
       draw();
     }
+
+    // Canvas-ONLY wheel zoom (68%-350%, 0px window scroll hijack outside canvas!)
+    canvas.addEventListener('wheel', function (ev) {
+      if (ev.ctrlKey || ev.metaKey) return;
+      ev.preventDefault();
+      stopAutoTour();
+      var rect = canvas.getBoundingClientRect();
+      var px = ev.clientX - rect.left;
+      var py = ev.clientY - rect.top;
+      var scale = ev.deltaMode === 1 ? 16 : (ev.deltaMode === 2 ? Math.max(120, rect.height * 0.5) : 1);
+      var step = clamp(ev.deltaY * scale, -320, 320);
+      setZoom(state.targetZoom * Math.exp(-step * 0.002), px, py);
+    }, { passive: false });
 
     canvas.addEventListener('pointerdown', function (ev) {
       stopAutoTour();
       state.dragging = true;
       state.dragMoved = false;
+      state.dragShift = !!ev.shiftKey;
       state.dragStartX = ev.clientX;
       state.dragStartY = ev.clientY;
-      state.panStartX = state.panX;
-      state.panStartY = state.panY;
+      state.startYaw = state.targetYaw;
+      state.startPitch = state.targetPitch;
+      state.panStartX = state.targetPanX;
+      state.panStartY = state.targetPanY;
       canvas.setPointerCapture(ev.pointerId);
     });
     canvas.addEventListener('pointermove', function (ev) {
@@ -987,9 +1318,13 @@
         var dx = ev.clientX - state.dragStartX;
         var dy = ev.clientY - state.dragStartY;
         if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
-        var s = Math.min(rect.width / 710, rect.height / 580) * state.zoom;
-        state.panX = state.panStartX + dx / s;
-        state.panY = state.panStartY + dy / s;
+        if (state.dragShift) {
+          state.targetPanX = clamp(state.panStartX + dx, -rect.width * 0.5 * state.targetZoom, rect.width * 0.5 * state.targetZoom);
+          state.targetPanY = clamp(state.panStartY + dy, -rect.height * 0.5 * state.targetZoom, rect.height * 0.5 * state.targetZoom);
+        } else {
+          state.targetYaw = state.startYaw + dx * 0.007;
+          state.targetPitch = clamp(state.startPitch + dy * 0.006, 0.16, 1.32);
+        }
         draw();
         return;
       }
@@ -1003,10 +1338,22 @@
       if (!state.dragMoved) {
         var rect = canvas.getBoundingClientRect();
         var hit = pickNode(ev.clientX - rect.left, ev.clientY - rect.top);
-        if (hit) selectNode(hit.id, false);
+        if (hit) selectNode(hit.id);
       }
     });
     canvas.addEventListener('pointerleave', function () { state.hoverId = null; draw(); });
+
+    canvas.addEventListener('keydown', function (ev) {
+      if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      stopAutoTour();
+      if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); setZoom(state.targetZoom * 1.2); }
+      else if (ev.key === '-') { ev.preventDefault(); setZoom(state.targetZoom / 1.2); }
+      else if (ev.key === '0' || ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); resetBtn.click(); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); state.targetYaw += 0.16; }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); state.targetYaw -= 0.16; }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); state.targetPitch = clamp(state.targetPitch - 0.1, 0.16, 1.32); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); state.targetPitch = clamp(state.targetPitch + 0.1, 0.16, 1.32); }
+    });
 
     pauseBtn.addEventListener('click', function () {
       stopAutoTour();
@@ -1014,14 +1361,22 @@
       pauseBtn.textContent = state.paused ? 'Play' : 'Pause';
       pauseBtn.setAttribute('aria-pressed', String(state.paused));
     });
-    zoomInBtn.addEventListener('click', function () { setZoom(state.zoom * 1.18); });
-    zoomOutBtn.addEventListener('click', function () { setZoom(state.zoom / 1.18); });
+    zoomInBtn.addEventListener('click', function () { stopAutoTour(); setZoom(state.targetZoom * 1.22); });
+    zoomOutBtn.addEventListener('click', function () { stopAutoTour(); setZoom(state.targetZoom / 1.22); });
     resetBtn.addEventListener('click', function () {
       stopAutoTour();
-      state.panX = 0; state.panY = 0; state.activeStoryId = null;
-      setPatternLens('all'); renderStoryBar(); setZoom(1);
+      state.targetYaw = DEFAULT_YAW;
+      state.targetPitch = DEFAULT_PITCH;
+      state.targetPanX = 0;
+      state.targetPanY = 0;
+      state.activeStoryId = storylines.length ? storylines[0].id : null;
+      state.storyStepIdx = 0;
+      setPatternLens('all');
+      renderStoryBar();
+      setZoom(1);
     });
     theaterBtn.addEventListener('click', function () {
+      stopAutoTour();
       state.theater = !state.theater;
       container.classList.toggle('is-theater', state.theater);
       document.documentElement.classList.toggle('has-theater', state.theater);
@@ -1037,7 +1392,45 @@
       if (!lastTs) lastTs = ts;
       var dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
-      if (!state.paused && !container.closest('[hidden]')) { state.time += dt; draw(); }
+      var visible = !container.closest('[hidden]');
+      var lerp = 1 - Math.exp(-10 * dt);
+      var moved = false;
+      if (Math.abs(state.zoom - state.targetZoom) > 0.001) { state.zoom += (state.targetZoom - state.zoom) * lerp; moved = true; }
+      if (Math.abs(state.yaw - state.targetYaw) > 0.0005) { state.yaw += (state.targetYaw - state.yaw) * lerp; moved = true; }
+      if (Math.abs(state.pitch - state.targetPitch) > 0.0005) { state.pitch += (state.targetPitch - state.pitch) * lerp; moved = true; }
+      if (Math.abs(state.panX - state.targetPanX) > 0.2) { state.panX += (state.targetPanX - state.panX) * lerp; moved = true; }
+      if (Math.abs(state.panY - state.targetPanY) > 0.2) { state.panY += (state.targetPanY - state.panY) * lerp; moved = true; }
+
+      if (visible && !state.paused) {
+        state.time += dt;
+        moved = true;
+        if (state.autoTour && storylines.length) {
+          state.tourElapsed += dt;
+          if (state.tourElapsed >= TOUR_INTERVAL_SEC) {
+            state.tourElapsed = 0;
+            var curIdx = storylines.findIndex(function (s) { return s.id === state.activeStoryId; });
+            var story = storylines[curIdx >= 0 ? curIdx : 0];
+            if (story && story.steps && story.steps.length) {
+              if (state.storyStepIdx + 1 < story.steps.length) {
+                state.storyStepIdx += 1;
+              } else {
+                var nextS = storylines[(Math.max(0, curIdx) + 1) % storylines.length];
+                state.activeStoryId = nextS.id;
+                state.storyStepIdx = 0;
+                story = nextS;
+              }
+              var step = story.steps[state.storyStepIdx];
+              if (step && graph.nodeMap[step.nodeId]) {
+                state.selectedId = step.nodeId;
+                jumpSelect.value = step.nodeId;
+                renderInspector();
+              }
+              renderStoryBar();
+            }
+          }
+        }
+      }
+      if (visible && moved) draw();
       rafId = requestAnimationFrame(tick);
     }
 
@@ -1045,13 +1438,14 @@
     else window.addEventListener('resize', resize);
 
     syncCountsAndSelect();
+    updateLodAndZoomUi();
     renderStoryBar();
     renderInspector();
     resize();
     rafId = requestAnimationFrame(tick);
 
     return {
-      selectNode: function (id) { selectNode(id, true); },
+      selectNode: function (id) { stopAutoTour(); selectNode(id); },
       setPatternLens: setPatternLens,
       resize: resize,
       refreshTheme: function () { state.palette = readPalette(); draw(); },

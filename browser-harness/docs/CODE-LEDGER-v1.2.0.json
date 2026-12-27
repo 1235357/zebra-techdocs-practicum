@@ -1,0 +1,321 @@
+{
+  "schema": "egm-goldfish-code-ledger/v1",
+  "reviewer": "gf-accept-v120",
+  "review_date_utc": "2026-12-27T10:52:00Z",
+  "release_version": "1.2.0",
+  "prior_editing_history": false,
+  "visual_verdict": "concerns",
+  "code_verdict": "PASS",
+  "open_severity_counts": {
+    "BLOCKER": 0,
+    "MAJOR": 1,
+    "MINOR": 4,
+    "NOTE": 2
+  },
+  "pass1_blind_visual_captures_reviewed": [
+    "9652c770-6a63-4420-a832-b56a5cce2ca6/exec_brief_p1_150dpi.png",
+    "9652c770-6a63-4420-a832-b56a5cce2ca6/exec_brief_p2_150dpi.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_tab1_summary_1440_light.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_tab1_summary_1440_dark.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_tab2_live_findings_1440_light.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_tab3_cases_panorama_1440_light.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_tab4_assistant_1440_light.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_methods_appendix_1440_light.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_privacy_policy_1440_light.png",
+    "8baeadcb-d152-4091-8a9a-a517bb2d2de0/d1_mobile_390_light.png",
+    "63e6ffc1-cb84-4007-b4ec-b7a5f8d69233/tab4_v120_tile.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/popup.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/ask_zerokey.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/ask_live_done.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/swarm_overview_hydrated.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/swarm_mention_graph_replay.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/swarm_kmap_3d.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/reports_live.png",
+    "4b8186ff-f2b7-434f-85ca-c04aa4d42387/swarm_380.png",
+    "78fcd53d-39c7-48b5-bb1a-98ddb7532b1c/hub_1440_klein.png",
+    "78fcd53d-39c7-48b5-bb1a-98ddb7532b1c/hub_1440_midnight.png",
+    "78fcd53d-39c7-48b5-bb1a-98ddb7532b1c/hub_390_klein.png",
+    "78fcd53d-39c7-48b5-bb1a-98ddb7532b1c/ext_1440_klein.png"
+  ],
+  "pass2_automated_checks": {
+    "d1_portal_invariants": {
+      "methods_html_git_diff_bytes": 0,
+      "methods_html_git_status": "clean",
+      "methods_html_visually_styled": true,
+      "index_html_bytes": 245016,
+      "index_html_lf_only": true,
+      "index_html_invariants": {
+        "direct-reader-20261113-r2": true,
+        "href=\"/document-reader/methods.html\"": true,
+        "Turn this exact audit workflow into a browser assistant": true,
+        "<template id=\"notify-latest-revised\">": true,
+        "<template id=\"notify-latest-original\">": true
+      },
+      "index_html_inline_styles": 0,
+      "index_html_inline_scripts": 0,
+      "index_html_inline_handlers": 0,
+      "portal_unsafe_dom_sinks": {
+        "index.html": 0,
+        "portal-v2.js": 0,
+        "knowledge-universe.js": 0,
+        "privacy-policy.html": 0
+      },
+      "portal_stale_or_forbidden_hits": 0,
+      "tab4_v120_live_swarm_tile_in_source": true,
+      "status": "PASS"
+    },
+    "privacy_policy": {
+      "path": "research-platform/frontend/document-reader/privacy-policy.html",
+      "bytes": 6447,
+      "lf_only": true,
+      "inline_styles": 0,
+      "inline_scripts": 0,
+      "unsafe_dom_sinks": 0,
+      "visually_styled": true,
+      "required_disclosures_present": {
+        "alarms": true,
+        "activeTab": true,
+        "scripting": true,
+        "storage": true,
+        "sidePanel": true,
+        "optional_host_permissions": true,
+        "Zebra TechDocs Assistant": true,
+        "fkjggallnfglobmgnmcjhhpbabpcdnbp": true,
+        "December 27, 2026": true
+      },
+      "status": "PASS"
+    },
+    "pdf_r1": {
+      "path": "research-platform/frontend/document-reader/Zebra_Executive_Brief_2p.pdf",
+      "bytes": 1108135,
+      "sha256": "c9ac19644f543158f417ae5ecb20faf9e01593ad6c33584c166f222587220f99",
+      "pages": 2,
+      "uri_links_p1": 14,
+      "uri_links_p2": 41,
+      "uri_links_total": 55,
+      "non_http_or_private_uris": 0,
+      "replacement_char_count": 0,
+      "conflict_marker_literal_count": 0,
+      "notfifty_count": 0,
+      "cjk_count": 0,
+      "stale_or_forbidden_hits": 0,
+      "family_row_sum": 599,
+      "family_rows": {
+        "EMDK / MAUI": 187,
+        "DataWedge": 137,
+        "Mobility DNA / Other": 90,
+        "StageNow / MX": 65,
+        "Enterprise Browser": 65,
+        "EHS": 37,
+        "OEMinfo / Config": 18
+      },
+      "status": "PASS"
+    },
+    "live_browse_json": {
+      "path": "research-platform/frontend/document-reader/live-browse-20261225.json",
+      "checked_at": "2026-12-27",
+      "extension_version": "1.2.0",
+      "extension_checks": 10,
+      "affected_products_count": 14,
+      "all_14_portals_crawl_complete": true,
+      "dcs_rfid_crawl_complete": true,
+      "dcs_rfid_pages_checked": 1176,
+      "dcs_rfid_conflict_pages": 3,
+      "dcs_rfid_raw_markers": 13,
+      "dcs_rfid_404_count": 59,
+      "total_conflict_pages": 180,
+      "total_raw_markers": 5361,
+      "mxjson_broken_script_pages": 103,
+      "mxjson_script_markers": 1661,
+      "table_conflict_pages": 19,
+      "head_conflict_pages": 13,
+      "oemconfig_linked_115_pages": 5,
+      "oemconfig_linked_115_markers": 23,
+      "eb_re2x_casing_mismatches_total": 70,
+      "eb_re2x_breakdown": "50 ButtonBar1-50 + 1 ButtonBarLayout + 19 non-ButtonBar",
+      "dw15_api_pages_checked": 41,
+      "dw15_send_broadcast_only_no_warning": 39,
+      "dw15_broken_example_anchor_count": 16,
+      "total_unique_404s_wave1": 104,
+      "broken_utility_routes_count": 28,
+      "forum_automated_status": "Akamai EdgeSuite HTTP 403 Access Denied (no bypass attempted)",
+      "status": "PASS"
+    },
+    "corpus_v2_json": {
+      "path": "research-platform/frontend/document-reader/corpus-v2.json",
+      "extension_version": "1.2.0",
+      "generated_date_utc": "2026-12-27",
+      "systemic_patterns": ["p1", "p2", "p3", "p4", "p5", "p6", "p7"],
+      "total_cases": 231,
+      "core54_count": 54,
+      "core54_dispositions": {
+        "candidate_edit": 31,
+        "draft_note_fix": 1,
+        "keep_guide": 14,
+        "needs_evidence": 8
+      },
+      "status": "PASS"
+    },
+    "corpus_census_summary_json": {
+      "path": "research-platform/frontend/document-reader/corpus-census-summary.json",
+      "total_in_scope_mc_sw": 599,
+      "combined_unique_zebra_threads": 682,
+      "product_family_row_sum": 599,
+      "column_totals": {
+        "verification": 55,
+        "scope": 30,
+        "findability": 126,
+        "clarity": 36,
+        "no_doc_gap": 14,
+        "insufficient_info": 338
+      },
+      "status": "PASS"
+    },
+    "extension_zips": {
+      "cws": {
+        "file": "browser-harness/cws-release/techdocs-research-harness-v1.2.0-cws.zip",
+        "bytes": 928150,
+        "sha256": "f70b308eaa9c6ccb120ebf4654e3b687d3364de45753fd811e4ade6d0933d930",
+        "entries": 61,
+        "deterministic_timestamp": "1980-01-01T00:00:00",
+        "sha256sums_match": true,
+        "manifest_version": "1.2.0",
+        "permissions": ["activeTab", "scripting", "storage", "sidePanel", "alarms"]
+      },
+      "firefox": {
+        "file": "browser-harness/cws-release/techdocs-research-harness-v1.2.0-firefox.zip",
+        "bytes": 928235,
+        "sha256": "06275ab3a797961f101738b66caf15ad5f777df8d554e99bde840fea6590a9e9",
+        "entries": 61,
+        "deterministic_timestamp": "1980-01-01T00:00:00",
+        "sha256sums_match": true,
+        "manifest_version": "1.2.0",
+        "permissions": ["activeTab", "scripting", "storage", "alarms"],
+        "gecko_min_version": "140.0"
+      },
+      "differing_files_cws_vs_firefox": ["manifest.json"],
+      "sha256sums_lf_only": true,
+      "crlf_text_files": 0,
+      "cjk_text_files": 0,
+      "forbidden_dev_token_hits": 0,
+      "unsafe_live_dom_sinks": 0,
+      "inert_detached_template_parsers": [
+        "forum-author-intake.mjs:27",
+        "official-document-intake.mjs:35",
+        "public-document-queue.mjs:11",
+        "techdocs-scout.mjs:208",
+        "techdocs-scout.mjs:286",
+        "version-label-audit.mjs:21"
+      ],
+      "doc_linter_all_rule_ids_count": 10,
+      "doc_linter_all_rule_ids": [
+        "symbol-name-mismatch",
+        "edition-banner-mismatch",
+        "git-merge-conflict-marker",
+        "unpinned-latest-link",
+        "direction-field-conflict",
+        "copy-pasted-return-mismatch",
+        "stale-older-edition-link",
+        "archive-redirect-stub",
+        "type-declaration-mismatch",
+        "broken-internal-anchor"
+      ],
+      "status": "PASS"
+    },
+    "repo2_html_and_wave4_staging": {
+      "pages_checked": ["docs/index.html", "docs/extension.html", "docs/archive/index.html"],
+      "broken_relative_links": 0,
+      "poster_asset_exists": true,
+      "crlf_files": 0,
+      "cjk_hits": 0,
+      "forbidden_dev_token_hits": 0,
+      "pdf_currently_in_repo2_bytes": 1104255,
+      "pdf_currently_in_repo2_sha256": "27d5c93439e5f87cd17acce8291af5e23f480ec751c6d2628904e79571949019",
+      "zips_currently_in_repo2": [
+        "docs/extension/techdocs-research-harness-v1.1.0-cws.zip (918,718 B)",
+        "docs/extension/techdocs-research-harness-v1.1.0-firefox.zip (918,803 B)"
+      ],
+      "status": "PASS_EXPECTED_WAVE4_SHIP_DROPIN"
+    },
+    "tests_and_parity": {
+      "version_parity_command": "python browser-harness/scripts/check_version_parity.py --expected 1.2.0",
+      "version_parity_exit": 0,
+      "version_parity_output": "OK: version parity holds at 1.2.0 across all code, packages, portal, and docs.",
+      "frontend_tests_command": "node --test research-platform/frontend/*.test.js",
+      "frontend_tests_passed": 120,
+      "frontend_tests_failed": 0,
+      "frontend_tests_exit": 0,
+      "browser_harness_tests_command": "node --test browser-harness/tests/*.test.mjs",
+      "browser_harness_tests_passed": 205,
+      "browser_harness_tests_failed": 0,
+      "browser_harness_tests_exit": 0,
+      "pytest_note": "research-platform/tests requires fastapi which is not installed in the base Python environment (no .venv present); not part of the Pass 2 Node/parity gate.",
+      "status": "PASS"
+    }
+  },
+  "findings": [
+    {
+      "id": "F-120-01",
+      "severity": "MAJOR",
+      "category": "visual_diagram_occlusion",
+      "surface": "D2 Extension Swarm Mention Replay Graph (browser-harness/extension/swarm/swarm-ui.mjs:1178-1188,5552-5580; swarm_mention_graph_replay.png)",
+      "summary": "In the Mention Replay Graph, the active blue edge coordinator -> case-1 runs straight horizontally underneath/through the middle 'patterns' node box (0 posts), visually implying that 'patterns' messaged 'case-1'.",
+      "evidence": "Observed blind on pixels in swarm_mention_graph_replay.png: 'coordinator' (left col, 1 node), 'patterns' (middle of 3-node check col, 0 posts), and 'case-1' (worker col, 1 node) all share the exact same vertical center y = viewHeight/2 via placeColumn() (swarm-ui.mjs:1163-1188). The quadratic Bezier edge curve (swarm-ui.mjs:5565-5566) uses a fixed 18px control offset (9px curve midpoint) over a 410px horizontal span (x=100 to x=510), passing straight behind the 44px-tall 'patterns' node box.",
+      "recommended_fix": "Detect skip-column edges whose line segment intersects an intermediate column node bounding box (or when |dx| > 240 and |dy| < 36) and arc the quadratic Bezier control point cleanly above or below the intermediate node (e.g., +/-90px) so no mention arrow is occluded by an unrelated member."
+    },
+    {
+      "id": "F-120-02",
+      "severity": "MINOR",
+      "category": "copy_arithmetic_clarity",
+      "surface": "D1 Portal Tab 1 & Tab 2 (research-platform/frontend/document-reader/index.html:230, portal-v2.js:949,1181; d1_tab1_summary_1440_light.png, d1_tab1_summary_1440_dark.png, d1_tab2_live_findings_1440_light.png, d1_mobile_390_light.png)",
+      "summary": "Three D1 Portal callouts present '104' live 404s alongside '59 dcs/rfid + 28 nav/utility routes' (59 + 28 = 87), leaving 17 unique portal-crawl 404s unexplained in the inline sum.",
+      "evidence": "live-browse-20261225.json confirms 104 unique Wave 1 live 404s (59 in dcs/rfid, 28 in brokenUtilityRoutes, plus non-overlapping portal-crawl 404s across OEMConfig [11], Zebra DNA Cloud [9], EMDK MAUI [4], StageNow [3], etc.). Writing '59 dcs/rfid + 28 nav/utility routes' directly under '104 404s' (index.html:230; portal-v2.js:949,1181) visually implies an incomplete sum of 87, whereas PDF p2 avoids this by listing representative examples rather than an explicit '+' pair.",
+      "recommended_fix": "Update the three strings to clarify the remaining 17 unique portal routes (e.g., '59 dcs/rfid + 28 nav/utility + 17 other portal 404s' or 'incl. 59 in dcs/rfid & 28 nav/utility routes')."
+    },
+    {
+      "id": "F-120-03",
+      "severity": "MINOR",
+      "category": "kpi_double_count_wording",
+      "surface": "D2 Extension Report & Replies KPI strip (browser-harness/extension/console-ui.mjs:3383-3386,3498-3504; reports_live.png)",
+      "summary": "When a run has 0 complete replies and 1 partial cited reply, the KPI card prints '1 / 1 Ready Cited Replies' together with '+ 1 partial cited', contradicting '0 ready to send, and 1 partial cited reply' directly above it.",
+      "evidence": "Observed on pixels in reports_live.png and confirmed in console-ui.mjs:3383-3386 & 3501-3503: when readyCompleteCount === 0 and partialCitedCount === 1, readyCardValue falls back to vmReplies?.value ('1 / 1', which counts the partial reply), while line 3503 still appends sub: '+ 1 partial cited' beneath it.",
+      "recommended_fix": "Display '0 / N' with '+ 1 partial cited' when readyCompleteCount === 0, or change the sub-label to 'partial cited only' whenever readyCardValue already includes partial replies."
+    },
+    {
+      "id": "F-120-04",
+      "severity": "MINOR",
+      "category": "screenshot_and_capture_freshness",
+      "surface": "Repo 2 docs/extension.html:216-232 (ext_1440_klein.png) & D1 Tab 4 full-page PNG (d1_tab4_assistant_1440_light.png vs tab4_v120_tile.png)",
+      "summary": "Repo 2 docs/extension.html embeds four pre-v1.2.0 extension screenshots under 'Knowledge Map & Mention Graph' and '/swarm Verification Board' captions; D1 Tab 4 full-page capture predates the live index.html:345 '47 s / 6 calls' tile.",
+      "evidence": "ext_1440_klein.png renders legacy screenshots (console.png, screenshot-4-outcome-b-cases-1280x800.png, screenshot-2-zero-url-scout-1280x800.png, citation.png) showing the old dark header bar and legacy Team Activity Board rather than the v1.2.0 Sunlit Paper 2.0 /swarm UI or Mention Replay Graph (disclaimed in line 216 as shipping with the packaged archive). Meanwhile d1_tab4_assistant_1440_light.png shows 'LIVE SWARM LIMITS: Heavy', whereas live index.html:345 already matches the updated tile in tab4_v120_tile.png ('v1.2.0 Live Swarm: 47 s / 6 calls').",
+      "recommended_fix": "During Wave 4 ship-v120, replace the 4 legacy preview PNGs in zebra-public-site-archive/docs/extension/screenshots/ with fresh v1.2.0 captures (ask_zerokey, reports_live, swarm_mention_graph_replay, swarm_overview_hydrated) so visual previews match their captions."
+    },
+    {
+      "id": "F-120-05",
+      "severity": "MINOR",
+      "category": "visual_polish_and_replay_order",
+      "surface": "D1 3D Knowledge Universe (d1_tab1_summary_1440_light.png/_dark.png), D2 Popup (popup.png), and D2 Swarm Replay Feed (swarm_overview_hydrated.png)",
+      "summary": "Three minor polish items with zero layout breakage or functional impact: mild label crowding in default 3D camera angle, slightly clipped placeholder text in popup input, and non-monotonic batch timestamps in recorded replay feed.",
+      "evidence": "(1) Default 3D Knowledge Universe angle mildly crowds MX/EMDK/EHS labels in the lower-right cluster (interactive drag/zoom resolves cleanly). (2) popup.png Ask 1 Question input placeholder truncates mid-word at 'Ask any Zebra API, setup, or version questi'. (3) swarm_overview_hydrated.png left Conversation pane lists '2026-12-25 00:53:27' below '01:30:29' due to multi-batch replay concatenation order.",
+      "recommended_fix": "Shorten popup placeholder to 'Ask a Zebra API or version question', sort recorded batch cards chronologically by timestamp, and optionally tune default 3D orbit pitch slightly."
+    },
+    {
+      "id": "F-120-06",
+      "severity": "NOTE",
+      "category": "expected_wave4_ship_items",
+      "surface": "Repo 2 (zebra-public-site-archive/docs/Zebra_Executive_Brief_2p.pdf, docs/extension/, docs/extension.html:170-180, README.md, plugin/README.md)",
+      "summary": "Expected Wave 4 ship-v120 drop-in items verified as cleanly staged (not a Pass 1/2 blocker): Repo 2 PDF and extension ZIPs/SHA256SUMS are still v1.1.0 awaiting Wave 4 copy-over, while Repo 2 HTML/CSS itself is defect-free.",
+      "evidence": "Repo 2 docs/Zebra_Executive_Brief_2p.pdf is currently v1.1.0 (1,104,255 B, sha256 27d5c934...) while docs/index.html & docs/extension.html already reference 1,108,135 B / 55 links; docs/extension/ currently holds v1.1.0 ZIPs (918,718 B / 918,803 B) and v1.1.0 SHA256SUMS, explicitly labeled 'Final archive staging' in docs/extension.html:170-180 (and referenced in README.md and plugin/README.md). All relative links, poster assets, and Klein/Midnight/390px renders of Repo 2 HTML/CSS pass cleanly.",
+      "recommended_fix": "Wave 4 ship-v120: copy verified v1.2.0 PDF (1,108,135 B, sha256 c9ac1964...), v1.2.0 CWS/Firefox ZIPs (928,150 B / 928,235 B) + LF SHA256SUMS, remove v1.1.0 ZIPs/fallback text ('918,718'/'918,803') from docs/extension.html, README.md, and plugin/README.md, refresh the 4 preview PNGs (F-120-04), and regenerate Repo 2 docs/SHA256SUMS."
+    },
+    {
+      "id": "F-120-07",
+      "severity": "NOTE",
+      "category": "verified_pass",
+      "surface": "All Pass 2 engineering, math, policy, packaging, and automated test gates",
+      "summary": "All Pass 2 gates PASS: methods.html 0-byte diff & styled; index.html CI invariants + 0 inline styles/scripts + 0 unsafe sinks; privacy-policy.html 9/9 disclosures & styled; 2-page 55-link PDF (1,108,135 B, N=599); complete 14-portal live-browse & corpus-v2/census math; deterministic 61-entry v1.2.0 CWS/Firefox ZIPs matching LF SHA256SUMS with 10 doc-linter rules, 0 CRLF, 0 CJK, 0 forbidden dev tokens; parity EXIT=0; 120/120 frontend + 205/205 harness tests PASS.",
+      "evidence": "All six Pass 2 verification commands and direct file/ZIP/PDF/JSON audits executed directly on disk with zero edits to any source, data, PDF, ZIP, or manifest file.",
+      "recommended_fix": "None required."
+    }
+  ]
+}

@@ -4,8 +4,10 @@
   "snapshotDate": "2026-10-26",
   "linkCheckDate": "2026-12-11",
   "liveDeepAuditDate": "2026-12-27",
-  "extensionVersion": "1.1.0",
+  "extensionVersion": "1.2.0",
   "extensionChecks": 10,
+  "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
+  "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available",
   "totals": {
     "uniqueZebraUrls": 225,
     "redactedNoUrlRows": 3,
@@ -217,10 +219,12 @@
   },
   "liveSwarmHighlight": {
     "sourceRunId": "zebra-pilot-20case-v100",
-    "extensionVersion": "1.1.0",
+    "extensionVersion": "1.2.0",
     "extensionChecks": 10,
+    "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
+    "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available",
     "sourceRunExtensionVersion": "v1.0.0",
-    "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, incl. broken #anchor & sendOrderedBroadcast).",
+    "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, now v1.2.0 offline package with native /swarm UI while v1.1.0 is pending CWS review).",
     "note": "Independent 20-question pilot run recorded in Zebra TechDocs Assistant v1.0.0 using a local OpenAI-compatible model (counted separately from the 225-thread study above).",
     "curatedCases": 20,
     "breakdown": "12 public forum threads + 8 direct TechDocs API audits run in 5 batches",
@@ -402,21 +406,40 @@
     },
     "dec27LiveDeepAudit": {
       "checkedDate": "2026-12-27",
-      "sweepWindowUtc": "2026-12-27T06:16-06:23Z",
+      "sweepWindowUtc": "2026-12-27T06:16-09:50Z (Wave 1 complete)",
       "sourceFile": "/document-reader/live-browse-20261225.json",
       "infectedPortals": 14,
+      "dcsRfidCrawlComplete": true,
+      "dcsRfidPagesChecked": 1176,
+      "dcsRfidConflictPagesExact": 3,
+      "dcsRfidRawMarkersExact": 13,
+      "uniqueConflictPagesExact": 180,
+      "rawHeadMarkersExact": 5361,
       "uniqueConflictPagesLowerBound": 180,
       "rawHeadMarkersLowerBound": 5361,
+      "oemconfigLinked115Pages": 5,
+      "oemconfigLinked115Markers": 23,
       "mxjsonBrokenScriptPagesIn157": 103,
       "mxjsonScriptMarkersIn157": 1661,
+      "mxjsonBrokenScriptPagesAll180": 103,
+      "mxjsonScriptMarkersAll180": 1661,
+      "headConflictPagesAll180": 13,
       "tableConflictPagesIn157": 19,
       "tableConflictMarkersIn157": 221,
       "dw15UniqueApiUrls": 41,
       "dw15SendBroadcastOnlyNoWarning": 39,
       "dw15BrokenExampleAnchors": 16,
-      "live404UtilityNavRoutes": 22,
+      "ebJsCasingMismatchesTotal": 70,
+      "ebJsCasingBeyondButtonBarCount": 20,
+      "ebStaleDw56Links404Count": 2,
+      "ebBrokenInternalAnchorPages": 6,
+      "emdkBrokenInternalAnchorPages": 1,
+      "live404UtilityNavRoutes": 28,
+      "totalUnique404sAcrossWave1Crawl": 104,
       "robotsTxtSitemapLeak": "https://zebra-stage.github.io/",
-      "forumAutomatedStatus": "HTTP_403_AKAMAI_EDGESUITE"
+      "forumAutomatedStatus": "HTTP_403_AKAMAI_EDGESUITE",
+      "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
+      "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available"
     },
     "linkHealthSummary": {
       "docsHttp200": 43,
@@ -582,7 +605,7 @@
       "title": "Branch Collision & JS SyntaxError",
       "owner": "CI / Publishing",
       "severity": "P0",
-      "headlineMetric": "14 portals · 180+ pages · 5,361+ markers · 103/157 broken JS"
+      "headlineMetric": "14 portals · 180 exact /latest/ pages (5,361 markers) · 103/180 broken JS · 70 EB casing"
     },
     {
       "id": "p2",
@@ -590,7 +613,7 @@
       "title": "API-Index-to-Sample Propagation Drift",
       "owner": "SDK / API",
       "severity": "P0",
-      "headlineMetric": "0/39 DW15 samples warn sendOrderedBroadcast · 16/41 broken #example"
+      "headlineMetric": "0/39 DW15 ordered · 16/41 #example · 70 EB re2x casing · 7 EB/EMDK anchors"
     },
     {
       "id": "p3",
@@ -606,7 +629,7 @@
       "title": "Rolling /latest/ & Lifecycle Drift",
       "owner": "Release Ops",
       "severity": "P1",
-      "headlineMetric": "14/54 Core 54 · 30/599 (5.0%) · 4 cross-portal skews"
+      "headlineMetric": "14/54 Core 54 · 30/599 (5.0%) · EB→DW 5.6 (404) · EMDK→7.3/11.0/13.0"
     },
     {
       "id": "p5",
@@ -614,7 +637,7 @@
       "title": "Multi-Tool Prerequisite Splits",
       "owner": "Workflow UX",
       "severity": "P1",
-      "headlineMetric": "11/54 Core 54 · 126/599 (21.0%) screened MC SW"
+      "headlineMetric": "11/54 Core 54 · 126/599 (21.0%) · Win7 / Yosemite / AS 2.2 / jcenter()"
     },
     {
       "id": "p6",
@@ -630,7 +653,7 @@
       "title": "Search, Crawl & Portal-Index Governance",
       "owner": "Web / SEO",
       "severity": "P2",
-      "headlineMetric": "sitemap 4/46 portals · 22 live 404s · staging robots.txt"
+      "headlineMetric": "sitemap 4/46 portals · 104 live 404s (59 dcs/rfid) · staging robots.txt"
     }
   ],
   "liveFindingsBreakdown": {
