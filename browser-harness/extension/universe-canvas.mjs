@@ -1936,10 +1936,10 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
   const h = Number(opts.height) || (compact ? 195 : 376);
   const cx = w * 0.5;
   const cy = h * 0.5;
-  const rxScale = compact ? 1.65 : 1.56;
+  const rxScale = compact ? 1.70 : 1.66;
   const baseR = compact
-    ? Math.min(w / (2.5 * rxScale), h * 0.39)
-    : Math.min(w / (3.15 * rxScale), h * 0.395);
+    ? Math.min(w / (2.35 * rxScale), h * 0.41)
+    : Math.min(w / (2.75 * rxScale), h * 0.425);
 
   const gradId = `ku-paper-bg-${compact ? 'c' : 'f'}-${dark ? 'd' : (isForest ? 'f' : 'l')}`;
   const effW = w / zoom;
@@ -2006,16 +2006,40 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
     );
   }
 
-  // Place nodes deterministically on their respective orbital rings
+  // Place nodes deterministically on staggered orbital rings with 8-round angular anti-stacking
   const posMap = new Map();
   const placeRing = (items, ringFactor, startAngle, radiusPx) => {
     const count = Math.max(1, items.length);
-    items.forEach((node, idx) => {
+    const stagger = count > 8;
+    const placed = items.map((node, idx) => {
+      const subFactor = stagger ? ringFactor * (idx % 2 === 0 ? 0.90 : 1.07) : ringFactor;
       const angle = startAngle + (Math.PI * 2 * idx) / count;
-      const x = cx + Math.cos(angle) * baseR * ringFactor * rxScale;
-      const y = cy + Math.sin(angle) * baseR * ringFactor;
-      posMap.set(node.id, { node, x, y, r: radiusPx, angle });
+      return { node, angle, subFactor, r: radiusPx };
     });
+    // 8-round minimum chord separation (zero overlapping orbs)
+    const minSep = compact ? 22 : 30;
+    for (let round = 0; round < 8; round++) {
+      for (let i = 0; i < placed.length; i++) {
+        for (let j = i + 1; j < placed.length; j++) {
+          const a = placed[i], b = placed[j];
+          const ax = cx + Math.cos(a.angle) * baseR * a.subFactor * rxScale;
+          const ay = cy + Math.sin(a.angle) * baseR * a.subFactor;
+          const bx = cx + Math.cos(b.angle) * baseR * b.subFactor * rxScale;
+          const by = cy + Math.sin(b.angle) * baseR * b.subFactor;
+          const dist = Math.hypot(bx - ax, by - ay);
+          if (dist < minSep) {
+            const push = ((minSep - dist) / Math.max(40, baseR * ringFactor)) * 0.22;
+            a.angle -= push;
+            b.angle += push;
+          }
+        }
+      }
+    }
+    for (const p of placed) {
+      const x = cx + Math.cos(p.angle) * baseR * p.subFactor * rxScale;
+      const y = cy + Math.sin(p.angle) * baseR * p.subFactor;
+      posMap.set(p.node.id, { node: p.node, x, y, r: p.r, angle: p.angle });
+    }
   };
 
   posMap.set(data.sun.id, { node: data.sun, x: cx, y: cy, r: compact ? 12 : 16, angle: 0 });

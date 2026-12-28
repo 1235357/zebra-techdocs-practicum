@@ -81,64 +81,88 @@ def short_portal_label(slug: str, product: str) -> str:
 
 
 def build_portal_collision_svg(live_browse: dict) -> str:
-    """18-portal horizontal bar chart of raw merge-conflict markers + JS breakage."""
+    """16 Mobile Computer portals + 2 adjacent-org portals (FYI) horizontal bar chart (sqrt markers)."""
     mc = live_browse["liveMergeConflicts"]
-    portals = sorted(mc["byProduct"], key=lambda p: (-p["rawHeadMarkers"], -p["conflictPages"]))
-    assert len(portals) >= 14, f"Expected >=14 infected portals, got {len(portals)}"
-    max_mkrs = max(p["rawHeadMarkers"] for p in portals)
-    new_v130 = {"datawedge", "lifeguard", "link-os", "zds"}
+    other_org = {"dcs", "link-os"}
+    all_portals = mc["byProduct"]
+    mc_portals = sorted(
+        [p for p in all_portals if (p.get("portalSlug") or p.get("slug") or "") not in other_org],
+        key=lambda p: (-p["rawHeadMarkers"], -p["conflictPages"]),
+    )
+    adj_portals = sorted(
+        [p for p in all_portals if (p.get("portalSlug") or p.get("slug") or "") in other_org],
+        key=lambda p: (-p["rawHeadMarkers"], -p["conflictPages"]),
+    )
+    max_mkrs = max(p["rawHeadMarkers"] for p in all_portals)
+    new_v130 = {"datawedge", "lifeguard", "zds"}
 
     width = 344
     label_x = 0
-    bar_x = 104
-    bar_w = 166
-    row_h = 8.7
+    bar_x = 106
+    bar_w = 164
+    row_h = 8.1
     top_y = 2
-    total_h = top_y + len(portals) * row_h + 14
+    gap_y = 10.0
+    total_h = top_y + len(mc_portals) * row_h + gap_y + len(adj_portals) * row_h + 14
 
     parts: list[str] = []
-    for i, p in enumerate(portals):
-        y = top_y + i * row_h
+
+    def draw_row(p: dict, y: float, is_adj: bool = False) -> None:
         slug = p.get("portalSlug") or p.get("slug") or ""
         lbl = short_portal_label(slug, p["product"])
         mkrs = int(p["rawHeadMarkers"])
         pgs = int(p["conflictPages"])
         mx_pgs = int(p.get("jsCrashPages") or p.get("mxjsonBrokenScriptPages") or 0)
-        is_new = slug in new_v130 or slug in ("dcs", "oemconfig")
+        is_new = slug in new_v130
 
         norm = (mkrs / max_mkrs) ** 0.55
         fill_w = max(3.5, norm * bar_w)
-        bar_col = "#a84a28" if mx_pgs > 0 else ("#002fa7" if is_new else "#8c5a18")
+        bar_col = "#495163" if is_adj else ("#a84a28" if mx_pgs > 0 else ("#002fa7" if is_new else "#8c5a18"))
+        lbl_col = "#555b68" if is_adj else ("#002fa7" if is_new else "#121417")
 
         parts.append(
-            f'<text x="{label_x}" y="{y + 6.4}" font-family="Atkinson Next" font-size="6.2" '
-            f'font-weight="{"700" if mx_pgs > 0 or slug in new_v130 or slug == "dcs" else "500"}" '
-            f'fill="{"#9e3b28" if slug in new_v130 else "#121417"}">{esc(lbl)}</text>'
+            f'<text x="{label_x}" y="{y + 6.2}" font-family="Atkinson Next" font-size="6.1" '
+            f'font-weight="{"700" if mx_pgs > 0 or is_new else "500"}" fill="{lbl_col}">{esc(lbl)}</text>'
         )
-        parts.append(f'<rect x="{bar_x}" y="{y + 1.2}" width="{bar_w}" height="5.6" rx="1.4" fill="#e6e6e1"/>')
-        parts.append(f'<rect x="{bar_x}" y="{y + 1.2}" width="{fill_w:.1f}" height="5.6" rx="1.4" fill="{bar_col}"/>')
+        parts.append(f'<rect x="{bar_x}" y="{y + 1.1}" width="{bar_w}" height="5.4" rx="1.4" fill="#e6e6e1"/>')
+        parts.append(f'<rect x="{bar_x}" y="{y + 1.1}" width="{fill_w:.1f}" height="5.4" rx="1.4" fill="{bar_col}"/>')
 
         if mx_pgs > 0:
             js_ratio = mx_pgs / max(1, pgs)
             js_w = max(2.5, fill_w * js_ratio)
-            parts.append(f'<rect x="{bar_x}" y="{y + 1.2}" width="{js_w:.1f}" height="5.6" rx="1.4" fill="#701c11"/>')
+            parts.append(f'<rect x="{bar_x}" y="{y + 1.1}" width="{js_w:.1f}" height="5.4" rx="1.4" fill="#701c11"/>')
 
         parts.append(
-            f'<text x="{width - 1}" y="{y + 6.4}" text-anchor="end" font-family="Atkinson Mono" '
-            f'font-size="5.9" font-weight="600" fill="#2c3038">{pgs}p · {mkrs:,}</text>'
+            f'<text x="{width - 1}" y="{y + 6.2}" text-anchor="end" font-family="Atkinson Mono" '
+            f'font-size="5.8" font-weight="600" fill="{lbl_col}">{pgs}p · {mkrs:,}</text>'
         )
 
-    leg_y = top_y + len(portals) * row_h + 9.5
+    for i, p in enumerate(mc_portals):
+        draw_row(p, top_y + i * row_h, is_adj=False)
+
+    div_y = top_y + len(mc_portals) * row_h + 2.0
+    parts.append(f'<line x1="0" y1="{div_y}" x2="{width}" y2="{div_y}" stroke="#d5d5ce" stroke-dasharray="2.5 2"/>')
+    parts.append(
+        f'<text x="0" y="{div_y + 7.5}" font-family="Atkinson Mono" font-size="5.4" font-weight="600" fill="#555b68">'
+        f'ADJACENT ZEBRA ORGS (FYI · OUTSIDE MOBILE COMPUTERS TEAM SCOPE)</text>'
+    )
+    adj_start_y = div_y + gap_y - 1.5
+    for j, p in enumerate(adj_portals):
+        draw_row(p, adj_start_y + j * row_h, is_adj=True)
+
+    leg_y = adj_start_y + len(adj_portals) * row_h + 9.5
     parts.append(f'<rect x="0" y="{leg_y - 5.2}" width="5.5" height="5.5" rx="1" fill="#701c11"/>')
-    parts.append(f'<text x="8" y="{leg_y}" font-family="Atkinson Next" font-size="5.9" fill="#495163">Breaks inline JS ({mc.get("mxjsonScriptPages",103)}/{mc["totalConflictPages"]})</text>')
+    parts.append(f'<text x="8" y="{leg_y}" font-family="Atkinson Next" font-size="5.8" fill="#495163">Breaks JS (103/182 MC pgs)</text>')
     parts.append(f'<rect x="108" y="{leg_y - 5.2}" width="5.5" height="5.5" rx="1" fill="#002fa7"/>')
-    parts.append(f'<text x="116" y="{leg_y}" font-family="Atkinson Next" font-size="5.9" fill="#495163">Newly caught (+DW/LG/Link-OS/ZDS/DCS)</text>')
-    parts.append(f'<rect x="260" y="{leg_y - 5.2}" width="5.5" height="5.5" rx="1" fill="#8c5a18"/>')
-    parts.append(f'<text x="268" y="{leg_y}" font-family="Atkinson Next" font-size="5.9" fill="#495163">Other HTML</text>')
+    parts.append(f'<text x="116" y="{leg_y}" font-family="Atkinson Next" font-size="5.8" fill="#495163">New MC (+DW/LG/ZDS)</text>')
+    parts.append(f'<rect x="205" y="{leg_y - 5.2}" width="5.5" height="5.5" rx="1" fill="#8c5a18"/>')
+    parts.append(f'<text x="213" y="{leg_y}" font-family="Atkinson Next" font-size="5.8" fill="#495163">HTML/head</text>')
+    parts.append(f'<rect x="262" y="{leg_y - 5.2}" width="5.5" height="5.5" rx="1" fill="#495163"/>')
+    parts.append(f'<text x="270" y="{leg_y}" font-family="Atkinson Next" font-size="5.8" fill="#495163">Other org (FYI)</text>')
 
     return (
         f'<svg viewBox="0 0 {width} {total_h:.1f}" width="100%" xmlns="http://www.w3.org/2000/svg" '
-        f'role="img" aria-label="18 TechDocs portals affected by branch collision commit 02dae315">'
+        f'role="img" aria-label="16 Mobile Computer portals and 2 adjacent-org portals affected by branch collision commit 02dae315">'
         + "".join(parts)
         + "</svg>"
     )
@@ -195,18 +219,18 @@ def build_product_matrix_svg(census: dict) -> str:
     leg_y = top_y + len(rows) * row_h + 12.5
     parts.append(f'<rect x="0" y="{leg_y - 5.5}" width="6" height="6" rx="1" fill="#8c5a18"/>')
     parts.append(
-        f'<text x="8.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.2" fill="#495163">'
-        f'Omits OS / device / SDK ({mat["columnTotals"]["insufficient_info"]}/{total_sum} = {mat["columnPct"]["insufficient_info"]:.1f}%)</text>'
+        f'<text x="8.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.1" fill="#495163">'
+        f'Insufficient OS/SDK context ({mat["columnTotals"]["insufficient_info"]}/{total_sum} = {mat["columnPct"]["insufficient_info"]:.1f}%)</text>'
     )
-    parts.append(f'<rect x="196" y="{leg_y - 5.5}" width="6" height="6" rx="1" fill="#002fa7"/>')
+    parts.append(f'<rect x="206" y="{leg_y - 5.5}" width="6" height="6" rx="1" fill="#002fa7"/>')
     parts.append(
-        f'<text x="204.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.2" fill="#495163">'
+        f'<text x="214.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.1" fill="#495163">'
         f'Total = {total_sum} MC SW</text>'
     )
 
     return (
         f'<svg viewBox="0 0 {width} {total_h:.1f}" width="100%" xmlns="http://www.w3.org/2000/svg" '
-        f'role="img" aria-label="All 7 Mobile Computing software product families summing to 599 threads">'
+        f'role="img" aria-label="All 7 Mobile Computing software product families summing to {total_sum} threads">'
         + "".join(parts)
         + "</svg>"
     )
@@ -224,10 +248,10 @@ def build_dw15_minibar_svg(live_browse: dict) -> str:
     ret_p = len(api["returnTypeContradictionPages"])
 
     metrics = [
-        ("DW15 sendBroadcast() lacks Android 14 note", sb_only, sb_only, "#9e3b28", f"{sb_only}/{sb_only} (100%)"),
-        ("DW15 broken #example vs #examplecode", brk_anc, dw_tot, "#8c5a18", f"{brk_anc}/{dw_tot} ({100*brk_anc/dw_tot:.0f}%)"),
-        ("EB re2x JS casing (50 BB + 20 more)", eb_js, eb_tot, "#002fa7", f"{eb_js}/{eb_tot} ({100*eb_js/eb_tot:.0f}%)"),
-        ("DW15 return-type mismatch (prose vs code)", ret_p, dw_tot, "#495163", f"{ret_p}/{dw_tot}"),
+        ("DW 15 sendBroadcast() lacks Android 14 note", sb_only, sb_only, "#9e3b28", f"{sb_only}/{sb_only} (100%)"),
+        ("DW 15 broken #example vs #examplecode", brk_anc, dw_tot, "#8c5a18", f"{brk_anc}/{dw_tot} ({100*brk_anc/dw_tot:.0f}%)"),
+        ("Enterprise Browser JS casing mismatches", eb_js, eb_tot, "#002fa7", f"{eb_js}/{eb_tot} ({100*eb_js/eb_tot:.0f}%)"),
+        ("DW 15 return-type mismatch (prose vs code)", ret_p, dw_tot, "#495163", f"{ret_p}/{dw_tot} ({100*ret_p/dw_tot:.0f}%)"),
     ]
     width = 342
     bar_x = 158
@@ -382,48 +406,39 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
             """
         )
 
-    # Build 7-pattern Monday-morning owner table (p1..p7)
-    p_links = {
-        "p1": ("stagenow/latest/csp/file/", "https://techdocs.zebra.com/stagenow/latest/csp/file/"),
-        "p2": ("datawedge/15-0/guide/api/", "https://techdocs.zebra.com/datawedge/15-0/guide/api/"),
-        "p3": ("dw/7-3/api/scannerinputplugin/", "https://techdocs.zebra.com/datawedge/7-3/guide/api/scannerinputplugin/"),
-        "p4": ("emdk-android/15-2/tutBasicScan", "https://techdocs.zebra.com/emdk-for-android/15-2/tutorial/tutBasicScanningAPI/"),
-        "p5": ("emdk-android/latest/guide/setup/", "https://techdocs.zebra.com/emdk-for-android/latest/guide/setup/"),
-        "p6": ("latest-discussions*", "https://developer.zebra.com/latest-discussions"),
-        "p7": ("robots.txt & sitemap.xml", "https://techdocs.zebra.com/robots.txt"),
-    }
-    p_short_metrics = {
-        "p1": f"18 portals (58 swept) · 217p · 5,377m · 103 JS · {head_pgs} <head>",
-        "p2": f"68/{sbc_pgs} sendBroadcast · {anc_pgs} #anchor pgs · {eb_js_tot} EB re2x",
-        "p3": f"19/54 Core · 61/{total_in_scope} MC · Dec 16 PS30J",
-        "p4": f"{eol_pgs} EOL pgs (Win7/VS19/jcenter) · 52 MAUI · 92 A11–15",
-        "p5": f"80–100% vocab bias · 149 Flutter/RN/PWA · 167/{total_in_scope}",
-        "p6": f"{ps.get('missingVersionTotal',586)}/{total_in_scope} ({ps.get('missingVersionPct',64.8)}%) omit ver · {total_replies} replies",
-        "p7": f"{tot_404} live 404s ({linked_404} linked) · robots→stage · 4/46 map",
-    }
-    p_short_fix = {
-        "p1": "Resolve 02dae315 across 18 portals (+/datawedge/LG/Link-OS/ZDS); ship CI gate.",
-        "p2": f"Propagate sendOrderedBroadcast() (68/{sbc_pgs}); fix {anc_pgs} #anchor & {eb_js_tot} EB pgs.",
-        "p3": "Add 1 read-back check (RESULT_INFO / GET_CONFIG) per task template.",
-        "p4": f"Flip /latest/ atomically; fix MAUI /nuget & /maui 404s; drop {eol_pgs} EOL notes.",
-        "p5": "Map symptom searches (serial/scan key) → OEMinfo/MX; add Flutter/RN/PWA guides.",
-        "p6": f"Add OS/device/SDK intake fields; pilot {total_replies} cited replies ({curated_replies} + {ai_replies} AI).",
-        "p7": "Fix missing leading / on /mx/ links (EHS/DG); CI robots.txt, sitemap & link check.",
-    }
+    # Build unified 6-pattern Monday-morning owner table (matches Portal 1:1 across 3 Executive Pillars)
+    six_patterns = [
+        ("P1", "P0", "Live Git Merge Conflicts & JS Crashes", "stagenow/latest/csp/file/", "https://techdocs.zebra.com/stagenow/latest/csp/file/", "Publishing CI",
+         f"16 MC portals (182p · all 103 JS · {head_pgs} <head>; +2 other-org FYI)",
+         "Resolve commit 02dae315 across 16 MC portals; add 1 pre-publish CI marker & JS gate."),
+        ("P2", "P0", "AI-Invisible Crawl, llms.txt 404 & Broken Links", "robots.txt & sitemap.xml", "https://techdocs.zebra.com/robots.txt", "Web / AI Docs",
+         f"llms.txt 404 · robots→stage · 4/58 map · {linked_404} linked 404s · {anc_pgs} #anchor pgs",
+         "Publish llms.txt & full 58-portal sitemap; fix missing / on mx/ links & MAUI 404s."),
+        ("P3", "P1", "Spec Tables Contradict Code Samples", "datawedge/15-0/guide/api/", "https://techdocs.zebra.com/datawedge/15-0/guide/api/", "SDK & Writers",
+         f"68/{sbc_pgs} sendBroadcast() · {eb_js_tot} Enterprise Browser JS casing · key drift",
+         f"Generate snippets & tables from 1 schema; propagate sendOrderedBroadcast() (68/{sbc_pgs})."),
+        ("P4", "P1", "Open-Loop Guides & Outdated Setup", "emdk-android/15-2/tutBasicScan", "https://techdocs.zebra.com/emdk-for-android/15-2/tutorial/tutBasicScanningAPI/", "Task Templates",
+         f"19/54 deep cases · {eol_pgs} EOL pages (Win7/VS19/jcenter) · 92 Android 11–15 · 52 MAUI",
+         f"Add 1 verify-step block (RESULT_INFO / GET_CONFIG) & retire {eol_pgs} Win7/jcenter notes."),
+        ("P5", "P1", "Vocabulary Bias & Modern Frameworks", "oeminfo/consume/", "https://techdocs.zebra.com/oeminfo/consume/", "Findability UX",
+         "28/35 (80%) serial omit OEMinfo · 26/26 (100%) scan key omit KeyMappingMgr · 149 Flutter/RN",
+         "Publish plain-language Symptom → Zebra Tool map & 1 cross-platform Intent bridge guide."),
+        ("P6", "P2", "Missing Version Context & 1% Forum Resolution", "developer.zebra.com/forum", "https://developer.zebra.com/forum", "Forum Support",
+         f"{ps.get('missingVersionTotal',586)}/{total_in_scope} ({ps.get('missingVersionPct',64.8)}%) omit OS/SDK · live forum 62 / 6,000+ (~1%)",
+         f"Add OS/device/SDK intake fields; pilot {total_replies} cited replies ({curated_replies} curated + {ai_replies} AI-checked)."),
+    ]
     owner_rows_html = []
-    for sp in sys_patterns:
-        pid = sp["id"]
-        sev_cls = "tag-danger" if sp["severity"] == "P0" else ("tag-warn" if sp["severity"] == "P1" else "tag-accent")
-        link_lbl, link_url = p_links[pid]
+    for pid, sev, title, link_lbl, link_url, owner, metric_txt, fix_txt in six_patterns:
+        sev_cls = "tag-danger" if sev == "P0" else ("tag-warn" if sev == "P1" else "tag-accent")
         owner_rows_html.append(
             f"""
             <tr>
-              <td class="mono muted">{esc(pid.upper())}</td>
-              <td><span class="tag {sev_cls}">{esc(sp['severity'])}</span></td>
-              <td><strong>{esc(sp['title'])}</strong><br><a class="sublink" href="{esc(link_url)}">{esc(link_lbl)}</a></td>
-              <td class="mono small-cell"><strong>{esc(sp['owner'])}</strong></td>
-              <td class="small-cell">{esc(p_short_metrics[pid])}</td>
-              <td>{esc(p_short_fix[pid])}</td>
+              <td class="mono muted">{esc(pid)}</td>
+              <td><span class="tag {sev_cls}">{esc(sev)}</span></td>
+              <td><strong>{esc(title)}</strong><br><a class="sublink" href="{esc(link_url)}">{esc(link_lbl)}</a></td>
+              <td class="mono small-cell"><strong>{esc(owner)}</strong></td>
+              <td class="small-cell">{esc(metric_txt)}</td>
+              <td>{esc(fix_txt)}</td>
             </tr>
             """
         )
@@ -746,13 +761,13 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     display: grid;
     grid-template-columns: 1.03fr 0.97fr;
     gap: 9pt;
-    margin-bottom: 6.5pt;
+    margin-bottom: 5pt;
     align-items: stretch;
   }}
   .right-stack {{
     display: flex;
     flex-direction: column;
-    gap: 5.5pt;
+    gap: 5pt;
   }}
 
   .collision-strip {{
@@ -760,8 +775,8 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     border: 1px solid #e7c9bf;
     border-left: 2.5px solid var(--danger);
     border-radius: 4pt;
-    padding: 5pt 8pt;
-    margin-bottom: 7pt;
+    padding: 4.2pt 8pt;
+    margin-bottom: 5pt;
     font-size: 6.75pt;
     line-height: 1.28;
     color: #4b2218;
@@ -977,24 +992,24 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <!-- ==================== PAGE 1 OF 2 ==================== -->
 <section class="page">
   <header class="masthead">
-    <span><strong>Zhentong (Tony) Ye</strong> · Zebra Mobile Computing Software · Documentation Study</span>
-    <span>Executive Brief · December 27, 2026</span>
+    <span><strong>Prepared for Rajarshi Chatterjee &amp; Catherine Wei</strong> · Zebra Mobile Computing · Northwestern FORGE</span>
+    <span>Executive Brief · Dec 27, 2026</span>
   </header>
 
-  <h1>Fix the pattern, <span class="hl">not fifty threads.</span></h1>
+  <h1>Can AI &amp; TechDocs answer developers <span class="hl">on their own?</span></h1>
   <svg class="brush-line" viewBox="0 0 260 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7 C 68 2, 175 1, 258 6" stroke="#002fa7" stroke-width="2.3" stroke-linecap="round" fill="none" opacity="0.65"/></svg>
-  <p class="lead">Fix shared templates, release-branch merges, and publishing checks once, then pilot cited support replies where existing TechDocs already answer the question. Every finding links directly to a live public Zebra URL; zero hardware tests or Zebra-approved edits are claimed.</p>
+  <p class="lead">Not reliably yet — 6 fixable patterns across <strong>16 Mobile Computer portals</strong> (+2 adjacent-org FYI), missing <code>llms.txt</code>, and <strong>905 MC SW forum threads</strong> (live forum: 62 accepted solutions in 6,000+ posts) stall both developers and AI tools. Every link is live; 0 Zebra-approved edits or device tests claimed.</p>
 
   <div class="kpi-strip">
     <div>
       <div class="kpi-num">{total_unique:,}</div>
       <div class="kpi-label">Screened Zebra threads</div>
-      <div class="kpi-sub">{total_in_scope} MC SW + {ai_oos} OOS + 33 RFID (of 2,935)</div>
+      <div class="kpi-sub">{total_in_scope} MC SW + {ai_oos} non-MC + 33 RFID (of 2,935)</div>
     </div>
     <div>
-      <div class="kpi-num danger">{mc['affectedProductsCount']}</div>
-      <div class="kpi-label">Infected portals (58 swept)</div>
-      <div class="kpi-sub">{mc['totalConflictPages']} exact pgs · {mc['totalRawMarkers']:,} markers</div>
+      <div class="kpi-num danger">16</div>
+      <div class="kpi-label">Mobile Computer portals broken</div>
+      <div class="kpi-sub">182 MC pgs · all 103 JS crashes (+2 other-org FYI)</div>
     </div>
     <div>
       <div class="kpi-num accent">{lint_flagged}/{lint_total:,}</div>
@@ -1004,7 +1019,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div>
       <div class="kpi-num">{total_replies}</div>
       <div class="kpi-label">Cited draft replies</div>
-      <div class="kpi-sub">{curated_replies} curated + {ai_replies} Pass-2 AI (0 WinCE)</div>
+      <div class="kpi-sub">{curated_replies} curated + {ai_replies} AI-checked (Android only)</div>
     </div>
   </div>
 
@@ -1012,24 +1027,24 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div class="outcome">
       <div class="kicker">Outcome 1 · Prevent Future Tickets</div>
       <h2>Stop branch collisions &amp; template drift</h2>
-      <p>Sweeping all <strong>58 portals ({lint_total:,} live pages)</strong> caught <strong>{mc['affectedProductsCount']} infected portals</strong> (newly catching <a href="https://techdocs.zebra.com/datawedge">/datawedge</a>, /lifeguard, /link-os, /zds &amp; 33 DCS pages): <strong>{mc['totalConflictPages']} exact pages</strong> ({mc['totalRawMarkers']:,} markers), <strong>{anc_pgs} broken-#anchor pages</strong>, <strong>68/{sbc_pgs}</strong> missing <code>sendOrderedBroadcast()</code>, and <strong>{eb_js_tot} EB re2x</strong> bugs.</p>
+      <p>Sweeping all <strong>58 portals ({lint_total:,} live pages)</strong> caught <strong>16 Mobile Computer portals</strong> (+2 other-org FYI): <strong>182 MC pages</strong> (all 103 JS crashes; newly catching <a href="https://techdocs.zebra.com/datawedge">/datawedge</a>, /lifeguard, /zds), <strong>{anc_pgs} broken-#anchor pages</strong>, <strong>68/{sbc_pgs}</strong> missing <code>sendOrderedBroadcast()</code>, and <strong>{eb_js_tot} Enterprise Browser</strong> casing bugs.</p>
     </div>
     <div class="outcome ok">
       <div class="kicker">Outcome 2 · Answer &amp; Bridge Vocabulary</div>
       <h2>Pilot cited replies &amp; symptom search</h2>
-      <p><strong>{total_replies} draft replies</strong> ({curated_replies} curated + {ai_replies} Pass-2 AI) cite live guides cleanly. Across <strong>{total_in_scope} confirmed MC SW threads</strong> (of 2,935 portal threads), <strong>{ps.get('missingVersionPct',64.8)}%</strong> omit version, <strong>80%</strong> asking for Serial/MAC omit OEMinfo, and <strong>100%</strong> asking for scan keys omit KeyMappingMgr.</p>
+      <p><strong>{total_replies} draft replies</strong> ({curated_replies} curated + {ai_replies} AI-checked) cite live guides cleanly. Across <strong>{total_in_scope} Mobile Computing threads</strong>, <strong>{ps.get('missingVersionPct',64.8)}% ({ps.get('missingVersionTotal',586)}/{total_in_scope})</strong> omit OS/SDK, <strong>80% (28/35)</strong> asking for Serial/MAC omit OEMinfo, and <strong>100% (26/26)</strong> asking for scan keys omit KeyMappingMgr.</p>
     </div>
   </div>
 
   <div class="charts-row">
     <div class="chart-band">
-      <div class="chart-title">All 18 infected portals (58-portal sweep) &amp; inline JS crash</div>
-      <div class="chart-sub">2,687 canonical URLs / 2,274 live pages on <a href="https://techdocs.zebra.com/">techdocs.zebra.com</a> Dec 27 (sqrt scale); 603/2,274 flagged by 10-rule linter.</div>
+      <div class="chart-title">16 Mobile Computer portals (+2 adjacent-org FYI) &amp; JS crash</div>
+      <div class="chart-sub">2,687 URLs / 2,274 live pages on <a href="https://techdocs.zebra.com/">techdocs.zebra.com</a> Dec 27 (bar length = sqrt markers; 603 flagged).</div>
       {portal_svg}
     </div>
     <div class="right-stack">
       <div class="chart-band">
-        <div class="chart-title">All 7 product families (N = {total_in_scope} MC SW / 2,935 portal)</div>
+        <div class="chart-title">All 7 Mobile Computing families (N = {total_in_scope} / 2,935 portal)</div>
         <div class="chart-sub">Expanded Wave 1 + Wave 2 live-index audit (+306 recovered MC SW threads).</div>
         {matrix_svg}
       </div>
@@ -1042,11 +1057,11 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <div class="collision-strip">
-    <strong>Root cause — two-era release-branch collision across 18 of 58 portals:</strong> All {mc['totalRawMarkers']:,} markers collide 2022–23 HEAD vs 2026 commit 02dae315830b971ac8f78a902c76e9804c7e72ea (incl. newly found <a href="https://techdocs.zebra.com/datawedge">/datawedge</a> &amp; 33 DCS pages). Across 217 pages: <strong>{mc.get('mxjsonScriptPages',103)} break inline var mxJSON scripts</strong> (1,661 markers; Chromium SyntaxError), <strong>{tbl_pgs} corrupt HTML tables</strong>, and <strong>{head_pgs} corrupt &lt;head&gt;</strong>.
+    <strong>Root cause — two-era release-branch collision across 16 Mobile Computer portals (+2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022–23 HEAD vs 2026 commit 02dae315830b971ac8f78a902c76e9804c7e72ea. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{head_pgs} broken &lt;head&gt; tags</strong>.
     <div class="collision-eras">
       <div class="era-pill"><a href="https://techdocs.zebra.com/stagenow/latest/about/"><strong>StageNow</strong></a><br>72p · 45 JS crashes</div>
-      <div class="era-pill"><a href="https://techdocs.zebra.com/dcs/scanners/"><strong>DCS Scanners+RFID</strong></a><br>33p · 93 markers</div>
-      <div class="era-pill"><a href="https://techdocs.zebra.com/datawedge"><strong>DataWedge / LG / ZDS</strong></a><br>4 new portals caught</div>
+      <div class="era-pill"><a href="https://techdocs.zebra.com/ehs/latest/guide/about/"><strong>Enterprise Home Screen</strong></a><br>6p · 54 markers</div>
+      <div class="era-pill"><a href="https://techdocs.zebra.com/datawedge"><strong>DataWedge / LG / ZDS</strong></a><br>3 new MC portals caught</div>
       <div class="era-pill"><a href="https://techdocs.zebra.com/oemconfig/latest/"><strong>EMDK / OEMConfig</strong></a><br>39p Android · 36p MAUI</div>
     </div>
   </div>
@@ -1062,12 +1077,12 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   <div class="chart-band" style="padding: 5.5pt 9pt; background: #f3f3ef;">
     <div style="display:flex; justify-content:space-between; gap:10pt; align-items:center; font-size:6.8pt; line-height:1.3;">
       <span><strong style="color:var(--ink);">Audit integrity:</strong> Public forum IDs are <em>not</em> Zebra SPR tickets. Curated Cohort (225 URLs) and Pass-2 AI-Screened ({rec['netNewThreadsScreened']:,} rows; {ai_replies} clean drafts) remain strictly separated across all 2,935 portal threads; every reply requires human sign-off.</span>
-      <span class="mono nowrap" style="font-size:6.3pt; color:var(--accent); font-weight:700;">Hardware tests: 0/57 (not run)</span>
+      <span class="mono nowrap" style="font-size:6.2pt; color:var(--accent); font-weight:700;">Physical device tests: 0 (54 forum + 3 ext.)</span>
     </div>
   </div>
 
   <footer class="footer">
-    <span>Zhentong (Tony) Ye · Interactive report: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a> · Archive: <a href="https://1235357.github.io/zebra-public-site-archive/">1235357.github.io/zebra-public-site-archive</a></span>
+    <span>Zhentong (Tony) Ye · Prepared for Rajarshi Chatterjee &amp; Catherine Wei · Interactive report: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a></span>
     <span class="pg">Page 1 of 2</span>
   </footer>
 </section>
@@ -1075,11 +1090,11 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <!-- ==================== PAGE 2 OF 2 ==================== -->
 <section class="page">
   <header class="masthead">
-    <span><strong>7-Pattern Action Plan, DW 15.0 Sweep &amp; Governance</strong> · Zhentong (Tony) Ye</span>
+    <span><strong>6-Pattern Action Plan, API Sweep &amp; AI Readability</strong> · Prepared for Rajarshi Chatterjee &amp; Catherine Wei</span>
     <span>Executive Brief · December 27, 2026</span>
   </header>
 
-  <h2 class="page2-h">Seven systemic patterns with Monday-morning owners</h2>
+  <h2 class="page2-h">Six root patterns with Monday-morning owners</h2>
   <p class="page2-lead">Every pattern maps to one accountable engineering or editorial team, a verified Dec 27 metric, and a concrete publish-time fix. All links open live public Zebra pages (zero unverified claims).</p>
 
   <table style="margin-bottom:4pt;">
@@ -1134,11 +1149,11 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       </div>
       <div class="callout warn-bar">
         <ul>
-          <li><a href="https://techdocs.zebra.com/robots.txt"><strong>robots.txt</strong></a> points Sitemap to staging host <strong>zebra-stage.github.io</strong> (atozseotools.com).</li>
-          <li><a href="https://techdocs.zebra.com/sitemap.xml"><strong>sitemap.xml</strong></a> covers <strong>{seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals</strong> ({seo['sitemapXmlTotalUrls']:,} URLs) and indexes <a href="https://techdocs.zebra.com/test.html">/test.html</a> (“utiltiescomp”).</li>
-          <li><a href="https://techdocs.zebra.com/lifeguard/"><strong>/lifeguard/</strong></a> &amp; <a href="https://techdocs.zebra.com/dcs/rfid/sdk-ios-rfid/tutorial/rfidsdkforios/"><strong>iOS RFID</strong></a> render wrong &lt;title&gt; tags (“Zebra Data Service” / “Manual for Android”).</li>
-          <li><strong>{tot_404} live 404s ({linked_404} actively linked):</strong> missing-slash <code>mx/</code> links on EHS &amp; DeviceGuardian; <a href="https://techdocs.zebra.com/emdk-for-xamarin/latest/">emdk-for-xamarin/latest</a> links 404 /nuget &amp; /maui.</li>
-          <li><strong>{anc_pgs} broken-#anchor pages ({anc_tot} jumps)</strong> incl. <code>ai-datacapture#textdetecdtion</code> &amp; <code>identityguardian#shareddevicesd</code>; <strong>{eol_pgs} EOL prereq pages</strong> (Win7/VS19/JDK8/jcenter).</li>
+          <li><a href="https://techdocs.zebra.com/robots.txt"><strong>AI Readability (llms.txt = 404):</strong></a> Zero <code>llms.txt</code>/<code>llms-full.txt</code>; <code>robots.txt</code> points crawlers to staging <strong>zebra-stage.github.io</strong>.</li>
+          <li><a href="https://techdocs.zebra.com/sitemap.xml"><strong>sitemap.xml</strong></a> covers only <strong>4/58 portals</strong> ({seo['sitemapXmlTotalUrls']:,} URLs) and indexes <a href="https://techdocs.zebra.com/test.html">/test.html</a> (“utiltiescomp”).</li>
+          <li><a href="https://techdocs.zebra.com/lifeguard/"><strong>/lifeguard/</strong></a> renders the wrong &lt;title&gt; tag (“Zebra Data Service”) instead of LifeGuard.</li>
+          <li><strong>{tot_404} live 404s ({linked_404} actively linked):</strong> missing leading <code>/</code> on <code>mx/</code> links in EHS &amp; DeviceGuardian; <a href="https://techdocs.zebra.com/emdk-for-xamarin/latest/">emdk-for-xamarin/latest</a> links to 404 <code>/nuget</code> &amp; <code>/maui</code>.</li>
+          <li><strong>{anc_pgs} broken-#anchor pages ({anc_tot} dead jumps)</strong> incl. <code>ai-datacapture#textdetecdtion</code> &amp; <code>identityguardian#shareddevicesd</code>; <strong>{eol_pgs} EOL prereq pages</strong> (Win7/VS19/JDK8/jcenter).</li>
         </ul>
       </div>
 
@@ -1170,27 +1185,27 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div class="step-box">
       <span class="step-num">Step 1 · This Week</span>
       <div class="step-title">Add CI conflict &amp; JS syntax gate</div>
-      Resolve commit 02dae315 across all {mc['affectedProductsCount']} portals ({mc['totalConflictPages']} exact /latest/ pages + {oem115['pages']} linked OEMConfig 11.5), block conflict markers and broken inline JS in CI, and fix JS object casing on all {eb_js_tot} EB re2x pages.
+      Resolve commit 02dae315 across all <strong>16 Mobile Computer portals</strong> (182 pages, all 103 JS crashes; flag 2 adjacent-org portals FYI), block conflict markers in CI, and fix JS object casing on all {eb_js_tot} Enterprise Browser pages.
     </div>
     <div class="step-box">
-      <span class="step-num">Step 2 · SDK / API Review</span>
-      <div class="step-title">Sync DW 15, EB &amp; EMDK links</div>
-      Propagate sendOrderedBroadcast() across 39 DW 15 snippets, fix 16 #example + 7 EB/EMDK anchors, remove HTTP 404 DW 5.6 / EMDK 7.3 links, retire jcenter()/Win7/AS 2.2 setup notes, and repair robots.txt / sitemap.xml.
+      <span class="step-num">Step 2 · SDK &amp; AI Readability</span>
+      <div class="step-title">Ship llms.txt &amp; align API samples</div>
+      Publish <code>llms.txt</code> and a full 58-portal <code>sitemap.xml</code>, propagate <code>sendOrderedBroadcast()</code> across 68/{sbc_pgs} live pages, fix {anc_pgs} broken-#anchor &amp; {linked_404} linked 404 pages, and retire {eol_pgs} Win7/jcenter setup notes.
     </div>
     <div class="step-box">
       <span class="step-num">Step 3 · Support Pilot</span>
       <div class="step-title">Trial {total_replies} replies &amp; intake fields</div>
-      Have human reviewers trial {curated_replies} curated + {ai_replies} Pass-2 AI-Screened replies, add OS/device/SDK intake fields (missing in {needs_info_pct:.1f}% of MC SW posts), and redirect retired <a href="https://techdocs.zebra.com/emdk-for-android/latest/samples/barcode/">emdk 7.3 barcode sample</a>.
+      Have human reviewers trial {curated_replies} curated + {ai_replies} AI-checked replies, add OS/device/SDK intake fields (omitted in <strong>{ps.get('missingVersionPct',64.8)}% = {ps.get('missingVersionTotal',586)}/{total_in_scope}</strong> MC SW posts), and map symptom searches to OEMinfo/MX.
     </div>
   </div>
 
   <div class="limits-box">
     <strong>Scope, honest limits &amp; forum access note:</strong>
-    Public <strong>techdocs.zebra.com</strong> pages return HTTP 200 directly; automated HTTP and headless Chromium checks of <strong>developer.zebra.com</strong> return <strong>Akamai EdgeSuite HTTP 403 Access Denied</strong> (no anti-bot bypass attempted). Therefore, the {pulse['newThreadsAllProducts']} post–Oct 26 threads ({pulse['zeroReplyTopThreads']}/6 newest at 0 replies) are tagged strictly as an interactive-session / archived snapshot from Dec 26, 2026. Oct 26 offline TechDocs capture is partial ({limits['techDocsCaptured']}/{limits['techDocsQueued']:,} queued; 490 deduped pages indexed for AI screening). Zero internal Zebra SPR tickets, zero Zebra-approved edits, and 0/57 hardware device tests are claimed.
+    Public <strong>techdocs.zebra.com</strong> pages return HTTP 200 directly; automated checks of <strong>developer.zebra.com</strong> return <strong>Akamai HTTP 403</strong> (no anti-bot bypass attempted). Live forum counts (6,000+ posts · 62 accepted solutions) come from interactive browser inspection; archived analysis covers all 2,921 threads + 14 live posts (1,439 individually screened). Zero internal Zebra SPR tickets, zero Zebra-approved edits, and 0 physical device tests (across 54 forum + 3 external cases) are claimed.
   </div>
 
   <footer class="footer">
-    <span>Zhentong (Tony) Ye · Portal: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a> · Source audit: live-browse-20261225.json (Dec 27, 2026 sweep)</span>
+    <span>Zhentong (Tony) Ye · Portal: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a> · Live crawl &amp; forum census completed Dec 27, 2026</span>
     <span class="pg">Page 2 of 2</span>
   </footer>
 </section>

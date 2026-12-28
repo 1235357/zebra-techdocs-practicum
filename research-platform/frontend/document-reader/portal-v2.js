@@ -96,6 +96,9 @@
   };
 
   var demoStates = { mxjson: 'broken', dwcfg: 'broken', ehs: 'clear' };
+  var portalPrefs = { depth: 'exec', scope: 'mc', scale: 'md', density: 'comfy' };
+  var activeStoryIdx = 0;
+  var OTHER_ORG_SLUGS = { dcs: true, 'link-os': true };
 
   function el(tag, attrs) {
     var node = document.createElement(tag);
@@ -565,19 +568,272 @@
     if (typeof lbDialog.showModal === 'function') lbDialog.showModal();
   }
 
-  // ==================== Tab 1: Portal Bars, Two-Outcome Sankey, 3 Visual Schematics, 7 Pattern Blueprints ====================
+  // ==================== Interactive Controls, 4-Story Walkthrough, AI-Readiness & Vocab Gap ====================
+  function applyPortalPrefs() {
+    var root = document.documentElement;
+    root.setAttribute('data-depth', portalPrefs.depth);
+    root.setAttribute('data-scale', portalPrefs.scale);
+    root.setAttribute('data-density', portalPrefs.density);
+    var mNum = document.getElementById('metric-portals');
+    var mTitle = document.getElementById('metric-portals-title');
+    var mDesc = document.getElementById('metric-portals-desc');
+    var pSub = document.getElementById('portal-chart-sub');
+    if (portalPrefs.scope === 'all') {
+      if (mNum) mNum.textContent = '18';
+      if (mTitle) mTitle.textContent = 'broken live portals across all 58 swept';
+      if (mDesc) mDesc.textContent = '217 pages · 103 JS crashes · 603/2,274 pages flagged (26.5%)';
+      if (pSub) pSub.textContent = 'Bar length = affected pages · All 18 infected portals across 58 crawled (+2 other Zebra orgs: Scanners/RFID & Printers)';
+    } else {
+      if (mNum) mNum.textContent = '16';
+      if (mTitle) mTitle.textContent = 'Mobile Computer portals broken live';
+      if (mDesc) mDesc.textContent = '182 pages · all 103 JS crashes · +2 other-org portals (18 total)';
+      if (pSub) pSub.textContent = 'Bar length = affected pages · Mobile Computers & Tablets team scope (16 infected + 4 clean controls)';
+    }
+    renderPortalHealthBars();
+  }
+
+  function renderPortalControls() {
+    var mount = document.getElementById('portal-controls-mount');
+    if (!mount) return;
+    function makeGroup(label, key, opts) {
+      var seg = el('div', { className: 'ctrl-seg', role: 'group', 'aria-label': label });
+      opts.forEach(function (opt) {
+        var b = el('button', {
+          type: 'button',
+          className: 'ctrl-btn',
+          'aria-pressed': String(portalPrefs[key] === opt.val),
+          text: opt.lbl
+        });
+        b.addEventListener('click', function () {
+          portalPrefs[key] = opt.val;
+          renderPortalControls();
+          applyPortalPrefs();
+        });
+        seg.appendChild(b);
+      });
+    var b = el('div', { className: 'ctrl-group' + (key === 'density' ? ' ctrl-group-layout' : '') }, el('span', { className: 'ctrl-lbl', text: label }), seg);
+      return b;
+    }
+    mount.replaceChildren(
+      makeGroup('Reading View', 'depth', [
+        { val: 'exec', lbl: 'Executive (60s)' },
+        { val: 'full', lbl: 'Full Engineering' }
+      ]),
+      makeGroup('Product Scope', 'scope', [
+        { val: 'mc', lbl: 'Mobile Computers (Team Scope)' },
+        { val: 'all', lbl: 'All 58 Zebra Portals' }
+      ]),
+      makeGroup('Text', 'scale', [
+        { val: 'sm', lbl: 'A−' },
+        { val: 'md', lbl: 'A' },
+        { val: 'lg', lbl: 'A+' }
+      ]),
+      makeGroup('Layout', 'density', [
+        { val: 'compact', lbl: 'Compact' },
+        { val: 'comfy', lbl: 'Comfy' },
+        { val: 'wide', lbl: 'Wide' }
+      ])
+    );
+  }
+
+  function renderStoryWalkthrough() {
+    var mount = document.getElementById('story-walkthrough-mount');
+    if (!mount) return;
+    var stories = [
+      {
+        tone: 'is-danger',
+        kicker: 'Story 1 · Broken Live Page',
+        shortTitle: 'StageNow File Upload & JS Crash',
+        askShort: '“Copy a file from Zebra device to FTP in StageNow?”',
+        failShort: 'Target URI says “source file” + 45 JS crashes',
+        pattern: 'Publish Collision + Field Rule Conflict',
+        outcomeShort: '1 CI merge gate + 1 Target URI sentence fix',
+        beforeLabel: 'What TechDocs ships today (live)',
+        beforeText: 'Target URI input rule says: “String containing the URI of the source file.” Meanwhile, live StageNow pages contain raw git merge markers crashing SmartDocs tables.',
+        afterLabel: 'After 1 CI gate + 1 wording fix',
+        afterText: 'Target URI clearly states: “Destination URI on the remote server (use Source Path & File Spec for the on-device file).” Pre-publish CI blocks all merge markers.',
+        url: 'https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri',
+        linkText: 'Inspect live StageNow page ↗'
+      },
+      {
+        tone: 'is-fix',
+        kicker: 'Story 2 · Sample Contradicts Spec',
+        shortTitle: 'DataWedge 15 Intent Delay (Android 14)',
+        askShort: '“Why are DataWedge intents delayed on Android 14?”',
+        failShort: '68 of 69 live pages still copy sendBroadcast()',
+        pattern: 'API Spec vs. Copy-Paste Sample Drift',
+        outcomeShort: '1 shared template + fix 124 #anchor pages',
+        beforeLabel: 'What developers & AI copy today',
+        beforeText: 'sendBroadcast(dwIntent) copied verbatim from 68 live sample pages; 16 of 41 DataWedge 15 API links also jump to missing #examplecode anchors.',
+        afterLabel: 'After shared template update',
+        afterText: 'Samples use sendOrderedBroadcast(dwIntent, null) with a 3-line RESULT_INFO verification check so both humans and AI assistants copy working Android 14+ code.',
+        url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/',
+        linkText: 'Inspect live DataWedge 15 API ↗'
+      },
+      {
+        tone: 'is-warn',
+        kicker: 'Story 3 · Vocabulary Blind Spot',
+        shortTitle: '“Get Device Serial Number” (80% Miss OEMinfo)',
+        askShort: '“How do I read device Serial / MAC on Android 11+?”',
+        failShort: '80% never search OEMinfo; 100% miss KeyMappingMgr',
+        pattern: 'Symptom Words vs. Zebra Tool Name Gap',
+        outcomeShort: 'Symptom → Tool map + Intent bridge guide',
+        beforeLabel: 'Why search & AI miss the right guide',
+        beforeText: 'Developers search “get serial number Android 13” or “yellow scan button keycode” — landing on generic Android restrictions instead of Zebra’s OEMinfo/StageNow guide.',
+        afterLabel: 'Symptom-first entry hub + cited reply',
+        afterText: 'Plain-English task index maps “Read Serial/IMEI/MAC” → OEMinfo + StageNow AccessMgr signature grant in 1 click, cutting repeat forum tickets with zero API changes.',
+        url: 'https://techdocs.zebra.com/oeminfo/consume/',
+        linkText: 'Inspect live OEMinfo guide ↗'
+      },
+      {
+        tone: 'is-ok',
+        kicker: 'Story 4 · Already Clear (0 Doc Edits)',
+        shortTitle: 'Enterprise Home Screen Link Removal',
+        askShort: '“Remove a default link from EHS?” (no version)',
+        failShort: '65% omit OS/SDK; live forum resolves ~1%',
+        pattern: 'Missing Intake Context (Not a Doc Bug)',
+        outcomeShort: '0 doc edits · Ask version · Send cited reply',
+        beforeLabel: 'What happens on the live forum today',
+        beforeText: 'Live developer.zebra.com has 6,000+ posts and only 62 accepted solutions (~1%). Questions without version details sit unanswered for months.',
+        afterLabel: 'Guided intake + ready cited reply (0 doc edits)',
+        afterText: '“Which EHS version is installed? On EHS 2.8, open Advanced Settings → Link Removal and remove the link tag in enterprisehomescreen.xml.” (58 cited drafts ready today.)',
+        url: 'https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval',
+        linkText: 'Inspect clean EHS 2.8 guide ↗'
+      }
+    ];
+
+    var st = stories[activeStoryIdx] || stories[0];
+    var tabRow = el('div', { className: 'story-tabs', role: 'tablist', 'aria-label': 'End-to-end Zebra stories' });
+    stories.forEach(function (item, idx) {
+      var b = el('button', {
+        type: 'button',
+        className: 'story-tab ' + item.tone,
+        'aria-pressed': String(idx === activeStoryIdx)
+      },
+        el('span', { className: 'story-tab-kicker', text: item.kicker }),
+        el('span', { className: 'story-tab-title', text: item.shortTitle })
+      );
+      b.addEventListener('click', function () {
+        activeStoryIdx = idx;
+        renderStoryWalkthrough();
+      });
+      tabRow.appendChild(b);
+    });
+
+    // Crisp 4-stage visual SVG flow for the selected story
+    var svg = svgEl('svg', { viewBox: '0 0 960 118', className: 'story-stage-svg', role: 'img', 'aria-label': st.shortTitle + ' four-step flow' });
+    var stages = [
+      { x: 4,   color: 'var(--fix)',    k: '1 · DEVELOPER ASKS',      t: st.askShort },
+      { x: 246, color: 'var(--danger)', k: '2 · TODAY (HUMAN / AI)',  t: st.failShort },
+      { x: 488, color: 'var(--warn)',   k: '3 · ROOT PATTERN',        t: st.pattern },
+      { x: 730, color: 'var(--ok)',     k: '4 · ZEBRA ACTION',        t: st.outcomeShort }
+    ];
+    stages.forEach(function (s, i) {
+      svg.appendChild(svgEl('rect', { x: s.x, y: 8, width: 224, height: 100, rx: 8, fill: 'var(--sheet)', stroke: 'var(--line)', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('rect', { x: s.x, y: 8, width: 224, height: 4, rx: 2, fill: s.color }));
+      svg.appendChild(svgText(s.x + 12, 32, s.k, { mono: true, size: 10.5, weight: 700, fill: s.color }));
+      // Wrap title cleanly across 2-3 lines (max ~28 chars/line)
+      var words = s.t.split(/\s+/);
+      var lines = [];
+      var cur = '';
+      words.forEach(function (w) {
+        if ((cur + ' ' + w).trim().length > 27) { lines.push(cur.trim()); cur = w; }
+        else cur = (cur + ' ' + w).trim();
+      });
+      if (cur) lines.push(cur);
+      lines.slice(0, 3).forEach(function (ln, li) {
+        svg.appendChild(svgText(s.x + 12, 54 + li * 17, ln, { size: 12.2, weight: li === 0 ? 600 : 450, fill: 'var(--ink)' }));
+      });
+      if (i < 3) {
+        svg.appendChild(svgEl('path', { d: 'M ' + (s.x + 226) + ' 58 L ' + (s.x + 242) + ' 58', stroke: 'var(--line-strong)', 'stroke-width': 1.8 }));
+        svg.appendChild(svgEl('polygon', { points: (s.x + 245) + ',58 ' + (s.x + 238) + ',53 ' + (s.x + 238) + ',63', fill: 'var(--line-strong)' }));
+      }
+    });
+
+    var cmp = el('div', { className: 'story-compare' },
+      el('div', { className: 'story-box' },
+        el('p', { className: 'story-box-head', text: st.beforeLabel }),
+        el('p', { text: st.beforeText })
+      ),
+      el('div', { className: 'story-box is-after' },
+        el('p', { className: 'story-box-head', text: st.afterLabel }),
+        el('p', { text: st.afterText }),
+        el('p', null, el('a', { href: st.url, target: '_blank', rel: 'noopener noreferrer', text: st.linkText }))
+      )
+    );
+    mount.replaceChildren(tabRow, svg, cmp);
+  }
+
+  function renderAiReadiness() {
+    var mount = document.getElementById('ai-readiness-mount');
+    if (!mount) return;
+    var tiles = [
+      { cls: '', k: 'AI Index (llms.txt)', val: '404 Missing', note: 'Both /llms.txt & /llms-full.txt return HTTP 404 — external AI tools have no structured entry.', std: '2026 Std: llms.txt (Mintlify / ReadMe)' },
+      { cls: '', k: 'Crawler Map (robots.txt)', val: 'Staging Leak', note: 'Live robots.txt points crawlers to zebra-stage.github.io instead of techdocs.zebra.com.', std: 'Fix: Auto-generate in CI' },
+      { cls: '', k: 'Sitemap Coverage', val: '4 / 58 (7%)', note: 'sitemap.xml misses 54 portals and indexes /test.html (“utiltiescomp”).', std: 'Fix: Full 58-portal sitemap' },
+      { cls: '', k: 'Live Build Integrity', val: '16 MC Broken', note: '182 Mobile Computer pages (217 site-wide) ship raw git conflicts; 103 crash JS.', std: 'Fix: 1 pre-publish CI gate' },
+      { cls: 'is-warn', k: 'Live Forum Resolution', val: '62 / 6,000+', note: 'Only ~1% accepted solutions on developer.zebra.com; 64.8% omit OS/device/SDK.', std: 'Fix: 3-field intake + 58 replies' }
+    ];
+    mount.replaceChildren(el('div', { className: 'readiness-grid' }, tiles.map(function (t) {
+      return el('article', { className: 'readiness-tile ' + t.cls },
+        el('span', { className: 'readiness-kicker', text: t.k }),
+        el('strong', { className: 'readiness-val', text: t.val }),
+        el('p', { className: 'readiness-note', text: t.note }),
+        el('span', { className: 'readiness-std', text: t.std })
+      );
+    })));
+  }
+
+  function renderVocabGap() {
+    var mount = document.getElementById('vocab-gap-mount');
+    if (!mount) return;
+    var bars = [
+      { label: 'Asking to remap yellow scan key → never type “KeyMappingMgr” or “StageNow” (26/26)', pct: 100, cls: '', sub: '26 of 26 hardware-key remap posts omit Zebra’s tool name — docs exist, search words don’t match.' },
+      { label: 'Asking for Serial / MAC / IMEI → never type “OEMinfo” or “AccessMgr” (28/35)', pct: 80, cls: '', sub: '28 of 35 Serial/MAC/IMEI posts search “serial number Android 11+” instead of OEMinfo.' },
+      { label: 'Confirmed Mobile Computing posts omitting device, Android OS, or SDK (586/905)', pct: 64.8, cls: 'is-warn', sub: '586 of 905 posts — directly validating Kathy’s point: ask clarifying version questions before guessing.' },
+      { label: 'Live sendBroadcast() pages missing Android 14+ sendOrderedBroadcast() (68/69)', pct: 98.6, cls: 'is-fix', sub: '68 of 69 live pages site-wide still teach plain sendBroadcast() even though DW 15 warns against it.' }
+    ];
+    // Use crisp SVG bars instead of inline style="" for strict CSP hygiene!
+    var svgBarList = el('div', { className: 'vocab-bar-list' }, bars.map(function (b) {
+      var fillCol = b.cls === 'is-warn' ? 'var(--warn)' : (b.cls === 'is-fix' ? 'var(--fix)' : 'var(--danger)');
+      var svg = svgEl('svg', { viewBox: '0 0 300 12', preserveAspectRatio: 'none', className: 'hbar-track', 'aria-hidden': 'true' });
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 300, height: 12, rx: 4, fill: 'var(--track)' }));
+      svg.appendChild(svgEl('rect', { x: 0, y: 0, width: Math.round((b.pct / 100) * 300), height: 12, rx: 4, fill: fillCol }));
+      return el('div', { className: 'vocab-row' },
+        el('div', { className: 'vocab-row-head' },
+          el('span', { text: b.label }),
+          el('span', { className: 'vocab-pct', text: b.pct + '%' })
+        ),
+        svg,
+        el('span', { className: 'vocab-sub', text: b.sub })
+      );
+    }));
+    var stacks = el('div', { className: 'stack-tiles' },
+      el('div', { className: 'stack-tile' }, el('strong', { text: '149' }), el('span', { text: 'Flutter / RN / Cordova / PWA' }), el('small', { text: 'Modern cross-platform threads while docs assume native Java/C#.' })),
+      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '92' }), el('span', { text: 'Android 11–15 Restrictions' }), el('small', { text: 'Scoped storage, MAC/Serial blocks, and foreground-service changes.' })),
+      el('div', { className: 'stack-tile is-danger' }, el('strong', { text: '52' }), el('span', { text: 'Xamarin → .NET MAUI' }), el('small', { text: 'emdk-for-xamarin/latest links to 404 /maui & /nuget pages.' })),
+      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '74' }), el('span', { text: 'Kiosk / Auto-Start / Reboot' }), el('small', { text: 'EHS & Enterprise Browser lock-down & persistence questions.' }))
+    );
+    mount.replaceChildren(el('div', { className: 'vocab-grid' }, svgBarList, stacks));
+  }
+
+  // ==================== Tab 1: Portal Bars, Two-Outcome Sankey, 3 Visual Schematics, 6 Pattern Blueprints ====================
   function renderPortalHealthBars() {
     var mount = document.getElementById('tab1-portal-bars');
     if (!mount) return;
-    var rows = getPortalRows();
+    var rows = getPortalRows().filter(function (r) {
+      if (portalPrefs.scope === 'all') return true;
+      return !OTHER_ORG_SLUGS[r.slug];
+    });
     var maxPages = Math.max.apply(null, rows.map(function (r) { return r.conflictPages; }).concat([1]));
     mount.replaceChildren();
     var svgGrid = el('div', { className: 'portal-bars' });
     rows.forEach(function (r) {
+      var displayName = OTHER_ORG_SLUGS[r.slug] ? (r.product + ' · Other Org') : r.product;
       var btn = el('button', {
         type: 'button',
         className: 'hbar-row',
-        'aria-label': r.product + ': ' + (r.clean ? '0 conflicts' : r.conflictPages + ' exact conflict pages, ' + r.markers + ' raw markers')
+        'aria-label': displayName + ': ' + (r.clean ? '0 conflicts' : r.conflictPages + ' exact conflict pages, ' + r.markers + ' raw markers')
       });
       var barSvg = svgEl('svg', { viewBox: '0 0 200 12', preserveAspectRatio: 'none', className: 'hbar-track', 'aria-hidden': 'true' });
       barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: 200, height: 12, rx: 3, fill: 'var(--track)' }));
@@ -594,14 +850,14 @@
         }
         valTxt = r.jsPages > 0
           ? (r.conflictPages + 'p · ' + r.jsPages + ' JS')
-          : (r.conflictPages + 'p · ' + r.markers);
+          : (r.conflictPages + 'p · ' + r.markers + ' mkrs');
         valCls += r.jsPages > 0 ? ' is-danger' : ' is-warn';
       } else {
         barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: 200, height: 12, rx: 3, fill: 'var(--ok)', opacity: '0.32' }));
         valTxt = 'Clean ✓';
         valCls += ' is-ok';
       }
-      btn.appendChild(el('span', { className: 'hbar-label', text: r.product }));
+      btn.appendChild(el('span', { className: 'hbar-label', text: displayName }));
       btn.appendChild(barSvg);
       btn.appendChild(el('span', { className: valCls, text: valTxt }));
       btn.addEventListener('click', function () { jumpToTab('#live-techdocs-audit'); });
@@ -940,13 +1196,12 @@
     var mount = document.getElementById('systemic-patterns-mount');
     if (!mount) return;
     var cards = [
-      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'CI / Publishing', title: 'P1. Branch Collision & JS Crash', badTop: '217 pgs · 103 JS', badSub: '18 portals · 28 <head>', goodTop: '1 CI Merge Gate', goodSub: 'Blocks markers + JS', stat: '5,377 exact markers (+/datawedge)', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-fix', pill: 'is-fix', badTone: 'fix', owner: 'SDK / API', title: 'P2. API-Index-to-Sample Drift', badTop: '68/69 Broadcast', badSub: '70 EB · 124 #anchors', goodTop: '1-Source Schema', goodSub: 'Synced code + IDs ✓', stat: '603/2,274 live pages flagged', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Tech Writers', title: 'P3. Open-Loop Workflows', badTop: 'Fire Intent → ?', badSub: 'Dec 16 PS30J 0-reply', goodTop: 'Read RESULT_INFO', goodSub: 'Closed-loop verify ✓', stat: '19 / 54 Core · 61 / 905 MC', act: function () { filterCasesByPattern('verification'); } },
-      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Release Ops', title: 'P4. Rolling /latest/ & EOL Drift', badTop: '30 EOL Prereqs', badSub: 'Win7 · VS19 · jcenter()', goodTop: 'Atomic /latest/', goodSub: 'Pinned edition links', stat: '52 MAUI + 92 Android 11–15', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Workflow UX', title: 'P5. Vocabulary & Stack Splits', badTop: '80–100% Vocab Gap', badSub: '149 Flutter/RN/PWA', goodTop: 'Task Entry Hub', goodSub: 'Symptom → OEMinfo/MX', stat: '167 / 905 MC findability', act: function () { filterCasesByPattern('findability'); } },
-      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Support Ops', title: 'P6. Unstructured Intake Gap', badTop: '64.8% No Version', badSub: '586/905 omit OS/SDK', goodTop: '3-Field Intake', goodSub: 'Cite 58 ready replies', stat: '905 MC SW / 2,935 portal', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } },
-      { tone: 'is-neutral', pill: 'is-neutral', badTone: 'danger', owner: 'Web / SEO', title: 'P7. Search, Crawl & 404 Governance', badTop: '239 Live 404s', badSub: '134 linked · /mx/ bug', goodTop: 'CI Link + Sitemap', goodSub: '58/58 clean index ✓', stat: '134 actively linked 404s (EHS/DG/MAUI) + robots→stage', act: function () { jumpToTab('#live-techdocs-audit'); } }
+      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · Publishing CI', title: '1. Live Git Merge Conflicts & JS Crashes', badTop: '16 MC · 18 Site', badSub: '103 JS · 28 <head>', goodTop: '1 Pre-Publish Gate', goodSub: 'Blocks markers + JS ✓', stat: 'All 103 JS crashes are inside Mobile Computing portals', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · AI Readability', title: '2. AI-Invisible Crawl, Links & 404 Rot', badTop: 'llms.txt 404', badSub: '134 linked 404s · 4/58', goodTop: 'llms.txt + Link CI', goodSub: '58/58 clean AI index ✓', stat: 'robots.txt leaks staging host; 124 broken-#anchor pages', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-fix', pill: 'is-fix', badTone: 'fix', owner: 'Pillar B · SDK & Writers', title: '3. Spec Tables Contradict Code Samples', badTop: '68/69 Broadcast', badSub: '70 EB · key drift', goodTop: '1-Source Schema', goodSub: 'Synced code + tables ✓', stat: '98.6% of sendBroadcast() pages omit sendOrderedBroadcast()', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Pillar B · Task Templates', title: '4. Open-Loop Guides & Outdated Setup', badTop: 'Fire Intent → ?', badSub: '30 EOL (Win7/jcenter)', goodTop: 'Verify-Step Block', goodSub: 'RESULT_INFO + check ✓', stat: '19/54 deep cases · 92 Android 11–15 · 52 MAUI posts', act: function () { filterCasesByPattern('verification'); } },
+      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Pillar C · Findability', title: '5. Vocabulary Bias & Modern Frameworks', badTop: '80–100% Vocab Gap', badSub: '149 Flutter / RN / PWA', goodTop: 'Symptom Entry Map', goodSub: 'Serial → OEMinfo/MX ✓', stat: '80% serial & 100% scan-key posts never type Zebra tool names', act: function () { filterCasesByPattern('findability'); } },
+      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum Support', title: '6. Missing Context & 1% Forum Resolution', badTop: '65% No Version', badSub: '62 / 6,000+ (~1%)', goodTop: '3-Field Intake', goodSub: 'Cite 58 ready replies ✓', stat: '586/905 omit device/OS/SDK · 14/54 guides already clear', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
     ];
     mount.replaceChildren();
     cards.forEach(function (c) {
@@ -1889,7 +2144,7 @@
         el('div', { className: 'scope-stat is-warn' }, el('p', { className: 'n', text: String(sw.needsDeviceInfo || 3) }), el('p', { className: 'lbl', text: 'Held for device info' })),
         el('div', { className: 'scope-stat is-danger' }, el('p', { className: 'n', text: String(sw.timedOutRetry || 2) }), el('p', { className: 'lbl', text: 'Timed out for retry' }))
       ),
-      el('p', { className: 'muted-note', text: 'Honest live test note: Zero-key Quick Guide Check finishes in <560 ms with 0 false positives across 10 offline checks. Multi-agent Swarm runs are token-heavy (~7.5M tokens recorded for 20 cases); v1.2.0 adds a 1:1 Google Native /swarm replay graph so every agent span and board handoff is inspectable locally.' })
+      el('p', { className: 'muted-note', text: 'Honest cost & speed note: Zero-key 10-rule checks & Instant Local Swarm finish in <1 s at $0. Optional AI Ask-1-Question runs cost ~$0.01–0.05 per 10 questions; full multi-agent 20-case AI batch audits are token-heavy (~7.5M tokens recorded) and include an inspectable agent mention graph.' })
     );
   }
 
@@ -1918,7 +2173,11 @@
     setTxt('subtab-replies-count', 'Draft Replies (' + totalReplies + ')');
     setTxt('subtab-glossary-count', 'Terminology (' + (t.vocabGlossary || 24) + ')');
 
-    renderPortalHealthBars();
+    renderPortalControls();
+    applyPortalPrefs();
+    renderStoryWalkthrough();
+    renderAiReadiness();
+    renderVocabGap();
     renderOutcomeFlowSankey();
     renderMicroDemos();
     renderSystemicCards();

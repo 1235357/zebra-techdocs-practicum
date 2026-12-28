@@ -83,6 +83,7 @@
     <div id="studio-live-toast" class="studio-toast" role="status" aria-live="polite" hidden>
       <span id="studio-live-toast-text"></span>
       <button id="btn-toast-undo" class="btn-sm" type="button" hidden>Undo</button>
+      <button id="btn-toast-close" class="btn-sm btn-ghost" type="button" aria-label="Dismiss notification">×</button>
     </div>
 
     <main class="app-main" id="studio-main-region">
@@ -316,7 +317,7 @@
                 <div class="btn-row">
                   <span id="instant-lint-status-pill" class="pill pill-ok">10 Rules Ready</span>
                   <button id="btn-maximize-lint" class="btn-sm" type="button" aria-pressed="false">Maximize</button>
-                  <button id="btn-close-instant-lint" class="btn-sm" type="button">Close</button>
+                  <button id="btn-close-instant-lint" class="btn-sm" type="button" hidden>Close</button>
                 </div>
               </div>
               <p class="muted">Run 10 deterministic offline checks on an open Zebra TechDocs guide, pasted URL/HTML, or 1-click sample — zero AI key required.</p>
@@ -324,13 +325,14 @@
                 <span class="lint-quick-samples-label">Try a 1-Click Sample (No Key):</span>
                 <div id="instant-lint-quick-samples" class="btn-row"></div>
               </div>
-              <div id="instant-lint-mode-row" class="btn-row" role="group" aria-label="Guide Check Source">
-                <button id="lint-mode-tab" class="btn-sm btn-primary" type="button" aria-pressed="true">Check Open Tab</button>
-                <button id="lint-mode-paste" class="btn-sm" type="button" aria-pressed="false">Paste URL / HTML / Text</button>
-                <button id="lint-mode-samples" class="btn-sm" type="button" aria-pressed="false">Sample Checks</button>
+              <div id="instant-lint-mode-row" class="btn-row lint-source-tabs" role="group" aria-label="Guide Check Source">
+                <button id="lint-mode-tab" class="btn-sm is-selected" type="button" aria-pressed="true">Active Browser Tab</button>
+                <button id="lint-mode-paste" class="btn-sm" type="button" aria-pressed="false">Paste URL / HTML</button>
+                <button id="lint-mode-samples" class="btn-sm" type="button" aria-pressed="false" hidden>1-Click Samples</button>
               </div>
               <div id="instant-lint-tab-pane" class="btn-row">
-                <button id="btn-lint-open-tab" class="btn-primary btn-sm" type="button">Check Open TechDocs Tab</button>
+                <button id="btn-lint-open-tab" class="btn-primary btn-sm" type="button">Run 10-Rule Check on Active Tab →</button>
+                <button id="btn-run-local-swarm" class="btn-sm" type="button">⚡ Run Instant Local Swarm (No Key)</button>
               </div>
               <div id="instant-lint-paste-pane" class="lint-paste-pane" hidden>
                 <div class="field-group">
@@ -772,7 +774,7 @@
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Local Storage &amp; Backup</h2>
-                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.1.0</span>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.2.0</span>
               </div>
 
               <p class="muted">

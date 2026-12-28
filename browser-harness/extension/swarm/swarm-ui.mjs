@@ -1530,6 +1530,7 @@ export function createSwarmUiController({
   runtime = null,
   onJumpToReports = null,
   onStartNewAudit = null,
+  onRunLocalSwarm = null,
   onLoadRecordedPreview = null,
   onSnapshotChange = null,
   onEscapeHandled = null,
@@ -2001,9 +2002,7 @@ export function createSwarmUiController({
       uiState.expandedThreads.clear();
       uiState.localConvoNotes = [];
     }
-    if (forceReadOnly || snapshot?.readOnly || snapshot?.read_only) {
-      uiState.readOnly = true;
-    }
+    uiState.readOnly = Boolean(forceReadOnly || snapshot?.readOnly || snapshot?.read_only);
     const messages = getCurrentMessages();
     if (uiState.snapshot) ensureInitialReadSeq(uiState.snapshot, messages);
     const headSeq = getHeadSeq(uiState.snapshot, messages);
@@ -3126,12 +3125,32 @@ export function createSwarmUiController({
     recordedBanner.setAttribute('role', 'status');
     recordedBanner.hidden = true;
     const recText = makeEl('span', 'swarm-recorded-preview-text', 'Recorded 20-Case Swarm Audit (Preview)', doc);
+    const recActions = makeEl('div', 'btn-row swarm-recorded-actions', null, doc);
+    const recPlayBtn = makeEl('button', 'btn-sm', '▶ Watch Live Playback', doc);
+    recPlayBtn.id = 'swarm-btn-play-preview';
+    recPlayBtn.type = 'button';
+    recPlayBtn.addEventListener('click', () => {
+      if (uiState.activeTab === 'overview') uiState.activeTab = 'graph';
+      toggleReplayPlay();
+      recPlayBtn.textContent = uiState.replayPlaying ? '⏸ Pause Playback' : '▶ Watch Live Playback';
+      patchTabs();
+      patchActivePanel();
+    });
+    const recLocalBtn = makeEl('button', 'btn-sm', '⚡ Instant Local Swarm (No Key)', doc);
+    recLocalBtn.id = 'swarm-btn-instant-local';
+    recLocalBtn.type = 'button';
+    recLocalBtn.addEventListener('click', () => {
+      if (typeof onRunLocalSwarm === 'function') onRunLocalSwarm();
+    });
     const recBtn = makeEl('button', 'btn-primary btn-sm', 'New Live Swarm →', doc);
     recBtn.id = 'swarm-btn-new-live';
     recBtn.type = 'button';
     recBtn.addEventListener('click', () => onStartNewAudit?.());
+    recActions.appendChild(recPlayBtn);
+    recActions.appendChild(recLocalBtn);
+    recActions.appendChild(recBtn);
     recordedBanner.appendChild(recText);
-    recordedBanner.appendChild(recBtn);
+    recordedBanner.appendChild(recActions);
     shell.appendChild(recordedBanner);
 
     const feedbackEl = makeEl('div', 'swarm-inline-feedback', '', doc);
@@ -3579,7 +3598,8 @@ export function createSwarmUiController({
           }
           return false;
         })
-        .slice(-20),
+        .slice(-20)
+        .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')) || ((Number(a.seq) || 0) - (Number(b.seq) || 0))),
       ...uiState.localConvoNotes.slice(-6),
     ];
 
@@ -4811,7 +4831,7 @@ export function createSwarmUiController({
     }
     const rawMsgCheck = String(msg.summaryText || msg.text || '');
     if (/\b8-rule\b/i.test(rawMsgCheck)) {
-      senderGroup.appendChild(makeEl('span', 'pill', 'v1.0.0 8-rule trace (→ 10 in v1.1.0)', doc));
+      senderGroup.appendChild(makeEl('span', 'pill', '10-rule live linter (v1.2.0)', doc));
     }
     head.appendChild(senderGroup);
 

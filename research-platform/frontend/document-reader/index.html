@@ -42,126 +42,154 @@
 <main id="case-table" tabindex="-1">
 <div id="findings">
 
-  <!-- TAB 1: VISUAL-FIRST SUMMARY -->
+  <!-- TAB 1: VISUAL-FIRST EXECUTIVE STORY (ANSWERING RAJ & KATHY'S 3 QUESTIONS) -->
   <div id="tab-panel-findings" class="portal-panel" role="tabpanel" aria-labelledby="tab-findings">
+    <div id="portal-controls-mount" class="portal-controls-bar" aria-label="Interactive view controls"></div>
+
     <section class="hero" aria-labelledby="findings-title">
       <div>
-        <p class="eyebrow">All 58 TechDocs Portals &amp; 2,935 Forum Threads · Complete Live Sweep Dec 27, 2026</p>
-        <h1 id="findings-title">Fix the <span class="nowrap-phrase"><em class="brush-accent">pattern<svg viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10.5 C 48 4.2, 126 3.5, 178 9.2"/></svg></em>,</span> not fifty threads.</h1>
-        <p class="hero-lead">Exhaustive 58-portal live linting (2,274 pages; 26.5% flagged) and full-portal forum analysis (2,935 threads; 1,439 screened; 905 confirmed MC SW) show how one CI merge gate, shared templates, and symptom-based navigation solve hundreds of failures at once.</p>
+        <p class="eyebrow">Northwestern FORGE × Zebra Technologies · Mobile Computers &amp; Tablets Software</p>
+        <h1 id="findings-title">Can AI &amp; TechDocs answer developers <span class="nowrap-phrase"><em class="brush-accent">on their own<svg viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10.5 C 48 4.2, 126 3.5, 178 9.2"/></svg></em>?</span></h1>
+        <p class="hero-lead">Not reliably yet — not because Zebra lacks docs, but because <strong>6 fixable patterns</strong> trip up both developers and AI assistants (ChatGPT, Claude, Gemini). Fix the shared root cause once instead of answering hundreds of repeat threads.</p>
         <div class="hero-actions">
           <button type="button" class="btn-primary" data-open-pdf="1">2-Page Executive Brief</button>
-          <a class="btn-secondary" href="#live-techdocs-audit">Open Fix Queue →</a>
-          <a class="btn-quiet" href="#cases">Browse 905 MC SW (1,439 Screened)</a>
+          <a class="btn-secondary" href="#live-techdocs-audit">See Live Fixes →</a>
+          <a class="btn-quiet" href="#cases">Explore 905 Questions &amp; 58 Replies</a>
         </div>
       </div>
       <ul class="hero-metrics" aria-label="Key audit metrics">
         <li class="hero-metric is-danger">
-          <span class="metric-num" id="metric-portals">18</span>
+          <span class="metric-num" id="metric-portals">16</span>
           <div>
-            <p class="metric-title">infected portals / 217 conflict pages</p>
-            <p class="metric-desc">58 portals (2,274 live pages) · 5,377 markers · 28 &lt;head&gt; breaks</p>
+            <p class="metric-title" id="metric-portals-title">Mobile Computer portals broken live</p>
+            <p class="metric-desc" id="metric-portals-desc">182 pages · all 103 JS crashes · +2 other-org portals (18 total)</p>
           </div>
         </li>
-        <li class="hero-metric is-danger">
-          <span class="metric-num" id="metric-js">603</span>
+        <li class="hero-metric is-warn">
+          <span class="metric-num" id="metric-js">65%</span>
           <div>
-            <p class="metric-title">live pages flagged (26.5% of 2,274)</p>
-            <p class="metric-desc">103 mxJSON JS crashes · 124 broken-#anchor pgs · 239 live 404s</p>
+            <p class="metric-title" id="metric-js-title">of questions omit device, OS, or SDK</p>
+            <p class="metric-desc" id="metric-js-desc">586 of 905 posts · live forum has 62 solutions in 6,000+ posts</p>
           </div>
         </li>
         <li class="hero-metric is-fix">
-          <span class="metric-num" id="metric-unique-urls">905</span>
+          <span class="metric-num" id="metric-unique-urls">6</span>
           <div>
-            <p class="metric-title">MC SW threads (1,439 / 2,935)</p>
-            <p class="metric-desc">58 cited replies · 64.8% omit version · 80–100% vocab gap</p>
+            <p class="metric-title" id="metric-unique-title">root patterns explain repeat friction</p>
+            <p class="metric-desc" id="metric-unique-desc">1 CI gate + llms.txt + shared templates + 58 ready replies</p>
           </div>
         </li>
       </ul>
     </section>
 
+    <section class="viz-panel" aria-labelledby="story-walkthrough-heading">
+      <div class="viz-head">
+        <h2 id="story-walkthrough-heading">Walk through 4 real Zebra developer questions end-to-end</h2>
+        <span class="viz-sub">Click any story to see where humans &amp; AI stall today — and the exact fix or cited reply</span>
+      </div>
+      <div id="story-walkthrough-mount"></div>
+    </section>
+
+    <section class="viz-panel" aria-labelledby="ai-readiness-heading">
+      <div class="viz-head">
+        <h2 id="ai-readiness-heading">Why &ldquo;Hey Claude / ChatGPT, read Zebra TechDocs&rdquo; fails today</h2>
+        <span class="viz-sub">Live techdocs.zebra.com &amp; developer.zebra.com checked Dec 27, 2026 vs. 2026 AI-ready doc standards</span>
+      </div>
+      <div id="ai-readiness-mount"></div>
+    </section>
+
     <section class="viz-panel" aria-labelledby="portal-chart-heading">
       <div class="viz-head">
-        <h2 id="portal-chart-heading">All 18 infected portals (217 exact pages · 5,377 markers) &amp; verified clean controls</h2>
-        <span class="viz-sub">58 portals crawled Dec 27 (2,687 URLs; newly caught /datawedge, /lifeguard, /link-os, /zds) · Click any bar</span>
+        <h2 id="portal-chart-heading">Live publishing health across Zebra Mobile Computing portals</h2>
+        <span class="viz-sub" id="portal-chart-sub">Showing Mobile Computers &amp; Tablets scope first (switch scope above to include all 58 portals) · Click any bar</span>
       </div>
       <div id="tab1-portal-bars"><p class="muted-note">Loading live portal telemetry…</p></div>
       <div class="legend-inline" aria-label="Portal chart key">
-        <span><i class="ldot is-danger" aria-hidden="true"></i>JS crash (103 mxJSON pgs)</span>
-        <span><i class="ldot is-warn" aria-hidden="true"></i>HTML / &lt;head&gt; conflict (28 &lt;head&gt; · 20 &lt;table&gt;)</span>
+        <span><i class="ldot is-danger" aria-hidden="true"></i>Breaks live JavaScript (103 interactive pages)</span>
+        <span><i class="ldot is-warn" aria-hidden="true"></i>Broken HTML / &lt;head&gt; / tables</span>
         <span><i class="ldot is-ok" aria-hidden="true"></i>Clean control (0 merge conflicts)</span>
       </div>
     </section>
 
-    <section class="report-block" aria-labelledby="outcome-flow-heading">
-      <p class="section-kicker">Full-ecosystem evidence flow · 58 live TechDocs portals + 2,935 Developer Forum threads</p>
-      <h2 id="outcome-flow-heading">How 2,935 forum threads &amp; 2,274 live TechDocs pages route into two concrete outcomes</h2>
-      <div id="outcome-flow-mount" class="sankey-tray"></div>
-    </section>
-
-    <section class="report-block" aria-labelledby="micro-demos-heading">
-      <p class="section-kicker">Interactive visual schematics · Toggle current live state vs. fixed</p>
-      <h2 id="micro-demos-heading">Three failures you can inspect in five seconds</h2>
-      <div id="micro-demos-mount" class="demo-grid"></div>
+    <section class="viz-panel" aria-labelledby="vocab-gap-heading">
+      <div class="viz-head">
+        <h2 id="vocab-gap-heading">The Vocabulary &amp; Stack Blind Spot (across 2,935 forum threads)</h2>
+        <span class="viz-sub">Why developers still ask even when the documentation already exists</span>
+      </div>
+      <div id="vocab-gap-mount"></div>
     </section>
 
     <section class="report-block" aria-labelledby="root-patterns-heading">
-      <p class="section-kicker">Systemic root-cause blueprints · 7 engineering &amp; docs owners</p>
-      <h2 id="root-patterns-heading">Seven patterns behind recurring TechDocs friction</h2>
+      <p class="section-kicker">3 Executive Pillars · 6 Root Patterns · Clear Engineering &amp; Docs Owners</p>
+      <h2 id="root-patterns-heading">Six root patterns behind recurring developer &amp; AI failures</h2>
       <div id="systemic-patterns-mount" class="pattern-card-grid"></div>
     </section>
 
     <section class="report-block" aria-labelledby="monday-heading">
-      <p class="section-kicker">Zero new platform required · Works with existing Zebra CI &amp; docs</p>
-      <h2 id="monday-heading">Monday-morning action scorecard</h2>
+      <p class="section-kicker">Zero new platform required · Works with Zebra&rsquo;s existing docs &amp; CI</p>
+      <h2 id="monday-heading">Three-step Monday-morning action plan</h2>
       <div class="monday-grid">
         <div class="monday-col is-danger">
-          <p class="monday-kicker">Day 1 · CI / Publishing</p>
-          <h3>Ship 1 merge gate</h3>
-          <p>Block conflict markers &amp; inline JS syntax errors before publish — clears all 18 infected portals (217 live pages, 5,377 markers, 28 &lt;head&gt; breaks) permanently.</p>
+          <p class="monday-kicker">Week 1 · Publishing CI</p>
+          <h3>Ship 1 publish gate</h3>
+          <p>Block raw git merge markers &amp; JS syntax crashes before deploy — clears all 16 Mobile Computer portals (182 pages, all 103 JS crashes; 18 site-wide) permanently.</p>
         </div>
         <div class="monday-col is-fix">
-          <p class="monday-kicker">Week 1 · Writers &amp; API</p>
-          <h3>Apply exact diffs</h3>
-          <p>Fix 70 EB re2x casing bugs, propagate sendOrderedBroadcast() across 68/69 live pages, repair 124 broken-#anchor pages &amp; 134 actively-linked 404s.</p>
+          <p class="monday-kicker">Week 2 · TechDocs &amp; API</p>
+          <h3>Make docs AI-readable</h3>
+          <p>Publish <code>llms.txt</code> + full <code>sitemap.xml</code>, align <code>sendOrderedBroadcast()</code> across 68/69 pages, and repair 124 broken-#anchor &amp; 134 linked 404 pages.</p>
         </div>
         <div class="monday-col is-ok">
-          <p class="monday-kicker">Ongoing · Support</p>
-          <h3>Cite &amp; bridge vocabulary</h3>
-          <p>Use 58 ready replies; add OS/device/SDK intake fields (64.8% missing) &amp; map symptom searches (80% serial, 100% keycode) to OEMinfo/MX.</p>
+          <p class="monday-kicker">Week 3 · Forum &amp; Support</p>
+          <h3>Ask version first &amp; cite</h3>
+          <p>Add device/OS/SDK intake fields (65% missing), map symptom searches (Serial → OEMinfo), and pilot 58 ready cited replies.</p>
         </div>
         <div class="monday-col is-warn">
-          <p class="monday-kicker">Optional · Zero Servers</p>
-          <h3>Assistant v1.2.0</h3>
-          <p>10 instant offline checks in &lt;560 ms — just flagged 603/2,274 live pages (26.5%) in 10.7s with zero API keys (CWS v1.1.0 pending review).</p>
+          <p class="monday-kicker">Ongoing · Deliverable 2</p>
+          <h3>Browser Assistant v1.2.0</h3>
+          <p>Automates this entire workflow locally ($0/mo): 10 instant checks + Google <code>/swarm</code> live multi-agent board &amp; 3D Knowledge Map.</p>
         </div>
       </div>
     </section>
 
-    <section class="report-block" aria-labelledby="health-dual-heading">
-      <p class="section-kicker">Evidence breakdown · Core 54 deep review vs. Expanded N = 905 confirmed MC SW (1,439 screened / 2,935 portal)</p>
-      <h2 id="health-dual-heading">Where doc gaps &amp; missing-version questions concentrate</h2>
-      <div class="dual-grid">
-        <div class="chart-sheet">
-          <div class="viz-head"><h3>Core 54 by pattern (click to filter)</h3></div>
-          <div id="core54-bars-mount"></div>
-          <div class="legend-inline">
-            <span><i class="ldot is-fix" aria-hidden="true"></i>Doc fix (31)</span>
-            <span><i class="ldot is-ok" aria-hidden="true"></i>Clear (14)</span>
-            <span><i class="ldot is-warn" aria-hidden="true"></i>Needs info (8)</span>
-            <span><i class="ldot is-neutral" aria-hidden="true"></i>Note fix (1)</span>
+    <div class="exec-collapsible-block">
+      <section class="report-block" aria-labelledby="outcome-flow-heading">
+        <p class="section-kicker">Full evidence pipeline · 2,935 forum threads + 2,274 live TechDocs pages</p>
+        <h2 id="outcome-flow-heading">How forum questions &amp; live pages route into concrete actions</h2>
+        <div id="outcome-flow-mount" class="sankey-tray"></div>
+      </section>
+
+      <section class="report-block" aria-labelledby="micro-demos-heading">
+        <p class="section-kicker">Interactive before / after schematics · Toggle live state vs. fixed</p>
+        <h2 id="micro-demos-heading">Three defects you can inspect in five seconds</h2>
+        <div id="micro-demos-mount" class="demo-grid"></div>
+      </section>
+
+      <section class="report-block" aria-labelledby="health-dual-heading">
+        <p class="section-kicker">Evidence depth · Core 54 human review vs. 905 confirmed Mobile Computing threads</p>
+        <h2 id="health-dual-heading">Where doc gaps &amp; missing-version questions concentrate</h2>
+        <div class="dual-grid">
+          <div class="chart-sheet">
+            <div class="viz-head"><h3>Core 54 human review (click to filter)</h3></div>
+            <div id="core54-bars-mount"></div>
+            <div class="legend-inline">
+              <span><i class="ldot is-fix" aria-hidden="true"></i>Doc fix (31)</span>
+              <span><i class="ldot is-ok" aria-hidden="true"></i>Already clear (14)</span>
+              <span><i class="ldot is-warn" aria-hidden="true"></i>Needs info (8)</span>
+              <span><i class="ldot is-neutral" aria-hidden="true"></i>Note fix (1)</span>
+            </div>
+          </div>
+          <div class="chart-sheet">
+            <div class="viz-head"><h3>All 905 Mobile Computing threads by product</h3></div>
+            <div id="product-volume-bars-mount"></div>
+            <div class="legend-inline">
+              <span><i class="ldot is-fix" aria-hidden="true"></i>Version stated (319)</span>
+              <span><i class="ldot is-warn" aria-hidden="true"></i>Missing OS/device/SDK (586 · 64.8%)</span>
+            </div>
           </div>
         </div>
-        <div class="chart-sheet">
-          <div class="viz-head"><h3>All 905 confirmed MC SW threads by product</h3></div>
-          <div id="product-volume-bars-mount"></div>
-          <div class="legend-inline">
-            <span><i class="ldot is-fix" aria-hidden="true"></i>Actionable pattern / versioned (335)</span>
-            <span><i class="ldot is-warn" aria-hidden="true"></i>Missing OS/device/SDK (570 insuff. · 586 no-ver = 64.8%)</span>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section id="sky" class="universe-observatory" aria-labelledby="sky-title">
       <p class="muted-note">Loading Knowledge Universe…</p>
@@ -306,24 +334,24 @@
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Optional local browser extension · v1.2.0 offline · CWS v1.1.0 pending review</p>
+          <p class="section-kicker">Optional local browser extension · v1.2.0 offline · Chrome Web Store v1.1.0 pending review</p>
           <h1 class="page-h1" id="agent-progress-title">Browser assistant for ongoing reviews</h1>
-          <p class="section-intro">Turn this exact audit workflow into a browser assistant — no install required for Tabs 1–3. For ongoing PR checks, <strong>Zebra TechDocs Assistant v1.2.0</strong> runs <strong>10 instant offline checks</strong> (merge conflicts + inline JS crash, broken #anchors, sendOrderedBroadcast, and return-type drift) in <strong>&lt;560 ms</strong> locally in Chrome or Firefox, and adds a <strong>1:1 Google Native <code>/swarm</code> replay graph</strong> for transparent multi-agent review.</p>
+          <p class="section-intro">Automate this exact audit workflow directly in Chrome or Firefox — no install required for Tabs 1–3. <strong>Zebra TechDocs Assistant v1.2.0</strong> runs <strong>10 instant offline checks</strong> (merge conflicts, inline JS crashes, broken #anchors, and sendOrderedBroadcast) in <strong>&lt;1 second</strong> at $0, plus a live <strong>multi-agent Swarm workspace &amp; interactive Mention Replay Graph</strong> for transparent team review.</p>
           <div class="diff-meta-row tool-status-row">
             <a class="pill is-warn pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.1.0 Pending Review ↗</a>
             <span class="pill is-ok">v1.2.0 Offline Package Ready</span>
-            <span class="pill is-fix">10 Offline Checks · &lt;560 ms</span>
+            <span class="pill is-fix">10 Offline Checks · $0</span>
           </div>
           <div class="hero-actions">
             <a class="btn-primary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Download v1.2.0 &amp; Guide ↗</a>
-            <a class="btn-secondary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">CWS Listing (v1.1.0) ↗</a>
-            <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy (incl. alarms)</a>
+            <a class="btn-secondary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store Listing ↗</a>
+            <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy</a>
           </div>
         </div>
         <ul class="ext-rows">
           <li><strong>$0 / month · Zero servers</strong><span>Runs locally in browser storage; zero cloud hosting, telemetry, or database deployment.</span></li>
-          <li><strong>10 offline checks · &lt;560 ms · No AI key</strong><span>Flags merge markers, mxJSON JS crashes, broken #anchors &amp; API mismatches deterministically.</span></li>
-          <li><strong>v1.2.0 Native /swarm replay graph</strong><span>1:1 Google Native /swarm execution board, Sunlit Paper 2.0 UI, and local MV3 <code>alarms</code> run watchdog.</span></li>
+          <li><strong>10 offline checks · &lt;1 s · No AI key</strong><span>Flags merge markers, JS crashes, broken #anchors &amp; API mismatches deterministically.</span></li>
+          <li><strong>v1.2.0 Multi-Agent Swarm workspace</strong><span>Live local 6-agent board, interactive Mention Replay Graph, and Sunlit Paper 2.0 3D Knowledge Map.</span></li>
           <li><strong>Human sign-off required</strong><span>Edit every suggested reply or diff inline before copying or exporting.</span></li>
         </ul>
       </div>
@@ -350,38 +378,33 @@
         <p class="section-kicker">Operations at a glance</p>
         <h2 id="ops-qa-heading">Cost, checks &amp; browser support</h2>
         <div class="ops-stat-grid">
-          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo</span><h4>Zero cloud infrastructure</h4><p>All captures, /swarm replays, and editable drafts stay inside local browser storage.</p></article>
-          <article class="ops-stat-card"><span class="pill is-fix">~$0.01–0.05 / 10Q</span><h4>Optional BYO API key</h4><p>Connects directly over HTTPS in session memory only, wiped on close.</p></article>
-          <article class="ops-stat-card"><span class="pill is-ok">10 instant checks</span><h4>Deterministic &amp; offline</h4><p>Covers raw merge markers, mxJSON JS crash, broken #anchors &amp; sendOrderedBroadcast in &lt;560 ms.</p></article>
-          <article class="ops-stat-card"><span class="pill is-fix">v1.2.0 offline · CWS v1.1.0</span><h4>Chrome &amp; Firefox · 1:1 /swarm UI</h4><p>Zero runtime dependencies; local MV3 <code>alarms</code> watchdog during active runs (zero notifications).</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo</span><h4>Zero cloud infrastructure</h4><p>All captures, local Swarm runs, and editable drafts stay inside local browser storage.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">~$0.01–0.05 / 10Q (Single Q)</span><h4>Optional bring-your-own AI key</h4><p>Applies to Ask 1 Question Q&amp;A (key kept in RAM only). Full multi-agent batch AI audits use more tokens; local 10-rule checks are always $0.</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">10 instant checks</span><h4>Deterministic &amp; offline</h4><p>Covers raw merge markers, inline JS crashes, broken #anchors &amp; sendOrderedBroadcast in &lt;1 second.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">Chrome &amp; Firefox · v1.2.0</span><h4>Multi-agent workspace</h4><p>Zero runtime dependencies; built-in local run timer keeps active browser audits reliable (zero notifications).</p></article>
         </div>
       </section>
 
       <div id="swarm-highlight-box" class="swarm-highlight"></div>
 
-      <figure class="ext-video-card">
-        <div id="demo-video-mount" class="demo-video-mount" data-video-src="https://1235357.github.io/zebra-public-site-archive/extension/zebra-extension-v1.0.0-demo.mp4" data-video-label="Zebra TechDocs Assistant walkthrough video (recorded on v1.0.0)">
-          <button type="button" id="demo-video-play-btn" class="demo-video-poster-btn" aria-label="Play 103-second walkthrough video (recorded on v1.0.0)">
-            <img src="/document-reader/demo-poster-v100.png" alt="Zebra TechDocs Assistant Knowledge Map preview frame" width="1280" height="720">
-            <span class="demo-video-play-pill" aria-hidden="true">▶ Play 103s walkthrough</span>
-          </button>
-        </div>
-        <figcaption><strong>103s narrated walkthrough (recorded on v1.0.0):</strong> Zero-database setup, local CSV review, Knowledge Map, inline edits, and 2-page PDF export. <a href="https://1235357.github.io/zebra-public-site-archive/extension/zebra-extension-v1.0.0-demo.mp4" target="_blank" rel="noopener noreferrer">Download MP4 ↗</a></figcaption>
-      </figure>
-
-      <details class="research-detail" id="ext-gallery-detail">
-        <summary><span class="summary-title">Workspace screenshots (Knowledge Map &amp; Reports)</span></summary>
-        <div class="gallery-grid">
+      <section class="report-block" aria-labelledby="ext-gallery-heading">
+        <p class="section-kicker">Captured live in real unpacked Chromium · v1.2.0 Sunlit Paper 2.0 UI</p>
+        <h2 id="ext-gallery-heading">Inside the upgraded v1.2.0 Browser Assistant</h2>
+        <div class="gallery-grid-3">
           <figure class="shot-card">
-            <img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant Knowledge Map" loading="lazy">
-            <figcaption><strong>Knowledge Map &amp; inline diffs:</strong> Inspect linked issues and wording edits side-by-side.</figcaption>
+            <img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v1.2.0 Knowledge Map and live word-diff inspector" loading="lazy">
+            <figcaption><strong>1. Zero-Overlap 3D Knowledge Map:</strong> Golden-angle constellation with instant side-by-side Before → After wording diffs and official TechDocs links.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant Report and Replies" loading="lazy">
-            <figcaption><strong>Reports &amp; exports:</strong> Cited replies, CSV/Excel, Markdown patches, and 2-page PDF.</figcaption>
+            <img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v1.2.0 Instant Local Swarm completing in 0.9 seconds with zero API keys" loading="lazy">
+            <figcaption><strong>2. Instant Local Swarm (0 Keys · 0.9s):</strong> 6 named agents run the real 10-rule linter locally with live steering, 4 green stage bars, and $0 cost.</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <img src="/document-reader/demo-poster-v100.png" alt="Zebra TechDocs Assistant v1.2.0 live 6-agent Swarm Mention Graph with interactive playback scrubber" loading="lazy">
+            <figcaption><strong>3. Live Swarm Mention Graph &amp; Playback:</strong> Drag agents, inspect <code>@mentions</code>, and scrub step-by-step through every handoff.</figcaption>
           </figure>
         </div>
-      </details>
+      </section>
     </section>
   </div>
 
@@ -389,7 +412,7 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Zhentong (Tony) Ye · Public Zebra Developer Portal &amp; TechDocs only · Complete live sweep Dec 27, 2026 · 0 Zebra-approved edits; 0/57 hardware tests</span>
+  <span>Prepared for Rajarshi Chatterjee &amp; Catherine (Kathy) Wei · Zhentong (Tony) Ye · Northwestern FORGE · Public Zebra docs &amp; forum only · 0 Zebra-approved edits; 0 physical device tests</span>
   <span class="portal-footer-links"><a href="/document-reader/methods.html">Methods</a><span aria-hidden="true">·</span><a href="/document-reader/privacy-policy.html">Privacy</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a><span aria-hidden="true">·</span><a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a><span aria-hidden="true">·</span><a href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a></span>
 </footer>
 
