@@ -292,7 +292,7 @@ test('v1.2.0 Zero-Key First UX: popup CTA, first-class Instant Guide Check mode 
   const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
 
   assert.ok(popupHtml.includes('Check Open Zebra Guide (No Key · 10 Rules)'));
-  assert.ok(popupHtml.includes('10 Offline Rules Ready'));
+  assert.ok(popupHtml.includes('Step-5 AI Ready · 10 Offline Rules'));
   assert.ok(popupHtml.includes('Open Swarm &amp; Map →'));
   assert.ok(popupHtml.includes('Side Panel'));
 

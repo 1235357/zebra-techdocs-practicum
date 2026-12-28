@@ -29,7 +29,7 @@ LIVE_DEEP_AUDIT_DATE = "2026-12-27"
 EXTENSION_VERSION = "1.2.0"
 EXTENSION_CHECKS = 10
 CWS_ITEM_ID = "fkjggallnfglobmgnmcjhhpbabpcdnbp"
-CWS_STATUS = "Pending review (v1.1.0 submitted); v1.2.0 offline package available"
+CWS_STATUS = "v1.1.0 Published · v1.2.0 in review"
 ARCHIVE_BASE_URL = "https://1235357.github.io/zebra-public-site-archive"
 
 FORBIDDEN_DEV_TOKENS = (
@@ -1135,173 +1135,172 @@ def build_storylines() -> list[dict[str, Any]]:
 
 def build_systemic_patterns(live_browse: dict[str, Any], census: dict[str, Any]) -> list[dict[str, Any]]:
     mc = live_browse["liveMergeConflicts"]
-    ctx = mc["htmlContextBreakdown157"]
-    ctx_all = mc.get("htmlContextBreakdownAll180") or ctx
-    oem115 = mc.get("oemconfigLinked115") or {"pages": 0, "rawMarkers": 0}
+    fs = live_browse.get("fullSite58PortalAudit") or {}
+    ctx_217 = mc.get("htmlContextBreakdownAll217") or {}
     api = live_browse["liveApiAndPrereqSweep"]
     ee = live_browse.get("ebAndEmdkLiveSweep") or {}
     seo = live_browse["seoAndCrawlGovernance"]
-    pulse = live_browse["postOct26ForumPulse"]
     mat = census["productPatternMatrix"]
+    ps = census["passStats"]
+    rec = census["reconciliation"]
     n_in = mat["totalInScope"]
     ver_n = mat["columnTotals"]["verification"]
     scope_n = mat["columnTotals"]["scope"]
     find_n = mat["columnTotals"]["findability"]
-    miss_n = mat["columnTotals"]["insufficient_info"]
-    miss_pct = mat["columnPct"]["insufficient_info"]
+    miss_ver = ps.get("missingVersionTotal", 586)
+    miss_ver_pct = ps.get("missingVersionPct", 64.8)
+    ai_replies = ps.get("cleanAiReplyDrafts", 19)
+    total_replies = 39 + ai_replies
     short_commit = mc["rootCauseCommit"][:8]
     eb_js_tot = ee.get("ebJsCasingMismatchesTotal", 70)
-    eb_js_beyond = ee.get("ebJsCasingBeyondButtonBarCount", 20)
-    eb_emdk_ba = (
-        ee.get("ebApiBrokenAnchorPagesCount", 2)
-        + ee.get("ebGuideBrokenAnchorPagesCount", 4)
-        + ee.get("emdkBrokenAnchorPagesCount", 1)
-    )
-    rfid_404 = seo.get("dcsRfid404Count", 59)
-    tot_404 = seo.get("totalUnique404sAcrossWave1Crawl", seo["live404UtilityNavRoutesCount"])
+    tot_404 = int((fs.get("liveHttp404s") or {}).get("totalUnique404s", 239))
+    linked_404 = int((fs.get("liveHttp404s") or {}).get("activelyLinkedFromLivePages", 134))
+    anc_pgs = int((fs.get("brokenInternalAnchors") or {}).get("pagesAffected", 124))
+    anc_tot = int((fs.get("brokenInternalAnchors") or {}).get("totalBrokenAnchors", 194))
+    sbc_pgs = int((fs.get("sendBroadcastSiteWide") or {}).get("pagesUsingSendBroadcast", 69))
+    eol_pgs = int((fs.get("staleEolPrerequisites") or {}).get("pagesAffected", 30))
+    mc_head = int(ctx_217.get("mcHeadConflictPages", 14))
+    adj_head = int(ctx_217.get("adjacentOrgHeadConflictPages", 14))
+    site_head = int(ctx_217.get("headConflictPages", mc_head + adj_head))
     return [
         {
             "id": "p1",
             "number": 1,
-            "title": "Branch Collision & JS SyntaxError",
-            "owner": "CI / Publishing",
+            "title": "Live Git Merge Conflicts & JS Crashes",
+            "owner": "Publishing CI",
             "severity": "P0",
             "headlineMetric": (
-                f"{mc['affectedProductsCount']} portals · {mc['totalConflictPages']} exact /latest/ pages "
-                f"({mc['totalRawMarkers']:,} markers) · {ctx_all['mxjsonScriptPages']}/{mc['totalConflictPages']} broken JS · {eb_js_tot} EB casing"
+                f"16 MC portals (182p · all 103 JS · {mc_head} MC <head>) + 2 adjacent-org FYI = "
+                f"18 portals (217p · {mc['totalRawMarkers']:,} markers · {site_head} site-wide <head>)"
             ),
             "summary": (
-                f"Two-era release-branch collision (2022–23 HEAD vs 2026 commit {short_commit}) across all "
-                f"{mc['affectedProductsCount']} infected portals — now 100% crawled including full dcs/rfid "
-                f"({mc.get('dcsRfidPagesChecked', 1176):,} URLs, 0 queued = 3p/13m), plus {oem115['pages']} linked "
-                f"/oemconfig/11-5/* pages ({oem115['rawMarkers']} extra markers). Breaks {ctx_all['mxjsonScriptPages']}/{mc['totalConflictPages']} "
-                f"({ctx_all['mxjsonSharePct']}%; {ctx['mxjsonScriptPages']}/157 core) inline var mxJSON <script> blocks "
-                f"({ctx_all['mxjsonScriptMarkers']:,} markers, live JS SyntaxError), {ctx_all['tableConflictPages']} HTML tables "
-                f"({ctx_all['tableConflictMarkers']} markers), {ctx_all['headConflictPages']} <head> sections "
-                f"({ctx_all['headConflictMarkers']} markers), and {eb_js_tot} Enterprise Browser re2x JS casing templates "
-                f"(50 ButtonBar1..50 + ButtonBarLayout + {eb_js_beyond - 1} other re2x modules)."
+                f"Two-era release-branch collision (2022–23 HEAD vs 2026 commit {short_commit}) across all 58 swept portals: "
+                f"16 Mobile Computing portals (182 pages, 5,275 markers, all 103 inline var mxJSON <script> JS crashes, "
+                f"{mc_head} <head> breaks, 20 broken tables) plus 2 adjacent-org portals (dcs & link-os: 35 pages, 102 markers, "
+                f"{adj_head} <head> breaks) = 18 portals, 217 conflict pages, 5,377 raw markers site-wide."
             ),
-            "fix": "Resolve commit 02dae315 once, add an automated CI publish gate blocking conflict markers and invalid inline JS, and fix JS object casing across all 70 EB re2x templates.",
+            "fix": f"Resolve commit {short_commit} across all 16 Mobile Computing portals and add one automated pre-publish CI gate blocking conflict markers and broken inline JavaScript.",
             "evidenceUrls": [
                 "https://techdocs.zebra.com/stagenow/latest/csp/file/",
                 "https://techdocs.zebra.com/emdk-for-xamarin/latest/mx/wifi/",
                 "https://techdocs.zebra.com/oemconfig/latest/",
-                "https://techdocs.zebra.com/enterprise-browser/latest/api/re2x/AudioCapture/",
+                "https://techdocs.zebra.com/datawedge",
             ],
         },
         {
             "id": "p2",
             "number": 2,
-            "title": "API-Index-to-Sample Propagation Drift",
-            "owner": "SDK / API",
+            "title": "AI-Invisible Crawl, llms.txt 404 & Broken Links",
+            "owner": "Web / AI Docs",
             "severity": "P0",
             "headlineMetric": (
-                f"0/{api['sendBroadcastOnlyPagesNoWarning']} DW15 ordered · {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} #example · "
-                f"{eb_js_tot} EB re2x casing · {eb_emdk_ba} EB/EMDK anchors"
+                f"llms.txt 404 · robots→staging · sitemap {seo['sitemapXmlPortalsCovered']}/58 portals · "
+                f"{linked_404} linked 404s ({tot_404} total) · {anc_pgs} #anchor pgs ({anc_tot} dead jumps)"
             ),
             "summary": (
-                f"Across all {api['dataWedge15ApiPagesChecked']} unique DataWedge 15.0 API URLs (not 42), the /api/ index warns Android 14 "
-                f"delays sendBroadcast() and recommends sendOrderedBroadcast(), yet 0/{api['sendBroadcastOnlyPagesNoWarning']} code-bearing "
-                f"individual pages carry that warning. {api['brokenExampleAnchorCount']}/{api['dataWedge15ApiPagesChecked']} (39.0%) link "
-                f"href=\"#example\" instead of id=\"examplecode\"; 2 copy active-profile prose (getscannerstatus, setignoredisabledprofiles); "
-                f"4 contradict return types; getconfig ships //TODO; importconfig omits Scoped Storage. Wave 1 EB/EMDK sweeps also caught "
-                f"{eb_js_beyond} more re2x JS casing mismatches beyond ButtonBar1..50 and {eb_emdk_ba} EB/EMDK pages with broken internal #anchors."
+                f"Both /llms.txt and /llms-full.txt return HTTP 404; robots.txt points crawlers to staging host "
+                f"{seo['robotsTxtSitemap']}; sitemap.xml covers only {seo['sitemapXmlPortalsCovered']} of 58 portals "
+                f"while indexing /test.html ('{seo['testHtmlIndexed']['typo']}'); /lifeguard/ renders wrong <title> "
+                f"'{seo['lifeguardWrongTitle']['title']}'. Site-wide crawl also confirmed {tot_404} live 404s "
+                f"({linked_404} actively linked from live pages) and {anc_pgs} pages with {anc_tot} dead internal #anchors."
             ),
-            "fix": "Single-source API samples from runtime contracts, propagate Android 14+ advisories into every snippet, align JS object casing across all 70 EB re2x pages, and add a CI anchor validator.",
+            "fix": "Publish /llms.txt and a full 58-portal sitemap.xml generated in CI, point robots.txt to production, repair missing leading slashes on mx/ links, and enforce zero broken #anchors.",
             "evidenceUrls": [
-                "https://techdocs.zebra.com/datawedge/15-0/guide/api/",
-                "https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/",
-                "https://techdocs.zebra.com/enterprise-browser/latest/api/Intent/",
+                "https://techdocs.zebra.com/robots.txt",
+                "https://techdocs.zebra.com/sitemap.xml",
+                "https://techdocs.zebra.com/lifeguard/",
             ],
         },
         {
             "id": "p3",
             "number": 3,
-            "title": "Open-Loop Workflows",
-            "owner": "Tech Writers",
+            "title": "Spec Tables Contradict Code Samples",
+            "owner": "SDK & Writers",
             "severity": "P1",
-            "headlineMetric": f"19/54 Core 54 · {ver_n}/{n_in} ({mat['columnPct']['verification']}%) screened MC SW",
-            "summary": "Guides stop at sending an intent or saving a profile without showing one read-back check (RESULT_INFO, GET_CONFIG, or status screen) to confirm device state.",
-            "fix": "Add one concrete verification step per task template and keep already-complete guides (e.g., DW 7.3 Scanner Input Plug-in) unchanged.",
+            "headlineMetric": (
+                f"68/{sbc_pgs} sendBroadcast() omit sendOrderedBroadcast() · "
+                f"{eb_js_tot} Enterprise Browser re2x JS casing · DW15 key/type drift"
+            ),
+            "summary": (
+                f"Across all {sbc_pgs} live pages calling sendBroadcast(), 68 (98.6%) never mention sendOrderedBroadcast() "
+                f"despite the DataWedge 15 API index warning about Android 14 delays. Across Enterprise Browser 5.6, "
+                f"{eb_js_tot} of 197 live re2x API pages mix JavaScript object casing (50 ButtonBar + ButtonBarLayout + 19 more). "
+                f"Live DataWedge 15 pages also ship return-key mismatches (getconfig), copied prose, and container-type contradictions."
+            ),
+            "fix": "Generate API parameter tables and runnable snippets from one contract schema, propagate sendOrderedBroadcast() across 68 pages, and fix JS object casing across all 70 EB re2x templates.",
             "evidenceUrls": [
-                "https://techdocs.zebra.com/datawedge/15-0/guide/api/notify/#resultcodes",
-                "https://techdocs.zebra.com/datawedge/7-3/guide/api/scannerinputplugin/",
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/",
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/",
+                "https://techdocs.zebra.com/enterprise-browser/latest/api/re2x/AudioCapture/",
             ],
         },
         {
             "id": "p4",
             "number": 4,
-            "title": "Rolling /latest/ & Lifecycle Drift",
-            "owner": "Release Ops",
+            "title": "Open-Loop Guides & Outdated Setup",
+            "owner": "Task Templates",
             "severity": "P1",
-            "headlineMetric": f"14/54 Core 54 · {scope_n}/{n_in} ({mat['columnPct']['scope']}%) · EB→DW 5.6 (404) · EMDK→7.3/11.0/13.0",
-            "summary": (
-                "Rolling /latest/ pointers split across release eras: OEMConfig /latest/ (11.5 vs 11.9, linking 5 infected /11-5/* pages) vs /about/ (15.4); "
-                "EMDK-MAUI /latest/ (9.0, ©2024) vs /guide/about/ (11.2, ©2026); MX /overview/ (16.0) vs /compatibility/ (15.4, /mx/16-0/ 404); "
-                "EB latest /featuredemo/ & /guide/datawedge/ link to 2016 /datawedge/5-6/ URLs that return HTTP 404; EMDK-Android /latest/ links to HTTP 404 /7-3/guide/about/, "
-                "10 /13-0/* URLs, and 66 /11-0/ sample links; tutBasicScanningAPI still links /6-10/api and instructs jcenter()."
+            "headlineMetric": (
+                f"19/54 deep cases ({ver_n}/{n_in} MC SW) · {eol_pgs} EOL prereq pages (Win7/VS19/jcenter) · "
+                f"151/{n_in} (16.7%) Day-0 build/packaging breakage"
             ),
-            "fix": "Enforce atomic /latest/ flips, pin cross-product links to live supported editions, remove HTTP 404 DW 5.6 / EMDK 7.3 links, and retire JCenter body prose.",
+            "summary": (
+                f"Guides frequently stop after sending an intent or saving a profile without a verification signal "
+                f"(RESULT_INFO, GET_CONFIG, or status readback). Meanwhile, {eol_pgs} live setup pages still cite "
+                f"Windows 7, Visual Studio 2017/2019, macOS Yosemite, or jcenter(), and 151/{n_in} (16.7%) MC SW "
+                f"forum threads fail at Day-0 build, Gradle/NuGet packaging, or Android 11–15 <queries> manifest setup."
+            ),
+            "fix": "Add one concrete verification step per task template, ship a CI-verified Build & Dependency Compatibility Matrix, and retire all 30 outdated Win7/VS19/jcenter setup notes.",
             "evidenceUrls": [
-                "https://techdocs.zebra.com/oemconfig/latest/about/",
-                "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/",
+                "https://techdocs.zebra.com/datawedge/15-0/guide/api/notify/#resultcodes",
                 "https://techdocs.zebra.com/emdk-for-android/15-2/tutorial/tutBasicScanningAPI/",
+                "https://techdocs.zebra.com/emdk-for-android/latest/guide/setup/",
             ],
         },
         {
             "id": "p5",
             "number": 5,
-            "title": "Multi-Tool Prerequisite Splits",
-            "owner": "Workflow UX",
+            "title": "Edition, MDM Handoff & Vocabulary Gaps",
+            "owner": "Findability & Workflows",
             "severity": "P1",
-            "headlineMetric": f"11/54 Core 54 · {find_n}/{n_in} ({mat['columnPct']['findability']}%) · Win7 / Yosemite / AS 2.2 / jcenter()",
-            "summary": (
-                "Setup steps scatter across StageNow, MX, EMDK, and DataWedge with missing same-version links; "
-                "EMDK-MAUI 11.2 /guide/nuget/ still lists Windows 7 and VS 2017/2019, while EMDK-Android /latest/guide/setup/ "
-                "still lists Windows 7, macOS 10.10.5 Yosemite, and Android Studio 2.2 (with broken #installemdkplugin)."
+            "headlineMetric": (
+                f"209/{n_in} (23.1%) MDM deployment handoff · 80% (28/35) serial omit OEMinfo · "
+                f"100% (26/26) scan-key omit KeyMappingMgr · {find_n + scope_n}/{n_in} scattered/scope"
             ),
-            "fix": "Place a one-line 'Before running this code' prerequisite link next to copy-paste snippets and prune EOL OS/IDE/repository lists.",
+            "summary": (
+                f"Developers rarely search internal Zebra product names: 80% asking for serial/MAC omit OEMinfo and "
+                f"100% asking to remap the yellow scan key omit KeyMappingMgr. In addition, 209/{n_in} (23.1%) MC SW "
+                f"threads stall at the handoff between StageNow XML, OEMConfig, LifeGuard OTA, and third-party MDMs "
+                f"(Intune, SOTI, Workspace ONE), while rolling /latest/ pointers mix incompatible release eras."
+            ),
+            "fix": "Publish a plain-language Symptom-to-Zebra-Tool index, add end-to-end MDM deployment handoff playbooks (Intune/SOTI/WS1 + OEMConfig), and pin cross-product links to explicit supported editions.",
             "evidenceUrls": [
-                "https://techdocs.zebra.com/emdk-for-xamarin/11-2/guide/nuget/",
-                "https://techdocs.zebra.com/emdk-for-android/latest/guide/setup/",
+                "https://techdocs.zebra.com/oeminfo/consume/",
+                "https://techdocs.zebra.com/oemconfig/latest/about/",
+                "https://techdocs.zebra.com/enterprise-browser/latest/guide/featuredemo/",
             ],
         },
         {
             "id": "p6",
             "number": 6,
-            "title": "Unstructured Intake & Queue Decay",
-            "owner": "Support Ops",
-            "severity": "P1",
-            "headlineMetric": f"{miss_n}/{n_in} ({miss_pct:.1f}%) omit OS/device/SDK · {pulse['zeroReplyTopThreads']}/6 newest 0 replies*",
-            "summary": (
-                f"Across {n_in} screened Mobile Computing threads, {miss_n} ({miss_pct:.1f}%) omit device, OS, or SDK versions. "
-                f"*Interactive-session forum snapshot (Dec 26) recorded {pulse['newThreadsAllProducts']} post-Oct-26 threads "
-                f"({pulse['zeroReplyTopThreads']}/6 newest at 0 replies; automated fetch blocked by Akamai EdgeSuite 403)."
-            ),
-            "fix": "Add structured device/Android/SDK intake fields to the forum form and pilot version-checked cited replies (39 curated + 14 Pass-2 AI-Screened).",
-            "evidenceUrls": [
-                "https://developer.zebra.com/latest-discussions",
-            ],
-        },
-        {
-            "id": "p7",
-            "number": 7,
-            "title": "Search, Crawl & Portal-Index Governance",
-            "owner": "Web / SEO",
+            "title": "Intake Context & Capability Boundaries",
+            "owner": "Forum & Support Ops",
             "severity": "P2",
-            "headlineMetric": f"sitemap {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals · {tot_404} live 404s ({rfid_404} dcs/rfid) · staging robots.txt",
-            "summary": (
-                f"robots.txt declares Sitemap: {seo['robotsTxtSitemap']} (staging host via {seo['robotsTxtGenerator']}); "
-                f"sitemap.xml covers {seo['sitemapXmlPortalsCovered']}/{seo['topLevelPortalsTotal']} portals ({seo['sitemapXmlTotalUrls']:,} URLs) "
-                f"while indexing /test.html ('{seo['testHtmlIndexed']['typo']}'); /lifeguard/ renders <title> '{seo['lifeguardWrongTitle']['title']}'; "
-                f"/zebradna/ carries wrong <meta title>; iOS RFID page renders 'RFID SDK Manual for Android'; /news/ is frozen at ©{seo['newsFrozenCopyright']}; "
-                f"{tot_404} unique live 404 routes ({rfid_404} in completed dcs/rfid + {seo['live404UtilityNavRoutesCount']} highlighted utility/nav 404s)."
+            "headlineMetric": (
+                f"{miss_ver}/{n_in} ({miss_ver_pct:.1f}%) omit OS/device/SDK · "
+                f"271/{n_in} (29.9%) unsupported stack/capability · {total_replies} cited draft replies"
             ),
-            "fix": "Generate robots.txt and sitemap.xml in CI from deployed routes, block staging hosts, validate unique <title> tags, and enforce zero internal 404s.",
+            "summary": (
+                f"Across {n_in} confirmed Mobile Computing threads ({rec['combinedUniqueZebraThreads']:,} screened of "
+                f"2,935 portal threads), {miss_ver} ({miss_ver_pct:.1f}%) omit device, Android OS, or SDK versions, "
+                f"and 271/{n_in} (29.9%) ask for unsupported or end-of-life stacks (Xamarin EOL→MAUI, WinCE, Flutter/RN "
+                f"wrappers, security bypasses, or non-Zebra hardware) without a clear Supported vs. Not Supported box. "
+                f"Live forum shows ~1% accepted solutions (62 of 6,000+ posts; automated fetch blocked Akamai HTTP 403)."
+            ),
+            "fix": f"Add 3 structured intake fields (device, Android/MX, SDK), add a Supported vs. Not Supported boundary block on core landing pages, and pilot {total_replies} cited draft replies (39 human-reviewed + {ai_replies} AI-screened; 0 Zebra-approved).",
             "evidenceUrls": [
-                "https://techdocs.zebra.com/robots.txt",
-                "https://techdocs.zebra.com/sitemap.xml",
-                "https://techdocs.zebra.com/lifeguard/",
+                "https://developer.zebra.com/forum",
+                "https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval",
             ],
         },
     ]
@@ -1980,7 +1979,7 @@ def main() -> None:
             "totalDistinctCases": len(cases),
             "replyCandidates": len(reply_candidates),
             "aiReplyDraftsCount": census_summary["passStats"]["cleanAiReplyDrafts"],
-            "aiReplyDraftsLabel": "Pass-2 AI-Screened (14)",
+            "aiReplyDraftsLabel": f"Pass-2 AI-Screened ({census_summary['passStats']['cleanAiReplyDrafts']})",
             "replyBreakdown": {
                 "core54_keep_guide": sum(1 for c in reply_candidates if c["cohort"] == "core54"),
                 "pilot50_direct_scoped": sum(1 for c in reply_candidates if c["cohort"] == "pilot50"),
@@ -2081,7 +2080,7 @@ def main() -> None:
             "cwsItemId": CWS_ITEM_ID,
             "cwsStatus": CWS_STATUS,
             "sourceRunExtensionVersion": "v1.0.0",
-            "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, now v1.2.0 offline package with native /swarm UI while v1.1.0 is pending CWS review).",
+            "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0 Published on Chrome Web Store, now v1.2.0 in review with built-in demo AI relay and multi-agent replay graph).",
             "note": (
                 "Independent 20-question pilot run recorded in Zebra TechDocs Assistant v1.0.0 using a "
                 "local OpenAI-compatible model (counted separately from the 225-thread study above)."
@@ -2182,6 +2181,13 @@ def main() -> None:
                 "sweepWindowUtc": live_browse["sweepWindowUtc"],
                 "sourceFile": "/document-reader/live-browse-20261225.json",
                 "infectedPortals": live_browse["liveMergeConflicts"]["affectedProductsCount"],
+                "mcInfectedPortals": 16,
+                "adjacentOrgInfectedPortals": 2,
+                "mcConflictPagesExact": 182,
+                "mcRawHeadMarkersExact": 5275,
+                "mcHeadConflictPages": 14,
+                "adjacentOrgHeadConflictPages": 14,
+                "siteWideHeadConflictPages": 28,
                 "dcsRfidCrawlComplete": live_browse["liveMergeConflicts"].get("dcsRfidCrawlComplete", True),
                 "dcsRfidPagesChecked": live_browse["liveMergeConflicts"].get("dcsRfidPagesChecked", 1176),
                 "dcsRfidConflictPagesExact": live_browse["liveMergeConflicts"].get("dcsRfidConflictPagesExact", 3),

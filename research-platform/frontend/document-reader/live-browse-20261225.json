@@ -1,12 +1,12 @@
 {
   "schema": "zebra-live-browse-snapshot-v2",
   "checkedAt": "2026-12-27",
-  "sweepWindowUtc": "2026-12-27T06:16-09:50Z (Wave 1 complete)",
+  "sweepWindowUtc": "2026-12-27T06:16-09:50Z (58-portal site-wide sweep complete)",
   "auditSource": "live_deep_audit_20261227.json + wave1_live_crawl_20261227",
   "filenameCompatibilityNote": "Retains filename live-browse-20261225.json for backward compatibility with existing tests and frontend routes; all counts reflect the verified Dec 27, 2026 sweep.",
   "extensionVersion": "1.2.0",
   "extensionChecks": 10,
-  "method": "Bounded polite HTTP crawl (concurrency <= 4) + headless Chromium Playwright runtime check across all 46 top-level techdocs.zebra.com portals: complete crawl of all 14 infected portals including full dcs/rfid (1,176 canonical URLs, 0 queued) + 197 live Enterprise Browser API pages + 50 EB guide pages + 77 EMDK for Android /latest/ & 15-2 sample/tutorial/guide pages + 41 unique DW 15.0 API URLs + 4-URL entry probes on remaining portals. Automated developer.zebra.com probes hit Akamai EdgeSuite HTTP 403; no anti-bot bypass was attempted.",
+  "method": "Bounded polite HTTP crawl (concurrency <= 4) + headless Chromium Playwright runtime check across all 58 top-level techdocs.zebra.com portals: 2,687 canonical URLs checked, 2,274 unique live HTTP 200 HTML pages linted with all 10 deterministic rules (603 flagged = 26.5%). Confirmed 18 infected portals (16 Mobile Computing portals = 182 pages, 5,275 raw markers, all 103 inline var mxJSON JS crashes, 14 MC <head> breaks, 20 table breaks; plus 2 adjacent-org portals dcs & link-os = 35 pages, 102 markers, 0 JS crashes, 14 <head> breaks; site-wide total 217 conflict pages, 5,377 raw markers, 28 <head> breaks). Automated developer.zebra.com probes hit Akamai EdgeSuite HTTP 403; no anti-bot bypass was attempted.",
   "accessNotes": {
     "developerForum": "Interactive browser sessions can view public discussions, but automated HTTP requests and standard headless Chromium probes receive Akamai EdgeSuite HTTP 403 Access Denied (Reference #18.13192117.1798352367.4b122176). No bypass or evasion was attempted; post-Oct-26 thread counts are labeled interactive-session/archived.",
     "techDocs": "Publicly readable (HTTP 200 on Netlify CDN). Legacy editions redirect via client-side JavaScript stubs to zebra-techdocs-archive.netlify.app."
@@ -109,7 +109,7 @@
       "affectedProductsCount": 5,
       "reason": "Dec 25/26 sweep missed 9 additional infected top-level portals (including OEMConfig, falsely marked clean), under-stated blast radius as 'shared nav templates', and missed 103 broken var mxJSON <script> blocks causing live JS SyntaxError."
     },
-    "rootCauseSummary": "Exhaustive 58-portal live sweep (2,687 canonical URLs, 2,274 unique HTTP 200 pages) confirmed 18 infected portals (up from 14 in v1.2.0 ? newly catching /datawedge root, /lifeguard/search, /link-os/latest/demos, /zds/faq+/setup, and 33 DCS scanner+RFID pages): 217 exact live conflict pages, 5,377 raw <<<<<<< HEAD markers from commit 02dae315, 103 inline var mxJSON JS-crash pages (1,661 script markers), 28 <head>-corrupted pages, and 20 <table>-corrupted pages.",
+    "rootCauseSummary": "Exhaustive 58-portal live sweep (2,687 canonical URLs, 2,274 unique HTTP 200 pages) confirmed 18 infected portals (16 Mobile Computing portals + 2 adjacent-org portals dcs & link-os): 217 exact live conflict pages (182 MC + 35 adjacent-org), 5,377 raw <<<<<<< HEAD markers (5,275 MC + 102 adjacent-org) from commit 02dae315, 103 inline var mxJSON JS-crash pages (all 103 inside Mobile Computing; 1,661 script markers), 28 <head>-corrupted pages (14 MC + 14 adjacent-org), and 20 <table>-corrupted pages (all 20 inside Mobile Computing).",
     "htmlContextBreakdown157": {
       "totalPages": 157,
       "totalMarkers": 5149,
@@ -215,7 +215,7 @@
         "pagesChecked": 94,
         "conflictPages": 0,
         "complete": true,
-        "note": "41 unique DW 15.0 API URLs checked."
+        "note": "41 unique DW 15.0 API URLs clean (0 merge conflicts inside /datawedge/15-0/); root /datawedge carries 2 raw markers in <head>."
       },
       {
         "product": "MX (Mobility Extensions)",
@@ -240,7 +240,7 @@
         "note": "/oeminfo/latest/ returns HTTP 404."
       }
     ],
-    "remainingCleanEntryProbedCount": 28,
+    "remainingCleanEntryProbedCount": 25,
     "remainingCleanEntryProbedSlugs": [
       "about",
       "ai-datacapture",
@@ -257,8 +257,6 @@
       "home",
       "identityguardian",
       "licensing",
-      "lifeguard",
-      "link-os",
       "machine-vision",
       "news",
       "nfc-vas",
@@ -268,8 +266,7 @@
       "sigtools",
       "sitemap",
       "tread-intel",
-      "uhm",
-      "zds"
+      "uhm"
     ],
     "byProduct": [
       {
@@ -3097,7 +3094,46 @@
     },
     "uniqueLive200Pages": 2274,
     "headConflictPages": 28,
-    "tableConflictPages": 20
+    "tableConflictPages": 20,
+    "mobileComputingScope": {
+      "infectedPortals": 16,
+      "conflictPages": 182,
+      "rawHeadMarkers": 5275,
+      "mxjsonJsCrashPages": 103,
+      "headConflictPages": 14,
+      "tableConflictPages": 20
+    },
+    "adjacentOrgScope": {
+      "infectedPortals": 2,
+      "portalSlugs": [
+        "dcs",
+        "link-os"
+      ],
+      "conflictPages": 35,
+      "rawHeadMarkers": 102,
+      "mxjsonJsCrashPages": 0,
+      "headConflictPages": 14,
+      "tableConflictPages": 0
+    },
+    "htmlContextBreakdownAll217": {
+      "totalPages": 217,
+      "mcPages": 182,
+      "adjacentOrgPages": 35,
+      "totalMarkers": 5377,
+      "mcMarkers": 5275,
+      "adjacentOrgMarkers": 102,
+      "mxjsonScriptPages": 103,
+      "mxjsonScriptMarkers": 1661,
+      "mxjsonShareOfMcPct": 56.6,
+      "mxjsonShareOfSitePct": 47.5,
+      "headConflictPages": 28,
+      "mcHeadConflictPages": 14,
+      "adjacentOrgHeadConflictPages": 14,
+      "tableConflictPages": 20,
+      "mcTableConflictPages": 20,
+      "adjacentOrgTableConflictPages": 0
+    },
+    "pagesScopeNote": "liveMergeConflicts.pages preserves the 180 per-page SHA-256 & HTML-context records captured in the initial 14-portal deep crawl; byProduct and fullSite58PortalAudit hold the complete 58-portal totals (18 infected portals, 217 conflict pages = 182 MC + 35 adjacent-org, 5,377 markers, 28 site-wide <head> breaks = 14 MC + 14 adjacent-org)."
   },
   "brokenUtilityRoutes": [
     {
@@ -3274,7 +3310,7 @@
     "robotsTxtGenerator": "atozseotools.com",
     "sitemapXmlTotalUrls": 2248,
     "sitemapXmlPortalsCovered": 4,
-    "topLevelPortalsTotal": 46,
+    "topLevelPortalsTotal": 58,
     "sitemapXmlProductCounts": {
       "emdk-for-android": 1321,
       "mx": 486,
@@ -3545,7 +3581,7 @@
     "ebStaleDw56Links404Count": 2
   },
   "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
-  "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available",
+  "cwsStatus": "v1.1.0 Published · v1.2.0 in review",
   "ebAndEmdkLiveSweep": {
     "checkedAt": "2026-12-27",
     "ebApiPagesSwept": 197,
@@ -3875,7 +3911,8 @@
         "symbol-name-mismatch": 1,
         "copy-pasted-return-mismatch": 2,
         "direction-field-conflict": 2
-      }
+      },
+      "mergeMarkerDeltaNote": "docLinterRun scanned 2,274 deduplicated HTTP 200 HTML bodies (flagging 212 with git-merge-conflict-marker), whereas totalConflictPages = 217 includes 5 additional portal-root/search alias routes (e.g., /datawedge, /lifeguard/search) recorded directly in the 58-portal raw probe."
     },
     "brokenInternalAnchors": {
       "pagesAffected": 124,
@@ -3971,6 +4008,14 @@
       "jdk8OrAndroidStudio1to3": 4,
       "macosYosemite": 2,
       "jcenter": 2
-    }
+    },
+    "mcInfectedPortals": 16,
+    "adjacentOrgInfectedPortals": 2,
+    "mcConflictPages": 182,
+    "adjacentOrgConflictPages": 35,
+    "mcConflictMarkers": 5275,
+    "adjacentOrgConflictMarkers": 102,
+    "mcHeadConflictPages": 14,
+    "adjacentOrgHeadConflictPages": 14
   }
 }

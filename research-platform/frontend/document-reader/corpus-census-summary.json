@@ -6,7 +6,7 @@
   "tierLegend": {
     "core54": "Core 54 (Deep Audited — human-reviewed evidence packets; 0 Zebra-approved edits)",
     "existingOtherMcSw": "Existing Corpus-v2 Non-Core (Pilot 50 / Title 107 / Targeted 7 / Harness 7 — AI pattern overlay only; original dispositions preserved in corpus-v2.json)",
-    "ai_census": "Pass-2 AI-Screened (14 clean draft replies; automated screening, NOT human- or Zebra-verified)"
+    "ai_census": "Pass-2 AI-Screened (19 clean draft replies; automated screening, NOT human- or Zebra-verified)"
   },
   "funnel": {
     "baselineCaptureFunnel": {
@@ -84,10 +84,10 @@
     "netNewEvaluated": 1214,
     "existingOverlayEvaluated": 138,
     "pass1Outcomes": {
-      "out_of_scope": 38,
-      "needs_evidence": 522,
-      "candidate_edit": 15,
-      "keep_guide": 20
+      "out_of_scope": 501,
+      "needs_evidence": 815,
+      "candidate_edit": 10,
+      "keep_guide": 26
     },
     "pass1Errors": 0,
     "pass2Checked": 35,
@@ -131,17 +131,23 @@
     "hygieneAuditDowngrades": 4,
     "hygieneScopeExclusions": 12,
     "cleanAiReplyDrafts": 19,
-    "cleanAiReplyDraftsLabel": "Pass-2 AI-Screened (14)",
+    "cleanAiReplyDraftsLabel": "Pass-2 AI-Screened (19)",
     "aiReplyVerificationStatus": "pass2_ai_screened_not_human_verified",
     "wave2CleanAiReplies": 5,
     "wave2CandidateEdits": 4,
     "missingVersionTotal": 586,
-    "missingVersionPct": 64.8
+    "missingVersionPct": 64.8,
+    "evaluatedOutcomesCombined1352": {
+      "out_of_scope": 501,
+      "needs_evidence": 815,
+      "candidate_edit": 10,
+      "keep_guide": 26
+    }
   },
   "productPatternMatrix": {
     "totalInScope": 905,
     "core54Authoritative": 54,
-    "aiScreenedInScope": 545,
+    "aiScreenedInScope": 719,
     "columnTotals": {
       "verification": 61,
       "scope": 34,
@@ -348,71 +354,73 @@
           "draft_note_fix": 0
         }
       }
-    ]
+    ],
+    "existingOtherMcSwInScope": 132
   },
   "core54VsFullComparison": {
     "core54DocGapTotal": 54,
-    "fullDocGapTotal": 247,
+    "fullInScopeTotal": 905,
+    "fullDocGapTotal": 321,
     "patterns": [
       {
         "patternKey": "verification",
         "core54Count": 19,
         "core54Pct": 35.2,
-        "fullCount": 55,
-        "fullPct": 9.2,
-        "deltaPctPoints": -26.0,
+        "fullCount": 61,
+        "fullPct": 6.7,
+        "deltaPctPoints": -28.5,
         "core54ShareAmong4GapPct": 35.2,
-        "fullShareAmong4GapPct": 22.3,
-        "deltaAmong4GapPts": -12.9
+        "fullShareAmong4GapPct": 19.0,
+        "deltaAmong4GapPts": -16.2
       },
       {
         "patternKey": "scope",
         "core54Count": 14,
         "core54Pct": 25.9,
-        "fullCount": 30,
-        "fullPct": 5.0,
-        "deltaPctPoints": -20.9,
+        "fullCount": 34,
+        "fullPct": 3.8,
+        "deltaPctPoints": -22.1,
         "core54ShareAmong4GapPct": 25.9,
-        "fullShareAmong4GapPct": 12.1,
-        "deltaAmong4GapPts": -13.8
+        "fullShareAmong4GapPct": 10.6,
+        "deltaAmong4GapPts": -15.3
       },
       {
         "patternKey": "findability",
         "core54Count": 11,
         "core54Pct": 20.4,
-        "fullCount": 126,
-        "fullPct": 21.0,
-        "deltaPctPoints": 0.6,
+        "fullCount": 167,
+        "fullPct": 18.5,
+        "deltaPctPoints": -1.9,
         "core54ShareAmong4GapPct": 20.4,
-        "fullShareAmong4GapPct": 51.0,
-        "deltaAmong4GapPts": 30.6
+        "fullShareAmong4GapPct": 52.0,
+        "deltaAmong4GapPts": 31.6
       },
       {
         "patternKey": "clarity",
         "core54Count": 10,
         "core54Pct": 18.5,
-        "fullCount": 36,
-        "fullPct": 6.0,
-        "deltaPctPoints": -12.5,
+        "fullCount": 59,
+        "fullPct": 6.5,
+        "deltaPctPoints": -12.0,
         "core54ShareAmong4GapPct": 18.5,
-        "fullShareAmong4GapPct": 14.6,
-        "deltaAmong4GapPts": -3.9
+        "fullShareAmong4GapPct": 18.4,
+        "deltaAmong4GapPts": -0.1
       },
       {
         "patternKey": "no_doc_gap",
         "core54Count": 0,
         "core54Pct": 0.0,
         "fullCount": 14,
-        "fullPct": 2.3,
-        "deltaPctPoints": 2.3
+        "fullPct": 1.5,
+        "deltaPctPoints": 1.5
       },
       {
         "patternKey": "insufficient_info",
         "core54Count": 0,
         "core54Pct": 0.0,
-        "fullCount": 338,
-        "fullPct": 56.4,
-        "deltaPctPoints": 56.4
+        "fullCount": 570,
+        "fullPct": 63.0,
+        "deltaPctPoints": 63.0
       }
     ],
     "caveat": "Different audit methods — not a direct apples-to-apples rate shift: Core 54 deep-audited full threads against live TechDocs, whereas wider screening evaluated opening posts only against 490/3,603 saved local pages."
@@ -478,20 +486,20 @@
     },
     "fullInScopeCombined": {
       "candidate_edit": {
-        "count": 37,
-        "pct": 6.2
+        "count": 41,
+        "pct": 4.5
       },
       "draft_note_fix": {
         "count": 1,
-        "pct": 0.2
+        "pct": 0.1
       },
       "keep_guide": {
-        "count": 31,
-        "pct": 5.2
+        "count": 40,
+        "pct": 4.4
       },
       "needs_evidence": {
-        "count": 530,
-        "pct": 88.5
+        "count": 823,
+        "pct": 90.9
       },
       "out_of_scope": {
         "count": 0,
@@ -2108,7 +2116,7 @@
     }
   ],
   "honestLimits": [
-    "All 457 net-new threads (and 138 pattern overlays on non-Core-54 corpus-v2 threads) are automated AI screening outputs ('Full-Scope AI Screening'), NOT manually audited by Zebra engineers.",
+    "All 1,214 net-new threads (457 Wave 1 + 757 Wave 2, plus 138 pattern overlays on non-Core-54 corpus-v2 threads) are automated AI screening outputs (Full-Scope AI Screening), NOT manually audited by Zebra engineers.",
     "0 Zebra-approved edits and 0 hardware-tested fixes; every candidate_edit and keep_guide draft requires human engineering verification before publishing.",
     "Only the developer's first post was sent to the model (zero reply leakage). Threads marked core6_reply_mention_only (137) were routed because a reply named a Core 6 SDK, then judged strictly from the first post.",
     "Local retrieval covers 490 unique non-redirect TechDocs pages from the 3,603-page crawl queue; missing local pages can cause genuine gaps to fall into needs_evidence.",
@@ -2154,6 +2162,35 @@
         "threads": 32,
         "label": "Identical-title duplicate postings"
       }
+    },
+    "fullArchiveGlobalPatterns": {
+      "capabilityBoundariesUnsupported": {
+        "mcSw": 271,
+        "mcSwPct": 29.9,
+        "label": "Capability Boundaries / Unsupported Stacks & Behaviors",
+        "subclusters": {
+          "xamarinEolMaui": 122,
+          "legacyWinCe": 53,
+          "crossPlatformWrappers": 50,
+          "rootSecurityBypassNonGms": 46,
+          "nonZebraIosLinux": 35
+        }
+      },
+      "mdmDeploymentHandoff": {
+        "mcSw": 209,
+        "mcSwPct": 23.1,
+        "portalWide": 461,
+        "portalWidePct": 15.8,
+        "label": "MDM & Enterprise Deployment Handoff (Intune / SOTI / WS1 / OEMConfig / StageNow XML)"
+      },
+      "day0BuildPackaging": {
+        "mcSw": 151,
+        "mcSwPct": 16.7,
+        "portalWide": 303,
+        "portalWidePct": 10.4,
+        "label": "Day-0 Build, Packaging & Dependency Breakage (NuGet / Gradle / Maven / JCenter / <queries>)"
+      },
+      "missingVersionVsInsufficientContextNote": "586/905 (64.8%) omit explicit OS, device, or SDK version strings in opening-post extraction; 570/905 (63.0%) landed in the AI insufficient_info disposition (16 threads omitted version strings yet still matched a concrete doc-gap pattern)."
     }
   }
 }

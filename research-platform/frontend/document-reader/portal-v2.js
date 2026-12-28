@@ -62,12 +62,12 @@
   };
 
   var PATTERN_LABEL = {
-    verification: 'P3 · Open-loop verify gap',
-    scope: 'P4 · /latest/ & version drift',
-    findability: 'P5 · Multi-tool prereq split',
-    clarity: 'P2 · Spec-vs-code drift',
+    clarity: 'P3 · Spec-vs-code drift',
+    verification: 'P4 · Open-loop verify gap',
+    scope: 'P5 · Edition, MDM & lifecycle drift',
+    findability: 'P5 · Vocab & multi-tool split',
     no_doc_gap: 'Already clear (no gap)',
-    insufficient_info: 'P6 · Missing device/OS info',
+    insufficient_info: 'P6 · Missing context / boundary',
     out_of_scope: 'Excluded control'
   };
 
@@ -437,9 +437,9 @@
           el('span', { className: 'pill is-danger', text: 'Page 1 · What We Found' }),
           el('h4', { text: 'Fix the shared pattern, not fifty threads.' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: '16 Mobile Computing portals ship broken live pages (182 pages, including all 103 inline mxJSON JavaScript crashes); two adjacent-org portals bring the site-wide total to 18 portals and 217 pages.' }),
+            el('li', { text: '16 Mobile Computing portals ship broken live pages (182 pages, 14 MC <head> breaks, and all 103 inline mxJSON JavaScript crashes); two adjacent-org portals bring site-wide totals to 18 portals, 217 pages, and 28 <head> breaks.' }),
             el('li', { text: 'AI tools hit four roadblocks right away: llms.txt returns 404, robots.txt still points to staging, sitemap.xml covers only 4 of 58 portals, and 124 pages contain 194 dead internal #anchor links.' }),
-            el('li', { text: 'Across 905 confirmed Mobile Computing forum threads (1,439 screened of 2,935), 64.8% leave out device, OS, or SDK—and the live forum has just 62 accepted solutions across 6,000+ posts.' })
+            el('li', { text: 'Across 905 confirmed Mobile Computing forum threads (1,439 screened of 2,935), 64.8% (586) leave out device, OS, or SDK (570 = 63.0% stall in insufficient context), 29.9% (271) ask for unsupported stacks, 23.1% (209) hit MDM handoffs, and 16.7% (151) fail Day-0 builds.' })
           )
         ),
         el('article', { className: 'pdf-preview-card' },
@@ -447,8 +447,8 @@
           el('h4', { text: 'Six root patterns, clear owners, zero new platform' }),
           el('ul', { className: 'pdf-preview-list' },
             el('li', { text: 'One pre-publish CI gate clears all 16 Mobile Computing portals permanently; updating shared templates aligns 68/69 DataWedge sendBroadcast() pages with Android 14’s sendOrderedBroadcast().' }),
-            el('li', { text: 'Guided 3-field forum intake plus a symptom-to-tool map (Scan Key → KeyMappingMgr, Serial/MAC → OEMinfo) bridges the 80–100% vocabulary gap—paired with 58 verified cited replies.' }),
-            el('li', { text: 'Zebra TechDocs Assistant v1.2.0 automates the entire workflow locally ($0/mo): 10 offline checks in under a second, Built-in Step-5 Demo relay (zero key in package), and a live multi-agent Swarm board.' })
+            el('li', { text: 'Guided 3-field forum intake, Supported vs. Not Supported boundary boxes, and a symptom-to-tool map (Scan Key → KeyMappingMgr, Serial/MAC → OEMinfo) pair with 58 cited draft replies (39 human-reviewed + 19 AI-screened; 0 Zebra-approved).' }),
+            el('li', { text: 'Zebra TechDocs Assistant v1.2.0 (v1.1.0 Published on Chrome Web Store; v1.2.0 in review) combines 10 instant offline checks ($0/mo, zero database) with an optional public-data Step-5 AI demo relay or your own Gemini/OpenAI key.' })
           )
         )
       )
@@ -732,7 +732,7 @@
         beforeLabel: 'What happens on the forum today',
         beforeText: 'The live Zebra forum has more than 6,000 posts and only 62 accepted solutions (about 1%). Threads that omit the product version often stall without a clear answer.',
         afterLabel: 'What fixes it (zero doc edits)',
-        afterText: 'Ask which EHS version is installed, then point directly to EHS 2.8 Advanced Settings → Link Removal (58 verified cited replies are ready to pilot today).',
+        afterText: 'Ask which EHS version is installed, then point directly to EHS 2.8 Advanced Settings → Link Removal (58 cited draft replies—39 human-reviewed + 19 AI-screened, 0 Zebra-approved—are ready to pilot today).',
         url: 'https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval',
         linkText: 'Inspect clean EHS 2.8 guide ↗'
       }
@@ -756,35 +756,21 @@
       tabRow.appendChild(b);
     });
 
-    // Crisp 4-stage visual SVG flow for the selected story
-    var svg = svgEl('svg', { viewBox: '0 0 960 118', className: 'story-stage-svg', role: 'img', 'aria-label': st.shortTitle + ' four-step flow' });
+    // Responsive 4-step workflow cards (4-col desktop, 2-col tablet, clean vertical stack on mobile — never collapses to 30px!)
     var stages = [
-      { x: 4,   color: 'var(--fix)',    k: '1 · DEVELOPER ASKS',      t: st.askShort },
-      { x: 246, color: 'var(--danger)', k: '2 · TODAY (HUMAN / AI)',  t: st.failShort },
-      { x: 488, color: 'var(--warn)',   k: '3 · ROOT PATTERN',        t: st.pattern },
-      { x: 730, color: 'var(--ok)',     k: '4 · ZEBRA ACTION',        t: st.outcomeShort }
+      { cls: 'is-fix',    k: '1 · DEVELOPER ASKS',      t: st.askShort },
+      { cls: 'is-danger', k: '2 · TODAY (HUMAN / AI)',  t: st.failShort },
+      { cls: 'is-warn',   k: '3 · ROOT PATTERN',        t: st.pattern },
+      { cls: 'is-ok',     k: '4 · ZEBRA ACTION',        t: st.outcomeShort }
     ];
-    stages.forEach(function (s, i) {
-      svg.appendChild(svgEl('rect', { x: s.x, y: 8, width: 224, height: 100, rx: 8, fill: 'var(--sheet)', stroke: 'var(--line)', 'stroke-width': 1 }));
-      svg.appendChild(svgEl('rect', { x: s.x, y: 8, width: 224, height: 4, rx: 2, fill: s.color }));
-      svg.appendChild(svgText(s.x + 12, 32, s.k, { mono: true, size: 10.5, weight: 700, fill: s.color }));
-      // Wrap title cleanly across 2-3 lines (max ~28 chars/line)
-      var words = s.t.split(/\s+/);
-      var lines = [];
-      var cur = '';
-      words.forEach(function (w) {
-        if ((cur + ' ' + w).trim().length > 27) { lines.push(cur.trim()); cur = w; }
-        else cur = (cur + ' ' + w).trim();
-      });
-      if (cur) lines.push(cur);
-      lines.slice(0, 3).forEach(function (ln, li) {
-        svg.appendChild(svgText(s.x + 12, 54 + li * 17, ln, { size: 12.2, weight: li === 0 ? 600 : 450, fill: 'var(--ink)' }));
-      });
-      if (i < 3) {
-        svg.appendChild(svgEl('path', { d: 'M ' + (s.x + 226) + ' 58 L ' + (s.x + 242) + ' 58', stroke: 'var(--line-strong)', 'stroke-width': 1.8 }));
-        svg.appendChild(svgEl('polygon', { points: (s.x + 245) + ',58 ' + (s.x + 238) + ',53 ' + (s.x + 238) + ',63', fill: 'var(--line-strong)' }));
-      }
-    });
+    var flowGrid = el('ol', { className: 'story-flow-steps', 'aria-label': st.shortTitle + ' four-step flow' },
+      stages.map(function (s) {
+        return el('li', { className: 'story-flow-step ' + s.cls },
+          el('span', { className: 'story-flow-kicker', text: s.k }),
+          el('p', { className: 'story-flow-text', text: s.t })
+        );
+      })
+    );
 
     var cmp = el('div', { className: 'story-compare' },
       el('div', { className: 'story-box' },
@@ -797,7 +783,7 @@
         el('p', null, el('a', { href: st.url, target: '_blank', rel: 'noopener noreferrer', text: st.linkText }))
       )
     );
-    mount.replaceChildren(tabRow, svg, cmp);
+    mount.replaceChildren(tabRow, flowGrid, cmp);
   }
 
   function renderAiReadiness() {
@@ -845,10 +831,10 @@
       );
     }));
     var stacks = el('div', { className: 'stack-tiles' },
-      el('div', { className: 'stack-tile' }, el('strong', { text: '149' }), el('span', { text: 'Flutter / RN / Cordova / PWA' }), el('small', { text: 'Modern cross-platform threads while docs assume native Java/C#.' })),
-      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '92' }), el('span', { text: 'Android 11–15 Restrictions' }), el('small', { text: 'Scoped storage, MAC/Serial blocks, and foreground-service changes.' })),
-      el('div', { className: 'stack-tile is-danger' }, el('strong', { text: '52' }), el('span', { text: 'Xamarin → .NET MAUI' }), el('small', { text: 'emdk-for-xamarin/latest links to 404 /maui & /nuget pages.' })),
-      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '74' }), el('span', { text: 'Kiosk / Auto-Start / Reboot' }), el('small', { text: 'EHS & Enterprise Browser lock-down & persistence questions.' }))
+      el('div', { className: 'stack-tile is-danger' }, el('strong', { text: '271 (29.9%)' }), el('span', { text: 'Capability Boundaries (“Not Supported”)' }), el('small', { text: 'Xamarin EOL→MAUI (122), WinCE (53), Flutter/RN/Cordova (50), security bypass (46), non-Zebra/iOS (35). Add a Supported vs. Not Supported box.' })),
+      el('div', { className: 'stack-tile is-fix' }, el('strong', { text: '209 (23.1%)' }), el('span', { text: 'MDM & Enterprise Deployment Handoff' }), el('small', { text: 'Deploying StageNow XML, OEMConfig, and LifeGuard OTA through Intune, SOTI MobiControl, and Workspace ONE (461 portal-wide).' })),
+      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '151 (16.7%)' }), el('span', { text: 'Day-0 Build & Packaging Breakage' }), el('small', { text: 'NuGet, Gradle/Maven, deprecated JCenter, and Android 11–15 <queries> manifest failures before calling an API (303 portal-wide).' })),
+      el('div', { className: 'stack-tile' }, el('strong', { text: '92 / 74' }), el('span', { text: 'Android 11–15 & Kiosk Lock-Down' }), el('small', { text: 'Scoped storage, Serial/MAC blocks (92), and EHS/Enterprise Browser autostart & reboot persistence (74).' }))
     );
     mount.replaceChildren(el('div', { className: 'vocab-grid' }, svgBarList, stacks));
   }
@@ -889,8 +875,8 @@
           : (r.conflictPages + 'p · ' + r.markers + ' mkrs');
         valCls += r.jsPages > 0 ? ' is-danger' : ' is-warn';
       } else {
-        barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: 200, height: 12, rx: 3, fill: 'var(--ok)', opacity: '0.32' }));
-        valTxt = 'Clean ✓';
+        barSvg.appendChild(svgEl('rect', { x: 0, y: 0, width: 4, height: 12, rx: 2, fill: 'var(--ok)' }));
+        valTxt = '0p · Clean ✓';
         valCls += ' is-ok';
       }
       btn.appendChild(el('span', { className: 'hbar-label', text: displayName }));
@@ -1232,12 +1218,12 @@
     var mount = document.getElementById('systemic-patterns-mount');
     if (!mount) return;
     var cards = [
-      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · Publishing CI', title: '1. Live Git Merge Conflicts & JS Crashes', badTop: '16 MC · 18 Site', badSub: '103 JS · 28 <head>', goodTop: '1 Pre-Publish Gate', goodSub: 'Blocks markers + JS ✓', stat: 'All 103 JS crashes are inside Mobile Computing portals', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · Publishing CI', title: '1. Live Git Merge Conflicts & JS Crashes', badTop: '16 MC · 18 Site', badSub: '103 JS · 14 MC <head>', goodTop: '1 Pre-Publish Gate', goodSub: 'Blocks markers + JS ✓', stat: 'All 103 JS crashes & 14 MC <head> breaks (+14 other-org = 28 site-wide)', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · AI Readability', title: '2. AI-Invisible Crawl, Links & 404 Rot', badTop: 'llms.txt 404', badSub: '134 linked 404s · 4/58', goodTop: 'llms.txt + Link CI', goodSub: '58/58 clean AI index ✓', stat: 'robots.txt leaks staging host; 124 broken-#anchor pages', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-fix', pill: 'is-fix', badTone: 'fix', owner: 'Pillar B · SDK & Writers', title: '3. Spec Tables Contradict Code Samples', badTop: '68/69 Broadcast', badSub: '70 EB · key drift', goodTop: '1-Source Schema', goodSub: 'Synced code + tables ✓', stat: '98.6% of sendBroadcast() pages omit sendOrderedBroadcast()', act: function () { jumpToTab('#live-techdocs-audit'); } },
-      { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Pillar B · Task Templates', title: '4. Open-Loop Guides & Outdated Setup', badTop: 'Fire Intent → ?', badSub: '30 EOL (Win7/jcenter)', goodTop: 'Verify-Step Block', goodSub: 'RESULT_INFO + check ✓', stat: '19/54 deep cases · 92 Android 11–15 · 52 MAUI posts', act: function () { filterCasesByPattern('verification'); } },
-      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Pillar C · Findability', title: '5. Vocabulary Bias & Modern Frameworks', badTop: '80–100% Vocab Gap', badSub: '149 Flutter / RN / PWA', goodTop: 'Symptom Entry Map', goodSub: 'Serial → OEMinfo/MX ✓', stat: '80% serial & 100% scan-key posts never type Zebra tool names', act: function () { filterCasesByPattern('findability'); } },
-      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum Support', title: '6. Missing Context & 1% Forum Resolution', badTop: '65% No Version', badSub: '62 / 6,000+ (~1%)', goodTop: '3-Field Intake', goodSub: 'Cite 58 ready replies ✓', stat: '586/905 omit device/OS/SDK · 14/54 guides already clear', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
+      { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Pillar B · Task Templates', title: '4. Open-Loop Guides & Day-0 Build Breakage', badTop: '151 Build · 30 EOL', badSub: '16.7% NuGet/Gradle/jcenter', goodTop: 'Verify + Build Matrix', goodSub: 'RESULT_INFO + CI deps ✓', stat: '19/54 deep verify gaps · 151/905 (16.7%) Day-0 build & packaging failures', act: function () { filterCasesByPattern('verification'); } },
+      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Pillar C · Workflows & Vocab', title: '5. MDM Handoff, Edition & Vocabulary Gaps', badTop: '209 MDM · 80–100%', badSub: '23.1% Intune/SOTI/WS1', goodTop: 'MDM + Symptom Map', goodSub: 'OEMConfig + OEMinfo ✓', stat: '209/905 (23.1%) MDM handoff · 80% serial & 100% scan-key omit Zebra names', act: function () { filterCasesByPattern('findability'); } },
+      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum & Boundaries', title: '6. Missing Context & Capability Boundaries', badTop: '65% No Ver · 30% OOS', badSub: '271/905 unsupported asks', goodTop: 'Intake + Boundary Box', goodSub: '58 draft replies ready ✓', stat: '586/905 omit OS/SDK · 271/905 (29.9%) ask for unsupported stacks/features', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
     ];
     mount.replaceChildren();
     cards.forEach(function (c) {
@@ -1343,43 +1329,46 @@
     var mount = document.getElementById('live-priority-bubble-mount');
     if (!mount) return;
 
-    var W = 960, H = 306, pL = 68, pR = 24, pT = 30, pB = 46;
+    var W = 960, H = 340, pL = 68, pR = 24, pT = 34, pB = 46;
+    function yForPages(pg) {
+      return Math.round(pT + (1 - Math.log10(Math.max(1, pg)) / Math.log10(300)) * (H - pT - pB));
+    }
     var svg = svgEl('svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       className: 'bubble-svg',
       role: 'img',
-      'aria-label': 'Priority bubble matrix plotting affected pages on a log scale against engineering effort across live TechDocs findings'
+      'aria-label': 'Priority bubble matrix plotting affected pages on an exact log scale against engineering effort across live TechDocs findings'
     });
 
-    [1, 10, 50, 220].forEach(function (pg) {
-      var y = pT + (1 - Math.log10(pg) / Math.log10(300)) * (H - pT - pB);
+    [1, 10, 50, 100, 220].forEach(function (pg) {
+      var y = yForPages(pg);
       svg.appendChild(svgEl('line', { x1: pL, y1: y, x2: W - pR, y2: y, stroke: 'var(--line-subtle)', 'stroke-width': 1 }));
       svg.appendChild(svgText(pL - 10, y + 4, pg + 'p', { anchor: 'end', mono: true, size: 12, fill: 'var(--muted)' }));
     });
-    var midX = pL + (W - pL - pR) * 0.5;
+    var midX = 548;
     svg.appendChild(svgEl('line', { x1: midX, y1: pT, x2: midX, y2: H - pB, stroke: 'var(--line)', 'stroke-dasharray': '4 5', 'stroke-width': 1.2 }));
 
-    svg.appendChild(svgText(pL + (midX - pL) * 0.5, 18, 'LOWER EFFORT · CI GATE / WRITER PR', { anchor: 'middle', size: 12, weight: 700, fill: 'var(--ok)' }));
-    svg.appendChild(svgText(midX + (W - pR - midX) * 0.5, 18, 'VERIFY CONTRACT · 15-MIN ENG CHECK', { anchor: 'middle', size: 12, weight: 700, fill: 'var(--warn)' }));
-    svg.appendChild(svgText(pL + (W - pL - pR) * 0.5, H - 10, 'Effort to fix (left = ship this week · right = confirm runtime contract once)  |  Bubble area proportional to pages affected', { anchor: 'middle', size: 12, weight: 500, fill: 'var(--muted)' }));
+    svg.appendChild(svgText(pL + (midX - pL) * 0.5, 19, 'LOWER EFFORT · CI GATE / WRITER PR', { anchor: 'middle', size: 12, weight: 700, fill: 'var(--ok)' }));
+    svg.appendChild(svgText(midX + (W - pR - midX) * 0.5, 19, 'VERIFY CONTRACT · 15-MIN ENG CHECK', { anchor: 'middle', size: 12, weight: 700, fill: 'var(--warn)' }));
+    svg.appendChild(svgText(pL + (W - pL - pR) * 0.5, H - 10, 'Effort to fix (left = ship this week · right = confirm runtime contract once)  |  Exact log10 Y-axis = pages affected', { anchor: 'middle', size: 12, weight: 500, fill: 'var(--muted)' }));
 
-    // Keep Writer PR items in Klein Blue (var(--fix)) and Eng Contract Checks in Ochre (var(--warn))!
-    // Y positions strictly follow the log10 scale (220p..1p)
+    // Every bubble's cy is computed directly from exact yForPages(pg) so visual height always matches the log Y-axis!
     var items = [
-      { cx: 158, cy: 52,  r: 22, fill: 'var(--danger)', text: 'Merge Gate (217 pgs · 18 portals)', tx: 188, ty: 57,  anchor: 'start',  target: 'gate-banner-anchor' },
-      { cx: 368, cy: 82,  r: 18, fill: 'var(--fix)',    text: 'Broken #anchors (124 pgs)',          tx: 368, ty: 114, anchor: 'middle', target: 'dw15-sweep-anchor' },
-      { cx: 178, cy: 114, r: 15, fill: 'var(--fix)',    text: 'sendBroadcast (68/69)',              tx: 178, ty: 144, anchor: 'middle', target: 'dw15-sweep-anchor' },
-      { cx: 392, cy: 146, r: 14, fill: 'var(--fix)',    text: 'EB re2x Casing (70 pgs)',            tx: 392, ty: 175, anchor: 'middle', target: 'live-finding-3', isDiff: true },
-      { cx: 604, cy: 158, r: 12, fill: 'var(--warn)',   text: 'EB useNativeFonts (10 eds)',         tx: 623, ty: 163, anchor: 'start',  target: 'eb-font-matrix-section', openDetails: true },
-      { cx: 816, cy: 204, r: 10, fill: 'var(--warn)',   text: 'Target URI (3)',                     tx: 833, ty: 209, anchor: 'start',  target: 'live-finding-1', isDiff: true },
-      { cx: 152, cy: 210, r: 13, fill: 'var(--ok)',     text: '134 Linked 404s + 30 EOL',           tx: 173, ty: 215, anchor: 'start',  target: 'gate-banner-anchor' },
-      { cx: 590, cy: 220, r: 10, fill: 'var(--warn)',   text: 'DW15 Get Config + Status',           tx: 607, ty: 225, anchor: 'start',  target: 'live-finding-4', isDiff: true }
+      { pg: 217, cx: 110, r: 19, fill: 'var(--danger)', text: 'Merge Gate (217 pgs)',         tx: 136, ty: yForPages(217) + 4,  anchor: 'start',  target: 'gate-banner-anchor' },
+      { pg: 164, cx: 368, r: 16, fill: 'var(--ok)',     text: '134 Linked 404s + 30 EOL',     tx: 390, ty: yForPages(164) + 4,  anchor: 'start',  target: 'gate-banner-anchor' },
+      { pg: 124, cx: 282, r: 15, fill: 'var(--fix)',    text: 'Broken #anchors (124)',        tx: 261, ty: yForPages(124) + 4,  anchor: 'end',    target: 'dw15-sweep-anchor' },
+      { pg: 70,  cx: 418, r: 13, fill: 'var(--fix)',    text: 'EB re2x Casing (70 pgs)',      tx: 418, ty: yForPages(70) + 29,  anchor: 'middle', target: 'live-finding-3', isDiff: true },
+      { pg: 68,  cx: 166, r: 13, fill: 'var(--fix)',    text: 'sendBroadcast (68/69)',        tx: 166, ty: yForPages(68) + 29,  anchor: 'middle', target: 'dw15-sweep-anchor' },
+      { pg: 10,  cx: 626, r: 12, fill: 'var(--warn)',   text: 'EB useNativeFonts (10 eds)',   tx: 646, ty: yForPages(10) + 4,   anchor: 'start',  target: 'eb-font-matrix-section', openDetails: true },
+      { pg: 5,   cx: 604, r: 10, fill: 'var(--warn)',   text: 'DW15 Get Config + Status (5)', tx: 622, ty: yForPages(5) + 4,    anchor: 'start',  target: 'live-finding-4', isDiff: true },
+      { pg: 3,   cx: 792, r: 9,  fill: 'var(--warn)',   text: 'Target URI (3)',               tx: 808, ty: yForPages(3) + 4,    anchor: 'start',  target: 'live-finding-1', isDiff: true }
     ];
 
     items.forEach(function (it) {
+      var cy = yForPages(it.pg);
       var g = svgEl('g', { class: 'bubble-svg-node', tabindex: '0', role: 'button', 'aria-label': 'Jump to ' + it.text });
-      g.appendChild(svgEl('circle', { cx: it.cx, cy: it.cy, r: it.r, fill: it.fill, opacity: '0.9', stroke: 'var(--elevated)', 'stroke-width': 2 }));
-      g.appendChild(svgText(it.tx, it.ty, it.text, { anchor: it.anchor, size: 12.5, weight: 600, fill: 'var(--ink)' }));
+      g.appendChild(svgEl('circle', { cx: it.cx, cy: cy, r: it.r, fill: it.fill, opacity: '0.9', stroke: 'var(--elevated)', 'stroke-width': 2 }));
+      g.appendChild(svgText(it.tx, it.ty, it.text, { anchor: it.anchor, size: 12.2, weight: 600, fill: 'var(--ink)' }));
       var go = function () {
         if (it.isDiff && liveDiffFilter !== 'all' && corpus) {
           liveDiffFilter = 'all';
@@ -1399,15 +1388,16 @@
 
     mount.replaceChildren(
       el('div', { className: 'viz-head' },
-        el('h2', { text: 'Priority Matrix: Affected pages (log scale) vs. effort' }),
+        el('h2', { text: 'Priority Matrix: Affected pages (exact log scale) vs. effort' }),
         el('span', { className: 'viz-sub', text: 'Click any bubble to jump straight to its fix' })
       ),
+      el('p', { className: 'bubble-mobile-cue', text: 'Swipe matrix horizontally to view all priorities →' }),
       el('div', { className: 'bubble-svg-wrap' }, svg),
       el('div', { className: 'legend-inline' },
         el('span', null, el('i', { className: 'ldot is-danger' }), 'P0 Merge / JS Crash (217 pgs · 18 portals · 5,377m)'),
+        el('span', null, el('i', { className: 'ldot is-ok' }), '134 Linked 404s + 30 EOL Prereqs (164 total)'),
         el('span', null, el('i', { className: 'ldot is-fix' }), 'Writer / SDK PR (124 #anchors · 70 EB re2x · 68/69 sendBroadcast)'),
-        el('span', null, el('i', { className: 'ldot is-warn' }), 'Needs Eng Check (EB useNativeFonts · DW15 Get Config · Target URI)'),
-        el('span', null, el('i', { className: 'ldot is-ok' }), '134 Linked 404s & 30 EOL Prereqs')
+        el('span', null, el('i', { className: 'ldot is-warn' }), 'Needs Eng Check (EB useNativeFonts · DW15 Get Config · Target URI)')
       )
     );
   }
@@ -2171,17 +2161,17 @@
     if (!box || !sw) return;
     box.replaceChildren(
       el('div', { className: 'diff-meta-row' },
-        el('span', { className: 'pill is-ok', text: 'Recorded 20-case pilot (v1.0.0 · upgraded to v1.2.0 w/ 10 rules + /swarm UI)' }),
+        el('span', { className: 'pill is-ok', text: 'Recorded 20-case pilot (v1.0.0 · upgraded to v1.2.0 with 10 offline rules + multi-agent replay)' }),
         el('span', { className: 'pill is-neutral', text: 'Counted separately from the 1,439-thread audit' })
       ),
-      el('h3', { className: 'diff-card-title', text: 'Recorded 20-case pilot outcome & v1.2.0 native /swarm replay graph' }),
+      el('h3', { className: 'diff-card-title', text: 'Recorded 20-case pilot outcome & multi-agent citation replay' }),
       el('div', { className: 'swarm-stats' },
         el('div', { className: 'scope-stat is-fix' }, el('p', { className: 'n', text: '10' }), el('p', { className: 'lbl', text: 'Suggested fixes (' + (sw.verifiedDrafts || 9) + ' drafted)' })),
         el('div', { className: 'scope-stat is-ok' }, el('p', { className: 'n', text: String(sw.noChangeControls || 5) }), el('p', { className: 'lbl', text: 'Clear guides unchanged' })),
         el('div', { className: 'scope-stat is-warn' }, el('p', { className: 'n', text: String(sw.needsDeviceInfo || 3) }), el('p', { className: 'lbl', text: 'Held for device info' })),
         el('div', { className: 'scope-stat is-danger' }, el('p', { className: 'n', text: String(sw.timedOutRetry || 2) }), el('p', { className: 'lbl', text: 'Timed out for retry' }))
       ),
-      el('p', { className: 'muted-note', text: 'Honest cost & speed note: Zero-key 10-rule checks & Instant Local Swarm finish in <1 s at $0. Optional AI Ask-1-Question runs cost ~$0.01–0.05 per 10 questions; full multi-agent 20-case AI batch audits are token-heavy (~7.5M tokens recorded) and include an inspectable agent mention graph.' })
+      el('p', { className: 'muted-note', text: 'Honest cost & speed note: All 10 offline page checks finish in under 1 second at $0/mo with zero database. Single-question AI lookups cost roughly $0.01–0.05 per 10 questions on your own key (or use the free public-data Step-5 demo relay); full 20-case multi-agent batch reviews use substantially more tokens and include an inspectable citation replay graph.' })
     );
   }
 

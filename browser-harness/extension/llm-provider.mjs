@@ -45,6 +45,7 @@ export const PROVIDER_PRESETS = Object.freeze({
     label: 'Built-in Step-5 Demo (No Key Needed · Relay)',
     baseUrl: 'https://zebra-step5-relay.vercel.app/v1',
     defaultModel: 'step-5',
+    defaultMaxTokens: 6144,
     requiresTlsTrustNote: false,
     isExternalCloud: true,
     isOfflineMode: false,
@@ -55,6 +56,7 @@ export const PROVIDER_PRESETS = Object.freeze({
     label: 'StepFun Step-5 (Personal API Key)',
     baseUrl: 'https://co.air-outer.com/v1',
     defaultModel: 'step-5',
+    defaultMaxTokens: 6144,
     requiresTlsTrustNote: false,
     isExternalCloud: true,
     isOfflineMode: false,
@@ -109,6 +111,116 @@ export const PROVIDER_PRESETS = Object.freeze({
 
 const STORAGE_CFG_KEY = 'zebra_harness_provider_v1';
 const STORAGE_SESSION_KEY = 'zebra_harness_ephemeral_key_v1';
+
+export const PROVIDER_FAILURE_KINDS = Object.freeze({
+  RELAY_EXPIRED_OR_UNAUTHORIZED: 'RELAY_EXPIRED_OR_UNAUTHORIZED',
+  RELAY_RATE_LIMITED: 'RELAY_RATE_LIMITED',
+  NETWORK_OFFLINE: 'NETWORK_OFFLINE',
+  PROVIDER_ERROR: 'PROVIDER_ERROR',
+});
+
+export function isCorsEnabledBuiltInRelayOrigin(rawOriginOrUrl) {
+  const s = String(rawOriginOrUrl || '').trim().toLowerCase();
+  return (
+    s === 'https://zebra-step5-relay.vercel.app/*' ||
+    s === 'https://zebra-step5-relay.vercel.app' ||
+    s.startsWith('https://zebra-step5-relay.vercel.app/')
+  );
+}
+
+export function classifyProviderFailure(input = {}) {
+  const rawStatus = Number(input?.httpStatus ?? input?.status ?? 0);
+  const httpStatus = Number.isInteger(rawStatus) && rawStatus >= 100 && rawStatus <= 599 ? rawStatus : null;
+  const errorCode = String(input?.errorCode || '').trim().toUpperCase();
+  const probeState = String(input?.state || '').trim().toUpperCase();
+  const rawMsg = String(input?.errorMessage || input?.message || '').trim().slice(0, 260);
+  const retryAfterMs =
+    Number.isFinite(Number(input?.retryAfterMs)) && Number(input.retryAfterMs) > 0
+      ? Math.round(Number(input.retryAfterMs))
+      : null;
+  const endpoint = String(input?.endpoint || input?.baseUrl || '').trim();
+  const isRelay = Boolean(
+    input?.isBuiltInRelay ||
+    input?.presetId === 'step5_relay' ||
+    isCorsEnabledBuiltInRelayOrigin(endpoint)
+  );
+  const providerLabel = isRelay ? 'Step-5 Relay' : 'AI Provider';
+
+  if (
+    httpStatus === 401 ||
+    httpStatus === 403 ||
+    errorCode === 'AUTH_ERROR' ||
+    probeState === 'HTTP_AUTH_REQUIRED'
+  ) {
+    const codeSuffix = httpStatus ? ` (HTTP ${httpStatus})` : ' (HTTP 401)';
+    return {
+      kind: PROVIDER_FAILURE_KINDS.RELAY_EXPIRED_OR_UNAUTHORIZED,
+      title: `${providerLabel} Unavailable${codeSuffix}`,
+      detail: isRelay
+        ? 'The built-in Step-5 demo relay rejected authorization (the temporary demo key may have expired or rotated). Run the 10-Rule Offline Check (No AI), enter your own API key in Settings, or retry.'
+        : 'Your API key was rejected by the provider. Enter a valid API key in Settings, run the 10-Rule Offline Check (No AI), or retry.',
+      httpStatus: httpStatus || 401,
+      retryAfterMs,
+      isRelay,
+      recoverable: true,
+    };
+  }
+
+  if (
+    httpStatus === 429 ||
+    errorCode === 'QUOTA_EXHAUSTED' ||
+    /rate[_\s-]?limit|insufficient[_\s-]?quota|too\s+many\s+requests/i.test(rawMsg)
+  ) {
+    const retrySec = retryAfterMs ? Math.max(1, Math.ceil(retryAfterMs / 1000)) : null;
+    const waitNote = retrySec ? ` Retry suggested in ~${retrySec}s.` : '';
+    return {
+      kind: PROVIDER_FAILURE_KINDS.RELAY_RATE_LIMITED,
+      title: `${providerLabel} Rate Limited (HTTP 429)`,
+      detail: `${
+        isRelay
+          ? 'The built-in Step-5 demo relay reached its shared rate limit.'
+          : 'Your AI provider rate limit or quota was reached.'
+      }${waitNote} Run the 10-Rule Offline Check (No AI), use your own API key in Settings, or retry shortly.`,
+      httpStatus: httpStatus || 429,
+      retryAfterMs,
+      isRelay,
+      recoverable: true,
+    };
+  }
+
+  if (
+    (!httpStatus &&
+      (probeState === 'TLS_OR_NETWORK_UNAVAILABLE' ||
+        errorCode === 'NETWORK_OR_TIMEOUT_AFTER_SEND' ||
+        /failed\s+to\s+fetch|network\s*error|err_internet_disconnected|err_name_not_resolved|offline|timed?\s*out|abort/i.test(
+          rawMsg
+        )))
+  ) {
+    return {
+      kind: PROVIDER_FAILURE_KINDS.NETWORK_OFFLINE,
+      title: isRelay ? 'Step-5 Relay Offline' : 'AI Provider Offline',
+      detail:
+        'Could not reach the AI endpoint over the network. Run the 10-Rule Offline Check (works 100% offline), check your connection or Settings, or retry.',
+      httpStatus: null,
+      retryAfterMs: null,
+      isRelay,
+      recoverable: true,
+    };
+  }
+
+  const statusNote = httpStatus ? ` (HTTP ${httpStatus})` : '';
+  return {
+    kind: PROVIDER_FAILURE_KINDS.PROVIDER_ERROR,
+    title: `${providerLabel} Unavailable${statusNote}`,
+    detail: `${
+      rawMsg ? `${rawMsg}. ` : 'The AI endpoint returned an unexpected error. '
+    }Run the 10-Rule Offline Check (No AI), enter your own API key in Settings, or retry.`,
+    httpStatus,
+    retryAfterMs,
+    isRelay,
+    recoverable: true,
+  };
+}
 
 export function isPermittedEndpointUrl(rawUrl) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
@@ -175,7 +287,7 @@ export function validateProviderConfig(input = {}) {
   const rawBaseUrl = String(input?.baseUrl ?? preset.baseUrl).trim().replace(/\/+$/, '');
   if (!isPermittedEndpointUrl(rawBaseUrl)) {
     throw new Error(
-      'Unsupported endpoint URL. Allowed hosts under MV3 CSP: c3dgx0.cs.northwestern.edu:8000, 192.168.51.18:19443, *.northwestern.edu (HTTPS), 127.0.0.1/localhost (HTTP), generativelanguage.googleapis.com (HTTPS), or api.openai.com (HTTPS), with no embedded URL credentials.'
+      'Unsupported endpoint URL. Allowed hosts under MV3 CSP: zebra-step5-relay.vercel.app (HTTPS), co.air-outer.com (HTTPS), generativelanguage.googleapis.com (HTTPS), api.openai.com (HTTPS), c3dgx0.cs.northwestern.edu:8000, 192.168.51.18:19443, *.northwestern.edu (HTTPS), or 127.0.0.1/localhost (HTTP), with no embedded URL credentials.'
     );
   }
   const u = new URL(rawBaseUrl);
@@ -187,7 +299,8 @@ export function validateProviderConfig(input = {}) {
   if (!Number.isFinite(temperature) || temperature < 0 || temperature > 0.2) {
     throw new Error('Temperature must be between 0 and 0.2 for deterministic research review.');
   }
-  const maxTokens = input?.maxTokens === undefined ? 2400 : Number(input.maxTokens);
+  const defaultMax = Number.isInteger(preset.defaultMaxTokens) ? preset.defaultMaxTokens : 2400;
+  const maxTokens = input?.maxTokens === undefined ? defaultMax : Number(input.maxTokens);
   if (!Number.isInteger(maxTokens) || maxTokens < 64 || maxTokens > 8192) {
     throw new Error('maxTokens must be an integer between 64 and 8192.');
   }
@@ -526,6 +639,16 @@ export async function probeProviderConnection({
     });
     const elapsedMs = Math.round(performance.now() - started);
     if (response.status === 401 || response.status === 403) {
+      const rawErr = await readBoundedUtf8Prefix(response, 2048).catch(() => '');
+      const parsedErr = parseBoundedErrorBody(rawErr);
+      const failure = classifyProviderFailure({
+        state: 'HTTP_AUTH_REQUIRED',
+        httpStatus: response.status,
+        errorMessage: parsedErr.message,
+        isBuiltInRelay: validated.isBuiltInRelay,
+        endpoint: validated.baseUrl,
+        presetId: validated.presetId,
+      });
       return {
         state: 'HTTP_AUTH_REQUIRED',
         httpStatus: response.status,
@@ -533,17 +656,34 @@ export async function probeProviderConnection({
         configuredModel: validated.model,
         availableModels: [],
         elapsedMs,
+        errorMessage: failure.title,
+        failure,
         inferenceRun: false,
       };
     }
     if (!response.ok) {
+      const rawErr = await readBoundedUtf8Prefix(response, 2048).catch(() => '');
+      const parsedErr = parseBoundedErrorBody(rawErr);
+      const retryAfterMs = parseRetryAfterMs(response.headers?.get?.('retry-after'));
+      const failure = classifyProviderFailure({
+        state: 'HTTP_BLOCKED',
+        httpStatus: response.status,
+        errorMessage: parsedErr.message,
+        retryAfterMs,
+        isBuiltInRelay: validated.isBuiltInRelay,
+        endpoint: validated.baseUrl,
+        presetId: validated.presetId,
+      });
       return {
         state: 'HTTP_BLOCKED',
         httpStatus: response.status,
+        retryAfterMs,
         endpoint: validated.baseUrl,
         configuredModel: validated.model,
         availableModels: [],
         elapsedMs,
+        errorMessage: failure.title,
+        failure,
         inferenceRun: false,
       };
     }
@@ -579,6 +719,13 @@ export async function probeProviderConnection({
     const diagnosticNote = validated.requiresTlsTrustNote
       ? '192.168.51.18:19443 serves a local Caddy ECC certificate untrusted by the Windows OS root store (ERR_CERT_AUTHORITY_INVALID in Chrome) and returns 404 on CORS OPTIONS preflight. Use http://c3dgx0.cs.northwestern.edu:8000/v1 on campus network or install Caddy root CA.'
       : null;
+    const failure = classifyProviderFailure({
+      state: 'TLS_OR_NETWORK_UNAVAILABLE',
+      errorMessage: baseMsg,
+      isBuiltInRelay: validated.isBuiltInRelay,
+      endpoint: validated.baseUrl,
+      presetId: validated.presetId,
+    });
     return {
       state: 'TLS_OR_NETWORK_UNAVAILABLE',
       endpoint: validated.baseUrl,
@@ -587,6 +734,7 @@ export async function probeProviderConnection({
       elapsedMs,
       errorMessage: baseMsg,
       diagnosticNote,
+      failure,
       inferenceRun: false,
     };
   }
@@ -734,6 +882,15 @@ export async function invokeChatCompletion({
         : response.status === 401 || response.status === 403
         ? 'AUTH_ERROR'
         : 'HTTP_ERROR';
+      const failure = classifyProviderFailure({
+        httpStatus: response.status,
+        errorCode,
+        errorMessage: parsedErr.message || `Model endpoint returned HTTP ${response.status}`,
+        retryAfterMs,
+        isBuiltInRelay: validated.isBuiltInRelay,
+        endpoint: validated.baseUrl,
+        presetId: validated.presetId,
+      });
       return {
         ok: false,
         role,
@@ -751,9 +908,10 @@ export async function invokeChatCompletion({
         sentRequest,
         errorCode,
         errorMessage: parsedErr.message || `Model endpoint returned HTTP ${response.status}`,
+        failure,
       };
     }
-    const raw = await readBoundedUtf8(response, 180000);
+    const raw = await readBoundedUtf8(response, 260000);
     const data = JSON.parse(raw);
     const choice = data?.choices?.[0];
     if (!choice || !matchesExpectedModel(data?.model, validated.model)) {
@@ -801,6 +959,17 @@ export async function invokeChatCompletion({
   } catch (err) {
     const elapsedMs = Math.round(performance.now() - started);
     const abortedByCaller = Boolean(signal?.aborted);
+    const errorCode = abortedByCaller ? 'CANCELLED_BY_USER' : 'NETWORK_OR_TIMEOUT_AFTER_SEND';
+    const errorMessage = String(err?.message || 'Model invocation failed').slice(0, 220);
+    const failure = abortedByCaller
+      ? null
+      : classifyProviderFailure({
+          errorCode,
+          errorMessage,
+          isBuiltInRelay: validated.isBuiltInRelay,
+          endpoint: validated.baseUrl,
+          presetId: validated.presetId,
+        });
     return {
       ok: false,
       role,
@@ -812,8 +981,9 @@ export async function invokeChatCompletion({
       elapsedMs,
       sentRequest,
       abortedByCaller,
-      errorCode: abortedByCaller ? 'CANCELLED_BY_USER' : 'NETWORK_OR_TIMEOUT_AFTER_SEND',
-      errorMessage: String(err?.message || 'Model invocation failed').slice(0, 220),
+      errorCode,
+      errorMessage,
+      failure,
     };
   }
 }

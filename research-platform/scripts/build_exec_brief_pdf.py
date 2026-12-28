@@ -213,18 +213,19 @@ def build_product_matrix_svg(census: dict) -> str:
             parts.append(f'<rect x="{bar_x}" y="{y + 2}" width="{miss_w:.1f}" height="7.8" rx="1.8" fill="#8c5a18"/>')
         parts.append(
             f'<text x="{width - 1}" y="{y + 8.3}" text-anchor="end" font-family="Atkinson Mono" font-size="6.4" font-weight="600" fill="#2c3038">'
-            f'{tot} ({pct_miss}% no ver)</text>'
+            f'{tot} ({pct_miss}% ctx)</text>'
         )
 
     leg_y = top_y + len(rows) * row_h + 12.5
+    miss_ver_n = census.get("passStats", {}).get("missingVersionTotal", 586)
     parts.append(f'<rect x="0" y="{leg_y - 5.5}" width="6" height="6" rx="1" fill="#8c5a18"/>')
     parts.append(
-        f'<text x="8.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.1" fill="#495163">'
-        f'Insufficient OS/SDK context ({mat["columnTotals"]["insufficient_info"]}/{total_sum} = {mat["columnPct"]["insufficient_info"]:.1f}%)</text>'
+        f'<text x="8.5" y="{leg_y}" font-family="Atkinson Next" font-size="5.9" fill="#495163">'
+        f'Insufficient ctx: {mat["columnTotals"]["insufficient_info"]}/{total_sum} (63.0%; {miss_ver_n} omit OS/SDK)</text>'
     )
-    parts.append(f'<rect x="206" y="{leg_y - 5.5}" width="6" height="6" rx="1" fill="#002fa7"/>')
+    parts.append(f'<rect x="234" y="{leg_y - 5.5}" width="6" height="6" rx="1" fill="#002fa7"/>')
     parts.append(
-        f'<text x="214.5" y="{leg_y}" font-family="Atkinson Next" font-size="6.1" fill="#495163">'
+        f'<text x="242.5" y="{leg_y}" font-family="Atkinson Next" font-size="5.9" fill="#495163">'
         f'Total = {total_sum} MC SW</text>'
     )
 
@@ -352,7 +353,10 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     lint_flagged = int((fs.get("docLinterRun") or {}).get("pagesFlaggedAny", 603))
     lint_total = int((fs.get("docLinterRun") or {}).get("uniquePagesLinted", 2274))
     head_pgs = int(mc.get("headConflictPages", 28))
+    mc_head_pgs = int((mc.get("mobileComputingScope") or {}).get("headConflictPages", 14))
+    adj_head_pgs = int((mc.get("adjacentOrgScope") or {}).get("headConflictPages", 14))
     tbl_pgs = int(mc.get("tableConflictPages", 20))
+    short_sha = mc.get("rootCauseCommit", "02dae315")[:8]
 
     f_news_n = font_data_uri("newsreader-normal.woff2")
     f_news_i = font_data_uri("newsreader-italic.woff2")
@@ -389,10 +393,11 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
         la = p["leaveAloneExample"]
         out = p["outcomes"]
         pcol = sp_pattern_hex.get(p["key"], p["colorHex"])
-        split_txt = f"{out['candidate_edit']} edit"
+        split_parts = [f"{out['candidate_edit']} edit"]
         if out["draft_note_fix"]:
-            split_txt += f" · {out['draft_note_fix']} note"
-        split_txt += f" · {out['keep_guide']} keep · {out['needs_evidence']} info"
+            split_parts.append(f"{out['draft_note_fix']} note")
+        split_parts.extend([f"{out['keep_guide']} keep", f"{out['needs_evidence']} info"])
+        split_txt = ", ".join(split_parts)
         writer_cards.append(
             f"""
             <article class="writer-card" style="border-top: 2px solid {esc(pcol)};">
@@ -400,7 +405,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
                 <span class="wc-name">{esc(p['name'])}</span>
                 <span class="wc-count mono" style="color:{esc(pcol)};">{p['total']}/54</span>
               </div>
-              <p class="wc-check">{esc(p['writerCheck'])} <span class="muted">({esc(split_txt)}.)</span></p>
+              <p class="wc-check">{esc(p['writerCheck'])} <span class="muted">({esc(split_txt)})</span></p>
               <p class="wc-keep"><strong>Leave alone:</strong> <a href="{esc(la['url'])}">{esc(la['title'])}</a> — {esc(la['why'])}</p>
             </article>
             """
@@ -409,23 +414,23 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     # Build unified 6-pattern Monday-morning owner table (matches Portal 1:1 across 3 Executive Pillars)
     six_patterns = [
         ("P1", "P0", "Live Git Merge Conflicts & JS Crashes", "stagenow/latest/csp/file/", "https://techdocs.zebra.com/stagenow/latest/csp/file/", "Publishing CI",
-         f"16 MC portals (182p · all 103 JS · {head_pgs} <head>; +2 other-org FYI)",
-         "Resolve commit 02dae315 across 16 MC portals; add 1 pre-publish CI marker & JS gate."),
+         f"16 MC portals (182p, all 103 JS, {mc_head_pgs} MC <head>) + 2 other-org FYI ({head_pgs} <head> site-wide)",
+         f"Resolve commit {short_sha} across 16 MC portals; add 1 pre-publish CI marker and JS gate."),
         ("P2", "P0", "AI-Invisible Crawl, llms.txt 404 & Broken Links", "robots.txt & sitemap.xml", "https://techdocs.zebra.com/robots.txt", "Web / AI Docs",
-         f"llms.txt 404 · robots→stage · 4/58 map · {linked_404} linked 404s · {anc_pgs} #anchor pgs",
-         "Publish llms.txt & full 58-portal sitemap; fix missing / on mx/ links & MAUI 404s."),
+         f"llms.txt 404; robots→stage; 4/58 map; {linked_404} linked 404s; {anc_pgs} #anchor pgs",
+         "Publish llms.txt and full 58-portal sitemap; fix missing / on mx/ links and MAUI 404s."),
         ("P3", "P1", "Spec Tables Contradict Code Samples", "datawedge/15-0/guide/api/", "https://techdocs.zebra.com/datawedge/15-0/guide/api/", "SDK & Writers",
-         f"68/{sbc_pgs} sendBroadcast() · {eb_js_tot} Enterprise Browser JS casing · key drift",
-         f"Generate snippets & tables from 1 schema; propagate sendOrderedBroadcast() (68/{sbc_pgs})."),
-        ("P4", "P1", "Open-Loop Guides & Outdated Setup", "emdk-android/15-2/tutBasicScan", "https://techdocs.zebra.com/emdk-for-android/15-2/tutorial/tutBasicScanningAPI/", "Task Templates",
-         f"19/54 deep cases · {eol_pgs} EOL pages (Win7/VS19/jcenter) · 92 Android 11–15 · 52 MAUI",
-         f"Add 1 verify-step block (RESULT_INFO / GET_CONFIG) & retire {eol_pgs} Win7/jcenter notes."),
-        ("P5", "P1", "Vocabulary Bias & Modern Frameworks", "oeminfo/consume/", "https://techdocs.zebra.com/oeminfo/consume/", "Findability UX",
-         "28/35 (80%) serial omit OEMinfo · 26/26 (100%) scan key omit KeyMappingMgr · 149 Flutter/RN",
-         "Publish plain-language Symptom → Zebra Tool map & 1 cross-platform Intent bridge guide."),
-        ("P6", "P2", "Missing Version Context & 1% Forum Resolution", "developer.zebra.com/forum", "https://developer.zebra.com/forum", "Forum Support",
-         f"{ps.get('missingVersionTotal',586)}/{total_in_scope} ({ps.get('missingVersionPct',64.8)}%) omit OS/SDK · live forum 62 / 6,000+ (~1%)",
-         f"Add OS/device/SDK intake fields; pilot {total_replies} cited replies ({curated_replies} curated + {ai_replies} AI-checked)."),
+         f"68/{sbc_pgs} sendBroadcast(); {eb_js_tot} Enterprise Browser JS casing; key drift",
+         f"Generate snippets and tables from 1 schema; propagate sendOrderedBroadcast() (68/{sbc_pgs})."),
+        ("P4", "P1", "Open-Loop Guides & Day-0 Build Breakage", "emdk-android/15-2/tutBasicScan", "https://techdocs.zebra.com/emdk-for-android/15-2/tutorial/tutBasicScanningAPI/", "Task Templates",
+         f"19/54 deep cases; {eol_pgs} EOL pages; 151/{total_in_scope} (16.7%) Day-0 build/NuGet/Gradle",
+         f"Add 1 verify-step block (RESULT_INFO / GET_CONFIG), ship a build matrix, and retire {eol_pgs} EOL notes."),
+        ("P5", "P1", "MDM Handoff, Vocab Bias & Frameworks", "oeminfo/consume/", "https://techdocs.zebra.com/oeminfo/consume/", "Findability UX",
+         f"209/{total_in_scope} (23.1%) MDM handoff; 80% serial omit OEMinfo; 100% scan key omit KeyMappingMgr",
+         "Publish Symptom → Zebra Tool map plus Intune/SOTI/WS1 OEMConfig handoff & Intent bridge guides."),
+        ("P6", "P2", "Intake Context & Capability Boundaries", "developer.zebra.com/forum", "https://developer.zebra.com/forum", "Forum Support",
+         f"{ps.get('missingVersionTotal',586)}/{total_in_scope} ({ps.get('missingVersionPct',64.8)}%) omit OS/SDK; 271/{total_in_scope} (29.9%) unsupported stack",
+         f"Add OS/device/SDK intake + Supported vs. Not Supported box; pilot {total_replies} cited draft replies."),
     ]
     owner_rows_html = []
     for pid, sev, title, link_lbl, link_url, owner, metric_txt, fix_txt in six_patterns:
@@ -494,7 +499,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="author" content="Zhentong (Tony) Ye">
+<meta name="author" content="Northwestern FORGE">
 <meta name="keywords" content="Zebra TechDocs, Mobile Computing Software, DataWedge, StageNow, EMDK, OEMConfig, Documentation Audit">
 <title>Zebra TechDocs Documentation Study — Executive Brief (2 Pages)</title>
 <style>
@@ -1009,17 +1014,17 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
     <div>
       <div class="kpi-num danger">16</div>
       <div class="kpi-label">Mobile Computer portals broken</div>
-      <div class="kpi-sub">182 MC pgs · all 103 JS crashes (+2 other-org FYI)</div>
+      <div class="kpi-sub">182 MC pages (all 103 JS crashes); +2 other-org FYI</div>
     </div>
     <div>
       <div class="kpi-num accent">{lint_flagged}/{lint_total:,}</div>
       <div class="kpi-label">Live pages flagged (26.5%)</div>
-      <div class="kpi-sub">103 JS crashes · {anc_pgs} #anchor pgs · {tot_404} 404s</div>
+      <div class="kpi-sub">Incl. 103 JS, {anc_pgs} anchor, {tot_404} 404 &amp; {eb_js_tot} casing</div>
     </div>
     <div>
       <div class="kpi-num">{total_replies}</div>
       <div class="kpi-label">Cited draft replies</div>
-      <div class="kpi-sub">{curated_replies} curated + {ai_replies} AI-checked (Android only)</div>
+      <div class="kpi-sub">{curated_replies} human-reviewed + {ai_replies} AI-screened (0 Zebra-approved)</div>
     </div>
   </div>
 
@@ -1030,9 +1035,9 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       <p>Sweeping all <strong>58 portals ({lint_total:,} live pages)</strong> caught <strong>16 Mobile Computer portals</strong> (+2 other-org FYI): <strong>182 MC pages</strong> (all 103 JS crashes; newly catching <a href="https://techdocs.zebra.com/datawedge">/datawedge</a>, /lifeguard, /zds), <strong>{anc_pgs} broken-#anchor pages</strong>, <strong>68/{sbc_pgs}</strong> missing <code>sendOrderedBroadcast()</code>, and <strong>{eb_js_tot} Enterprise Browser</strong> casing bugs.</p>
     </div>
     <div class="outcome ok">
-      <div class="kicker">Outcome 2 · Answer &amp; Bridge Vocabulary</div>
-      <h2>Pilot cited replies &amp; symptom search</h2>
-      <p><strong>{total_replies} draft replies</strong> ({curated_replies} curated + {ai_replies} AI-checked) cite live guides cleanly. Across <strong>{total_in_scope} Mobile Computing threads</strong>, <strong>{ps.get('missingVersionPct',64.8)}% ({ps.get('missingVersionTotal',586)}/{total_in_scope})</strong> omit OS/SDK, <strong>80% (28/35)</strong> asking for Serial/MAC omit OEMinfo, and <strong>100% (26/26)</strong> asking for scan keys omit KeyMappingMgr.</p>
+      <div class="kicker">Outcome 2 · Answer &amp; Set Clear Boundaries</div>
+      <h2>Pilot cited replies &amp; capability boundaries</h2>
+      <p><strong>{total_replies} draft replies</strong> ({curated_replies} human-reviewed + {ai_replies} AI-screened) cite live guides cleanly. Across <strong>{total_in_scope} MC SW threads</strong>, <strong>{ps.get('missingVersionPct',64.8)}% ({ps.get('missingVersionTotal',586)}/{total_in_scope})</strong> omit OS/SDK ({needs_info_n} = {needs_info_pct:.1f}% stall for context), <strong>29.9% (271)</strong> ask for unsupported stacks, <strong>23.1% (209)</strong> hit MDM handoffs, and <strong>16.7% (151)</strong> fail Day-0 builds.</p>
     </div>
   </div>
 
@@ -1057,7 +1062,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <div class="collision-strip">
-    <strong>Root cause — two-era release-branch collision across 16 Mobile Computer portals (+2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022–23 HEAD vs 2026 commit 02dae315830b971ac8f78a902c76e9804c7e72ea. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{head_pgs} broken &lt;head&gt; tags</strong>.
+    <strong>Root cause — two-era release-branch collision across 16 Mobile Computer portals (+2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022–23 HEAD vs. 2026 commit <code>{esc(short_sha)}</code>. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{mc_head_pgs} MC &lt;head&gt; breaks</strong> (+{adj_head_pgs} adjacent-org = {head_pgs} site-wide).
     <div class="collision-eras">
       <div class="era-pill"><a href="https://techdocs.zebra.com/stagenow/latest/about/"><strong>StageNow</strong></a><br>72p · 45 JS crashes</div>
       <div class="era-pill"><a href="https://techdocs.zebra.com/ehs/latest/guide/about/"><strong>Enterprise Home Screen</strong></a><br>6p · 54 markers</div>
@@ -1082,7 +1087,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <footer class="footer">
-    <span>Zhentong (Tony) Ye · Prepared for Rajarshi Chatterjee &amp; Catherine Wei · Interactive report: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a></span>
+    <span>Northwestern FORGE · Zebra Mobile Computing Software TechDocs Review · Interactive report: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a></span>
     <span class="pg">Page 1 of 2</span>
   </footer>
 </section>
@@ -1176,7 +1181,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 
       <div class="callout accent-bar" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0;">
         <div class="kicker" style="color:var(--slate);">Optional Browser Assistant · v{corpus['extensionVersion']} ({corpus['extensionChecks']} Local Checks)</div>
-        <p>$0/month · zero database. <a href="{esc(cws_url)}"><strong>Chrome Web Store</strong></a>: <strong>Pending review (v1.1.0 submitted); v1.2.0 offline package available</strong> (<a href="https://github.com/1235357/zebra-techdocs-research-harness/releases">GitHub Release</a>). Offline checks catch raw conflict markers, inline JS crashes, broken #anchors, and sendOrderedBroadcast() gaps. {swarm['curatedCases']}-case replay ({swarm['sourceRunExtensionVersion']}): 10 fixes ({swarm['verifiedDrafts']} drafts), {swarm['noChangeControls']} clear, {swarm['needsDeviceInfo']} info, {swarm['timedOutRetry']} retry.</p>
+        <p>$0/mo offline checks (zero database) + optional Step-5 demo relay (public docs only) or BYO key. <a href="{esc(cws_url)}"><strong>Chrome Web Store</strong></a>: <strong>v1.1.0 Published · v1.2.0 in review</strong> (<a href="https://github.com/1235357/zebra-techdocs-research-harness/releases">GitHub Release</a>). Offline rules catch conflict markers, JS crashes, dead #anchors, and broadcast gaps. {swarm['curatedCases']}-case replay: 10 fixes ({swarm['verifiedDrafts']} drafts), {swarm['noChangeControls']} clear, {swarm['needsDeviceInfo']} info, {swarm['timedOutRetry']} retry.</p>
       </div>
     </div>
   </div>
@@ -1193,9 +1198,9 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       Publish <code>llms.txt</code> and a full 58-portal <code>sitemap.xml</code>, propagate <code>sendOrderedBroadcast()</code> across 68/{sbc_pgs} live pages, fix {anc_pgs} broken-#anchor &amp; {linked_404} linked 404 pages, and retire {eol_pgs} Win7/jcenter setup notes.
     </div>
     <div class="step-box">
-      <span class="step-num">Step 3 · Support Pilot</span>
-      <div class="step-title">Trial {total_replies} replies &amp; intake fields</div>
-      Have human reviewers trial {curated_replies} curated + {ai_replies} AI-checked replies, add OS/device/SDK intake fields (omitted in <strong>{ps.get('missingVersionPct',64.8)}% = {ps.get('missingVersionTotal',586)}/{total_in_scope}</strong> MC SW posts), and map symptom searches to OEMinfo/MX.
+      <span class="step-num">Step 3 · Support &amp; Boundaries</span>
+      <div class="step-title">Trial {total_replies} replies &amp; boundary boxes</div>
+      Have reviewers trial {curated_replies} human-reviewed + {ai_replies} AI-screened replies, add OS/device/SDK intake fields (omitted in <strong>{ps.get('missingVersionPct',64.8)}% = {ps.get('missingVersionTotal',586)}/{total_in_scope}</strong> posts), and add Supported vs. Not Supported boxes (29.9% unsupported asks).
     </div>
   </div>
 
@@ -1205,7 +1210,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <footer class="footer">
-    <span>Zhentong (Tony) Ye · Portal: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a> · Live crawl &amp; forum census completed Dec 27, 2026</span>
+    <span>Northwestern FORGE · Zebra Mobile Computing Software TechDocs Review · Portal: <a href="https://zebra-techdocs-practicum.vercel.app/">zebra-techdocs-practicum.vercel.app</a></span>
     <span class="pg">Page 2 of 2</span>
   </footer>
 </section>
@@ -1273,7 +1278,7 @@ def main() -> None:
         writer.append_pages_from_reader(reader)
         writer.add_metadata({
             "/Title": "Zebra TechDocs Documentation Study — Executive Brief (2 Pages)",
-            "/Author": "Zhentong (Tony) Ye",
+            "/Author": "Northwestern FORGE",
             "/Subject": (
                 f"Independent documentation audit of Zebra Mobile Computing Software "
                 f"(N={census['productPatternMatrix']['totalInScope']} MC SW, "

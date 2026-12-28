@@ -4207,6 +4207,39 @@
     margin-block: 4px;
   }
 
+  .consent-banner-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .consent-relay-note {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .recovery-ladder-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .recovery-ladder-detail {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .recovery-ladder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 2px;
+  }
+
   @media (max-width: 520px) {
     .app-title {
       font-size: 0.98rem;

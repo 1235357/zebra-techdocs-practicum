@@ -2489,6 +2489,7 @@ export function createHarnessOrchestrator({
               const savedRun = await stores.runStore.mutateRun(imp.run.runId, draft => {
                 draft.provenance = bridgedRun.provenance || 'LOCAL_BROWSER_MULTI_AGENT_SWARM';
                 draft.swarmSummary = bridgedRun.swarmSummary;
+                draft.providerFailure = bridgedRun.providerFailure || null;
               });
               if (
                 !signal.aborted &&

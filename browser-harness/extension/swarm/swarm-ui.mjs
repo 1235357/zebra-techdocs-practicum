@@ -505,6 +505,11 @@ function safeGoalTitle(rawTitle, rawGoal) {
   return cleaned || title;
 }
 
+function isSwarmTerminalStatus(snapshot = null) {
+  const st = String(snapshot?.anchor?.status || snapshot?.status || '').toUpperCase();
+  return st === 'COMPLETED' || st === 'INCOMPLETE' || st === 'FAILED' || st === 'CANCELLED' || st === 'STOPPED';
+}
+
 function deriveMemberState(member, snapshot = null) {
   if (!member || typeof member !== 'object') return 'waiting';
   if (member.phase === 'KILLED') return 'killed';
@@ -512,6 +517,9 @@ function deriveMemberState(member, snapshot = null) {
   if (isSwarmCompleted(snapshot)) {
     const isCoord = member.role === 'coordinator' || member.name === 'coordinator';
     return isCoord ? 'completed' : 'waiting';
+  }
+  if (isSwarmTerminalStatus(snapshot)) {
+    return member.stopped_reason ? 'stopped' : 'waiting';
   }
   if (member.wake_mode === 'mentions' || member.wake_mode === 'anything') return 'waiting';
   return 'working';
@@ -892,8 +900,16 @@ function buildOverviewModel(snapshot, messages, members, showWatchdog) {
     else if (t.status === 'stopped' || t.status === 'failed' || t.status === 'blocked' || t.status === 'unresolved') stoppedCount += 1;
   }
 
-  const runningTasks = tasks.filter((t) => t.status === 'running' || t.status === 'working' || t.status === 'in_progress');
-  const activeWorkers = visibleMembers.filter((m) => m.role !== 'coordinator' && !isAutomatedCheckMember(m) && deriveMemberState(m, snapshot) === 'working');
+  const terminalSnap = isSwarmTerminalStatus(snapshot);
+  const runningTasks = terminalSnap
+    ? []
+    : tasks.filter((t) => t.status === 'running' || t.status === 'working' || t.status === 'in_progress');
+  const activeWorkers = terminalSnap
+    ? []
+    : visibleMembers.filter((m) => m.role !== 'coordinator' && !isAutomatedCheckMember(m) && deriveMemberState(m, snapshot) === 'working');
+  if (terminalSnap) {
+    runningCount = 0;
+  }
   const liveRunningRows = runningTasks.length
     ? runningTasks.map((t) => ({
         title: t.title,

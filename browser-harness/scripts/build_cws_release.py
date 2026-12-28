@@ -476,6 +476,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     label: 'Built-in Step-5 Demo (No Key Needed · Relay)',
     baseUrl: 'https://zebra-step5-relay.vercel.app/v1',
     defaultModel: 'step-5',
+    defaultMaxTokens: 6144,
     requiresTlsTrustNote: false,
     isExternalCloud: true,
     isOfflineMode: false,
@@ -486,6 +487,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     label: 'StepFun Step-5 (Personal API Key)',
     baseUrl: 'https://co.air-outer.com/v1',
     defaultModel: 'step-5',
+    defaultMaxTokens: 6144,
     requiresTlsTrustNote: false,
     isExternalCloud: true,
     isOfflineMode: false,
@@ -553,7 +555,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     txt = must_replace(": 'campus_c3dgx0';", ": 'google_gemini';", txt, "llm-provider.mjs default preset")
     txt = must_sub(
         r"'Unsupported endpoint URL\.[^']*'",
-        "'Unsupported endpoint URL. Allowed HTTPS hosts under MV3 CSP: generativelanguage.googleapis.com or api.openai.com, with no embedded URL credentials.'",
+        "'Unsupported endpoint URL. Allowed HTTPS hosts under MV3 CSP: zebra-step5-relay.vercel.app, co.air-outer.com, generativelanguage.googleapis.com, or api.openai.com, with no embedded URL credentials.'",
         txt,
         "llm-provider.mjs Unsupported endpoint URL message",
     )

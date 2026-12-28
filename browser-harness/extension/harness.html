@@ -152,7 +152,10 @@
               <!-- SHARED CONSENT PROMPT (ALWAYS ABOVE SUBMIT IN BOTH MODES) -->
               <label id="consent-callout-box" class="consent-banner">
                 <input id="input-public-consent" type="checkbox">
-                <span>Use public Zebra forum posts and public TechDocs only.</span>
+                <span class="consent-banner-copy">
+                  <span>Use public Zebra forum posts and public TechDocs only.</span>
+                  <span id="consent-relay-note" class="consent-relay-note">Built-in Step-5 sends only your public Zebra question &amp; redacted excerpts via HTTPS relay; 10-rule Guide Check stays 100% offline.</span>
+                </span>
               </label>
 
               <div id="inline-consent-prompt" class="alert-box alert-warn" hidden>
@@ -304,6 +307,16 @@
                 <div class="alert-inline-actions">
                   <button id="btn-grant-site-access" class="btn-primary btn-sm" type="button">Allow Site Access</button>
                   <button id="btn-switch-paste-mode" class="btn-sm" type="button">Paste Thread / Guide Text Instead</button>
+                </div>
+              </div>
+
+              <div id="provider-recovery-banner" class="alert-box alert-danger recovery-ladder-banner" role="alert" hidden>
+                <strong id="provider-recovery-title">Step-5 Relay Unavailable</strong>
+                <p id="provider-recovery-detail" class="recovery-ladder-detail">The built-in Step-5 relay could not complete this request.</p>
+                <div class="alert-inline-actions recovery-ladder-actions">
+                  <button id="btn-recovery-offline" class="btn-ok btn-sm" type="button">Run 10-Rule Offline Check (No AI)</button>
+                  <button id="btn-recovery-settings" class="btn-sm" type="button">Enter Your Own API Key (Settings)</button>
+                  <button id="btn-recovery-retry" class="btn-primary btn-sm" type="button">Retry Step-5 Relay</button>
                 </div>
               </div>
 
@@ -739,6 +752,16 @@
               </div>
 
               <div id="provider-alert" class="alert-box alert-ok">Built-in Step-5 AI is active and ready out of the box (zero API key needed). Offline 10-rule checks and Instant Local Swarm also run locally at $0.</div>
+
+              <div id="settings-recovery-banner" class="alert-box alert-danger recovery-ladder-banner" role="alert" hidden>
+                <strong id="settings-recovery-title">Step-5 Relay Unavailable</strong>
+                <p id="settings-recovery-detail" class="recovery-ladder-detail">The built-in Step-5 relay could not be reached.</p>
+                <div class="alert-inline-actions recovery-ladder-actions">
+                  <button id="btn-settings-recovery-offline" class="btn-ok btn-sm" type="button">Run 10-Rule Offline Check (No AI)</button>
+                  <button id="btn-settings-recovery-byok" class="btn-sm" type="button">Enter Your Own API Key (Settings)</button>
+                  <button id="btn-settings-recovery-retry" class="btn-primary btn-sm" type="button">Retry Step-5 Relay</button>
+                </div>
+              </div>
 
               <details id="details-custom-endpoint" class="advanced-details">
                 <summary>Academic / Custom Server URL</summary>

@@ -7,15 +7,15 @@
   "extensionVersion": "1.2.0",
   "extensionChecks": 10,
   "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
-  "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available",
+  "cwsStatus": "v1.1.0 Published · v1.2.0 in review",
   "totals": {
     "uniqueZebraUrls": 225,
     "redactedNoUrlRows": 3,
     "historicalSO": 3,
     "totalDistinctCases": 231,
     "replyCandidates": 39,
-    "aiReplyDraftsCount": 14,
-    "aiReplyDraftsLabel": "Pass-2 AI-Screened (14)",
+    "aiReplyDraftsCount": 19,
+    "aiReplyDraftsLabel": "Pass-2 AI-Screened (19)",
     "replyBreakdown": {
       "core54_keep_guide": 14,
       "pilot50_direct_scoped": 5,
@@ -80,7 +80,7 @@
       "crossLinkAndBannerChecks": 1,
       "note": "5 of 9 liveFindings (#4–#8) are DataWedge runtime API checks; separate from the 41 unique DW 15.0 API URLs swept on Dec 27."
     },
-    "systemicPatterns": 7,
+    "systemicPatterns": 6,
     "ebFontEditions": 10,
     "vocabGlossary": 24,
     "storylines": 4,
@@ -222,9 +222,9 @@
     "extensionVersion": "1.2.0",
     "extensionChecks": 10,
     "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
-    "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available",
+    "cwsStatus": "v1.1.0 Published · v1.2.0 in review",
     "sourceRunExtensionVersion": "v1.0.0",
-    "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0, now v1.2.0 offline package with native /swarm UI while v1.1.0 is pending CWS review).",
+    "sourceRunNote": "Historical 20-case replay recorded on v1.0.0 (8 checks; upgraded to 10 checks in v1.1.0 Published on Chrome Web Store, now v1.2.0 in review with built-in demo AI relay and multi-agent replay graph).",
     "note": "Independent 20-question pilot run recorded in Zebra TechDocs Assistant v1.0.0 using a local OpenAI-compatible model (counted separately from the 225-thread study above).",
     "curatedCases": 20,
     "breakdown": "12 public forum threads + 8 direct TechDocs API audits run in 5 batches",
@@ -406,17 +406,24 @@
     },
     "dec27LiveDeepAudit": {
       "checkedDate": "2026-12-27",
-      "sweepWindowUtc": "2026-12-27T06:16-09:50Z (Wave 1 complete)",
+      "sweepWindowUtc": "2026-12-27T06:16-09:50Z (58-portal site-wide sweep complete)",
       "sourceFile": "/document-reader/live-browse-20261225.json",
-      "infectedPortals": 14,
+      "infectedPortals": 18,
+      "mcInfectedPortals": 16,
+      "adjacentOrgInfectedPortals": 2,
+      "mcConflictPagesExact": 182,
+      "mcRawHeadMarkersExact": 5275,
+      "mcHeadConflictPages": 14,
+      "adjacentOrgHeadConflictPages": 14,
+      "siteWideHeadConflictPages": 28,
       "dcsRfidCrawlComplete": true,
       "dcsRfidPagesChecked": 1176,
       "dcsRfidConflictPagesExact": 3,
       "dcsRfidRawMarkersExact": 13,
-      "uniqueConflictPagesExact": 180,
-      "rawHeadMarkersExact": 5361,
-      "uniqueConflictPagesLowerBound": 180,
-      "rawHeadMarkersLowerBound": 5361,
+      "uniqueConflictPagesExact": 217,
+      "rawHeadMarkersExact": 5377,
+      "uniqueConflictPagesLowerBound": 217,
+      "rawHeadMarkersLowerBound": 5377,
       "oemconfigLinked115Pages": 5,
       "oemconfigLinked115Markers": 23,
       "mxjsonBrokenScriptPagesIn157": 103,
@@ -439,7 +446,7 @@
       "robotsTxtSitemapLeak": "https://zebra-stage.github.io/",
       "forumAutomatedStatus": "HTTP_403_AKAMAI_EDGESUITE",
       "cwsItemId": "fkjggallnfglobmgnmcjhhpbabpcdnbp",
-      "cwsStatus": "Pending review (v1.1.0 submitted); v1.2.0 offline package available"
+      "cwsStatus": "v1.1.0 Published · v1.2.0 in review"
     },
     "linkHealthSummary": {
       "docsHttp200": 43,
@@ -602,58 +609,50 @@
     {
       "id": "p1",
       "number": 1,
-      "title": "Branch Collision & JS SyntaxError",
-      "owner": "CI / Publishing",
+      "title": "Live Git Merge Conflicts & JS Crashes",
+      "owner": "Publishing CI",
       "severity": "P0",
-      "headlineMetric": "14 portals · 180 exact /latest/ pages (5,361 markers) · 103/180 broken JS · 70 EB casing"
+      "headlineMetric": "16 MC portals (182p · all 103 JS · 14 MC <head>) + 2 adjacent-org FYI = 18 portals (217p · 5,377 markers · 28 site-wide <head>)"
     },
     {
       "id": "p2",
       "number": 2,
-      "title": "API-Index-to-Sample Propagation Drift",
-      "owner": "SDK / API",
+      "title": "AI-Invisible Crawl, llms.txt 404 & Broken Links",
+      "owner": "Web / AI Docs",
       "severity": "P0",
-      "headlineMetric": "0/39 DW15 ordered · 16/41 #example · 70 EB re2x casing · 7 EB/EMDK anchors"
+      "headlineMetric": "llms.txt 404 · robots→staging · sitemap 4/58 portals · 134 linked 404s (239 total) · 124 #anchor pgs (194 dead jumps)"
     },
     {
       "id": "p3",
       "number": 3,
-      "title": "Open-Loop Workflows",
-      "owner": "Tech Writers",
+      "title": "Spec Tables Contradict Code Samples",
+      "owner": "SDK & Writers",
       "severity": "P1",
-      "headlineMetric": "19/54 Core 54 · 55/599 (9.2%) screened MC SW"
+      "headlineMetric": "68/69 sendBroadcast() omit sendOrderedBroadcast() · 70 Enterprise Browser re2x JS casing · DW15 key/type drift"
     },
     {
       "id": "p4",
       "number": 4,
-      "title": "Rolling /latest/ & Lifecycle Drift",
-      "owner": "Release Ops",
+      "title": "Open-Loop Guides & Outdated Setup",
+      "owner": "Task Templates",
       "severity": "P1",
-      "headlineMetric": "14/54 Core 54 · 30/599 (5.0%) · EB→DW 5.6 (404) · EMDK→7.3/11.0/13.0"
+      "headlineMetric": "19/54 deep cases (61/905 MC SW) · 30 EOL prereq pages (Win7/VS19/jcenter) · 151/905 (16.7%) Day-0 build/packaging breakage"
     },
     {
       "id": "p5",
       "number": 5,
-      "title": "Multi-Tool Prerequisite Splits",
-      "owner": "Workflow UX",
+      "title": "Edition, MDM Handoff & Vocabulary Gaps",
+      "owner": "Findability & Workflows",
       "severity": "P1",
-      "headlineMetric": "11/54 Core 54 · 126/599 (21.0%) · Win7 / Yosemite / AS 2.2 / jcenter()"
+      "headlineMetric": "209/905 (23.1%) MDM deployment handoff · 80% (28/35) serial omit OEMinfo · 100% (26/26) scan-key omit KeyMappingMgr · 201/905 scattered/scope"
     },
     {
       "id": "p6",
       "number": 6,
-      "title": "Unstructured Intake & Queue Decay",
-      "owner": "Support Ops",
-      "severity": "P1",
-      "headlineMetric": "338/599 (56.4%) omit OS/device/SDK · 6/6 newest 0 replies*"
-    },
-    {
-      "id": "p7",
-      "number": 7,
-      "title": "Search, Crawl & Portal-Index Governance",
-      "owner": "Web / SEO",
+      "title": "Intake Context & Capability Boundaries",
+      "owner": "Forum & Support Ops",
       "severity": "P2",
-      "headlineMetric": "sitemap 4/46 portals · 104 live 404s (59 dcs/rfid) · staging robots.txt"
+      "headlineMetric": "586/905 (64.8%) omit OS/device/SDK · 271/905 (29.9%) unsupported stack/capability · 58 cited draft replies"
     }
   ],
   "liveFindingsBreakdown": {

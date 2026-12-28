@@ -902,6 +902,13 @@ export function computeHumanStepStates(run) {
   const stageMap = run.stages && typeof run.stages === 'object' ? run.stages : {};
   const runStatus = String(run.status || '');
   const currentStage = String(run.currentStage || '');
+  const isTerminalFailureOrIncomplete =
+    runStatus === 'FAILED' ||
+    runStatus === 'CANCELLED' ||
+    runStatus === 'STOPPED_BUDGET_REACHED' ||
+    runStatus === 'STOPPED_INSUFFICIENT_EVIDENCE' ||
+    runStatus === 'INTERRUPTED_NEEDS_DECISION' ||
+    Boolean(run.providerFailure);
 
   const steps = HUMAN_PIPELINE_STEPS.map((step) => {
     const statuses = step.stages.map((name) => String(stageMap[name]?.status || 'PENDING'));
@@ -921,20 +928,36 @@ export function computeHumanStepStates(run) {
     return { ...step, state };
   });
 
+  // Never paint all 5 green checkmarks on a FAILED, INCOMPLETE, or provider-failure run!
+  if (isTerminalFailureOrIncomplete && steps.every((s) => s.state === 'done')) {
+    steps[3] = { ...steps[3], state: 'error' };
+    steps[4] = { ...steps[4], state: 'pending' };
+  } else if (isTerminalFailureOrIncomplete) {
+    for (let i = 0; i < steps.length; i += 1) {
+      if (steps[i].state === 'active') {
+        steps[i] = { ...steps[i], state: 'error' };
+      }
+    }
+  }
+
   const errorStep = steps.find((s) => s.state === 'error');
   const pausedStep = steps.find((s) => s.state === 'paused');
   const activeStep = steps.find((s) => s.state === 'active');
   const caseCount = Array.isArray(run.caseLedger) ? run.caseLedger.length : 0;
 
   let sentence;
-  if (runStatus === 'INTERRUPTED_NEEDS_DECISION') {
+  if (run.providerFailure?.title) {
+    sentence = run.providerFailure.detail
+      ? `${run.providerFailure.title}. ${run.providerFailure.detail}`
+      : `${run.providerFailure.title}. Switch to 10-Rule Offline Check, add your own API key in Settings, or retry.`;
+  } else if (runStatus === 'INTERRUPTED_NEEDS_DECISION') {
     sentence =
       'An AI step stopped before finishing. Reset the interrupted step to continue safely.';
   } else if (runStatus === 'STOPPED_INSUFFICIENT_EVIDENCE') {
     sentence =
       'Stopped early because no matching exact-version official guides were found.';
   } else if (runStatus === 'STOPPED_BUDGET_REACHED') {
-    sentence = 'Stopped after reaching the configured request limit.';
+    sentence = 'Run did not finish all AI checks (incomplete). Retry or run the 10-Rule Offline Check.';
   } else if (errorStep || runStatus === 'FAILED' || runStatus === 'CANCELLED') {
     sentence = errorStep
       ? `Needs attention during "${errorStep.label}". Check Settings or retry.`
@@ -952,8 +975,8 @@ export function computeHumanStepStates(run) {
     }
   } else if (
     runStatus === 'COMPLETED_PENDING_HUMAN_REVIEW' ||
-    currentStage === 'DONE' ||
-    steps.every((s) => s.state === 'done')
+    (currentStage === 'DONE' && !isTerminalFailureOrIncomplete) ||
+    (!isTerminalFailureOrIncomplete && steps.every((s) => s.state === 'done'))
   ) {
     sentence =
       caseCount > 0

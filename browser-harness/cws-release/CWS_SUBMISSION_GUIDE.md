@@ -1,11 +1,11 @@
 # Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v1.2.0`)
 
-> **Active `v1.2.0` Release Packages:**
+> **Active `v1.2.0` Release Packages (`v1.1.0 Published · v1.2.0` Update Ready):**
 > - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v1.2.0-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
 > - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v1.2.0-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
 > - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
-> - **Store Listing URL (active upon Google approval):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
+> - **Store Listing URL (`v1.1.0 Published` · `v1.2.0` ready to upload):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Homepage URL:** `https://zebra-techdocs-practicum.vercel.app/`
 > - **Support URL:** `https://zebra-techdocs-practicum.vercel.app/#agent-progress`
 > - **Privacy Policy URL:** `https://zebra-techdocs-practicum.vercel.app/privacy-policy`
@@ -58,24 +58,23 @@ Independent research and documentation-auditing Chrome extension for evaluating 
 WHAT IT DOES
 TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into a zero-database, 9-role multi-agent research workbench:
 
-1. Zero-Database Browser Architecture ($0 Server Cost)
-   - Stores all captured documentation snapshots, version audits, run checkpoints, and human review notes locally in Chrome IndexedDB.
-   - Zero backend servers, zero vector databases, and zero external telemetry.
+1. Local-First Browser Storage + 100% Offline 10-Rule Guide Check
+   - Stores all captured documentation snapshots, version audits, run checkpoints, and human review notes locally in Chrome IndexedDB (no user accounts, no external database, no analytics/telemetry).
+   - Run 10 deterministic documentation quality checks completely offline on any Zebra TechDocs page ($0, zero network AI calls).
 
 2. Autonomous Version-Audited TechDocs Scout
    - Automatically discovers matching-edition official technical documentation pages from public forum questions, or captures pages directly from open tabs you inspect.
    - Enforces strict URL-vs-content version agreement: pages with mismatched or ambiguous version labels are quarantined from answer evidence.
 
-3. 9-Role Multi-Agent Pipeline with Stateless Cold Verification
-   - Planner -> Collector -> TechDocs Scout -> Retriever -> Analyst -> Stateless Goldfish Reviewer -> Quality Gate -> Pattern Analyst -> Writer.
-   - Separates Pre-Post Documentation Findability (Outcome A) from Post-Post Grounded AI Reply Drafting (Outcome B).
+3. Multi-Agent Swarm Pipeline with Stateless Cold Verification
+   - Scout -> 10-Rule Linter -> Grounded Case Workers -> Independent Blind Verifier -> Pattern Analyst -> Writer.
    - Verifies every surviving claim verbatim against SHA-256-hashed source HTML with an interactive Exact Source Quote Provenance Inspector.
-   - Refuses to manufacture cross-case patterns when existing docs already suffice (Negative Controls) or when version/patch applicability is unverified.
+   - Refuses to manufacture cross-case patterns when existing docs already suffice or when version/patch applicability is unverified.
 
-4. Bring Your Own API Key (BYOK — RAM-Only Security)
-   - Supports Google Gemini OpenAI-compatible HTTPS API, OpenAI HTTPS API, and authorized enterprise HTTPS endpoints.
-   - Optional API keys are kept strictly in volatile chrome.storage.session memory, never written to IndexedDB or exported files, and cleared on browser close.
-   - Includes automatic client-side PII redaction before sending public excerpts to your chosen LLM endpoint.
+4. Built-in Step-5 Demo HTTPS Relay + Optional Bring Your Own API Key (BYOK)
+   - Works out of the box via a stateless HTTPS demo relay (`https://zebra-step5-relay.vercel.app/v1` -> StepFun `step-5` at `https://co.air-outer.com/v1`) when you explicitly check the public-data consent box and run an AI query/audit (zero API key stored in the extension, zero prompt database).
+   - Switch anytime to Offline Only ($0) or your own personal API key for Google Gemini (`generativelanguage.googleapis.com`), OpenAI (`api.openai.com`), or StepFun (`co.air-outer.com`), kept strictly in volatile `chrome.storage.session` memory and cleared on browser close.
+   - Includes automatic client-side PII redaction before sending public excerpts to any AI endpoint.
 
 5. Client-Ready Exports (No Mandatory ZIP Packaging)
    - Download Executive Markdown Reports (.md), Consolidated Patch Bundle (.md), 14-Column Matrix CSV (.csv), 3-Sheet Native Excel Workbooks (.xlsx with section anchor hyperlinks, Live Status, and Edit Tier), Real 2-Page Print/PDF Executive Brief, and full Audit JSON (.json).
@@ -106,14 +105,14 @@ TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into
   - **`storage`**: `Stores non-sensitive LLM endpoint preferences in chrome.storage.local and stores optional user-supplied API keys strictly in volatile RAM-only chrome.storage.session (cleared when the browser closes).`
   - **`sidePanel`**: `Displays the multi-agent research console inside Chrome's built-in Side Panel alongside documentation or forum tabs.`
   - **`alarms`**: `Schedules a lightweight local watchdog alarm during an active multi-agent audit so the extension toolbar badge updates accurately if a browser service worker suspends and restarts (zero notifications permission, zero background network calls).`
-  - **Host Permissions (`optional_host_permissions` only — zero install-time host permissions, zero wildcards)**: `Dynamically requested at runtime via chrome.permissions.request() only when the user initiates fetching public TechDocs (techdocs.zebra.com), capturing public developer forum topics (developer.zebra.com), or connecting their chosen HTTPS LLM API (generativelanguage.googleapis.com or api.openai.com).`
+  - **Host Permissions (`optional_host_permissions` only — zero install-time host permissions, zero wildcards)**: `Dynamically requested at runtime via chrome.permissions.request() only when the user initiates fetching public TechDocs (techdocs.zebra.com), capturing public developer forum topics (developer.zebra.com), or connecting an external HTTPS LLM API (zebra-step5-relay.vercel.app built-in stateless Step-5 demo relay forwarding to StepFun co.air-outer.com, direct StepFun co.air-outer.com, Google Gemini generativelanguage.googleapis.com, or OpenAI api.openai.com).`
 
 - **Are you using remote code?**
   **`No, I am not using remote code.`** *(100% self-contained ES modules inside the zip, strict MV3 CSP `script-src 'self'`, zero `eval`, zero remote scripts.)*
 
 - **Data Usage Disclosures:**
-  - Check **`Website content`** ONLY (public technical documentation and public forum first-post text processed locally when explicitly captured/submitted by the user, and sent to the user's own configured LLM API only after explicit consent).
-  - Do **NOT** check personally identifiable info, health, financial, authentication info, browsing history, location, or user activity (the publisher collects **zero** user data; optional BYOK API keys stay locally in Chrome session memory and go directly from user -> user's chosen LLM provider).
+  - Check **`Website content`** ONLY (public technical documentation and public forum first-post text processed locally when explicitly captured/submitted by the user, and sent after client-side PII redaction and explicit public-data consent to either the built-in stateless Step-5 HTTPS relay `zebra-step5-relay.vercel.app` -> StepFun `co.air-outer.com` or the user's own configured Gemini/OpenAI/StepFun HTTPS API).
+  - Do **NOT** check personally identifiable info, health, financial, authentication info, browsing history, location, or user activity (the publisher stores **zero** user data or prompt databases; optional BYOK API keys stay locally in Chrome session memory and go directly from user -> user's chosen LLM provider).
   - Check all 3 **Limited Use Policy certifications** (Do not sell/transfer outside approved use cases, do not use for unrelated purposes, do not use for creditworthiness/lending).
 
 - **Reviewer Testing Instructions (Optional Notes to Reviewer — Highly Recommended!):**

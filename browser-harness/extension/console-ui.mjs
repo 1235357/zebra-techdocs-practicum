@@ -42,7 +42,10 @@ import {
 } from './harness-exporter.mjs';
 import {
   DEFAULT_UI_PRESET_ID,
+  PROVIDER_FAILURE_KINDS,
   PROVIDER_PRESETS,
+  classifyProviderFailure,
+  isCorsEnabledBuiltInRelayOrigin,
   loadProviderConfig,
   originPermissionPattern,
   probeProviderConnection,
@@ -319,6 +322,8 @@ const state = {
   },
   isPageUnloading: false,
   hydrated: false,
+  lastProviderFailure: null,
+  lastFailedAction: null,
 };
 
 let uiLifecycleController = new AbortController();
@@ -1089,6 +1094,72 @@ function setProviderAlert(text, tone = 'muted') {
   box.textContent = clean;
 }
 
+export function renderProviderRecoveryBannerDom(
+  bannerEl,
+  failure,
+  { titleId = 'provider-recovery-title', detailId = 'provider-recovery-detail', retryBtnId = 'btn-recovery-retry', doc = globalThis.document } = {}
+) {
+  if (!bannerEl) return null;
+  if (!failure || typeof failure !== 'object') {
+    bannerEl.hidden = true;
+    bannerEl.removeAttribute?.('data-failure-kind');
+    return null;
+  }
+  const normalized = Object.values(PROVIDER_FAILURE_KINDS).includes(failure.kind)
+    ? failure
+    : classifyProviderFailure(failure);
+  const titleEl = bannerEl.querySelector?.(`#${titleId}`) || doc?.getElementById?.(titleId);
+  const detailEl = bannerEl.querySelector?.(`#${detailId}`) || doc?.getElementById?.(detailId);
+  const retryBtn = bannerEl.querySelector?.(`#${retryBtnId}`) || doc?.getElementById?.(retryBtnId);
+  if (titleEl) titleEl.textContent = sanitizeVisibleDisplayText(normalized.title || 'AI Provider Unavailable');
+  if (detailEl) detailEl.textContent = sanitizeVisibleDisplayText(normalized.detail || '');
+  if (retryBtn) {
+    retryBtn.textContent = normalized.isRelay ? 'Retry Step-5 Relay' : 'Retry Connection';
+  }
+  bannerEl.setAttribute?.('data-failure-kind', normalized.kind);
+  bannerEl.hidden = false;
+  return normalized;
+}
+
+function showProviderRecoveryBanner(failure, { surface = 'workbench', failedAction = null } = {}) {
+  const normalized = failure
+    ? (Object.values(PROVIDER_FAILURE_KINDS).includes(failure.kind) ? failure : classifyProviderFailure(failure))
+    : null;
+  state.lastProviderFailure = normalized;
+  if (failedAction) state.lastFailedAction = failedAction;
+  if (normalized) {
+    state.providerProbedOk = false;
+    updateTopbarProviderPill();
+  }
+  if (surface === 'workbench' || surface === 'both') {
+    renderProviderRecoveryBannerDom($('provider-recovery-banner'), normalized, {
+      titleId: 'provider-recovery-title',
+      detailId: 'provider-recovery-detail',
+      retryBtnId: 'btn-recovery-retry',
+    });
+  }
+  if (surface === 'settings' || surface === 'both') {
+    renderProviderRecoveryBannerDom($('settings-recovery-banner'), normalized, {
+      titleId: 'settings-recovery-title',
+      detailId: 'settings-recovery-detail',
+      retryBtnId: 'btn-settings-recovery-retry',
+    });
+  }
+  return normalized;
+}
+
+function hideProviderRecoveryBanner(surface = 'both') {
+  if (surface === 'workbench' || surface === 'both') {
+    renderProviderRecoveryBannerDom($('provider-recovery-banner'), null);
+  }
+  if (surface === 'settings' || surface === 'both') {
+    renderProviderRecoveryBannerDom($('settings-recovery-banner'), null);
+  }
+  if (surface === 'both') {
+    state.lastProviderFailure = null;
+  }
+}
+
 function hideInlineConsentPrompt() {
   const box = $('inline-consent-prompt');
   if (box) box.hidden = true;
@@ -1140,6 +1211,7 @@ function publishLiveStatusSnapshot(snapshotOverride = undefined) {
     providerLabel,
     hasKey,
     isOfflineMode,
+    isBuiltInRelay,
     swarmStatus,
     completedCases,
     totalCases,
@@ -1352,6 +1424,8 @@ function syncOnboardingStrip() {
   if (summary) {
     summary.textContent = doneCount === 3
       ? 'Quick Start: 3/3 steps done'
+      : isBuiltInRelay
+      ? `Quick Start: Built-in Step-5 AI ready (${doneCount}/3 done)`
       : `Quick Start: Try no-key preview or connect AI key (${doneCount}/3 done)`;
   }
   if (doneCount === 3 && !state.setupAutoCollapsed) {
@@ -1383,7 +1457,7 @@ function updateLaunchButtonsDisabledState() {
     } else if (!consentChecked) {
       blockerHint.textContent = 'Confirm public-source checkbox to start.';
       blockerHint.hidden = false;
-    } else if (cfg?.isExternalCloud && !hasKey) {
+    } else if (cfg?.isExternalCloud && !cfg?.isBuiltInRelay && !hasKey) {
       blockerHint.textContent = 'Add a Gemini/OpenAI key in Settings or paste at least 1 URL.';
       blockerHint.hidden = false;
     } else if (forumUrls.length === 0 && !autoScout) {
@@ -1410,10 +1484,13 @@ function updateLaunchButtonsDisabledState() {
 }
 
 async function requestOriginsFromGesture(patterns) {
-  const unique = [...new Set((patterns || []).filter(Boolean))];
+  const unique = [...new Set((patterns || []).filter(Boolean))].filter(
+    (p) => !isCorsEnabledBuiltInRelayOrigin(p)
+  );
   if (!unique.length) return true;
   if (!globalThis.chrome?.permissions?.request) return true;
   try {
+    // MUST invoke chrome.permissions.request synchronously before any await so user activation never drops!
     return await new Promise((resolve) => {
       chrome.permissions.request({ origins: unique }, (granted) => {
         if (chrome.runtime?.lastError) {
@@ -2255,7 +2332,14 @@ function verifyReadyToLaunchOrPrompt(
 export function renderHumanStepperDom(stepperEl, sentenceEl, run, doc = globalThis.document) {
   if (!stepperEl || !doc) return null;
   const computed = computeHumanStepStates(run);
-  const hasRun = Boolean(run && Array.isArray(run.caseLedger) && run.caseLedger.length > 0);
+  const hasRun = Boolean(
+    run &&
+      ((Array.isArray(run.caseLedger) && run.caseLedger.length > 0) ||
+        run.status === 'FAILED' ||
+        run.status === 'STOPPED_BUDGET_REACHED' ||
+        run.status === 'CANCELLED' ||
+        Boolean(run.providerFailure))
+  );
   clearChildren(stepperEl);
   for (const step of computed.steps) {
     const li = makeEl('li', 'human-step', null, doc);
@@ -3345,9 +3429,21 @@ export function buildSanitizedDiagnosticsSnapshot({
   savedRunsCount = 0,
   activeSwarmStatus = 'IDLE',
   activeSwarmMessages = 0,
+  lastFailureKind = null,
 } = {}) {
   // Strict allowlist inspired by Agent Continue support.html / activity-export.js:
   // Mathematically zero API keys, zero raw prompts, zero cookies, zero private URLs.
+  const allowedProviderModes = [
+    'offline_local_swarm',
+    'step5_relay',
+    'stepfun_step5',
+    'google_gemini',
+    'openai_api',
+    'custom_endpoint',
+  ];
+  const safeFailureKind = Object.values(PROVIDER_FAILURE_KINDS).includes(lastFailureKind)
+    ? lastFailureKind
+    : null;
   return {
     schema: 'zebra-techdocs-diagnostics-v1',
     generatedAt: new Date().toISOString(),
@@ -3355,9 +3451,10 @@ export function buildSanitizedDiagnosticsSnapshot({
     linterRulesVersion: String(linterVersion || '1.2.0'),
     linterRuleCount: ALL_RULE_IDS.length,
     siteAccessGranted: Boolean(siteAccessGranted),
-    providerMode: ['offline_local_swarm', 'google_gemini', 'openai_api', 'custom_endpoint'].includes(providerMode)
+    providerMode: allowedProviderModes.includes(providerMode)
       ? providerMode
       : 'offline_local_swarm',
+    lastFailureKind: safeFailureKind,
     storage: {
       usedBytes: Number.isFinite(Number(storageUsedBytes)) ? Math.max(0, Math.round(Number(storageUsedBytes))) : null,
       quotaBytes: Number.isFinite(Number(storageQuotaBytes)) ? Math.max(0, Math.round(Number(storageQuotaBytes))) : null,
@@ -5988,16 +6085,37 @@ async function applyRunToUi(run) {
   updateLaunchButtonsDisabledState();
 
   const completedLlmCount = (run.llmLedger || []).filter((x) => x.status === 'COMPLETED').length;
-  if (!isShowcase && run.status === 'COMPLETED_PENDING_HUMAN_REVIEW' && completedLlmCount > 0) {
+  const runFailure =
+    run.providerFailure ||
+    (!isShowcase && run.status === 'FAILED'
+      ? classifyProviderFailure({
+          errorMessage: run.errorMessage || 'AI provider failed to complete the run.',
+          isBuiltInRelay: Boolean(run.providerSnapshot?.isBuiltInRelay || run.providerSnapshot?.presetId === 'step5_relay'),
+          endpoint: run.providerSnapshot?.baseUrl,
+          presetId: run.providerSnapshot?.presetId,
+        })
+      : null);
+  if (!isShowcase && (run.status === 'FAILED' || Boolean(runFailure))) {
+    showProviderRecoveryBanner(runFailure, { surface: 'workbench' });
+    setWorkbenchFeedback('', 'muted');
+    if (runStatusPill) {
+      setStatusPill(runStatusPill, 'Live Run · Failed', 'danger');
+      runStatusPill.hidden = false;
+    }
+  } else if (!isShowcase && run.status === 'COMPLETED_PENDING_HUMAN_REVIEW' && completedLlmCount > 0) {
+    hideProviderRecoveryBanner('both');
     setWorkbenchFeedback(
       `Analysis complete (${run.caseLedger?.length || 0} question${(run.caseLedger?.length || 0) === 1 ? '' : 's'} checked). Open Report & Replies or explore the Knowledge Map.`,
       'ok'
     );
-  } else if (!isShowcase && (run.status === 'STOPPED_BUDGET_REACHED' || run.status === 'FAILED')) {
+  } else if (!isShowcase && run.status === 'STOPPED_BUDGET_REACHED') {
+    hideProviderRecoveryBanner('workbench');
     setWorkbenchFeedback(
-      'Run stopped before finishing all AI checks. Review any automated guide findings below or retry with a higher call budget.',
+      'Run stopped before finishing all AI checks. Review any automated guide findings below or retry.',
       'danger'
     );
+  } else if (isShowcase) {
+    hideProviderRecoveryBanner('workbench');
   }
 
   renderMetricsBarDom($('metrics-bar'), run);
@@ -6265,7 +6383,9 @@ async function handleActiveTabCtaClick() {
         state.apiKey = ready.apiKey;
         updateTopbarProviderPill();
 
-        if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
+        hideProviderRecoveryBanner('workbench');
+      state.lastFailedAction = 'batch_audit';
+      if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
         if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
         if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
         resetLiveProgressForStart(
@@ -6365,6 +6485,8 @@ async function handleRunQuickTriageClick() {
     updateTopbarProviderPill();
     navigateToView('console');
 
+    hideProviderRecoveryBanner('workbench');
+    state.lastFailedAction = 'quick_triage';
     if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
     if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
     if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
@@ -6412,7 +6534,24 @@ async function handleRunQuickTriageClick() {
       });
       await applyRunToUi(finished);
     } catch (err) {
-      setWorkbenchFeedback(`Could not finish answer check: ${err.message}`, 'danger');
+      const fail = classifyProviderFailure({
+        errorMessage: err?.message || 'Could not finish answer check.',
+        isBuiltInRelay: ready.cfg.isBuiltInRelay,
+        endpoint: ready.cfg.baseUrl,
+        presetId: ready.cfg.presetId,
+      });
+      showProviderRecoveryBanner(fail, { surface: 'workbench', failedAction: 'quick_triage' });
+      setWorkbenchFeedback('', 'muted');
+      if ($('run-status-pill')) {
+        setStatusPill($('run-status-pill'), 'Live Run · Failed', 'danger');
+        $('run-status-pill').hidden = false;
+      }
+      renderHumanStepperDom($('human-stepper'), $('live-progress-sentence'), {
+        status: 'FAILED',
+        providerFailure: fail,
+        stages: {},
+        caseLedger: [],
+      });
     } finally {
       updateLaunchButtonsDisabledState();
     }
@@ -7458,13 +7597,95 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       const probe = await probeProviderConnection({ config: saved.config, apiKey: '', consent: true }).catch((e) => ({ state: 'ERROR', error: e?.message || 'Probe failed' }));
       if (probe?.state === 'EXPECTED_MODEL_LISTED' || probe?.state === 'EXPECTED_MODEL_NOT_LISTED') {
         state.providerProbedOk = true;
+        hideProviderRecoveryBanner('both');
+        updateTopbarProviderPill();
         setProviderAlert(`Built-in Step-5 Demo connected (${probe.elapsedMs || 0} ms · zero API key stored in extension). Ready for Ask 1 Question & live Swarm audits.`, 'ok');
         showTransientToast('Step-5 Built-in Demo AI connected and verified.');
       } else {
-        setProviderAlert(`Step-5 Demo saved (${probe?.state || 'CHECK'}). ${probe?.error || 'Click Test Connection to retry.'}`, 'warn');
+        const fail =
+          probe?.failure ||
+          classifyProviderFailure({
+            ...probe,
+            errorMessage: probe?.errorMessage || probe?.error || 'Could not reach Built-in Step-5 Relay',
+            isBuiltInRelay: true,
+            endpoint: saved.config.baseUrl,
+            presetId: 'step5_relay',
+          });
+        setProviderAlert(`${fail.title} — ${fail.detail}`, 'danger');
+        showProviderRecoveryBanner(fail, { surface: 'settings', failedAction: 'probe' });
       }
       refreshSettingsReadinessAndStorage().catch(() => {});
     })().catch(() => {});
+  });
+
+  // 3-Button Recovery Ladder handlers (View 1 Ask & Audit + View 5 Settings)
+  const triggerOfflineRecovery = () => {
+    hideProviderRecoveryBanner('both');
+    setWorkbenchFeedback('', 'muted');
+    navigateToView('console');
+    setWorkbenchMode('lint');
+    $('instant-lint-card')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    showTransientToast('Switched to 10-Rule Offline Guide Check (works 100% offline, $0).');
+  };
+  const triggerByokSettingsRecovery = () => {
+    hideProviderRecoveryBanner('workbench');
+    navigateToView('settings');
+    const sel = $('select-provider-preset');
+    if (sel && sel.value === 'step5_relay') {
+      sel.value = 'google_gemini';
+      const gPreset = PROVIDER_PRESETS.google_gemini;
+      if ($('input-base-url')) $('input-base-url').value = gPreset.baseUrl;
+      if ($('input-model-id')) $('input-model-id').value = gPreset.defaultModel;
+      setProviderAlert(
+        'Switched to Google Gemini (or choose OpenAI / StepFun above). Paste your personal API key (RAM-only) and click Save Connection.',
+        'warn'
+      );
+      updateTopbarProviderPill();
+    }
+    $('input-api-key')?.focus?.();
+    $('input-api-key')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  };
+  const triggerRelayRetryRecovery = async (surface) => {
+    hideProviderRecoveryBanner(surface);
+    const cfg = readProviderFormSync({ silent: true });
+    const key = String($('input-api-key')?.value || state.apiKey || '').trim();
+    const probe = await probeProviderConnection({ config: cfg, apiKey: key, consent: true }).catch((e) => ({
+      state: 'TLS_OR_NETWORK_UNAVAILABLE',
+      errorMessage: e?.message || 'Network error',
+    }));
+    if (probe?.state === 'EXPECTED_MODEL_LISTED' || probe?.state === 'EXPECTED_MODEL_NOT_LISTED') {
+      state.providerProbedOk = true;
+      hideProviderRecoveryBanner('both');
+      updateTopbarProviderPill();
+      setProviderAlert(`Connected: ${cfg.model} responded in ${probe.elapsedMs || 0} ms.`, 'ok');
+      showTransientToast(`${cfg.isBuiltInRelay ? 'Step-5 Relay' : cfg.model} reconnected (${probe.elapsedMs || 0} ms).`);
+      if (surface === 'workbench' && state.lastFailedAction === 'quick_triage' && String($('quick-triage-question')?.value || '').trim()) {
+        await handleRunQuickTriageClick();
+      }
+    } else {
+      const fail =
+        probe?.failure ||
+        classifyProviderFailure({
+          ...probe,
+          isBuiltInRelay: cfg.isBuiltInRelay,
+          endpoint: cfg.baseUrl,
+          presetId: cfg.presetId,
+        });
+      showProviderRecoveryBanner(fail, { surface });
+      if (surface === 'settings') {
+        setProviderAlert(`${fail.title} — ${fail.detail}`, 'danger');
+      }
+    }
+  };
+  $('btn-recovery-offline')?.addEventListener('click', triggerOfflineRecovery);
+  $('btn-settings-recovery-offline')?.addEventListener('click', triggerOfflineRecovery);
+  $('btn-recovery-settings')?.addEventListener('click', triggerByokSettingsRecovery);
+  $('btn-settings-recovery-byok')?.addEventListener('click', triggerByokSettingsRecovery);
+  $('btn-recovery-retry')?.addEventListener('click', () => {
+    triggerRelayRetryRecovery('workbench').catch(() => {});
+  });
+  $('btn-settings-recovery-retry')?.addEventListener('click', () => {
+    triggerRelayRetryRecovery('settings').catch(() => {});
   });
 
   // Independent Verifier Model Settings Controls
@@ -7538,11 +7759,12 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         setProviderAlert('Site permission was declined for this AI provider.', 'warn');
         return;
       }
-      const key = $('input-api-key').value.trim();
+      const key = cfg.isBuiltInRelay ? '' : $('input-api-key').value.trim();
       setProviderAlert('Testing AI connection…', 'muted');
       const res = await probeProviderConnection({ config: cfg, apiKey: key, consent: true });
       if (res.state === 'EXPECTED_MODEL_LISTED') {
         state.providerProbedOk = true;
+        hideProviderRecoveryBanner('both');
         updateTopbarProviderPill();
         setProviderAlert(`Connected: ${cfg.model} responded in ${res.elapsedMs} ms.`, 'ok');
       } else if (res.state === 'EXPECTED_MODEL_NOT_LISTED') {
@@ -7550,12 +7772,19 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         setStatusPill($('provider-pill'), 'Set up AI Key', 'warn');
         setProviderAlert(`Connected (${res.elapsedMs} ms), but model ${cfg.model} was not found on this provider.`, 'warn');
       } else {
-        state.providerProbedOk = false;
-        updateTopbarProviderPill();
+        const fail =
+          res.failure ||
+          classifyProviderFailure({
+            ...res,
+            isBuiltInRelay: cfg.isBuiltInRelay,
+            endpoint: cfg.baseUrl,
+            presetId: cfg.presetId,
+          });
         setProviderAlert(
-          `${res.errorMessage || 'Could not reach AI provider (HTTP ' + res.httpStatus + ')'}${res.diagnosticNote ? ' — ' + res.diagnosticNote : ''}`,
+          `${fail.title} — ${fail.detail}${res.diagnosticNote ? ' — ' + res.diagnosticNote : ''}`,
           'danger'
         );
+        showProviderRecoveryBanner(fail, { surface: 'settings', failedAction: 'probe' });
       }
     } catch (err) {
       setProviderAlert(err.message, 'danger');
@@ -7735,6 +7964,35 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       const key = String($('input-api-key')?.value || state.apiKey || '').trim();
       if (!cfg || cfg.isOfflineMode) {
         addRow('AI Provider', 'No AI Key · Quick Check Ready', 'ok');
+      } else if (cfg.isBuiltInRelay || cfg.presetId === 'step5_relay') {
+        try {
+          const probe = await probeProviderConnection({ config: cfg, apiKey: '', consent: true });
+          if (probe.state === 'EXPECTED_MODEL_LISTED' || probe.state === 'EXPECTED_MODEL_NOT_LISTED') {
+            addRow(
+              'AI Provider',
+              `Built-in Step-5 Relay · Ready (No Key Needed · ${probe.elapsedMs} ms)`,
+              'ok'
+            );
+          } else {
+            const fail =
+              probe.failure ||
+              classifyProviderFailure({
+                ...probe,
+                isBuiltInRelay: true,
+                endpoint: cfg.baseUrl,
+                presetId: 'step5_relay',
+              });
+            addRow('AI Provider', fail.title, 'danger', fail.detail);
+          }
+        } catch (err) {
+          const fail = classifyProviderFailure({
+            errorMessage: err?.message,
+            isBuiltInRelay: true,
+            endpoint: cfg.baseUrl,
+            presetId: 'step5_relay',
+          });
+          addRow('AI Provider', fail.title, 'danger', fail.detail);
+        }
       } else if (cfg.isExternalCloud && !key) {
         addRow('AI Provider', 'Key Missing in Settings', 'warn');
       } else {
@@ -7849,8 +8107,8 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         throw new Error('Analysis goal must not be empty.');
       }
       const cfg = readProviderFormSync();
-      const key = $('input-api-key').value.trim();
-      if (cfg.isExternalCloud && !key) {
+      const key = cfg.isBuiltInRelay ? '' : $('input-api-key').value.trim();
+      if (cfg.isExternalCloud && !cfg.isBuiltInRelay && !key) {
         navigateToView('settings');
         $('input-api-key')?.focus?.();
         setProviderAlert('Paste your API key above (stored in browser memory only) before starting.', 'warn');
@@ -7893,6 +8151,8 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       state.apiKey = key;
       updateTopbarProviderPill();
 
+      hideProviderRecoveryBanner('workbench');
+      state.lastFailedAction = 'batch_audit';
       if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
       if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
       if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
@@ -7936,13 +8196,20 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       renderBatchVersionQueue([]);
       await applyRunToUi(finished);
     } catch (err) {
+      const fail = classifyProviderFailure({
+        errorMessage: err?.message || 'Could not start audit.',
+        isBuiltInRelay: Boolean(state.providerConfig?.isBuiltInRelay || state.providerConfig?.presetId === 'step5_relay'),
+        endpoint: state.providerConfig?.baseUrl,
+        presetId: state.providerConfig?.presetId,
+      });
+      showProviderRecoveryBanner(fail, { surface: 'workbench', failedAction: 'batch_audit' });
       if (err instanceof TypeError || /failed to fetch/i.test(String(err?.message || ''))) {
         showPermissionRemediationCard(
           ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'],
           'Network fetch was blocked or site access is missing. Allow site access or paste text directly.'
         );
       }
-      setWorkbenchFeedback(`Could not start audit: ${err.message}`, 'danger');
+      setWorkbenchFeedback('', 'muted');
     } finally {
       updateLaunchButtonsDisabledState();
     }
@@ -7966,8 +8233,8 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         return;
       }
       const cfg = readProviderFormSync();
-      const key = $('input-api-key').value.trim();
-      if (cfg.isExternalCloud && !key) {
+      const key = cfg.isBuiltInRelay ? '' : $('input-api-key').value.trim();
+      if (cfg.isExternalCloud && !cfg.isBuiltInRelay && !key) {
         navigateToView('settings');
         $('input-api-key')?.focus?.();
         setProviderAlert('Paste your API key above before resuming.', 'warn');
@@ -8361,10 +8628,13 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   $('btn-export-diagnostics')?.addEventListener('click', async () => {
     try {
       const info = await refreshSettingsReadinessAndStorage();
+      const rawPreset = String(state.providerConfig?.presetId || '');
       const pid = state.providerConfig?.isOfflineMode
         ? 'offline_local_swarm'
-        : (state.providerConfig?.presetId === 'google_gemini' || state.providerConfig?.presetId === 'openai_api'
-            ? state.providerConfig.presetId
+        : (state.providerConfig?.isBuiltInRelay || rawPreset === 'step5_relay'
+            ? 'step5_relay'
+            : rawPreset === 'stepfun_step5' || rawPreset === 'google_gemini' || rawPreset === 'openai_api'
+            ? rawPreset
             : 'custom_endpoint');
       const diag = buildSanitizedDiagnosticsSnapshot({
         version: '1.2.0',
@@ -8376,8 +8646,9 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         officialDocsCount: info.offCount,
         forumPostsCount: info.frmCount,
         savedRunsCount: info.runsCount,
-        activeSwarmStatus: state.activeSwarmSnapshot?.status || 'IDLE',
+        activeSwarmStatus: state.activeSwarmSnapshot?.anchor?.status || state.activeSwarmSnapshot?.status || 'IDLE',
         activeSwarmMessages: state.activeSwarmSnapshot?.messages?.length || 0,
+        lastFailureKind: state.lastProviderFailure?.kind || null,
       });
       triggerDownload(
         `zebra-techdocs-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,

@@ -1456,6 +1456,7 @@ HARNESS_V120_ADDITIONS_20261227 = frozenset({
     'browser-harness/cws-release/techdocs-research-harness-v1.2.0-firefox.zip',
     'browser-harness/docs/CODE-LEDGER-v1.2.0.json',
     'browser-harness/tests/v120-native-swarm.test.mjs',
+    'browser-harness/tests/v120-resilience.test.mjs',
 })
 HARNESS_V120_PLATFORM_ADDITIONS_20261227 = frozenset(p for p in HARNESS_V120_ADDITIONS_20261227 if p.startswith("research-platform/"))
 

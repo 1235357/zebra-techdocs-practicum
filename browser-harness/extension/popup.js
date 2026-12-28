@@ -354,17 +354,26 @@ function renderLiveStatusSnapshot(snap) {
   const prog = $('popup-swarm-progress');
   const openSwarmBtn = $('btn-popup-open-swarm');
   if (!snap || typeof snap !== 'object') {
-    setPill(keyPill, '10 Offline Rules Ready', 'ok');
+    setPill(keyPill, 'Step-5 AI Ready · 10 Offline Rules', 'ok');
     if (swarmLabel) swarmLabel.textContent = '20-case verified audit ready to explore';
     if (prog) prog.hidden = true;
     return;
   }
   const hasKey = Boolean(snap.hasKey);
   const offline = Boolean(snap.isOfflineMode);
-  const provLabel = hasKey ? 'AI Connected' : '10 Offline Rules Ready';
-  setPill(keyPill, provLabel, hasKey ? 'info' : 'ok');
-
+  const rawLabel = String(snap.providerLabel || '');
+  const isRelay = /step-5/i.test(rawLabel) || Boolean(snap.isBuiltInRelay);
   const st = String(snap.swarmStatus || 'IDLE').toUpperCase();
+  const provLabel = offline
+    ? '10 Offline Rules Ready'
+    : st === 'FAILED' && isRelay
+      ? 'Step-5 Relay Offline · 10 Rules'
+      : isRelay
+        ? 'Step-5 AI Ready · 10 Offline Rules'
+        : hasKey
+          ? 'AI Connected'
+          : '10 Offline Rules Ready';
+  setPill(keyPill, provLabel, st === 'FAILED' ? 'danger' : hasKey && !isRelay ? 'info' : 'ok');
   const done = Math.max(0, Number(snap.completedCases) || 0);
   const total = Math.max(0, Number(snap.totalCases) || 0);
   if (st === 'RUNNING') {

@@ -11,44 +11,47 @@
 <body>
   <header class="topbar">
     <div class="topbar-brand">
-      <a class="topbar-home" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Zhentong (Tony) Ye</a>
-      <span class="topbar-sep" aria-hidden="true">/</span>
       <a class="topbar-title" href="/">Zebra TechDocs Report</a>
+      <span class="topbar-sep" aria-hidden="true">·</span>
+      <span class="topbar-home">Northwestern FORGE</span>
     </div>
     <nav class="topbar-links" aria-label="Related pages">
       <a href="/">← Live Report</a>
       <a href="/document-reader/methods.html">Methods</a>
-      <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
-      <a class="topbar-portfolio" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a>
+      <a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a>
     </nav>
   </header>
   <main>
     <p class="eyebrow">CHROME MANIFEST V3 EXTENSION · PRIVACY &amp; LIMITED USE DISCLOSURE</p>
     <h1>Privacy Policy — Zebra TechDocs Assistant (TechDocs Research Harness)</h1>
     <p class="scope">
-      <strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp;
-      <strong>Chrome Web Store:</strong> <a href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer"><code>fkjggallnfglobmgnmcjhhpbabpcdnbp</code></a> (v1.1.0 Pending review; v1.2.0 offline package available) &nbsp;|&nbsp;
+      <strong>Effective Date:</strong> December 28, 2026 &nbsp;|&nbsp;
+      <strong>Chrome Web Store:</strong> <a href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer"><code>fkjggallnfglobmgnmcjhhpbabpcdnbp</code></a> (<strong>v1.1.0 Published · v1.2.0 Submitted for Review</strong>) &nbsp;|&nbsp;
       <strong>Publisher Contact:</strong> <code>zye1235357@gmail.com</code> &nbsp;|&nbsp;
       <a href="/">← Back to Live Executive Report</a>
     </p>
 
     <blockquote>
-      <strong>Non-Affiliation Notice:</strong> Zebra TechDocs Assistant (TechDocs Research Harness) is an independent academic research and technical documentation auditing extension. It is not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any third-party AI model provider.
+      <strong>Non-Affiliation Notice:</strong> Zebra TechDocs Assistant (TechDocs Research Harness) is an independent academic research and technical documentation auditing extension developed through Northwestern FORGE. It is not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any third-party AI model provider.
     </blockquote>
 
-    <h2>1. Zero-Backend, 100% Local Browser Architecture</h2>
-    <p>This Chrome extension operates entirely inside your local browser profile using browser-native <code>IndexedDB</code> and <code>chrome.storage</code>. The publisher operates <strong>no backend servers, no analytics endpoints, no telemetry trackers, and no external databases</strong>. All 10 deterministic offline guide checks run locally with zero network requests and zero API keys.</p>
+    <h2>1. Two Clear Operating Modes: Local Offline Checks vs. Optional Built-in Step-5 Demo Relay</h2>
+    <ul>
+      <li><strong>(a) 100% Local Offline Checks &amp; Storage ($0/mo · Zero Servers · Zero Database):</strong> All 10 deterministic TechDocs guide checks, captured public pages, draft edits, and review workspaces run and remain strictly inside your local browser profile using browser-native <code>IndexedDB</code> and <code>chrome.storage</code>. In offline mode, the extension operates with <strong>zero backend servers, zero cloud databases, zero analytics or telemetry trackers, and zero outbound network calls</strong>.</li>
+      <li><strong>(b) Optional Built-in Step-5 Demo Relay (Public Zebra Questions Only):</strong> To let evaluators test cited AI answers and multi-agent reviews out of the box without configuring an API key, v1.2.0 includes an optional rate-limited HTTPS relay hosted at <code>https://zebra-step5-relay.vercel.app</code>. When you explicitly launch an AI lookup or review using the built-in Step-5 Demo option, the extension transmits <strong>only</strong> your user-submitted public Zebra question and client-side PII-redacted public documentation excerpts over HTTPS through <code>https://zebra-step5-relay.vercel.app</code> to StepFun&rsquo;s <code>step-5</code> inference API (<code>https://co.air-outer.com</code>). The relay maintains <strong>zero server database</strong>, performs <strong>zero persistent prompt or response logging</strong>, and enforces a <strong>30 requests/minute rate limit</strong>. Because this relay is a shared evaluation bridge for public Zebra documentation, do not submit private, proprietary, or sensitive data through it.</li>
+      <li><strong>Instant Control to Switch Anytime:</strong> At any time in Settings, you may stay in <strong>100% Local Offline mode</strong> (zero external AI calls) or switch to your own <strong>Google Gemini, OpenAI, or StepFun API key (BYOK)</strong>, which connects directly from your browser over HTTPS to your chosen provider and bypasses the demo relay completely.</li>
+    </ul>
 
     <h2>2. Data Processed and Stored Locally</h2>
     <ul>
       <li><strong>Public Technical Documentation</strong> (<code>https://techdocs.zebra.com/*</code>): Fetched only when explicitly initiated by the user and stored locally in <code>IndexedDB</code> with SHA-256 content digests for verbatim quote verification.</li>
       <li><strong>Public Developer Forum Author First Posts</strong> (<code>https://developer.zebra.com/*</code>): Only the original author&rsquo;s question post is extracted and stored locally when explicitly captured by the user; community reply threads are excluded.</li>
-      <li><strong>Research Runs &amp; Exports</strong>: Saved locally in <code>IndexedDB</code> so multi-agent runs and <code>/swarm</code> replay graphs can be paused, resumed, audited, and exported directly to Markdown (<code>.md</code>), CSV (<code>.csv</code>), Excel (<code>.xlsx</code>), or JSON (<code>.json</code>) on your computer.</li>
-      <li><strong>Optional User API Keys (BYOK — RAM-Only)</strong>: Optional Google Gemini, OpenAI, or enterprise HTTPS API keys are stored strictly in volatile memory (<code>chrome.storage.session</code>), transmitted directly from your browser over HTTPS to your chosen provider, never written to <code>IndexedDB</code> or exported files, and automatically wiped when Chrome closes.</li>
+      <li><strong>Research Runs &amp; Exports</strong>: Saved locally in <code>IndexedDB</code> so multi-agent runs and citation replay graphs can be paused, resumed, audited, and exported directly to Markdown (<code>.md</code>), CSV (<code>.csv</code>), Excel (<code>.xlsx</code>), or JSON (<code>.json</code>) on your computer.</li>
+      <li><strong>Optional User API Keys (BYOK — RAM-Only)</strong>: Optional Google Gemini, OpenAI, StepFun, or enterprise HTTPS API keys are stored strictly in volatile memory (<code>chrome.storage.session</code>), transmitted directly from your browser over HTTPS to your chosen provider, never written to <code>IndexedDB</code> or exported files, and automatically wiped when Chrome closes.</li>
     </ul>
 
-    <h2>3. User-Initiated Model Requests &amp; Client-Side PII Redaction</h2>
-    <p>No text leaves your browser unless you configure an HTTPS LLM endpoint, check the explicit public-data consent box, and launch a run or probe. Before transmission, client-side redaction masks email addresses, IPv4 addresses, MAC addresses, formatted phone numbers, Bearer/API tokens, and XML passphrase/password values.</p>
+    <h2>3. User-Initiated AI Requests &amp; Client-Side PII Redaction</h2>
+    <p>No text leaves your browser during offline 10-rule checks or local browsing. Outbound AI requests occur <strong>only</strong> when you explicitly launch an AI lookup or multi-agent review (using either the optional Built-in Step-5 Demo Relay or your own BYOK provider endpoint) after confirming the public-data consent prompt. Before any prompt leaves the browser, client-side redaction masks email addresses, IPv4 addresses, MAC addresses, formatted phone numbers, Bearer/API tokens, and XML passphrase/password values.</p>
 
     <h2>4. Chrome Permissions &amp; Chrome Web Store Limited Use Compliance</h2>
     <ul>
@@ -58,10 +61,10 @@
       <li><code>alarms</code>: Used strictly as a local Chrome Manifest V3 service-worker watchdog during active user-initiated multi-agent runs so long-running local orchestration is not silently dropped when Chrome suspends idle workers; cleared immediately when runs finish or pause, with <strong>zero notifications</strong> and <strong>zero background network calls</strong>.</li>
       <li><code>optional_host_permissions</code>: Dynamically requested via <code>chrome.permissions.request()</code> only for the specific HTTPS documentation, forum, or LLM API hosts you authorize.</li>
     </ul>
-    <p>The extension complies strictly with the Chrome Web Store User Data Policy and Limited Use requirements. We never sell, rent, or transfer user data to third parties, never run ads or user profiling, and never collect browsing history outside the exact URLs or tabs you explicitly submit.</p>
+    <p>The extension complies strictly with the Chrome Web Store User Data Policy and Limited Use requirements. We never sell, rent, or transfer user data to third parties, never run ads or user profiling, and never collect browsing history outside the exact public URLs or tabs you explicitly submit.</p>
 
     <h2>5. User Control, Deletion &amp; Contact</h2>
-    <p>Because all workspace records live exclusively inside your local Chrome profile, uninstalling the extension or clearing extension storage removes all local records permanently. For privacy inquiries or support, contact <code>zye1235357@gmail.com</code> or review the <a href="/">Zebra TechDocs Maintenance Report</a>.</p>
+    <p>Because all workspace records live exclusively inside your local Chrome profile (and the optional Step-5 demo relay stores zero database records), uninstalling the extension or clearing extension storage removes all local records permanently. For privacy inquiries or support, contact <code>zye1235357@gmail.com</code> or review the <a href="/">Zebra TechDocs Maintenance Report</a>.</p>
   </main>
 </body>
 </html>

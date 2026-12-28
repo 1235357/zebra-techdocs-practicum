@@ -60,6 +60,7 @@ import {
 import {
   PROVIDER_PRESETS,
   canSendApiKeyToEndpoint,
+  classifyProviderFailure,
   invokeChatCompletion,
   isPermittedEndpointUrl,
   validateProviderConfig,
@@ -1590,15 +1591,26 @@ function buildTechnicalVerificationMeta({
 
 function buildInitialStagesForBridge(status, completedAt) {
   const stages = {};
-  const finalStatus = status === 'FAILED' ? 'FAILED' : 'COMPLETED';
+  const isFailed = status === 'FAILED' || status === 'CANCELLED';
+  const isIncomplete = status === 'STOPPED_BUDGET_REACHED';
+  const failedAtOrAfter = new Set(['ANALYST', 'GOLDFISH_REVIEWER', 'QUALITY_GATE', 'PATTERN_ANALYST', 'WRITER']);
+  const incompleteAtOrAfter = new Set(['QUALITY_GATE', 'PATTERN_ANALYST', 'WRITER']);
   for (const name of STAGE_ORDER) {
+    const st = isFailed
+      ? (failedAtOrAfter.has(name) ? 'FAILED' : 'COMPLETED')
+      : isIncomplete
+      ? (incompleteAtOrAfter.has(name) ? 'FAILED' : 'COMPLETED')
+      : 'COMPLETED';
     stages[name] = {
       name,
-      status: finalStatus,
+      status: st,
       startedAt: completedAt,
       finishedAt: completedAt,
-      summary: `Executed via autonomous Google Swarm (${name}).`,
-      error: null,
+      summary:
+        st === 'FAILED'
+          ? `Stopped before completing (${name}).`
+          : `Executed via autonomous Google Swarm (${name}).`,
+      error: st === 'FAILED' ? 'Stopped before finishing all AI verification steps.' : null,
     };
   }
   return stages;
@@ -2186,7 +2198,9 @@ export function bridgeSwarmToRunRecord(
       baseUrl: providerSnap.baseUrl,
       model: providerSnap.model,
       isExternalCloud: Boolean(providerSnap.isExternalCloud),
+      isBuiltInRelay: Boolean(providerSnap.isBuiltInRelay || providerSnap.presetId === 'step5_relay'),
     },
+    providerFailure: baseMeta.providerFailure || meta.providerFailure || null,
     skillCatalogVersion: baseMeta.skillCatalogVersion || DOMAIN_SKILL_CATALOG_VERSION,
     skillCatalogSha256: baseMeta.skillCatalogSha256 || '',
     budget: baseMeta.budget || {
@@ -3786,12 +3800,18 @@ export function createSwarmRuntime({
       const started = new Date(startedMs).toISOString();
       const callId = `swarm:${role}:${memberName}:${crypto.randomUUID().slice(0, 8)}`;
 
-      const effectiveMaxTokens =
+      const isReasoningStep5 =
+        /\bstep-5\b/i.test(String(cfg.model || '')) || Boolean(cfg.isBuiltInRelay);
+      const baseTurnTokens =
         maxTokensOverride != null && Number.isFinite(Number(maxTokensOverride))
           ? Math.min(8192, Math.max(64, Math.floor(Number(maxTokensOverride))))
           : role === 'WRITER'
           ? Math.min(8192, Math.max(Number(cfg.maxTokens) || 6000, 6000))
+          : isReasoningStep5
+          ? Math.min(8192, Math.max(Number(cfg.maxTokens) || 6144, 6144))
           : Math.min(Number(cfg.maxTokens) || 2400, 3200);
+      const effectiveMaxTokens =
+        turn > 0 && isReasoningStep5 ? Math.min(8192, Math.max(baseTurnTokens, 8192)) : baseTurnTokens;
 
       const res = await invokeChatCompletion({
         config: cfg,
@@ -3893,6 +3913,23 @@ export function createSwarmRuntime({
 
       if (!res.ok) {
         updateMemberTool(swarmCtx, memberName, null);
+        if (!res.abortedByCaller && res.errorCode !== 'CANCELLED_BY_USER') {
+          const classified =
+            res.failure ||
+            classifyProviderFailure({
+              httpStatus: res.httpStatus,
+              errorCode: res.errorCode,
+              errorMessage: res.errorMessage,
+              retryAfterMs: res.retryAfterMs,
+              isBuiltInRelay: cfg.isBuiltInRelay,
+              endpoint: cfg.baseUrl,
+              presetId: cfg.presetId,
+            });
+          if (!swarmCtx.providerFailure) {
+            swarmCtx.providerFailure = classified;
+            swarmCtx.shadow.meta.providerFailure = classified;
+          }
+        }
         if (res.errorCode === 'QUOTA_EXHAUSTED') {
           const headSeq = swarmCtx.shadow.head_seq || 0;
           await quotaTracker.pauseOnQuota(memberName, {
@@ -3914,12 +3951,16 @@ export function createSwarmRuntime({
             errorCode: 'QUOTA_EXHAUSTED',
             error: res.errorMessage || 'Quota exhausted',
             retryAfterMs: res.retryAfterMs ?? null,
+            httpStatus: res.httpStatus ?? 429,
+            failure: res.failure || swarmCtx.providerFailure || null,
           };
         }
         return {
           ok: false,
           errorCode: res.errorCode || 'ERROR',
           error: res.errorMessage || 'LLM call failed',
+          httpStatus: res.httpStatus ?? null,
+          failure: res.failure || swarmCtx.providerFailure || null,
         };
       }
 
@@ -4111,9 +4152,13 @@ export function createSwarmRuntime({
           };
         }
         messages.push({ role: 'assistant', content: rawContent.slice(0, 2000) });
+        const emptyLengthHint =
+          res.finishReason === 'length' && !cleaned
+            ? 'Your previous response ran out of token budget during reasoning before outputting JSON. Keep reasoning very brief (under 80 words) and output ONLY the final valid JSON object immediately.'
+            : `Invalid JSON (${err.message}). Return ONLY a valid JSON object matching the schema with zero prose.`;
         messages.push({
           role: 'user',
-          content: `Invalid JSON (${err.message}). Return ONLY a valid JSON object matching the schema with zero prose.`,
+          content: emptyLengthHint,
         });
       }
     }
@@ -4127,6 +4172,8 @@ export function createSwarmRuntime({
       swarmCtx.budget.llmCallsUsed < swarmCtx.budget.maxTotalLlmCalls
     ) {
       swarmCtx.budget.llmCallsUsed += 1;
+      const isReasoningStep5Rec =
+        /\bstep-5\b/i.test(String(cfg.model || '')) || Boolean(cfg.isBuiltInRelay);
       const lastToolSnippet = [...messages]
         .reverse()
         .find(m => m.role === 'tool' && typeof m.content === 'string')
@@ -4138,7 +4185,9 @@ export function createSwarmRuntime({
           content: [
             String(userPrompt || '').slice(0, 3600),
             lastToolSnippet ? `Latest doc tool output:\n${lastToolSnippet}` : '',
-            FINAL_VERDICT_CLOSE_TOOLS_PROMPT,
+            isReasoningStep5Rec
+              ? 'Keep internal reasoning very brief (under 80 words). ' + FINAL_VERDICT_CLOSE_TOOLS_PROMPT
+              : FINAL_VERDICT_CLOSE_TOOLS_PROMPT,
           ]
             .filter(Boolean)
             .join('\n\n'),
@@ -4154,7 +4203,9 @@ export function createSwarmRuntime({
           messages: compactRecoveryMessages,
           tools: undefined,
           toolChoice: 'none',
-          maxTokens: Math.min(Number(cfg.maxTokens) || 2000, 2400),
+          maxTokens: isReasoningStep5Rec
+            ? 8192
+            : Math.min(Number(cfg.maxTokens) || 2000, 2400),
           consent: true,
           fetchFn,
           signal: recCombined,
@@ -5101,7 +5152,7 @@ export function createSwarmRuntime({
           'Submit your grounded JSON assessment via submit_verdict or final JSON. Tools stay open if you want to read/search more doc sections or post a concise note to #cases.';
 
       const workerMaxTurns = directFastJson
-        ? 1
+        ? 2
         : swarmCtx.fastHybrid
         ? (ds.batch.length === 1 ? 2 : 3)
         : Math.min(maxTurnsPerWake, 4);
@@ -5344,7 +5395,7 @@ export function createSwarmRuntime({
           userPrompt,
           signal,
           iteration: 0,
-          maxTurns: directFastJson ? 1 : (swarmCtx.fastHybrid ? 2 : Math.min(maxTurnsPerWake, 4)),
+          maxTurns: directFastJson ? 2 : (swarmCtx.fastHybrid ? 2 : Math.min(maxTurnsPerWake, 4)),
           allowTools: !directFastJson,
           toolChoiceOverride: directFastJson ? 'none' : undefined,
           verdictAcceptedFn: () => cs.submittedPass1ByCaller.has(`${verifierName}::${cid}`),
@@ -6512,11 +6563,13 @@ export function createSwarmRuntime({
       failed: false,
       cancelled: false,
       terminalError: null,
+      providerFailure: null,
       terminalPromise,
       onRunUpdated: runInputs.onRunUpdated || null,
       finishSwarm(status, errorMsg = null) {
         if (this.completed || this.incomplete || this.failed || this.cancelled) return;
-        if (status === 'COMPLETED') {
+        const normStatus = String(status || '').toUpperCase();
+        if (normStatus === 'COMPLETED') {
           this.completed = true;
           this.inFollowUpMode = true;
           const head = this.shadow.head_seq || 0;
@@ -6527,10 +6580,10 @@ export function createSwarmRuntime({
           }
           this.wakeEngine?.dropPendingRing?.('coordinator');
           ensureInteractiveController(this);
-        } else if (status === 'CANCELLED') {
+        } else if (normStatus === 'CANCELLED') {
           this.cancelled = true;
           this.terminalError = errorMsg || 'Cancelled by user';
-        } else if (status === 'INCOMPLETE') {
+        } else if (normStatus === 'INCOMPLETE') {
           this.incomplete = true;
           this.completed = false;
           this.inFollowUpMode = true;
@@ -6545,10 +6598,51 @@ export function createSwarmRuntime({
           ensureInteractiveController(this);
         } else {
           this.failed = true;
-          this.terminalError = errorMsg || 'Swarm failed';
+          this.terminalError = errorMsg || this.providerFailure?.title || 'Swarm failed';
         }
+        // ALWAYS clear orphaned active/working member states and running tasks on any terminal transition!
+        const terminalStopReason =
+          normStatus === 'FAILED'
+            ? this.providerFailure?.kind || 'PROVIDER_ERROR'
+            : normStatus === 'CANCELLED'
+            ? 'CANCELLED'
+            : null;
+        for (const m of this.shadow.members || []) {
+          m.current_tool = null;
+          if (m.phase !== 'KILLED') {
+            m.wake_mode = 'mentions';
+            if (terminalStopReason && !m.stopped_reason && !isAutomatedCheckMember(m)) {
+              m.stopped_reason = terminalStopReason;
+            }
+          }
+        }
+        if (this.shadow.plan && Array.isArray(this.shadow.plan.tasks)) {
+          for (const t of this.shadow.plan.tasks) {
+            if (t?.status === 'running' || t?.status === 'working' || t?.status === 'in_progress') {
+              t.status = normStatus === 'COMPLETED' ? 'done' : 'stopped';
+              if (terminalStopReason && !t.stopped_reason) {
+                t.stopped_reason = terminalStopReason;
+              }
+            }
+          }
+          this.shadow.plan.status =
+            normStatus === 'COMPLETED' ? 'completed' : normStatus === 'FAILED' ? 'failed' : 'stopped';
+          this.shadow.plan.threads = buildPlanThreadsFromTasks(
+            getThreadDefsForSwarm(this).map(d => ({ ...d })),
+            this.shadow.plan.tasks
+          );
+        }
+        this.shadow.anchor.status =
+          normStatus === 'COMPLETED'
+            ? 'completed'
+            : normStatus === 'FAILED'
+            ? 'failed'
+            : normStatus === 'CANCELLED'
+            ? 'cancelled'
+            : 'incomplete';
+        this.shadow.revision += 1;
         if (this.monitor) this.monitor.stop();
-        terminalResolve({ status, error: this.terminalError });
+        terminalResolve({ status: normStatus, error: this.terminalError });
       },
     };
     swarmCtx.store = createShadowStoreProxy(swarmCtx);
@@ -6713,6 +6807,20 @@ export function createSwarmRuntime({
         await waitIfPaused();
         if (isAborted()) {
           swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+          return;
+        }
+
+        // Fast-fail cleanly when the AI provider/relay failed every LLM call (401/429/offline/5xx)
+        const pass1CompletedLlm = swarmCtx.llmLedger.filter(c => c.status === 'COMPLETED').length;
+        if (swarmCtx.providerFailure && pass1CompletedLlm === 0) {
+          swarmCtx.hybridOrchestrating = false;
+          await postSystemMessage(
+            swarmCtx,
+            'coordinator',
+            `[failed] ${swarmCtx.providerFailure.title}: ${swarmCtx.providerFailure.detail}`,
+            { channel: 'main' }
+          );
+          swarmCtx.finishSwarm('FAILED', swarmCtx.providerFailure.title);
           return;
         }
 
@@ -6895,6 +7003,8 @@ export function createSwarmRuntime({
         { channel: 'main' }
       );
 
+      const completedLlmTotal = swarmCtx.llmLedger.filter(c => c.status === 'COMPLETED').length;
+      const fatalProviderFailure = Boolean(swarmCtx.providerFailure && completedLlmTotal === 0);
       const allTimedOut = finalizedLedger.length > 0 && finalizedLedger.every(c => c.needsRetry);
       const hitBudget =
         Boolean(swarmCtx.shadow.meta.budgetCapReached) ||
@@ -6902,6 +7012,8 @@ export function createSwarmRuntime({
       swarmCtx.hybridOrchestrating = false;
       if (isAborted()) {
         swarmCtx.finishSwarm('CANCELLED', 'Cancelled by user');
+      } else if (fatalProviderFailure) {
+        swarmCtx.finishSwarm('FAILED', swarmCtx.providerFailure.title);
       } else if (allTimedOut || hitBudget) {
         swarmCtx.finishSwarm('INCOMPLETE', 'Stopped before finishing all checks.');
       } else {
@@ -7305,7 +7417,21 @@ export function createSwarmRuntime({
           };
         }
 
-        if (outcome.status === 'FAILED') {
+        if (outcome.status === 'FAILED' && !swarmCtx.providerFailure) {
+          for (const m of swarmCtx.shadow.members || []) {
+            m.current_tool = null;
+            if (m.phase !== 'KILLED') m.wake_mode = 'mentions';
+            await swarmCtx.store.putMember(swarmId, m);
+          }
+          if (swarmCtx.shadow.plan) {
+            for (const t of swarmCtx.shadow.plan.tasks || []) {
+              if (t?.status === 'running' || t?.status === 'working' || t?.status === 'in_progress') {
+                t.status = 'stopped';
+              }
+            }
+            swarmCtx.shadow.plan.status = 'failed';
+            await swarmCtx.store.putPlan(swarmId, swarmCtx.shadow.plan);
+          }
           await swarmCtx.store.setSwarmStatus(swarmId, 'failed');
           await persistTelemetryMeta();
           scheduleEmitSnapshot(swarmId, { immediate: true });
@@ -7357,12 +7483,54 @@ export function createSwarmRuntime({
           generatedAt: new Date().toISOString(),
         };
 
+        const runEndedFailed =
+          outcome.status === 'FAILED' ||
+          Boolean(swarmCtx.failed) ||
+          Boolean(
+            swarmCtx.providerFailure &&
+            swarmCtx.llmLedger.filter(c => c.status === 'COMPLETED').length === 0
+          );
+        const runEndedCancelled = outcome.status === 'CANCELLED' || Boolean(swarmCtx.cancelled);
         const runEndedIncomplete =
-          outcome.status === 'INCOMPLETE' ||
-          Boolean(swarmCtx.shadow.meta.budgetCapReached) ||
-          (finalizedLedger.length > 0 && finalizedLedger.every(c => c.needsRetry));
+          !runEndedFailed &&
+          !runEndedCancelled &&
+          (outcome.status === 'INCOMPLETE' ||
+            Boolean(swarmCtx.shadow.meta.budgetCapReached) ||
+            (finalizedLedger.length > 0 && finalizedLedger.every(c => c.needsRetry)));
+        const terminalSwarmStatus = runEndedFailed
+          ? 'failed'
+          : runEndedCancelled
+          ? 'cancelled'
+          : runEndedIncomplete
+          ? 'incomplete'
+          : 'completed';
+        const terminalRunStatus = runEndedFailed
+          ? 'FAILED'
+          : runEndedCancelled
+          ? 'CANCELLED'
+          : runEndedIncomplete
+          ? 'STOPPED_BUDGET_REACHED'
+          : 'COMPLETED_PENDING_HUMAN_REVIEW';
+
+        // Ensure zero orphaned working members or running plan tasks survive into persisted snapshot
+        for (const m of swarmCtx.shadow.members || []) {
+          m.current_tool = null;
+          if (m.phase !== 'KILLED') {
+            m.wake_mode = 'mentions';
+            if (runEndedFailed && swarmCtx.providerFailure && !m.stopped_reason && !isAutomatedCheckMember(m)) {
+              m.stopped_reason = swarmCtx.providerFailure.kind;
+            }
+          }
+          await swarmCtx.store.putMember(swarmId, m);
+        }
         if (swarmCtx.shadow.plan) {
-          swarmCtx.shadow.plan.status = runEndedIncomplete ? 'stopped' : 'completed';
+          for (const t of swarmCtx.shadow.plan.tasks || []) {
+            if (t?.status === 'running' || t?.status === 'working' || t?.status === 'in_progress') {
+              t.status = terminalSwarmStatus === 'completed' ? 'done' : 'stopped';
+            }
+          }
+          swarmCtx.shadow.plan.status =
+            runEndedFailed ? 'failed' : runEndedIncomplete || runEndedCancelled ? 'stopped' : 'completed';
           swarmCtx.shadow.plan.threads = buildPlanThreadsFromTasks(
             getThreadDefsForSwarm(swarmCtx).map(d => ({ ...d })),
             swarmCtx.shadow.plan.tasks
@@ -7370,7 +7538,10 @@ export function createSwarmRuntime({
           swarmCtx.shadow.plan.updated_at = new Date().toISOString();
           await swarmCtx.store.putPlan(swarmId, swarmCtx.shadow.plan);
         }
-        await swarmCtx.store.setSwarmStatus(swarmId, runEndedIncomplete ? 'incomplete' : 'completed');
+        await swarmCtx.store.setSwarmStatus(swarmId, terminalSwarmStatus);
+        if (swarmCtx.providerFailure) {
+          await swarmCtx.store.setMeta(swarmId, 'providerFailure', swarmCtx.providerFailure);
+        }
         await swarmCtx.store.setMeta(swarmId, 'docsLintSummary', swarmCtx.docState.docsLintSummary);
         await swarmCtx.store.setMeta(swarmId, 'scoutErrors', swarmCtx.docState.scoutErrors);
         await swarmCtx.store.setMeta(swarmId, 'editionMismatches', swarmCtx.docState.editionMismatches);
@@ -7424,7 +7595,8 @@ export function createSwarmRuntime({
               adHocQuestions: normalizedAdHoc,
               resolvedForumVersionsByUrl,
             },
-            status: 'COMPLETED_PENDING_HUMAN_REVIEW',
+            status: terminalRunStatus,
+            providerFailure: swarmCtx.providerFailure || null,
             ...(swarmCtx.docState.quarantinedDocs?.length > 0
               ? {
                   scoutSummary: {

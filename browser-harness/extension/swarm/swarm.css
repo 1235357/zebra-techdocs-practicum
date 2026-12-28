@@ -2417,10 +2417,12 @@
   @media (max-width: 600px) {
     .app-topbar { flex-wrap: nowrap; padding: 6px 10px; gap: 6px; min-block-size: 42px; }
     .topbar-brand { gap: 6px; flex: 1 1 auto; min-inline-size: 0; }
-    .app-subtitle, #provider-pill, #run-status-pill { display: none; }
-    .app-title { font-size: 0.9rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-subtitle, #run-status-pill { display: none; }
+    .app-title { font-size: 0.86rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .topbar-actions { flex-wrap: nowrap; flex-shrink: 0; gap: 4px; }
-    #btn-open-full-tab { display: inline-flex; min-block-size: 28px; padding: 3px 8px; font-size: 0.8rem; white-space: nowrap; }
+    #provider-pill { display: inline-flex; font-size: 0.75rem; padding: 2px 7px; max-inline-size: 118px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #btn-display-popover { padding: 3px 6px; font-size: 0.75rem; }
+    #btn-open-full-tab { display: inline-flex; min-block-size: 28px; padding: 3px 6px; font-size: 0.75rem; white-space: nowrap; }
     .app-nav { padding: 3px 4px; gap: 2px; min-block-size: 36px; }
     .app-nav-btn { min-block-size: 32px; padding: 3px 4px; font-size: 0.75rem; line-height: 1.15; }
     .app-nav-btn .ui-icon-svg, .app-nav-btn .nav-count { display: none; }
