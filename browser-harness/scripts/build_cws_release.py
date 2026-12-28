@@ -608,11 +608,11 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     htxt = must_sub(
         r'<select\b[^>]*\bid="select-provider-preset"[^>]*>[\s\S]*?</select>',
         '<select id="select-provider-preset">\n'
-        '                  <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>\n'
-        '                  <option value="step5_relay">Built-in Step-5 Demo (No Key Needed)</option>\n'
+        '                  <option value="step5_relay" selected>Built-in Step-5 AI (Ready Out of the Box · No Key)</option>\n'
+        '                  <option value="no_ai_key">Offline Only (10-Rule Quick Guide Check)</option>\n'
         '                  <option value="stepfun_step5">StepFun Step-5 (Personal Key)</option>\n'
-        '                  <option value="google_gemini">Google Gemini (Recommended)</option>\n'
-        '                  <option value="openai_api">OpenAI (GPT)</option>\n'
+        '                  <option value="google_gemini">Google Gemini (Personal Key)</option>\n'
+        '                  <option value="openai_api">OpenAI (GPT · Personal Key)</option>\n'
         '                </select>',
         htxt,
         "harness.html select-provider-preset",

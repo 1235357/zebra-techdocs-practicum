@@ -3,7 +3,7 @@
 
 export const DEFAULT_CAMPUS_MODEL = 'nvidia/Qwen3.8-Flash-Next-FP4-Local';
 export const DEFAULT_CAMPUS_BASE_URL = 'http://c3dgx0.cs.northwestern.edu:8000/v1';
-export const DEFAULT_UI_PRESET_ID = 'no_ai_key';
+export const DEFAULT_UI_PRESET_ID = 'step5_relay';
 export const PRIMARY_PROVIDER_PRESET_IDS = Object.freeze([
   'no_ai_key',
   'step5_relay',

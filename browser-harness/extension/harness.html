@@ -20,7 +20,7 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="provider-pill" class="pill pill-btn pill-ok" type="button">Local Check Ready</button>
+        <button id="provider-pill" class="pill pill-btn pill-ok" type="button">Step-5 AI Ready</button>
         <span id="run-status-pill" class="pill" hidden>Ready</span>
         <div class="display-popover-anchor">
           <button id="btn-display-popover" class="btn-sm" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="display-popover">Display ▾</button>
@@ -711,26 +711,26 @@
               <div class="field-group">
                 <label class="field-label" for="select-provider-preset">AI Provider</label>
                 <select id="select-provider-preset">
-                  <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>
-                  <option value="step5_relay">Built-in Step-5 Demo (No Key Needed)</option>
+                  <option value="step5_relay" selected>Built-in Step-5 AI (Ready Out of the Box · No Key)</option>
+                  <option value="no_ai_key">Offline Only (10-Rule Quick Guide Check)</option>
                   <option value="stepfun_step5">StepFun Step-5 (Personal Key)</option>
-                  <option value="google_gemini">Google Gemini (Recommended)</option>
-                  <option value="openai_api">OpenAI (GPT)</option>
+                  <option value="google_gemini">Google Gemini (Personal Key)</option>
+                  <option value="openai_api">OpenAI (GPT · Personal Key)</option>
                   <option value="academic_custom">Academic / Custom Server (Configured Below)</option>
                 </select>
               </div>
 
               <div class="btn-row">
-                <button id="btn-activate-step5-demo" class="btn-sm btn-ok" type="button">⚡ Use Built-in Step-5 AI (No Key Needed)</button>
+                <button id="btn-activate-step5-demo" class="btn-sm btn-ok" type="button">⚡ Test Built-in Step-5 AI (No Key Needed)</button>
               </div>
 
               <p class="muted settings-local-note">
-                Runs locally in your browser ($0/month hosting). Built-in Step-5 Demo calls our rate-limited Vercel relay with zero API key stored in the extension; personal Gemini, OpenAI, or StepFun keys stay in temporary browser memory only.
+                Ready out of the box with Built-in Step-5 AI (calls our encrypted rate-limited Vercel relay; zero API key stored in this extension). Or switch to Offline Only ($0) or your own Gemini / OpenAI / StepFun key (RAM-only).
               </p>
 
               <div class="field-group">
-                <label class="field-label" for="input-api-key">API Key (Stored in Browser Memory Only)</label>
-                <input id="input-api-key" type="password" placeholder="Optional; Gemini or OpenAI key">
+                <label class="field-label" for="input-api-key">Optional Personal API Key (Browser Memory Only)</label>
+                <input id="input-api-key" type="password" placeholder="Not needed for Built-in Step-5; optional for Gemini/OpenAI">
               </div>
 
               <div class="btn-row">
@@ -738,7 +738,7 @@
                 <button id="btn-probe-provider" type="button">Test Connection</button>
               </div>
 
-              <div id="provider-alert" class="alert-box alert-ok">Offline Quick Guide Check is ready ($0/month). Choose Google Gemini or OpenAI above to run full AI audits.</div>
+              <div id="provider-alert" class="alert-box alert-ok">Built-in Step-5 AI is active and ready out of the box (zero API key needed). Offline 10-rule checks and Instant Local Swarm also run locally at $0.</div>
 
               <details id="details-custom-endpoint" class="advanced-details">
                 <summary>Academic / Custom Server URL</summary>

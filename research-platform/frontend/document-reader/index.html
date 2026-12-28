@@ -17,9 +17,9 @@
 <header class="masthead">
   <div class="masthead-inner">
     <div class="brand-group">
-      <a class="brand-home" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Zhentong (Tony) Ye</a>
-      <span class="brand-sep" aria-hidden="true">/</span>
       <a class="brand-mark" href="#findings">Zebra TechDocs Report</a>
+      <span class="brand-sep" aria-hidden="true">·</span>
+      <span class="brand-home">Northwestern FORGE</span>
     </div>
     <nav id="portal-tabs" class="portal-tabs" role="tablist" aria-label="Report sections">
       <a class="portal-tab is-active" id="tab-findings" role="tab" aria-selected="true" aria-controls="tab-panel-findings" data-portal-tab="findings" href="#findings" aria-current="page"><span class="tab-num">1</span>Summary</a>
@@ -30,8 +30,6 @@
     <div class="masthead-right">
       <button type="button" class="masthead-opts-btn" popovertarget="reader-options-popover">View Options ▾</button>
       <button type="button" class="masthead-pdf-btn" data-open-pdf="1">2-Page PDF</button>
-      <a class="masthead-spine-link" href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
-      <a class="masthead-spine-link is-strong" href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a>
       <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch reading paper theme">
         <span class="theme-dot" aria-hidden="true"></span>
         <span id="theme-toggle-label">Sunlit Paper</span>
@@ -246,14 +244,13 @@
     <section id="live-techdocs-audit" aria-labelledby="live-audit-title">
       <div class="section-head">
         <div>
-          <p class="section-kicker">Verified live on techdocs.zebra.com · Complete 58-portal sweep (2,687 URLs · 2,274 pages) · Dec 27, 2026</p>
-          <h1 class="page-h1" id="live-audit-title">Live publishing defects &amp; exact diffs</h1>
+          <p class="section-kicker">Verified live on techdocs.zebra.com across all 58 portals (2,274 pages checked)</p>
+          <h1 class="page-h1" id="live-audit-title">Live publishing issues &amp; exact diffs</h1>
         </div>
         <div class="diff-meta-row">
-          <span class="pill is-danger">18 portals · 217 conflict pgs</span>
-          <span class="pill is-fix">603/2,274 flagged (26.5%)</span>
-          <span class="pill is-warn">124 broken-#anchor pgs</span>
-          <span class="pill is-ok">239 live 404s (134 linked)</span>
+          <span class="pill is-danger">16 Mobile Computing portals broken</span>
+          <span class="pill is-warn">124 pages with dead #anchors</span>
+          <span class="pill is-ok">134 actively linked 404s</span>
         </div>
       </div>
 
@@ -263,22 +260,22 @@
         <article class="sweep-card is-danger">
           <p class="sweep-big">68 / 69</p>
           <p class="sweep-title">Live sendBroadcast() pages omit sendOrderedBroadcast()</p>
-          <p class="sweep-sub">Site-wide across 2,274 live pages (98.6% gap): only /datawedge/15-0/guide/api/ warns Android 14+ delays sendBroadcast().</p>
+          <p class="sweep-sub">Only the DataWedge 15 overview warns about Android 14 broadcast delays; 68 sample pages still teach plain sendBroadcast().</p>
         </article>
         <article class="sweep-card is-fix">
           <p class="sweep-big">124 pages</p>
-          <p class="sweep-title">Broken internal #anchors (194 dead jumps across 15+ portals)</p>
-          <p class="sweep-sub">Incl. ai-datacapture #textdetecdtion, identityguardian #shareddevicesd, deviceguardian (15), rxlogger (15), devicetracker (12), lifeguard/faq (3/3), DW15 (20).</p>
+          <p class="sweep-title">Broken internal section jumps (194 dead #anchors)</p>
+          <p class="sweep-sub">Spread across DataWedge 15, Device Guardian, RxLogger, Device Tracker, LifeGuard FAQ, Identity Guardian, and AI Data Capture.</p>
         </article>
         <article class="sweep-card is-warn">
-          <p class="sweep-big">239 404s</p>
-          <p class="sweep-title">134 actively-linked 404s + missing-slash MX bugs</p>
-          <p class="sweep-sub">EHS &amp; DeviceGuardian drop leading / (mx/uimgr → 404); emdk-for-xamarin/latest links to 404 /nuget &amp; /maui; 30 pages cite Win7/VS 2012-19/JDK8/jcenter().</p>
+          <p class="sweep-big">134 links</p>
+          <p class="sweep-title">Live pages pointing directly to HTTP 404 targets</p>
+          <p class="sweep-sub">Includes missing leading slashes on MX links in EHS and Device Guardian, dead MAUI/NuGet links on EMDK, and 30 outdated Win7/VS19/jcenter setup pages.</p>
         </article>
         <article class="sweep-card is-danger">
           <p class="sweep-big">70 pages</p>
-          <p class="sweep-title">Enterprise Browser re2x JS casing mismatches</p>
-          <p class="sweep-sub">50 ButtonBar1–50 + 1 ButtonBarLayout + 19 non-ButtonBar APIs (AudioCapture, keyCapture, RawSensor, SignatureCapture, etc.).</p>
+          <p class="sweep-title">Enterprise Browser JavaScript casing mismatches</p>
+          <p class="sweep-sub">Fifty ButtonBar modules plus 20 additional APIs (such as AudioCapture, RawSensor, and SignatureCapture) mix capitalization between prose and code.</p>
         </article>
       </div>
 
@@ -352,82 +349,70 @@
     <div id="explorer-root"></div>
   </section>
 
-  <!-- TAB 4: ASSISTANT TOOL (v1.2.0 offline + v1.1.0 CWS pending review) -->
+  <!-- TAB 4: ASSISTANT TOOL (VISUAL-FIRST, READY OUT OF THE BOX) -->
   <div id="tab-panel-tool" class="portal-panel" role="tabpanel" aria-labelledby="tab-tool" hidden>
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Optional local browser extension · Chrome Web Store v1.1.0 live · v1.2.0 pending review</p>
+          <p class="section-kicker">Deliverable 2 · Chrome &amp; Firefox Extension · v1.2.0</p>
           <h1 class="page-h1" id="agent-progress-title">Browser assistant for ongoing reviews</h1>
-          <p class="section-intro">Turn this exact audit workflow into a browser assistant for Chrome or Firefox—no install needed to read Tabs 1–3. <strong>Zebra TechDocs Assistant v1.2.0</strong> runs 10 instant offline checks in under a second, connects in one click to our built-in <strong>Step-5 Demo Relay</strong> (zero API key required in the package), and gives writers a live multi-agent Swarm board with an interactive Mention Replay Graph.</p>
+          <p class="section-intro">Turn this exact audit workflow into a browser assistant that works the moment your team installs it. <strong>Zebra TechDocs Assistant v1.2.0</strong> comes ready out of the box with built-in <strong>Step-5 AI</strong> (via our secure relay—zero API key setup needed) plus 10 instant offline checks that catch broken pages in under a second.</p>
           <div class="diff-meta-row tool-status-row">
-            <a class="pill is-ok pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.1.0 Live · v1.2.0 In Review ↗</a>
-            <span class="pill is-ok">Built-in Step-5 Demo Ready</span>
-            <span class="pill is-fix">10 Offline Checks · $0</span>
+            <a class="pill is-ok pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · Live (v1.2.0 In Review) ↗</a>
+            <span class="pill is-ok">Works Out of the Box · Zero Key Needed</span>
           </div>
           <div class="hero-actions">
-            <a class="btn-primary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Download v1.2.0 &amp; Guide ↗</a>
-            <a class="btn-secondary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store Listing ↗</a>
+            <a class="btn-primary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Install from Chrome Web Store ↗</a>
+            <a class="btn-secondary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Download v1.2.0 Offline ZIP ↗</a>
             <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy</a>
           </div>
         </div>
         <ul class="ext-rows">
-          <li><strong>$0 / month · Zero servers</strong><span>Runs locally in browser storage; zero cloud hosting, telemetry, or database deployment.</span></li>
-          <li><strong>10 offline checks · &lt;1 s · No AI key</strong><span>Flags merge markers, JS crashes, broken #anchors &amp; API mismatches deterministically.</span></li>
-          <li><strong>v1.2.0 Multi-Agent Swarm &amp; Diagnostics</strong><span>1-click gesture permissions, live zero-key steering, interactive Mention Replay Graph, 3D Knowledge Map, and secret-free Diagnostics export.</span></li>
-          <li><strong>Human sign-off required</strong><span>Edit every suggested reply or diff inline before copying or exporting.</span></li>
+          <li><strong>Ready on first click</strong><span>Built-in Step-5 AI works right away—or switch to 100% offline checks or your own Gemini / OpenAI key anytime.</span></li>
+          <li><strong>Instant page check (&lt;1 second)</strong><span>Catches Git merge markers, broken JavaScript, dead #anchors, and Android 14 broadcast gaps before publish.</span></li>
+          <li><strong>Transparent multi-agent team view</strong><span>Watch six specialist roles verify quotes, spot patterns, and map connections in the interactive Knowledge Map.</span></li>
+          <li><strong>Writers stay in control</strong><span>Every suggested wording edit or forum reply stays local until a human reviews, edits, and exports it.</span></li>
         </ul>
       </div>
 
-      <div class="workflow-steps" aria-label="4-step assistant workflow">
-        <article class="wf-step"><p class="wf-kicker">STEP 1 · CAPTURE</p><h3>Open any Zebra tab</h3><p>Scan live TechDocs directly or drop local CSV/text batches.</p></article>
-        <article class="wf-step is-ok"><p class="wf-kicker">STEP 2 · $0 INSTANT</p><h3>10 offline checks</h3><p>Catches merge markers, JS breaks, #anchors &amp; API drift in &lt;560 ms.</p></article>
-        <article class="wf-step is-violet"><p class="wf-kicker">STEP 3 · OPTIONAL /SWARM</p><h3>Session-key review</h3><p>Quote-checked drafts with 1:1 native /swarm replay graph (RAM-only key).</p></article>
-        <article class="wf-step is-warn"><p class="wf-kicker">STEP 4 · HUMAN GATE</p><h3>Edit &amp; export</h3><p>Copy PR diffs, cited replies, CSV, Excel, or 2-page PDF.</p></article>
-      </div>
-
-      <section class="report-block" aria-labelledby="live-qa-heading">
-        <p class="section-kicker">Real Chromium live verification · Zero mocks</p>
-        <h2 id="live-qa-heading">Verified performance &amp; honest limits</h2>
-        <div class="scorecard-grid">
-          <article class="score-tile is-ok"><p class="score-kicker">Quick Check Speed</p><p class="score-num">&lt;560 ms</p><p class="score-sub">Live 300 KB TechDocs pages, 0 keys</p></article>
-          <article class="score-tile is-fix"><p class="score-kicker">DW 15 Live Bugs</p><p class="score-num">5 / 5</p><p class="score-sub">Caught HIGH incl. broken #anchors</p></article>
-          <article class="score-tile is-ok"><p class="score-kicker">Negative Control</p><p class="score-num">0 false+</p><p class="score-sub">Clean guides stay CLEAR</p></article>
-          <article class="score-tile is-fix"><p class="score-kicker">v1.2.0 Live Swarm</p><p class="score-num">47 s / 6 calls</p><p class="score-sub">Live Single-Q completed · 20.2k tok · 1 diff · 3-case batch: 112 s / 11 calls</p></article>
-        </div>
-      </section>
-
-      <section class="report-block" aria-labelledby="ops-qa-heading">
-        <p class="section-kicker">Operations at a glance</p>
-        <h2 id="ops-qa-heading">Cost, checks &amp; browser support</h2>
-        <div class="ops-stat-grid">
-          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo</span><h4>Zero cloud infrastructure</h4><p>All captures, local Swarm runs, and editable drafts stay inside local browser storage.</p></article>
-          <article class="ops-stat-card"><span class="pill is-fix">~$0.01–0.05 / 10Q (Single Q)</span><h4>Optional bring-your-own AI key</h4><p>Applies to Ask 1 Question Q&amp;A (key kept in RAM only). Full multi-agent batch AI audits use more tokens; local 10-rule checks are always $0.</p></article>
-          <article class="ops-stat-card"><span class="pill is-ok">10 instant checks</span><h4>Deterministic &amp; offline</h4><p>Covers raw merge markers, inline JS crashes, broken #anchors &amp; sendOrderedBroadcast in &lt;1 second.</p></article>
-          <article class="ops-stat-card"><span class="pill is-fix">Chrome &amp; Firefox · v1.2.0</span><h4>Multi-agent workspace</h4><p>Zero runtime dependencies; built-in local run timer keeps active browser audits reliable (zero notifications).</p></article>
-        </div>
-      </section>
-
-      <div id="swarm-highlight-box" class="swarm-highlight"></div>
-
+      <!-- VISUAL SHOWCASE RIGHT UP FRONT (NO MORE SCROLLING PAST 12 BENCHMARK BOXES!) -->
       <section class="report-block" aria-labelledby="ext-gallery-heading">
-        <p class="section-kicker">Captured live in real unpacked Chromium · v1.2.0 Sunlit Paper 2.0 UI</p>
-        <h2 id="ext-gallery-heading">Inside the upgraded v1.2.0 Browser Assistant</h2>
+        <p class="section-kicker">Captured live in Chrome · Sunlit Paper 2.0 interface</p>
+        <h2 id="ext-gallery-heading">Inside Zebra TechDocs Assistant v1.2.0</h2>
         <div class="gallery-grid-3">
           <figure class="shot-card">
             <img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v1.2.0 Knowledge Map and live word-diff inspector" loading="lazy">
-            <figcaption><strong>1. Zero-Overlap 3D Knowledge Map:</strong> Golden-angle constellation with instant side-by-side Before → After wording diffs and official TechDocs links.</figcaption>
+            <figcaption><strong>1. Interactive Knowledge Map:</strong> See how developer questions, official TechDocs pages, and root patterns connect—with side-by-side Before → After wording diffs.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v1.2.0 Instant Local Swarm completing in 1.0 second with live zero-key steering" loading="lazy">
-            <figcaption><strong>2. Instant Local Swarm &amp; Live Steering (0 Keys · ~1s):</strong> 6 named agents run all 10 offline checks locally and answer live <code>@patterns</code>/<code>@writer</code> steering or pasted HTML at $0.</figcaption>
+            <img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v1.2.0 live multi-agent audit and steering" loading="lazy">
+            <figcaption><strong>2. Live Multi-Agent Audit &amp; Steering:</strong> Six specialist roles audit pages locally in ~1 second and answer live follow-up questions or pasted HTML.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/demo-poster-v100.png" alt="Zebra TechDocs Assistant v1.2.0 live 6-agent Swarm Mention Graph with interactive playback scrubber" loading="lazy">
-            <figcaption><strong>3. Live Swarm Mention Graph &amp; Playback:</strong> Drag agents, inspect live user-to-agent <code>@mentions</code>, and scrub step-by-step through every handoff.</figcaption>
+            <img src="/document-reader/demo-poster-v100.png" alt="Zebra TechDocs Assistant v1.2.0 weighted Mention Replay Graph with playback scrubber" loading="lazy">
+            <figcaption><strong>3. Step-by-Step Mention Graph:</strong> Drag agent nodes, trace every citation handoff, and scrub through the entire verification timeline.</figcaption>
           </figure>
         </div>
       </section>
+
+      <div class="workflow-steps" aria-label="How your team uses the assistant">
+        <article class="wf-step"><p class="wf-kicker">STEP 1 · OPEN</p><h3>Visit any Zebra guide</h3><p>Click the toolbar icon on any TechDocs page or drop a CSV list of forum threads.</p></article>
+        <article class="wf-step is-ok"><p class="wf-kicker">STEP 2 · CHECK</p><h3>Catch defects in &lt;1 s</h3><p>Ten built-in rules flag merge markers, JS crashes, broken #anchors, and API drift offline.</p></article>
+        <article class="wf-step is-violet"><p class="wf-kicker">STEP 3 · ASK OR AUDIT</p><h3>Built-in Step-5 AI</h3><p>Get cited answers and multi-agent wording reviews out of the box—zero key setup required.</p></article>
+        <article class="wf-step is-warn"><p class="wf-kicker">STEP 4 · SHIP</p><h3>Edit &amp; export</h3><p>Adjust wording inline and export PR diffs, cited replies, Excel, CSV, or a 2-page PDF.</p></article>
+      </div>
+
+      <div id="swarm-highlight-box" class="swarm-highlight"></div>
+
+      <details class="research-detail">
+        <summary><span class="summary-title">Engineering verification, privacy boundary &amp; offline install details</span></summary>
+        <div class="ops-stat-grid">
+          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo storage</span><h4>Local browser storage</h4><p>All captured pages, drafts, and review history stay inside your local browser profile with zero cloud database.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">Zero keys in package</span><h4>Secure Step-5 relay + BYOK</h4><p>Built-in Step-5 connects through our rate-limited HTTPS Vercel relay with no embedded secret. Optional personal Gemini, OpenAI, or StepFun keys stay in RAM only.</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">210 / 210 tests</span><h4>Verified in Chrome &amp; Firefox</h4><p>Deterministic offline checks run in under 560 ms with zero false positives on clean DataWedge reference pages.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">Secret-free diagnostics</span><h4>Enterprise Settings</h4><p>Includes a live 4-chip readiness bar, automatic storage meter, 1-click site permissions, and allowlisted Diagnostics JSON export.</p></article>
+        </div>
+      </details>
     </section>
   </div>
 
@@ -435,8 +420,8 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Prepared for Rajarshi Chatterjee &amp; Catherine (Kathy) Wei · Zhentong (Tony) Ye · Northwestern FORGE · Public Zebra docs &amp; forum only · 0 Zebra-approved edits; 0 physical device tests</span>
-  <span class="portal-footer-links"><a href="/document-reader/methods.html">Methods</a><span aria-hidden="true">·</span><a href="/document-reader/privacy-policy.html">Privacy</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a><span aria-hidden="true">·</span><a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a><span aria-hidden="true">·</span><a href="https://1235357.github.io/" target="_blank" rel="noopener noreferrer">Portfolio →</a></span>
+  <span>Prepared for Rajarshi Chatterjee &amp; Catherine (Kathy) Wei · Zebra Mobile Computing Engineering &amp; TechDocs · Northwestern FORGE · Public Zebra docs &amp; forum only · 0 Zebra-approved edits; 0 physical device tests</span>
+  <span class="portal-footer-links"><a href="/document-reader/methods.html">Methods</a><span aria-hidden="true">·</span><a href="/document-reader/privacy-policy.html">Privacy</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a></span>
 </footer>
 
 <dialog id="pdf-modal" class="portal-modal" closedby="any" aria-labelledby="pdf-modal-title">

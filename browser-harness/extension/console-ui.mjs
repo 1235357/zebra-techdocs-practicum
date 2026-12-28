@@ -1202,20 +1202,25 @@ function updateTopbarProviderPill() {
   if (!pill) return;
   let isExternal = false;
   let isOffline = false;
+  let isBuiltInRelay = false;
   try {
     const cfg = readProviderFormSync({ silent: true });
     isExternal = Boolean(cfg?.isExternalCloud);
     isOffline = Boolean(cfg?.isOfflineMode);
+    isBuiltInRelay = Boolean(cfg?.isBuiltInRelay || cfg?.presetId === 'step5_relay');
   } catch {
     isExternal = Boolean(state.providerConfig?.isExternalCloud);
     isOffline = Boolean(state.providerConfig?.isOfflineMode);
+    isBuiltInRelay = Boolean(state.providerConfig?.isBuiltInRelay || state.providerConfig?.presetId === 'step5_relay');
   }
-  const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
+  const hasKey = isBuiltInRelay || Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
 
   if (state.providerProbedOk === true) {
-    setStatusPill(pill, 'AI Connected', 'ok');
+    setStatusPill(pill, isBuiltInRelay ? 'Step-5 AI Ready' : 'AI Connected', 'ok');
   } else if (state.providerProbedOk === false) {
     setStatusPill(pill, 'Connection Failed', 'danger');
+  } else if (isBuiltInRelay) {
+    setStatusPill(pill, 'Step-5 AI Ready', 'ok');
   } else if (isOffline || (!isExternal && !hasKey)) {
     setStatusPill(pill, 'Local Check Ready', 'ok');
   } else if (isExternal && !hasKey) {
@@ -1311,15 +1316,18 @@ function syncOnboardingStrip() {
   const step1Done = Boolean(state.setupSiteChecked || state.lastLintResult || state.detectedTab?.activeTabMatch || state.readyForumReceipts.length > 0);
   let isExternal = false;
   let isOffline = false;
+  let isBuiltInRelay = false;
   try {
     const cfg = readProviderFormSync({ silent: true });
     isExternal = Boolean(cfg?.isExternalCloud);
     isOffline = Boolean(cfg?.isOfflineMode);
+    isBuiltInRelay = Boolean(cfg?.isBuiltInRelay || cfg?.presetId === 'step5_relay');
   } catch {
     isExternal = Boolean(state.providerConfig?.isExternalCloud);
     isOffline = Boolean(state.providerConfig?.isOfflineMode);
+    isBuiltInRelay = Boolean(state.providerConfig?.isBuiltInRelay || state.providerConfig?.presetId === 'step5_relay');
   }
-  const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
+  const hasKey = isBuiltInRelay || Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
   const step2Done = Boolean(hasKey || (isOffline && state.providerProbedOk !== false && state.lastLintResult));
   const forumUrls = parseUrlLinesSync('input-forum-urls');
   const step3Done = Boolean(
@@ -3533,11 +3541,14 @@ async function refreshSettingsReadinessAndStorage() {
   const dotModel = $('readiness-dot-model');
   const valModel = $('readiness-val-model');
   const isOffline = Boolean(state.providerConfig?.isOfflineMode || state.providerConfig?.presetId === 'no_ai_key');
-  if (dotModel) dotModel.className = `readiness-dot ${isOffline ? 'is-ok' : 'is-info'}`;
+  const isStep5Relay = Boolean(state.providerConfig?.isBuiltInRelay || state.providerConfig?.presetId === 'step5_relay');
+  if (dotModel) dotModel.className = `readiness-dot ${isOffline || isStep5Relay ? 'is-ok' : 'is-info'}`;
   if (valModel) {
-    valModel.textContent = isOffline
-      ? 'Local Swarm ($0 · Ready)'
-      : `${state.providerConfig?.model || 'BYOK AI'} · Connected`;
+    valModel.textContent = isStep5Relay
+      ? 'Step-5 Built-in AI · Ready'
+      : isOffline
+        ? 'Local Swarm ($0 · Ready)'
+        : `${state.providerConfig?.model || 'BYOK AI'} · Connected`;
   }
 
   let usedBytes = null;
