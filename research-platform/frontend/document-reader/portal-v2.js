@@ -431,24 +431,24 @@
     var host = document.getElementById('pdf-modal-summary');
     if (!host) return;
     host.replaceChildren(
-      el('p', { className: 'pdf-preview-kicker', text: 'Quick 2-page summary preview — use Open in new tab or Download PDF above for the full vector PDF.' }),
+      el('p', { className: 'pdf-preview-kicker', text: 'Quick preview of the 2-page PDF brief — use Open in new tab or Download PDF above for the full printable copy.' }),
       el('div', { className: 'pdf-preview-grid' },
         el('article', { className: 'pdf-preview-card' },
-          el('span', { className: 'pill is-danger', text: 'Page 1 · Executive Summary' }),
-          el('h4', { text: 'Fix the pattern, not fifty threads.' }),
+          el('span', { className: 'pill is-danger', text: 'Page 1 · What We Found' }),
+          el('h4', { text: 'Fix the shared pattern, not fifty threads.' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: '58-portal site-wide live sweep (2,687 URLs · 2,274 pages linted; 603/2,274 = 26.5% flagged): 18 infected portals (newly catching /datawedge root, /lifeguard, /link-os, /zds & 33 DCS pages), 217 conflict pages, 5,377 markers, 103 mxJSON JS crashes & 28 <head> breaks.' }),
-            el('li', { text: '68/69 live sendBroadcast() pages (98.6%) omit sendOrderedBroadcast(); 124 broken-#anchor pages (194 jumps); 239 live 404s (134 actively linked incl. missing-slash /mx/ & MAUI 404s); 70 EB re2x casing bugs; 30 EOL prereq pages.' }),
-            el('li', { text: 'Full 2,935-thread Zebra Developer Forum census: 1,439 individually screened (905 confirmed MC SW + 501 verified out-of-scope + 33 RFID controls); 586/905 (64.8%) omit OS/SDK; 80–100% vocabulary selection bias.' })
+            el('li', { text: '16 Mobile Computing portals ship broken live pages (182 pages, including all 103 inline mxJSON JavaScript crashes); two adjacent-org portals bring the site-wide total to 18 portals and 217 pages.' }),
+            el('li', { text: 'AI tools hit four roadblocks right away: llms.txt returns 404, robots.txt still points to staging, sitemap.xml covers only 4 of 58 portals, and 124 pages contain 194 dead internal #anchor links.' }),
+            el('li', { text: 'Across 905 confirmed Mobile Computing forum threads (1,439 screened of 2,935), 64.8% leave out device, OS, or SDK—and the live forum has just 62 accepted solutions across 6,000+ posts.' })
           )
         ),
         el('article', { className: 'pdf-preview-card' },
-          el('span', { className: 'pill is-ok', text: 'Page 2 · Fixes & Monday Plan' }),
-          el('h4', { text: '7 patterns, exact owners & zero new platform' }),
+          el('span', { className: 'pill is-ok', text: 'Page 2 · Three Practical Fixes' }),
+          el('h4', { text: 'Six root patterns, clear owners, zero new platform' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: 'Core 54 deep diffs: 31 suggested doc edits + 1 audit note fix (kept separate), 14 clear guides untouched, 8 needing logs/eng check; 58 clean Pass-2 cited replies ready (39 curated + 19 AI, 0 WinCE).' }),
-            el('li', { text: 'Cross-ecosystem developer signals: 149 Flutter/RN/Cordova/PWA threads, 92 Android 11–15 restriction threads, 52 Xamarin→MAUI migration threads, 74 kiosk/reboot threads & live Dec 16 DW 15.0.109 PS30J gap.' }),
-            el('li', { text: 'Optional Browser Assistant v1.2.0 (CWS v1.1.0 pending review): 10 instant offline checks in <560 ms (603/2,274 live pages caught in 10.7s), 1:1 native /swarm replay graph, $0/mo.' })
+            el('li', { text: 'One pre-publish CI gate clears all 16 Mobile Computing portals permanently; updating shared templates aligns 68/69 DataWedge sendBroadcast() pages with Android 14’s sendOrderedBroadcast().' }),
+            el('li', { text: 'Guided 3-field forum intake plus a symptom-to-tool map (Scan Key → KeyMappingMgr, Serial/MAC → OEMinfo) bridges the 80–100% vocabulary gap—paired with 58 verified cited replies.' }),
+            el('li', { text: 'Zebra TechDocs Assistant v1.2.0 automates the entire workflow locally ($0/mo): 10 offline checks in under a second, Built-in Step-5 Demo relay (zero key in package), and a live multi-agent Swarm board.' })
           )
         )
       )
@@ -463,6 +463,7 @@
     var pdfClose = document.getElementById('pdf-modal-close');
     var lastTrigger = null;
     var showingSummary = false;
+    var supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && ('closedBy' in HTMLDialogElement.prototype);
 
     function setPdfMode(useSummary) {
       showingSummary = !!useSummary;
@@ -493,14 +494,18 @@
     if (pdfClose && pdfDialog) {
       pdfClose.addEventListener('click', function () { pdfDialog.close(); });
       pdfDialog.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus(); });
-      pdfDialog.addEventListener('click', function (ev) { if (ev.target === pdfDialog) pdfDialog.close(); });
+      if (!supportsClosedBy) {
+        pdfDialog.addEventListener('click', function (ev) { if (ev.target === pdfDialog) pdfDialog.close(); });
+      }
     }
 
     var lbDialog = document.getElementById('lightbox-modal');
     var lbClose = document.getElementById('lightbox-close');
     if (lbClose && lbDialog) {
       lbClose.addEventListener('click', function () { lbDialog.close(); });
-      lbDialog.addEventListener('click', function (ev) { if (ev.target === lbDialog) lbDialog.close(); });
+      if (!supportsClosedBy) {
+        lbDialog.addEventListener('click', function (ev) { if (ev.target === lbDialog) lbDialog.close(); });
+      }
     }
   }
 
@@ -578,16 +583,18 @@
     var mTitle = document.getElementById('metric-portals-title');
     var mDesc = document.getElementById('metric-portals-desc');
     var pSub = document.getElementById('portal-chart-sub');
+    var deepDet = document.getElementById('deep-visuals-disclosure');
+    if (deepDet) deepDet.open = portalPrefs.depth === 'full';
     if (portalPrefs.scope === 'all') {
       if (mNum) mNum.textContent = '18';
-      if (mTitle) mTitle.textContent = 'broken live portals across all 58 swept';
-      if (mDesc) mDesc.textContent = '217 pages · 103 JS crashes · 603/2,274 pages flagged (26.5%)';
-      if (pSub) pSub.textContent = 'Bar length = affected pages · All 18 infected portals across 58 crawled (+2 other Zebra orgs: Scanners/RFID & Printers)';
+      if (mTitle) mTitle.textContent = 'broken portals across all 58 swept';
+      if (mDesc) mDesc.textContent = '217 live pages (103 JavaScript crashes); 603 of 2,274 pages flagged across Zebra.';
+      if (pSub) pSub.textContent = 'Bar length shows affected pages across all 18 infected portals (+2 other-org portals: Scanners/RFID & Printers). Click any bar to inspect.';
     } else {
       if (mNum) mNum.textContent = '16';
-      if (mTitle) mTitle.textContent = 'Mobile Computer portals broken live';
-      if (mDesc) mDesc.textContent = '182 pages · all 103 JS crashes · +2 other-org portals (18 total)';
-      if (pSub) pSub.textContent = 'Bar length = affected pages · Mobile Computers & Tablets team scope (16 infected + 4 clean controls)';
+      if (mTitle) mTitle.textContent = 'Mobile Computer portals ship broken pages';
+      if (mDesc) mDesc.textContent = '182 live pages (including all 103 JavaScript crashes); two other-org portals sit outside your team.';
+      if (pSub) pSub.textContent = 'Bar length shows affected pages across Mobile Computers & Tablets (16 infected portals plus 4 clean controls). Click any bar to inspect.';
     }
     renderPortalHealthBars();
   }
@@ -636,67 +643,96 @@
     );
   }
 
+  function initEvidenceStageTabs() {
+    var tabBar = document.getElementById('evidence-stage-tabs');
+    if (!tabBar) return;
+    var btns = Array.prototype.slice.call(tabBar.querySelectorAll('[data-ev-pane]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-ev-panel]'));
+    function activate(key) {
+      btns.forEach(function (b) {
+        var on = b.getAttribute('data-ev-pane') === key;
+        b.setAttribute('aria-selected', String(on));
+      });
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute('data-ev-panel') !== key;
+      });
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        activate(b.getAttribute('data-ev-pane'));
+      });
+    });
+    var skyDet = document.getElementById('sky-disclosure');
+    if (skyDet) {
+      skyDet.addEventListener('toggle', function () {
+        if (skyDet.open && universeApi && universeApi.resize) {
+          setTimeout(function () { universeApi.resize(); }, 40);
+        }
+      });
+    }
+  }
+
   function renderStoryWalkthrough() {
     var mount = document.getElementById('story-walkthrough-mount');
     if (!mount) return;
     var stories = [
       {
         tone: 'is-danger',
-        kicker: 'Story 1 · Broken Live Page',
+        kicker: 'Example 1 · Broken live page',
         shortTitle: 'StageNow File Upload & JS Crash',
-        askShort: '“Copy a file from Zebra device to FTP in StageNow?”',
-        failShort: 'Target URI says “source file” + 45 JS crashes',
-        pattern: 'Publish Collision + Field Rule Conflict',
-        outcomeShort: '1 CI merge gate + 1 Target URI sentence fix',
-        beforeLabel: 'What TechDocs ships today (live)',
-        beforeText: 'Target URI input rule says: “String containing the URI of the source file.” Meanwhile, live StageNow pages contain raw git merge markers crashing SmartDocs tables.',
-        afterLabel: 'After 1 CI gate + 1 wording fix',
-        afterText: 'Target URI clearly states: “Destination URI on the remote server (use Source Path & File Spec for the on-device file).” Pre-publish CI blocks all merge markers.',
+        askShort: '“How do I copy a file from a Zebra device to FTP in StageNow?”',
+        failShort: 'Target URI says “source file” while 45 pages crash JS',
+        pattern: 'Broken publish + conflicting field rule',
+        outcomeShort: 'One publish gate + one sentence fix',
+        beforeLabel: 'What a developer hits today',
+        beforeText: 'The Target URI rule says “String containing the URI of the source file,” contradicting the upload direction. Worse, 45 live StageNow pages ship raw Git conflict markers that break the interactive table script.',
+        afterLabel: 'What fixes it',
+        afterText: 'Clarify Target URI to “Destination URI on the remote server (use Source Path & File Spec for the on-device file)” and block raw Git conflict markers in CI before deploy.',
         url: 'https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri',
         linkText: 'Inspect live StageNow page ↗'
       },
       {
         tone: 'is-fix',
-        kicker: 'Story 2 · Sample Contradicts Spec',
+        kicker: 'Example 2 · Sample contradicts spec',
         shortTitle: 'DataWedge 15 Intent Delay (Android 14)',
-        askShort: '“Why are DataWedge intents delayed on Android 14?”',
-        failShort: '68 of 69 live pages still copy sendBroadcast()',
-        pattern: 'API Spec vs. Copy-Paste Sample Drift',
-        outcomeShort: '1 shared template + fix 124 #anchor pages',
-        beforeLabel: 'What developers & AI copy today',
-        beforeText: 'sendBroadcast(dwIntent) copied verbatim from 68 live sample pages; 16 of 41 DataWedge 15 API links also jump to missing #examplecode anchors.',
-        afterLabel: 'After shared template update',
-        afterText: 'Samples use sendOrderedBroadcast(dwIntent, null) with a 3-line RESULT_INFO verification check so both humans and AI assistants copy working Android 14+ code.',
+        askShort: '“Why are my DataWedge intents delayed on Android 14?”',
+        failShort: '68 of 69 live pages still show plain sendBroadcast()',
+        pattern: 'Outdated copy-paste code samples',
+        outcomeShort: 'Update shared template + fix dead #anchors',
+        beforeLabel: 'What developers and AI copy today',
+        beforeText: 'Across 69 live pages calling sendBroadcast(), 68 never mention sendOrderedBroadcast()—even though DataWedge 15 warns about Android 14 delays. Sixteen of 41 API pages also link to a missing #example anchor.',
+        afterLabel: 'What fixes it',
+        afterText: 'Switch the shared code template to sendOrderedBroadcast(dwIntent, null), add a short RESULT_INFO check, and repair the broken #examplecode links in CI.',
         url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/',
         linkText: 'Inspect live DataWedge 15 API ↗'
       },
       {
         tone: 'is-warn',
-        kicker: 'Story 3 · Vocabulary Blind Spot',
-        shortTitle: '“Get Device Serial Number” (80% Miss OEMinfo)',
-        askShort: '“How do I read device Serial / MAC on Android 11+?”',
+        kicker: 'Example 3 · Vocabulary mismatch',
+        shortTitle: '“Read Device Serial Number” (80% miss OEMinfo)',
+        askShort: '“How do I read the serial number or MAC on Android 11+?”',
         failShort: '80% never search OEMinfo; 100% miss KeyMappingMgr',
-        pattern: 'Symptom Words vs. Zebra Tool Name Gap',
-        outcomeShort: 'Symptom → Tool map + Intent bridge guide',
-        beforeLabel: 'Why search & AI miss the right guide',
-        beforeText: 'Developers search “get serial number Android 13” or “yellow scan button keycode” — landing on generic Android restrictions instead of Zebra’s OEMinfo/StageNow guide.',
-        afterLabel: 'Symptom-first entry hub + cited reply',
-        afterText: 'Plain-English task index maps “Read Serial/IMEI/MAC” → OEMinfo + StageNow AccessMgr signature grant in 1 click, cutting repeat forum tickets with zero API changes.',
+        pattern: 'Everyday words vs. Zebra tool names',
+        outcomeShort: 'Plain-English task index + cited reply',
+        beforeLabel: 'Why search and AI miss the right page',
+        beforeText: 'Developers search “get serial number Android 13” or “remap yellow scan button.” Because they don’t know Zebra calls those OEMinfo and KeyMappingMgr, they land on generic Android restriction errors.',
+        afterLabel: 'What fixes it',
+        afterText: 'Add a short symptom-first task directory mapping everyday tasks straight to OEMinfo + AccessMgr and StageNow KeyMappingMgr—no API change required.',
         url: 'https://techdocs.zebra.com/oeminfo/consume/',
         linkText: 'Inspect live OEMinfo guide ↗'
       },
       {
         tone: 'is-ok',
-        kicker: 'Story 4 · Already Clear (0 Doc Edits)',
+        kicker: 'Example 4 · Docs already clear',
         shortTitle: 'Enterprise Home Screen Link Removal',
-        askShort: '“Remove a default link from EHS?” (no version)',
+        askShort: '“How do I remove a default link from EHS?” (no version)',
         failShort: '65% omit OS/SDK; live forum resolves ~1%',
-        pattern: 'Missing Intake Context (Not a Doc Bug)',
-        outcomeShort: '0 doc edits · Ask version · Send cited reply',
-        beforeLabel: 'What happens on the live forum today',
-        beforeText: 'Live developer.zebra.com has 6,000+ posts and only 62 accepted solutions (~1%). Questions without version details sit unanswered for months.',
-        afterLabel: 'Guided intake + ready cited reply (0 doc edits)',
-        afterText: '“Which EHS version is installed? On EHS 2.8, open Advanced Settings → Link Removal and remove the link tag in enterprisehomescreen.xml.” (58 cited drafts ready today.)',
+        pattern: 'Missing context, not a doc defect',
+        outcomeShort: 'Leave guide untouched · Ask version · Cite',
+        beforeLabel: 'What happens on the forum today',
+        beforeText: 'The live Zebra forum has more than 6,000 posts and only 62 accepted solutions (about 1%). Threads that omit the product version often stall without a clear answer.',
+        afterLabel: 'What fixes it (zero doc edits)',
+        afterText: 'Ask which EHS version is installed, then point directly to EHS 2.8 Advanced Settings → Link Removal (58 verified cited replies are ready to pilot today).',
         url: 'https://techdocs.zebra.com/ehs/2-8/guide/settings/#linkremoval',
         linkText: 'Inspect clean EHS 2.8 guide ↗'
       }
@@ -874,7 +910,7 @@
       viewBox: '0 0 ' + W + ' ' + H,
       className: 'sankey-svg',
       role: 'img',
-      'aria-label': 'Two-outcome evidence flow connecting 682 public forum threads and 46 live TechDocs portals into Outcome 1 systemic fixes and Outcome 2 direct cited replies'
+      'aria-label': 'Two-outcome evidence flow connecting 1,439 screened forum threads and 58 live TechDocs portals into systemic fixes and ready cited replies'
     });
 
     function ribbon(x1, y1a, y1b, x2, y2a, y2b, fill, opacity) {
@@ -918,7 +954,7 @@
     leftTop.appendChild(svgText(26, 46, 'INPUT 1 · DEVELOPER FORUM', { mono: true, size: 12, weight: 600, fill: 'var(--fix)' }));
     leftTop.appendChild(svgText(26, 72, '1,439 / 2,935 Threads', { serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
     leftTop.appendChild(svgText(26, 95, '905 confirmed MC SW (+51%)', { size: 13, weight: 600, fill: 'var(--body)' }));
-    leftTop.appendChild(svgText(26, 115, '501 OOS · 33 RFID · 14 live', { size: 12.5, fill: 'var(--muted)' }));
+    leftTop.appendChild(svgText(26, 115, '501 non-MC · 33 RFID · 14 live', { size: 12.5, fill: 'var(--muted)' }));
     leftTop.appendChild(svgText(26, 135, '80–100% vocab bias proven', { mono: true, size: 12, fill: 'var(--muted)' }));
     svg.appendChild(leftTop);
 
@@ -937,7 +973,7 @@
     center.appendChild(svgText(452, 124, 'Live Verification', { anchor: 'middle', serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
     center.appendChild(svgText(452, 146, '& Pattern Triage', { anchor: 'middle', serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
     center.appendChild(svgEl('line', { x1: 368, y1: 162, x2: 536, y2: 162, stroke: 'var(--line-subtle)', 'stroke-width': 1 }));
-    center.appendChild(svgText(452, 186, '7 Systemic Patterns', { anchor: 'middle', size: 13, weight: 600, fill: 'var(--accent)' }));
+    center.appendChild(svgText(452, 186, '6 Root Patterns', { anchor: 'middle', size: 13, weight: 600, fill: 'var(--accent)' }));
     center.appendChild(svgText(452, 208, '10-Rule Site Linter', { anchor: 'middle', size: 12.5, fill: 'var(--body)' }));
     center.appendChild(svgText(452, 232, '0 guesses · 0 mock runs', { anchor: 'middle', mono: true, size: 12, fill: 'var(--muted)' }));
     svg.appendChild(center);
@@ -1799,9 +1835,10 @@
         });
         theadTr.appendChild(th);
       });
-      var sorted = rows.slice().sort(function (a, b) {
+      var cmpFn = function (a, b) {
         return String(a[explorerState.sortKey] || '').localeCompare(String(b[explorerState.sortKey] || '')) * explorerState.sortDir;
-      });
+      };
+      var sorted = typeof rows.toSorted === 'function' ? rows.toSorted(cmpFn) : rows.slice().sort(cmpFn);
       var slice = sorted.slice(0, explorerState.tableLimit || 150);
       var tbody = el('tbody');
       slice.forEach(function (c) {
@@ -2220,6 +2257,7 @@
     initEmbedMode();
     initTheme();
     initTabKeyboard();
+    initEvidenceStageTabs();
     initModals();
     initSubtabs();
     initDemoVideoFacade();

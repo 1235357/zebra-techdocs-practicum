@@ -50,6 +50,8 @@ FORBIDDEN_DEV_TOKENS = (
 EXPECTED_OPT_HOSTS = [
     "https://techdocs.zebra.com/*",
     "https://developer.zebra.com/*",
+    "https://zebra-step5-relay.vercel.app/*",
+    "https://co.air-outer.com/*",
     "https://generativelanguage.googleapis.com/*",
     "https://api.openai.com/*",
 ]
@@ -392,6 +394,7 @@ def build_cws_manifest(dev_manifest: dict) -> dict:
         "extension_pages": (
             "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; "
             "connect-src 'self' https://techdocs.zebra.com https://developer.zebra.com "
+            "https://zebra-step5-relay.vercel.app https://co.air-outer.com "
             "https://generativelanguage.googleapis.com https://api.openai.com; "
             "frame-src 'none'; base-uri 'none'"
         )
@@ -466,6 +469,27 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     requiresTlsTrustNote: false,
     isExternalCloud: false,
     isOfflineMode: true,
+    isBuiltInRelay: false,
+  }),
+  step5_relay: Object.freeze({
+    id: 'step5_relay',
+    label: 'Built-in Step-5 Demo (No Key Needed · Relay)',
+    baseUrl: 'https://zebra-step5-relay.vercel.app/v1',
+    defaultModel: 'step-5',
+    requiresTlsTrustNote: false,
+    isExternalCloud: true,
+    isOfflineMode: false,
+    isBuiltInRelay: true,
+  }),
+  stepfun_step5: Object.freeze({
+    id: 'stepfun_step5',
+    label: 'StepFun Step-5 (Personal API Key)',
+    baseUrl: 'https://co.air-outer.com/v1',
+    defaultModel: 'step-5',
+    requiresTlsTrustNote: false,
+    isExternalCloud: true,
+    isOfflineMode: false,
+    isBuiltInRelay: false,
   }),
   google_gemini: Object.freeze({
     id: 'google_gemini',
@@ -475,6 +499,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     requiresTlsTrustNote: false,
     isExternalCloud: true,
     isOfflineMode: false,
+    isBuiltInRelay: false,
   }),
   openai_api: Object.freeze({
     id: 'openai_api',
@@ -484,6 +509,7 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
     requiresTlsTrustNote: false,
     isExternalCloud: true,
     isOfflineMode: false,
+    isBuiltInRelay: false,
   }),
 });""",
         txt,
@@ -502,6 +528,8 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
   }
   if (u.username || u.password || u.search || u.hash) return false;
   if (u.protocol === 'https:') {
+    if (u.hostname === 'zebra-step5-relay.vercel.app' && (!u.port || u.port === '443')) return true;
+    if (u.hostname === 'co.air-outer.com' && (!u.port || u.port === '443')) return true;
     if (u.hostname === 'api.openai.com' && (!u.port || u.port === '443')) return true;
     if (u.hostname === 'generativelanguage.googleapis.com' && (!u.port || u.port === '443')) return true;
     return false;
@@ -581,6 +609,8 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         r'<select\b[^>]*\bid="select-provider-preset"[^>]*>[\s\S]*?</select>',
         '<select id="select-provider-preset">\n'
         '                  <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>\n'
+        '                  <option value="step5_relay">Built-in Step-5 Demo (No Key Needed)</option>\n'
+        '                  <option value="stepfun_step5">StepFun Step-5 (Personal Key)</option>\n'
         '                  <option value="google_gemini">Google Gemini (Recommended)</option>\n'
         '                  <option value="openai_api">OpenAI (GPT)</option>\n'
         '                </select>',
@@ -592,6 +622,8 @@ def patch_cws_provider_defaults(stage_dir: pathlib.Path):
         r'<select\b[^>]*\bid="select-academic-preset"[^>]*>[\s\S]*?</select>',
         '<select id="select-academic-preset">\n'
         '                      <option value="" selected>Choose an HTTPS provider preset…</option>\n'
+        '                      <option value="step5_relay">Built-in Step-5 Demo (Vercel Relay)</option>\n'
+        '                      <option value="stepfun_step5">StepFun Step-5 (HTTPS)</option>\n'
         '                      <option value="google_gemini">Google Gemini (HTTPS)</option>\n'
         '                      <option value="openai_api">OpenAI (HTTPS)</option>\n'
         '                    </select>',

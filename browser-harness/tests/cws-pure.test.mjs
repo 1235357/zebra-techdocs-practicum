@@ -20,6 +20,8 @@ const BANNED_DEV_TOKENS = [
 const EXPECTED_OPT_HOSTS = [
   'https://techdocs.zebra.com/*',
   'https://developer.zebra.com/*',
+  'https://zebra-step5-relay.vercel.app/*',
+  'https://co.air-outer.com/*',
   'https://generativelanguage.googleapis.com/*',
   'https://api.openai.com/*',
 ];

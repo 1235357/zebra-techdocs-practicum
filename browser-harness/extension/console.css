@@ -4179,6 +4179,28 @@
     background-color: var(--paper-2);
   }
 
+  /* Modern Web Guidance: modal scroll-chain lock, smooth intrinsic details, balanced headings & pretty prose */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
+  h1, h2, h3, .studio-h2, .studio-h3 {
+    text-wrap: balance;
+  }
+
+  p, li, blockquote {
+    text-wrap: pretty;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
   .settings-divider {
     block-size: 1px;
     background-color: var(--line-subtle);

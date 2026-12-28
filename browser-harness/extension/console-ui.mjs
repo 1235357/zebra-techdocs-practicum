@@ -717,6 +717,10 @@ function $(id) {
 
 function clearChildren(el) {
   if (!el) return;
+  if (typeof el.replaceChildren === 'function') {
+    el.replaceChildren();
+    return;
+  }
   while (el.firstChild) el.removeChild(el.firstChild);
 }
 
@@ -1097,15 +1101,18 @@ function publishLiveStatusSnapshot(snapshotOverride = undefined) {
     cfg = readProviderFormSync({ silent: true }) || cfg;
   } catch {}
   const isOfflineMode = Boolean(cfg?.isOfflineMode);
+  const isBuiltInRelay = Boolean(cfg?.isBuiltInRelay || cfg?.presetId === 'step5_relay');
   const isExternalCloud = Boolean(cfg?.isExternalCloud);
-  const hasKey = Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
+  const hasKey = isBuiltInRelay || Boolean(String($('input-api-key')?.value || state.apiKey || '').trim());
   const providerLabel = isOfflineMode
     ? 'No AI Key (Quick Check)'
-    : hasKey
-      ? (cfg?.presetId === 'google_gemini' ? 'Gemini Connected' : cfg?.presetId === 'openai_api' ? 'OpenAI Connected' : 'AI Connected')
-      : isExternalCloud
-        ? 'AI Key Needed'
-        : 'Local Server Ready';
+    : isBuiltInRelay
+      ? 'Step-5 Relay Ready'
+      : hasKey
+        ? (cfg?.presetId === 'stepfun_step5' ? 'Step-5 Connected' : cfg?.presetId === 'google_gemini' ? 'Gemini Connected' : cfg?.presetId === 'openai_api' ? 'OpenAI Connected' : 'AI Connected')
+        : isExternalCloud
+          ? 'AI Key Needed'
+          : 'Local Server Ready';
 
   const snap = snapshotOverride !== undefined ? snapshotOverride : state.activeSwarmSnapshot;
   let swarmStatus = 'IDLE';
@@ -2202,7 +2209,7 @@ function verifyReadyToLaunchOrPrompt(
     showTransientToast('Opened Settings to add an AI key (your question is saved).');
     return null;
   }
-  if (cfg.isExternalCloud && !apiKey) {
+  if (cfg.isExternalCloud && !cfg.isBuiltInRelay && !apiKey) {
     navigateToView('settings');
     const keyEl = $('input-api-key');
     keyEl?.focus?.();
@@ -7375,7 +7382,12 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       clearFieldInvalid('input-model-id', 'err-model-id');
       if (preset.isOfflineMode) {
         setProviderAlert(
-          'Offline Quick Guide Check is active ($0/month). No API key needed — choose Google Gemini or OpenAI when ready for full AI audits.',
+          'Offline Quick Guide Check is active ($0/month). No API key needed — choose Built-in Step-5 Demo, Google Gemini, or OpenAI when ready for full AI audits.',
+          'ok'
+        );
+      } else if (preset.isBuiltInRelay) {
+        setProviderAlert(
+          'Built-in Step-5 Demo selected (zero API key stored in extension). Click Save Connection or Test Connection to verify the live relay.',
           'ok'
         );
       } else if (preset.isExternalCloud) {
@@ -7415,6 +7427,33 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     }
     updateTopbarProviderPill();
     swarmUiCtrl?.refreshMeta?.();
+  });
+
+  $('btn-activate-step5-demo')?.addEventListener('click', () => {
+    // CORS-enabled relay in manifest connect-src works immediately with zero browser permission dialog!
+    (async () => {
+      const preset = PROVIDER_PRESETS.step5_relay;
+      if ($('select-provider-preset')) $('select-provider-preset').value = 'step5_relay';
+      if ($('input-base-url')) $('input-base-url').value = preset.baseUrl;
+      if ($('input-model-id')) $('input-model-id').value = preset.defaultModel;
+      if ($('input-api-key')) $('input-api-key').value = '';
+      state.dirtyBeforeHydration.provider = true;
+      const cfg = readProviderFormSync();
+      const saved = await saveProviderConfig(cfg, '');
+      state.providerConfig = saved.config;
+      state.apiKey = '';
+      updateTopbarProviderPill();
+      setProviderAlert('Connecting to Built-in Step-5 Demo relay…', 'muted');
+      const probe = await probeProviderConnection({ config: saved.config, apiKey: '', consent: true }).catch((e) => ({ state: 'ERROR', error: e?.message || 'Probe failed' }));
+      if (probe?.state === 'EXPECTED_MODEL_LISTED' || probe?.state === 'EXPECTED_MODEL_NOT_LISTED') {
+        state.providerProbedOk = true;
+        setProviderAlert(`Built-in Step-5 Demo connected (${probe.elapsedMs || 0} ms · zero API key stored in extension). Ready for Ask 1 Question & live Swarm audits.`, 'ok');
+        showTransientToast('Step-5 Built-in Demo AI connected and verified.');
+      } else {
+        setProviderAlert(`Step-5 Demo saved (${probe?.state || 'CHECK'}). ${probe?.error || 'Click Test Connection to retry.'}`, 'warn');
+      }
+      refreshSettingsReadinessAndStorage().catch(() => {});
+    })().catch(() => {});
   });
 
   // Independent Verifier Model Settings Controls
@@ -8596,7 +8635,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   state.apiKey = loadedProvider.apiKey;
   if (!state.dirtyBeforeHydration.provider) {
     const pid = state.providerConfig.presetId || DEFAULT_UI_PRESET_ID;
-    const isPrimary = pid === 'no_ai_key' || pid === 'google_gemini' || pid === 'openai_api';
+    const isPrimary = pid === 'no_ai_key' || pid === 'step5_relay' || pid === 'stepfun_step5' || pid === 'google_gemini' || pid === 'openai_api';
     if ($('select-provider-preset')) {
       const hasAcadOpt = [...($('select-provider-preset').options || [])].some((o) => o.value === 'academic_custom');
       $('select-provider-preset').value = isPrimary ? pid : (hasAcadOpt ? 'academic_custom' : 'no_ai_key');

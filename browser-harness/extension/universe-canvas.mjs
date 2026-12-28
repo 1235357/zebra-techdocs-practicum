@@ -2377,7 +2377,8 @@ export function renderKnowledgeUniverseInspector(
   { doc = globalThis.document, onJumpToReport = null, onCopyReply = null, onFilterBoard = null } = {}
 ) {
   if (!container || !doc) return;
-  while (container.firstChild) container.removeChild(container.firstChild);
+  if (typeof container.replaceChildren === 'function') container.replaceChildren();
+  else while (container.firstChild) container.removeChild(container.firstChild);
   if (!node) {
     container.appendChild(kuDomEl('p', 'ku-insp-empty', 'Click any product, question, official guide, or pattern diamond to inspect verified findings.', doc));
     return;

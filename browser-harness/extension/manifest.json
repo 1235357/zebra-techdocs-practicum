@@ -58,7 +58,7 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://api.openai.com https://generativelanguage.googleapis.com; frame-src 'none'; base-uri 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; connect-src 'self' http://c3dgx0.cs.northwestern.edu:8000 https://192.168.51.18:19443 http://127.0.0.1:* http://localhost:* https://techdocs.zebra.com https://developer.zebra.com https://*.northwestern.edu:* https://zebra-step5-relay.vercel.app https://co.air-outer.com https://api.openai.com https://generativelanguage.googleapis.com; frame-src 'none'; base-uri 'none'"
   },
   "optional_host_permissions": [
     "http://c3dgx0.cs.northwestern.edu/*",
@@ -68,6 +68,8 @@
     "https://techdocs.zebra.com/*",
     "https://developer.zebra.com/*",
     "https://*.northwestern.edu/*",
+    "https://zebra-step5-relay.vercel.app/*",
+    "https://co.air-outer.com/*",
     "https://api.openai.com/*",
     "https://generativelanguage.googleapis.com/*"
   ]

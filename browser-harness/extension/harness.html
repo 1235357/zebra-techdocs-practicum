@@ -712,14 +712,20 @@
                 <label class="field-label" for="select-provider-preset">AI Provider</label>
                 <select id="select-provider-preset">
                   <option value="no_ai_key" selected>No AI Key (Quick Guide Check)</option>
+                  <option value="step5_relay">Built-in Step-5 Demo (No Key Needed)</option>
+                  <option value="stepfun_step5">StepFun Step-5 (Personal Key)</option>
                   <option value="google_gemini">Google Gemini (Recommended)</option>
                   <option value="openai_api">OpenAI (GPT)</option>
                   <option value="academic_custom">Academic / Custom Server (Configured Below)</option>
                 </select>
               </div>
 
+              <div class="btn-row">
+                <button id="btn-activate-step5-demo" class="btn-sm btn-ok" type="button">⚡ Use Built-in Step-5 AI (No Key Needed)</button>
+              </div>
+
               <p class="muted settings-local-note">
-                Runs locally in your browser ($0/month hosting). Personal Gemini or OpenAI keys stay in temporary browser memory only.
+                Runs locally in your browser ($0/month hosting). Built-in Step-5 Demo calls our rate-limited Vercel relay with zero API key stored in the extension; personal Gemini, OpenAI, or StepFun keys stay in temporary browser memory only.
               </p>
 
               <div class="field-group">

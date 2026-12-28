@@ -585,6 +585,10 @@ function createAllSwarmBadgeSvg(size = 34, doc = globalThis.document) {
 
 function clearChildren(el) {
   if (!el) return;
+  if (typeof el.replaceChildren === 'function') {
+    el.replaceChildren();
+    return;
+  }
   while (el.firstChild) el.removeChild(el.firstChild);
 }
 
@@ -2741,7 +2745,7 @@ export function createSwarmUiController({
           return;
         }
       }
-      if (ev.key === 'Enter' && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey) {
+      if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey) {
         ev.preventDefault?.();
         executeComposerSubmit();
       }
