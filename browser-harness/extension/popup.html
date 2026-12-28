@@ -42,6 +42,10 @@
         <span id="popup-lint-pill" class="pill" hidden></span>
       </div>
       <button id="btn-popup-lint" class="btn btn-primary btn-block" type="button">Check Open Zebra Guide (No Key · 10 Rules)</button>
+      <div class="popup-quick-row">
+        <button id="btn-popup-sample-lint" class="btn btn-sm" type="button">Try Sample Check (No Key)</button>
+        <button id="btn-popup-audit-forum" class="btn btn-sm" type="button" hidden>Audit Forum Thread →</button>
+      </div>
       <div id="popup-lint-message" class="popup-feedback" hidden></div>
       <div id="popup-lint-results" class="popup-findings" hidden></div>
       <div class="popup-inline-actions" id="popup-lint-footer" hidden>
@@ -67,10 +71,13 @@
 
       <div class="popup-live-strip" id="popup-live-status" aria-label="Swarm Workspace Status">
         <div class="popup-live-row">
-          <span id="popup-swarm-label" class="popup-live-label">20-case verified audit ready to explore</span>
+          <span id="popup-swarm-label" class="popup-live-label">6-agent local Swarm ready · 0 keys · $0</span>
         </div>
         <progress id="popup-swarm-progress" class="popup-progress" max="1" value="0" hidden></progress>
-        <button id="btn-popup-open-swarm" class="btn btn-sm btn-block" type="button">Open Swarm &amp; Map →</button>
+        <div class="popup-swarm-actions">
+          <button id="btn-popup-run-local-swarm" class="btn btn-sm btn-accent-soft" type="button">⚡ Run Local Swarm</button>
+          <button id="btn-popup-open-swarm" class="btn btn-sm" type="button">Open Swarm &amp; Map →</button>
+        </div>
       </div>
     </section>
 
@@ -80,7 +87,7 @@
     </div>
 
     <footer class="popup-footer">
-      <span class="popup-privacy">Local processing · Zero cloud DB</span>
+      <span class="popup-privacy">Local · Zero cloud DB · v1.2.0</span>
       <span class="popup-shortcut-inline"><kbd>Alt+Shift+Y</kbd> · <kbd>Alt+Shift+H</kbd></span>
     </footer>
   </main>

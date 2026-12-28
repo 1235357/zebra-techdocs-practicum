@@ -2659,6 +2659,27 @@ export function createSwarmUiController({
     const composer = makeEl('form', 'swarm-composer', null, doc);
     composer.id = 'swarm-composer-form';
 
+    const quickChipsRow = makeEl('div', 'swarm-quick-chips', null, doc);
+    quickChipsRow.id = 'swarm-quick-chips';
+    quickChipsRow.hidden = true;
+    const quickPrompts = [
+      { label: 'Check sendBroadcast rule', prompt: '@linter Check Android 14 sendBroadcast vs sendOrderedBroadcast rule on DataWedge 15' },
+      { label: 'Vocabulary: scan key & serial #', prompt: '@patterns Explain Zebra vocabulary gaps for remapping scan key and reading device serial number / IMEI' },
+      { label: '6 Root Patterns', prompt: '@patterns @writer Summarize the 6 recurring Mobile Computing TechDocs root patterns and 1-gate fixes' },
+    ];
+    for (const qp of quickPrompts) {
+      const chip = makeEl('button', 'swarm-quick-chip', qp.label, doc);
+      chip.type = 'button';
+      chip.addEventListener('click', () => {
+        if (getEffReadOnly()) return;
+        uiState.composerDraft = qp.prompt;
+        if (refs?.composerInput) refs.composerInput.value = qp.prompt;
+        executeComposerSubmit();
+      });
+      quickChipsRow.appendChild(chip);
+    }
+    composer.appendChild(quickChipsRow);
+
     const composerReadonlyBar = makeEl('span', 'swarm-readonly-note', 'Read-only replay — steering disabled.', doc);
     composerReadonlyBar.id = 'swarm-composer-readonly-note';
     composerReadonlyBar.hidden = true;
@@ -3221,6 +3242,7 @@ export function createSwarmUiController({
       devModeBtn,
       maxPaneBtn,
       composer,
+      quickChipsRow,
       composerReadonlyBar,
       acBox,
       composerInput: ta,
@@ -3577,15 +3599,21 @@ export function createSwarmUiController({
     const readOnly = getEffReadOnly();
 
     clearChildren(refs.convoStream);
+    const currentSwarmId = getCurrentSwarmId() || '';
+    const isLocalInteractiveSwarm = currentSwarmId.startsWith('local-swarm-');
     // Strict left Conversation filter: NEVER show kind === 'brief', kind === 'control', automated check noise,
-    // or raw dispatch prompts! Show clean plain-English coordinator milestones + user steering ONLY.
+    // or raw dispatch prompts! For live Instant Local Swarm sessions, surface the concise 6-agent handoffs too.
     const convoMsgs = [
       ...messages
         .filter((m) => {
           if (!m) return false;
           if (m.kind === 'brief' || m.kind === 'control') return false;
-          if (m.isAutomatedCheck === true || isAutomatedCheckMember(m.agent) || m.agent === 'monitor') return false;
+          if (m.agent === 'monitor') return false;
+          if (!isLocalInteractiveSwarm && (m.isAutomatedCheck === true || isAutomatedCheckMember(m.agent))) return false;
           if (m.agent === 'user') return true;
+          if (isLocalInteractiveSwarm && ['coordinator', 'scout', 'linter', 'verifier', 'patterns', 'writer'].includes(String(m.agent || '').toLowerCase())) {
+            return true;
+          }
           if (m.agent === 'coordinator') {
             if (!uiState.raw) {
               const ch = String(m.channel || 'main');
@@ -3598,7 +3626,7 @@ export function createSwarmUiController({
           }
           return false;
         })
-        .slice(-20)
+        .slice(-24)
         .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')) || ((Number(a.seq) || 0) - (Number(b.seq) || 0))),
       ...uiState.localConvoNotes.slice(-6),
     ];
@@ -3627,12 +3655,37 @@ export function createSwarmUiController({
       empty.appendChild(makeEl('span', 'muted', 'Steer a live Swarm run here, mention any specialist with @, or type / for quick actions.', doc));
       refs.convoStream.appendChild(empty);
     } else {
+      const ROLE_TITLES = {
+        coordinator: 'Coordinator',
+        scout: 'Scout · Intake',
+        linter: 'Linter · 10 Rules',
+        verifier: 'Verifier · Citations',
+        patterns: 'Patterns · Root Causes',
+        writer: 'Writer · Fix Diffs',
+      };
       for (const m of convoMsgs) {
-        const isUser = m.agent === 'user';
-        const isDm = m.agent === 'dm';
-        const card = makeEl('article', `swarm-convo-msg${isUser ? ' is-user' : (isDm ? ' is-dm' : ' is-coordinator')}`, null, doc);
+        const agentKey = String(m.agent || '').toLowerCase();
+        const isUser = agentKey === 'user';
+        const isDm = agentKey === 'dm';
+        const isCoordinator = agentKey === 'coordinator';
+        const isVerifier = agentKey === 'verifier';
+        const roleCls = isUser
+          ? ' is-user'
+          : isDm
+            ? ' is-dm'
+            : isCoordinator
+              ? ' is-coordinator'
+              : isVerifier
+                ? ' is-verifier'
+                : ' is-worker';
+        const card = makeEl('article', `swarm-convo-msg${roleCls}`, null, doc);
         const head = makeEl('div', 'swarm-convo-msg-head', null, doc);
-        head.appendChild(makeEl('strong', '', isUser ? 'You' : (isDm ? `Private DM → @${m.target}` : 'Coordinator'), doc));
+        const senderLabel = isUser
+          ? 'You'
+          : isDm
+            ? `Private DM → @${m.target}`
+            : (ROLE_TITLES[agentKey] || formatMemberDisplayName(agentKey) || 'Coordinator');
+        head.appendChild(makeEl('strong', '', senderLabel, doc));
         if (m.seq && (uiState.raw || uiState.devMode)) head.appendChild(makeEl('span', 'mono-val', `#${m.seq}`, doc));
         if (m.time) head.appendChild(makeEl('span', 'mono-val', String(m.time), doc));
         card.appendChild(head);
@@ -3702,12 +3755,15 @@ export function createSwarmUiController({
     const isCompactReadonly = Boolean(readOnly && uiState.snapshot);
     toggleClass(refs.composer, 'is-readonly', isCompactReadonly);
     if (refs.composerReadonlyBar) refs.composerReadonlyBar.hidden = !isCompactReadonly;
+    if (refs.quickChipsRow) refs.quickChipsRow.hidden = readOnly || !isLocalInteractiveSwarm;
     refs.composerChannel.disabled = readOnly;
     refs.composerInput.disabled = readOnly;
     refs.composerInput.placeholder = readOnly
       ? 'Read-only preview or imported bundle — steering is disabled.'
-      : 'Ask anything, @ to mention, / for actions';
+      : (isLocalInteractiveSwarm ? 'Ask about Zebra docs, paste a TechDocs URL or HTML, @mention, or /status…' : 'Ask anything, @ to mention, / for actions');
     refs.composerSend.disabled = readOnly || !uiState.snapshot;
+    if (refs.composerPrimaryPill) refs.composerPrimaryPill.hidden = isLocalInteractiveSwarm;
+    if (refs.composerVerifierBtn) refs.composerVerifierBtn.hidden = isLocalInteractiveSwarm;
 
     if (typeof getPrimaryModelLabel === 'function') {
       refs.composerPrimaryPill.textContent = String(getPrimaryModelLabel() || 'Primary model');

@@ -550,6 +550,11 @@ const PROTECTED_COMPOUND_WORDS = Object.freeze([
   'DataWedge',
   'StageNow',
   'OEMConfig',
+  'OEMinfo',
+  'AccessMgr',
+  'KeyMappingMgr',
+  'FileMgr',
+  'NuGet',
   'LinkOS',
   'WebView',
   'JavaScript',
@@ -642,6 +647,7 @@ const ADHOC_SHORT_QUESTION_LABELS = Object.freeze({
   'F-ebbdfb4fe37e': 'DW 15 · SetConfig',
   'F-cc5fb3b6b44f': 'EB 3.3 · ButtonBar',
   'F-8a904f40cccb': 'EMDK 14 · Barcode Crash',
+  'F-6625afe56a9d': 'EMDK .NET 9 · NuGet',
 });
 
 function deriveShortQuestionLabel(caseEntry, fullLabel) {

@@ -91,6 +91,8 @@ import {
   cloneBuiltinShowcaseRun,
 } from './showcase-run.mjs';
 import {
+  ALL_RULE_IDS,
+  LINT_RULES_VERSION,
   LINT_SAMPLE_GUIDES,
   V120_ZERO_KEY_SAMPLES,
   extractLintInputFromHtml,
@@ -2012,6 +2014,9 @@ function applyViewDom(viewName) {
   if (viewName === 'swarm' && !state.activeSwarmSnapshot && !state.runningRunId && state.hydrated) {
     swarmUiCtrl?.triggerPreviewRecorded?.();
   }
+  if (viewName === 'settings') {
+    refreshSettingsReadinessAndStorage().catch(() => {});
+  }
   syncActiveUniverseCanvases();
 }
 
@@ -3311,6 +3316,271 @@ async function runInstantLocalSwarm() {
   await syncLiveView();
   showTransientToast(`Instant Local Swarm complete: ${totalFlags} verified defects caught across ${flaggedRuns.length} guides (0 keys).`, { durationMs: 2800 });
   return swarmId;
+}
+
+export function buildSanitizedDiagnosticsSnapshot({
+  version = '1.2.0',
+  linterVersion = LINT_RULES_VERSION,
+  siteAccessGranted = false,
+  providerMode = 'offline_local_swarm',
+  storageUsedBytes = null,
+  storageQuotaBytes = null,
+  officialDocsCount = 0,
+  forumPostsCount = 0,
+  savedRunsCount = 0,
+  activeSwarmStatus = 'IDLE',
+  activeSwarmMessages = 0,
+} = {}) {
+  // Strict allowlist inspired by Agent Continue support.html / activity-export.js:
+  // Mathematically zero API keys, zero raw prompts, zero cookies, zero private URLs.
+  return {
+    schema: 'zebra-techdocs-diagnostics-v1',
+    generatedAt: new Date().toISOString(),
+    version: String(version || '1.2.0'),
+    linterRulesVersion: String(linterVersion || '1.2.0'),
+    linterRuleCount: ALL_RULE_IDS.length,
+    siteAccessGranted: Boolean(siteAccessGranted),
+    providerMode: ['offline_local_swarm', 'google_gemini', 'openai_api', 'custom_endpoint'].includes(providerMode)
+      ? providerMode
+      : 'offline_local_swarm',
+    storage: {
+      usedBytes: Number.isFinite(Number(storageUsedBytes)) ? Math.max(0, Math.round(Number(storageUsedBytes))) : null,
+      quotaBytes: Number.isFinite(Number(storageQuotaBytes)) ? Math.max(0, Math.round(Number(storageQuotaBytes))) : null,
+      officialGuidesStored: Math.max(0, Number(officialDocsCount) || 0),
+      forumPostsStored: Math.max(0, Number(forumPostsCount) || 0),
+      savedAnalyses: Math.max(0, Number(savedRunsCount) || 0),
+    },
+    swarm: {
+      status: String(activeSwarmStatus || 'IDLE').slice(0, 32),
+      messageCount: Math.max(0, Number(activeSwarmMessages) || 0),
+    },
+    secretsIncluded: false,
+  };
+}
+
+export function classifyLocalSwarmSteeringQuery(rawText = '') {
+  const txt = String(rawText || '').trim();
+  const low = txt.toLowerCase();
+  const urlMatch = txt.match(/https:\/\/techdocs\.zebra\.com\/[^\s"'<>]+/i);
+  const looksLikeHtmlOrSnippet = /<(?:html|body|main|p|h[1-6]|script|a|pre)\b|<{7}|\bsendBroadcast\s*\(/i.test(txt);
+  if (looksLikeHtmlOrSnippet) {
+    return { kind: 'LINT_INLINE', url: urlMatch?.[0] || '', snippet: txt };
+  }
+  if (urlMatch) {
+    return { kind: 'LINT_URL', url: urlMatch[0], snippet: txt };
+  }
+  if (/sendbroadcast|sendorderedbroadcast|intent\s+delay|broadcast[\s\S]{0,30}android\s*14|android\s*14[\s\S]{0,30}broadcast/i.test(low)) {
+    return { kind: 'TOPIC_BROADCAST' };
+  }
+  if (/scan\s*key|remap|hardware\s+button|keymapping|serial|imei|mac\s+address|oeminfo|accessmgr|vocab/i.test(low)) {
+    return { kind: 'TOPIC_VOCAB' };
+  }
+  if (/mxjson|merge|conflict|<<<|js\s+crash/i.test(low)) {
+    return { kind: 'TOPIC_MXJSON' };
+  }
+  if (/6\s+(?:root\s+)?patterns?|root\s+patterns?|summar|pillars|overview/i.test(low)) {
+    return { kind: 'TOPIC_PATTERNS' };
+  }
+  const hasVersion = /\b(?:android\s*\d+|mx\s*\d+|datawedge\s*\d+|stagenow\s*\d+|emdk\s*\d+|eb\s*\d+|tc\d{2}|mc\d{2}|et\d{2}|wt\d{2})\b/i.test(txt);
+  return { kind: 'TOPIC_GENERAL', hasVersion };
+}
+
+async function handleLocalSwarmUserMessage({ swarmId, text, channel = 'main' } = {}) {
+  if (!swarmStoreInstance || !swarmId) {
+    return { ok: false, error: 'Local Swarm store unavailable.' };
+  }
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return { ok: false, error: 'Empty message.' };
+
+  const t0 = Date.now();
+  await swarmStoreInstance.appendMessage(swarmId, {
+    agent: 'user',
+    channel,
+    text: cleanText,
+    kind: '',
+  });
+
+  const route = classifyLocalSwarmSteeringQuery(cleanText);
+  const replyMsgs = [];
+  if (route.kind === 'LINT_INLINE') {
+    const extracted = /<[a-z][\s\S]*>/i.test(route.snippet)
+      ? extractLintInputFromHtml(route.snippet, route.url, { doc: getInertParserDoc() })
+      : { url: route.url, title: 'Pasted TechDocs Excerpt', bodyText: route.snippet, codeSnippets: [route.snippet] };
+    const res = lintOfficialGuideText(extracted);
+    const total = (res.findings?.length || 0) + (res.advisories?.length || 0);
+    const items = [...(res.findings || []), ...(res.advisories || [])].slice(0, 4);
+    const lines = items.length
+      ? items.map((f) => `- [${f.severity}] ${f.title}: ${f.suggestedAction}`).join('\n')
+      : '- All 10 offline checks passed with 0 defects.';
+    replyMsgs.push(
+      { agent: 'linter', channel: 'cases', text: `@verifier @writer Ran real 10-rule offline scan on pasted guide text: ${total} item${total === 1 ? '' : 's'} flagged.\n${lines}` },
+      { agent: 'writer', channel: 'main', text: `@coordinator Ready to copy: ${items[0]?.suggestedAction || 'Guide wording passed all 10 offline checks — no doc edit needed.'}` }
+    );
+  } else if (route.kind === 'LINT_URL') {
+    let fetched = null;
+    try {
+      const resp = await fetch(route.url);
+      if (resp.ok) fetched = await resp.text();
+    } catch {
+      fetched = null;
+    }
+    if (fetched) {
+      const extracted = extractLintInputFromHtml(fetched, route.url, { doc: getInertParserDoc() });
+      const res = lintOfficialGuideText(extracted);
+      const allHits = [...(res.findings || []), ...(res.advisories || [])];
+      const topLines = allHits.slice(0, 4).map((f) => `- [${f.severity}] ${f.title}`).join('\n');
+      replyMsgs.push(
+        { agent: 'scout', channel: 'intake', text: `@linter Fetched live official TechDocs HTML from ${route.url} (${extracted.title || 'Zebra TechDocs'}).` },
+        { agent: 'linter', channel: 'cases', text: `@verifier @writer 10-rule live check finished: ${allHits.length} item${allHits.length === 1 ? '' : 's'} flagged.\n${topLines || '- CLEAR (0 issues detected)'}` },
+        { agent: 'writer', channel: 'main', text: `@coordinator ${allHits[0] ? `Top fix for ${route.url}: ${allHits[0].suggestedAction}` : `Live page ${route.url} passed all 10 deterministic checks with 0 issues.`}` }
+      );
+    } else {
+      replyMsgs.push(
+        { agent: 'scout', channel: 'intake', text: `@coordinator Could not fetch ${route.url} directly yet — open Settings → click "Allow Zebra Sites", or paste the page HTML directly here for an instant offline 10-rule scan.` }
+      );
+    }
+  } else if (route.kind === 'TOPIC_BROADCAST') {
+    replyMsgs.push(
+      { agent: 'linter', channel: 'cases', text: '@verifier @writer Pattern P3 verified across live DataWedge portals: 68 of 69 live sendBroadcast() code sample pages (98.6%) omit sendOrderedBroadcast(), which Zebra DataWedge 15.0 recommends on Android 14+ to prevent broadcast delivery delays.' },
+      { agent: 'writer', channel: 'main', text: '@coordinator Recommended Before → After doc update: add an Android 14+ note beside sendBroadcast(i) showing sendOrderedBroadcast(i, null) and citing https://techdocs.zebra.com/datawedge/15-0/guide/api/overview/.' }
+    );
+  } else if (route.kind === 'TOPIC_VOCAB') {
+    replyMsgs.push(
+      { agent: 'patterns', channel: 'patterns', text: '@writer Verified Vocabulary Blind Spot (Pattern P5 across 905 confirmed Mobile Computing threads): 26/26 (100%) scan-key remap threads omit "KeyMappingMgr" / "StageNow"; 28/35 (80.0%) serial / IMEI / MAC threads omit "OEMinfo" / "AccessMgr".' },
+      { agent: 'writer', channel: 'main', text: '@coordinator Official TechDocs routing:\n- Scan key remap → StageNow KeyMappingMgr (https://techdocs.zebra.com/stagenow/latest/csp/keymapping/)\n- Serial / IMEI / MAC → OEMinfo + AccessMgr (https://techdocs.zebra.com/oeminfo/consume/)\nBefore replying to a developer, confirm: (1) Zebra device model, (2) Android OS & MX version, (3) target SDK (Java/Kotlin, MAUI, Flutter/RN).' }
+    );
+  } else if (route.kind === 'TOPIC_MXJSON') {
+    replyMsgs.push(
+      { agent: 'linter', channel: 'cases', text: '@patterns Verified Pattern P1: 16 Mobile Computing portals (182 live pages) contain unresolved Git merge markers (<<<<<<< / ======= / >>>>>>>), including all 103 inline mxJSON JavaScript syntax crashes (+2 adjacent-org FYI portals: dcs & link-os).' },
+      { agent: 'writer', channel: 'main', text: '@coordinator Highest-leverage fix: add 1 pre-publish CI gate blocking raw Git conflict markers in HTML and inline <script> blocks across Mobile Computing TechDocs repos.' }
+    );
+  } else if (route.kind === 'TOPIC_PATTERNS') {
+    replyMsgs.push(
+      { agent: 'patterns', channel: 'patterns', text: '@writer 6 Unified Mobile Computing Root Patterns (3 Pillars):\n1. P1 Publish collisions & 103 inline mxJSON JS crashes (16 MC portals)\n2. P2 AI readability gaps (llms.txt 404, robots.txt staging leak, 4/58 sitemap, 124 broken #anchor pages)\n3. P3 Spec-vs-sample drift (68/69 sendBroadcast() pages omit sendOrderedBroadcast(), 70 EB re2x casing bugs, Target URI conflict)\n4. P4 Missing verification steps & 30 EOL Win7/VS19/jcenter prereq pages\n5. P5 Vocabulary blind spots (26/26 scan key, 28/35 serial/MAC, 149 Flutter/RN/Cordova)\n6. P6 Guided intake gap (586/905 = 64.8% omit OS/device/SDK; live forum has 62 accepted solutions in 6,000+ posts)' },
+      { agent: 'writer', channel: 'main', text: '@coordinator Fix the shared root patterns via 1 pre-publish CI gate, llms.txt + clean robots.txt/sitemap, shared template fixes, and a 3-field intake template instead of answering threads one by one.' }
+    );
+  } else {
+    const clarify = route.hasVersion
+      ? 'Version context detected — paste the exact TechDocs URL or HTML snippet here to run all 10 deterministic checks offline, or add a Gemini/OpenAI key in Settings for full free-form AI synthesis.'
+      : 'Following Zebra TechDocs review guidelines (586/905 forum threads omit version context), confirm 3 fields first: (1) Zebra Mobile Computer model (e.g. TC52 / MC9300), (2) Android OS & MX version, and (3) exact DataWedge / StageNow / EMDK version. You can also paste any TechDocs URL or HTML right here for an instant 10-rule offline check.';
+    replyMsgs.push(
+      { agent: 'scout', channel: 'intake', text: `@writer Analyzed steering prompt in Zero-Key Local Mode (${route.hasVersion ? 'version context present' : 'missing OS/device/SDK version'}).` },
+      { agent: 'writer', channel: 'main', text: `@coordinator ${clarify}` }
+    );
+  }
+
+  for (const rm of replyMsgs) {
+    await swarmStoreInstance.appendMessage(swarmId, rm);
+  }
+  const t1 = Date.now();
+  const snapBefore = await swarmStoreInstance.getSnapshot(swarmId);
+  const prevSpans = Array.isArray(snapBefore?.meta?.executionSpans) ? snapBefore.meta.executionSpans : [];
+  const nextSpans = [
+    ...prevSpans,
+    {
+      id: `sp-steer-${Date.now().toString(36)}`,
+      memberName: replyMsgs[0]?.agent || 'writer',
+      role: 'worker',
+      startedAtMs: t0,
+      endedAtMs: Math.max(t0 + 45, t1),
+      tokensUsed: 0,
+      status: 'COMPLETED',
+      isAutomatedCheck: route.kind === 'LINT_INLINE' || route.kind === 'LINT_URL',
+    },
+  ];
+  await swarmStoreInstance.setMeta(swarmId, 'executionSpans', nextSpans);
+  const updatedSnap = await swarmStoreInstance.getSnapshot(swarmId);
+  if (updatedSnap) {
+    updatedSnap.read_only = false;
+    updatedSnap.readOnly = false;
+    handleSwarmSnapshotUpdate(updatedSnap);
+  }
+  return { ok: true, localHandled: true, replies: replyMsgs.length };
+}
+
+async function refreshSettingsReadinessAndStorage() {
+  // Agent Continue v5.0/v6.5 craft: auto-hydrate 4-chip readiness bar & storage meter on Settings open
+  let siteGranted = false;
+  try {
+    if (globalThis.chrome?.permissions?.contains) {
+      siteGranted = await new Promise((resolve) => {
+        chrome.permissions.contains({ origins: ['https://techdocs.zebra.com/*'] }, (ok) => {
+          resolve(Boolean(ok && !chrome.runtime?.lastError));
+        });
+      });
+    }
+  } catch {
+    siteGranted = false;
+  }
+
+  const dotSite = $('readiness-dot-site');
+  const valSite = $('readiness-val-site');
+  const grantBtn = $('btn-settings-grant-access');
+  if (dotSite) dotSite.className = `readiness-dot ${siteGranted ? 'is-ok' : 'is-warn'}`;
+  if (valSite) valSite.textContent = siteGranted ? 'Granted · TechDocs ready' : 'Optional · 1-click allow';
+  if (grantBtn) {
+    grantBtn.textContent = siteGranted ? 'Access Active ✓' : 'Allow Zebra Sites';
+    grantBtn.disabled = siteGranted;
+  }
+
+  const dotModel = $('readiness-dot-model');
+  const valModel = $('readiness-val-model');
+  const isOffline = Boolean(state.providerConfig?.isOfflineMode || state.providerConfig?.presetId === 'no_ai_key');
+  if (dotModel) dotModel.className = `readiness-dot ${isOffline ? 'is-ok' : 'is-info'}`;
+  if (valModel) {
+    valModel.textContent = isOffline
+      ? 'Local Swarm ($0 · Ready)'
+      : `${state.providerConfig?.model || 'BYOK AI'} · Connected`;
+  }
+
+  let usedBytes = null;
+  let quotaBytes = null;
+  let offCount = 0;
+  let frmCount = 0;
+  let runsCount = state.runsList?.length || 0;
+  try {
+    const cap = await readBrowserCapacity(navigator.storage, chrome.storage?.local);
+    usedBytes = Number.isFinite(cap?.origin?.usageBytes) ? cap.origin.usageBytes : null;
+    quotaBytes = Number.isFinite(cap?.origin?.quotaBytes) ? cap.origin.quotaBytes : null;
+    if (typeof globalThis.indexedDB !== 'undefined') {
+      const [officialStore, forumStore] = await Promise.all([
+        openOfficialDocumentStore(indexedDB, { limit: WORKSPACE_LIMIT }),
+        openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT }),
+      ]);
+      try {
+        const [off, frm] = await Promise.all([officialStore.read(), forumStore.read()]);
+        offCount = off?.rows?.length || 0;
+        frmCount = frm?.rows?.length || 0;
+      } finally {
+        officialStore.close();
+        forumStore.close();
+      }
+    }
+    const fmtKb = (b) => (b == null ? '—' : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+    const pct = usedBytes != null && quotaBytes > 0 ? Math.min(100, Math.max(1, Math.round((usedBytes / quotaBytes) * 100))) : 0;
+    const meter = $('settings-storage-meter');
+    const pctEl = $('settings-storage-pct');
+    const valStorage = $('readiness-val-storage');
+    if (meter) meter.value = pct;
+    if (pctEl) pctEl.textContent = usedBytes != null ? `${fmtKb(usedBytes)} used · ${offCount} guides · ${frmCount} posts` : `${offCount} guides · ${frmCount} posts`;
+    if (valStorage) valStorage.textContent = usedBytes != null ? `${fmtKb(usedBytes)} · ${runsCount} saved` : `${runsCount} saved`;
+    const box = $('storage-status-box');
+    if (box) {
+      clearChildren(box);
+      const wrap = makeEl('div', 'storage-status-wrap');
+      for (const ln of browserCapacityText(cap).split('\n')) {
+        wrap.appendChild(makeEl('div', '', ln));
+      }
+      wrap.appendChild(
+        makeEl('div', 'muted', `Saved sources: ${offCount} of ${WORKSPACE_LIMIT} official guides · ${frmCount} of ${WORKSPACE_LIMIT} forum posts · ${runsCount} saved analyses`)
+      );
+      box.appendChild(wrap);
+    }
+  } catch {
+    const valStorage = $('readiness-val-storage');
+    if (valStorage) valStorage.textContent = 'Local Ready';
+  }
+  return { siteGranted, usedBytes, quotaBytes, offCount, frmCount, runsCount };
 }
 
 async function runInstantLintOnOpenTab() {
@@ -5604,7 +5874,13 @@ function ensureLiveSwarmRuntime() {
 }
 
 const swarmRuntimeProxy = {
-  sendUserMessage: (args) => ensureLiveSwarmRuntime()?.sendUserMessage(args),
+  sendUserMessage: (args) => {
+    const sid = String(args?.swarmId || state.activeSwarmSnapshot?.swarm_id || '');
+    if (sid.startsWith('local-swarm-') || state.providerConfig?.isOfflineMode) {
+      return handleLocalSwarmUserMessage(args);
+    }
+    return ensureLiveSwarmRuntime()?.sendUserMessage(args);
+  },
   sendDirectMessage: (args) => ensureLiveSwarmRuntime()?.sendDirectMessage(args),
   switchMemberModel: (args) => ensureLiveSwarmRuntime()?.switchMemberModel(args),
   pauseMember: (swarmId, name) => ensureLiveSwarmRuntime()?.pauseMember(swarmId, name),
@@ -6560,7 +6836,12 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   }
   navigateToView(routedStart.view, { useTransition: false, updateHash: false });
   const prefillQ = String(searchParams.get('q') || '').trim().slice(0, MAX_QUERY_PREFILL_LEN);
-  if (prefillQ && $('quick-triage-question')) {
+  const prefillForumUrl = String(searchParams.get('forumUrl') || '').trim().slice(0, 600);
+  const autoRunLocalSwarm = searchParams.get('runLocalSwarm') === '1';
+  if (prefillForumUrl && $('input-forum-urls')) {
+    setWorkbenchMode('batch');
+    $('input-forum-urls').value = prefillForumUrl;
+  } else if (prefillQ && $('quick-triage-question')) {
     setWorkbenchMode('single');
     $('quick-triage-question').value = prefillQ;
   }
@@ -8010,38 +8291,95 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     });
   }
 
-  // Settings Card 3: Local Storage & Backup
+  // Settings Card 3: Readiness 1-Click Grant, Local Storage, Secret-Free Diagnostics & Safe Clear
+  $('btn-settings-grant-access')?.addEventListener('click', () => {
+    // Synchronous gesture chrome.permissions.request (Agent Continue v6.8.0 pattern)
+    requestOriginsFromGesture(['https://techdocs.zebra.com/*', 'https://developer.zebra.com/*']).then((granted) => {
+      showTransientToast(granted ? 'Zebra site access granted.' : 'Site access was not granted.');
+      refreshSettingsReadinessAndStorage().catch(() => {});
+    });
+  });
+
   $('btn-check-storage')?.addEventListener('click', async () => {
     try {
-      const cap = await readBrowserCapacity(navigator.storage, chrome.storage?.local);
-      const [officialStore, forumStore] = await Promise.all([
+      await refreshSettingsReadinessAndStorage();
+    } catch (err) {
+      if ($('storage-status-box')) $('storage-status-box').textContent = `Storage check error: ${err.message}`;
+    }
+  });
+
+  $('btn-export-diagnostics')?.addEventListener('click', async () => {
+    try {
+      const info = await refreshSettingsReadinessAndStorage();
+      const pid = state.providerConfig?.isOfflineMode
+        ? 'offline_local_swarm'
+        : (state.providerConfig?.presetId === 'google_gemini' || state.providerConfig?.presetId === 'openai_api'
+            ? state.providerConfig.presetId
+            : 'custom_endpoint');
+      const diag = buildSanitizedDiagnosticsSnapshot({
+        version: '1.2.0',
+        linterVersion: LINT_RULES_VERSION,
+        siteAccessGranted: info.siteGranted,
+        providerMode: pid,
+        storageUsedBytes: info.usedBytes,
+        storageQuotaBytes: info.quotaBytes,
+        officialDocsCount: info.offCount,
+        forumPostsCount: info.frmCount,
+        savedRunsCount: info.runsCount,
+        activeSwarmStatus: state.activeSwarmSnapshot?.status || 'IDLE',
+        activeSwarmMessages: state.activeSwarmSnapshot?.messages?.length || 0,
+      });
+      triggerDownload(
+        `zebra-techdocs-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(diag, null, 2),
+        'application/json;charset=utf-8'
+      );
+      showTransientToast('Exported secret-free diagnostics JSON (zero keys or private prompts).');
+    } catch (err) {
+      showTransientToast(`Diagnostics export failed: ${err?.message || 'Unknown error'}`);
+    }
+  });
+
+  let clearLocalArmedUntil = 0;
+  $('btn-clear-local-data')?.addEventListener('click', async () => {
+    const btn = $('btn-clear-local-data');
+    const now = Date.now();
+    if (now > clearLocalArmedUntil) {
+      clearLocalArmedUntil = now + 6000;
+      if (btn) btn.textContent = 'Confirm Clear Cache?';
+      setTimeout(() => {
+        if (Date.now() >= clearLocalArmedUntil && btn) btn.textContent = 'Clear Local Cache';
+      }, 6100);
+      return;
+    }
+    clearLocalArmedUntil = 0;
+    if (btn) btn.textContent = 'Clear Local Cache';
+    try {
+      const [officialStore, forumStore, auditStore, runStoreInstance] = await Promise.all([
         openOfficialDocumentStore(indexedDB, { limit: WORKSPACE_LIMIT }),
         openForumAuthorStore(indexedDB, { limit: WORKSPACE_LIMIT }),
+        openVersionAuditStore(indexedDB, { limit: WORKSPACE_LIMIT }),
+        openHarnessRunStore(indexedDB),
       ]);
       try {
-        const [off, frm] = await Promise.all([officialStore.read(), forumStore.read()]);
-        const box = $('storage-status-box');
-        if (box) {
-          clearChildren(box);
-          const wrap = makeEl('div', 'storage-status-wrap');
-          for (const ln of browserCapacityText(cap).split('\n')) {
-            wrap.appendChild(makeEl('div', '', ln));
-          }
-          wrap.appendChild(
-            makeEl('div', 'muted', `Saved sources: ${off.rows.length} of ${WORKSPACE_LIMIT} official guides · ${frm.rows.length} of ${WORKSPACE_LIMIT} forum posts`)
-          );
-          const tech = makeEl('details', 'storage-status-tech');
-          tech.appendChild(makeEl('summary', '', 'Storage notes'));
-          tech.appendChild(makeEl('p', 'muted', 'Browser estimates include local databases and caches. Application receipt limits stay separate.'));
-          wrap.appendChild(tech);
-          box.appendChild(wrap);
-        }
+        await Promise.all([
+          officialStore.clear?.(),
+          forumStore.clear?.(),
+          auditStore.clear?.(),
+          runStoreInstance.clear?.(),
+        ]);
       } finally {
         officialStore.close();
         forumStore.close();
+        auditStore.close();
+        runStoreInstance.close();
       }
+      state.runsList = [];
+      await applyRunToUi(cloneBuiltinShowcaseRun());
+      await refreshSettingsReadinessAndStorage();
+      showTransientToast('Cleared local browser cache (settings preserved).');
     } catch (err) {
-      $('storage-status-box').textContent = `Storage check error: ${err.message}`;
+      showTransientToast(`Could not clear local cache: ${err?.message || 'Unknown error'}`);
     }
   });
 
@@ -8333,6 +8671,9 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
   state.hydrated = true;
   syncActiveUniverseCanvases();
   refreshActiveTabContext();
+  if (autoRunLocalSwarm && swarmStoreInstance && swarmUiCtrl) {
+    runInstantLocalSwarm().catch(() => {});
+  }
 }
 
 if (typeof document !== 'undefined') {

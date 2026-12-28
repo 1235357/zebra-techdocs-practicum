@@ -622,6 +622,24 @@ kbd {
   inline-size: 100%;
 }
 
+.btn-accent-soft {
+  background-color: var(--brand-soft);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.popup-quick-row,
+.popup-swarm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.popup-quick-row > .btn,
+.popup-swarm-actions > .btn {
+  flex: 1 1 140px;
+}
+
 .popup-feedback {
   padding: 8px 10px;
   border-inline-start: 2px solid var(--status-warn);

@@ -3,7 +3,7 @@
 // Strict minimal import boundary: imports ONLY ./doc-linter.mjs (zero LLM/UI bundle overhead).
 // Zero innerHTML, zero inline style attributes, gesture-safe pre-fetched windowId/activeTabId.
 
-import { extractLintInputFromHtml, lintOfficialGuideText } from './doc-linter.mjs';
+import { extractLintInputFromHtml, lintOfficialGuideText, V120_ZERO_KEY_SAMPLES } from './doc-linter.mjs';
 
 const STORAGE_APPEARANCE_KEY = 'zebra_studio_appearance_v1';
 const STORAGE_LIVE_STATUS_KEY = 'zebra_studio_live_status_v1';
@@ -20,6 +20,7 @@ const PRODUCT_LABELS = Object.freeze({
 let preFetchedWindowId = null;
 let preFetchedTabId = null;
 let preFetchedActiveMatch = null;
+let preFetchedInspectData = null;
 let tabsReadyPromise = Promise.resolve();
 let inspectReadyPromise = Promise.resolve();
 let storedAppearance = { theme: 'klein', scheme: 'system' };
@@ -135,6 +136,11 @@ function renderActiveStatus(inspectData) {
   const active = inspectData?.activeTabMatch || null;
   const bg = inspectData?.backgroundZebraTab || null;
   preFetchedActiveMatch = active;
+  preFetchedInspectData = inspectData || null;
+  const auditForumBtn = $('btn-popup-audit-forum');
+  if (auditForumBtn) {
+    auditForumBtn.hidden = !(active?.kind === 'FORUM_TOPIC' || active?.kind === 'FORUM_LISTING');
+  }
 
   let tone = 'neutral';
   if (active?.kind === 'TECHDOCS_PAGE') {
@@ -159,14 +165,14 @@ function renderActiveStatus(inspectData) {
     inspectData?.activeTabKind !== 'none'
   ) {
     tone = 'warn';
-    if (heroState) heroState.textContent = 'Optional access needed';
-    setPill(pill, 'Site Access', 'warn');
-    summary.textContent = 'Grant access on this tab or paste guide text in the full workbench.';
+    if (heroState) heroState.textContent = '1-click site access ready';
+    setPill(pill, 'Click to Allow', 'warn');
+    summary.textContent = 'Click Check Open Zebra Guide below to grant TechDocs access and lint immediately.';
   } else {
     tone = 'neutral';
     if (heroState) heroState.textContent = 'No Zebra guide open';
-    setPill(pill, 'Offline Ready', 'neutral');
-    summary.textContent = 'Open a Zebra guide tab, ask below, or try the no-key sample in Full Tab.';
+    if (pill) pill.hidden = true;
+    summary.textContent = 'Open a Zebra guide tab, or click Try Sample Check / Run Local Swarm below.';
   }
 
   if (hero) hero.dataset.tone = tone;
@@ -248,18 +254,59 @@ function renderLintFindings(result) {
   list.hidden = false;
 }
 
+function requestZebraPermissionsSynchronously(origins = ['https://techdocs.zebra.com/*']) {
+  // Agent Continue v6.8.0 pattern: call chrome.permissions.request BEFORE any await so user activation never drops!
+  if (!chrome.permissions?.request) return Promise.resolve(false);
+  try {
+    return new Promise((resolve) => {
+      chrome.permissions.request({ origins }, (granted) => {
+        if (chrome.runtime?.lastError) {
+          resolve(false);
+          return;
+        }
+        resolve(Boolean(granted));
+      });
+    });
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
+function runPopupSampleCheck() {
+  const sample = Array.isArray(V120_ZERO_KEY_SAMPLES) ? V120_ZERO_KEY_SAMPLES[0] : null;
+  if (!sample) return;
+  const extracted = extractLintInputFromHtml(sample.rawHtml || '', sample.url || '');
+  const result = lintOfficialGuideText(extracted);
+  renderLintFindings(result);
+  const msg = $('popup-lint-message');
+  if (msg) {
+    msg.textContent = `Sample (${sample.label}): ${result.findings.length} exact issues caught offline ($0).`;
+  }
+}
+
 async function runPopupQuickCheck() {
   const btn = $('btn-popup-lint');
   const resultsEl = $('popup-lint-results');
   clearEl(resultsEl);
   if (resultsEl) resultsEl.hidden = true;
 
+  // 1-click gesture permission grant if TechDocs host access was not granted yet
+  const needsPerm = preFetchedInspectData?.kind === 'PERMISSION_NEEDED' && preFetchedActiveMatch?.kind !== 'TECHDOCS_PAGE';
+  const permPromise = needsPerm
+    ? requestZebraPermissionsSynchronously(['https://techdocs.zebra.com/*'])
+    : Promise.resolve(false);
+
   btn.disabled = true;
   try {
+    const grantedNow = await permPromise;
     await Promise.all([tabsReadyPromise, inspectReadyPromise]);
+    if (grantedNow) {
+      const refreshed = await sendBg('INSPECT_ACTIVE_TAB', {}).catch(() => null);
+      if (refreshed) renderActiveStatus(refreshed);
+    }
     if (!Number.isInteger(preFetchedTabId) || preFetchedActiveMatch?.kind !== 'TECHDOCS_PAGE') {
       showLintMessage(
-        'Open a techdocs.zebra.com guide in this tab first, or paste text in the full workbench.',
+        'No techdocs.zebra.com tab active — click "Try Sample Check" above for an instant 10-rule demo, or open a Zebra guide.',
         'warn',
         { showPaste: true, showChecklist: false }
       );
@@ -271,7 +318,7 @@ async function runPopupQuickCheck() {
     renderLintFindings(result);
   } catch (err) {
     showLintMessage(
-      err?.message || 'Could not read this guide tab. Open Full Paste Check instead.',
+      err?.message || 'Could not read this guide tab. Try Sample Check or Paste Guide Text.',
       'warn',
       { showPaste: true, showChecklist: false }
     );
@@ -408,6 +455,19 @@ function initPopup() {
 
   $('btn-popup-lint')?.addEventListener('click', () => {
     runPopupQuickCheck().catch(() => {});
+  });
+  $('btn-popup-sample-lint')?.addEventListener('click', () => {
+    runPopupSampleCheck();
+  });
+  $('btn-popup-audit-forum')?.addEventListener('click', () => {
+    const forumUrl = String(preFetchedActiveMatch?.url || '').trim();
+    const target = forumUrl
+      ? `harness.html?view=console&forumUrl=${encodeURIComponent(forumUrl)}`
+      : 'harness.html?view=console';
+    openExtensionPage(target);
+  });
+  $('btn-popup-run-local-swarm')?.addEventListener('click', () => {
+    openExtensionPage('harness.html?view=swarm&runLocalSwarm=1');
   });
   $('btn-popup-open-checklist')?.addEventListener('click', () => {
     openExtensionPage('harness.html?view=console&lint=1');

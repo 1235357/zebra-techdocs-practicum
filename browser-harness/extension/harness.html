@@ -667,8 +667,40 @@
           </div>
         </section>
 
-        <!-- VIEW 5: SETTINGS (Balanced 2-Column Layout, Verifier demoted to Advanced) -->
+        <!-- VIEW 5: SETTINGS (Agent Continue-Grade Readiness Strip, Balanced 2-Col & Secret-Free Diagnostics) -->
         <section id="view-settings" class="studio-view" data-view="settings" aria-labelledby="heading-settings-ai" hidden>
+          <section id="settings-readiness-strip" class="readiness-strip" aria-label="Extension Readiness">
+            <div class="readiness-chip" id="readiness-chip-site">
+              <span class="readiness-dot is-warn" id="readiness-dot-site" aria-hidden="true"></span>
+              <div class="readiness-copy">
+                <span class="readiness-label">Site Access</span>
+                <strong id="readiness-val-site">Optional · Click to grant</strong>
+              </div>
+              <button id="btn-settings-grant-access" class="btn-sm" type="button">Allow Zebra Sites</button>
+            </div>
+            <div class="readiness-chip" id="readiness-chip-linter">
+              <span class="readiness-dot is-ok" aria-hidden="true"></span>
+              <div class="readiness-copy">
+                <span class="readiness-label">Offline Linter</span>
+                <strong>10 Rules · Ready ($0)</strong>
+              </div>
+            </div>
+            <div class="readiness-chip" id="readiness-chip-model">
+              <span class="readiness-dot is-ok" id="readiness-dot-model" aria-hidden="true"></span>
+              <div class="readiness-copy">
+                <span class="readiness-label">AI Engine</span>
+                <strong id="readiness-val-model">Local Swarm ($0)</strong>
+              </div>
+            </div>
+            <div class="readiness-chip" id="readiness-chip-storage">
+              <span class="readiness-dot is-ok" id="readiness-dot-storage" aria-hidden="true"></span>
+              <div class="readiness-copy">
+                <span class="readiness-label">Local Storage</span>
+                <strong id="readiness-val-storage">Checking…</strong>
+              </div>
+            </div>
+          </section>
+
           <div class="settings-grid">
             <!-- CARD 1: AI MODEL CONNECTION -->
             <div class="panel">
@@ -770,29 +802,46 @@
               </details>
             </div>
 
-            <!-- CARD 2: LOCAL STORAGE & BACKUP -->
+            <!-- CARD 2: LOCAL STORAGE, APPEARANCE & DIAGNOSTICS -->
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
-                <h2 class="studio-h2">Local Storage &amp; Backup</h2>
+                <h2 class="studio-h2">Local Storage, Appearance &amp; Diagnostics</h2>
                 <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.2.0</span>
               </div>
 
               <p class="muted">
-                Captured questions, official TechDocs guides, and saved analyses stay strictly inside local browser storage ($0/month server cost). Adjust text size, density, paper theme, or layout reset from the topbar <strong>Display ▾</strong> menu.
+                Captured questions, official TechDocs guides, and saved analyses stay strictly inside local browser storage ($0/month server cost).
               </p>
 
-              <div class="btn-row">
-                <span id="workspace-counts-pill" class="pill">0 Stored Sources</span>
+              <div class="settings-storage-meter-wrap" aria-label="Browser storage usage">
+                <div class="settings-storage-row">
+                  <span id="workspace-counts-pill" class="pill">0 Stored Sources</span>
+                  <span id="settings-storage-pct" class="mono-val muted">Auto-checking…</span>
+                </div>
+                <progress id="settings-storage-meter" class="settings-storage-meter" max="100" value="0"></progress>
               </div>
 
               <div class="btn-row">
-                <button id="btn-check-storage" type="button">Check Browser Storage</button>
+                <button id="btn-check-storage" type="button">Refresh Storage</button>
                 <button id="btn-export-bundle" class="btn-primary" type="button">Export Backup (.json)</button>
                 <button id="btn-import-bundle" type="button">Import Backup (.json)</button>
+                <button id="btn-export-diagnostics" type="button">Export Diagnostics (.json)</button>
+                <button id="btn-clear-local-data" class="btn-danger btn-sm" type="button">Clear Local Cache</button>
                 <input id="file-import-bundle" type="file" accept=".json,application/json" hidden>
               </div>
 
-              <div id="storage-status-box" class="alert-box">Click "Check Browser Storage" to inspect local storage usage and saved items.</div>
+              <div id="storage-status-box" class="alert-box">Local storage and diagnostics load automatically — no secrets or API keys are ever exported.</div>
+
+              <div class="settings-divider" role="presentation"></div>
+              <div class="field-group">
+                <span class="field-label">Mineral Accent Palette (Synced with Toolbar Popup)</span>
+                <div class="theme-swatches" role="group" aria-label="Accent color theme">
+                  <button type="button" class="swatch-btn" data-theme-choice="klein" aria-pressed="true"><span class="swatch-dot swatch-dot-klein" aria-hidden="true"></span><span>Klein Blue</span></button>
+                  <button type="button" class="swatch-btn" data-theme-choice="terracotta" aria-pressed="false"><span class="swatch-dot swatch-dot-terracotta" aria-hidden="true"></span><span>Terracotta</span></button>
+                  <button type="button" class="swatch-btn" data-theme-choice="celadon" aria-pressed="false"><span class="swatch-dot swatch-dot-celadon" aria-hidden="true"></span><span>Celadon Green</span></button>
+                  <button type="button" class="swatch-btn" data-theme-choice="ochre" aria-pressed="false"><span class="swatch-dot swatch-dot-ochre" aria-hidden="true"></span><span>Warm Ochre</span></button>
+                </div>
+              </div>
             </div>
           </div>
 

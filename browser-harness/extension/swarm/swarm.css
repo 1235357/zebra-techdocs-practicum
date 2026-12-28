@@ -746,9 +746,46 @@
     align-self: stretch;
   }
 
+  .swarm-convo-msg.is-worker {
+    border-inline-start: 2px solid var(--line-strong, #9e9e96);
+    align-self: stretch;
+  }
+
+  .swarm-convo-msg.is-verifier {
+    border-inline-start: 2px solid var(--status-ok, #155e4a);
+    align-self: stretch;
+  }
+
   .swarm-convo-msg.is-dm {
     background-color: var(--status-warn-bg, #f8f3e7);
     border-inline-start: 2px solid var(--status-warn, #7d5612);
+  }
+
+  .swarm-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-block-end: 4px;
+  }
+
+  .swarm-quick-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--swarm-line);
+    background-color: var(--swarm-elevated);
+    color: var(--text-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .swarm-quick-chip:hover {
+    border-color: var(--swarm-brand);
+    background-color: var(--swarm-brand-soft);
+    color: var(--swarm-brand);
   }
 
   .swarm-convo-msg-head {
