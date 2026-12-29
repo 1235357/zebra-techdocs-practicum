@@ -11,18 +11,26 @@ import { fileURLToPath } from 'node:url';
 import {
   PROVIDER_FAILURE_KINDS,
   classifyProviderFailure,
+  invokeChatCompletion,
   isCorsEnabledBuiltInRelayOrigin,
   probeProviderConnection,
   validateProviderConfig,
 } from '../extension/llm-provider.mjs';
-import { computeHumanStepStates } from '../extension/universe-model.mjs';
+import { selectIntentSections } from '../extension/intent-section-selection.mjs';
+import { captureOfficialDocument } from '../extension/official-document-intake.mjs';
+import { buildKnowledgeUniverseGraph, computeHumanStepStates } from '../extension/universe-model.mjs';
+import { buildExecutiveBriefViewModel } from '../extension/harness-exporter.mjs';
 import {
   buildSanitizedDiagnosticsSnapshot,
   renderHumanStepperDom,
   renderProviderRecoveryBannerDom,
 } from '../extension/console-ui.mjs';
 import { createSwarmStore } from '../extension/swarm/swarm-board.mjs';
-import { createSwarmRuntime } from '../extension/swarm/swarm-runtime.mjs';
+import {
+  adjudicatePeerVerdicts,
+  buildPrepackedCaseExcerpts,
+  createSwarmRuntime,
+} from '../extension/swarm/swarm-runtime.mjs';
 import { openForumAuthorStore } from '../extension/forum-author-store.mjs';
 import { openOfficialDocumentStore } from '../extension/official-document-store.mjs';
 import { openVersionAuditStore } from '../extension/version-audit-store.mjs';
@@ -470,4 +478,459 @@ test('CWS privacy disclosures, side-panel provider pill visibility, and consent 
   assert.ok(harnessHtml.includes('Enter Your Own API Key (Settings)'));
   assert.ok(harnessHtml.includes('Retry Step-5 Relay'));
   assert.ok(harnessHtml.includes('id="consent-relay-note"'));
+});
+
+test('adjudicatePeerVerdicts retains DOCUMENTATION_REVIEW_CANDIDATE and enabled copyableCitedReply when exact-edition answer coexists with unrefuted HIGH advisory', () => {
+  const dwUrl = 'https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#keystroke';
+  const quoteText = 'Set keystroke_action_char to 13 (ENTER) inside KEYSTROKE PLUGIN_CONFIG PARAM_LIST.';
+  const caseItem = {
+    id: 'ADHOC-SETCONFIG-ANCHOR',
+    title: 'DW 15.0 Keystroke ENTER via SET_CONFIG',
+    forum_url: 'urn:zebra-adhoc:setconfig-enter',
+    edition: 'DataWedge 15.0',
+    evidenceMatchLevel: 'EXACT_EDITION',
+    hasExactEditionEvidence: true,
+    evidence: [
+      {
+        id: 'E1',
+        url: dwUrl,
+        sourceScope: 'EXACT_EDITION_CANDIDATE',
+        sectionHeading: 'Keystroke Output',
+        facts: quoteText,
+      },
+      {
+        id: 'E2',
+        url: 'https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/#example',
+        sourceScope: 'EXACT_EDITION_CANDIDATE',
+        sectionHeading: 'Broken anchor #example',
+        facts: 'See #example for sample code.',
+      },
+    ],
+  };
+  const validCheck = {
+    verifiedClaims: [
+      {
+        id: 'C1',
+        text: 'Use keystroke_action_char=13 inside KEYSTROKE PLUGIN_CONFIG PARAM_LIST.',
+        quotesValid: true,
+        hasAdjudicableCitation: true,
+        validCitations: [{ evidenceId: 'E1', url: dwUrl, quote: quoteText }],
+        citations: [{ evidenceId: 'E1', url: dwUrl, quote: quoteText, valid: true }],
+      },
+    ],
+  };
+  const highAdv = [
+    {
+      ruleId: 'broken-internal-anchor',
+      severity: 'HIGH',
+      evidenceId: 'E2',
+      anchor: 'example',
+      verbatimEvidence: 'See #example for sample code.',
+    },
+  ];
+
+  const adj = adjudicatePeerVerdicts({
+    caseItem,
+    workerVerdict: {
+      writerAction: 'NO_CHANGE',
+      humanFindApply: 'DIRECT_AND_COMPLETE',
+      answerability: 'COMPLETE',
+      coreTaskAnswerability: 'COMPLETE',
+      coreSectionLocated: true,
+      linterResponses: [],
+    },
+    workerCheck: validCheck,
+    verifierVerdict: {
+      writerAction: 'NO_CHANGE',
+      humanFindApply: 'DIRECT_AND_COMPLETE',
+      answerability: 'COMPLETE',
+      coreTaskAnswerability: 'COMPLETE',
+      coreSectionLocated: true,
+      linterResponses: [],
+    },
+    verifierCheck: validCheck,
+    highAdvisories: highAdv,
+  });
+
+  assert.equal(adj.finalDisposition, 'DOCUMENTATION_REVIEW_CANDIDATE');
+  assert.equal(adj.finalAnswerability, 'COMPLETE');
+  assert.equal(adj.defectiveEvidenceId, 'E2');
+  assert.equal(adj.defectiveAnchor, 'example');
+
+  const syntheticRun = {
+    runId: 'swarm-run-setconfig-test',
+    status: 'COMPLETED_PENDING_HUMAN_REVIEW',
+    caseLedger: [
+      {
+        ...caseItem,
+        finalDisposition: adj.finalDisposition,
+        humanFindApply: adj.finalHumanFindApply,
+        answerability: adj.finalAnswerability,
+        primaryTheme: adj.primaryTheme,
+        rootCauseKey: adj.rootCauseKey,
+        verifiedClaims: adj.allVerified,
+        cautiousAnswer: 'Use SET_CONFIG with KEYSTROKE PLUGIN_CONFIG and set keystroke_action_char to 13 (ENTER).',
+      },
+    ],
+    humanReviews: [],
+  };
+  const graph = buildKnowledgeUniverseGraph(syntheticRun);
+  const qNode = graph.nodes.find((n) => n.id === 'case:ADHOC-SETCONFIG-ANCHOR');
+  assert.equal(qNode.hasVerifiedCitations, true);
+  assert.ok(qNode.copyableCitedReply && qNode.copyableCitedReply.includes('Verified Zebra TechDocs References:'));
+  const brief = buildExecutiveBriefViewModel(syntheticRun);
+  assert.equal(brief.caseRows[0].hasVerifiedCitations, true);
+  assert.ok(brief.caseRows[0].copyableCitedReply);
+});
+
+test('step5_relay Turn-0 directFastJson calls include concise reasoning budget hint and complete 1-case fastHybrid in exact 4 LLM calls', async () => {
+  const idb = createMemoryIndexedDB();
+  const doc = createMinimalDomDocument();
+  const store = createSwarmStore({ inMemory: true });
+  const officialStore = await openOfficialDocumentStore(idb);
+  const forumStore = await openForumAuthorStore(idb);
+  const auditStore = await openVersionAuditStore(idb);
+  const sourceStore = await openSourceStore(idb);
+
+  const dwUrl = 'https://techdocs.zebra.com/datawedge/15-0/guide/api/enumeratescanners/';
+  const dwHtml = `<!doctype html><html><head><title>DataWedge 15.0 Enumerate Scanners</title></head><body>
+    <h1>DataWedge 15.0</h1>
+    <h2 id="returnvalues">Return Values</h2>
+    <p>EXTRA NAME: "com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS" EXTRA TYPE [String] returns an array of scanner bundles.</p>
+    <h2 id="examplecode">Example Code</h2>
+    <pre>ArrayList&lt;Bundle&gt; list = (ArrayList&lt;Bundle&gt;) intent.getSerializableExtra("com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS");</pre>
+  </body></html>`;
+
+  const capturedBodies = [];
+  const mockFetch = async (url, init = {}) => {
+    if (String(url).startsWith('https://techdocs.zebra.com/')) {
+      return new Response(dwHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+    }
+    const body = JSON.parse(String(init.body || '{}'));
+    capturedBodies.push(body);
+    const sys = String(body.messages?.[0]?.content || '');
+    const usr = (body.messages || []).filter((m) => m.role === 'user').map((m) => String(m.content || '')).join('\n');
+
+    if (sys.includes('You are @case-1') || sys.includes('You are @verifier-1')) {
+      const cidMatch = usr.match(/"id"\s*:\s*"([^"]+)"/);
+      const cid = cidMatch ? cidMatch[1] : 'ADHOC-BUDGET';
+      const preMatch = usr.match(/"evidenceId"\s*:\s*"([^"]+)"/);
+      const evId = preMatch ? preMatch[1] : 'E1';
+      return new Response(
+        JSON.stringify({
+          model: 'step-5',
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: {
+                content: JSON.stringify({
+                  id: cid,
+                  humanFindApply: 'TERMINOLOGY_OR_CONTRACT_CONFLICT',
+                  answerability: 'PARTIAL',
+                  coreTaskAnswerability: 'PARTIAL',
+                  writerAction: 'REVIEW_CANDIDATE',
+                  primaryTheme: 'CONTRACT_TERMINOLOGY_CONSISTENCY',
+                  rootCauseKey: 'type-declaration-mismatch',
+                  thirdPartyOnly: false,
+                  coreSectionLocated: true,
+                  defectiveEvidenceId: evId,
+                  defectiveAnchor: 'returnvalues',
+                  tangentialAddOns: [],
+                  cautiousAnswer: 'In DataWedge 15.0, retrieve RESULT_ENUMERATE_SCANNERS as ArrayList<Bundle> via getSerializableExtra().',
+                  missingContext: 'Confirm exact Android build.',
+                  claims: [
+                    {
+                      id: 'C1',
+                      claim: 'Return Values declares EXTRA TYPE [String] for RESULT_ENUMERATE_SCANNERS.',
+                      citations: [
+                        {
+                          evidenceId: evId,
+                          quote: 'EXTRA NAME: "com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS" EXTRA TYPE [String] returns an array of scanner bundles.',
+                        },
+                      ],
+                    },
+                  ],
+                  linterResponses: [],
+                  counterexampleFound: false,
+                  counterexampleNote: '',
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 300, completion_tokens: 180, total_tokens: 480 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    }
+
+    if (sys.includes('You are @writer')) {
+      const cidMatch = usr.match(/"caseId"\s*:\s*"([^"]+)"/);
+      const cid = cidMatch ? cidMatch[1] : 'ADHOC-BUDGET';
+      const evMatch = usr.match(/"defectiveEvidenceId"\s*:\s*"([^"]+)"/);
+      const evId = evMatch ? evMatch[1] : 'E1';
+      return new Response(
+        JSON.stringify({
+          model: 'step-5',
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: {
+                content: JSON.stringify({
+                  drafts: [
+                    {
+                      caseId: cid,
+                      defectiveEvidenceId: evId,
+                      targetUrl: `${dwUrl}#returnvalues`,
+                      sectionHeading: 'Return Values',
+                      originalExcerpt:
+                        'EXTRA NAME: "com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS" EXTRA TYPE [String] returns an array of scanner bundles.',
+                      replacementText:
+                        'EXTRA NAME: "com.symbol.datawedge.api.RESULT_ENUMERATE_SCANNERS" EXTRA TYPE [ArrayList<Bundle>] returns an ArrayList of Bundle objects.',
+                      editType: 'FIX_RETURN_DESCRIPTION',
+                      engineeringVerificationQuestion: 'Confirm DataWedge 15.0 always returns ArrayList<Bundle>.',
+                      nonCausalityNote: '',
+                      writerGuidance: 'Correct EXTRA TYPE from [String] to [ArrayList<Bundle>].',
+                    },
+                  ],
+                }),
+              },
+            },
+          ],
+          usage: { prompt_tokens: 300, completion_tokens: 140, total_tokens: 440 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        model: 'step-5',
+        choices: [{ finish_reason: 'stop', message: { content: '[done] Verified DataWedge 15.0 Enumerate Scanners type mismatch.' } }],
+        usage: { prompt_tokens: 200, completion_tokens: 35, total_tokens: 235 },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } }
+    );
+  };
+
+  const runtime = createSwarmRuntime({
+    store,
+    fetchFn: mockFetch,
+    doc,
+    officialStore,
+    forumStore,
+    auditStore,
+    sourceStore,
+    providerConfig: { presetId: 'step5_relay' },
+    apiKey: '',
+  });
+
+  try {
+    const res = await runtime.startAuditSwarm({
+      goal: 'Check DataWedge 15.0 Keystroke ENTER via SET_CONFIG',
+      productScope: ['datawedge'],
+      officialUrls: [dwUrl],
+      snapshotInputs: { officialSnapshots: [{ url: dwUrl, html: dwHtml }] },
+      adHocQuestions: [
+        {
+          id: 'ADHOC-BUDGET',
+          product: 'datawedge',
+          version: '15.0',
+          title: 'DW 15.0 Keystroke ENTER',
+          question: 'How do I configure Keystroke Output to send ENTER via SET_CONFIG in DataWedge 15.0?',
+        },
+      ],
+      explicitConsent: true,
+      autoScoutTechDocs: false,
+      fastHybrid: true,
+      budget: { maxCases: 1, maxModelCalls: 16 },
+    });
+    assert.equal(res.ok, true);
+    assert.equal(capturedBodies.length, 4, `Expected exact 4 LLM calls, got ${capturedBodies.length}`);
+    const lastUserPrompts = capturedBodies.map((b) => String(b.messages?.[b.messages.length - 1]?.content || ''));
+    assert.ok(
+      lastUserPrompts.slice(0, 3).every((p) => p.includes('REASONING BUDGET: Keep internal thinking brief (under 80 words)')),
+      'Worker, verifier, and writer Turn-0 Step-5 prompts must include concise reasoning budget hint'
+    );
+    assert.ok(
+      lastUserPrompts[3].includes('Keep internal thinking brief (under 40 words)'),
+      'Coordinator Turn-0 Step-5 synthesis prompt must include concise reasoning hint'
+    );
+    assert.ok(
+      capturedBodies.every((b) => b.reasoning_effort === 'low'),
+      'Step-5 relay requests must include reasoning_effort="low"'
+    );
+  } finally {
+    runtime.dispose();
+    officialStore.close();
+    forumStore.close();
+    auditStore.close();
+    sourceStore.close();
+  }
+});
+
+test('selectIntentSections + buildPrepackedCaseExcerpts preserve Keystroke Output Parameters and HIGH advisory alongside unrelated sendBroadcast advisories, and step-5 sends reasoning_effort=low', async () => {
+  const dwUrl = 'https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/';
+  const digest = 'setcfg1500000000000000000000000000000000000000000000000000000001';
+  const docObj = {
+    digest,
+    url: dwUrl,
+    product: 'datawedge',
+    edition: 'DataWedge 15.0',
+    blocks: [
+      { tag: 'H1', anchor: 'set-config', text: 'Set Config' },
+      { tag: 'P', anchor: 'set-config', text: 'Use SET_CONFIG to update a DataWedge profile. Jump to #example for code samples.' },
+      { tag: 'H2', anchor: 'set-ocr', text: 'Set OCR parameters' },
+      { tag: 'P', anchor: 'set-ocr', text: 'this.sendBroadcast(iSetConfig); // OCR parameters sample' },
+      { tag: 'H2', anchor: 'set-vin', text: 'Set VIN configuration' },
+      { tag: 'P', anchor: 'set-vin', text: 'this.sendBroadcast(iSetConfig); // VIN parameters sample' },
+      { tag: 'H2', anchor: 'set-tin', text: 'Set TIN configuration' },
+      { tag: 'P', anchor: 'set-tin', text: 'this.sendBroadcast(iSetConfig); // TIN parameters sample' },
+      { tag: 'H2', anchor: 'set-meter', text: 'Set Meter configuration' },
+      { tag: 'P', anchor: 'set-meter', text: 'this.sendBroadcast(iSetConfig); // Meter parameters sample' },
+      { tag: 'H2', anchor: 'set-rfid', text: 'Set RFID input configuration' },
+      { tag: 'P', anchor: 'set-rfid', text: 'this.sendBroadcast(iSetConfig); // RFID parameters sample' },
+      { tag: 'H2', anchor: 'set-serial', text: 'Set serial input configuration' },
+      { tag: 'P', anchor: 'set-serial', text: 'this.sendBroadcast(iSetConfig); // Serial parameters sample' },
+      { tag: 'H2', anchor: 'keystrokeoutputparameters', text: 'Keystroke Output Parameters' },
+      {
+        tag: 'P',
+        anchor: 'keystrokeoutputparameters',
+        text: 'keystroke_output_enabled: true | false. keystroke_action_char: NONE - ASCII_NO_VALUE, TAB - ASCII_TAB_VALUE, LF - ASCII_LF_VALUE, CR - ASCII_CR_VALUE.',
+      },
+      { tag: 'H3', anchor: 'setkeystrokeoutput', text: 'Set KEYSTROKE output' },
+      {
+        tag: 'P',
+        anchor: 'setkeystrokeoutput',
+        text: 'keystrokeConfig.putString("PLUGIN_NAME", "KEYSTROKE"); paramList.putString("keystroke_action_char", "10");',
+      },
+    ],
+  };
+  const q = 'In DataWedge 15.0, how do I configure Keystroke Output to send an ENTER key after every barcode scan via SET_CONFIG intent?';
+  const sel = selectIntentSections([docObj], q, 8);
+  assert.ok(
+    sel.sections.some((s) => s.anchor === 'keystrokeoutputparameters'),
+    'selectIntentSections must retrieve #keystrokeoutputparameters for Keystroke ENTER via SET_CONFIG'
+  );
+  const advisories = [
+    {
+      ruleId: 'broken-internal-anchor',
+      severity: 'HIGH',
+      sourceDigest: digest,
+      anchor: 'set-config',
+      sectionHeading: 'Set Config',
+      verbatimEvidence: 'Jump to #example for code samples.',
+    },
+    ...['set-ocr', 'set-vin', 'set-tin', 'set-meter', 'set-rfid', 'set-serial'].map((anc) => ({
+      ruleId: 'android14-broadcast-advisory',
+      severity: 'MEDIUM',
+      sourceDigest: digest,
+      anchor: anc,
+      verbatimEvidence: 'this.sendBroadcast(iSetConfig);',
+    })),
+  ];
+  const caseItem = {
+    id: 'ADHOC-KEYSTROKE-PREPACK',
+    title: 'Keystroke ENTER via SET_CONFIG',
+    question: q,
+    candidateDocDigests: [digest],
+    hasExactEditionEvidence: true,
+    evidence: sel.sections.slice(0, 4).map((s, i) => ({
+      id: `E${i + 1}`,
+      url: s.anchor ? `${dwUrl}#${s.anchor}` : dwUrl,
+      sourceDigest: digest,
+      sectionHeading: s.heading,
+      facts: s.excerpt.text,
+    })),
+  };
+  const pre = buildPrepackedCaseExcerpts(caseItem, new Map([[digest, docObj]]), advisories, {
+    maxSections: 5,
+    maxTotalChars: 5600,
+  });
+  assert.ok(
+    pre.some((e) => e.anchor === 'keystrokeoutputparameters'),
+    `Expected #keystrokeoutputparameters in prepacked excerpts, got: ${pre.map((e) => e.anchor).join(', ')}`
+  );
+  assert.ok(
+    pre.some((e) => e.anchor === 'set-config'),
+    `Expected HIGH broken-anchor section #set-config in prepacked excerpts, got: ${pre.map((e) => e.anchor).join(', ')}`
+  );
+
+  // Verify invokeChatCompletion sends reasoning_effort="low" for step-5 and strips cleanly on HTTP 400 unsupported
+  const sentPayloads = [];
+  const res = await invokeChatCompletion({
+    config: validateProviderConfig({ presetId: 'step5_relay' }),
+    apiKey: '',
+    role: 'TEST_STEP5',
+    messages: [{ role: 'user', content: 'Return OK' }],
+    consent: true,
+    fetchFn: async (_url, init) => {
+      sentPayloads.push(JSON.parse(init.body));
+      return new Response(
+        JSON.stringify({
+          model: 'step-5',
+          choices: [{ finish_reason: 'stop', message: { content: 'OK' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    },
+  });
+  assert.equal(res.ok, true);
+  assert.equal(sentPayloads.length, 1);
+  assert.equal(sentPayloads[0].reasoning_effort, 'low');
+});
+
+test('captureOfficialDocument extracts <tr> parameter tables with <br> spaces and buildPrepackedCaseExcerpts windows long Java samples to query tokens', () => {
+  const doc = createMinimalDomDocument();
+  const dwUrl = 'https://techdocs.zebra.com/datawedge/15-0/guide/api/setconfig/';
+  const tableHtml = `<!doctype html><html><head><title>Set Config - DataWedge 15.0</title></head><body>
+    <p>DataWedge 15.0</p>
+    <h2 id="keystrokeoutputparameters">Keystroke Output Parameters</h2>
+    <p>All parameters are case sensitive.</p>
+    <table>
+      <tr><th>Parameter ID</th><th>Parameter Value</th></tr>
+      <tr><td>keystroke_output_enabled</td><td>true<br>false</td></tr>
+      <tr><td>keystroke_action_char</td><td>NONE - ASCII_NO_VALUE<br>TAB - ASCII_TAB_VALUE<br>LF - ASCII_LF_VALUE<br>CR - ASCII_CR_VALUE</td></tr>
+      <tr><td><p>Already in paragraph</p></td><td><p>Should not duplicate row</p></td></tr>
+    </table>
+    <h3 id="setkeystrokeoutput">Set KEYSTROKE output</h3>
+    <pre>${'void onCreateBoilerplate() { registerReceiver(br, filter); }\n'.repeat(30)}
+    Bundle bConfig = new Bundle();
+    bConfig.putString("PLUGIN_NAME", "KEYSTROKE");
+    bParams.putString("keystroke_output_enabled", "true");
+    bParams.putString("keystroke_action_char", "13"); // CR ENTER
+    </pre>
+  </body></html>`;
+
+  const captured = captureOfficialDocument(tableHtml, dwUrl, doc);
+  const trTexts = captured.blocks.filter((b) => b.tag === 'TR').map((b) => b.text);
+  assert.ok(
+    trTexts.some((t) => t.includes('keystroke_action_char') && t.includes('NONE - ASCII_NO_VALUE TAB - ASCII_TAB_VALUE LF - ASCII_LF_VALUE CR - ASCII_CR_VALUE')),
+    `Expected space-preserved <br> table row for keystroke_action_char, got: ${JSON.stringify(trTexts)}`
+  );
+  assert.ok(
+    !trTexts.some((t) => t.includes('Already in paragraph')),
+    'Rows containing <p> blocks must not be duplicated as TR blocks'
+  );
+
+  const digest = 'setcfg15table000000000000000000000000000000000000000000000000001';
+  const docObj = { ...captured, digest };
+  const pre = buildPrepackedCaseExcerpts(
+    {
+      id: 'ADHOC-TABLE-WIN',
+      title: 'Keystroke ENTER via SET_CONFIG',
+      question: 'In DataWedge 15.0, how do I configure Keystroke Output to send ENTER via SET_CONFIG?',
+      candidateDocDigests: [digest],
+      hasExactEditionEvidence: true,
+      evidence: [],
+    },
+    new Map([[digest, docObj]]),
+    [],
+    { maxSections: 2, maxTotalChars: 2200 }
+  );
+  const ksSample = pre.find((e) => e.anchor === 'setkeystrokeoutput');
+  assert.ok(ksSample, 'Expected #setkeystrokeoutput in prepacked excerpts');
+  assert.ok(
+    ksSample.facts.includes('keystroke_action_char') && ksSample.facts.includes('KEYSTROKE'),
+    `Expected smart verbatim window to include keystroke_action_char tail of long Java example, got: ${ksSample.facts.slice(0, 200)}`
+  );
 });

@@ -32,7 +32,8 @@ const rules=[
  {id:'eb_feature_demo_scanner',trigger:/\b(?:feature\s*demo[\s\S]{0,60}(?:scan|barcode|enable)|(?:enable|start)\s+(?:the\s+)?scanner\b|cc600[\s\S]{0,40}scanner)\b/i,terms:['barcode scanning','enable','disable','start','troubleshooting','dedicated scanner button']},
  {id:'buttonbar_control',trigger:/\bbutton\s*bar\d*\b/i,terms:['buttonbar1','buttonbar','show','hide','syntax','parameters','config.xml']},
  {id:'scanner_input_pause_resume',trigger:/\b(?:suspend_plugin|resume_plugin|pause\/resume|fast\s+pause|power\s+button[\s\S]{0,40}scanner)\b/i,terms:['suspend_plugin','resume_plugin','disable_plugin','enable_plugin','notes','parameters','result codes']},
- {id:'keystroke_focus',trigger:/\b(?:keystroke[\s\S]{0,50}(?:not\s+working|initial|focus|discard)|displace[\s\S]{0,20}keyboard)\b/i,terms:['keystroke output setup','virtual keyboard','basic data formatting','android']}
+ {id:'keystroke_focus',trigger:/\b(?:keystroke[\s\S]{0,50}(?:not\s+working|initial|focus|discard)|displace[\s\S]{0,20}keyboard)\b/i,terms:['keystroke output setup','virtual keyboard','basic data formatting','android']},
+ {id:'keystroke_parameters',trigger:/\b(?:keystroke[\s\S]{0,80}(?:enter|tab|action[_\s-]?char|lf\b|cr\b|set_config|bundle|parameter|append)|keystroke_action_char|keystroke_output_enabled)\b/i,terms:['keystroke output parameters','set keystroke output','keystroke_action_char','keystroke_output_enabled','ascii_lf_value','ascii_cr_value']}
 ];
 const GENERIC_SLUGS=new Set(['file','index','guide','about','setup','settings','api','overview','parameters','notes','faq','samples','troubleshooting']);
 const stop=new Set(['this','that','with','from','have','does','what','when','which','using','used','device','zebra','version','need','would','could','please']);

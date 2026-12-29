@@ -345,6 +345,11 @@ export function buildPrepackedCaseExcerpts(
   );
   const advList = Array.isArray(advisories) ? advisories : [];
 
+  const HEADING_GENERIC_PREPACK_TOKENS = new Set([
+    'datawedge', 'stagenow', 'enterprise', 'browser', 'emdk', 'android', 'xamarin', 'ehs',
+    'parameters', 'parameter', 'output', 'input', 'config', 'set_config', 'get_config',
+    'intent', 'guide', 'configure', 'every', 'after',
+  ]);
   const scored = [];
   for (const digest of digests) {
     const doc = officialDocsByDigest.get(digest);
@@ -356,10 +361,11 @@ export function buildPrepackedCaseExcerpts(
       const joined = (Array.isArray(sec.blocks) ? sec.blocks : []).join('\n').trim();
       if (!joined) continue;
       const heading = String(sec.heading || '').trim();
+      const headingLower = heading.toLowerCase();
       const ancSlug = normalizeAnchorSlug(sec.anchor || heading || 'intro');
       const lowerAll = `${heading}\n${joined}`.toLowerCase();
 
-      let score = 0;
+      let topicScore = 0;
       const matchedAdv = advList.filter(a => {
         if (a?.sourceDigest && a.sourceDigest !== digest) return false;
         const aAnc = normalizeAnchorSlug(a?.anchor || a?.sectionHeading || '');
@@ -367,22 +373,31 @@ export function buildPrepackedCaseExcerpts(
         const vq = String(a?.verbatimEvidence || '').trim();
         return vq.length >= 12 && mapNormalizedQuoteToRawOffsets(joined, vq).matched;
       });
-      if (matchedAdv.length > 0) score += 70 + matchedAdv.length * 10;
-      if (/\b(?:return\s*values?|parameters?|example|code|syntax|usage|overview|target\s*uri|file\s*action|extra|intent)\b/i.test(heading)) {
-        score += 32;
-      }
       let kwHits = 0;
       for (const tok of qTokens) {
+        if (headingLower.includes(tok)) {
+          topicScore += HEADING_GENERIC_PREPACK_TOKENS.has(tok) ? 8 : 28;
+        }
         if (lowerAll.includes(tok)) kwHits += 1;
       }
-      score += Math.min(44, kwHits * 9);
+      topicScore += Math.min(45, kwHits * 9);
       const evKey = `${digest}::${ancSlug}`;
       const existingEv = existingByAnchor.get(evKey) || null;
-      if (existingEv) score += 16;
-      if (sIdx === 0) score += 6;
+      if (existingEv) topicScore += 24;
+      if (/\b(?:return\s*values?|parameters?|example|code|syntax|usage|overview|target\s*uri|file\s*action|extra|intent)\b/i.test(heading)) {
+        topicScore += 18;
+      }
+      if (sIdx === 0) topicScore += 6;
+
+      const hasHighAdv = matchedAdv.some(a => a?.severity === 'HIGH');
+      const advBonus = hasHighAdv ? 70 : matchedAdv.length > 0 ? 22 : 0;
+      const score = topicScore + advBonus;
 
       scored.push({
         score,
+        topicScore,
+        hasHighAdv,
+        matchedAdv,
         sIdx,
         doc,
         digest,
@@ -397,7 +412,41 @@ export function buildPrepackedCaseExcerpts(
   }
 
   scored.sort((a, b) => b.score - a.score || a.sIdx - b.sIdx);
-  const picked = scored.slice(0, Math.max(1, maxSections));
+  const cap = Math.max(1, maxSections);
+  let picked;
+  if (scored.length <= cap) {
+    picked = scored;
+  } else {
+    const byTopic = [...scored].sort(
+      (a, b) => b.topicScore - a.topicScore || b.score - a.score || a.sIdx - b.sIdx
+    );
+    const hasAnyHighAdv = scored.some(x => x.hasHighAdv);
+    const topicSlots = Math.max(1, hasAnyHighAdv ? cap - 1 : cap);
+    picked = [];
+    const seenPick = new Set();
+    const pickKey = x => `${x.digest}::${x.sIdx}`;
+    for (const item of byTopic) {
+      if (picked.length >= topicSlots) break;
+      const k = pickKey(item);
+      if (seenPick.has(k)) continue;
+      seenPick.add(k);
+      picked.push(item);
+    }
+    if (hasAnyHighAdv && !picked.some(x => x.hasHighAdv)) {
+      const topHigh = scored.find(x => x.hasHighAdv && !seenPick.has(pickKey(x)));
+      if (topHigh) {
+        seenPick.add(pickKey(topHigh));
+        picked.push(topHigh);
+      }
+    }
+    for (const item of scored) {
+      if (picked.length >= cap) break;
+      const k = pickKey(item);
+      if (seenPick.has(k)) continue;
+      seenPick.add(k);
+      picked.push(item);
+    }
+  }
   if (picked.length === 0) return [];
 
   const perSectionCap = Math.max(480, Math.floor(maxTotalChars / picked.length));
@@ -410,8 +459,35 @@ export function buildPrepackedCaseExcerpts(
 
   for (const item of picked) {
     if (budgetLeft <= 120) break;
-    const takeLen = Math.min(perSectionCap, budgetLeft, item.joined.length);
-    const snippet = item.joined.slice(0, takeLen);
+    const searchable = item.joined.slice(0, 4000);
+    const takeLen = Math.min(perSectionCap, budgetLeft, searchable.length);
+    let bestStart = 0;
+    if (searchable.length > takeLen) {
+      const candidates = [0];
+      for (let pos = 240; pos < searchable.length - takeLen; pos += 240) {
+        candidates.push(pos);
+      }
+      candidates.push(searchable.length - takeLen);
+      let bestWinScore = -1;
+      for (const st of candidates) {
+        const winLower = searchable.slice(st, st + takeLen).toLowerCase();
+        let ws = st === 0 ? 4 : 0;
+        for (const tok of qTokens) {
+          if (winLower.includes(tok)) {
+            ws += HEADING_GENERIC_PREPACK_TOKENS.has(tok) ? 5 : 20;
+          }
+        }
+        for (const a of item.matchedAdv || []) {
+          const vq = String(a?.verbatimEvidence || '').trim().toLowerCase();
+          if (vq.length >= 12 && winLower.includes(vq.slice(0, 32))) ws += 25;
+        }
+        if (ws > bestWinScore) {
+          bestWinScore = ws;
+          bestStart = st;
+        }
+      }
+    }
+    const snippet = searchable.slice(bestStart, bestStart + takeLen);
     budgetLeft -= snippet.length;
 
     const firstBlkIdx = item.sec.blockIndices?.[0] ?? 0;
@@ -1372,6 +1448,51 @@ export function adjudicatePeerVerdicts({
       'Separate task-level question remains INSUFFICIENT/UNRESOLVED in admitted docs; confirmed HIGH documentation defect(s) retained for review.';
     gateReason =
       `Confirmed unrefuted HIGH documentation defect(s) (${unrefutedHigh.map(b => `${b.ruleId}@${b.evidenceId}`).join(', ')}) retained as DOCUMENTATION_REVIEW_CANDIDATE; separate task angle remains unresolved.`;
+  } else if (
+    unrefutedHigh.length > 0 &&
+    workerHasExact &&
+    verifierHasExact &&
+    !thirdPartyOnly &&
+    workerVerdict?.humanFindApply !== 'INSUFFICIENT_EVIDENCE' &&
+    verifierVerdict?.humanFindApply !== 'INSUFFICIENT_EVIDENCE' &&
+    workerVerdict?.writerAction !== 'INSUFFICIENT' &&
+    verifierVerdict?.writerAction !== 'INSUFFICIENT' &&
+    (workerVerdict?.writerAction !== 'REVIEW_CANDIDATE' ||
+      verifierVerdict?.writerAction !== 'REVIEW_CANDIDATE')
+  ) {
+    const primaryHigh =
+      unrefutedHigh.find(h => h.ruleId === 'type-declaration-mismatch') ||
+      unrefutedHigh.find(h => ROOT_CAUSE_KEYS.includes(h.ruleId)) ||
+      unrefutedHigh[0];
+    const allEv = getAllCaseEvidence(caseItem, officialDocsByDigest);
+    defectiveEvidenceId = primaryHigh.evidenceId || '';
+    const defEv = allEv.find(e => e.id === defectiveEvidenceId);
+    defectiveAnchor =
+      primaryHigh.anchor ||
+      (defEv?.url?.includes('#') ? defEv.url.split('#')[1] : '') ||
+      defEv?.sectionHeading ||
+      '';
+    finalDisposition = 'DOCUMENTATION_REVIEW_CANDIDATE';
+    finalHumanFindApply =
+      verifierVerdict?.humanFindApply && verifierVerdict.humanFindApply !== 'DIRECT_AND_COMPLETE'
+        ? verifierVerdict.humanFindApply
+        : workerVerdict?.humanFindApply && workerVerdict.humanFindApply !== 'DIRECT_AND_COMPLETE'
+        ? workerVerdict.humanFindApply
+        : 'TERMINOLOGY_OR_CONTRACT_CONFLICT';
+    finalAnswerability =
+      workerVerdict?.answerability === 'COMPLETE' && verifierVerdict?.answerability === 'COMPLETE'
+        ? 'COMPLETE'
+        : workerVerdict?.answerability === 'INSUFFICIENT' ||
+          verifierVerdict?.answerability === 'INSUFFICIENT'
+        ? 'INSUFFICIENT'
+        : 'PARTIAL';
+    primaryTheme = 'CONTRACT_TERMINOLOGY_CONSISTENCY';
+    rootCauseKey =
+      primaryHigh.ruleId && ROOT_CAUSE_KEYS.includes(primaryHigh.ruleId)
+        ? primaryHigh.ruleId
+        : 'other-doc-defect';
+    gateReason =
+      `Exact-edition citations answered the task while unrefuted HIGH deterministic defect(s) (${unrefutedHigh.map(b => `${b.ruleId}@${b.evidenceId}`).join(', ')}) blocked NO_CHANGE and retained DOCUMENTATION_REVIEW_CANDIDATE.`;
   } else if (
     (workerVerdict?.humanFindApply === 'INSUFFICIENT_EVIDENCE' &&
       verifierVerdict?.humanFindApply === 'INSUFFICIENT_EVIDENCE') ||
@@ -3767,7 +3888,10 @@ export function createSwarmRuntime({
         ? getToolDefinitionsForRole(toolRole, { toolsOpen: true })
         : undefined;
 
-      const reqMessages =
+      const isReasoningStep5 =
+        /\bstep-5\b/i.test(String(cfg.model || '')) || Boolean(cfg.isBuiltInRelay);
+
+      const baseReqMessages =
         allowTools && !isFinalTurn && fallbackMode
           ? [
               ...messages,
@@ -3794,14 +3918,35 @@ export function createSwarmRuntime({
             ]
           : messages;
 
+      let reqMessages = baseReqMessages;
+      if (
+        isReasoningStep5 &&
+        turn === 0 &&
+        !fallbackMode &&
+        !toolsOpen &&
+        baseReqMessages.length > 0 &&
+        baseReqMessages[baseReqMessages.length - 1]?.role === 'user'
+      ) {
+        const lastMsg = baseReqMessages[baseReqMessages.length - 1];
+        const budgetNote = parseJsonFinal
+          ? '\n\nREASONING BUDGET: Keep internal thinking brief (under 80 words) so your complete JSON response fits well within 4,096 tokens, and output ONLY the final JSON object.'
+          : role === 'COORDINATOR'
+          ? '\n\nKeep internal thinking brief (under 40 words) and output the concise "[done] " summary directly.'
+          : '';
+        if (budgetNote) {
+          reqMessages = [
+            ...baseReqMessages.slice(0, -1),
+            { ...lastMsg, content: `${String(lastMsg.content || '')}${budgetNote}` },
+          ];
+        }
+      }
+
       const timeoutSignal = AbortSignal.timeout(turnTimeoutMs);
       const combined = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
       const startedMs = Date.now();
       const started = new Date(startedMs).toISOString();
       const callId = `swarm:${role}:${memberName}:${crypto.randomUUID().slice(0, 8)}`;
 
-      const isReasoningStep5 =
-        /\bstep-5\b/i.test(String(cfg.model || '')) || Boolean(cfg.isBuiltInRelay);
       const baseTurnTokens =
         maxTokensOverride != null && Number.isFinite(Number(maxTokensOverride))
           ? Math.min(8192, Math.max(64, Math.floor(Number(maxTokensOverride))))
@@ -5134,11 +5279,15 @@ export function createSwarmRuntime({
       const advisories = ds.advisoriesByCaseId.get(caseItem.id) || [];
       const prepackedExcerpts = swarmCtx.fastHybrid
         ? (ds.prepackedByCaseId?.get(caseItem.id) ||
-            buildPrepackedCaseExcerpts(caseItem, ds.officialDocsByDigest, advisories, { maxSections: 4, maxTotalChars: 4800 }))
+            buildPrepackedCaseExcerpts(caseItem, ds.officialDocsByDigest, advisories, { maxSections: 5, maxTotalChars: 5600 }))
         : [];
       const { cfg, key } = resolveMemberCfg(swarmCtx, workerName);
       const sys = buildSwarmWorkerSystemPrompt(workerName);
       const directFastJson = Boolean(swarmCtx.fastHybrid && prepackedExcerpts.length > 0);
+      const highAdvisoryDirective =
+        swarmCtx.fastHybrid && advisories.some(a => a?.severity === 'HIGH')
+          ? ' Because HIGH Docs Linter Advisories are present above, address every HIGH advisory in linterResponses (CONFIRMED_DEFECT or NOT_APPLICABLE with verbatim refutationQuote); if any HIGH advisory is genuine on the admitted guide, set writerAction:"REVIEW_CANDIDATE" with defectiveEvidenceId matching that HIGH advisory while still providing the complete developer answer in cautiousAnswer.'
+          : '';
       const userPrompt = swarmCtx.fastHybrid
         ? `Case Input JSON: ${JSON.stringify(casePayload)}\n` +
           `Pre-packed Digest-Pinned Official Excerpts JSON: ${JSON.stringify(prepackedExcerpts)}\n` +
@@ -5146,7 +5295,8 @@ export function createSwarmRuntime({
           `${buildSwarmEnumReminderText()}\n` +
           (directFastJson
             ? 'Tools are closed for this fast grounded pass. All top official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Copy quotes verbatim from those blocks (matching the exact evidenceId) and return ONLY the single final JSON assessment object.'
-            : 'Key official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Cite verbatim quotes from those blocks and return your grounded JSON assessment immediately via submit_verdict or final JSON.')
+            : 'Key official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Cite verbatim quotes from those blocks and return your grounded JSON assessment immediately via submit_verdict or final JSON.') +
+          highAdvisoryDirective
         : `Case Input JSON: ${JSON.stringify(casePayload)}\n` +
           `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
           'Submit your grounded JSON assessment via submit_verdict or final JSON. Tools stay open if you want to read/search more doc sections or post a concise note to #cases.';
@@ -5366,10 +5516,14 @@ export function createSwarmRuntime({
         const advisories = ds.advisoriesByCaseId.get(cid) || [];
         const prepackedExcerpts = swarmCtx.fastHybrid
           ? (ds.prepackedByCaseId?.get(cid) ||
-              buildPrepackedCaseExcerpts(caseItem, ds.officialDocsByDigest, advisories, { maxSections: 4, maxTotalChars: 4800 }))
+              buildPrepackedCaseExcerpts(caseItem, ds.officialDocsByDigest, advisories, { maxSections: 5, maxTotalChars: 5600 }))
           : [];
         const directFastJson = Boolean(swarmCtx.fastHybrid && prepackedExcerpts.length > 0);
         const blindPartition = `${verifierName}::${cid}::blind`;
+        const verifierHighAdvisoryDirective =
+          swarmCtx.fastHybrid && advisories.some(a => a?.severity === 'HIGH')
+            ? ' Because HIGH Docs Linter Advisories are present above, address every HIGH advisory in linterResponses (CONFIRMED_DEFECT or NOT_APPLICABLE with verbatim refutationQuote); if any HIGH advisory is genuine on the admitted guide, set writerAction:"REVIEW_CANDIDATE" with defectiveEvidenceId matching that HIGH advisory while still providing the complete developer answer in cautiousAnswer.'
+            : '';
 
         // STRICT PASS-1 BLINDNESS: ZERO worker claims, ZERO worker writerAction, ZERO worker rationales!
         const userPrompt = swarmCtx.fastHybrid
@@ -5379,7 +5533,8 @@ export function createSwarmRuntime({
             `${buildSwarmEnumReminderText()}\n` +
             (directFastJson
               ? 'Tools are closed for this fast blind pass. All top official sections are pre-packed above with verified evidenceId values (E* / DOC-*). Copy quotes verbatim from those blocks (matching the exact evidenceId) and return ONLY the single final JSON assessment object.'
-              : 'Perform a strictly blind independent quote check using the pre-packed evidence blocks (E* / DOC-*) and return your JSON verdict immediately via submit_verdict or final JSON.')
+              : 'Perform a strictly blind independent quote check using the pre-packed evidence blocks (E* / DOC-*) and return your JSON verdict immediately via submit_verdict or final JSON.') +
+            verifierHighAdvisoryDirective
           : `Frozen Case Input JSON (BLIND PASS 1 — ZERO worker verdict/claims provided): ${JSON.stringify(casePayload)}\n` +
             `Docs Linter Advisories JSON: ${JSON.stringify(advisories)}\n` +
             'Perform an independent audit and submit via submit_verdict or final JSON. Post concise blind status only to #verify.';
@@ -6738,8 +6893,8 @@ export function createSwarmRuntime({
         for (const c of ds.batch) {
           const advs = ds.advisoriesByCaseId.get(c.id) || [];
           const pre = buildPrepackedCaseExcerpts(c, ds.officialDocsByDigest, advs, {
-            maxSections: 4,
-            maxTotalChars: 4800,
+            maxSections: 5,
+            maxTotalChars: 5600,
           });
           ds.prepackedByCaseId.set(c.id, pre);
         }

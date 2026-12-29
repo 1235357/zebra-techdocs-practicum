@@ -1428,6 +1428,16 @@ function syncOnboardingStrip() {
       ? `Quick Start: Built-in Step-5 AI ready (${doneCount}/3 done)`
       : `Quick Start: Try no-key preview or connect AI key (${doneCount}/3 done)`;
   }
+  const step2Desc = $('setup-step-2-desc');
+  if (step2Desc) {
+    step2Desc.textContent = isBuiltInRelay
+      ? 'Built-in Step-5 AI works out of the box (or switch to Offline / personal key in Settings).'
+      : isOffline
+      ? '10-rule offline mode active ($0/mo, zero network).'
+      : hasKey
+      ? 'Personal API key connected in browser memory (RAM only).'
+      : 'Add a Gemini, OpenAI, or StepFun key in Settings, or switch to Built-in Step-5 AI.';
+  }
   if (doneCount === 3 && !state.setupAutoCollapsed) {
     state.setupAutoCollapsed = true;
     stripDetails.open = false;

@@ -1996,7 +1996,7 @@
   .swarm-filter-selects { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
   @media (max-width: 520px) {
     .swarm-filter-selects { inline-size: 100%; }
-    .swarm-filter-selects .swarm-select { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; }
+    .swarm-filter-selects .swarm-select { inline-size: auto; flex: 1 1 0; min-inline-size: 0; max-inline-size: none; }
   }
   .swarm-search-wrap { display: flex; align-items: center; gap: 4px; flex: 1 1 180px; min-inline-size: 160px; }
 
@@ -2013,6 +2013,7 @@
 
   .swarm-select {
     appearance: auto;
+    inline-size: auto;
     padding: 5px 22px 5px 8px;
     border: 1px solid var(--swarm-line-ui);
     border-radius: 6px;
@@ -2225,14 +2226,14 @@
     border-radius: 8px;
     padding: 8px;
     min-inline-size: 0;
-    min-block-size: 320px;
+    min-block-size: 264px;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
-  .swarm-graph-svg { inline-size: 100%; block-size: 100%; min-block-size: 320px; flex: 1 1 auto; display: block; cursor: grab; touch-action: none; }
+  .swarm-graph-svg { inline-size: 100%; block-size: 100%; min-block-size: 252px; flex: 1 1 auto; display: block; cursor: grab; touch-action: none; }
   .swarm-graph-svg.is-panning { cursor: grabbing; }
   .swarm-graph-node { cursor: grab; }
   .swarm-graph-tooltip { inline-size: 100%; padding: 7px 10px; border-radius: 6px; background-color: var(--swarm-surface); font-size: 0.8rem; color: var(--ink); }
@@ -2602,7 +2603,7 @@
   .swarm-fork-origin-badge { font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; }
   .swarm-fork-return-btn { font-size: 0.78rem; white-space: nowrap; }
   .swarm-menu-sep:has(+ .swarm-menu-sep) { display: none; }
-  .swarm-graph-svg { inline-size: 100%; block-size: 100%; max-block-size: 100%; min-block-size: 280px; display: block; }
+  .swarm-graph-svg { inline-size: 100%; block-size: 100%; max-block-size: 100%; min-block-size: 252px; display: block; }
 
   .swarm-member-card.is-helper-depth-1 { margin-inline-start: 18px; border-inline-start: 2px solid var(--swarm-line-ui); }
   .swarm-member-card.is-helper-depth-2 { margin-inline-start: 36px; border-inline-start: 2px solid var(--swarm-line-ui); }

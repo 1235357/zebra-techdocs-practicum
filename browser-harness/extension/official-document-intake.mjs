@@ -22,6 +22,27 @@ export async function computeIntakeMetaDigest(coreDigest, intakeMeta) {
     .join('');
 }
 
+function textWithBrSpaces(node) {
+  if (!node) return '';
+  if (node.nodeType === 3) return node.textContent ?? '';
+  if (node.nodeType !== 1) return '';
+  if (node.tagName === 'BR') return ' ';
+  const kids = node.childNodes ? [...node.childNodes] : [];
+  return kids.map(textWithBrSpaces).join('');
+}
+
+function extractTableRowText(trEl) {
+  const cells = [...trEl.querySelectorAll('th,td')].filter((c) => c.closest('tr') === trEl);
+  const raw =
+    cells.length > 0
+      ? cells
+          .map((c) => textWithBrSpaces(c).replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .join(' ')
+      : textWithBrSpaces(trEl);
+  return raw.replace(/\s+/g, ' ').trim();
+}
+
 export function captureOfficialDocumentWithMeta(html, input, doc = globalThis.document) {
   const loc = officialLocator(input);
   if (typeof html !== 'string' || html.length > 1500000 || !doc) {
@@ -39,7 +60,7 @@ export function captureOfficialDocumentWithMeta(html, input, doc = globalThis.do
     !e.closest(
       'nav,header,footer,aside,script,style,noscript,template,[hidden],[aria-hidden="true"],[style*="display:none"],[style*="display: none"]'
     );
-  const nodes = [...t.content.querySelectorAll('h1,h2,h3,h4,p,pre,li')].filter(visible);
+  const nodes = [...t.content.querySelectorAll('h1,h2,h3,h4,p,pre,li,tr')].filter(visible);
   const label = PRODUCTS[loc.product];
   const expected = label + ' ' + loc.edition;
   const labels = [
@@ -61,7 +82,7 @@ export function captureOfficialDocumentWithMeta(html, input, doc = globalThis.do
     );
     const bodyObserved = [];
     for (const node of nodes) {
-      if (/^(?:PRE|LI)$/i.test(node.tagName)) continue;
+      if (/^(?:PRE|LI|TR)$/i.test(node.tagName)) continue;
       const text = trim(node.textContent);
       if (/^H[1-3]$/i.test(node.tagName) && /^version\s+history\b/i.test(text)) break;
       if (text.length > 0 && text.length < 100) {
@@ -112,12 +133,17 @@ export function captureOfficialDocumentWithMeta(html, input, doc = globalThis.do
 
   if (nodes.length > 5000) throw Error('Too many document text blocks');
   const blocks = nodes
-    .filter((e) => !(e.tagName === 'LI' && e.querySelector('p,pre,li')))
+    .filter(
+      (e) =>
+        !(e.tagName === 'LI' && e.querySelector('p,pre,li')) &&
+        !(e.tagName === 'TR' && e.querySelector('p,pre,li,tr'))
+    )
     .map((e) => ({
       tag: e.tagName,
       anchor: /^[A-Za-z][A-Za-z0-9_.:-]{0,127}$/.test(e.id) ? e.id : null,
-      text: e.textContent ?? '',
-    }));
+      text: e.tagName === 'TR' ? extractTableRowText(e) : (e.textContent ?? ''),
+    }))
+    .filter((b) => !(b.tag === 'TR' && !b.text));
   const size = blocks.reduce((n, b) => n + b.text.length, 0);
   if (!blocks.length || size > 1000000 || blocks.some((b) => b.text.length > 150000)) {
     throw Error('Official text blocks exceed local bound or missing');
