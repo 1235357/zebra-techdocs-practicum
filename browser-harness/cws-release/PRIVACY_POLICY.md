@@ -1,7 +1,7 @@
-# Privacy Policy — Zebra TechDocs Assistant (`v1.2.0`)
+# Privacy Policy — Zebra TechDocs Assistant (`v1.2.1`)
 
 **Effective Date:** December 28, 2026  
-**Release Status:** `v1.1.0 Published · v1.2.0` (Chrome Web Store & Firefox MV3)  
+**Release Status:** `v1.2.0 Published · v1.2.1` (Chrome Web Store & Firefox MV3)  
 **Publisher:** Independent Research Tool (`zye1235357@gmail.com`)  
 **Non-Affiliation Notice:** Zebra TechDocs Assistant is an independent academic and technical documentation auditing tool. It is not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation, StepFun, Google, or OpenAI.
 

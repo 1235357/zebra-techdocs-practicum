@@ -510,7 +510,7 @@ function createNoopCtx17() {
 // ---------- v0.60/v0.61/v0.62 Compatibility Tests ----------
 
 test('v1.0.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm files + version parity markers', async () => {
-  assert.equal(STUDIO_VERSION, '1.2.0');
+  assert.equal(STUDIO_VERSION, '1.2.1');
   const files = [
     'harness.html',
     'console-ui.mjs',
@@ -529,9 +529,9 @@ test('v1.0.0: Zero ASCII "->" across all UI/model/exporter/showcase/linter/swarm
   const contents = await Promise.all(files.map((f) => fs.readFile(path.join(extDir, f), 'utf8')));
   const byFile = Object.fromEntries(files.map((f, i) => [f, contents[i]]));
 
-  assert.ok(byFile['harness.html'].includes('v1.2.0'));
-  assert.ok(byFile['universe-canvas.mjs'].includes('v1.2.0'));
-  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '1.2.0'"));
+  assert.ok(byFile['harness.html'].includes('v1.2.1'));
+  assert.ok(byFile['universe-canvas.mjs'].includes('v1.2.1'));
+  assert.ok(byFile['console-ui.mjs'].includes("STUDIO_VERSION = '1.2.1'"));
 
   const renderedHtml = byFile['harness.html']
     .replace(/<!--[\s\S]*?-->/g, '')

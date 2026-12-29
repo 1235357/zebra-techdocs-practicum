@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.0
+// Zebra TechDocs Assistant v1.2.1
 // Lightweight MV3 toolbar popup controller for Zebra TechDocs Assistant.
 // Strict minimal import boundary: imports ONLY ./doc-linter.mjs (zero LLM/UI bundle overhead).
 // Zero innerHTML, zero inline style attributes, gesture-safe pre-fetched windowId/activeTabId.

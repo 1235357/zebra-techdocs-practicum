@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.0
+// Zebra TechDocs Assistant v1.2.1
 // 1:1 Docked Resizable Conversation | Swarm Split Workbench (Overview | Board | Members | Graph).
 // Sunlit Paper 2.0 Voice B / Midnight Ink 2.0, zero innerHTML, zero inline style="",
 // zero ASCII arrows in UI strings, zero dev hostnames, full ARIA & MockDOM safety.
@@ -4907,7 +4907,7 @@ export function createSwarmUiController({
     }
     const rawMsgCheck = String(msg.summaryText || msg.text || '');
     if (/\b8-rule\b/i.test(rawMsgCheck)) {
-      senderGroup.appendChild(makeEl('span', 'pill', '10-rule live linter (v1.2.0)', doc));
+      senderGroup.appendChild(makeEl('span', 'pill', '10-rule live linter (v1.2.1)', doc));
     }
     head.appendChild(senderGroup);
 

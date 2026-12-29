@@ -459,7 +459,7 @@ test('Swarm runtime recovers cleanly from Step-5 reasoning length-truncation on 
   }
 });
 
-test('CWS privacy disclosures, side-panel provider pill visibility, and consent relay notice match v1.2.0', async () => {
+test('CWS privacy disclosures, side-panel provider pill visibility, and consent relay notice match v1.2.1', async () => {
   const [ppMd, ppHtml, guideMd, swarmCss, harnessHtml] = await Promise.all([
     fs.readFile(path.join(cwsDir, 'PRIVACY_POLICY.md'), 'utf8'),
     fs.readFile(path.join(cwsDir, 'privacy-policy.html'), 'utf8'),
@@ -477,7 +477,7 @@ test('CWS privacy disclosures, side-panel provider pill visibility, and consent 
     assert.ok(txt.includes('zebra-step5-relay.vercel.app'), `${name} must disclose built-in Step-5 Vercel relay`);
     assert.ok(txt.includes('co.air-outer.com'), `${name} must disclose upstream StepFun host`);
     assert.ok(txt.includes('alarms'), `${name} must disclose alarms permission`);
-    assert.ok(txt.includes('v1.1.0 Published'), `${name} must state v1.1.0 Published · v1.2.0 status`);
+    assert.ok(txt.includes('v1.2.0 Published'), `${name} must state v1.2.0 Published · v1.2.1 status`);
   }
 
   assert.equal(

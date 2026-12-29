@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [1.2.1] — 2026-12-29
+
+- **Deliverable 1 · Visual-First Client Report & 0-Em-Dash 2-Page PDF (`research-platform/frontend/document-reader/`):**
+  - Redesigned Tab 1 around a solutions-first fold with metric pills, 3-column engineering trade-off strips (`First instinct · What breaks` → `Rule enforced` → `Boundary accepted`), upfront pure-DOM SVG Global Pipeline Funnel across all 58 TechDocs portals (`2,274` live pages) and `2,935` forum threads (`905` Mobile Computing software), 4-step story mechanism strips, and `#hash` auto-expanding `<details>` (`0` em-dashes, `0` personal-name references, `0` `modern-web-guidance legacy-scan` findings).
+- **Deliverable 2 · Universal Docs & Forum Audit Assistant `v1.2.1` (`browser-harness/`):**
+  - Ships as the next Chrome Web Store update over CWS-published `v1.2.0` (`fkjggallnfglobmgnmcjhhpbabpcdnbp`), generalizing active-tab capture and custom-URL auditing to any public `https://` documentation or forum site (with Zebra TechDocs & Forum pre-loaded as the default preset), adding a 1-click `Load MDN Sample` demo button, explicit Built-in Step-5 Vercel relay vs. personal BYOK max-speed guidance, and pure-DOM proportional SVG Outcome Bars + 3-column Pattern Mechanism Strips in Report & Replies (`220/220` unit tests PASS).
+
 ## [1.2.0] — 2026-12-27
 
 ### Added

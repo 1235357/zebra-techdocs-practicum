@@ -656,7 +656,7 @@ export function buildExecutiveBriefViewModel(run) {
     timedOutOnly > 0
       ? `${needsInfoOnly} needing device info, and ${timedOutOnly} timed-out ${timedOutOnly === 1 ? 'check' : 'checks'}`
       : `and ${needsInfoOnly} needing device info`;
-  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} already clear, ${patterns.reviewCandidateCount} doc-fix ${patterns.reviewCandidateCount === 1 ? 'suggestion' : 'suggestions'}, ${unresolvedClause} — giving ${readyClause}, and ${partialTotal} partial cited ${partialTotal === 1 ? 'reply' : 'replies'}.`;
+  const answersDetail = `Of ${totalLabel}: ${patterns.noChangeCount} already clear, ${patterns.reviewCandidateCount} doc-fix ${patterns.reviewCandidateCount === 1 ? 'suggestion' : 'suggestions'}, ${unresolvedClause}, giving ${readyClause}, and ${partialTotal} partial cited ${partialTotal === 1 ? 'reply' : 'replies'}.`;
 
   const takeaways = [
     {

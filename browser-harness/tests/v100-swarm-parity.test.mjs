@@ -676,12 +676,12 @@ test('v1.0.0 F-06 prose scrub, F-07 failed Pause/Resume/Cancel feedback & F-08 2
   assert.equal(okFile.ok, true);
 
   // Version check & dual-entry SHA256SUMS check
-  assert.equal(STUDIO_VERSION, '1.2.0');
+  assert.equal(STUDIO_VERSION, '1.2.1');
   const sums = await fs.readFile(path.join(harnessRoot, 'cws-release', 'SHA256SUMS'), 'utf8');
   const lines = sums.trim().split(/\r?\n/).filter(Boolean);
   assert.equal(lines.length, 2, `Expected 2 SHA256SUMS entries (CWS + Firefox), got: ${lines.join(' | ')}`);
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.0-cws.zip')));
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.0-firefox.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.1-cws.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.1-firefox.zip')));
 });
 
 test('v1.0.0 ad-hoc role="worker" without case-N slice routes to generic_worker and does not stall', async () => {

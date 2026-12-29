@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v1.2.0
+// Zebra TechDocs Assistant Controller — v1.2.1
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -109,7 +109,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '1.2.0';
+export const STUDIO_VERSION = '1.2.1';
 export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
 
 export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
@@ -3486,7 +3486,7 @@ async function runInstantLocalSwarm() {
 }
 
 export function buildSanitizedDiagnosticsSnapshot({
-  version = '1.2.0',
+  version = '1.2.1',
   linterVersion = LINT_RULES_VERSION,
   siteAccessGranted = false,
   providerMode = 'offline_local_swarm',
@@ -3515,8 +3515,8 @@ export function buildSanitizedDiagnosticsSnapshot({
   return {
     schema: 'zebra-techdocs-diagnostics-v1',
     generatedAt: new Date().toISOString(),
-    version: String(version || '1.2.0'),
-    linterRulesVersion: String(linterVersion || '1.2.0'),
+    version: String(version || '1.2.1'),
+    linterRulesVersion: String(linterVersion || '1.2.1'),
     linterRuleCount: ALL_RULE_IDS.length,
     siteAccessGranted: Boolean(siteAccessGranted),
     providerMode: allowedProviderModes.includes(providerMode)
@@ -7251,12 +7251,41 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       });
     }
   }
+  $('btn-load-custom-sample')?.addEventListener('click', () => {
+    const sampleUrl = 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch';
+    const sampleHtml = [
+      '<!doctype html><html lang="en"><head><title>Using the Fetch API - Web APIs | MDN</title></head><body><main>',
+      '<h1 id="using_the_fetch_api">Using the Fetch API</h1>',
+      '<section><h2 id="checking_response_status">Checking response status</h2>',
+      '<p>A fetch() promise does not reject on HTTP error statuses such as 404 or 500; it fulfills with a Response whose ok property is set to false. Check response.ok and throw or handle the error yourself, or inspect response.status when you need the exact status code.</p>',
+      '<pre><code>const response = await fetch(url); if (!response.ok) { throw new Error(`Response status: ${response.status}`); }</code></pre>',
+      '</section></main></body></html>',
+    ].join('\n');
+    state.attachedCustomDoc = { url: sampleUrl, title: 'Using the Fetch API (MDN)', html: sampleHtml };
+    if ($('toggle-custom-docs-mode')) $('toggle-custom-docs-mode').checked = true;
+    if ($('custom-docs-url')) $('custom-docs-url').value = sampleUrl;
+    if ($('custom-docs-text')) {
+      $('custom-docs-text').value = sampleHtml;
+      $('custom-docs-text').scrollTop = 0;
+    }
+    if ($('quick-triage-version')) $('quick-triage-version').value = 'developer.mozilla.org';
+    if ($('quick-triage-question')) {
+      $('quick-triage-question').value = 'Does fetch() reject on HTTP 404 responses, or do I need to check response.ok?';
+    }
+    syncCustomDocsBoxVisibility();
+    clearFieldInvalid('quick-triage-question', 'err-quick-triage');
+    setWorkbenchFeedback('Loaded MDN Fetch API sample. Check public consent above and click Get Official Answer.', 'ok');
+  });
+
   $('btn-capture-custom-tab')?.addEventListener('click', async () => {
     try {
       const captured = await sendBackgroundMessage('CAPTURE_ACTIVE_HTTPS_TAB', {});
       state.attachedCustomDoc = { url: captured.url, title: captured.title || captured.url, html: captured.html };
       if ($('custom-docs-url')) $('custom-docs-url').value = captured.url;
-      if ($('custom-docs-text')) $('custom-docs-text').value = String(captured.html || '').slice(0, 60000);
+      if ($('custom-docs-text')) {
+        $('custom-docs-text').value = String(captured.html || '').slice(0, 60000);
+        $('custom-docs-text').scrollTop = 0;
+      }
       try {
         if ($('quick-triage-version')) $('quick-triage-version').value = new URL(captured.url).hostname;
       } catch {}
@@ -8902,7 +8931,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
             ? rawPreset
             : 'custom_endpoint');
       const diag = buildSanitizedDiagnosticsSnapshot({
-        version: '1.2.0',
+        version: '1.2.1',
         linterVersion: LINT_RULES_VERSION,
         siteAccessGranted: info.siteGranted,
         providerMode: pid,

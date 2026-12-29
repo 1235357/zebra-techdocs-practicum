@@ -41,7 +41,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const harnessRoot = path.resolve(__dirname, '..');
 
 test('v1.1.0 doc-linter counts inline <script> mxJSON conflicts, extracts distant commit hash, catches Rule 10 broken-internal-anchor & DW15 sendOrderedBroadcast advisory', () => {
-  assert.equal(LINT_RULES_VERSION, '1.2.0');
+  assert.equal(LINT_RULES_VERSION, '1.2.1');
   assert.equal(ALL_RULE_IDS.length, 10);
   assert.ok(ALL_RULE_IDS.includes('broken-internal-anchor'));
 

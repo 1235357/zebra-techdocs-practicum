@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.0
+// Zebra TechDocs Assistant v1.2.1
 // Deadlock-free wake engine, park_guard, and non-retrying quota_pause tracker.
 // Imports only ./swarm-board.mjs.
 

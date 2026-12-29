@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg" />
-    <img alt="TechDocs Guide — Zebra Enterprise Mobile Computing Documentation Study and Zebra TechDocs Assistant v1.2.0" src="docs/assets/hero-banner-dark.svg" width="100%" />
+    <img alt="TechDocs Guide — Zebra Enterprise Mobile Computing Documentation Study and Zebra TechDocs Assistant v1.2.1" src="docs/assets/hero-banner-dark.svg" width="100%" />
   </picture>
 </a>
 
@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://zebra-techdocs-practicum.vercel.app/"><img src="https://img.shields.io/badge/Live_Report-Vercel-059669?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Report on Vercel" /></a>
-  <a href="browser-harness/LOAD-UNPACKED.md"><img src="https://img.shields.io/badge/Chrome_%2B_Firefox-v1.2.0_Assistant-002FA7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Zebra TechDocs Assistant v1.2.0" /></a>
+  <a href="browser-harness/LOAD-UNPACKED.md"><img src="https://img.shields.io/badge/Chrome_%2B_Firefox-v1.2.1_Assistant-002FA7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Zebra TechDocs Assistant v1.2.1" /></a>
   <a href="research-platform/frontend/document-reader/Zebra_Executive_Brief_2p.pdf"><img src="https://img.shields.io/badge/Executive_Brief-2--Page_PDF-0F2940?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Two-Page Executive Brief PDF" /></a>
   <a href="https://zebra-techdocs-practicum.vercel.app/privacy-policy"><img src="https://img.shields.io/badge/Privacy_Policy-HTTPS_Live-0D9488?style=for-the-badge&logo=shield&logoColor=white" alt="Privacy Policy" /></a>
 </p>
@@ -24,7 +24,7 @@
 
 **Fix the pattern, not fifty threads.**
 
-Independent research study · Zebra Enterprise Mobile Computing software · Updated December 27, 2026 (`v1.2.0`).
+Independent research study · Zebra Enterprise Mobile Computing software · Updated December 27, 2026 (`v1.2.1`).
 
 [**Read the 2-page Executive Brief PDF**](research-platform/frontend/document-reader/Zebra_Executive_Brief_2p.pdf) · [Explore the live report](https://zebra-techdocs-practicum.vercel.app/) · [Public archive](https://1235357.github.io/zebra-public-site-archive/)
 
@@ -75,7 +75,7 @@ Independent research study · Zebra Enterprise Mobile Computing software · Upda
         <img src="browser-harness/cws-release/store-assets/screenshot-2-zero-url-scout-1280x800.png" alt="Zebra TechDocs Assistant Knowledge Map observatory" width="100%" />
       </a>
       <br />
-      <sub><strong>Zebra TechDocs Assistant (<code>v1.2.0</code>)</strong> · Optional browser workspace with <strong>10 offline checks</strong> (&lt;560 ms, no API key), 1:1 Google Native <code>/swarm</code> replay graph, 3D Knowledge Map, and inline diffs.</sub>
+      <sub><strong>Zebra TechDocs Assistant (<code>v1.2.1</code>)</strong> · Optional browser workspace with <strong>10 offline checks</strong> (&lt;560 ms, no API key), 1:1 Google Native <code>/swarm</code> replay graph, 3D Knowledge Map, and inline diffs.</sub>
     </td>
   </tr>
 </table>
@@ -88,13 +88,13 @@ Independent research study · Zebra Enterprise Mobile Computing software · Upda
 - [Historical exhibition materials](https://github.com/1235357/zebra-public-site-archive/releases/tag/forge-2026-exhibition): frozen exhibition archive and provenance.
 - [Methods and research scope](https://zebra-techdocs-practicum.vercel.app/document-reader/methods.html): evidence boundaries and limitations.
 
-## Optional browser research tool (`Zebra TechDocs Assistant v1.2.0`)
+## Optional browser research tool (`Zebra TechDocs Assistant v1.2.1`)
 
-The extension is optional and not needed to read the report. **Zebra TechDocs Assistant (`v1.2.0`)** runs zero-database local browser checks (**10 deterministic offline checks** without any API key in `<560 ms`, including unresolved conflict markers, inline `mxJSON` JS crashes, broken `#anchor` links, and missing `sendOrderedBroadcast()` notices), plus a **1:1 Google Native `/swarm` replay graph** and fast deterministic-hybrid live Swarm (verified local-model E2E: single-question completed in **`47 s / 6 calls`**, `20.2k` tokens, `1` diff; 3-case batch **`112 s / 11 calls`**).
+The extension is optional and not needed to read the report. **Zebra TechDocs Assistant (`v1.2.1`)** runs zero-database local browser checks (**10 deterministic offline checks** without any API key in `<560 ms`, including unresolved conflict markers, inline `mxJSON` JS crashes, broken `#anchor` links, and missing `sendOrderedBroadcast()` notices), plus a **1:1 Google Native `/swarm` replay graph** and fast deterministic-hybrid live Swarm (verified local-model E2E: single-question completed in **`47 s / 6 calls`**, `20.2k` tokens, `1` diff; 3-case batch **`112 s / 11 calls`**).
 
 - **Chrome Web Store Listing:** [`fkjggallnfglobmgnmcjhhpbabpcdnbp`](https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp) (`v1.1.0` submitted, `Pending review`)
-- **Chrome `v1.2.0` Offline Package:** `browser-harness/cws-release/techdocs-research-harness-v1.2.0-cws.zip` (`930,338` B; verify checksums in [`browser-harness/cws-release/SHA256SUMS`](browser-harness/cws-release/SHA256SUMS))
-- **Firefox `v1.2.0` Offline Package:** `browser-harness/cws-release/techdocs-research-harness-v1.2.0-firefox.zip` (`930,423` B)
+- **Chrome `v1.2.1` Offline Package:** `browser-harness/cws-release/techdocs-research-harness-v1.2.1-cws.zip` (`959,783` B; verify checksums in [`browser-harness/cws-release/SHA256SUMS`](browser-harness/cws-release/SHA256SUMS))
+- **Firefox `v1.2.1` Offline Package:** `browser-harness/cws-release/techdocs-research-harness-v1.2.1-firefox.zip` (`959,783` B)
 - **Local Install Guide:** [`browser-harness/LOAD-UNPACKED.md`](browser-harness/LOAD-UNPACKED.md)
 - **Privacy Policy:** [zebra-techdocs-practicum.vercel.app/privacy-policy](https://zebra-techdocs-practicum.vercel.app/privacy-policy)
 
@@ -107,7 +107,7 @@ The extension is optional and not needed to read the report. **Zebra TechDocs As
 | Path | Purpose |
 | --- | --- |
 | [research-platform/](research-platform/) | Live customer report (`120/120` Portal JS tests), unified `corpus-v2.json` builder, 2-page PDF builder (`55` links, `1,108,135` B), and exports |
-| [browser-harness/](browser-harness/) | Optional browser tool (`v1.2.0`, `10` offline checks, `206/206` unit tests), 1:1 `/swarm` UI, and Chrome/Firefox packaging |
+| [browser-harness/](browser-harness/) | Optional browser tool (`v1.2.1`, `10` offline checks, `206/206` unit tests), 1:1 `/swarm` UI, and Chrome/Firefox packaging |
 | [docs/](docs/) | Repository documentation and visual assets |
 
 ## Verification & honest limits
