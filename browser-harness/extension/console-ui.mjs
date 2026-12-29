@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant Controller — v1.2.1
+// Zebra TechDocs Assistant Controller — v1.2.2
 // Sunlit Paper 2.0 / Midnight Ink 2.0, zero innerHTML, zero inline style="", instant 6-case showcase,
 // Zero-Key Quick Guide Check, frictionless 2-click UX, interactive 3D Observatory,
 // strict single-active-canvas RAF + bfcache safety, and 100% plain-English primary views.
@@ -109,7 +109,7 @@ import { createSwarmUiController } from './swarm/swarm-ui.mjs';
 
 export { formatPlainVerificationNote };
 
-export const STUDIO_VERSION = '1.2.1';
+export const STUDIO_VERSION = '1.2.2';
 export const MAX_URL_UPLOAD_BYTES = 2 * 1024 * 1024; // 2 MB cap on local .csv/.txt URL uploads (F-08)
 
 export async function readUrlUploadFileWithCap(file, { maxBytes = MAX_URL_UPLOAD_BYTES } = {}) {
@@ -306,6 +306,8 @@ const state = {
   flaggedForumQueue: [],
   readyForumReceipts: [],
   pendingPermissionOrigins: [],
+  pendingPermissionRetryFn: null,
+  permissionRequestTimeoutMs: 4500,
   lintMode: 'tab',
   lintDetailsOpen: false,
   activeTheaterEl: null,
@@ -1204,10 +1206,18 @@ function publishLiveStatusSnapshot(snapshotOverride = undefined) {
           : 'Local Server Ready';
 
   const snap = snapshotOverride !== undefined ? snapshotOverride : state.activeSwarmSnapshot;
+  const isReadOnlySnap = Boolean(snap && (snap.read_only || snap.readOnly));
+  const isActiveSampleRun = Boolean(
+    state.activeRun &&
+      (state.activeRun.isBuiltinShowcase ||
+        state.activeRun.isRecordedSwarmStudy ||
+        state.activeRun.isRecordedSwarmRun ||
+        state.activeRun.provenance === 'RECORDED_SWARM_REPLAY')
+  );
   let swarmStatus = 'IDLE';
   let completedCases = 0;
   let totalCases = 0;
-  if (snap) {
+  if (snap && !isReadOnlySnap) {
     const rawStatus = String(snap?.anchor?.status || snap?.status || '').toUpperCase();
     const members = Array.isArray(snap?.members) ? snap.members : [];
     const hasQuota = members.some((m) => m?.paused_for_quota || m?.stopped_reason === 'QUOTA_EXHAUSTED');
@@ -1219,7 +1229,7 @@ function publishLiveStatusSnapshot(snapshotOverride = undefined) {
     if (swarmStatus === 'COMPLETED' && totalCases > 0 && completedCases === 0) {
       completedCases = totalCases;
     }
-  } else if (state.activeRun && !state.activeRun.isBuiltinShowcase) {
+  } else if (state.activeRun && !isActiveSampleRun) {
     swarmStatus = state.activeRun.status === 'RUNNING' ? 'RUNNING' : state.activeRun.status === 'PAUSED' ? 'PAUSED' : 'IDLE';
     totalCases = Array.isArray(state.activeRun.caseLedger) ? state.activeRun.caseLedger.length : 0;
     completedCases = state.activeRun.status === 'COMPLETED_PENDING_HUMAN_REVIEW' ? totalCases : 0;
@@ -1230,6 +1240,7 @@ function publishLiveStatusSnapshot(snapshotOverride = undefined) {
     hasKey,
     isOfflineMode,
     isBuiltInRelay,
+    providerProbedOk: state.providerProbedOk === true,
     swarmStatus,
     completedCases,
     totalCases,
@@ -1511,25 +1522,71 @@ function updateLaunchButtonsDisabledState() {
   syncOnboardingStrip();
 }
 
-async function requestOriginsFromGesture(patterns) {
+export function requestOriginsFromGesture(
+  patterns,
+  { timeoutMs = state.permissionRequestTimeoutMs || 4500, onPending = null, onLateGrant = null } = {}
+) {
   const unique = [...new Set((patterns || []).filter(Boolean))].filter(
     (p) => !isCorsEnabledBuiltInRelayOrigin(p)
   );
-  if (!unique.length) return true;
-  if (!globalThis.chrome?.permissions?.request) return true;
+  if (!unique.length) return Promise.resolve(true);
+  if (!globalThis.chrome?.permissions?.request) return Promise.resolve(true);
+  const effectiveTimeout =
+    Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) > 0
+      ? Number(timeoutMs)
+      : 4500;
   try {
     // MUST invoke chrome.permissions.request synchronously before any await so user activation never drops!
-    return await new Promise((resolve) => {
-      chrome.permissions.request({ origins: unique }, (granted) => {
-        if (chrome.runtime?.lastError) {
-          resolve(false);
-          return;
+    return new Promise((resolve) => {
+      let settled = false;
+      let lateGrantFired = false;
+      let timer = null;
+      const finish = (val) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
         }
-        resolve(Boolean(granted));
-      });
+        resolve(Boolean(val));
+      };
+      timer = setTimeout(() => {
+        finish(false);
+      }, effectiveTimeout);
+      try {
+        chrome.permissions.request({ origins: unique }, (granted) => {
+          if (settled) {
+            if (
+              !lateGrantFired &&
+              !chrome.runtime?.lastError &&
+              Boolean(granted) &&
+              typeof onLateGrant === 'function'
+            ) {
+              lateGrantFired = true;
+              try {
+                onLateGrant(unique);
+              } catch {}
+            }
+            return;
+          }
+          if (chrome.runtime?.lastError) {
+            finish(false);
+            return;
+          }
+          finish(Boolean(granted));
+        });
+      } catch {
+        finish(false);
+        return;
+      }
+      if (!settled && typeof onPending === 'function') {
+        try {
+          onPending(unique);
+        } catch {}
+      }
     });
   } catch {
-    return false;
+    return Promise.resolve(false);
   }
 }
 
@@ -2176,10 +2233,31 @@ function decorateStudioIconsAndBrand() {
 
 function syncCustomDocsBoxVisibility() {
   const box = $('custom-docs-context-box');
-  if (!box) return;
   const isCustom = Boolean($('toggle-custom-docs-mode')?.checked);
-  box.hidden = !isCustom;
+  if (box) box.hidden = !isCustom;
+  const zebraFields = $('zebra-preset-fields');
+  if (zebraFields) zebraFields.hidden = isCustom;
   if ($('quick-triage-product')) $('quick-triage-product').disabled = isCustom;
+
+  const zebraBtn = $('btn-source-zebra');
+  const customBtn = $('btn-source-custom');
+  if (zebraBtn) {
+    zebraBtn.classList?.toggle?.('is-selected', !isCustom);
+    zebraBtn.setAttribute?.('aria-pressed', String(!isCustom));
+  }
+  if (customBtn) {
+    customBtn.classList?.toggle?.('is-selected', isCustom);
+    customBtn.setAttribute?.('aria-pressed', String(isCustom));
+  }
+
+  const inlinePrompt = $('inline-consent-prompt');
+  const inlineText = $('inline-consent-text');
+  if (inlinePrompt && !inlinePrompt.hidden && inlineText) {
+    inlineText.textContent = isCustom
+      ? 'Your question is ready. Confirm public documentation sources above before starting.'
+      : 'Your question is ready. Confirm public Zebra sources above before starting.';
+  }
+
   const pill = $('custom-docs-attached-pill');
   if (pill) {
     if (state.attachedCustomDoc?.url) {
@@ -2195,6 +2273,13 @@ function syncCustomDocsBoxVisibility() {
   }
 }
 
+function setQuickTriageSourceMode(mode) {
+  const isCustom = mode === 'custom';
+  const toggle = $('toggle-custom-docs-mode');
+  if (toggle) toggle.checked = isCustom;
+  syncCustomDocsBoxVisibility();
+}
+
 function populateQuickTriageFormControls() {
   const prodSel = $('quick-triage-product');
   if (prodSel) {
@@ -2206,6 +2291,8 @@ function populateQuickTriageFormControls() {
     }
   }
   $('toggle-custom-docs-mode')?.addEventListener('change', syncCustomDocsBoxVisibility);
+  $('btn-source-zebra')?.addEventListener('click', () => setQuickTriageSourceMode('zebra'));
+  $('btn-source-custom')?.addEventListener('click', () => setQuickTriageSourceMode('custom'));
   syncCustomDocsBoxVisibility();
 
   const samplesWrap = $('quick-triage-samples');
@@ -2356,7 +2443,7 @@ function verifyReadyToLaunchOrPrompt(
     navigateToView('settings');
     $('select-provider-preset')?.focus?.();
     setProviderAlert(
-      `${capturedContextLabel}. Offline Quick Guide Check is active — choose Google Gemini or OpenAI above and enter an API key to run full AI analysis (or return to Ask & Audit to use Quick Guide Check for free offline checks).`,
+      `${capturedContextLabel}. Offline Quick Guide Check is active. Choose Google Gemini or OpenAI above and enter an API key to run full AI analysis, or return to Ask & Audit for free offline checks.`,
       'warn'
     );
     showTransientToast('Opened Settings to add an AI key (your question is saved).');
@@ -2384,7 +2471,10 @@ function verifyReadyToLaunchOrPrompt(
     pendingInlineLaunchFn = pendingLaunchFn;
     const inlineText = $('inline-consent-text');
     if (inlineText) {
-      inlineText.textContent = `${capturedContextLabel}. Confirm public Zebra sources above before starting.`;
+      const isCustomDocsActive = Boolean($('toggle-custom-docs-mode')?.checked) && state.activeMode === 'single';
+      inlineText.textContent = isCustomDocsActive
+        ? `${capturedContextLabel}. Confirm public documentation sources above before starting.`
+        : `${capturedContextLabel}. Confirm public Zebra sources above before starting.`;
     }
     const inlineBox = $('inline-consent-prompt');
     if (inlineBox) inlineBox.hidden = false;
@@ -2917,7 +3007,7 @@ function renderHorizontalBarSvg(title, rows, total) {
           role: 'button',
           tabindex: '0',
           'aria-pressed': String(isActive),
-          'aria-label': `${r.label}: ${r.count} (${pct}%) — click to filter`,
+          'aria-label': `${r.label}: ${r.count} (${pct}%). Click to filter.`,
         }
       : { class: 'analytics-bar-static' };
     const g = makeSvgEl('g', gAttrs);
@@ -3209,7 +3299,7 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
     const findings = Array.isArray(result.findings) ? result.findings : [];
     if (!findings.length && !advisories.length) {
       list.appendChild(
-        makeEl('div', 'lint-clear-box', `Pass — all ${checksRun} writing checks passed on this guide excerpt.`)
+        makeEl('div', 'lint-clear-box', `Pass. All ${checksRun} writing checks passed on this guide excerpt.`)
       );
     } else {
       if (!findings.length) {
@@ -3284,7 +3374,7 @@ export function renderInstantLintResult(result, sourceLabel = 'Official TechDocs
 
 async function runInstantLocalSwarm() {
   if (!swarmStoreInstance || !swarmUiCtrl) {
-    showTransientToast('Swarm workspace is still initializing — please try again in a moment.');
+    showTransientToast('Swarm workspace is still initializing. Try again in a moment.');
     return null;
   }
   const samples = Array.isArray(V120_ZERO_KEY_SAMPLES) && V120_ZERO_KEY_SAMPLES.length
@@ -3422,7 +3512,7 @@ async function runInstantLocalSwarm() {
   await swarmStoreInstance.appendMessage(swarmId, {
     agent: 'patterns',
     channel: 'patterns',
-    text: `@writer @coordinator Clustered ${totalFlags} findings into ${ruleNames.length} recurring TechDocs failure patterns (${ruleNames.join(' · ')}) — 1 pre-publish CI gate prevents these across all Mobile Computing portals.`,
+    text: `@writer @coordinator Clustered ${totalFlags} findings into ${ruleNames.length} recurring TechDocs failure patterns (${ruleNames.join(' · ')}). One pre-publish CI gate prevents these across all Mobile Computing portals.`,
   });
   await syncLiveView();
   await delay(140);
@@ -3433,7 +3523,7 @@ async function runInstantLocalSwarm() {
   await swarmStoreInstance.appendMessage(swarmId, {
     agent: 'writer',
     channel: 'synthesize',
-    text: `@coordinator Drafted copy-ready writer checklist and Before → After fixes for ${flaggedRuns.length} guides. Top priority: ${topFinding?.title || 'Merge marker & anchor CI gate'} — ${topFinding?.suggestedAction || 'Block merge markers and broken anchors in CI before publishing.'}`,
+    text: `@coordinator Drafted copy-ready writer checklist and Before → After fixes for ${flaggedRuns.length} guides. Top priority: ${topFinding?.title || 'Merge marker & anchor CI gate'}. Next action: ${topFinding?.suggestedAction || 'Block merge markers and broken anchors in CI before publishing.'}`,
   });
   await swarmStoreInstance.appendMessage(swarmId, {
     agent: 'coordinator',
@@ -3468,7 +3558,7 @@ async function runInstantLocalSwarm() {
       hold_for_review: 0,
     },
     pattern_highlights: ruleNames,
-    bottlenecks: [`None — local 10-rule multi-agent run completed in ${(totalWallMs / 1000).toFixed(1)}s (0 tokens · $0).`],
+    bottlenecks: [`None. Local 10-rule multi-agent run completed in ${(totalWallMs / 1000).toFixed(1)}s (0 tokens · $0).`],
     limitations: ['Deterministic local 10-rule check (add a Gemini or OpenAI key in Settings for free-form Q&A).'],
     timeline_summary: {
       span_count: localSpans.length,
@@ -3486,7 +3576,7 @@ async function runInstantLocalSwarm() {
 }
 
 export function buildSanitizedDiagnosticsSnapshot({
-  version = '1.2.1',
+  version = '1.2.2',
   linterVersion = LINT_RULES_VERSION,
   siteAccessGranted = false,
   providerMode = 'offline_local_swarm',
@@ -3515,8 +3605,8 @@ export function buildSanitizedDiagnosticsSnapshot({
   return {
     schema: 'zebra-techdocs-diagnostics-v1',
     generatedAt: new Date().toISOString(),
-    version: String(version || '1.2.1'),
-    linterRulesVersion: String(linterVersion || '1.2.1'),
+    version: String(version || '1.2.2'),
+    linterRulesVersion: String(linterVersion || '1.2.2'),
     linterRuleCount: ALL_RULE_IDS.length,
     siteAccessGranted: Boolean(siteAccessGranted),
     providerMode: allowedProviderModes.includes(providerMode)
@@ -3594,7 +3684,7 @@ async function handleLocalSwarmUserMessage({ swarmId, text, channel = 'main' } =
       : '- All 10 offline checks passed with 0 defects.';
     replyMsgs.push(
       { agent: 'linter', channel: 'cases', text: `@verifier @writer Ran real 10-rule offline scan on pasted guide text: ${total} item${total === 1 ? '' : 's'} flagged.\n${lines}` },
-      { agent: 'writer', channel: 'main', text: `@coordinator Ready to copy: ${items[0]?.suggestedAction || 'Guide wording passed all 10 offline checks — no doc edit needed.'}` }
+      { agent: 'writer', channel: 'main', text: `@coordinator Ready to copy: ${items[0]?.suggestedAction || 'Guide wording passed all 10 offline checks. No doc edit needed.'}` }
     );
   } else if (route.kind === 'LINT_URL') {
     let fetched = null;
@@ -3616,7 +3706,7 @@ async function handleLocalSwarmUserMessage({ swarmId, text, channel = 'main' } =
       );
     } else {
       replyMsgs.push(
-        { agent: 'scout', channel: 'intake', text: `@coordinator Could not fetch ${route.url} directly yet — open Settings → click "Allow Zebra Sites", or paste the page HTML directly here for an instant offline 10-rule scan.` }
+        { agent: 'scout', channel: 'intake', text: `@coordinator Could not fetch ${route.url} directly yet. Open Settings and click "Allow Zebra Sites", or paste the page HTML directly here for an offline 10-rule scan.` }
       );
     }
   } else if (route.kind === 'TOPIC_BROADCAST') {
@@ -3632,7 +3722,7 @@ async function handleLocalSwarmUserMessage({ swarmId, text, channel = 'main' } =
   } else if (route.kind === 'TOPIC_MXJSON') {
     replyMsgs.push(
       { agent: 'linter', channel: 'cases', text: '@patterns Verified Pattern P1: 16 Mobile Computing portals (182 live pages) contain unresolved Git merge markers (<<<<<<< / ======= / >>>>>>>), including all 103 inline mxJSON JavaScript syntax crashes (+2 adjacent-org FYI portals: dcs & link-os).' },
-      { agent: 'writer', channel: 'main', text: '@coordinator Highest-leverage fix: add 1 pre-publish CI gate blocking raw Git conflict markers in HTML and inline <script> blocks across Mobile Computing TechDocs repos.' }
+      { agent: 'writer', channel: 'main', text: '@coordinator Highest-impact fix: add 1 pre-publish CI gate blocking raw Git conflict markers in HTML and inline <script> blocks across Mobile Computing TechDocs repos.' }
     );
   } else if (route.kind === 'TOPIC_PATTERNS') {
     replyMsgs.push(
@@ -3641,7 +3731,7 @@ async function handleLocalSwarmUserMessage({ swarmId, text, channel = 'main' } =
     );
   } else {
     const clarify = route.hasVersion
-      ? 'Version context detected — paste the exact TechDocs URL or HTML snippet here to run all 10 deterministic checks offline, or add a Gemini/OpenAI key in Settings for full free-form AI synthesis.'
+      ? 'Version context detected. Paste the exact TechDocs URL or HTML snippet here to run all 10 deterministic checks offline, or add a Gemini or OpenAI key in Settings for full free-form AI synthesis.'
       : 'Following Zebra TechDocs review guidelines (586/905 forum threads omit version context), confirm 3 fields first: (1) Zebra Mobile Computer model (e.g. TC52 / MC9300), (2) Android OS & MX version, and (3) exact DataWedge / StageNow / EMDK version. You can also paste any TechDocs URL or HTML right here for an instant 10-rule offline check.';
     replyMsgs.push(
       { agent: 'scout', channel: 'intake', text: `@writer Analyzed steering prompt in Zero-Key Local Mode (${route.hasVersion ? 'version context present' : 'missing OS/device/SDK version'}).` },
@@ -3710,10 +3800,12 @@ async function refreshSettingsReadinessAndStorage() {
   if (dotModel) dotModel.className = `readiness-dot ${isOffline || isStep5Relay ? 'is-ok' : 'is-info'}`;
   if (valModel) {
     valModel.textContent = isStep5Relay
-      ? 'Step-5 Built-in AI · Ready'
+      ? state.providerProbedOk === true
+        ? 'Step-5 Relay · Verified'
+        : 'Step-5 Relay · Built In'
       : isOffline
-        ? 'Local Swarm ($0 · Ready)'
-        : `${state.providerConfig?.model || 'BYOK AI'} · Connected`;
+        ? 'Local 10-Rule Engine ($0)'
+        : `${state.providerConfig?.model || 'Personal Key AI'} · Connected`;
   }
 
   let usedBytes = null;
@@ -3739,7 +3831,7 @@ async function refreshSettingsReadinessAndStorage() {
         forumStore.close();
       }
     }
-    const fmtKb = (b) => (b == null ? '—' : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+    const fmtKb = (b) => (b == null ? '-' : b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
     const pct = usedBytes != null && quotaBytes > 0 ? Math.min(100, Math.max(1, Math.round((usedBytes / quotaBytes) * 100))) : 0;
     const meter = $('settings-storage-meter');
     const pctEl = $('settings-storage-pct');
@@ -3766,21 +3858,66 @@ async function refreshSettingsReadinessAndStorage() {
   return { siteGranted, usedBytes, quotaBytes, offCount, frmCount, runsCount };
 }
 
-async function runInstantLintOnOpenTab() {
+async function runInstantLintOnOpenTab({ skipPermissionRequest = false } = {}) {
   const meta = $('instant-lint-meta');
   const list = $('instant-lint-results');
   const pill = $('instant-lint-status-pill');
   const card = $('instant-lint-card');
   if (card) card.hidden = false;
   if (pill) setStatusPill(pill, 'Checking tab…', 'neutral');
+
+  // Request TechDocs host access synchronously BEFORE any await when active tab requires Zebra permission
+  const tabKind = state.detectedTab?.kind;
+  const needsZebraGrantUpfront =
+    !skipPermissionRequest &&
+    (tabKind === 'PERMISSION_NEEDED' || tabKind === 'TECHDOCS_PAGE');
+  const permPromise = needsZebraGrantUpfront
+    ? requestOriginsFromGesture(['https://techdocs.zebra.com/*'])
+    : Promise.resolve(true);
+
   try {
+    const grantedUpfront = await permPromise;
+    if (needsZebraGrantUpfront && !grantedUpfront) {
+      if (pill) setStatusPill(pill, 'Access Needed', 'warn');
+      showPermissionRemediationCard(
+        ['https://techdocs.zebra.com/*'],
+        'TechDocs site access is needed to read open Zebra guides. Click Grant TechDocs Access & Retry, or paste guide text directly.',
+        {
+          onRetry: () => runInstantLintOnOpenTab({ skipPermissionRequest: true }),
+          grantButtonLabel: 'Grant TechDocs Access & Retry',
+          showCustomDocsSwitch: false,
+        }
+      );
+      if (meta) {
+        meta.textContent = 'Allow TechDocs access above, or switch to "Paste URL / HTML" to run all 10 offline checks immediately.';
+        meta.hidden = false;
+      }
+      if (list) {
+        clearChildren(list);
+        list.appendChild(makeEl('div', 'alert-box alert-warn', 'Click "Paste URL / HTML" or try a 1-click sample to run all 10 offline checks right now.'));
+      }
+      return null;
+    }
+
     let captured = null;
-    try {
-      captured = await sendBackgroundMessage('CAPTURE_ACTIVE_HTTPS_TAB', {});
-    } catch {
-      const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
-      if (!granted) {
+    if (tabKind === 'TECHDOCS_PAGE' || (needsZebraGrantUpfront && grantedUpfront)) {
+      captured = await sendBackgroundMessage('CAPTURE_TECHDOCS_TAB_FOR_LINT', {}).catch(() => null);
+    }
+    if (!captured) {
+      try {
+        captured = await sendBackgroundMessage('CAPTURE_ACTIVE_HTTPS_TAB', {});
+      } catch {
+        // Never invoke chrome.permissions.request after an await (user activation is gone); show 1-click retry card instead.
         if (pill) setStatusPill(pill, 'Access Needed', 'warn');
+        showPermissionRemediationCard(
+          ['https://techdocs.zebra.com/*'],
+          'Could not read the active tab directly. Click Grant TechDocs Access & Retry, or paste guide text to run all 10 offline checks.',
+          {
+            onRetry: () => runInstantLintOnOpenTab({ skipPermissionRequest: true }),
+            grantButtonLabel: 'Grant TechDocs Access & Retry',
+            showCustomDocsSwitch: false,
+          }
+        );
         if (meta) {
           meta.textContent = 'Open any HTTPS docs tab and click the toolbar icon, or switch to "Paste URL / HTML" above to run all 10 offline checks immediately.';
           meta.hidden = false;
@@ -3791,7 +3928,6 @@ async function runInstantLintOnOpenTab() {
         }
         return null;
       }
-      captured = await sendBackgroundMessage('CAPTURE_TECHDOCS_TAB_FOR_LINT', {});
     }
     const extracted = extractLintInputFromHtml(captured.html, captured.url, { doc: getInertParserDoc() });
     const result = lintOfficialGuideText(extracted);
@@ -3877,7 +4013,7 @@ async function runInstantLintFetchUrl() {
   if (!granted) {
     showPermissionRemediationCard(
       ['https://techdocs.zebra.com/*'],
-      'Site access was declined — grant it later in Browser Extensions or paste text directly below.'
+      'Site access was declined. Grant it later in Browser Extensions, or paste text directly below.'
     );
     return null;
   }
@@ -3893,8 +4029,8 @@ async function runInstantLintFetchUrl() {
     if (!resp.ok) {
       const label = resp.status === 404 ? 'Page not found (HTTP 404)' : `Fetch failed (HTTP ${resp.status})`;
       const detail = resp.status === 404
-        ? `TechDocs returned HTTP 404 for ${parsed.href}. Previous findings were cleared — verify the page address or paste HTML directly.`
-        : `TechDocs returned HTTP ${resp.status} for that URL — previous findings were cleared. Check the address or paste HTML directly.`;
+        ? `TechDocs returned HTTP 404 for ${parsed.href}. Previous findings were cleared. Verify the page address or paste HTML directly.`
+        : `TechDocs returned HTTP ${resp.status} for that URL. Previous findings were cleared. Check the address or paste HTML directly.`;
       clearInstantLintErrorState(label, resp.status === 404 ? 'warn' : 'danger', label, detail);
       return null;
     }
@@ -3914,8 +4050,8 @@ async function runInstantLintFetchUrl() {
   } catch (err) {
     const detail =
       err?.name === 'AbortError'
-        ? 'TechDocs request timed out after 15 seconds. Previous findings were cleared — paste the page HTML or text directly.'
-        : 'Could not fetch that TechDocs page right now. Previous findings were cleared — paste the page HTML or text directly.';
+        ? 'TechDocs request timed out after 15 seconds. Previous findings were cleared. Paste the page HTML or text directly.'
+        : 'Could not fetch that TechDocs page right now. Previous findings were cleared. Paste the page HTML or text directly.';
     clearInstantLintErrorState(err?.name === 'AbortError' ? 'Timed Out' : 'Fetch Error', 'danger', 'Could not load TechDocs page', detail);
     return null;
   } finally {
@@ -4131,7 +4267,7 @@ export function renderExecutiveBriefDom(
             eyebrow: '5. Timed Out / Retry Needed',
             value: String(timedOutCount),
             title: 'Worker Did Not Finish',
-            detail: `${timedOutCount} check${timedOutCount === 1 ? '' : 's'} timed out or aborted — retry safely (not a developer info gap).`,
+            detail: `${timedOutCount} check${timedOutCount === 1 ? '' : 's'} timed out or aborted. Retry safely; this is not a developer info gap.`,
             pressed: state.caseFilter === 'TIMED_OUT_RETRY' && state.caseAnswerabilityFilter === 'ALL',
             onClick: () => applyCrossFilter({ disposition: 'TIMED_OUT_RETRY', focusCases: true }),
           },
@@ -4438,7 +4574,7 @@ export function renderPatternsAndExports(run) {
       makeEl(
         'p',
         'muted',
-        'No recurring documentation changes needed in this analysis — published TechDocs guides were already clear or need device version details first.'
+        'No recurring documentation changes needed in this analysis. Published TechDocs guides were already clear or need device version details first.'
       )
     );
   }
@@ -4493,7 +4629,7 @@ export function renderPatternsAndExports(run) {
     makeEl(
       'div',
       'alert-box',
-      'Storage & Hosting Cost: $0/month — everything stays locally inside your browser.'
+      'Storage & Hosting Cost: $0/month. Everything stays locally inside your browser.'
     )
   );
 
@@ -4507,14 +4643,14 @@ export function renderPatternsAndExports(run) {
       makeEl(
         'summary',
         '',
-        `Unloaded / Skipped Input Threads (${skippedList.length}) — excluded honestly from the ${patterns.totalUniqueCases} reviewed cases`
+        `Unloaded / Skipped Input Threads (${skippedList.length}), excluded honestly from the ${patterns.totalUniqueCases} reviewed cases`
       )
     );
     const skipUl = makeEl('ul', 'muted');
     for (const sk of skippedList) {
       const urlStr = String(sk?.forumUrl || sk?.url || '').trim();
       const reasonStr = sanitizeVisibleDisplayText(sk?.reason || sk?.note || 'Source unavailable or changed during capture');
-      const noteStr = sk?.note ? ` — ${sanitizeVisibleDisplayText(sk.note)}` : '';
+      const noteStr = sk?.note ? `: ${sanitizeVisibleDisplayText(sk.note)}` : '';
       const li = makeEl('li', '');
       const slugId = sk?.id || sk?.caseId || '';
       const prefix = slugId ? `${slugId}: ` : '';
@@ -4811,7 +4947,7 @@ async function applyCaseWordingEditAction(run, caseId, editPayload) {
     showTransientToast(
       editPayload.revertField
         ? 'Reverted wording to the original AI draft (this session only).'
-        : 'Saved edited wording — exports & copy buttons updated (this session only).'
+        : 'Saved edited wording. Exports and copy buttons updated (this session only).'
     );
     return next;
   }
@@ -4822,7 +4958,7 @@ async function applyCaseWordingEditAction(run, caseId, editPayload) {
     showTransientToast(
       editPayload.revertField
         ? 'Reverted wording to the original AI draft.'
-        : 'Saved edited wording — exports & copy buttons updated.'
+        : 'Saved edited wording. Exports and copy buttons updated.'
     );
     return updated;
   } finally {
@@ -5067,7 +5203,7 @@ export function renderCaseCards(run) {
     copyBtn.type = 'button';
     copyBtn.disabled = !canCopyReply;
     if (allowDraftCopy) {
-      copyBtn.title = 'Draft reply — add device/version details before sending.';
+      copyBtn.title = 'Draft reply. Add device and version details before sending.';
     }
     const replyHeading =
       c.answerability === 'COMPLETE' && hasVerifiedCitations
@@ -5118,7 +5254,7 @@ export function renderCaseCards(run) {
         try {
           await navigator.clipboard.writeText(draftPayload);
           copyBtn.textContent = 'Copied!';
-          showTransientToast(allowDraftCopy ? 'Copied draft reply — verify device details before sending.' : 'Copied reply to clipboard.');
+          showTransientToast(allowDraftCopy ? 'Copied draft reply. Verify device details before sending.' : 'Copied reply to clipboard.');
           setTimeout(() => {
             copyBtn.textContent = origLabel;
           }, 1600);
@@ -5317,7 +5453,7 @@ export function renderCaseCards(run) {
         makeEl(
           'div',
           'alert-box alert-warn',
-          'Draft held: quote check mismatch — inspect source excerpt before editing TechDocs.'
+          'Draft held: quote check mismatch. Inspect source excerpt before editing TechDocs.'
         )
       );
     }
@@ -5465,7 +5601,7 @@ export function renderCaseCards(run) {
       const guardNote = makeEl(
         'p',
         'muted',
-        'No suggested edit exists yet — confirm device version or flag for engineering check.'
+        'No suggested edit exists yet. Confirm device version or flag for engineering check.'
       );
       guardNote.id = `approve-guard-${c.id}`;
       adj.appendChild(guardNote);
@@ -5566,17 +5702,32 @@ export function renderBatchVersionQueue(flaggedTopics = []) {
   host.hidden = false;
 }
 
-function showPermissionRemediationCard(origins, message) {
+function showPermissionRemediationCard(
+  origins,
+  message,
+  { onRetry = null, grantButtonLabel = 'Allow Site Access', showCustomDocsSwitch = false } = {}
+) {
   state.pendingPermissionOrigins = [...new Set((origins || []).filter(Boolean))];
+  state.pendingPermissionRetryFn = typeof onRetry === 'function' ? onRetry : null;
   const card = $('permission-remediation-card');
   const txt = $('permission-remediation-text');
+  const grantBtn = $('btn-grant-site-access');
+  const customBtn = $('btn-switch-custom-docs-mode');
   if (txt) txt.textContent = sanitizeVisibleDisplayText(message || 'Site access is needed to read public Zebra pages directly.');
+  if (grantBtn) grantBtn.textContent = grantButtonLabel || 'Allow Site Access';
+  if (customBtn) customBtn.hidden = !showCustomDocsSwitch;
   if (card) card.hidden = false;
 }
 
 function hidePermissionRemediationCard() {
   state.pendingPermissionOrigins = [];
+  state.pendingPermissionRetryFn = null;
+  state.permissionRequestTimeoutMs = 4500;
   const card = $('permission-remediation-card');
+  const grantBtn = $('btn-grant-site-access');
+  const customBtn = $('btn-switch-custom-docs-mode');
+  if (grantBtn) grantBtn.textContent = 'Allow Site Access';
+  if (customBtn) customBtn.hidden = true;
   if (card) card.hidden = true;
 }
 
@@ -6193,9 +6344,22 @@ async function applyRunToUi(run) {
   if (state.isPageUnloading) return;
 
   const isShowcase = Boolean(run?.isBuiltinShowcase);
+  const isRecordedSample = Boolean(
+    run?.isRecordedSwarmStudy ||
+    run?.isRecordedSwarmRun ||
+    run?.provenance === 'RECORDED_SWARM_REPLAY'
+  );
+  const isSampleRun = isShowcase || isRecordedSample;
   const runStatusPill = $('run-status-pill');
   if (isShowcase) {
     setStatusPill(runStatusPill, 'Preview · Sample Study', 'info');
+    if (runStatusPill) runStatusPill.hidden = false;
+  } else if (isRecordedSample) {
+    const sampleCount = run?.caseLedger?.length || 20;
+    setStatusPill(runStatusPill, `Sample Ready (${sampleCount})`, 'info');
+    if (runStatusPill) runStatusPill.hidden = false;
+  } else if (run?.status === 'COMPLETED_PENDING_HUMAN_REVIEW') {
+    setStatusPill(runStatusPill, 'Run Complete', 'ok');
     if (runStatusPill) runStatusPill.hidden = false;
   } else {
     const statusInfo = formatHumanRunStatus(run?.status);
@@ -6208,10 +6372,14 @@ async function applyRunToUi(run) {
   if (isShowcase && $('live-progress-sentence')) {
     $('live-progress-sentence').textContent =
       'Exploring Sample Study · 6 Verified Zebra Examples. Ask a question above or open Report & Replies.';
+  } else if (isRecordedSample && $('live-progress-sentence')) {
+    const sampleCount = run?.caseLedger?.length || 20;
+    $('live-progress-sentence').textContent =
+      `Pre-loaded ${sampleCount}-case sample ready to explore. Ask a question above or open Report & Replies.`;
   }
   renderSingleAnswerCardDom($('single-answer-card'), run);
 
-  const showTransport = Boolean(run && !isShowcase && (run.status === 'RUNNING' || run.status === 'PAUSED'));
+  const showTransport = Boolean(run && !isSampleRun && (run.status === 'RUNNING' || run.status === 'PAUSED'));
   const transportRow = $('run-transport-row');
   if (transportRow) transportRow.hidden = !showTransport;
 
@@ -6231,15 +6399,15 @@ async function applyRunToUi(run) {
     return;
   }
 
-  const isRunning = !isShowcase && run.status === 'RUNNING';
-  const isUnknown = !isShowcase && run.status === 'INTERRUPTED_NEEDS_DECISION';
-  const isPaused = !isShowcase && run.status === 'PAUSED';
+  const isRunning = !isSampleRun && run.status === 'RUNNING';
+  const isUnknown = !isSampleRun && run.status === 'INTERRUPTED_NEEDS_DECISION';
+  const isPaused = !isSampleRun && run.status === 'PAUSED';
   updateLaunchButtonsDisabledState();
 
   const completedLlmCount = (run.llmLedger || []).filter((x) => x.status === 'COMPLETED').length;
   const runFailure =
     run.providerFailure ||
-    (!isShowcase && run.status === 'FAILED'
+    (!isSampleRun && run.status === 'FAILED'
       ? classifyProviderFailure({
           errorMessage: run.errorMessage || 'AI provider failed to complete the run.',
           isBuiltInRelay: Boolean(run.providerSnapshot?.isBuiltInRelay || run.providerSnapshot?.presetId === 'step5_relay'),
@@ -6247,26 +6415,26 @@ async function applyRunToUi(run) {
           presetId: run.providerSnapshot?.presetId,
         })
       : null);
-  if (!isShowcase && (run.status === 'FAILED' || Boolean(runFailure))) {
+  if (!isSampleRun && (run.status === 'FAILED' || Boolean(runFailure))) {
     showProviderRecoveryBanner(runFailure, { surface: 'workbench' });
     setWorkbenchFeedback('', 'muted');
     if (runStatusPill) {
       setStatusPill(runStatusPill, 'Live Run · Failed', 'danger');
       runStatusPill.hidden = false;
     }
-  } else if (!isShowcase && run.status === 'COMPLETED_PENDING_HUMAN_REVIEW' && completedLlmCount > 0) {
+  } else if (!isSampleRun && run.status === 'COMPLETED_PENDING_HUMAN_REVIEW' && completedLlmCount > 0) {
     hideProviderRecoveryBanner('both');
     setWorkbenchFeedback(
       `Analysis complete (${run.caseLedger?.length || 0} question${(run.caseLedger?.length || 0) === 1 ? '' : 's'} checked). Open Report & Replies or explore the Knowledge Map.`,
       'ok'
     );
-  } else if (!isShowcase && run.status === 'STOPPED_BUDGET_REACHED') {
+  } else if (!isSampleRun && run.status === 'STOPPED_BUDGET_REACHED') {
     hideProviderRecoveryBanner('workbench');
     setWorkbenchFeedback(
       'Run stopped before finishing all AI checks. Review any automated guide findings below or retry.',
       'danger'
     );
-  } else if (isShowcase) {
+  } else if (isSampleRun) {
     hideProviderRecoveryBanner('workbench');
   }
 
@@ -6276,8 +6444,8 @@ async function applyRunToUi(run) {
   if ($('btn-pause-run')) $('btn-pause-run').disabled = !isRunning;
   if ($('btn-cancel-run')) $('btn-cancel-run').disabled = !isRunning;
   if ($('btn-resume-run')) $('btn-resume-run').disabled = !(isPaused && run.currentStage !== 'DONE');
-  if ($('btn-retry-stage')) $('btn-retry-stage').disabled = isShowcase || isRunning || isUnknown;
-  if ($('btn-append-followup')) $('btn-append-followup').disabled = isShowcase || isRunning || isUnknown;
+  if ($('btn-retry-stage')) $('btn-retry-stage').disabled = isSampleRun || isRunning || isUnknown;
+  if ($('btn-append-followup')) $('btn-append-followup').disabled = isSampleRun || isRunning || isUnknown;
 
   await refreshRunHistorySelector(run.runId);
   renderLegionTopologySvg(run);
@@ -6522,8 +6690,31 @@ async function handleActiveTabCtaClick() {
     }
 
     if (info.kind === 'FORUM_TOPIC') {
-      const granted = await requestOriginsFromGesture(['https://developer.zebra.com/*']);
-      if (!granted) throw new Error('Site access for developer.zebra.com was not granted.');
+      // Request ALL required origins upfront inside the live click gesture before any await!
+      let upfrontCfg = null;
+      try {
+        upfrontCfg = readProviderFormSync({ silent: true });
+      } catch {
+        upfrontCfg = state.providerConfig;
+      }
+      const upfrontOrigins = [
+        'https://developer.zebra.com/*',
+        'https://techdocs.zebra.com/*',
+        upfrontCfg?.originPattern,
+      ].filter(Boolean);
+      const granted = await requestOriginsFromGesture(upfrontOrigins);
+      if (!granted) {
+        showPermissionRemediationCard(
+          upfrontOrigins,
+          'Site access for developer.zebra.com and techdocs.zebra.com is needed to audit this open forum post.',
+          {
+            onRetry: () => handleActiveTabCtaClick(),
+            grantButtonLabel: 'Grant Zebra Access & Retry',
+            showCustomDocsSwitch: false,
+          }
+        );
+        throw new Error('Site access for developer.zebra.com was not granted.');
+      }
       const captured = await sendBackgroundMessage(
         'CAPTURE_FORUM_TAB',
         Number.isInteger(info.tabId) ? { tabId: info.tabId } : {}
@@ -6543,18 +6734,34 @@ async function handleActiveTabCtaClick() {
       await refreshWorkspaceCounts();
       navigateToView('console');
 
-      const launchCapturedForumRun = async () => {
-        const ready = verifyReadyToLaunchOrPrompt(launchCapturedForumRun, {
-          capturedContextLabel: 'Captured forum question',
-        });
+      const launchCapturedForumRun = async ({ preGrantedOrigins = false } = {}) => {
+        const ready = verifyReadyToLaunchOrPrompt(
+          () => launchCapturedForumRun({ preGrantedOrigins: false }),
+          { capturedContextLabel: 'Captured forum question' }
+        );
         if (!ready) return;
 
-        const runGranted = await requestOriginsFromGesture([
+        const neededRunOrigins = [
           'https://techdocs.zebra.com/*',
           ready.cfg.originPattern,
-        ]);
+        ].filter(Boolean);
+        const alreadyCovered =
+          preGrantedOrigins &&
+          neededRunOrigins.every((orig) => upfrontOrigins.includes(orig));
+        const runGranted = alreadyCovered
+          ? true
+          : await requestOriginsFromGesture(neededRunOrigins);
         if (!runGranted) {
-          setWorkbenchFeedback('Required site access was declined.', 'warn');
+          showPermissionRemediationCard(
+            neededRunOrigins,
+            'Site access to official Zebra TechDocs is needed to audit this captured forum post.',
+            {
+              onRetry: () => launchCapturedForumRun({ preGrantedOrigins: true }),
+              grantButtonLabel: 'Grant TechDocs Access & Retry',
+              showCustomDocsSwitch: false,
+            }
+          );
+          setWorkbenchFeedback('Required site access was declined. Click Grant TechDocs Access & Retry below.', 'warn');
           return;
         }
 
@@ -6564,8 +6771,8 @@ async function handleActiveTabCtaClick() {
         updateTopbarProviderPill();
 
         hideProviderRecoveryBanner('workbench');
-      state.lastFailedAction = 'batch_audit';
-      if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
+        state.lastFailedAction = 'batch_audit';
+        if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
         if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
         if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
         resetLiveProgressForStart(
@@ -6608,7 +6815,7 @@ async function handleActiveTabCtaClick() {
         }
       };
 
-      await launchCapturedForumRun();
+      await launchCapturedForumRun({ preGrantedOrigins: true });
     }
   } catch (err) {
     setWorkbenchFeedback(`Could not read open tab: ${err.message}`, 'danger');
@@ -6690,20 +6897,66 @@ async function handleRunQuickTriageClick() {
     return;
   }
 
-  const launchQuickTriage = async () => {
-    const ready = verifyReadyToLaunchOrPrompt(launchQuickTriage, {
-      capturedContextLabel: 'Your question is ready',
-    });
+  let lateRetried = false;
+  const launchQuickTriage = async ({ skipPermissionRequest = false } = {}) => {
+    const ready = verifyReadyToLaunchOrPrompt(
+      () => launchQuickTriage({ skipPermissionRequest: false }),
+      { capturedContextLabel: 'Your question is ready' }
+    );
     if (!ready) return;
 
     const neededOrigins = isCustomDocs
       ? [ready.cfg.originPattern].filter(Boolean)
       : ['https://techdocs.zebra.com/*', ready.cfg.originPattern].filter(Boolean);
-    const granted = neededOrigins.length ? await requestOriginsFromGesture(neededOrigins) : true;
+    const pendingHostLabel = isCustomDocs
+      ? customSiteLabel || 'the configured AI endpoint'
+      : 'techdocs.zebra.com';
+    const granted =
+      skipPermissionRequest || !neededOrigins.length
+        ? true
+        : await requestOriginsFromGesture(neededOrigins, {
+            timeoutMs: state.permissionRequestTimeoutMs || 4500,
+            onPending: () => {
+              const waitMsg = `Waiting for browser site access approval for ${pendingHostLabel}...`;
+              setFieldInvalid('quick-triage-question', 'err-quick-triage', waitMsg);
+              if ($('live-progress-sentence')) {
+                $('live-progress-sentence').textContent = waitMsg;
+              }
+              setWorkbenchFeedback(waitMsg, 'muted');
+            },
+            onLateGrant: () => {
+              if (lateRetried) return;
+              lateRetried = true;
+              hidePermissionRemediationCard();
+              clearFieldInvalid('quick-triage-question', 'err-quick-triage');
+              void Promise.resolve(launchQuickTriage({ skipPermissionRequest: true })).catch(() => {});
+            },
+          });
     if (!granted) {
-      setWorkbenchFeedback('Required site access was declined.', 'warn');
+      const deniedMsg = isCustomDocs
+        ? `Site access for ${pendingHostLabel} was not approved (or blocked by browser policy). Click "Grant Site Access & Retry" or switch to offline check below.`
+        : 'Site access for techdocs.zebra.com was not approved (or blocked by browser policy). Click "Grant TechDocs Access & Retry" or switch to "Use Open Tab / Custom URL Instead" below.';
+      setFieldInvalid('quick-triage-question', 'err-quick-triage', deniedMsg);
+      if ($('live-progress-sentence')) {
+        $('live-progress-sentence').textContent = deniedMsg;
+      }
+      showPermissionRemediationCard(
+        neededOrigins,
+        isCustomDocs
+          ? `Chrome needs permission to reach ${pendingHostLabel}. Grant access to retry immediately, or paste your documentation text below.`
+          : 'Chrome needs permission to read official Zebra TechDocs pages for this question. Grant access to retry immediately, or switch to "Use Open Tab / Custom URL Instead" below.',
+        {
+          onRetry: () => launchQuickTriage({ skipPermissionRequest: true }),
+          grantButtonLabel: isCustomDocs ? 'Grant Site Access & Retry' : 'Grant TechDocs Access & Retry',
+          showCustomDocsSwitch: !isCustomDocs,
+        }
+      );
+      setWorkbenchFeedback(deniedMsg, 'warn');
       return;
     }
+    lateRetried = true;
+    hidePermissionRemediationCard();
+    clearFieldInvalid('quick-triage-question', 'err-quick-triage');
 
     await saveProviderConfig(ready.cfg, ready.apiKey);
     state.providerConfig = ready.cfg;
@@ -6860,6 +7113,8 @@ export function resetStudioStateForTest() {
   state.flaggedForumQueue = [];
   state.readyForumReceipts = [];
   state.pendingPermissionOrigins = [];
+  state.pendingPermissionRetryFn = null;
+  state.permissionRequestTimeoutMs = 4500;
   state.lintMode = 'tab';
   state.lintDetailsOpen = false;
   state.activeTheaterEl = null;
@@ -6894,8 +7149,13 @@ export async function initConsole({
   loadProviderFn = loadProviderConfig,
   openRunStoreFn = null,
   onPhase1Ready = null,
+  permissionRequestTimeoutMs = 4500,
 } = {}) {
   // ===== PHASE 1: SYNCHRONOUS DOM SETUP & LISTENER BINDING (ZERO AWAIT) =====
+  state.permissionRequestTimeoutMs =
+    Number.isFinite(Number(permissionRequestTimeoutMs)) && Number(permissionRequestTimeoutMs) > 0
+      ? Number(permissionRequestTimeoutMs)
+      : 4500;
   state.dirtyBeforeHydration = { nav: false, appearance: false, consent: false, provider: false, layout: false };
   state.isPageUnloading = false;
   state.hydrated = false;
@@ -7346,19 +7606,19 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     setWorkbenchMode('batch');
   });
 
-  // Inline consent confirm button
-  $('btn-inline-confirm-consent')?.addEventListener('click', async () => {
+  // Inline consent confirm button: MUST stay synchronous before fn() so MV3 user activation survives into chrome.permissions.request()
+  $('btn-inline-confirm-consent')?.addEventListener('click', () => {
     const cb = $('input-public-consent');
     if (cb) {
       cb.checked = true;
       state.dirtyBeforeHydration.consent = true;
-      await persistLocalPref(STORAGE_PUBLIC_CONSENT_KEY, true);
+      void persistLocalPref(STORAGE_PUBLIC_CONSENT_KEY, true);
       updateLaunchButtonsDisabledState();
     }
     const fn = pendingInlineLaunchFn;
     hideInlineConsentPrompt();
     if (typeof fn === 'function') {
-      await fn();
+      void Promise.resolve(fn()).catch(() => {});
     }
   });
 
@@ -7670,21 +7930,67 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     const origins = state.pendingPermissionOrigins.length
       ? state.pendingPermissionOrigins
       : ['https://developer.zebra.com/*', 'https://techdocs.zebra.com/*'];
-    requestOriginsFromGesture(origins).then((granted) => {
-      if (granted) {
+    const retryFn = state.pendingPermissionRetryFn;
+    let retryLateRetried = false;
+    requestOriginsFromGesture(origins, {
+      timeoutMs: state.permissionRequestTimeoutMs || 4500,
+      onPending: () => {
+        const waitMsg = 'Waiting for browser site access approval for techdocs.zebra.com...';
+        if ($('permission-remediation-text')) {
+          $('permission-remediation-text').textContent = waitMsg;
+        }
+        setWorkbenchFeedback(waitMsg, 'muted');
+      },
+      onLateGrant: () => {
+        if (retryLateRetried) return;
+        retryLateRetried = true;
+        clearFieldInvalid('quick-triage-question', 'err-quick-triage');
         hidePermissionRemediationCard();
         showTransientToast('Site access granted.');
         refreshActiveTabContext({ fromUserGesture: true });
+        if (typeof retryFn === 'function') {
+          void Promise.resolve(retryFn()).catch(() => {});
+        }
+      },
+    }).then((granted) => {
+      if (granted) {
+        retryLateRetried = true;
+        clearFieldInvalid('quick-triage-question', 'err-quick-triage');
+        hidePermissionRemediationCard();
+        showTransientToast('Site access granted.');
+        refreshActiveTabContext({ fromUserGesture: true });
+        if (typeof retryFn === 'function') {
+          void Promise.resolve(retryFn()).catch(() => {});
+        }
       } else {
+        const deniedMsg =
+          'Site access for techdocs.zebra.com was not approved (or blocked by browser policy). Click "Grant TechDocs Access & Retry" or switch to "Use Open Tab / Custom URL Instead" below.';
+        if (retryFn && state.activeMode === 'single') {
+          setFieldInvalid('quick-triage-question', 'err-quick-triage', deniedMsg);
+        }
         showPermissionRemediationCard(
           origins,
-          'Site access was declined — grant it later in Browser Extensions or paste text directly below.'
+          deniedMsg,
+          {
+            onRetry: retryFn,
+            grantButtonLabel: retryFn ? 'Grant TechDocs Access & Retry' : 'Allow Site Access',
+            showCustomDocsSwitch: Boolean(retryFn && state.activeMode === 'single'),
+          }
         );
+        setWorkbenchFeedback(deniedMsg, 'warn');
       }
     });
   });
+  $('btn-switch-custom-docs-mode')?.addEventListener('click', () => {
+    hidePermissionRemediationCard();
+    clearFieldInvalid('quick-triage-question', 'err-quick-triage');
+    setWorkbenchMode('single');
+    setQuickTriageSourceMode('custom');
+    $('custom-docs-url')?.focus?.();
+  });
   $('btn-switch-paste-mode')?.addEventListener('click', () => {
     hidePermissionRemediationCard();
+    clearFieldInvalid('quick-triage-question', 'err-quick-triage');
     if ($('instant-lint-card')) $('instant-lint-card').hidden = false;
     setLintMode('paste');
     $('input-lint-text')?.focus?.();
@@ -7826,7 +8132,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       clearFieldInvalid('input-model-id', 'err-model-id');
       if (preset.isOfflineMode) {
         setProviderAlert(
-          'Offline Quick Guide Check is active ($0/month). No API key needed — choose Built-in Step-5 Demo, Google Gemini, or OpenAI when ready for full AI audits.',
+          'Offline Quick Guide Check is active ($0/month). No API key needed. Choose Built-in Step-5 AI, Google Gemini, or OpenAI when ready for full AI audits.',
           'ok'
         );
       } else if (preset.isBuiltInRelay) {
@@ -7905,7 +8211,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
             endpoint: saved.config.baseUrl,
             presetId: 'step5_relay',
           });
-        setProviderAlert(`${fail.title} — ${fail.detail}`, 'danger');
+        setProviderAlert(`${fail.title}. ${fail.detail}`, 'danger');
         showProviderRecoveryBanner(fail, { surface: 'settings', failedAction: 'probe' });
       }
       refreshSettingsReadinessAndStorage().catch(() => {});
@@ -7967,7 +8273,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         });
       showProviderRecoveryBanner(fail, { surface });
       if (surface === 'settings') {
-        setProviderAlert(`${fail.title} — ${fail.detail}`, 'danger');
+        setProviderAlert(`${fail.title}. ${fail.detail}`, 'danger');
       }
     }
   };
@@ -8075,7 +8381,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
             presetId: cfg.presetId,
           });
         setProviderAlert(
-          `${fail.title} — ${fail.detail}${res.diagnosticNote ? ' — ' + res.diagnosticNote : ''}`,
+          `${fail.title}. ${fail.detail}${res.diagnosticNote ? ' ' + res.diagnosticNote : ''}`,
           'danger'
         );
         showProviderRecoveryBanner(fail, { surface: 'settings', failedAction: 'probe' });
@@ -8233,7 +8539,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     if (!card) return;
     clearChildren(card);
     card.hidden = false;
-    card.appendChild(makeEl('strong', '', 'Running local connection check…'));
+    card.appendChild(makeEl('strong', '', 'Running layered diagnostics…'));
     const addRow = (label, statusText, tone, detailText = '') => {
       const row = makeEl('div', 'connection-check-row');
       row.appendChild(makeEl('span', '', label));
@@ -8247,8 +8553,15 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     };
     try {
       clearChildren(card);
-      card.appendChild(makeEl('strong', '', 'Connection Check Summary'));
-      // 1. AI provider / key check
+      card.appendChild(makeEl('strong', '', 'Endpoint Diagnostics (L1 to L3)'));
+      // L1: Local deterministic 10-rule engine
+      addRow(
+        'L1 Local 10-Rule Engine',
+        'OK',
+        'ok',
+        `${ALL_RULE_IDS.length} deterministic offline documentation checks ready ($0, zero network required).`
+      );
+      // L2: Live AI endpoint reachability (actual HTTP status + ms latency)
       let cfg = null;
       try {
         cfg = readProviderFormSync({ silent: true });
@@ -8257,53 +8570,69 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
       }
       const key = String($('input-api-key')?.value || state.apiKey || '').trim();
       if (!cfg || cfg.isOfflineMode) {
-        addRow('AI Provider', 'No AI Key · Quick Check Ready', 'ok');
-      } else if (cfg.isBuiltInRelay || cfg.presetId === 'step5_relay') {
+        addRow('L2 Live AI Endpoint Reachability', 'Offline Only', 'ok', 'No remote AI endpoint configured.');
+      } else if (cfg.isExternalCloud && !cfg.isBuiltInRelay && !key) {
+        addRow('L2 Live AI Endpoint Reachability', 'Key Missing', 'warn', 'Paste your personal API key in Settings to probe this endpoint.');
+      } else {
         try {
-          const probe = await probeProviderConnection({ config: cfg, apiKey: '', consent: true });
-          if (probe.state === 'EXPECTED_MODEL_LISTED' || probe.state === 'EXPECTED_MODEL_NOT_LISTED') {
+          const probe = await probeProviderConnection({
+            config: cfg,
+            apiKey: cfg.isBuiltInRelay ? '' : key,
+            consent: true,
+          });
+          const statusNum = Number(probe.httpStatus || 0);
+          const latencyMs = Number.isFinite(probe.elapsedMs) ? probe.elapsedMs : 0;
+          if (probe.state === 'EXPECTED_MODEL_LISTED') {
+            state.providerProbedOk = true;
+            updateTopbarProviderPill();
             addRow(
-              'AI Provider',
-              `Built-in Step-5 Relay · Ready (No Key Needed · ${probe.elapsedMs} ms)`,
-              'ok'
+              'L2 Live AI Endpoint Reachability',
+              `HTTP ${statusNum || 200} · ${latencyMs} ms`,
+              'ok',
+              `${cfg.isBuiltInRelay ? 'Built-in Step-5 relay' : cfg.model} reachable and verified.`
+            );
+          } else if (probe.state === 'EXPECTED_MODEL_NOT_LISTED') {
+            state.providerProbedOk = cfg.isBuiltInRelay ? true : false;
+            updateTopbarProviderPill();
+            addRow(
+              'L2 Live AI Endpoint Reachability',
+              `HTTP ${statusNum || 200} · ${latencyMs} ms`,
+              cfg.isBuiltInRelay ? 'ok' : 'warn',
+              cfg.isBuiltInRelay
+                ? 'Built-in Step-5 relay reachable.'
+                : `Endpoint responded, but model ${cfg.model} was not listed.`
             );
           } else {
+            state.providerProbedOk = false;
+            updateTopbarProviderPill();
             const fail =
               probe.failure ||
               classifyProviderFailure({
                 ...probe,
-                isBuiltInRelay: true,
+                isBuiltInRelay: cfg.isBuiltInRelay,
                 endpoint: cfg.baseUrl,
-                presetId: 'step5_relay',
+                presetId: cfg.presetId,
               });
-            addRow('AI Provider', fail.title, 'danger', fail.detail);
+            addRow(
+              'L2 Live AI Endpoint Reachability',
+              statusNum ? `HTTP ${statusNum} · ${latencyMs} ms` : `Unreachable · ${latencyMs} ms`,
+              'danger',
+              fail.detail
+            );
           }
         } catch (err) {
+          state.providerProbedOk = false;
+          updateTopbarProviderPill();
           const fail = classifyProviderFailure({
             errorMessage: err?.message,
-            isBuiltInRelay: true,
+            isBuiltInRelay: Boolean(cfg.isBuiltInRelay),
             endpoint: cfg.baseUrl,
-            presetId: 'step5_relay',
+            presetId: cfg.presetId,
           });
-          addRow('AI Provider', fail.title, 'danger', fail.detail);
-        }
-      } else if (cfg.isExternalCloud && !key) {
-        addRow('AI Provider', 'Key Missing in Settings', 'warn');
-      } else {
-        try {
-          const probe = await probeProviderConnection({ config: cfg, apiKey: key, consent: true });
-          if (probe.state === 'EXPECTED_MODEL_LISTED') {
-            addRow(`AI Provider (${cfg.model})`, `Connected (${probe.elapsedMs} ms)`, 'ok');
-          } else if (probe.state === 'EXPECTED_MODEL_NOT_LISTED') {
-            addRow(`AI Provider (${cfg.model})`, 'Reachable · Model Not Listed', 'warn');
-          } else {
-            addRow('AI Provider', probe.errorMessage || `HTTP ${probe.httpStatus || 'Error'}`, 'danger');
-          }
-        } catch (err) {
-          addRow('AI Provider', err.message || 'Unreachable', 'danger');
+          addRow('L2 Live AI Endpoint Reachability', 'Unreachable · 0 ms', 'danger', fail.detail);
         }
       }
-      // 2. Zebra host permissions
+      // L3: Optional Zebra site access
       let hasZebraAccess = false;
       try {
         if (globalThis.chrome?.permissions?.contains) {
@@ -8316,11 +8645,11 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
         }
       } catch {}
       addRow(
-        'Zebra Host Permissions',
-        hasZebraAccess ? 'Granted' : 'Optional (Grant when fetching)',
+        'L3 Optional Zebra Site Access',
+        hasZebraAccess ? 'Granted' : 'Not yet granted, click Allow Access',
         hasZebraAccess ? 'ok' : 'warn'
       );
-      // 3. Browser storage quota
+      // Browser storage capacity
       try {
         const cap = await readBrowserCapacity(navigator.storage, globalThis.chrome?.storage?.local);
         addRow('Browser Storage', 'Measured', 'ok', browserCapacityText(cap));
@@ -8931,7 +9260,7 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
             ? rawPreset
             : 'custom_endpoint');
       const diag = buildSanitizedDiagnosticsSnapshot({
-        version: '1.2.1',
+        version: '1.2.2',
         linterVersion: LINT_RULES_VERSION,
         siteAccessGranted: info.siteGranted,
         providerMode: pid,

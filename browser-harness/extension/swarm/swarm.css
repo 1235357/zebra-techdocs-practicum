@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.2.1 */
+/* Zebra TechDocs Assistant v1.2.2 */
 /* Swarm Workbench, Knowledge Universe, Display/Filters Popovers & Executive Brief Print Styles
  * Sunlit Paper 2.0 Voice B / Forest Ink / optional Midnight Ink 2.0 tokens.
  * Unboxed flat-surface hierarchy: <= 15 literal `1px solid` rules, <= 2 scroll containers,
@@ -2643,7 +2643,7 @@
     min-block-size: 0;
   }
 
-  /* v1.2.1 Calm Recorded Replay Banner & Embedded 3D Knowledge Universe Stage */
+  /* v1.2.2 Calm Recorded Replay Banner & Embedded 3D Knowledge Universe Stage */
   .swarm-recorded-preview-banner {
     display: flex;
     flex-wrap: wrap;

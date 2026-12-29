@@ -1,4 +1,4 @@
-// True event-driven autonomous Google Swarm runtime (v1.2.1).
+// True event-driven autonomous Google Swarm runtime (v1.2.2).
 // Single shared runtime registry, shadow-cache + serialized write-through queue,
 // live hardened WakeEngine, real LLM @coordinator, blind sharded @verifier-1..v,
 // sequential #review debate, @writer LLM w/ 6-rule anti-fluff gate, single-pass @patterns,

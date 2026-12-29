@@ -398,8 +398,8 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
             split_parts.append(f"{out['draft_note_fix']} note")
         split_parts.extend([f"{out['keep_guide']} keep", f"{out['needs_evidence']} info"])
         split_txt = ", ".join(split_parts)
-        wc_check = str(p['writerCheck']).replace('\u2014', ', ').replace(' -- ', ', ')
-        la_why = str(la['why']).replace('\u2014', ', ').replace(' -- ', ', ')
+        wc_check = str(p['writerCheck']).replace('\u2014', ', ').replace('\u2013', ' to ').replace(' -- ', ', ')
+        la_why = str(la['why']).replace('\u2014', ', ').replace('\u2013', ' to ').replace(' -- ', ', ')
         writer_cards.append(
             f"""
             <article class="writer-card" style="border-top: 2px solid {esc(pcol)};">
@@ -503,7 +503,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 <meta charset="utf-8">
 <meta name="author" content="Northwestern FORGE">
 <meta name="keywords" content="Zebra TechDocs, Mobile Computing Software, DataWedge, StageNow, EMDK, OEMConfig, Documentation Audit">
-<title>Zebra TechDocs Documentation Study — Executive Brief (2 Pages)</title>
+<title>Zebra TechDocs Documentation Study: Executive Brief (2 Pages)</title>
 <style>
   @font-face {{
     font-family: "Newsreader";
@@ -539,7 +539,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   :root {{
     --paper: #fafaf8;
     --elevated: #fdfdfb;
-    --surface: #f3f3ef;
+    --panel-bg: #f3f3ef;
     --line: #d5d5ce;
     --line-subtle: #e6e6e1;
     --ink: #121417;
@@ -746,7 +746,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   }}
 
   .chart-band {{
-    background: var(--surface);
+    background: var(--panel-bg);
     border: 1px solid var(--line-subtle);
     border-radius: 4.5pt;
     padding: 6.5pt 9pt 5pt;
@@ -1064,7 +1064,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <div class="collision-strip">
-    <strong>Root cause (two-era release-branch collision across 16 Mobile Computer portals + 2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022–23 HEAD vs. 2026 commit <code>{esc(short_sha)}</code>. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{mc_head_pgs} MC &lt;head&gt; breaks</strong> (+{adj_head_pgs} adjacent-org = {head_pgs} site-wide).
+    <strong>Root cause (two-era release-branch collision across 16 Mobile Computer portals + 2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022 to 2023 HEAD vs. 2026 commit <code>{esc(short_sha)}</code>. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{mc_head_pgs} MC &lt;head&gt; breaks</strong> (+{adj_head_pgs} adjacent-org = {head_pgs} site-wide).
     <div class="collision-eras">
       <div class="era-pill"><a href="https://techdocs.zebra.com/stagenow/latest/about/"><strong>StageNow</strong></a><br>72p · 45 JS crashes</div>
       <div class="era-pill"><a href="https://techdocs.zebra.com/ehs/latest/guide/about/"><strong>Enterprise Home Screen</strong></a><br>6p · 54 markers</div>
@@ -1075,7 +1075,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 
   <div class="section-h">
     <span>Four reusable pre-release checks for technical writers (Core 54)</span>
-    <span class="sh-meta">Each paired with a real “leave alone” counterexample</span>
+    <span class="sh-meta">Each paired with a real "leave alone" counterexample</span>
   </div>
   <div class="writer-grid">
     {''.join(writer_cards)}
@@ -1143,7 +1143,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 
       <div class="chart-band" style="padding:5.5pt 8pt 4.5pt;">
         <div class="chart-title">DW 15.0 (41 APIs) &amp; EB 5.6 (197 APIs) sweep</div>
-        <div class="chart-sub">DW15 /api/ warns sendOrderedBroadcast() yet 0/39 samples include it; EB JS casing extends to {eb_js_beyond} more re2x pages beyond ButtonBar1–50.</div>
+        <div class="chart-sub">DW15 /api/ warns sendOrderedBroadcast() yet 0/39 samples include it; EB JS casing extends to {eb_js_beyond} more re2x pages beyond ButtonBar1 to 50.</div>
         {dw15_svg}
         <p style="font-size:6.0pt; color:var(--muted); margin-top:2.5pt; line-height:1.25;">Also caught: <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/getconfig/">getconfig</a> //TODO; <a href="https://techdocs.zebra.com/datawedge/15-0/guide/api/importconfig/">importconfig</a> /sdcard/ path; <a href="https://techdocs.zebra.com/enterprise-browser/latest/api/Intent/">EB api/Intent</a> &amp; <a href="https://techdocs.zebra.com/enterprise-browser/latest/api/camera/">api/camera</a> broken #anchors; <a href="https://techdocs.zebra.com/emdk-for-android/latest/samples/">EMDK /samples/</a> mixes 66 /11-0/ links.</p>
       </div>
@@ -1157,8 +1157,8 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       <div class="callout warn-bar">
         <ul>
           <li><a href="https://techdocs.zebra.com/robots.txt"><strong>AI Readability (llms.txt = 404):</strong></a> Zero <code>llms.txt</code>/<code>llms-full.txt</code>; <code>robots.txt</code> points crawlers to staging <strong>zebra-stage.github.io</strong>.</li>
-          <li><a href="https://techdocs.zebra.com/sitemap.xml"><strong>sitemap.xml</strong></a> covers only <strong>4/58 portals</strong> ({seo['sitemapXmlTotalUrls']:,} URLs) and indexes <a href="https://techdocs.zebra.com/test.html">/test.html</a> (“utiltiescomp”).</li>
-          <li><a href="https://techdocs.zebra.com/lifeguard/"><strong>/lifeguard/</strong></a> renders the wrong &lt;title&gt; tag (“Zebra Data Service”) instead of LifeGuard.</li>
+          <li><a href="https://techdocs.zebra.com/sitemap.xml"><strong>sitemap.xml</strong></a> covers only <strong>4/58 portals</strong> ({seo['sitemapXmlTotalUrls']:,} URLs) and indexes <a href="https://techdocs.zebra.com/test.html">/test.html</a> ("utiltiescomp").</li>
+          <li><a href="https://techdocs.zebra.com/lifeguard/"><strong>/lifeguard/</strong></a> renders the wrong &lt;title&gt; tag ("Zebra Data Service") instead of LifeGuard.</li>
           <li><strong>{tot_404} live 404s ({linked_404} actively linked):</strong> missing leading <code>/</code> on <code>mx/</code> links in EHS &amp; DeviceGuardian; <a href="https://techdocs.zebra.com/emdk-for-xamarin/latest/">emdk-for-xamarin/latest</a> links to 404 <code>/nuget</code> &amp; <code>/maui</code>.</li>
           <li><strong>{anc_pgs} broken-#anchor pages ({anc_tot} dead jumps)</strong> incl. <code>ai-datacapture#textdetecdtion</code> &amp; <code>identityguardian#shareddevicesd</code>; <strong>{eol_pgs} EOL prereq pages</strong> (Win7/VS19/JDK8/jcenter).</li>
         </ul>
@@ -1181,9 +1181,9 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
         </tbody>
       </table>
 
-      <div class="callout accent-bar" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0;">
-        <div class="kicker" style="color:var(--slate);">Reusable Browser Assistant · v{corpus['extensionVersion']} ({corpus['extensionChecks']} Local Checks · Any Docs Site)</div>
-        <p>Works on any technical docs or forum page (Zebra TechDocs pre-loaded as default preset). $0/mo offline checks (zero database) + built-in Vercel Step-5 relay out of the box (public docs); connect your own Gemini, OpenAI, or StepFun key in Settings for max speed &amp; private docs. <a href="{esc(cws_url)}"><strong>Chrome Web Store</strong></a>: <strong>v1.2.0 Published · v1.2.1 update</strong> (<a href="https://github.com/1235357/zebra-techdocs-research-harness/releases">GitHub Release</a>). {swarm['curatedCases']}-case replay: 10 fixes ({swarm['verifiedDrafts']} drafts), {swarm['noChangeControls']} clear, {swarm['needsDeviceInfo']} info, {swarm['timedOutRetry']} retry.</p>
+      <div class="callout accent-bar" style="background:var(--panel-bg); border-color:var(--line-subtle); margin-bottom:0;">
+        <div class="kicker" style="color:var(--slate);">Reusable Browser Assistant · v1.2.2 ({corpus['extensionChecks']} Local Checks · Any Docs Site)</div>
+        <p>Works on any technical docs or forum page (Zebra TechDocs pre-loaded as default preset). $0/mo offline checks (zero database) + built-in Vercel Step-5 relay out of the box (public docs); connect your own Gemini, OpenAI, or StepFun key in Settings for max speed &amp; private docs. <a href="{esc(cws_url)}"><strong>Chrome Web Store</strong></a>: <strong>v1.2.0 Published · v1.2.1 in review</strong> (<a href="https://1235357.github.io/zebra-public-site-archive/extension.html">Offline ZIP</a>). {swarm['curatedCases']}-case replay: 10 fixes ({swarm['verifiedDrafts']} drafts), {swarm['noChangeControls']} clear, {swarm['needsDeviceInfo']} info, {swarm['timedOutRetry']} retry.</p>
       </div>
     </div>
   </div>

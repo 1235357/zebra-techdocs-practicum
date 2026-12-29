@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant — v1.2.1
+/* Zebra TechDocs Assistant — v1.2.2
  * Sunlit Paper 2.0 Voice B (#fafaf8 / #fdfdfb / #f3f3ef / #121417 / #002fa7), Forest Ink,
  * and optional Midnight Ink 2.0 (#121417 / #181b20) tokens, flat unboxed editorial surface rhythm,
  * self-hosted OFL variable fonts (Newsreader, Atkinson Hyperlegible Next/Mono), Match System scheme,
@@ -4238,6 +4238,42 @@
     flex-wrap: wrap;
     gap: 8px;
     margin-block-start: 2px;
+  }
+
+  .source-scope-switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    background-color: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--line-subtle);
+  }
+
+  .source-scope-btn {
+    border: 0;
+    border-radius: var(--radius-xs);
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    min-block-size: 32px;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .source-scope-btn.is-selected,
+  .source-scope-btn[aria-pressed="true"] {
+    background-color: var(--paper);
+    color: var(--brand);
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow-card);
+    font-weight: 700;
+  }
+
+  .source-scope-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
   }
 
   .custom-docs-box {

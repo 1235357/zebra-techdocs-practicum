@@ -1,4 +1,4 @@
-// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.2.1
+// Interactive 3D Perspective Orbital Knowledge Universe <canvas> Controller — v1.2.2
 // Sunlit Paper 2.0 / Midnight Ink 2.0 palette, single-source curvedLinks arcs, Keplerian signal comet,
 // noopCtx-safe paper drop shadows, zero external dependencies, zero innerHTML, strict single-active-canvas RAF lifecycle.
 
@@ -285,6 +285,70 @@ function boxOverlapArea(a, b, pad = 2) {
   const ox = Math.min(a.x + a.w + pad, b.x + b.w + pad) - Math.max(a.x - pad, b.x - pad);
   const oy = Math.min(a.y + a.h + pad, b.y + b.h + pad) - Math.max(a.y - pad, b.y - pad);
   return ox > 0 && oy > 0 ? ox * oy : 0;
+}
+
+export function computeHubExclusionZone(sunCenter, sunLabelBox = null, { compact = false } = {}) {
+  if (!sunCenter || !Number.isFinite(sunCenter.sx) || !Number.isFinite(sunCenter.sy)) {
+    return null;
+  }
+  const sunR = Math.max(0, Number(sunCenter.screenR) || 0);
+  const orbPad = compact ? 16 : 22;
+  const orbRadius = sunR + orbPad;
+  const labelPad = compact ? 8 : 10;
+
+  let minX = sunCenter.sx - orbRadius;
+  let minY = sunCenter.sy - orbRadius;
+  let maxX = sunCenter.sx + orbRadius;
+  let maxY = sunCenter.sy + orbRadius;
+
+  let labelRect = null;
+  if (sunLabelBox && Number.isFinite(sunLabelBox.x) && Number.isFinite(sunLabelBox.y)) {
+    labelRect = {
+      x: sunLabelBox.x - labelPad,
+      y: sunLabelBox.y - labelPad,
+      w: sunLabelBox.w + labelPad * 2,
+      h: sunLabelBox.h + labelPad * 2,
+    };
+    minX = Math.min(minX, labelRect.x);
+    minY = Math.min(minY, labelRect.y);
+    maxX = Math.max(maxX, labelRect.x + labelRect.w);
+    maxY = Math.max(maxY, labelRect.y + labelRect.h);
+  }
+
+  return {
+    cx: sunCenter.sx,
+    cy: sunCenter.sy,
+    orbRadius,
+    labelRect,
+    bounds: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
+  };
+}
+
+export function boxIntersectsHubExclusion(box, exclusion, extraPad = 0) {
+  if (!box || !exclusion) return false;
+  const pad = Math.max(0, Number(extraPad) || 0);
+  if (!boxesOverlap(box, exclusion.bounds, pad)) return false;
+
+  const nearestX = clamp(exclusion.cx, box.x - pad, box.x + box.w + pad);
+  const nearestY = clamp(exclusion.cy, box.y - pad, box.y + box.h + pad);
+  const dist = Math.hypot(exclusion.cx - nearestX, exclusion.cy - nearestY);
+  if (dist < exclusion.orbRadius + pad) return true;
+
+  if (exclusion.labelRect) {
+    if (boxesOverlap(box, exclusion.labelRect, pad)) return true;
+    const bridgeLeft = Math.min(exclusion.cx - exclusion.orbRadius * 0.78, exclusion.labelRect.x);
+    const bridgeRight = Math.max(exclusion.cx + exclusion.orbRadius * 0.78, exclusion.labelRect.x + exclusion.labelRect.w);
+    const bridgeTop = Math.min(exclusion.cy - exclusion.orbRadius * 0.5, exclusion.labelRect.y);
+    const bridgeBottom = Math.max(exclusion.cy + exclusion.orbRadius * 0.5, exclusion.labelRect.y + exclusion.labelRect.h);
+    const bridgeRect = {
+      x: bridgeLeft,
+      y: bridgeTop,
+      w: bridgeRight - bridgeLeft,
+      h: bridgeBottom - bridgeTop,
+    };
+    if (boxesOverlap(box, bridgeRect, pad)) return true;
+  }
+  return false;
 }
 
 function getDefaultZoom(compact) {
@@ -803,10 +867,10 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
       ctx.restore();
     }
 
-    // 6. High-contrast --paper pill labels with --ink text, sun/satellite-orb avoidance & 2D overlap culling
+    // 6. High-contrast --paper pill labels with --ink text, strict center hub exclusion & 2D overlap culling
     const sunItem = projMap.get('sun') || allProjected.find((it) => it.node.kind === 'sun') || null;
     const sphereObstacles = allProjected.map((it) => {
-      const pad = it.id === 'sun' || it.node.kind === 'sun' ? 7 : 5;
+      const pad = it.id === 'sun' || it.node.kind === 'sun' ? (compact ? 16 : 22) : 5;
       return {
         id: it.id,
         x: it.proj.sx - it.screenR - pad,
@@ -892,9 +956,20 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
       const farGap = compact ? 18 : 22;
       const extraGap = compact ? 28 : 34;
 
+      const hubExclusion = sunItem
+        ? computeHubExclusionZone(
+            { sx: sunItem.proj.sx, sy: sunItem.proj.sy, screenR: sunItem.screenR },
+            sunLabelBox,
+            { compact }
+          )
+        : null;
+
       // Order candidate anchor slots radially away from the center Sun; include extended outer ring slots to avoid collisions
       const dyFromSun = sunItem ? item.proj.sy - sunItem.proj.sy : 1;
       const dxFromSun = sunItem ? item.proj.sx - sunItem.proj.sx : 0;
+      const radialMag = Math.hypot(dxFromSun, dyFromSun) || 1;
+      const radUx = dxFromSun / radialMag;
+      const radUy = dyFromSun / radialMag;
       const buildSlots = (gDist, outer) =>
         isSun
           ? [
@@ -916,8 +991,33 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
               { x: item.proj.sx + (dxFromSun >= 0 ? -item.screenR - gDist - boxW : item.screenR + gDist), y: item.proj.sy - boxH / 2, outer },
             ];
 
+      const buildRadialClearSlots = () => {
+        if (isSun || !hubExclusion) return [];
+        const clearDist = hubExclusion.orbRadius + Math.max(boxW * 0.52, boxH * 0.65) + 12;
+        return [
+          {
+            x: hubExclusion.cx + radUx * clearDist - boxW / 2,
+            y: hubExclusion.cy + radUy * clearDist - boxH / 2,
+            outer: true,
+          },
+          {
+            x: hubExclusion.cx + radUx * (clearDist + 24) - boxW / 2,
+            y: hubExclusion.cy + radUy * (clearDist + 24) - boxH / 2,
+            outer: true,
+          },
+          {
+            x: hubExclusion.cx + (dxFromSun >= 0 ? hubExclusion.orbRadius + 14 : -hubExclusion.orbRadius - boxW - 14),
+            y: item.proj.sy - boxH / 2,
+            outer: true,
+          },
+        ];
+      };
+
       const scoreCand = (cand) => {
         let cost = cand.outer ? 18 : 0;
+        if (!isSun && hubExclusion && boxIntersectsHubExclusion(cand, hubExclusion, 2)) {
+          cost += 50000;
+        }
         if (!isSun && sunLabelBox && boxesOverlap(cand, sunLabelBox, 4)) {
           cost += 10000;
         }
@@ -934,6 +1034,7 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         ...buildSlots(gap, false),
         ...(!isSun ? buildSlots(farGap, true) : []),
         ...(isPriority && !isSun ? buildSlots(extraGap, true) : []),
+        ...buildRadialClearSlots(),
       ];
       let chosen = null;
       let bestFallback = null;
@@ -949,12 +1050,13 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
           h: boxH,
           outer: rawSlot.outer,
         };
+        const hitsHub = !isSun && hubExclusion && boxIntersectsHubExclusion(cand, hubExclusion, 2);
         const hitsSunLabel = !isSun && sunLabelBox && boxesOverlap(cand, sunLabelBox, 4);
         const hitsLabel = placedBoxes.some((b) => boxesOverlap(cand, b, 4));
         const hitsOtherSphere = sphereObstacles.some(
           (ob) => ob.id !== item.id && boxesOverlap(cand, ob, 2)
         );
-        if (!hitsSunLabel && !hitsLabel && !hitsOtherSphere) {
+        if (!hitsHub && !hitsSunLabel && !hitsLabel && !hitsOtherSphere) {
           chosen = cand;
           break;
         }
@@ -967,18 +1069,25 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
         }
       }
 
-      // Sun hub & must-show labels always render (with push-apart passes); other nodes NEVER collide with placed pills
+      // Sun hub & must-show labels always render (with push-apart passes); other nodes NEVER collide with center hub or placed pills
       if (!chosen && isSun && bestFallback) {
         chosen = bestFallback;
       } else if (!chosen && isPriority && !isSun && bestFallback) {
         let pushed = { ...bestFallback };
-        for (let pass = 0; pass < 3; pass++) {
+        for (let pass = 0; pass < 5; pass++) {
           let shiftX = 0;
           let shiftY = 0;
+          if (hubExclusion && boxIntersectsHubExclusion(pushed, hubExclusion, 2)) {
+            const pcx = pushed.x + pushed.w / 2 - hubExclusion.cx;
+            const pcy = pushed.y + pushed.h / 2 - hubExclusion.cy;
+            const pm = Math.hypot(pcx, pcy) || 1;
+            shiftX += (pcx / pm) * 18;
+            shiftY += (pcy / pm) * 18;
+          }
           if (sunLabelBox && boxesOverlap(pushed, sunLabelBox, 4)) {
             const cY = pushed.y + pushed.h / 2;
             const sY = sunLabelBox.y + sunLabelBox.h / 2;
-            shiftY += cY < sY ? -14 : 14;
+            shiftY += cY < sY ? -16 : 16;
           }
           for (const b of placedBoxes) {
             if (!boxesOverlap(pushed, b, 4)) continue;
@@ -989,8 +1098,8 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
           }
           if (shiftX === 0 && shiftY === 0) break;
           const next = {
-            x: clamp(pushed.x + clamp(shiftX, -14, 14), edgePad, Math.max(edgePad, w - boxW - edgePad)),
-            y: clamp(pushed.y + clamp(shiftY, -14, 14), edgePad, Math.max(edgePad, h - boxH - bottomPad)),
+            x: clamp(pushed.x + clamp(shiftX, -20, 20), edgePad, Math.max(edgePad, w - boxW - edgePad)),
+            y: clamp(pushed.y + clamp(shiftY, -20, 20), edgePad, Math.max(edgePad, h - boxH - bottomPad)),
             w: boxW,
             h: boxH,
             outer: true,
@@ -999,15 +1108,19 @@ export function createUniverseController(canvas, { onSelectNode = null, onHoverN
             pushed = next;
           }
         }
+        const stillHitsHub = hubExclusion && boxIntersectsHubExclusion(pushed, hubExclusion, 2);
         const stillHitsLabel = placedBoxes.some((b) => boxesOverlap(pushed, b, 2));
-        if (!stillHitsLabel || isMustShow || state.zoom >= 1.35) {
+        if (!stillHitsHub && (!stillHitsLabel || isMustShow || state.zoom >= 1.35)) {
           chosen = pushed;
         }
       }
 
       if (!chosen) continue;
 
-      // Hard Sun-label exclusion: never draw a non-sun label over "Current Analysis" (unless actively hovered)
+      // Hard center hub exclusion: never draw a non-sun label over the center blue orb or "Current Analysis" hub badge
+      if (!isSun && !isHovered && hubExclusion && boxIntersectsHubExclusion(chosen, hubExclusion, 2)) {
+        continue;
+      }
       if (!isSun && !isHovered && sunLabelBox && boxesOverlap(chosen, sunLabelBox, 3)) {
         continue;
       }
@@ -2195,9 +2308,9 @@ export function createKnowledgeUniverseSvg(model, opts = {}) {
   // Dedicated Top Labels Layer with 2D Bounding-Box Collision Avoidance (zero occlusion of hub/badges/other pills)
   const labelsGroup = kuSvgEl('g', { class: 'ku-labels-layer' }, null, doc);
   const occupiedBoxes = [];
-  // Reserve every node circle's footprint first so NO label can ever overlap ANY node circle or status glyph
+  // Reserve every node circle's footprint first so NO label can ever overlap ANY node circle, hub orb, or status glyph
   for (const item of allPlaced) {
-    const pad = item.node.kind === 'sun' ? 6 : 5;
+    const pad = item.node.kind === 'sun' ? (compact ? 14 : 20) : 5;
     occupiedBoxes.push({
       x1: item.x - item.r - pad,
       y1: item.y - item.r - pad,

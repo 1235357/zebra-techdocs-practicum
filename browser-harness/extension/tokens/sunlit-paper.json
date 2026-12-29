@@ -1,6 +1,6 @@
 {
   "$schema": "https://tr.designtokens.org/format/",
-  "$description": "Sunlit Paper 2.0 Voice B (light), Forest Ink, and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v1.2.1.",
+  "$description": "Sunlit Paper 2.0 Voice B (light), Forest Ink, and optional Midnight Ink 2.0 (dark) canonical design tokens for Zebra TechDocs Assistant v1.2.2.",
   "theme": {
     "light": {
       "$description": "Sunlit Paper 2.0 Voice B — neutral sunlit cotton paper (#fafaf8) with International Klein Blue (#002fa7) and tamed printmaking mineral inks.",

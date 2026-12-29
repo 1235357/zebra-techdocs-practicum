@@ -1,4 +1,4 @@
-/* Zebra TechDocs Assistant v1.2.1 */
+/* Zebra TechDocs Assistant v1.2.2 */
 /* Zebra TechDocs Assistant — Lean Toolbar Popup Stylesheet
  * Canonical Sunlit Paper 2.0 Voice B (#fafaf8 / #fdfdfb / #f3f3ef / #121417 / #002fa7),
  * Forest Ink, and optional Midnight Ink 2.0 (#121417 / #181b20).
@@ -747,8 +747,16 @@ kbd {
   color: var(--text-muted);
 }
 
+.popup-privacy {
+  white-space: nowrap;
+}
+
 .popup-shortcut-inline {
-  overflow-wrap: anywhere;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.1
+// Zebra TechDocs Assistant v1.2.2
 // Exact 4-tool Google Antigravity Swarm contract: swarm (8 actions), post_message,
 // read_board, and swarm_wait, plus JSON-action fallback parsing and prompt-boundary wrapping.
 

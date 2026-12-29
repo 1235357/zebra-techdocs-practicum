@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.1
+// Zebra TechDocs Assistant v1.2.2
 // 1:1 Docked Resizable Conversation | Swarm Split Workbench (Overview | Board | Members | Graph).
 // Sunlit Paper 2.0 Voice B / Midnight Ink 2.0, zero innerHTML, zero inline style="",
 // zero ASCII arrows in UI strings, zero dev hostnames, full ARIA & MockDOM safety.
@@ -108,7 +108,7 @@ export function buildExecutionGanttModel(executionSpans = [], { members = [] } =
   bottleneck.isSlowest = true;
 
   const laneMap = new Map();
-  const sorted = [...normalized].sort((a, b) => a.startMs - b.startMs);
+  const sorted = normalized.toSorted((a, b) => a.startMs - b.startMs);
   for (const sp of sorted) {
     sp.offsetMs = sp.startMs - minStartMs;
     sp.xPct = Number(((sp.offsetMs / totalWallMs) * 100).toFixed(2));
@@ -2700,7 +2700,7 @@ export function createSwarmUiController({
     }
     composer.appendChild(quickChipsRow);
 
-    const composerReadonlyBar = makeEl('span', 'swarm-readonly-note', 'Read-only replay — steering disabled.', doc);
+    const composerReadonlyBar = makeEl('span', 'swarm-readonly-note', 'Read-only replay: steering disabled.', doc);
     composerReadonlyBar.id = 'swarm-composer-readonly-note';
     composerReadonlyBar.hidden = true;
     composer.appendChild(composerReadonlyBar);
@@ -3177,7 +3177,7 @@ export function createSwarmUiController({
       patchTabs();
       patchActivePanel();
     });
-    const recLocalBtn = makeEl('button', 'btn-sm', '⚡ Instant Local Swarm (No Key)', doc);
+    const recLocalBtn = makeEl('button', 'btn-sm', 'Preview 6-Agent Audit (No Key)', doc);
     recLocalBtn.id = 'swarm-btn-instant-local';
     recLocalBtn.type = 'button';
     recLocalBtn.addEventListener('click', () => {
@@ -3779,7 +3779,7 @@ export function createSwarmUiController({
     refs.composerChannel.disabled = readOnly;
     refs.composerInput.disabled = readOnly;
     refs.composerInput.placeholder = readOnly
-      ? 'Read-only preview or imported bundle — steering is disabled.'
+      ? 'Read-only preview or imported bundle: steering is disabled.'
       : (isLocalInteractiveSwarm ? 'Ask about Zebra docs, paste a TechDocs URL or HTML, @mention, or /status…' : 'Ask anything, @ to mention, / for actions');
     refs.composerSend.disabled = readOnly || !uiState.snapshot;
     if (refs.composerPrimaryPill) refs.composerPrimaryPill.hidden = isLocalInteractiveSwarm;
@@ -4907,7 +4907,7 @@ export function createSwarmUiController({
     }
     const rawMsgCheck = String(msg.summaryText || msg.text || '');
     if (/\b8-rule\b/i.test(rawMsgCheck)) {
-      senderGroup.appendChild(makeEl('span', 'pill', '10-rule live linter (v1.2.1)', doc));
+      senderGroup.appendChild(makeEl('span', 'pill', '10-rule live linter (v1.2.2)', doc));
     }
     head.appendChild(senderGroup);
 
@@ -6653,7 +6653,7 @@ export function createSwarmUiController({
     ctlSec.appendChild(modelRow);
 
     if (readOnly) {
-      ctlSec.appendChild(makeEl('span', 'swarm-readonly-note', 'Read-only replay — Pause, Stop Agent, and model switching are disabled.', doc));
+      ctlSec.appendChild(makeEl('span', 'swarm-readonly-note', 'Read-only replay: Pause, Stop Agent, and model switching are disabled.', doc));
     } else {
       const actRow = makeEl('div', 'btn-row', null, doc);
       const pwBtn = makeEl('button', 'btn-sm', st === 'stopped' ? 'Wake' : 'Pause', doc);

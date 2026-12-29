@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Zebra TechDocs Maintenance Report</title>
-<meta name="description" content="Complete site-wide audit of Zebra TechDocs (58 portals, 2,687 URLs, 2,274 live pages linted) and full Zebra Developer Forum census (2,935 threads; 1,439 screened; 905 confirmed MC SW): 18 infected portals (217 conflict pages, 5,377 markers, 103 mxJSON JS crashes), 124 broken-#anchor pages, 239 live 404s, 68/69 sendBroadcast() gaps, 70 EB re2x casing bugs, 58 clean draft replies, and v1.2.1 browser assistant.">
+<meta name="description" content="Complete site-wide audit of Zebra TechDocs (58 portals, 2,687 URLs, 2,274 live pages linted) and full Zebra Developer Forum census (2,935 threads; 1,439 screened; 905 confirmed MC SW): 18 infected portals (217 conflict pages, 5,377 markers, 103 mxJSON JS crashes), 124 broken-#anchor pages, 239 live 404s, 68/69 sendBroadcast() gaps, 70 EB re2x casing bugs, 58 clean draft replies, and v1.2.2 browser assistant.">
 <link rel="icon" type="image/svg+xml" href="/document-reader/favicon.svg">
 <link rel="stylesheet" href="/document-reader/style.css">
 <script src="/document-reader/knowledge-universe.js" defer></script>
@@ -92,10 +92,10 @@
     <section class="solutions-first" aria-labelledby="monday-heading">
       <div class="solutions-head">
         <div>
-          <p class="section-kicker">Start here · Fits Zebra&rsquo;s existing docs and CI</p>
+          <p class="section-kicker">Start here · Fits Zebra's existing docs and CI</p>
           <h2 id="monday-heading">Three moves that clear most of the friction</h2>
         </div>
-        <a class="btn-quiet btn-sm" href="#agent-progress">Automate with Assistant v1.2.1 →</a>
+        <a class="btn-quiet btn-sm" href="#agent-progress">Automate with Assistant v1.2.2 →</a>
       </div>
       <div class="solutions-lead-grid">
         <article class="solution-card is-danger">
@@ -248,8 +248,8 @@
         <div class="scope-stat is-ok"><p class="n">58</p><p class="lbl">Cited draft replies (39 human-reviewed + 19 AI-screened)</p></div>
         <div class="scope-stat is-neutral"><p class="n">54</p><p class="lbl">Deep-reviewed cases (31 fix, 14 clear, 8 info, 1 note)</p></div>
       </div>
-      <p class="muted-note"><strong>Data scope:</strong> 2,935 forum threads (2,921 Oct 26 archive + 14 live through Dec 16; 1,439 screened: 905 MC software, 501 other products, 33 excluded RFID controls) and 58 live TechDocs portals (2,687 URLs, 2,274 HTTP 200 pages: 16 infected MC portals / 182 pages / all 103 <code>mxJSON</code> crashes / 14 MC <code>&lt;head&gt;</code> breaks, plus 2 adjacent-org portals bringing site-wide totals to 18 portals, 217 pages, 5,377 markers, 124 broken-#anchor pages, 239 live 404s, 68/69 <code>sendBroadcast()</code> gaps, and 30 EOL setup pages).</p>
-      <p class="muted-note"><strong>Honest limits:</strong> Public Zebra docs and forum only (0 internal Zebra SPR tickets, 0 Zebra-approved edits, 0/57 physical device tests). Automated <code>developer.zebra.com</code> checks return Akamai HTTP 403 (no bypass attempted). Offline 10-rule checks run at $0/mo with zero database; optional Step-5 AI relay handles public docs only.</p>
+      <p class="muted-note"><strong>Data scope.</strong> 2,935 forum threads (2,921 Oct 26 archive + 14 live through Dec 16; 1,439 screened: 905 MC software, 501 other products, 33 excluded RFID controls) and 58 live TechDocs portals (2,687 URLs, 2,274 HTTP 200 pages: 16 infected MC portals / 182 pages / all 103 <code>mxJSON</code> crashes / 14 MC <code>&lt;head&gt;</code> breaks, plus 2 adjacent-org portals bringing site-wide totals to 18 portals, 217 pages, 5,377 markers, 124 broken-#anchor pages, 239 live 404s, 68/69 <code>sendBroadcast()</code> gaps, and 30 EOL setup pages).</p>
+      <p class="muted-note"><strong>Honest limits.</strong> Public Zebra docs and forum only (0 internal Zebra SPR tickets, 0 Zebra-approved edits, 0/57 physical device tests). Automated <code>developer.zebra.com</code> checks return Akamai HTTP 403 (no bypass attempted). Offline 10-rule checks run at $0/mo with zero database; optional Step-5 AI relay handles public docs only.</p>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page Brief (PDF)</a>
         <a class="btn-secondary btn-sm" href="/document-reader/methods.html">Evidence methodology</a>
@@ -331,7 +331,7 @@
           <article class="roadmap-card">
             <span class="pill is-warn">Memory</span>
             <h3>Shared Decision Ledger</h3>
-            <p>Track both shipped edits and deliberate &ldquo;leave alone&rdquo; controls so settled questions stay closed.</p>
+            <p>Track both shipped edits and deliberate "leave alone" controls so settled questions stay closed.</p>
           </article>
         </div>
       </details>
@@ -374,17 +374,17 @@
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Deliverable 2 · Universal Chrome &amp; Firefox Extension · v1.2.1</p>
+          <p class="section-kicker">Deliverable 2 · Universal Chrome &amp; Firefox Extension · v1.2.2</p>
           <h1 class="page-h1" id="agent-progress-title">Turn this exact audit workflow into a browser assistant</h1>
-          <p class="section-intro">Replicate this audit workflow on <strong>any documentation site or developer forum</strong>, with <strong>Zebra TechDocs &amp; Forum pre-loaded as the default example</strong>. <strong>TechDocs &amp; Support Audit Assistant v1.2.1</strong> pairs 10 instant offline rules ($0/mo, zero database, under 1 second) with a built-in Vercel <strong>Step-5</strong> demo relay that works out of the box. For highest speed, large batches, and private docs, connect your own Gemini, OpenAI, or StepFun API key in Settings.</p>
+          <p class="section-intro">Replicate this audit workflow on <strong>any documentation site or developer forum</strong>, with <strong>Zebra TechDocs &amp; Forum pre-loaded as the default example</strong>. <strong>TechDocs &amp; Support Audit Assistant v1.2.2</strong> pairs 10 instant offline rules ($0/mo, zero database, under 1 second) with a built-in Vercel <strong>Step-5</strong> demo relay that works out of the box. For highest speed, large batches, and private docs, connect your own Gemini, OpenAI, or StepFun API key in Settings.</p>
           <div class="diff-meta-row tool-status-row">
-            <a class="pill is-ok pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.2.0 Published · v1.2.1 Update ↗</a>
+            <a class="pill is-ok pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.2.0 Published · v1.2.1 in review ↗</a>
             <span class="pill is-ok">Any Docs Site + Zebra Preset</span>
             <span class="pill is-fix">Built-in Step-5 Relay + BYOK</span>
           </div>
           <div class="hero-actions">
             <a class="btn-primary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Install from Chrome Web Store ↗</a>
-            <a class="btn-secondary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Download v1.2.1 Offline ZIP ↗</a>
+            <a class="btn-secondary" href="https://1235357.github.io/zebra-public-site-archive/extension.html" target="_blank" rel="noopener noreferrer">Download v1.2.2 Offline ZIP ↗</a>
             <a class="btn-quiet" href="/document-reader/privacy-policy.html">Privacy Policy</a>
           </div>
         </div>
@@ -396,22 +396,22 @@
         </ul>
       </div>
 
-      <!-- VISUAL SHOWCASE RIGHT UP FRONT -->
+      <!-- VISUAL GALLERY RIGHT UP FRONT -->
       <section class="report-block" aria-labelledby="ext-gallery-heading">
         <p class="section-kicker">Captured live in Chrome · Sunlit Paper 2.0 interface</p>
-        <h2 id="ext-gallery-heading">Inside TechDocs &amp; Support Audit Assistant v1.2.1</h2>
+        <h2 id="ext-gallery-heading">Inside TechDocs &amp; Support Audit Assistant v1.2.2</h2>
         <div class="gallery-grid-3">
           <figure class="shot-card">
-            <img src="/document-reader/harness-console-topology.png" alt="TechDocs &amp; Support Audit Assistant v1.2.1 Knowledge Map and live word-diff inspector" loading="lazy">
-            <figcaption><strong>1. Knowledge Map:</strong> Visual links between questions, official guides, root patterns, and Before → After diffs.</figcaption>
+            <img src="/document-reader/harness-console-topology.png" alt="TechDocs &amp; Support Audit Assistant v1.2.2 Knowledge Map and live word-diff inspector" loading="lazy">
+            <figcaption><strong>1. Knowledge Map.</strong> Links each developer question to its official guide, root pattern, and word-level before-and-after diff.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/harness-analytics-outcome-b.png" alt="TechDocs &amp; Support Audit Assistant v1.2.1 live multi-agent audit and steering" loading="lazy">
-            <figcaption><strong>2. Live Multi-Agent Audit:</strong> Six specialist roles audit Zebra or custom docs tabs and answer follow-up questions.</figcaption>
+            <img src="/document-reader/harness-analytics-outcome-b.png" alt="TechDocs &amp; Support Audit Assistant v1.2.2 live multi-agent audit and steering" loading="lazy">
+            <figcaption><strong>2. Live multi-agent audit.</strong> Six specialist roles inspect Zebra or custom documentation tabs and answer follow-up questions.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/demo-poster-v100.png" alt="TechDocs &amp; Support Audit Assistant v1.2.1 weighted Mention Replay Graph with playback scrubber" loading="lazy">
-            <figcaption><strong>3. Mention Graph:</strong> Trace every agent handoff and citation check across the full timeline.</figcaption>
+            <img src="/document-reader/demo-poster-v100.png" alt="TechDocs &amp; Support Audit Assistant v1.2.2 weighted Mention Replay Graph with playback scrubber" loading="lazy">
+            <figcaption><strong>3. Mention Graph.</strong> Replays every agent handoff and citation verification step across the audit timeline.</figcaption>
           </figure>
         </div>
       </section>

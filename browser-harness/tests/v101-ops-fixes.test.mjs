@@ -306,7 +306,7 @@ test('v1.0.1 P1-4, P1-8, P1-11, P2-1, P2-5 & recorded summary consistency', () =
 
   const rec = cloneRecordedSwarmBundle();
   assert.equal(/5 need info/i.test(JSON.stringify(rec)), false, 'No stale 5 need info in recorded bundle');
-  assert.equal(STUDIO_VERSION, '1.2.1');
+  assert.equal(STUDIO_VERSION, '1.2.2');
 });
 
 test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflicts (checksRun===9, dedicated ruleId), Members Simple View scrubs action=/reason=, and Settings deduplicates check button', async () => {
@@ -331,7 +331,8 @@ test('v1.0.1 Dec 26 live upgrades: zero-key linter detects raw Git merge conflic
   assert.match(memberClean, /needs device info/i);
 
   const html = await fs.readFile(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../extension/harness.html'), 'utf8');
-  const detailsStart = html.indexOf('id="details-custom-endpoint"');
+  const probeBtn = html.indexOf('id="btn-probe-provider"');
   const diagBtn = html.indexOf('id="btn-run-connection-check"');
-  assert.ok(detailsStart > 0 && diagBtn > detailsStart, 'Endpoint diagnostics button sits neatly inside Advanced disclosure, avoiding duplicate Test Connection buttons');
+  const detailsStart = html.indexOf('id="details-custom-endpoint"');
+  assert.ok(probeBtn > 0 && diagBtn > probeBtn && diagBtn < detailsStart, 'Endpoint diagnostics button is exposed in 1 click next to Test Connection before Advanced disclosure');
 });

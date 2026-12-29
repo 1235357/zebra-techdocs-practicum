@@ -1,4 +1,4 @@
-// Regression tests for Deliverable 2 v1.2.1:
+// Regression tests for Deliverable 2 v1.2.2:
 // - Sunlit Paper 2.0 Voice B design system & static hygiene (0 CJK, pure LF, 0 rainbow bars)
 // - Zero-Key First UX (popup + Instant Guide Check first-class tab + 4 sample fixtures)
 // - Zero-Blank Cold Start auto-hydration & 1:1 Google /swarm UI (5-thread Overview, Members, Mention Graph replay, 3D Universe)
@@ -232,13 +232,13 @@ function createSwarmMockDoc() {
   return { doc, root };
 }
 
-test('v1.2.1 Voice B design system, version parity & strict static hygiene (0 CJK, pure LF, 0 rainbow bars, 0 unsafe DOM)', async () => {
-  assert.equal(STUDIO_VERSION, '1.2.1');
-  assert.equal(LINT_RULES_VERSION, '1.2.1');
-  assert.equal(HOOK_CATALOG_VERSION, '1.2.1');
+test('v1.2.2 Voice B design system, version parity & strict static hygiene (0 CJK, pure LF, 0 rainbow bars, 0 unsafe DOM)', async () => {
+  assert.equal(STUDIO_VERSION, '1.2.2');
+  assert.equal(LINT_RULES_VERSION, '1.2.2');
+  assert.equal(HOOK_CATALOG_VERSION, '1.2.2');
 
   const manifest = JSON.parse(await fs.readFile(path.join(extDir, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.version, '1.2.1');
+  assert.equal(manifest.version, '1.2.2');
 
   const tokens = JSON.parse(await fs.readFile(path.join(extDir, 'tokens/sunlit-paper.json'), 'utf8'));
   assert.equal(tokens.theme.light.sheet.$value, '#fafaf8');
@@ -287,7 +287,7 @@ test('v1.2.1 Voice B design system, version parity & strict static hygiene (0 CJ
   assert.equal(/linear-gradient\s*\(\s*90deg[^)]*#002fa7[^)]*#9e3b28/i.test(popupCss + consoleCss), false, 'No 4-color rainbow top bar allowed');
 });
 
-test('v1.2.1 Zero-Key First UX: popup CTA, first-class Instant Guide Check mode tab & all 4 sample fixtures', async () => {
+test('v1.2.2 Zero-Key First UX: popup CTA, first-class Instant Guide Check mode tab & all 4 sample fixtures', async () => {
   const popupHtml = await fs.readFile(path.join(extDir, 'popup.html'), 'utf8');
   const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
 
@@ -330,7 +330,7 @@ test('v1.2.1 Zero-Key First UX: popup CTA, first-class Instant Guide Check mode 
   assert.equal(cleanRes.findings.length, 0);
 });
 
-test('v1.2.1 Zero-Blank Cold Start & 1:1 Google /swarm UI (Recorded banner, 5-thread Overview, Members Standing by, Mention Graph replay)', async () => {
+test('v1.2.2 Zero-Blank Cold Start & 1:1 Google /swarm UI (Recorded banner, 5-thread Overview, Members Standing by, Mention Graph replay)', async () => {
   const { doc, root } = createSwarmMockDoc();
   const recordedBundle = cloneRecordedSwarmBundle();
   assert.ok(recordedBundle, 'Recorded 20-case Swarm bundle must be bundled');
@@ -398,7 +398,7 @@ test('v1.2.1 Zero-Blank Cold Start & 1:1 Google /swarm UI (Recorded banner, 5-th
   root.querySelector('#swarm-replay-live').click();
   assert.equal(root.querySelector('#swarm-replay-live').getAttribute('aria-pressed'), 'true');
 
-  // 4. Verify 5-thread v1.2.1 live plan renders all 5 Google /swarm outcome threads
+  // 4. Verify 5-thread v1.2.2 live plan renders all 5 Google /swarm outcome threads
   const v120LiveSnap = {
     swarm_id: 'sw-v120-threads',
     title: 'DW 15.0 Enumerate Scanners Live Check',
@@ -453,7 +453,7 @@ test('v1.2.1 Zero-Blank Cold Start & 1:1 Google /swarm UI (Recorded banner, 5-th
     'Blind Cold Verification',
     'Pattern Synthesis',
   ]) {
-    assert.ok(overviewText.includes(threadTitle), `Overview must render v1.2.1 thread "${threadTitle}"`);
+    assert.ok(overviewText.includes(threadTitle), `Overview must render v1.2.2 thread "${threadTitle}"`);
   }
   assert.equal(root.querySelector('#swarm-recorded-preview-banner').hidden, true, 'Live run must hide recorded preview banner');
 
@@ -465,7 +465,7 @@ test('v1.2.1 Zero-Blank Cold Start & 1:1 Google /swarm UI (Recorded banner, 5-th
   ctrl.dispose();
 });
 
-test('v1.2.1 Fast Deterministic-Hybrid Live Swarm completes in <= 6 LLM calls with 0-LLM scout/docs/patterns, pre-packed excerpts, blind verifier & 1-turn coordinator synthesis', async () => {
+test('v1.2.2 Fast Deterministic-Hybrid Live Swarm completes in <= 6 LLM calls with 0-LLM scout/docs/patterns, pre-packed excerpts, blind verifier & 1-turn coordinator synthesis', async () => {
   const idb = createMemoryIndexedDB();
   const locks = createMemoryLocks();
   const doc = createMinimalDomDocument();
@@ -687,7 +687,7 @@ test('v1.2.1 Fast Deterministic-Hybrid Live Swarm completes in <= 6 LLM calls wi
     assert.ok(llmCalls.length <= 6, `Expected <= 6 LLM calls for 1-case fast-hybrid run, got ${llmCalls.length}`);
     assert.equal(llmCalls.length, 4, `Expected exact 4 LLM calls (case-1, verifier-1, writer, coordinator), got ${llmCalls.length}; msgs=${JSON.stringify(snapshot.messages.map(m => m.agent + '#' + m.channel + ':' + m.text.slice(0, 80)))}`);
 
-    // Verify 5-thread v1.2.1 plan.json
+    // Verify 5-thread v1.2.2 plan.json
     const threadIds = (snapshot.plan?.threads || []).map((t) => t.id);
     assert.deepEqual(threadIds, ['intake', 'lint', 'cases', 'verify', 'synthesize']);
     for (const th of snapshot.plan.threads) {
@@ -755,7 +755,7 @@ test('v1.2.1 Fast Deterministic-Hybrid Live Swarm completes in <= 6 LLM calls wi
   }
 });
 
-test('v1.2.1 Mention Replay Graph routes skip-column horizontal edges around intermediate node boxes and places count pills at true quadratic Bezier midpoint', async () => {
+test('v1.2.2 Mention Replay Graph routes skip-column horizontal edges around intermediate node boxes and places count pills at true quadratic Bezier midpoint', async () => {
   const { doc, root } = createSwarmMockDoc();
   const memStore = await createSwarmStore({ inMemory: true });
   const snap = {
@@ -887,22 +887,22 @@ test('v1.2.1 Mention Replay Graph routes skip-column horizontal edges around int
   ctrl.dispose();
 });
 
-test('v1.2.1 CWS & Firefox release artifacts & SHA256SUMS are clean and stale v1.1.0 ZIPs are absent', async () => {
+test('v1.2.2 CWS & Firefox release artifacts & SHA256SUMS are clean and stale v1.1.0 ZIPs are absent', async () => {
   const entries = await fs.readdir(cwsDir);
   assert.equal(entries.some((f) => f.includes('v1.1.0')), false, 'Stale v1.1.0 ZIPs must be removed');
-  assert.ok(entries.includes('techdocs-research-harness-v1.2.1-cws.zip'), 'Missing v1.2.1 CWS Pure ZIP');
-  assert.ok(entries.includes('techdocs-research-harness-v1.2.1-firefox.zip'), 'Missing v1.2.1 Firefox MV3 ZIP');
+  assert.ok(entries.includes('techdocs-research-harness-v1.2.2-cws.zip'), 'Missing v1.2.2 CWS Pure ZIP');
+  assert.ok(entries.includes('techdocs-research-harness-v1.2.2-firefox.zip'), 'Missing v1.2.2 Firefox MV3 ZIP');
   const sumsRaw = await fs.readFile(path.join(cwsDir, 'SHA256SUMS'), 'utf8');
   assert.equal(sumsRaw.includes('\r'), false, 'SHA256SUMS must use pure LF');
   const lines = sumsRaw.trim().split('\n');
-  assert.equal(lines.length, 2, 'SHA256SUMS must contain both CWS & Firefox v1.2.1 ZIP digests');
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.1-cws.zip')));
-  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.1-firefox.zip')));
+  assert.equal(lines.length, 2, 'SHA256SUMS must contain both CWS & Firefox v1.2.2 ZIP digests');
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.2-cws.zip')));
+  assert.ok(lines.some((l) => l.endsWith('techdocs-research-harness-v1.2.2-firefox.zip')));
 });
 
 test('Agent Continue craft: secret-free diagnostics snapshot uses strict allowlist (zero keys/prompts)', () => {
   const snap = buildSanitizedDiagnosticsSnapshot({
-    version: '1.2.1',
+    version: '1.2.2',
     siteAccessGranted: true,
     providerMode: 'google_gemini',
     storageUsedBytes: 42190,

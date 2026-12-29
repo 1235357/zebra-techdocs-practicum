@@ -1,4 +1,4 @@
-// Autonomous TechDocs Scout (v1.2.1) for Zero-Manual-URL Multi-Agent Research.
+// Autonomous TechDocs Scout (v1.2.2) for Zero-Manual-URL Multi-Agent Research.
 // Given author-only public Zebra developer forum receipts, derives exact-edition or patch-family
 // TechDocs navigation hubs, discovers same-edition links via inert CSP-safe DOM parsing,
 // ranks candidate pages against question API/feature tokens, and version-audits every fetched page

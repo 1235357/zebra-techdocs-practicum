@@ -1,11 +1,11 @@
-# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v1.2.1`)
+# Chrome Web Store (CWS) & Firefox MV3 Submission Kit — Zebra TechDocs Assistant (`v1.2.2`)
 
-> **Active `v1.2.1` Release Packages (`v1.2.0 Published · v1.2.1` Update Ready):**
-> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v1.2.1-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
-> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v1.2.1-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
+> **Active `v1.2.2` Release Packages (`v1.2.0 Published · v1.2.1 in review · v1.2.2 on GitHub Release`):**
+> - **Chrome Web Store Pure Archive (`--cws-pure`):** `browser-harness/cws-release/techdocs-research-harness-v1.2.2-cws.zip` (`61` entries, SHA-256 pinned in `browser-harness/cws-release/SHA256SUMS` and verified in CI)
+> - **Firefox 140+ MV3 Archive (`--firefox`):** `browser-harness/cws-release/techdocs-research-harness-v1.2.2-firefox.zip` (`61` entries, `background.scripts`, `sidebar_action`, `browser_specific_settings.gecko`, `default_locale: "en"`, `__MSG_*__`)
 > - **Local Unpacked / Temporary Add-on Guide:** [`../LOAD-UNPACKED.md`](../LOAD-UNPACKED.md)
 > - **Extension Item ID:** `fkjggallnfglobmgnmcjhhpbabpcdnbp`
-> - **Store Listing URL (`v1.2.0 Published` · `v1.2.1` ready to upload):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
+> - **Store Listing URL (`v1.2.0 Published · v1.2.1 in review · v1.2.2 on GitHub Release`):** `https://chromewebstore.google.com/detail/fkjggallnfglobmgnmcjhhpbabpcdnbp`
 > - **Homepage URL:** `https://zebra-techdocs-practicum.vercel.app/`
 > - **Support URL:** `https://zebra-techdocs-practicum.vercel.app/#agent-progress`
 > - **Privacy Policy URL:** `https://zebra-techdocs-practicum.vercel.app/privacy-policy`
@@ -28,7 +28,7 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 2. Click the top-right **`...` (More)** menu -> **Unpublish** (keep your colleague's newer `Agent Continue` in Slot #1!).
 3. Unpublishing frees **Slot #2 immediately** so **+ New item** becomes active.
 4. Click **Package -> Upload new package** (or **+ New item**) and upload:
-   `browser-harness/cws-release/techdocs-research-harness-v1.2.1-cws.zip`
+   `browser-harness/cws-release/techdocs-research-harness-v1.2.2-cws.zip`
 
 ---
 

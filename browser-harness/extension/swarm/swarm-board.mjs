@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.1
+// Zebra TechDocs Assistant v1.2.2
 // Pure 1:1 Google Antigravity Swarm board kernel (zero sibling imports).
 // Implements 4-way Sees() visibility, code-skipping MentionsIn(), validators,
 // continuous token-bucket RateLimiter, 7-store IndexedDB persistence with

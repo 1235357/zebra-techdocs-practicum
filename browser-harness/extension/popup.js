@@ -1,4 +1,4 @@
-// Zebra TechDocs Assistant v1.2.1
+// Zebra TechDocs Assistant v1.2.2
 // Lightweight MV3 toolbar popup controller for Zebra TechDocs Assistant.
 // Strict minimal import boundary: imports ONLY ./doc-linter.mjs (zero LLM/UI bundle overhead).
 // Zero innerHTML, zero inline style attributes, gesture-safe pre-fetched windowId/activeTabId.
@@ -179,7 +179,7 @@ function renderActiveStatus(inspectData) {
     tone = 'neutral';
     if (heroState) heroState.textContent = 'Open any HTTPS docs tab or try Zebra sample';
     if (pill) pill.hidden = true;
-    summary.textContent = 'Open any HTTPS docs page, or click Try Sample Check / Run Local Swarm below.';
+    summary.textContent = 'Open any HTTPS docs page, or click Try Sample Check or Preview 6-Agent Audit below.';
   }
 
   if (hero) hero.dataset.tone = tone;
@@ -367,8 +367,8 @@ function renderLiveStatusSnapshot(snap) {
   const prog = $('popup-swarm-progress');
   const openSwarmBtn = $('btn-popup-open-swarm');
   if (!snap || typeof snap !== 'object') {
-    setPill(keyPill, 'Step-5 AI Ready · 10 Offline Rules', 'ok');
-    if (swarmLabel) swarmLabel.textContent = '20-case verified audit ready to explore';
+    setPill(keyPill, 'Step-5 Relay Built In · 10 Offline Rules', 'ok');
+    if (swarmLabel) swarmLabel.textContent = '20-case verified sample ready to explore';
     if (prog) prog.hidden = true;
     return;
   }
@@ -376,13 +376,16 @@ function renderLiveStatusSnapshot(snap) {
   const offline = Boolean(snap.isOfflineMode);
   const rawLabel = String(snap.providerLabel || '');
   const isRelay = /step-5/i.test(rawLabel) || Boolean(snap.isBuiltInRelay);
+  const probedOk = snap.providerProbedOk === true;
   const st = String(snap.swarmStatus || 'IDLE').toUpperCase();
   const provLabel = offline
     ? '10 Offline Rules Ready'
     : st === 'FAILED' && isRelay
       ? 'Step-5 Relay Offline · 10 Rules'
       : isRelay
-        ? 'Step-5 AI Ready · 10 Offline Rules'
+        ? probedOk
+          ? 'Step-5 Relay Verified · 10 Offline Rules'
+          : 'Step-5 Relay Built In · 10 Offline Rules'
         : hasKey
           ? 'AI Connected'
           : '10 Offline Rules Ready';
@@ -418,7 +421,7 @@ function renderLiveStatusSnapshot(snap) {
     }
     if (openSwarmBtn) openSwarmBtn.textContent = 'Open Swarm & Map →';
   } else {
-    if (swarmLabel) swarmLabel.textContent = '20-case verified audit ready to explore';
+    if (swarmLabel) swarmLabel.textContent = '20-case verified sample ready to explore';
     if (prog) prog.hidden = true;
     if (openSwarmBtn) openSwarmBtn.textContent = 'Open Swarm & Map →';
   }

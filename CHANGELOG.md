@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ---
 
+## [1.2.2] (2026-12-29)
+
+- **Deliverable 2 · First-Click MV3 Gesture Safety, Auto-Recovery & Honest Readiness (`browser-harness/`):**
+  - Preserved synchronous MV3 user-gesture activation on `#btn-inline-confirm-consent` before any async storage call, added bounded timeout (`4500ms`) with immediate pending feedback and inline remediation (`Grant TechDocs Access & Retry` + 1-click `Use Open Tab / Custom URL Instead`), and added `onLateGrant` auto-recovery so slow approvals after timeout immediately clear remediation UI and continue without a second click.
+  - Replaced `Review Ready` on pre-loaded sample data with honest `Sample Ready (20)` vs. `Run Complete`, promoted Settings 3-Layer Diagnostics (`L1` / `L2` / `L3`) outside collapsed `<details>`, switched custom docs mode to a 2-option segmented control (`Zebra Docs Preset` | `Any Open Tab / URL`), added Knowledge Map center hub exclusion preventing floating-label overlap over the central orb and `Current Analysis` pill, and removed decorative emojis and em-dashes across extension surfaces.
+  - Added `browser-harness/tests/v122-pstack-firstclick.test.mjs` covering gesture timing, timeout remediation, `onLateGrant` auto-recovery, hub exclusion, honest readiness, and UI hygiene.
+- **Deliverable 1 · Portal Unslop, Updated Mention Graph Preview & 2-Page PDF (`research-platform/`):**
+  - Scrubbed remaining en/em-dashes and personal-name references across portal tabs and regenerated the 2-page `Zebra_Executive_Brief_2p.pdf` (exact 2 pages, 0 dashes, 0 personal names, 0 `surface`/`harness`), plus refreshed Tab 4 gallery screenshots including the live `v1.2.2` Swarm Mention Replay Graph (`demo-poster-v100.png`).
+
 ## [1.2.1] — 2026-12-29
 
 - **Deliverable 1 · Visual-First Client Report & 0-Em-Dash 2-Page PDF (`research-platform/frontend/document-reader/`):**

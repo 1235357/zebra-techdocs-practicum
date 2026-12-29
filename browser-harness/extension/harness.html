@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Zebra TechDocs Assistant v1.2.1 -->
+<!-- Zebra TechDocs Assistant v1.2.2 -->
 <html lang="en" data-theme="klein" data-scheme="light">
 <head>
   <meta charset="utf-8">
@@ -167,7 +167,17 @@
 
               <!-- MODE 1: ANSWER ONE QUESTION -->
               <section id="quick-triage-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-single">
-                <div class="field-row-2col">
+                <div class="source-scope-switcher" role="group" aria-label="Documentation Source">
+                  <button id="btn-source-zebra" class="source-scope-btn is-selected" type="button" data-doc-source="zebra" aria-pressed="true">Zebra Docs Preset</button>
+                  <button id="btn-source-custom" class="source-scope-btn" type="button" data-doc-source="custom" aria-pressed="false">Any Open Tab / URL</button>
+                </div>
+
+                <label class="custom-docs-toggle sr-only">
+                  <input id="toggle-custom-docs-mode" type="checkbox">
+                  <span>Use any open HTTPS docs tab or custom URL instead of Zebra preset</span>
+                </label>
+
+                <div id="zebra-preset-fields" class="field-row-2col">
                   <div class="field-group">
                     <label class="field-label" for="quick-triage-product">Docs Preset (Zebra Default)</label>
                     <select id="quick-triage-product"></select>
@@ -177,11 +187,6 @@
                     <input id="quick-triage-version" type="text" placeholder="e.g. 14.0 or docs.python.org">
                   </div>
                 </div>
-
-                <label class="custom-docs-toggle">
-                  <input id="toggle-custom-docs-mode" type="checkbox">
-                  <span>Use any open HTTPS docs tab or custom URL instead of Zebra preset</span>
-                </label>
 
                 <div id="custom-docs-context-box" class="custom-docs-box" hidden>
                   <div class="custom-docs-head">
@@ -330,6 +335,7 @@
                 <div id="permission-remediation-text">Site access is needed to read public Zebra pages directly.</div>
                 <div class="alert-inline-actions">
                   <button id="btn-grant-site-access" class="btn-primary btn-sm" type="button">Allow Site Access</button>
+                  <button id="btn-switch-custom-docs-mode" class="btn-sm" type="button" hidden>Use Open Tab / Custom URL Instead</button>
                   <button id="btn-switch-paste-mode" class="btn-sm" type="button">Paste Thread / Guide Text Instead</button>
                 </div>
               </div>
@@ -369,7 +375,7 @@
               </div>
               <div id="instant-lint-tab-pane" class="btn-row">
                 <button id="btn-lint-open-tab" class="btn-primary btn-sm" type="button">Run 10-Rule Check on Active Tab →</button>
-                <button id="btn-run-local-swarm" class="btn-sm" type="button">⚡ Run Instant Local Swarm (No Key)</button>
+                <button id="btn-run-local-swarm" class="btn-sm" type="button">Preview 6-Agent Audit (No Key)</button>
               </div>
               <div id="instant-lint-paste-pane" class="lint-paste-pane" hidden>
                 <div class="field-group">
@@ -670,9 +676,9 @@
                 <select id="select-case-sort" aria-label="Sort questions">
                   <option value="priority" selected>Priority (Blocking first)</option>
                   <option value="unreviewed">Unreviewed first</option>
-                  <option value="product">Product (A–Z)</option>
+                  <option value="product">Product (A to Z)</option>
                   <option value="edition">Version (Newest)</option>
-                  <option value="title">Title (A–Z)</option>
+                  <option value="title">Title (A to Z)</option>
                 </select>
                 <label class="field-label" for="select-case-page-size">Per page</label>
                 <select id="select-case-page-size" aria-label="Questions per page">
@@ -758,7 +764,7 @@
               </div>
 
               <div class="btn-row">
-                <button id="btn-activate-step5-demo" class="btn-sm btn-ok" type="button">⚡ Test Built-in Step-5 AI (No Key Needed)</button>
+                <button id="btn-activate-step5-demo" class="btn-sm btn-ok" type="button">Test Built-in Step-5 AI (No Key Needed)</button>
               </div>
 
               <p class="muted settings-local-note">
@@ -773,7 +779,10 @@
               <div class="btn-row">
                 <button id="btn-save-provider" class="btn-primary" type="button">Save Connection</button>
                 <button id="btn-probe-provider" type="button">Test Connection</button>
+                <button id="btn-run-connection-check" type="button">Run Endpoint Diagnostics</button>
               </div>
+
+              <div id="connection-check-card" class="connection-check-card" role="status" aria-live="polite" hidden></div>
 
               <div id="provider-alert" class="alert-box alert-ok">Built-in Step-5 Vercel relay is active and ready out of the box (no key needed). Connect your own Gemini, OpenAI, or StepFun key for maximum speed, larger batch runs, and private docs.</div>
 
@@ -790,10 +799,6 @@
               <details id="details-custom-endpoint" class="advanced-details">
                 <summary>Academic / Custom Server URL</summary>
                 <div class="advanced-details-body">
-                  <div class="btn-row">
-                    <button id="btn-run-connection-check" class="btn-sm" type="button">Run Endpoint Diagnostics</button>
-                  </div>
-                  <div id="connection-check-card" class="connection-check-card" role="status" aria-live="polite" hidden></div>
                   <div class="field-group">
                     <label class="field-label" for="select-academic-preset">Academic or Custom Preset</label>
                     <select id="select-academic-preset">
@@ -859,7 +864,7 @@
             <div class="panel" id="settings-storage-card">
               <div class="panel-head">
                 <h2 class="studio-h2">Local Storage, Appearance &amp; Diagnostics</h2>
-                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.2.1</span>
+                <span id="app-version-note" class="muted">Zebra TechDocs Assistant v1.2.2</span>
               </div>
 
               <p class="muted">

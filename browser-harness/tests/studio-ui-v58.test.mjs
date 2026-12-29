@@ -356,7 +356,7 @@ function createStudioMockDom() {
 // ---------- Preserved v0.58 Invariants Updated for v1.0.0 ----------
 
 test('AC-02: MV3 CSP hygiene, v1.0.0 DOM IDs, studio-art exports & Emil CSS motion rules', async () => {
-  assert.equal(STUDIO_VERSION, '1.2.1');
+  assert.equal(STUDIO_VERSION, '1.2.2');
   assert.equal(STORAGE_PUBLIC_CONSENT_KEY, 'zebra_studio_public_consent_v1');
 
   const [html, css, uiJs, artJs, canvasJs] = await Promise.all([
@@ -367,8 +367,8 @@ test('AC-02: MV3 CSP hygiene, v1.0.0 DOM IDs, studio-art exports & Emil CSS moti
     fs.readFile(path.join(extDir, 'universe-canvas.mjs'), 'utf8'),
   ]);
 
-  assert.ok(html.includes('v1.2.1'), 'harness.html must carry literal v1.2.1 marker');
-  assert.ok(css.includes('v1.2.1'), 'console.css header must show v1.2.1');
+  assert.ok(html.includes('v1.2.2'), 'harness.html must carry literal v1.2.2 marker');
+  assert.ok(css.includes('v1.2.2'), 'console.css header must show v1.2.2');
   assert.ok(!/\sstyle\s*=/i.test(html), 'harness.html must contain zero inline style="" attributes');
   for (const [name, src] of [
     ['console-ui.mjs', uiJs],

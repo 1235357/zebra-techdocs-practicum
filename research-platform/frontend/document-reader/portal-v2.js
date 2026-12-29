@@ -166,10 +166,18 @@
     return /^https:\/\/[A-Za-z0-9.-]+(?:\/|$)/.test(url);
   }
 
-  function cleanText(s) {
-    return String(s || '')
+  function cleanPortalDisplayText(str) {
+    return String(str || '')
       .replace(/omitted \?/g, 'omitted:')
-      .replace(/\uFFFD/g, '');
+      .replace(/\uFFFD/g, '')
+      .replace(/\s*\u2014\s*/g, ', ')
+      .replace(/\s+\u2013\s+/g, ': ')
+      .replace(/(\d)\u2013(\d)/g, '$1 to $2')
+      .replace(/\u2013/g, ' to ');
+  }
+
+  function cleanText(s) {
+    return cleanPortalDisplayText(s);
   }
 
   function canonForumUrl(u) {
@@ -189,14 +197,15 @@
   }
 
   function humanizeReplyDraft(c) {
-    var raw = cleanText(c && c.replyDraft);
+    var raw = String((c && c.replyDraft) || '');
     if (!raw) return '';
-    var fam = (c.productFamily || c.product || 'Zebra').replace(/ documentation$/i, '');
-    var ed = (c.edition && c.edition !== 'Unspecified') ? (' (' + c.edition + ')') : '';
-    return raw.replace(
+    var fam = cleanPortalDisplayText((c.productFamily || c.product || 'Zebra').replace(/ documentation$/i, ''));
+    var ed = (c.edition && c.edition !== 'Unspecified') ? (' (' + cleanPortalDisplayText(c.edition) + ')') : '';
+    var replaced = raw.replace(
       /^Hi\s*[\u2014\u2013-]\s*regarding\s+.+?,\s*the official Zebra documentation covers this here:\s*/i,
       'Quick pointer from the ' + fam + ed + ' guide: '
     );
+    return cleanPortalDisplayText(replaced);
   }
 
   function csvSafe(val) {
@@ -269,14 +278,14 @@
   }
 
   function shortPortalName(name) {
-    return String(name || '')
+    return cleanPortalDisplayText(String(name || '')
       .replace(/\s*\(incl\.[^)]*\)/i, '')
       .replace(/\s*\(EHS\)/i, '')
       .replace(/\s*\(SSM\)/i, '')
       .replace(/Secure Storage Manager/i, 'Secure Storage Mgr')
       .replace(/Zebra Workstation Connect/i, 'Workstation Connect')
       .replace(/EMDK for MAUI \/ Xamarin/i, 'EMDK MAUI / Xamarin')
-      .replace(/Best Practices & Guides/i, 'Best Practices');
+      .replace(/Best Practices & Guides/i, 'Best Practices'));
   }
 
   // Extract exact 18-portal list from complete 58-portal live-browse JSON + 4 genuinely clean controls!
@@ -467,9 +476,9 @@
           el('span', { className: 'pill is-ok', text: 'Page 2 · Three Practical Fixes' }),
           el('h4', { text: 'Six root patterns, clear owners, zero new platform' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: 'One pre-publish CI gate clears all 16 Mobile Computing portals permanently; updating shared templates aligns 68/69 DataWedge sendBroadcast() pages with Android 14’s sendOrderedBroadcast().' }),
+            el('li', { text: 'One pre-publish CI gate clears all 16 Mobile Computing portals permanently; updating shared templates aligns 68/69 DataWedge sendBroadcast() pages with Android 14\'s sendOrderedBroadcast().' }),
             el('li', { text: 'Guided 3-field forum intake, Supported vs. Not Supported boundary boxes, and a symptom-to-tool map (Scan Key → KeyMappingMgr, Serial/MAC → OEMinfo) pair with 58 cited draft replies (39 human-reviewed + 19 AI-screened; 0 Zebra-approved).' }),
-            el('li', { text: 'TechDocs & Support Audit Assistant v1.2.0 works on any docs site (with Zebra pre-loaded as the default example) and pairs 10 offline rules ($0/mo) with the built-in Step-5 Vercel relay or your own API key for max speed.' })
+            el('li', { text: 'TechDocs & Support Audit Assistant v1.2.2 works on any docs site (Zebra pre-loaded as the default preset) and pairs 10 offline rules ($0/mo) with the built-in Step-5 Vercel relay or your own API key for top speed (Chrome Web Store: v1.2.0 Published · v1.2.1 in review · v1.2.2 on GitHub Release).' })
           )
         )
       )
@@ -566,7 +575,7 @@
       ),
       el('h4', { text: 'What the developer asked' }),
       el('blockquote', { className: 'ev-quote', text: cleanText(c.questionSummary || c.title) }),
-      el('p', { className: 'ev-meta', text: 'Product: ' + (c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + c.edition : ' · Version omitted') }),
+      el('p', { className: 'ev-meta', text: 'Product: ' + cleanPortalDisplayText(c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + cleanPortalDisplayText(c.edition) : ' · Version omitted') }),
       makeAspectGatedImage(sc.forumReading || null, 'Archived forum post context (Oct 26 snapshot)'),
       isSafeUrl(c.forumUrl) ? el('a', { className: 'btn-quiet btn-sm', href: c.forumUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Open original forum post ↗ (may block bots)' }) : null
     );
@@ -857,7 +866,7 @@
     var mid = box(356, 44, 252, 108, 'var(--ink)');
     mid.appendChild(svgText(482, 68, 'VERIFICATION & PATTERN GATE', { anchor: 'middle', mono: true, size: 11.5, weight: 700, fill: 'var(--muted)' }));
     mid.appendChild(svgText(482, 95, '10-Rule Linter + Edition Pin', { anchor: 'middle', serif: true, size: 16, weight: 600, fill: 'var(--ink)' }));
-    mid.appendChild(svgText(482, 118, '6 Global Root Patterns (P1–P6)', { anchor: 'middle', size: 12.5, weight: 600, fill: 'var(--accent)' }));
+    mid.appendChild(svgText(482, 118, '6 Global Root Patterns (P1 to P6)', { anchor: 'middle', size: 12.5, weight: 600, fill: 'var(--accent)' }));
     mid.appendChild(svgText(482, 138, 'Separates real defects from clear guides', { anchor: 'middle', size: 11.5, fill: 'var(--muted)' }));
     svg.appendChild(mid);
 
@@ -926,8 +935,8 @@
     var stacks = el('div', { className: 'stack-tiles' },
       el('div', { className: 'stack-tile is-danger' }, el('strong', { text: '271 (29.9%)' }), el('span', { text: 'Capability Boundaries (“Not Supported”)' }), el('small', { text: 'Xamarin EOL→MAUI (122), WinCE (53), Flutter/RN/Cordova (50), security bypass (46), non-Zebra/iOS (35). Add a Supported vs. Not Supported box.' })),
       el('div', { className: 'stack-tile is-fix' }, el('strong', { text: '209 (23.1%)' }), el('span', { text: 'MDM & Enterprise Deployment Handoff' }), el('small', { text: 'Deploying StageNow XML, OEMConfig, and LifeGuard OTA through Intune, SOTI MobiControl, and Workspace ONE (461 portal-wide).' })),
-      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '151 (16.7%)' }), el('span', { text: 'Day-0 Build & Packaging Breakage' }), el('small', { text: 'NuGet, Gradle/Maven, deprecated JCenter, and Android 11–15 <queries> manifest failures before calling an API (303 portal-wide).' })),
-      el('div', { className: 'stack-tile' }, el('strong', { text: '92 / 74' }), el('span', { text: 'Android 11–15 & Kiosk Lock-Down' }), el('small', { text: 'Scoped storage, Serial/MAC blocks (92), and EHS/Enterprise Browser autostart & reboot persistence (74).' }))
+      el('div', { className: 'stack-tile is-warn' }, el('strong', { text: '151 (16.7%)' }), el('span', { text: 'Day-0 Build & Packaging Breakage' }), el('small', { text: 'NuGet, Gradle/Maven, deprecated JCenter, and Android 11 to 15 <queries> manifest failures before calling an API (303 portal-wide).' })),
+      el('div', { className: 'stack-tile' }, el('strong', { text: '92 / 74' }), el('span', { text: 'Android 11 to 15 & Kiosk Lock-Down' }), el('small', { text: 'Scoped storage, Serial/MAC blocks (92), and EHS/Enterprise Browser autostart & reboot persistence (74).' }))
     );
     mount.replaceChildren(el('div', { className: 'vocab-grid' }, svgBarList, stacks));
   }
@@ -1034,7 +1043,7 @@
     leftTop.appendChild(svgText(26, 72, '1,439 / 2,935 Threads', { serif: true, size: 17, weight: 600, fill: 'var(--ink)' }));
     leftTop.appendChild(svgText(26, 95, '905 confirmed MC SW (+51%)', { size: 13, weight: 600, fill: 'var(--body)' }));
     leftTop.appendChild(svgText(26, 115, '501 non-MC · 33 RFID · 14 live', { size: 12.5, fill: 'var(--muted)' }));
-    leftTop.appendChild(svgText(26, 135, '80–100% vocab bias proven', { mono: true, size: 12, fill: 'var(--muted)' }));
+    leftTop.appendChild(svgText(26, 135, '80 to 100% vocab bias proven', { mono: true, size: 12, fill: 'var(--muted)' }));
     svg.appendChild(leftTop);
 
     // Left Bottom: 58 Live Portals (2,687 URLs / 2,274 Pages Linted)
@@ -1141,7 +1150,7 @@
     if (key === 'mxjson') {
       // Two branch source boxes at top
       svg.appendChild(nodeRect(14, 10, 148, 36, 'var(--elevated)', 'var(--warn)'));
-      svg.appendChild(svgText(88, 32, '2022–23 HEAD', { anchor: 'middle', mono: true, size: 12.5, weight: 600, fill: 'var(--warn)' }));
+      svg.appendChild(svgText(88, 32, '2022 to 2023 HEAD', { anchor: 'middle', mono: true, size: 12.5, weight: 600, fill: 'var(--warn)' }));
       svg.appendChild(nodeRect(198, 10, 148, 36, 'var(--elevated)', 'var(--fix)'));
       svg.appendChild(svgText(272, 32, '2026 02dae315', { anchor: 'middle', mono: true, size: 12.5, weight: 600, fill: 'var(--fix)' }));
 
@@ -1315,8 +1324,8 @@
       { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · AI Readability', title: '2. AI-Invisible Crawl, Links & 404 Rot', badTop: 'llms.txt 404', badSub: '134 linked 404s · 4/58', goodTop: 'llms.txt + Link CI', goodSub: '58/58 clean AI index ✓', stat: 'robots.txt leaks staging host; 124 broken-#anchor pages', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-fix', pill: 'is-fix', badTone: 'fix', owner: 'Pillar B · SDK & Writers', title: '3. Spec Tables Contradict Code Samples', badTop: '68/69 Broadcast', badSub: '70 EB · key drift', goodTop: '1-Source Schema', goodSub: 'Synced code + tables ✓', stat: '98.6% of sendBroadcast() pages omit sendOrderedBroadcast()', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Pillar B · Task Templates', title: '4. Open-Loop Guides & Day-0 Build Breakage', badTop: '151 Build · 30 EOL', badSub: '16.7% NuGet/Gradle/jcenter', goodTop: 'Verify + Build Matrix', goodSub: 'RESULT_INFO + CI deps ✓', stat: '19/54 deep verify gaps · 151/905 (16.7%) Day-0 build & packaging failures', act: function () { filterCasesByPattern('verification'); } },
-      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Pillar C · Workflows & Vocab', title: '5. MDM Handoff, Edition & Vocabulary Gaps', badTop: '209 MDM · 80–100%', badSub: '23.1% Intune/SOTI/WS1', goodTop: 'MDM + Symptom Map', goodSub: 'OEMConfig + OEMinfo ✓', stat: '209/905 (23.1%) MDM handoff · 80% serial & 100% scan-key omit Zebra names', act: function () { filterCasesByPattern('findability'); } },
-      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum & Boundaries', title: '6. Missing Context & Capability Boundaries', badTop: '65% No Ver · 30% OOS', badSub: '271/905 unsupported asks', goodTop: 'Intake + Boundary Box', goodSub: '58 draft replies ready ✓', stat: '586/905 omit OS/SDK · 271/905 (29.9%) ask for unsupported stacks/features', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
+      { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Pillar C · Workflows & Vocab', title: '5. MDM Handoff, Edition & Vocabulary Gaps', badTop: '209 MDM · 80%+', badSub: '23.1% Intune/SOTI/WS1', goodTop: 'MDM + Symptom Map', goodSub: 'OEMConfig + OEMinfo ✓', stat: '209/905 (23.1%) MDM handoff · 80% serial & 100% scan-key omit Zebra names', act: function () { filterCasesByPattern('findability'); } },
+      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum & Boundaries', title: '6. Missing Context & Capability Boundaries', badTop: '65% No Ver · 30% OOS', badSub: '271/905 unsupported asks', goodTop: 'Intake + Boundary Box', goodSub: '58 draft replies ready ✓', stat: '586/905 omit OS/SDK · 271/905 (29.9%) ask for unsupported stacks or tools', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
     ];
     mount.replaceChildren();
     cards.forEach(function (c) {
@@ -1347,7 +1356,7 @@
         { val: p.outcomes.needs_evidence || 0, fill: 'var(--warn)' },
         { val: p.outcomes.draft_note_fix || 0, fill: 'var(--neutral-ink)' }
       ], maxT, 14, 'hbar-track is-lg');
-      btn.appendChild(el('span', { className: 'hbar-label', text: p.name }));
+      btn.appendChild(el('span', { className: 'hbar-label', text: cleanPortalDisplayText(p.name) }));
       btn.appendChild(bar);
       btn.appendChild(el('span', { className: 'hbar-val', text: p.total + ' / 54' }));
       btn.addEventListener('click', function () { filterCasesByPattern(p.key); });
@@ -1375,7 +1384,7 @@
         { val: rest, fill: 'var(--fix)' },
         { val: miss, fill: 'var(--warn)' }
       ], maxT, 14, 'hbar-track is-lg');
-      btn.appendChild(el('span', { className: 'hbar-label', text: r.productFamily }));
+      btn.appendChild(el('span', { className: 'hbar-label', text: cleanPortalDisplayText(r.productFamily) }));
       btn.appendChild(bar);
       btn.appendChild(el('span', { className: 'hbar-val', text: String(r.total) }));
       btn.addEventListener('click', function () {
@@ -1397,21 +1406,27 @@
     grid.replaceChildren();
     (corpus.patterns || []).forEach(function (p) {
       var la = (typeof p.leaveAloneExample === 'object' && p.leaveAloneExample) || { title: '', why: String(p.leaveAloneExample || '') };
-      var md = '## Writer Check: ' + p.name + '\n' + p.writerCheck + '\n' +
-        (p.cmsChecklist || []).map(function (it) { return '- [ ] ' + it; }).join('\n');
+      var cleanName = cleanPortalDisplayText(p.name);
+      var cleanShort = cleanPortalDisplayText(p.shortName);
+      var cleanCheck = cleanPortalDisplayText(p.writerCheck);
+      var cleanLaTitle = cleanPortalDisplayText(la.title);
+      var cleanLaWhy = cleanPortalDisplayText(la.why);
+      var cleanItems = (p.cmsChecklist || []).map(function (it) { return cleanPortalDisplayText(it); });
+      var md = '## Writer Check: ' + cleanName + '\n' + cleanCheck + '\n' +
+        cleanItems.map(function (it) { return '- [ ] ' + it; }).join('\n');
       var cp = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Copy Checklist' });
       cp.addEventListener('click', function () { copyText(md, 'Checklist copied'); });
       var vw = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'View ' + p.total + ' cases →' });
       vw.addEventListener('click', function () { filterCasesByPattern(p.key); });
       grid.appendChild(el('article', { className: 'check-card', dataset: { pattern: p.key } },
         el('div', { className: 'check-card-head' },
-          el('span', { className: 'pill is-neutral', text: p.shortName }),
+          el('span', { className: 'pill is-neutral', text: cleanShort }),
           el('span', { className: 'mono', text: p.total + ' / 54' })
         ),
-        el('h3', { text: p.name }),
-        el('p', { className: 'check-rule', text: p.writerCheck }),
-        el('p', { className: 'leave-alone' }, el('strong', { text: 'Leave alone: ' }), (la.title ? la.title + ': ' : '') + la.why),
-        el('ul', { className: 'checklist-items' }, (p.cmsChecklist || []).map(function (it) { return el('li', { text: it }); })),
+        el('h3', { text: cleanName }),
+        el('p', { className: 'check-rule', text: cleanCheck }),
+        el('p', { className: 'leave-alone' }, el('strong', { text: 'Leave alone: ' }), (cleanLaTitle ? cleanLaTitle + ': ' : '') + cleanLaWhy),
+        el('ul', { className: 'checklist-items' }, cleanItems.map(function (it) { return el('li', { text: it }); })),
         el('div', { className: 'check-card-foot' }, cp, vw)
       ));
     });
@@ -1447,11 +1462,11 @@
 
     // Every bubble's cy is computed directly from exact yForPages(pg) so visual height always matches the log Y-axis!
     var items = [
-      { pg: 217, cx: 110, r: 19, fill: 'var(--danger)', text: 'Merge Gate (217 pgs)',         tx: 136, ty: yForPages(217) + 4,  anchor: 'start',  target: 'gate-banner-anchor' },
-      { pg: 164, cx: 368, r: 16, fill: 'var(--ok)',     text: '134 Linked 404s + 30 EOL',     tx: 390, ty: yForPages(164) + 4,  anchor: 'start',  target: 'gate-banner-anchor' },
-      { pg: 124, cx: 282, r: 15, fill: 'var(--fix)',    text: 'Broken #anchors (124)',        tx: 261, ty: yForPages(124) + 4,  anchor: 'end',    target: 'dw15-sweep-anchor' },
-      { pg: 70,  cx: 418, r: 13, fill: 'var(--fix)',    text: 'EB re2x Casing (70 pgs)',      tx: 418, ty: yForPages(70) + 29,  anchor: 'middle', target: 'live-finding-3', isDiff: true },
-      { pg: 68,  cx: 166, r: 13, fill: 'var(--fix)',    text: 'sendBroadcast (68/69)',        tx: 166, ty: yForPages(68) + 29,  anchor: 'middle', target: 'dw15-sweep-anchor' },
+      { pg: 217, cx: 104, r: 19, fill: 'var(--danger)', text: 'Merge Gate (217 pgs)',         tx: 130, ty: yForPages(217) - 3,  anchor: 'start',  target: 'gate-banner-anchor' },
+      { pg: 164, cx: 356, r: 16, fill: 'var(--ok)',     text: '134 Linked 404s + 30 EOL',     tx: 378, ty: yForPages(164) + 4,  anchor: 'start',  target: 'gate-banner-anchor' },
+      { pg: 124, cx: 290, r: 15, fill: 'var(--fix)',    text: 'Broken #anchors (124)',        tx: 290, ty: yForPages(124) + 33, anchor: 'middle', target: 'dw15-sweep-anchor' },
+      { pg: 70,  cx: 448, r: 13, fill: 'var(--fix)',    text: 'EB re2x Casing (70 pgs)',      tx: 448, ty: yForPages(70) + 29,  anchor: 'middle', target: 'live-finding-3', isDiff: true },
+      { pg: 68,  cx: 144, r: 13, fill: 'var(--fix)',    text: 'sendBroadcast (68/69)',        tx: 144, ty: yForPages(68) + 29,  anchor: 'middle', target: 'dw15-sweep-anchor' },
       { pg: 10,  cx: 626, r: 12, fill: 'var(--warn)',   text: 'EB useNativeFonts (10 eds)',   tx: 646, ty: yForPages(10) + 4,   anchor: 'start',  target: 'eb-font-matrix-section', openDetails: true },
       { pg: 5,   cx: 604, r: 10, fill: 'var(--warn)',   text: 'DW15 Get Config + Status (5)', tx: 622, ty: yForPages(5) + 4,    anchor: 'start',  target: 'live-finding-4', isDiff: true },
       { pg: 3,   cx: 792, r: 9,  fill: 'var(--warn)',   text: 'Target URI (3)',               tx: 808, ty: yForPages(3) + 4,    anchor: 'start',  target: 'live-finding-1', isDiff: true }
@@ -1529,7 +1544,7 @@
       el('section', { className: 'gate-banner', id: 'gate-banner-anchor', 'aria-labelledby': 'gate-banner-title' },
         el('div', null,
           el('h3', { id: 'gate-banner-title', text: '1-Step P0 Fix: Block merge markers & broken inline JS in CI' }),
-          el('p', { text: '18 infected portals across 58 crawled portals (217 exact live pages, 5,377 raw markers; newly catching /datawedge root, /lifeguard/search, /link-os/latest/demos, /zds/faq+/setup & 33 DCS pages) collide 2022–23 HEAD with commit 02dae315. 103 pages crash inline var mxJSON (1,661 markers), 28 corrupt <head>, and 20 break HTML tables.' }),
+          el('p', { text: '18 infected portals across 58 crawled portals (217 exact live pages, 5,377 raw markers; newly catching /datawedge root, /lifeguard/search, /link-os/latest/demos, /zds/faq+/setup & 33 DCS pages) collide 2022 to 2023 HEAD with commit 02dae315. 103 pages crash inline var mxJSON (1,661 markers), 28 corrupt <head>, and 20 break HTML tables.' }),
           el('div', { className: 'diff-meta-row' }, copyBtn),
           el('details', { className: 'research-detail' },
             el('summary', null, el('span', { className: 'summary-title', text: 'View publish-gate script & complete 18-portal table' })),
@@ -1551,12 +1566,12 @@
         el('div', null,
           el('h3', { text: 'Full 58-Portal Linter, 404, Anchor & EOL Sweep' }),
           el('ul', { className: 'seo-list' },
-            el('li', null, el('strong', { text: '10-rule live site lint: ' }), '603 / 2,274 unique live pages (26.5%) flagged in 10.7s (227 HIGH · 354 MED · 79 LOW).'),
-            el('li', null, el('strong', { text: '124 broken-#anchor pages (194 jumps): ' }), 'incl. ', el('code', { text: 'ai-datacapture#textdetecdtion' }), ', ', el('code', { text: 'identityguardian#shareddevicesd' }), ', deviceguardian (15), rxlogger (15), lifeguard/faq (3/3), DW15 (20).'),
-            el('li', null, el('strong', { text: '239 live HTTP 404s (134 actively linked): ' }), 'EHS & DeviceGuardian drop leading / (', el('code', { text: 'mx/uimgr' }), ' → 404); ', el('code', { text: 'emdk-for-xamarin/latest' }), ' links 404 ', el('code', { text: '/nuget' }), ' & ', el('code', { text: '/maui' }), '.'),
-            el('li', null, el('strong', { text: '68 / 69 sendBroadcast() pages (98.6%): ' }), 'omit Android 14+ ', el('code', { text: 'sendOrderedBroadcast()' }), ' guidance; plus 70 EB re2x casing bugs.'),
-            el('li', null, el('strong', { text: '30 live EOL prereq pages: ' }), 'Win 7/XP (16), VS 2012–2019 (13), JDK 8 / AS 1–3 (4), macOS Yosemite (2) & ', el('code', { text: 'jcenter()' }), ' (2).'),
-            el('li', null, el('strong', { text: 'robots.txt & titles: ' }), 'Sitemap points to ', el('code', { text: 'zebra-stage.github.io' }), '; ', el('code', { text: '/lifeguard/' }), ' says "Zebra Data Service"; ', el('code', { text: '/test.html' }), ' indexed.')
+            el('li', null, el('strong', { text: '10-rule live site lint. ' }), '603 / 2,274 unique live pages (26.5%) flagged in 10.7s (227 HIGH · 354 MED · 79 LOW).'),
+            el('li', null, el('strong', { text: '124 broken-#anchor pages (194 jumps). ' }), 'Includes ', el('code', { text: 'ai-datacapture#textdetecdtion' }), ', ', el('code', { text: 'identityguardian#shareddevicesd' }), ', deviceguardian (15), rxlogger (15), lifeguard/faq (3/3), and DW15 (20).'),
+            el('li', null, el('strong', { text: '239 live HTTP 404s (134 actively linked). ' }), 'EHS and DeviceGuardian drop the leading / (', el('code', { text: 'mx/uimgr' }), ' returns 404); ', el('code', { text: 'emdk-for-xamarin/latest' }), ' links to 404 ', el('code', { text: '/nuget' }), ' and ', el('code', { text: '/maui' }), '.'),
+            el('li', null, el('strong', { text: '68 of 69 sendBroadcast() pages (98.6%) ' }), 'omit Android 14+ ', el('code', { text: 'sendOrderedBroadcast()' }), ' guidance, alongside 70 EB re2x casing bugs.'),
+            el('li', null, el('strong', { text: '30 live EOL prereq pages. ' }), 'Win 7/XP (16), VS 2012 to 2019 (13), JDK 8 and AS 1 to 3 (4), macOS Yosemite (2), and ', el('code', { text: 'jcenter()' }), ' (2).'),
+            el('li', null, el('strong', { text: 'robots.txt and page titles. ' }), 'Sitemap points to ', el('code', { text: 'zebra-stage.github.io' }), '; ', el('code', { text: '/lifeguard/' }), ' says "Zebra Data Service"; ', el('code', { text: '/test.html' }), ' is indexed.')
           )
         )
       )
@@ -1616,8 +1631,8 @@
         });
 
         var patchMd = [
-          '### ' + lf.title,
-          'Product: ' + lf.product + ' | Editions: ' + lf.editions,
+          '### ' + cleanPortalDisplayText(lf.title),
+          'Product: ' + cleanPortalDisplayText(lf.product) + ' | Editions: ' + cleanPortalDisplayText(lf.editions),
           'Affected pages: ' + lf.affectedCount,
           '',
           '- Original: ' + cleanText(diffObj.original || ''),
@@ -1643,7 +1658,7 @@
             href: lnk.url,
             target: lnk.url.indexOf('https://') === 0 ? '_blank' : null,
             rel: lnk.url.indexOf('https://') === 0 ? 'noopener noreferrer' : null,
-            text: lnk.label + (lnk.url.indexOf('https://') === 0 ? ' ↗' : '')
+            text: cleanPortalDisplayText(lnk.label) + (lnk.url.indexOf('https://') === 0 ? ' ↗' : '')
           }));
         });
 
@@ -1652,7 +1667,7 @@
             el('span', { className: 'pill ' + toneCls, text: pillLbl }),
             el('div', null,
               el('div', { className: 'sarif-title', text: cleanText(lf.title) }),
-              el('div', { className: 'sarif-sub', text: lf.product + ' · ' + lf.editions })
+              el('div', { className: 'sarif-sub', text: cleanPortalDisplayText(lf.product) + ' · ' + cleanPortalDisplayText(lf.editions) })
             ),
             el('span', { className: 'pill is-neutral sarif-meta-end', text: pagesLbl }),
             cpBtn
@@ -1682,10 +1697,10 @@
       (corpus.ebFontMatrix || []).forEach(function (r) {
         var isArc = r.liveState20261225 === 'ARCHIVE_STUB';
         ebBody.appendChild(el('tr', null,
-          el('td', { className: 'mono', text: 'EB ' + r.edition }),
-          el('td', { text: r.scope }),
-          el('td', { text: r.descriptionValue1 }),
-          el('td', { text: r.allowedListValue1 }),
+          el('td', { className: 'mono', text: 'EB ' + cleanPortalDisplayText(r.edition) }),
+          el('td', { text: cleanPortalDisplayText(r.scope) }),
+          el('td', { text: cleanPortalDisplayText(r.descriptionValue1) }),
+          el('td', { text: cleanPortalDisplayText(r.allowedListValue1) }),
           el('td', null, el('span', { className: 'pill ' + (isArc ? 'is-neutral' : 'is-warn'), text: isArc ? 'Archive redirect' : 'Live mismatch' })),
           el('td', null, isSafeUrl(r.docsUrl) ? el('a', { href: r.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Open ↗' }) : 'N/A')
         ));
@@ -1722,7 +1737,7 @@
       var lh = c.linkHealth || {};
       tbody.appendChild(el('tr', null,
         el('td', { className: 'td-title', text: cleanText(c.title) }),
-        el('td', { text: c.productFamily || c.product }),
+        el('td', { text: cleanPortalDisplayText(c.productFamily || c.product) }),
         el('td', null, el('span', { className: 'pill ' + (lh.docsHttp === 404 ? 'is-danger' : lh.docsHttp === 200 ? 'is-ok' : 'is-neutral'), text: lh.docsHttp ? 'HTTP ' + lh.docsHttp : 'Unchecked' })),
         el('td', null, el('span', { className: 'pill ' + ls.cls, text: ls.label })),
         el('td', null, isSafeUrl(c.docsUrl) ? el('a', { href: c.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Docs ↗' }) : 'N/A')
@@ -1732,8 +1747,8 @@
 
   // ==================== Tab 3: Dual-Scale 599 MC SW / Core 54 Panorama + Linear Triage ====================
   function normalizeCensusRow(r) {
-    var ed = r.editionStated ? String(r.editionStated) : 'Unspecified';
-    var fam = r.productFamily || 'Out of Scope';
+    var ed = r.editionStated ? cleanPortalDisplayText(String(r.editionStated)) : 'Unspecified';
+    var fam = cleanPortalDisplayText(r.productFamily || 'Out of Scope');
     return {
       id: r.id,
       cohort: 'aiCensus',
@@ -1741,7 +1756,7 @@
       title: cleanText(r.title || '(Untitled thread)'),
       forumUrl: r.forumUrl || '',
       docsUrl: r.matchedDocsUrl || '',
-      matchedDocsTitle: r.matchedDocsTitle || '',
+      matchedDocsTitle: cleanPortalDisplayText(r.matchedDocsTitle || ''),
       product: fam,
       productFamily: fam,
       edition: ed,
@@ -1869,7 +1884,7 @@
   function buildCaseCard(c) {
     var oi = outcomeInfo(c.outcome);
     var ls = linkStatusPill(c);
-    var fam = c.productFamily || c.product;
+    var fam = cleanPortalDisplayText(c.productFamily || c.product);
     var acts = el('div', { className: 'case-card-actions' });
     if (c.replyDraft) {
       var rBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Copy Reply' });
@@ -1929,7 +1944,7 @@
         var ls = linkStatusPill(c);
         tbody.appendChild(el('tr', null,
           el('td', { className: 'td-title', text: cleanText(c.title) }),
-          el('td', { text: c.productFamily || c.product }),
+          el('td', { text: cleanPortalDisplayText(c.productFamily || c.product) }),
           el('td', null, el('span', { className: 'pill ' + oi.pill, text: oi.label })),
           el('td', { className: 'mono', text: COHORT_LABEL[c.cohort] || c.cohort }),
           el('td', null, el('span', { className: 'pill ' + ls.cls, text: ls.label }))
@@ -2058,7 +2073,7 @@
 
       var patPills = el('div', { className: 'filter-row' });
       [{ k: 'all', lbl: 'All (' + scopeSubset.length + ')' }].concat(
-        (corpus.patterns || []).map(function (p) { return { k: p.key, lbl: p.shortName + ' (' + (patCounts[p.key] || 0) + ')' }; })
+        (corpus.patterns || []).map(function (p) { return { k: p.key, lbl: cleanPortalDisplayText(p.shortName) + ' (' + (patCounts[p.key] || 0) + ')' }; })
       ).concat(
         explorerState.cohorts.aiCensus ? [{ k: 'insufficient_info', lbl: 'Needs info (' + (patCounts.insufficient_info || 0) + ')' }, { k: 'out_of_scope', lbl: 'Excluded (' + (patCounts.out_of_scope || 0) + ')' }] : []
       ).forEach(function (ps) {
@@ -2197,7 +2212,7 @@
           el('div', { className: 'diff-card-head' },
             el('div', null,
               el('div', { className: 'diff-meta-row' },
-                el('span', { className: 'pill is-ok', text: (c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + c.edition : '') }),
+                el('span', { className: 'pill is-ok', text: cleanPortalDisplayText(c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + cleanPortalDisplayText(c.edition) : '') }),
                 c.isAiScreened ? el('span', { className: 'pill is-ai-screened', text: 'AI · Pass-2 Checked (Awaiting Human Review)' }) : null,
                 rm.needsVersionPrompt ? el('span', { className: 'pill is-warn', text: 'Confirms version' }) : null
               ),
@@ -2224,10 +2239,10 @@
           return (g.devTerm + ' ' + g.officialTerm + ' ' + g.product + ' ' + g.edition).toLowerCase().indexOf(gq) !== -1;
         }).forEach(function (g) {
           gBody.appendChild(el('tr', null,
-            el('td', { className: 'td-title', dataset: { label: 'Developer phrasing' }, text: g.devTerm }),
-            el('td', { dataset: { label: 'Official term' } }, el('strong', { text: g.officialTerm })),
-            el('td', { dataset: { label: 'Product' }, text: g.product }),
-            el('td', { className: 'mono', dataset: { label: 'Edition' }, text: g.edition })
+            el('td', { className: 'td-title', dataset: { label: 'Developer phrasing' }, text: cleanPortalDisplayText(g.devTerm) }),
+            el('td', { dataset: { label: 'Official term' } }, el('strong', { text: cleanPortalDisplayText(g.officialTerm) })),
+            el('td', { dataset: { label: 'Product' }, text: cleanPortalDisplayText(g.product) }),
+            el('td', { className: 'mono', dataset: { label: 'Edition' }, text: cleanPortalDisplayText(g.edition) })
           ));
         });
       }
@@ -2254,7 +2269,7 @@
     if (!box || !sw) return;
     box.replaceChildren(
       el('div', { className: 'diff-meta-row' },
-        el('span', { className: 'pill is-ok', text: 'Recorded 20-case pilot (v1.0.0 · upgraded to v1.2.0 with 10 offline rules + multi-agent replay)' }),
+        el('span', { className: 'pill is-ok', text: 'Recorded 20-case pilot (v1.0.0 · upgraded to v1.2.2 with 10 offline rules + multi-agent replay)' }),
         el('span', { className: 'pill is-neutral', text: 'Counted separately from the 1,439-thread audit' })
       ),
       el('h3', { className: 'diff-card-title', text: 'Recorded 20-case pilot outcome & multi-agent citation replay' }),

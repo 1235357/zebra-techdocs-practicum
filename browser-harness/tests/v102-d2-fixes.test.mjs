@@ -167,7 +167,7 @@ function makeMiniDom() {
 }
 
 test('v1.0.2 MAJOR #1: doc-linter git-merge-conflict-marker counts uniquely, skips unrendered/code, matches all branches', () => {
-  assert.equal(LINT_RULES_VERSION, '1.2.1');
+  assert.equal(LINT_RULES_VERSION, '1.2.2');
   assert.equal(ALL_RULE_IDS.length, 10);
   assert.ok(ALL_RULE_IDS.includes('git-merge-conflict-marker'));
 
@@ -325,12 +325,12 @@ test('v1.0.2 MAJOR #4 + MINORs: replay hygiene, Graph 18==18 parity, no #c/#e/#d
 
   // Settings placement & version constants
   const html = await fs.readFile(path.join(harnessRoot, 'extension', 'harness.html'), 'utf8');
+  const probeBtn = html.indexOf('id="btn-probe-provider"');
   const detStart = html.indexOf('id="details-custom-endpoint"');
-  const detEnd = html.indexOf('</details>', detStart);
   const diagBtn = html.indexOf('id="btn-run-connection-check"');
   const diagCard = html.indexOf('id="connection-check-card"');
-  assert.ok(detStart < diagBtn && diagBtn < diagCard && diagCard < detEnd, 'connection-check-card must render inside #details-custom-endpoint below its trigger');
+  assert.ok(probeBtn > 0 && probeBtn < diagBtn && diagBtn < diagCard && diagCard < detStart, 'connection-check-card must render visibly in the main AI Connection card right below its trigger');
   assert.equal(/\sstyle\s*=/i.test(html), false);
-  assert.equal(STUDIO_VERSION, '1.2.1');
-  assert.equal(HOOK_CATALOG_VERSION, '1.2.1');
+  assert.equal(STUDIO_VERSION, '1.2.2');
+  assert.equal(HOOK_CATALOG_VERSION, '1.2.2');
 });
