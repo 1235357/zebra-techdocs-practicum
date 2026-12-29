@@ -1474,6 +1474,7 @@ details.more-filters-pop[open] > summary { border-color: var(--accent); color: v
   background: var(--surface); font: 430 0.88rem/1.52 var(--font-reading); white-space: pre-wrap; color: var(--ink);
 }
 .empty-filter-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 1rem; background: var(--surface); border-radius: var(--r-sm); }
+.is-copied { background: var(--ok-soft) !important; color: var(--ok) !important; border-color: var(--ok) !important; }
 .btn-show-more-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; margin: 1.1rem 0 0.6rem; }
 
 /* ==================== Tab 4: Assistant Tool v1.2.0 ==================== */

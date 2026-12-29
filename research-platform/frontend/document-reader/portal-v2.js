@@ -90,6 +90,8 @@
     sortKey: 'title',
     sortDir: 1,
     replyFilter: 'all',
+    replyProduct: 'all',
+    replyQuery: '',
     glossaryQuery: '',
     cardsLimit: 18,
     tableLimit: 150
@@ -225,11 +227,24 @@
     toastTimer = setTimeout(function () { t.classList.remove('is-visible'); }, 2400);
   }
 
-  function copyText(text, okMsg) {
+  function copyText(text, okMsg, btnEl) {
+    function markCopied() {
+      if (!btnEl || btnEl.dataset.origLabel === undefined) {
+        if (btnEl) btnEl.dataset.origLabel = btnEl.textContent;
+      }
+      if (btnEl) {
+        if (btnEl._copyTimer) clearTimeout(btnEl._copyTimer);
+        btnEl.textContent = 'Copied \u2713';
+        btnEl.classList.add('is-copied');
+        btnEl._copyTimer = setTimeout(function () {
+          btnEl.textContent = btnEl.dataset.origLabel || 'Copy';
+          btnEl.classList.remove('is-copied');
+        }, 1800);
+      }
+      showToast(okMsg || 'Copied to clipboard');
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        showToast(okMsg || 'Copied to clipboard');
-      }, function () {
+      navigator.clipboard.writeText(text).then(markCopied, function () {
         showToast('Clipboard blocked; copy manually');
       });
     } else {
@@ -1415,7 +1430,7 @@
       var md = '## Writer Check: ' + cleanName + '\n' + cleanCheck + '\n' +
         cleanItems.map(function (it) { return '- [ ] ' + it; }).join('\n');
       var cp = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Copy Checklist' });
-      cp.addEventListener('click', function () { copyText(md, 'Checklist copied'); });
+      cp.addEventListener('click', function () { copyText(md, 'Checklist copied', cp); });
       var vw = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'View ' + p.total + ' cases →' });
       vw.addEventListener('click', function () { filterCasesByPattern(p.key); });
       grid.appendChild(el('article', { className: 'check-card', dataset: { pattern: p.key } },
@@ -1522,7 +1537,7 @@
       'echo "OK: 0 conflict markers in $dir"'
     ].join('\n');
     var copyBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy Merge-Conflict Gate' });
-    copyBtn.addEventListener('click', function () { copyText(ciCmd, 'Merge-conflict publish gate copied'); });
+    copyBtn.addEventListener('click', function () { copyText(ciCmd, 'Merge-conflict publish gate copied', copyBtn); });
 
     var portalTableBody = el('tbody');
     getPortalRows().filter(function (r) { return r.conflictPages > 0; }).forEach(function (r) {
@@ -1644,7 +1659,7 @@
         var cpBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Copy PR Patch' });
         cpBtn.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          copyText(patchMd, 'PR patch copied');
+          copyText(patchMd, 'PR patch copied', cpBtn);
         });
 
         var toneCls = lf.engConfirmNeeded ? 'is-warn' : (lf.number === 9 ? 'is-ok' : 'is-fix');
@@ -1838,23 +1853,102 @@
     });
   }
 
+  var SEARCH_STOPS = {
+    how: 1, do: 1, does: 1, did: 1, i: 1, a: 1, an: 1, the: 1, to: 1, from: 1,
+    is: 1, are: 1, was: 1, in: 1, on: 1, for: 1, of: 1, can: 1, my: 1, we: 1,
+    our: 1, it: 1, with: 1, when: 1, why: 1, what: 1, should: 1, could: 1,
+    need: 1, want: 1, please: 1, help: 1, using: 1, use: 1
+  };
+
+  function stemToken(w) {
+    var s = String(w || '').toLowerCase().replace(/[^a-z0-9.]/g, '');
+    if (s.length < 5 || /\d/.test(s)) return s;
+    if (/(removing|removal)$/.test(s)) return s.replace(/(removing|removal)$/, 'remov');
+    if (s.indexOf('scanning') === 0) return 'scan';
+    if (s.slice(-3) === 'ing' && s.length >= 6) return s.slice(0, -3);
+    if (s.slice(-3) === 'ies' && s.length >= 5) return s.slice(0, -3) + 'y';
+    if (s.slice(-2) === 'ed' && s.length >= 5) return s.slice(0, -2);
+    if (s.slice(-1) === 's' && s.slice(-2) !== 'ss' && s.length >= 5) return s.slice(0, -1);
+    return s;
+  }
+
+  function expandUrlSlugs(url) {
+    if (!url) return '';
+    var cleaned = String(url).replace(/^https?:\/\/[^/]+/i, '').replace(/[-_/#:?&=]+/g, ' ');
+    var verCopy = cleaned.replace(/\b(\d+)\s+(\d+)\b/g, '$1.$2');
+    return cleaned + ' ' + verCopy;
+  }
+
+  function buildCaseHaystack(c, fam) {
+    var raw = [
+      c.id, c.title, fam, c.product, c.edition, c.plainCause, c.suggestedAction,
+      c.matchedDocsTitle, c.questionSummary, c.replyDraft,
+      c.patternKey ? (PATTERN_LABEL[c.patternKey] || c.patternKey) : '',
+      expandUrlSlugs(c.docsUrl),
+      expandUrlSlugs(c.forumUrl)
+    ].join(' ').toLowerCase();
+    var norm = raw.replace(/wi-fi/g, 'wifi');
+    var flat = norm.replace(/[^a-z0-9]/g, '');
+    return { norm: norm, flat: flat };
+  }
+
+  function scoreSmartMatch(hayObj, queryRaw) {
+    var q = String(queryRaw || '').trim().toLowerCase().replace(/wi-fi/g, 'wifi');
+    if (!q) return 0;
+    var rawTokens = q.split(/\s+/).map(function (t) { return t.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, ''); }).filter(function (t) { return t.length >= 2 || /\d/.test(t); });
+    if (!rawTokens.length) return 0;
+    var tokens = rawTokens;
+    if (rawTokens.length >= 3) {
+      var noStops = rawTokens.filter(function (t) { return !SEARCH_STOPS[t]; });
+      if (noStops.length >= 2) tokens = noStops;
+    }
+    var hits = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      var stem = stemToken(tok);
+      var matched = hayObj.norm.indexOf(tok) !== -1 || (stem && stem !== tok && hayObj.norm.indexOf(stem) !== -1);
+      if (!matched && i + 1 < tokens.length) {
+        var pair = (tok + tokens[i + 1]).replace(/[^a-z0-9]/g, '');
+        if (pair.length >= 4 && hayObj.flat.indexOf(pair) !== -1) matched = true;
+      }
+      if (!matched && i > 0) {
+        var prevPair = (tokens[i - 1] + tok).replace(/[^a-z0-9]/g, '');
+        if (prevPair.length >= 4 && hayObj.flat.indexOf(prevPair) !== -1) matched = true;
+      }
+      if (matched) hits++;
+    }
+    var needed = tokens.length <= 3 ? tokens.length : Math.max(2, Math.ceil(tokens.length * 0.6));
+    return hits >= needed ? hits : 0;
+  }
+
   function getFilteredCases(corpus) {
-    var q = explorerState.query.trim().toLowerCase();
+    var q = explorerState.query.trim();
     var useUnified = !!explorerState.cohorts.aiCensus;
-    return getMergedCases(corpus).filter(function (c) {
-      if (!explorerState.cohorts[c.cohort]) return false;
+    var scored = [];
+    var src = getMergedCases(corpus);
+    for (var i = 0; i < src.length; i++) {
+      var c = src[i];
+      if (!explorerState.cohorts[c.cohort]) continue;
       if (explorerState.pattern !== 'all') {
-        if (explorerState.pattern === 'unclassified') { if (c.patternKey) return false; }
-        else if (c.patternKey !== explorerState.pattern) return false;
+        if (explorerState.pattern === 'unclassified') { if (c.patternKey) continue; }
+        else if (c.patternKey !== explorerState.pattern) continue;
       }
       var fam = useUnified ? unifiedProductFamily(c) : (c.productFamily || c.product);
-      if (explorerState.product !== 'all' && fam !== explorerState.product && (c.productFamily || c.product) !== explorerState.product) return false;
+      if (explorerState.product !== 'all' && fam !== explorerState.product && (c.productFamily || c.product) !== explorerState.product) continue;
       if (q) {
-        var hay = (c.id + ' ' + c.title + ' ' + fam + ' ' + (c.edition || '') + ' ' + (c.plainCause || '') + ' ' + (c.suggestedAction || '')).toLowerCase();
-        return q.split(/\s+/).filter(Boolean).every(function (tok) { return hay.indexOf(tok) !== -1; });
+        var sc = scoreSmartMatch(buildCaseHaystack(c, fam), q);
+        if (!sc) continue;
+        scored.push({ c: c, score: sc, idx: i });
+      } else {
+        scored.push({ c: c, score: 0, idx: i });
       }
-      return true;
-    });
+    }
+    if (q) {
+      scored.sort(function (a, b) {
+        return (b.score - a.score) || (a.idx - b.idx);
+      });
+    }
+    return scored.map(function (item) { return item.c; });
   }
 
   function exportFilteredCsv(rows) {
@@ -1888,7 +1982,7 @@
     var acts = el('div', { className: 'case-card-actions' });
     if (c.replyDraft) {
       var rBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Copy Reply' });
-      rBtn.addEventListener('click', function () { copyText(humanizeReplyDraft(c), 'Draft reply copied'); });
+      rBtn.addEventListener('click', function () { copyText(humanizeReplyDraft(c), 'Draft reply copied', rBtn); });
       acts.appendChild(rBtn);
     }
     var cmpBtn = el('button', { type: 'button', className: 'btn-quiet btn-sm', text: 'Compare →' });
@@ -2178,66 +2272,155 @@
       root.appendChild(resultsHost);
       renderCasesResults(corpus, resultsHost, metaLine);
     } else if (explorerState.subtab === 'replies') {
-      if (!Array.isArray(censusRows) && !censusRowsError) {
+      var censusLoading = !Array.isArray(censusRows) && !censusRowsError;
+      if (censusLoading) {
         ensureCensusRows(function () { if (explorerState.subtab === 'replies') renderExplorer(); });
       }
       var replies = getMergedCases(corpus).filter(function (c) { return !!c.replyDraft; });
       var curCnt = replies.filter(function (c) { return !c.isAiScreened; }).length;
       var aiCnt = replies.filter(function (c) { return !!c.isAiScreened; }).length;
+      var replyProductsMap = {};
+      replies.forEach(function (c) {
+        var pName = c.productFamily || c.product;
+        if (pName) replyProductsMap[pName] = (replyProductsMap[pName] || 0) + 1;
+      });
+      var replyProducts = Object.keys(replyProductsMap).sort();
+
+      var rSearch = el('input', {
+        type: 'search',
+        className: 'filter-search',
+        placeholder: 'Search draft replies by product, API, or issue\u2026',
+        'aria-label': 'Search draft replies'
+      });
+      rSearch.value = explorerState.replyQuery;
+      var rProdSel = el('select', { className: 'filter-select', 'aria-label': 'Filter draft replies by product' },
+        el('option', { value: 'all', text: 'All products (' + replies.length + ')' })
+      );
+      replyProducts.forEach(function (pName) {
+        rProdSel.appendChild(el('option', { value: pName, text: pName + ' (' + replyProductsMap[pName] + ')' }));
+      });
+      rProdSel.value = replyProductsMap[explorerState.replyProduct] ? explorerState.replyProduct : 'all';
+
       var fRow = el('div', { className: 'filter-row' });
       [
-        { k: 'all', lbl: 'All (' + replies.length + ')' },
+        { k: 'all', lbl: censusLoading ? ('All (' + curCnt + '+)') : ('All (' + replies.length + ')') },
         { k: 'curated', lbl: 'Curated (' + curCnt + ')' },
-        { k: 'aiCensus', lbl: 'AI · Pass-2 Checked, Unreviewed (' + aiCnt + ')' },
+        { k: 'aiCensus', lbl: censusLoading ? 'AI \u00b7 Pass-2 Checked (loading\u2026)' : ('AI \u00b7 Pass-2 Checked, Unreviewed (' + aiCnt + ')') },
         { k: 'version', lbl: 'Confirms version' }
       ].forEach(function (sp) {
         var b = el('button', { type: 'button', className: 'chip-btn', 'aria-pressed': String(explorerState.replyFilter === sp.k), text: sp.lbl });
         b.addEventListener('click', function () { explorerState.replyFilter = sp.k; renderExplorer(); });
         fRow.appendChild(b);
       });
-      root.appendChild(el('div', { className: 'linear-bar' }, fRow));
-      var shown = replies.filter(function (c) {
-        if (explorerState.replyFilter === 'curated') return !c.isAiScreened;
-        if (explorerState.replyFilter === 'aiCensus') return !!c.isAiScreened;
-        if (explorerState.replyFilter === 'version') return c.replyMeta && c.replyMeta.needsVersionPrompt;
-        return true;
-      });
-      root.appendChild(el('p', { className: 'result-meta', text: shown.length + ' cited draft replies (' + curCnt + ' curated + ' + aiCnt + ' AI Pass-2 checked, awaiting human review)' }));
-      shown.forEach(function (c) {
-        var rm = c.replyMeta || {};
-        var draft = humanizeReplyDraft(c);
-        var cpBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy Reply' });
-        cpBtn.addEventListener('click', function () { copyText(draft, 'Draft reply copied'); });
-        root.appendChild(el('article', { className: 'reply-card' },
-          el('div', { className: 'diff-card-head' },
-            el('div', null,
-              el('div', { className: 'diff-meta-row' },
-                el('span', { className: 'pill is-ok', text: cleanPortalDisplayText(c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' · ' + cleanPortalDisplayText(c.edition) : '') }),
-                c.isAiScreened ? el('span', { className: 'pill is-ai-screened', text: 'AI · Pass-2 Checked (Awaiting Human Review)' }) : null,
-                rm.needsVersionPrompt ? el('span', { className: 'pill is-warn', text: 'Confirms version' }) : null
+
+      var replyMeta = el('p', { className: 'result-meta' });
+      var replyListHost = el('div', { id: 'replies-results-host' });
+
+      function fillReplies() {
+        var rq = explorerState.replyQuery.trim();
+        var scored = [];
+        for (var ri = 0; ri < replies.length; ri++) {
+          var rc = replies[ri];
+          if (explorerState.replyFilter === 'curated' && rc.isAiScreened) continue;
+          if (explorerState.replyFilter === 'aiCensus' && !rc.isAiScreened) continue;
+          if (explorerState.replyFilter === 'version' && !(rc.replyMeta && rc.replyMeta.needsVersionPrompt)) continue;
+          var rFam = rc.productFamily || rc.product;
+          if (explorerState.replyProduct !== 'all' && rFam !== explorerState.replyProduct) continue;
+          if (rq) {
+            var rScore = scoreSmartMatch(buildCaseHaystack(rc, rFam), rq);
+            if (!rScore) continue;
+            scored.push({ c: rc, score: rScore, idx: ri });
+          } else {
+            scored.push({ c: rc, score: 0, idx: ri });
+          }
+        }
+        if (rq) {
+          scored.sort(function (a, b) { return (b.score - a.score) || (a.idx - b.idx); });
+        }
+        var shown = scored.map(function (it) { return it.c; });
+        var expectedAi = (corpus.totals && corpus.totals.aiReplyDraftsCount) || 19;
+        replyMeta.textContent = censusLoading
+          ? (shown.length + ' cited draft replies (' + curCnt + ' curated \u00b7 loading ' + expectedAi + ' AI Pass-2 drafts\u2026)')
+          : (shown.length + ' cited draft replies (' + curCnt + ' curated + ' + aiCnt + ' AI Pass-2 checked, awaiting human review)');
+
+        replyListHost.replaceChildren();
+        if (!shown.length) {
+          var resetRepliesBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Reset filters' });
+          resetRepliesBtn.addEventListener('click', function () {
+            explorerState.replyFilter = 'all';
+            explorerState.replyProduct = 'all';
+            explorerState.replyQuery = '';
+            renderExplorer();
+          });
+          replyListHost.appendChild(el('div', { className: 'empty-filter-state' },
+            el('p', { className: 'muted-note', text: 'No draft replies match the current filter and search query.' }),
+            resetRepliesBtn
+          ));
+          return;
+        }
+        shown.forEach(function (c) {
+          var rm = c.replyMeta || {};
+          var draft = humanizeReplyDraft(c);
+          var cpBtn = el('button', { type: 'button', className: 'btn-primary btn-sm', text: 'Copy Reply' });
+          cpBtn.addEventListener('click', function () { copyText(draft, 'Draft reply copied', cpBtn); });
+          replyListHost.appendChild(el('article', { className: 'reply-card' },
+            el('div', { className: 'diff-card-head' },
+              el('div', null,
+                el('div', { className: 'diff-meta-row' },
+                  el('span', { className: 'pill is-ok', text: cleanPortalDisplayText(c.productFamily || c.product) + (c.edition && c.edition !== 'Unspecified' ? ' \u00b7 ' + cleanPortalDisplayText(c.edition) : '') }),
+                  c.isAiScreened ? el('span', { className: 'pill is-ai-screened', text: 'AI \u00b7 Pass-2 Checked (Awaiting Human Review)' }) : null,
+                  rm.needsVersionPrompt ? el('span', { className: 'pill is-warn', text: 'Confirms version' }) : null
+                ),
+                el('h3', { className: 'diff-card-title', text: cleanText(c.title) })
               ),
-              el('h3', { className: 'diff-card-title', text: cleanText(c.title) })
+              cpBtn
             ),
-            cpBtn
-          ),
-          el('div', { className: 'reply-text', text: draft }),
-          el('div', { className: 'diff-links' },
-            isSafeUrl(c.docsUrl) ? el('a', { href: c.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'TechDocs source ↗' }) : null,
-            isSafeUrl(c.forumUrl) ? el('a', { href: c.forumUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Forum post ↗' }) : null
-          )
-        ));
-      });
+            el('div', { className: 'reply-text', text: draft }),
+            el('div', { className: 'diff-links' },
+              isSafeUrl(c.docsUrl) ? el('a', { href: c.docsUrl, target: '_blank', rel: 'noopener noreferrer', text: 'TechDocs source \u2197' }) : null,
+              isSafeUrl(c.forumUrl) ? el('a', { href: c.forumUrl, target: '_blank', rel: 'noopener noreferrer', text: 'Forum post \u2197' }) : null
+            )
+          ));
+        });
+      }
+
+      rSearch.addEventListener('input', function () { explorerState.replyQuery = rSearch.value; fillReplies(); });
+      rProdSel.addEventListener('change', function () { explorerState.replyProduct = rProdSel.value; fillReplies(); });
+
+      root.appendChild(el('div', { className: 'linear-bar' }, rSearch, rProdSel, fRow));
+      root.appendChild(replyMeta);
+      root.appendChild(replyListHost);
+      fillReplies();
     } else {
-      var gSearch = el('input', { type: 'search', className: 'filter-search', placeholder: 'Search terminology…', 'aria-label': 'Search glossary' });
+      var gSearch = el('input', { type: 'search', className: 'filter-search', placeholder: 'Search terminology\u2026', 'aria-label': 'Search glossary' });
       gSearch.value = explorerState.glossaryQuery;
       var gBody = el('tbody');
+      var gEmptyHost = el('div');
       function fillG() {
-        var gq = explorerState.glossaryQuery.trim().toLowerCase();
+        var gq = explorerState.glossaryQuery.trim().toLowerCase().replace(/wi-fi/g, 'wifi');
+        var gTokens = gq ? gq.split(/\s+/).filter(Boolean) : [];
         gBody.replaceChildren();
-        (corpus.vocabGlossary || []).filter(function (g) {
-          if (!gq) return true;
-          return (g.devTerm + ' ' + g.officialTerm + ' ' + g.product + ' ' + g.edition).toLowerCase().indexOf(gq) !== -1;
-        }).forEach(function (g) {
+        var matches = (corpus.vocabGlossary || []).filter(function (g) {
+          if (!gTokens.length) return true;
+          var ghay = (g.devTerm + ' ' + g.officialTerm + ' ' + g.product + ' ' + g.edition).toLowerCase().replace(/wi-fi/g, 'wifi');
+          return gTokens.every(function (t) { return ghay.indexOf(t) !== -1; });
+        });
+        gEmptyHost.replaceChildren();
+        if (!matches.length) {
+          var resetG = el('button', { type: 'button', className: 'btn-secondary btn-sm', text: 'Reset search' });
+          resetG.addEventListener('click', function () {
+            explorerState.glossaryQuery = '';
+            gSearch.value = '';
+            fillG();
+            gSearch.focus();
+          });
+          gEmptyHost.appendChild(el('div', { className: 'empty-filter-state' },
+            el('p', { className: 'muted-note', text: 'No glossary terms match your search.' }),
+            resetG
+          ));
+          return;
+        }
+        matches.forEach(function (g) {
           gBody.appendChild(el('tr', null,
             el('td', { className: 'td-title', dataset: { label: 'Developer phrasing' }, text: cleanPortalDisplayText(g.devTerm) }),
             el('td', { dataset: { label: 'Official term' } }, el('strong', { text: cleanPortalDisplayText(g.officialTerm) })),
@@ -2249,6 +2432,7 @@
       gSearch.addEventListener('input', function () { explorerState.glossaryQuery = gSearch.value; fillG(); });
       fillG();
       root.appendChild(el('div', { className: 'linear-bar' }, gSearch));
+      root.appendChild(gEmptyHost);
       root.appendChild(el('div', { className: 'table-wrap glossary-table-wrap' },
         el('table', { className: 'editorial-table glossary-table' },
           el('thead', null, el('tr', null,
@@ -2351,10 +2535,26 @@
     });
   }
 
+  function initSearchShortcut() {
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+      var casesPanel = document.getElementById('cases');
+      if (!casesPanel || casesPanel.hidden || !casesPanel.offsetWidth) return;
+      var searchInput = casesPanel.querySelector('input.filter-search');
+      if (!searchInput || !searchInput.offsetWidth) return;
+      ev.preventDefault();
+      searchInput.scrollIntoView({ block: 'center' });
+      searchInput.focus();
+    });
+  }
+
   function boot() {
     initEmbedMode();
     initTheme();
     initTabKeyboard();
+    initSearchShortcut();
     initEvidenceStageTabs();
     initModals();
     initSubtabs();
