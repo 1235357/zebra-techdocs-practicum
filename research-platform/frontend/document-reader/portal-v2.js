@@ -1314,10 +1314,15 @@
     var bStroke = badTone === 'danger' ? 'var(--danger)' : (badTone === 'fix' ? 'var(--fix)' : (badTone === 'violet' ? 'var(--violet)' : 'var(--warn)'));
     var bFill = badTone === 'danger' ? 'var(--danger-soft)' : (badTone === 'fix' ? 'var(--fix-soft)' : (badTone === 'violet' ? 'var(--violet-soft)' : 'var(--warn-soft)'));
 
+    var badSize = String(badTop || '').length > 17 ? 10.4 : 12;
+    var goodSize = String(goodTop || '').length > 17 ? 10.4 : 12;
+    var badSubSize = String(badSub || '').length > 22 ? 11 : 12;
+    var goodSubSize = String(goodSub || '').length > 22 ? 11 : 12;
+
     // Before box (164px wide)
     svg.appendChild(svgEl('rect', { x: 2, y: 5, width: 164, height: 58, rx: 5, fill: bFill, stroke: bStroke, 'stroke-width': 1.3, 'stroke-dasharray': '4 2.5' }));
-    svg.appendChild(svgText(14, 27, badTop, { mono: true, size: 12, weight: 700, fill: bStroke }));
-    svg.appendChild(svgText(14, 48, badSub, { size: 12, fill: 'var(--body)' }));
+    svg.appendChild(svgText(14, 27, badTop, { mono: true, size: badSize, weight: 700, fill: bStroke }));
+    svg.appendChild(svgText(14, 48, badSub, { size: badSubSize, fill: 'var(--body)' }));
 
     // Center arrow bridge
     svg.appendChild(svgEl('line', { x1: 173, y1: 34, x2: 201, y2: 34, stroke: 'var(--ink)', 'stroke-width': 1.8 }));
@@ -1325,8 +1330,8 @@
 
     // Fix box (164px wide)
     svg.appendChild(svgEl('rect', { x: 210, y: 5, width: 164, height: 58, rx: 5, fill: 'var(--ok-soft)', stroke: 'var(--ok)', 'stroke-width': 1.4 }));
-    svg.appendChild(svgText(222, 27, goodTop, { mono: true, size: 12, weight: 700, fill: 'var(--ok)' }));
-    svg.appendChild(svgText(222, 48, goodSub, { size: 12, fill: 'var(--body)' }));
+    svg.appendChild(svgText(222, 27, goodTop, { mono: true, size: goodSize, weight: 700, fill: 'var(--ok)' }));
+    svg.appendChild(svgText(222, 48, goodSub, { size: goodSubSize, fill: 'var(--body)' }));
 
     return svg;
   }
