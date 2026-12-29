@@ -1935,6 +1935,7 @@ dialog.portal-modal {
   padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--elevated); color: var(--ink); box-shadow: var(--shadow-modal);
   max-width: min(68rem, 94vw); width: 100%;
+  max-height: 92vh; max-height: 92dvh; overflow-y: auto;
 }
 dialog.portal-modal::backdrop { background: rgba(18, 20, 23, 0.56); backdrop-filter: blur(3px); }
 .modal-head {
@@ -1943,8 +1944,12 @@ dialog.portal-modal::backdrop { background: rgba(18, 20, 23, 0.56); backdrop-fil
 }
 .modal-head h3 { margin: 0; font: 580 1.16rem/1.2 var(--font-display); color: var(--ink); }
 .modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.modal-pdf-frame { display: block; width: 100%; height: min(76vh, 52rem); border: 0; background: var(--surface-2); }
-.modal-pdf-note { margin: 0; padding: 0.55rem 1.1rem; border-top: 1px solid var(--line-subtle); background: var(--surface); font: 480 0.78rem/1.4 var(--font-mono); color: var(--muted); }
+.modal-pdf-frame { display: block; width: 100%; height: min(62vh, 52rem); height: min(62dvh, 52rem); border: 0; background: var(--surface-2); }
+.modal-pdf-note { margin: 0; padding: 0.55rem 1.1rem; border-top: 1px solid var(--line-subtle); background: var(--surface); font: 480 0.78rem/1.4 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .modal-pdf-frame { height: 50vh; height: 50dvh; }
+  .pdf-preview-grid { grid-template-columns: 1fr; }
+}
 .pdf-preview-wrap { padding: 1rem 1.15rem; background: var(--sheet); max-height: min(72vh, 46rem); overflow: auto; }
 .pdf-preview-kicker { margin: 0 0 0.8rem; font: 500 0.82rem/1.4 var(--font-reading); color: var(--muted); }
 .pdf-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
