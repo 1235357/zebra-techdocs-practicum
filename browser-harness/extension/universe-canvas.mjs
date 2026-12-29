@@ -2432,8 +2432,8 @@ export function renderKnowledgeUniverseInspector(
     if (linkUrl) {
       try {
         const u = new URL(linkUrl);
-        if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') {
-          const a = kuDomEl('a', 'ku-rule-link', 'Open Official TechDocs ↗', doc);
+        if (u.protocol === 'https:' && !u.username && !u.password && !u.port && (u.hostname === 'techdocs.zebra.com' || node.productSlug === 'custom-docs')) {
+          const a = kuDomEl('a', 'ku-rule-link', u.hostname === 'techdocs.zebra.com' ? 'Open Official TechDocs ↗' : `Open ${u.hostname} ↗`, doc);
           a.href = u.href;
           a.setAttribute('target', '_blank');
           a.setAttribute('rel', 'noopener noreferrer');

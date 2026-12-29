@@ -56,7 +56,7 @@
       <div>
         <p class="eyebrow">Northwestern FORGE × Zebra Technologies · Mobile Computers &amp; Tablets</p>
         <h1 id="findings-title">Can AI &amp; TechDocs answer developers <span class="nowrap-phrase"><em class="brush-accent">on their own<svg viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10.5 C 48 4.2, 126 3.5, 178 9.2"/></svg></em>?</span></h1>
-        <p class="hero-lead">Not consistently yet. Zebra&rsquo;s guides are deep, but six recurring glitches trip up both engineers and AI tools like ChatGPT, Claude, and Gemini. The fix is to address the shared <strong>pattern</strong>, not fifty threads.</p>
+        <p class="hero-lead">Not yet. Six recurring patterns block developers and AI tools across 58 TechDocs portals and 2,935 forum threads. Fix the shared pattern once.</p>
         <div class="hero-actions">
           <button type="button" class="btn-primary" data-open-pdf="1">Read 2-Page Brief (PDF)</button>
           <a class="btn-secondary" href="#live-techdocs-audit">Inspect Live Fixes →</a>
@@ -68,31 +68,31 @@
           <span class="metric-num" id="metric-portals">16</span>
           <div>
             <p class="metric-title" id="metric-portals-title">Mobile Computer portals ship broken pages</p>
-            <p class="metric-desc" id="metric-portals-desc">182 live pages (including all 103 JavaScript crashes); two other-org portals sit outside your team.</p>
+            <p class="metric-desc" id="metric-portals-desc">182 live pages (all 103 JS crashes); 2 other-org portals sit outside your team.</p>
           </div>
         </li>
         <li class="hero-metric is-warn">
           <span class="metric-num" id="metric-js">65%</span>
           <div>
-            <p class="metric-title" id="metric-js-title">of forum posts leave out device, OS, or SDK</p>
-            <p class="metric-desc" id="metric-js-desc">586 of 905 threads—and the live forum has just 62 accepted solutions across 6,000+ posts.</p>
+            <p class="metric-title" id="metric-js-title">of forum posts omit device, OS, or SDK</p>
+            <p class="metric-desc" id="metric-js-desc">586 of 905 threads; live forum holds 62 accepted solutions across 6,000+ posts.</p>
           </div>
         </li>
         <li class="hero-metric is-fix">
           <span class="metric-num" id="metric-unique-urls">3</span>
           <div>
-            <p class="metric-title" id="metric-unique-title">practical moves clear the six root causes</p>
-            <p class="metric-desc" id="metric-unique-desc">One publish check, AI-friendly indexing with fresh samples, and guided forum intake.</p>
+            <p class="metric-title" id="metric-unique-title">moves clear all six root patterns</p>
+            <p class="metric-desc" id="metric-unique-desc">One publish gate, AI indexing with aligned samples, and 3-field forum intake.</p>
           </div>
         </li>
       </ul>
     </section>
 
-    <!-- SOLUTIONS FIRST: RIGHT ABOVE THE FOLD -->
+    <!-- SOLUTIONS FIRST: VISUAL STRIP + 3-COLUMN TRADE-OFF -->
     <section class="solutions-first" aria-labelledby="monday-heading">
       <div class="solutions-head">
         <div>
-          <p class="section-kicker">Start here · Works with Zebra&rsquo;s existing docs and CI</p>
+          <p class="section-kicker">Start here · Fits Zebra&rsquo;s existing docs and CI</p>
           <h2 id="monday-heading">Three moves that clear most of the friction</h2>
         </div>
         <a class="btn-quiet btn-sm" href="#agent-progress">Automate with Assistant v1.2.0 →</a>
@@ -100,22 +100,41 @@
       <div class="solutions-lead-grid">
         <article class="solution-card is-danger">
           <span class="solution-num">01</span>
-          <p class="monday-kicker">Week 1 · Outcome 1 · Publishing CI</p>
-          <h3>Block broken pages before they ship</h3>
-          <p>Add one automated pre-publish check that rejects raw Git merge markers and broken inline JavaScript. That single gate cleans up all 16 Mobile Computing portals (182 pages, 14 MC <code>&lt;head&gt;</code> breaks, and all 103 JavaScript crashes) for good.</p>
+          <p class="monday-kicker">Week 1 · Publishing CI</p>
+          <h3>Block broken pages before deploy</h3>
+          <div class="solution-pills"><span class="pill is-danger">16 MC portals</span><span class="pill is-danger">103 JS crashes</span></div>
+          <p>Add one pre-publish check that rejects Git merge markers and broken inline <code>mxJSON</code> scripts across all 182 affected MC pages.</p>
         </article>
         <article class="solution-card is-fix">
           <span class="solution-num">02</span>
-          <p class="monday-kicker">Week 2 · Outcome 1 · TechDocs &amp; SDK</p>
-          <h3>Make guides legible to humans and AI</h3>
-          <p>Publish <code>llms.txt</code> and a complete 58-portal sitemap, point <code>robots.txt</code> away from staging, repair 124 broken-anchor pages and 134 linked 404s, ship MDM/build guides (23% MDM handoffs, 17% Day-0 builds), and add Android 14&rsquo;s <code>sendOrderedBroadcast()</code> note to 68 DataWedge samples.</p>
+          <p class="monday-kicker">Week 2 · TechDocs &amp; SDK</p>
+          <h3>Align guides for humans and AI</h3>
+          <div class="solution-pills"><span class="pill is-fix">llms.txt + 58 portals</span><span class="pill is-warn">68/69 broadcasts</span></div>
+          <p>Ship <code>llms.txt</code> and a 58-portal sitemap, fix 124 broken-#anchor pages and 134 linked 404s, and add <code>sendOrderedBroadcast()</code> to DataWedge samples.</p>
         </article>
         <article class="solution-card is-ok">
           <span class="solution-num">03</span>
-          <p class="monday-kicker">Week 3 · Outcome 2 · Forum &amp; Support</p>
-          <h3>Meet developers halfway &amp; set clear boundaries</h3>
-          <p>Ask for device model, Android/MX version, and SDK up front on the forum, add a <em>Supported vs. Not Supported</em> box (29.9% ask for unsupported stacks), map everyday terms like &ldquo;remap scan key&rdquo; to <code>KeyMappingMgr</code> and &ldquo;serial number&rdquo; to <code>OEMinfo</code>, and pilot our 58 cited draft replies (39 human-reviewed + 19 AI-screened; 0 Zebra-approved).</p>
+          <p class="monday-kicker">Week 3 · Forum &amp; Support</p>
+          <h3>Capture versions &amp; set boundaries</h3>
+          <div class="solution-pills"><span class="pill is-warn">65% missing OS/SDK</span><span class="pill is-ok">58 cited replies</span></div>
+          <p>Ask device, Android/MX, and SDK up front, add a <em>Supported vs. Not Supported</em> box (29.9%), map symptoms to <code>OEMinfo</code>/<code>KeyMappingMgr</code>, and pilot 58 replies.</p>
         </article>
+      </div>
+      <div class="tradeoff-strip" role="region" aria-label="Engineering decision trade-off">
+        <div class="to-card is-trap">
+          <span class="to-kicker">First instinct · What breaks</span>
+          <p>Patch individual forum threads or let AI guess answers from stale, version-blind pages.</p>
+        </div>
+        <svg class="to-arrow" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18M15 3l5 5-5 5"/></svg>
+        <div class="to-card is-fix">
+          <span class="to-kicker">Rule enforced across 58 portals</span>
+          <p>Separate clean guides from real defects, enforce 1 CI publish gate, and pin every answer to an exact edition.</p>
+        </div>
+        <svg class="to-arrow" viewBox="0 0 24 16" width="20" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h18M15 3l5 5-5 5"/></svg>
+        <div class="to-card is-cost">
+          <span class="to-kicker">Boundary accepted</span>
+          <p>Public docs and forum only (0 Zebra-approved edits, 0/57 device tests); engineering confirms runtime contracts once.</p>
+        </div>
       </div>
     </section>
 
@@ -123,33 +142,33 @@
     <section class="viz-panel editorial-stage" aria-labelledby="story-walkthrough-heading">
       <div class="viz-head">
         <h2 id="story-walkthrough-heading">See it happen: four real Zebra developer questions</h2>
-        <span class="viz-sub">Pick any example to follow what happens today and the exact change that resolves it.</span>
+        <span class="viz-sub">Pick an example to trace the failure mechanism and exact fix.</span>
       </div>
       <div id="story-walkthrough-mount"></div>
     </section>
 
-    <!-- ACT 3: ONE CALM TABBED EVIDENCE STAGE (REPLACING 6 STACKED WALLS OF CHARTS) -->
+    <!-- ACT 3: ONE CALM TABBED EVIDENCE STAGE -->
     <section class="viz-panel editorial-stage" aria-labelledby="evidence-stage-heading">
       <div class="viz-head">
         <div>
-          <p class="section-kicker">Verified across 58 live portals and 2,935 forum threads</p>
-          <h2 id="evidence-stage-heading">Explore the evidence, one view at a time</h2>
+          <p class="section-kicker">Global audit · 58 live portals (2,274 pages) &amp; 2,935 forum threads</p>
+          <h2 id="evidence-stage-heading">Explore the evidence visually</h2>
         </div>
         <div id="evidence-stage-tabs" class="evidence-tabs" role="tablist" aria-label="Evidence views">
-          <button type="button" class="ev-tab-btn" role="tab" aria-selected="true" data-ev-pane="ai">1. Why AI stalls</button>
-          <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="portals">2. Broken portals</button>
+          <button type="button" class="ev-tab-btn" role="tab" aria-selected="true" data-ev-pane="ai">1. Global pipeline &amp; AI</button>
+          <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="portals">2. 58-portal sweep</button>
           <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="vocab">3. Boundaries &amp; vocab</button>
           <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="patterns">4. Six root patterns</button>
         </div>
       </div>
 
       <div class="ev-pane" data-ev-panel="ai">
-        <p class="ev-lead">We tested <code>techdocs.zebra.com</code> and <code>developer.zebra.com</code> directly against modern AI-documentation standards. Five structural gaps explain why assistants like Claude and ChatGPT struggle to find clean answers today.</p>
+        <p class="ev-lead">End-to-end audit funnel across 58 portals and 2,935 threads, plus the five structural gaps stalling external AI tools.</p>
         <div id="ai-readiness-mount"></div>
       </div>
 
       <div class="ev-pane" data-ev-panel="portals" hidden>
-        <p class="ev-lead" id="portal-chart-sub">Focused on Mobile Computers &amp; Tablets by default (open View Options in the top bar to switch to all 58 Zebra portals). Click any bar to inspect the live pages.</p>
+        <p class="ev-lead" id="portal-chart-sub">Mobile Computers &amp; Tablets by default (switch to all 58 portals in View Options). Click any bar to inspect live pages.</p>
         <div id="tab1-portal-bars"><p class="muted-note">Loading live portal telemetry…</p></div>
         <div class="legend-inline" aria-label="Portal chart key">
           <span><i class="ldot is-danger" aria-hidden="true"></i>Breaks live JavaScript (103 pages)</span>
@@ -159,12 +178,12 @@
       </div>
 
       <div class="ev-pane" data-ev-panel="vocab" hidden>
-        <p class="ev-lead">Even when the right Zebra guide already exists, developers rarely type internal tool names into search&mdash;and full-archive mining across all 905 Mobile Computing threads shows three deeper clusters: unsupported capability boundaries (29.9%), MDM deployment handoffs (23.1%), and Day-0 build breakage (16.7%).</p>
+        <p class="ev-lead">Developers search symptoms instead of Zebra tool names, and 905 threads cluster into three clear friction themes.</p>
         <div id="vocab-gap-mount"></div>
       </div>
 
       <div class="ev-pane" data-ev-panel="patterns" hidden>
-        <p class="ev-lead">Every recurring issue across our full sweep rolls up into six root patterns under three clear owners: publishing CI, SDK &amp; docs templates, and forum intake.</p>
+        <p class="ev-lead">Every global finding rolls up into six root patterns under three clear owners.</p>
         <div id="systemic-patterns-mount" class="pattern-card-grid"></div>
       </div>
     </section>
@@ -222,15 +241,15 @@
     </details>
 
     <details id="scope" class="research-detail">
-      <summary><span class="summary-title">Full data accounting, exports &amp; honest limits</span></summary>
+      <summary><span class="summary-title">Audit scope, data accounting &amp; honest limits</span></summary>
       <div class="scope-grid">
-        <div class="scope-stat is-fix"><p class="n">905</p><p class="lbl">Confirmed Mobile Computing threads (1,439 screened of 2,935)</p></div>
+        <div class="scope-stat is-fix"><p class="n">905</p><p class="lbl">Confirmed MC software threads (1,439 screened of 2,935)</p></div>
         <div class="scope-stat is-danger"><p class="n">2,274</p><p class="lbl">Live TechDocs pages linted across 58 portals (603 flagged)</p></div>
-        <div class="scope-stat is-ok"><p class="n">58</p><p class="lbl">Cited draft replies (39 human-reviewed + 19 AI-screened; 0 Zebra-approved)</p></div>
-        <div class="scope-stat is-neutral"><p class="n">54</p><p class="lbl">Human deep-reviewed cases (31 fix, 14 clear, 8 info, 1 note; 0/57 hardware-tested)</p></div>
+        <div class="scope-stat is-ok"><p class="n">58</p><p class="lbl">Cited draft replies (39 human-reviewed + 19 AI-screened)</p></div>
+        <div class="scope-stat is-neutral"><p class="n">54</p><p class="lbl">Deep-reviewed cases (31 fix, 14 clear, 8 info, 1 note)</p></div>
       </div>
-      <p class="muted-note">Our forum census covers all <strong>2,935 public threads</strong> (2,921 from the Oct 26 archive plus 14 live posts through Dec 16). Of <strong>1,439 individually screened threads</strong>, <strong>905</strong> belong to Mobile Computing software (54 human deep-reviewed, 132 curated, 413 Wave-1 AI, and 306 Wave-2 live-TechDocs-indexed), <strong>501</strong> belong to other products (printers, standalone scanners, RFID, hardware RMA), and <strong>33</strong> are excluded RFID controls. Across <strong>58 live TechDocs portals</strong> (2,687 URLs checked, 2,274 live HTTP 200 HTML pages linted), we verified <strong>16 infected Mobile Computing portals</strong> (182 pages, all 103 <code>mxJSON</code> JavaScript crashes, 14 MC <code>&lt;head&gt;</code> breaks, 20 broken tables) plus 2 adjacent-org portals (<code>dcs</code> and <code>link-os</code>: 35 pages, 14 <code>&lt;head&gt;</code> breaks, bringing site-wide totals to 18 portals, 217 pages, 5,377 conflict markers, and 28 site-wide <code>&lt;head&gt;</code> breaks), <strong>124 broken-anchor pages</strong> (194 dead jumps), <strong>239 live 404s</strong> (134 actively linked), <strong>68 of 69</strong> <code>sendBroadcast()</code> pages missing <code>sendOrderedBroadcast()</code>, and <strong>30 outdated prerequisite pages</strong>.</p>
-      <p class="muted-note"><strong>Honest limits:</strong> Zero internal Zebra SPR tickets (public forum IDs only), <strong>0 Zebra-approved edits</strong>, and <strong>0/57 physical hardware tests</strong> (0/54 Zebra forum + 0/3 Stack Overflow) are claimed. Automated re-fetches of <code>developer.zebra.com</code> return <strong>Akamai EdgeSuite HTTP 403</strong> (no anti-bot bypass attempted). Offline 10-rule checks in the browser assistant run at <strong>$0/mo with zero database</strong>; the optional built-in Step-5 demo relay forwards only user-submitted public Zebra questions and redacted excerpts and can be turned off or swapped to your own Gemini/OpenAI/StepFun key anytime.</p>
+      <p class="muted-note"><strong>Data scope:</strong> 2,935 forum threads (2,921 Oct 26 archive + 14 live through Dec 16; 1,439 screened: 905 MC software, 501 other products, 33 excluded RFID controls) and 58 live TechDocs portals (2,687 URLs, 2,274 HTTP 200 pages: 16 infected MC portals / 182 pages / all 103 <code>mxJSON</code> crashes / 14 MC <code>&lt;head&gt;</code> breaks, plus 2 adjacent-org portals bringing site-wide totals to 18 portals, 217 pages, 5,377 markers, 124 broken-#anchor pages, 239 live 404s, 68/69 <code>sendBroadcast()</code> gaps, and 30 EOL setup pages).</p>
+      <p class="muted-note"><strong>Honest limits:</strong> Public Zebra docs and forum only (0 internal Zebra SPR tickets, 0 Zebra-approved edits, 0/57 physical device tests). Automated <code>developer.zebra.com</code> checks return Akamai HTTP 403 (no bypass attempted). Offline 10-rule checks run at $0/mo with zero database; optional Step-5 AI relay handles public docs only.</p>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page Brief (PDF)</a>
         <a class="btn-secondary btn-sm" href="/document-reader/methods.html">Evidence methodology</a>
@@ -238,10 +257,6 @@
         <a class="btn-secondary btn-sm" href="/document-reader/zebra-cases.csv" download="zebra-case-review-20261130.csv">Core 54 (+3 SO) .csv</a>
       </div>
     </details>
-
-    <aside class="honest-limits-strip" aria-label="Audit scope and honest limits">
-      <strong>Audit boundaries &amp; honest limits:</strong> Public Zebra docs &amp; forum only (0 internal Zebra SPR tickets) · 0 Zebra-approved edits · 0/57 physical hardware tests · automated <code>developer.zebra.com</code> re-fetches return Akamai HTTP 403 (no bypass attempted) · assistant runs offline at $0/mo with zero database (optional public-data Step-5 demo relay or BYO API key).
-    </aside>
   </div>
 
   <!-- TAB 2: LIVE FINDINGS -->
@@ -264,23 +279,23 @@
       <div id="dw15-sweep-anchor" class="sweep-grid" aria-label="Live API, anchor, and 404 sweep">
         <article class="sweep-card is-danger">
           <p class="sweep-big">68 / 69</p>
-          <p class="sweep-title">Live sendBroadcast() pages omit sendOrderedBroadcast()</p>
-          <p class="sweep-sub">Only the DataWedge 15 overview warns about Android 14 broadcast delays; 68 sample pages still teach plain sendBroadcast().</p>
+          <p class="sweep-title"><code>sendBroadcast()</code> pages omit Android 14 note</p>
+          <p class="sweep-sub">Only the DataWedge 15 overview warns to use <code>sendOrderedBroadcast()</code>.</p>
         </article>
         <article class="sweep-card is-fix">
           <p class="sweep-big">124 pages</p>
-          <p class="sweep-title">Broken internal section jumps (194 dead #anchors)</p>
-          <p class="sweep-sub">Spread across DataWedge 15, Device Guardian, RxLogger, Device Tracker, LifeGuard FAQ, Identity Guardian, and AI Data Capture.</p>
+          <p class="sweep-title">Broken internal jumps (194 dead #anchors)</p>
+          <p class="sweep-sub">Across DataWedge 15, Device Guardian, RxLogger, LifeGuard, and AI Data Capture.</p>
         </article>
         <article class="sweep-card is-warn">
           <p class="sweep-big">134 links</p>
-          <p class="sweep-title">Live pages pointing directly to HTTP 404 targets</p>
-          <p class="sweep-sub">Includes missing leading slashes on MX links in EHS and Device Guardian, dead MAUI/NuGet links on EMDK, and 30 outdated Win7/VS19/jcenter setup pages.</p>
+          <p class="sweep-title">Live pages pointing to HTTP 404 targets</p>
+          <p class="sweep-sub">Missing slashes on <code>mx/</code> links, dead EMDK/NuGet paths, and 30 EOL setup pages.</p>
         </article>
         <article class="sweep-card is-danger">
           <p class="sweep-big">70 pages</p>
-          <p class="sweep-title">Enterprise Browser JavaScript casing mismatches</p>
-          <p class="sweep-sub">Fifty ButtonBar modules plus 20 additional APIs (such as AudioCapture, RawSensor, and SignatureCapture) mix capitalization between prose and code.</p>
+          <p class="sweep-title">Enterprise Browser JS casing mismatches</p>
+          <p class="sweep-sub">50 ButtonBar modules plus 20 APIs mix capitalization between prose and syntax.</p>
         </article>
       </div>
 
@@ -359,12 +374,13 @@
     <section id="agent-progress" aria-labelledby="agent-progress-title">
       <div class="ext-hero-band">
         <div>
-          <p class="section-kicker">Deliverable 2 · Chrome &amp; Firefox Extension · v1.2.0</p>
+          <p class="section-kicker">Deliverable 2 · Universal Chrome &amp; Firefox Extension · v1.2.0</p>
           <h1 class="page-h1" id="agent-progress-title">Browser assistant for ongoing reviews</h1>
-          <p class="section-intro">Turn this exact audit workflow into a browser assistant that works the moment your team installs it. <strong>Zebra TechDocs Assistant v1.2.0</strong> pairs 10 instant offline page checks ($0/mo, zero database, under 1 second) with a built-in AI assistant powered by StepFun&rsquo;s <strong>Step-5</strong> model via a free public-data demo relay (no API key setup required&mdash;or switch to offline-only or your own Gemini, OpenAI, or StepFun key anytime).</p>
+          <p class="section-intro">Replicate this audit workflow on <strong>any documentation site or developer forum</strong>, with <strong>Zebra TechDocs &amp; Forum pre-loaded as the default example</strong>. <strong>TechDocs &amp; Support Audit Assistant v1.2.0</strong> pairs 10 instant offline rules ($0/mo, zero database, under 1 second) with a built-in Vercel <strong>Step-5</strong> demo relay that works out of the box. For highest speed, large batches, and private docs, connect your own Gemini, OpenAI, or StepFun API key in Settings.</p>
           <div class="diff-meta-row tool-status-row">
-            <a class="pill is-ok pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.1.0 Published · v1.2.0 In Review ↗</a>
-            <span class="pill is-ok">10 Offline Rules + Optional Demo AI Relay</span>
+            <a class="pill is-ok pill-link" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Chrome Web Store · v1.1.0 Published · v1.2.0 Update ↗</a>
+            <span class="pill is-ok">Any Docs Site + Zebra Preset</span>
+            <span class="pill is-fix">Built-in Step-5 Relay + BYOK</span>
           </div>
           <div class="hero-actions">
             <a class="btn-primary" href="https://chromewebstore.google.com/detail/techdocs-research-harness/fkjggallnfglobmgnmcjhhpbabpcdnbp" target="_blank" rel="noopener noreferrer">Install from Chrome Web Store ↗</a>
@@ -373,49 +389,49 @@
           </div>
         </div>
         <ul class="ext-rows">
-          <li><strong>Ready on first click</strong><span>Start immediately with the built-in Step-5 AI demo relay (public Zebra docs only), stay 100% offline, or plug in your own Gemini, OpenAI, or StepFun key.</span></li>
-          <li><strong>Instant page check (&lt;1 second)</strong><span>Catches Git merge markers, broken JavaScript, dead #anchors, and Android 14 broadcast gaps before publish with zero network calls.</span></li>
-          <li><strong>Transparent multi-agent team view</strong><span>Watch six specialist roles verify quotes, spot patterns, and map connections in the interactive Knowledge Map.</span></li>
-          <li><strong>Writers stay in control</strong><span>Every suggested wording edit or forum reply stays local until a human reviews, edits, and exports it.</span></li>
+          <li><strong>Works on any docs site (Zebra preset built in)</strong><span>Inspect any open HTTPS docs tab or pasted HTML, or start with Zebra TechDocs &amp; Forum presets.</span></li>
+          <li><strong>Ready out of the box + BYOK max speed</strong><span>Start immediately on the built-in Vercel Step-5 relay (public docs, shared rate limit) or plug in your own API key in Settings for top speed and private docs.</span></li>
+          <li><strong>10 offline rules (&lt;1 second)</strong><span>Flag merge markers, broken inline JS, dead #anchors, and API drift with zero network calls.</span></li>
+          <li><strong>6-role Swarm + human sign-off</strong><span>Track quote checks, patterns, and Knowledge Map links visually; nothing publishes until a writer approves it.</span></li>
         </ul>
       </div>
 
-      <!-- VISUAL SHOWCASE RIGHT UP FRONT (NO MORE SCROLLING PAST 12 BENCHMARK BOXES!) -->
+      <!-- VISUAL SHOWCASE RIGHT UP FRONT -->
       <section class="report-block" aria-labelledby="ext-gallery-heading">
         <p class="section-kicker">Captured live in Chrome · Sunlit Paper 2.0 interface</p>
-        <h2 id="ext-gallery-heading">Inside Zebra TechDocs Assistant v1.2.0</h2>
+        <h2 id="ext-gallery-heading">Inside TechDocs &amp; Support Audit Assistant v1.2.0</h2>
         <div class="gallery-grid-3">
           <figure class="shot-card">
-            <img src="/document-reader/harness-console-topology.png" alt="Zebra TechDocs Assistant v1.2.0 Knowledge Map and live word-diff inspector" loading="lazy">
-            <figcaption><strong>1. Interactive Knowledge Map:</strong> See how developer questions, official TechDocs pages, and root patterns connect—with side-by-side Before → After wording diffs.</figcaption>
+            <img src="/document-reader/harness-console-topology.png" alt="TechDocs &amp; Support Audit Assistant v1.2.0 Knowledge Map and live word-diff inspector" loading="lazy">
+            <figcaption><strong>1. Knowledge Map:</strong> Visual links between questions, official guides, root patterns, and Before → After diffs.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/harness-analytics-outcome-b.png" alt="Zebra TechDocs Assistant v1.2.0 live multi-agent audit and steering" loading="lazy">
-            <figcaption><strong>2. Live Multi-Agent Audit &amp; Steering:</strong> Six specialist roles audit pages locally in ~1 second and answer live follow-up questions or pasted HTML.</figcaption>
+            <img src="/document-reader/harness-analytics-outcome-b.png" alt="TechDocs &amp; Support Audit Assistant v1.2.0 live multi-agent audit and steering" loading="lazy">
+            <figcaption><strong>2. Live Multi-Agent Audit:</strong> Six specialist roles audit Zebra or custom docs tabs and answer follow-up questions.</figcaption>
           </figure>
           <figure class="shot-card">
-            <img src="/document-reader/demo-poster-v100.png" alt="Zebra TechDocs Assistant v1.2.0 weighted Mention Replay Graph with playback scrubber" loading="lazy">
-            <figcaption><strong>3. Step-by-Step Mention Graph:</strong> Drag agent nodes, trace every citation handoff, and scrub through the entire verification timeline.</figcaption>
+            <img src="/document-reader/demo-poster-v100.png" alt="TechDocs &amp; Support Audit Assistant v1.2.0 weighted Mention Replay Graph with playback scrubber" loading="lazy">
+            <figcaption><strong>3. Mention Graph:</strong> Trace every agent handoff and citation check across the full timeline.</figcaption>
           </figure>
         </div>
       </section>
 
       <div class="workflow-steps" aria-label="How your team uses the assistant">
-        <article class="wf-step"><p class="wf-kicker">STEP 1 · OPEN</p><h3>Visit any Zebra guide</h3><p>Click the toolbar icon on any TechDocs page or drop a CSV list of forum threads.</p></article>
-        <article class="wf-step is-ok"><p class="wf-kicker">STEP 2 · CHECK</p><h3>Catch defects in &lt;1 s</h3><p>Ten built-in rules flag merge markers, JS crashes, broken #anchors, and API drift offline.</p></article>
-        <article class="wf-step is-violet"><p class="wf-kicker">STEP 3 · ASK OR AUDIT</p><h3>Ask or audit with built-in AI</h3><p>Run cited Q&amp;A and 6-role wording reviews via the built-in Step-5 demo relay (public docs only, no key required) or your own API key.</p></article>
-        <article class="wf-step is-warn"><p class="wf-kicker">STEP 4 · SHIP</p><h3>Edit &amp; export</h3><p>Adjust wording inline and export PR diffs, cited replies, Excel, CSV, or a 2-page PDF.</p></article>
+        <article class="wf-step"><p class="wf-kicker">STEP 1 · OPEN</p><h3>Open any docs page</h3><p>Click the icon on any HTTPS guide (or Zebra preset) or import a CSV URL list.</p></article>
+        <article class="wf-step is-ok"><p class="wf-kicker">STEP 2 · CHECK</p><h3>Run 10 offline rules</h3><p>Catch merge markers, JS crashes, dead #anchors, and API drift in under 1 second.</p></article>
+        <article class="wf-step is-violet"><p class="wf-kicker">STEP 3 · AUDIT</p><h3>Run Step-5 or BYOK AI</h3><p>Use the built-in Step-5 relay immediately, or add your own API key in Settings for max speed.</p></article>
+        <article class="wf-step is-warn"><p class="wf-kicker">STEP 4 · SHIP</p><h3>Edit &amp; export</h3><p>Refine wording inline and export PR diffs, replies, Excel, CSV, or a 2-page PDF.</p></article>
       </div>
 
       <div id="swarm-highlight-box" class="swarm-highlight"></div>
 
       <details class="research-detail">
-        <summary><span class="summary-title">Engineering verification, privacy boundary &amp; offline install details</span></summary>
+        <summary><span class="summary-title">Verification, privacy boundary &amp; offline install details</span></summary>
         <div class="ops-stat-grid">
-          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo storage</span><h4>Local browser storage</h4><p>All captured pages, drafts, and review history stay inside your local browser profile with zero database and zero cloud storage fees.</p></article>
-          <article class="ops-stat-card"><span class="pill is-fix">Zero keys in package</span><h4>Optional demo relay + BYOK</h4><p>Optional AI lookups route public Zebra questions and redacted excerpts through our stateless, rate-limited HTTPS Vercel relay to StepFun Step-5 (zero database/logging). Switch to offline-only or your own RAM-only Gemini, OpenAI, or StepFun key anytime.</p></article>
-          <article class="ops-stat-card"><span class="pill is-ok">219 / 219 tests</span><h4>Verified in Chrome &amp; Firefox</h4><p>Deterministic offline checks run in under 560 ms with zero false positives on clean DataWedge reference pages.</p></article>
-          <article class="ops-stat-card"><span class="pill is-fix">Secret-free diagnostics</span><h4>Enterprise Settings</h4><p>Includes a live 4-chip readiness bar, automatic storage meter, 1-click site permissions, and allowlisted Diagnostics JSON export.</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">$0 / mo storage</span><h4>Local browser storage</h4><p>Captured pages, drafts, and history stay in local browser storage with zero cloud database.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">Zero keys in package</span><h4>Built-in Step-5 relay + BYOK</h4><p>Public-doc AI requests route through our stateless HTTPS Vercel relay; add your own RAM-only Gemini, OpenAI, or StepFun key for max speed and private docs.</p></article>
+          <article class="ops-stat-card"><span class="pill is-ok">220+ unit tests</span><h4>Verified in Chrome &amp; Firefox</h4><p>Offline rules complete in under 560 ms with zero false positives on clean reference pages.</p></article>
+          <article class="ops-stat-card"><span class="pill is-fix">Secret-free diagnostics</span><h4>Enterprise Settings</h4><p>Includes 4-chip readiness status, storage meter, 1-click access controls, and secret-free Diagnostics JSON.</p></article>
         </div>
       </details>
     </section>
@@ -425,8 +441,8 @@
 </main>
 
 <footer class="portal-footer">
-  <span>Prepared for Rajarshi Chatterjee &amp; Catherine (Kathy) Wei (Zebra Mobile Computing Engineering &amp; TechDocs) via Northwestern FORGE. Public Zebra docs &amp; forum only; 0 Zebra-approved edits and 0/57 physical device tests claimed.</span>
-  <span class="portal-footer-links"><a href="/document-reader/methods.html">Methods</a><span aria-hidden="true">·</span><a href="/document-reader/privacy-policy.html">Privacy</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a></span>
+  <span>Prepared for Rajarshi Chatterjee &amp; Catherine (Kathy) Wei, Zebra Mobile Computing Engineering &amp; TechDocs, via Northwestern FORGE.</span>
+  <span class="portal-footer-links"><a href="#scope">Audit Scope</a><span aria-hidden="true">·</span><a href="/document-reader/methods.html">Methods</a><span aria-hidden="true">·</span><a href="/document-reader/privacy-policy.html">Privacy</a><span aria-hidden="true">·</span><a href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page PDF</a></span>
 </footer>
 
 <dialog id="pdf-modal" class="portal-modal" closedby="any" aria-labelledby="pdf-modal-title">

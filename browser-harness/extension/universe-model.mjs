@@ -1003,6 +1003,16 @@ function humanGuideTitleFromUrl(rawUrl, explicitTitle = '') {
   try {
     const u = new URL(String(rawUrl || ''));
     const parts = u.pathname.split('/').filter(Boolean);
+    if (u.hostname && u.hostname !== 'techdocs.zebra.com') {
+      const leafRaw = parts.length > 0 ? parts[parts.length - 1] : '';
+      const leafLabel = leafRaw
+        ? leafRaw
+            .replace(/\.html?$/i, '')
+            .replace(/[-_]+/g, ' ')
+            .replace(/\b\w/g, (ch) => ch.toUpperCase())
+        : '';
+      return sanitizeVisibleDisplayText(leafLabel ? `${u.hostname} · ${leafLabel}` : u.hostname).slice(0, 72);
+    }
     const prodLabel = HUMAN_PRODUCT_LABELS[parts[0]] || sanitizeVisibleDisplayText(parts[0] || 'Zebra Guide');
     const edition = parts[1] && /^\d+(?:-\d+)+$/.test(parts[1]) ? parts[1].replaceAll('-', '.') : '';
     const leafRaw = parts.length > 2 ? parts[parts.length - 1] : '';

@@ -276,17 +276,27 @@ function zipStore(fileMap) {
   return concatBytes([...localParts, centralDir, endHdr]);
 }
 
-function validateSafeTechDocsHyperlink(rawUrl) {
+function isCustomDocsCaseEntry(c) {
+  if (!c || typeof c !== 'object') return false;
+  return (
+    c.product === 'custom-docs' ||
+    c.reportedProduct === 'custom-docs' ||
+    c.productSlug === 'custom-docs' ||
+    (Array.isArray(c.evidence) && c.evidence.some((e) => e?.product === 'custom-docs'))
+  );
+}
+
+function validateSafeTechDocsHyperlink(rawUrl, { allowUniversalHttps = false } = {}) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
   try {
     const u = new URL(rawUrl.trim());
     if (
       u.protocol !== 'https:' ||
-      u.hostname !== 'techdocs.zebra.com' ||
+      (!allowUniversalHttps && u.hostname !== 'techdocs.zebra.com') ||
       u.username ||
       u.password ||
       u.port ||
-      u.search
+      (u.hostname === 'techdocs.zebra.com' && u.search)
     ) {
       return null;
     }
@@ -375,8 +385,11 @@ function buildClientMatrixRows(run) {
       (c.evidence || []).find(e => isAdjudicableEvidence(e)) ||
       c.evidence?.[0] ||
       null;
+    const isCustomCase = isCustomDocsCaseEntry(c);
     const targetUrlCandidate = c.proposedRevisionDraft?.targetUrl || primaryEv?.url || '';
-    const safeLink = targetUrlCandidate ? validateSafeTechDocsHyperlink(targetUrlCandidate) : null;
+    const safeLink = targetUrlCandidate
+      ? validateSafeTechDocsHyperlink(targetUrlCandidate, { allowUniversalHttps: isCustomCase })
+      : null;
     const isAdHoc = isAdHocSourceUrl(c.forum_url);
 
     const questionTitle = sanitizeVisibleDisplayText(
@@ -510,9 +523,13 @@ export function buildExecutiveBriefViewModel(run) {
     const uniqueValidCitations = [
       ...new Map(validCitations.map((cit) => [`${cit.url}|${cit.quote}`, cit])).values(),
     ];
+    const isCustomCase = isCustomDocsCaseEntry(c);
     const cleanAnswer = sanitizeVisibleDisplayText(getEffectiveReplyText(c));
+    const refHeading = isCustomCase
+      ? 'Verified Documentation References:'
+      : 'Verified Zebra TechDocs References:';
     const copyableCitedReply = hasVerifiedCitations
-      ? `${cleanAnswer}\n\nVerified Zebra TechDocs References:\n` +
+      ? `${cleanAnswer}\n\n${refHeading}\n` +
         uniqueValidCitations
           .slice(0, 3)
           .map((cit) => `- ${cit.url} — "${cit.quote}"`)
@@ -568,6 +585,7 @@ export function buildExecutiveBriefViewModel(run) {
       ),
       targetUrl,
       targetSection,
+      isCustomDocs: isCustomCase,
       pendingEngCheck: Boolean(eff.pendingEngCheck),
       hasVerifiedCitations,
       copyableCitedReply,
@@ -1037,7 +1055,9 @@ export function buildHarnessXlsx(run) {
         loc,
         ev.facts || '',
       ]);
-      const safeEvLink = validateSafeTechDocsHyperlink(ev.url);
+      const safeEvLink = validateSafeTechDocsHyperlink(ev.url, {
+        allowUniversalHttps: isCustomDocsCaseEntry(c) || ev.product === 'custom-docs',
+      });
       if (safeEvLink) {
         sheet3Links.push({
           rowIdx,
@@ -1248,7 +1268,9 @@ export function buildHarnessEditorialHtmlReport(
         )
         .join('\n');
 
-      const safeDraftUrl = validateSafeTechDocsHyperlink(c.proposedRevisionDraft?.targetUrl);
+      const safeDraftUrl = validateSafeTechDocsHyperlink(c.proposedRevisionDraft?.targetUrl, {
+        allowUniversalHttps: isCustomDocsCaseEntry(c),
+      });
       const draftLinkHtml = safeDraftUrl
         ? ` · <a href="${htmlEscape(safeDraftUrl)}" target="_blank" rel="noopener noreferrer">Open Official Guide ↗</a>`
         : '';
@@ -1506,8 +1528,9 @@ export function buildConsolidatedPatchBundleMarkdown(run) {
         ? 'Template Lineage'
         : 'Active Live';
     const pageUrl =
-      validateSafeTechDocsHyperlink(c.proposedRevisionDraft.targetUrl) ||
-      String(c.proposedRevisionDraft.targetUrl || 'Official TechDocs Page');
+      validateSafeTechDocsHyperlink(c.proposedRevisionDraft.targetUrl, {
+        allowUniversalHttps: isCustomDocsCaseEntry(c),
+      }) || String(c.proposedRevisionDraft.targetUrl || 'Official TechDocs Page');
     const pageKey = pageUrl.split('#')[0];
     const bucket = groups[bucketName];
     const list = bucket.get(pageKey) || [];
@@ -1726,7 +1749,9 @@ export function buildHarnessPrintExecutiveBriefHtml(
           const before = truncateAtWord(cleanText(d.originalExcerpt || ''), 210);
           const after = truncateAtWord(cleanText(stripDraftPrefix(getEffectiveProposedWording(d))), 320);
           const engQ = truncateAtWord(cleanText(d.engineeringVerificationQuestion || ''), 175);
-          const safeUrl = validateSafeTechDocsHyperlink(d.targetUrl);
+          const safeUrl = validateSafeTechDocsHyperlink(d.targetUrl, {
+            allowUniversalHttps: isCustomDocsCaseEntry(c),
+          });
           const engBadge = eff.pendingEngCheck ? '<span class="badge badge-eng">Pending Eng Check</span>' : '';
           return `<article class="diff-item">
             <div class="diff-head">

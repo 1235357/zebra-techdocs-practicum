@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zebra TechDocs Assistant</title>
+  <title>TechDocs &amp; Support Audit Assistant</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -12,8 +12,8 @@
       <div class="popup-brand">
         <img class="popup-icon" src="icons/icon-32.png" width="24" height="24" alt="">
         <div class="popup-brand-text">
-          <h1 class="popup-title">Zebra TechDocs Assistant</h1>
-          <p class="popup-subtitle">Instant 10-rule checks &amp; cited answers</p>
+          <h1 class="popup-title">TechDocs Audit Assistant</h1>
+          <p class="popup-subtitle">Any docs site · Zebra TechDocs pre-loaded</p>
         </div>
       </div>
       <div class="popup-scheme-track" role="group" aria-label="Color scheme">
@@ -31,7 +31,7 @@
       </div>
       <div class="popup-tab-meta">
         <span id="popup-tab-pill" class="pill">Checking tab…</span>
-        <p id="popup-tab-summary" class="popup-hero-summary">Checking the current browser tab for an official Zebra guide.</p>
+        <p id="popup-tab-summary" class="popup-hero-summary">Checking the current browser tab for a documentation or forum page.</p>
       </div>
       <p id="popup-bg-note" class="popup-note" hidden></p>
     </section>
@@ -41,7 +41,7 @@
         <h2 id="popup-lint-heading" class="popup-h2">Instant Guide Check</h2>
         <span id="popup-lint-pill" class="pill" hidden></span>
       </div>
-      <button id="btn-popup-lint" class="btn btn-primary btn-block" type="button">Check Open Zebra Guide (No Key · 10 Rules)</button>
+      <button id="btn-popup-lint" class="btn btn-primary btn-block" type="button">Check Open Docs Page (No Key · 10 Rules)</button>
       <div class="popup-quick-row">
         <button id="btn-popup-sample-lint" class="btn btn-sm" type="button">Try Sample Check (No Key)</button>
         <button id="btn-popup-audit-forum" class="btn btn-sm" type="button" hidden>Audit Forum Thread →</button>
@@ -63,7 +63,7 @@
             class="popup-input"
             type="text"
             maxlength="500"
-            placeholder="Ask a Zebra API or setup question…"
+            placeholder="Ask about this page or Zebra…"
           >
           <button id="btn-popup-ask" class="btn btn-sm" type="submit">Ask →</button>
         </div>
@@ -71,7 +71,7 @@
 
       <div class="popup-live-strip" id="popup-live-status" aria-label="Swarm Workspace Status">
         <div class="popup-live-row">
-          <span id="popup-swarm-label" class="popup-live-label">6-agent local Swarm ready · 0 keys · $0</span>
+          <span id="popup-swarm-label" class="popup-live-label">6-agent Swarm ready · Built-in Step-5 (or own API key for max speed)</span>
         </div>
         <progress id="popup-swarm-progress" class="popup-progress" max="1" value="0" hidden></progress>
         <div class="popup-swarm-actions">
@@ -87,7 +87,7 @@
     </div>
 
     <footer class="popup-footer">
-      <span class="popup-privacy">Local storage · Step-5 HTTPS relay · v1.2.0</span>
+      <span class="popup-privacy">Step-5 relay built in · Add own key in Settings for max speed · v1.2.0</span>
       <span class="popup-shortcut-inline"><kbd>Alt+Shift+Y</kbd> · <kbd>Alt+Shift+H</kbd></span>
     </footer>
   </main>

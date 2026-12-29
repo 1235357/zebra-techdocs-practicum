@@ -207,14 +207,14 @@ h1 {{
 </style></head>
 <body>
   <div>
-    <span class="badge">Independent Project · Not Official Zebra Docs</span>
-    <h1>Zebra TechDocs Assistant</h1>
-    <p class="sub">Explore 6 verified Zebra examples, offline Quick Guide Checks, and a live Knowledge Universe map.</p>
+    <span class="badge">Universal Docs Audit · Zebra Preset Built In</span>
+    <h1>TechDocs Audit Assistant</h1>
+    <p class="sub">Audit any docs or forum page with 10 offline rules, built-in Step-5 AI (or own key), and a 3D Knowledge Map.</p>
   </div>
   <div class="pills">
-    <span class="p p-ikb">6-Case Sample Study</span>
-    <span class="p p-ok">Zero AI Key Needed</span>
-    <span class="p p-terracotta">Knowledge Universe</span>
+    <span class="p p-ikb">Any Docs + Zebra</span>
+    <span class="p p-ok">10 Offline Rules</span>
+    <span class="p p-terracotta">Built-in Step-5 AI</span>
     <span class="p">Excel / CSV / PDF</span>
   </div>
 </body></html>"""
@@ -282,12 +282,12 @@ h1 {{
 </style></head>
 <body>
   <div>
-    <span class="badge">Independent Project · Not Official Zebra Docs</span>
-    <h1>Zebra TechDocs Assistant</h1>
-    <p class="sub">Start instantly with 6 verified Zebra examples and a Quick Guide Check <span class="nowrap">(Zero AI Key Needed).</span> Explore a live Knowledge Universe map and inline before/after wording diffs.</p>
+    <span class="badge">Universal Docs &amp; Forum Audit · Zebra Preset Built In</span>
+    <h1>TechDocs Audit Assistant</h1>
+    <p class="sub">Audit any public docs or forum page with 10 offline rules, built-in Step-5 AI <span class="nowrap">(or own key for max speed),</span> and an interactive 3D Knowledge Map.</p>
     <div class="pills">
-      <span class="p p-ikb">6-Case Sample Study</span>
-      <span class="p p-celadon">Quick Guide Check (No Key)</span>
+      <span class="p p-ikb">Any Docs + Zebra</span>
+      <span class="p p-celadon">10 Offline Rules ($0)</span>
       <span class="p p-terracotta">Before / After Diffs</span>
       <span class="p">Excel / CSV / PDF</span>
     </div>
@@ -298,14 +298,14 @@ h1 {{
       <span class="viz-pill">5-View Workspace</span>
     </div>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><div><b>Read Questions</b><span>Built-in 6-case study plus 10 instant writer checks</span></div></div>
-      <div class="step"><div class="step-num">2</div><div><b>Find Official Guides</b><span>Locate matching official Zebra TechDocs automatically</span></div></div>
-      <div class="step"><div class="step-num">3</div><div><b>Match Exact Versions</b><span>Hold back pages whose version labels conflict</span></div></div>
-      <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word against official TechDocs pages</span></div></div>
-      <div class="step"><div class="step-num s-fix">5</div><div><b>Write Summary</b><span>Side-by-side diff inspector, ready replies &amp; 2-page PDF brief</span></div></div>
+      <div class="step"><div class="step-num">1</div><div><b>Open Any Docs Page</b><span>Inspect any open HTTPS docs tab or built-in Zebra TechDocs presets</span></div></div>
+      <div class="step"><div class="step-num">2</div><div><b>Run 10 Offline Rules</b><span>Catch merge markers, JS crashes, dead #anchors &amp; API drift at $0</span></div></div>
+      <div class="step"><div class="step-num">3</div><div><b>Match Exact Versions</b><span>Hold back pages whose version labels conflict before answering</span></div></div>
+      <div class="step"><div class="step-num s-ok">4</div><div><b>Verify Citations</b><span>Check every quote word-for-word with an independent verifier role</span></div></div>
+      <div class="step"><div class="step-num s-fix">5</div><div><b>Export Patterns &amp; Diffs</b><span>3-column rules, side-by-side diffs, ready replies &amp; 2-page PDF brief</span></div></div>
     </div>
     <div class="quote-bar">
-      Built-in privacy: <span class="hl">Public docs &amp; posts only · AI key stays local in browser</span>
+      Built-in Step-5 AI: <span class="hl">Ready out of the box · Add your own API key in Settings for max speed</span>
     </div>
   </div>
 </body></html>"""

@@ -162,6 +162,23 @@ export const DEFAULT_LAYOUT = Object.freeze({
 const WORKSPACE_LIMIT = 250;
 const STORAGE_APPEARANCE_KEY = 'zebra_studio_appearance_v1';
 const STORAGE_HOOK_CFG_KEY = 'zebra_studio_hook_config_v1';
+const STORAGE_PENDING_CUSTOM_TAB_KEY = 'pending_active_page_snapshot_v1';
+function isAllowedSafeDocHref(u, isCustom = false) {
+  if (!u || u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+  return u.hostname === 'techdocs.zebra.com' || Boolean(isCustom);
+}
+
+function isCustomDocsCase(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  return (
+    entry.isCustomDocs === true ||
+    entry.product === 'custom-docs' ||
+    entry.reportedProduct === 'custom-docs' ||
+    entry.productSlug === 'custom-docs' ||
+    (Array.isArray(entry.evidence) && entry.evidence.some((e) => e?.product === 'custom-docs'))
+  );
+}
+
 const MAX_QUERY_PREFILL_LEN = 500;
 
 const SAMPLE_FRIENDLY_LABELS = Object.freeze({
@@ -306,6 +323,7 @@ const state = {
   },
   hookConfig: normalizeHookConfig({}),
   detectedTab: null,
+  attachedCustomDoc: null,
   universeLens: 'all',
   selectedUniverseNode: null,
   universeGraph: null,
@@ -1807,7 +1825,7 @@ export function renderUniverseNodeInspector(node) {
       if (diff.targetUrl) {
         try {
           const parsedDiff = new URL(String(diff.targetUrl));
-          if (parsedDiff.protocol === 'https:' && parsedDiff.hostname === 'techdocs.zebra.com') {
+          if (isAllowedSafeDocHref(parsedDiff, node.productSlug === 'custom-docs' || parsedDiff.hostname !== 'techdocs.zebra.com')) {
             const aDiff = makeEl('a', '', 'Open Section ↗');
             aDiff.href = parsedDiff.href;
             aDiff.target = '_blank';
@@ -1886,7 +1904,7 @@ export function renderUniverseNodeInspector(node) {
     let safeHref = null;
     try {
       const parsed = new URL(String(node.url || ''));
-      if (parsed.protocol === 'https:' && parsed.hostname === 'techdocs.zebra.com') {
+      if (isAllowedSafeDocHref(parsed, node.productSlug === 'custom-docs' || Boolean(node.isCustomDocs))) {
         safeHref = parsed.href;
       }
     } catch {}
@@ -1921,7 +1939,7 @@ function sortDecoratedCases(decorated) {
       : c._eff.effectiveDisposition === 'UNRESOLVED'
         ? 1
         : 2;
-  return [...decorated].sort((a, b) => {
+  return decorated.toSorted((a, b) => {
     switch (state.caseSort) {
       case 'unreviewed':
         return Number(a._eff.humanReviewed) - Number(b._eff.humanReviewed) || priorityRank(a) - priorityRank(b);
@@ -2156,16 +2174,39 @@ function decorateStudioIconsAndBrand() {
   }
 }
 
+function syncCustomDocsBoxVisibility() {
+  const box = $('custom-docs-context-box');
+  if (!box) return;
+  const isCustom = Boolean($('toggle-custom-docs-mode')?.checked);
+  box.hidden = !isCustom;
+  if ($('quick-triage-product')) $('quick-triage-product').disabled = isCustom;
+  const pill = $('custom-docs-attached-pill');
+  if (pill) {
+    if (state.attachedCustomDoc?.url) {
+      let host = 'Custom Page';
+      try {
+        host = new URL(state.attachedCustomDoc.url).hostname;
+      } catch {}
+      setStatusPill(pill, `Attached · ${host}`, 'ok');
+      pill.hidden = false;
+    } else {
+      pill.hidden = true;
+    }
+  }
+}
+
 function populateQuickTriageFormControls() {
   const prodSel = $('quick-triage-product');
   if (prodSel) {
     clearChildren(prodSel);
     for (const prod of ALLOWED_PRODUCTS) {
-      const opt = makeEl('option', '', HUMAN_PRODUCT_LABELS[prod] || prod);
+      const opt = makeEl('option', '', `Zebra · ${HUMAN_PRODUCT_LABELS[prod] || prod}`);
       opt.value = prod;
       prodSel.appendChild(opt);
     }
   }
+  $('toggle-custom-docs-mode')?.addEventListener('change', syncCustomDocsBoxVisibility);
+  syncCustomDocsBoxVisibility();
 
   const samplesWrap = $('quick-triage-samples');
   if (samplesWrap) {
@@ -2201,7 +2242,11 @@ function renderActiveTabContext(info) {
   const detectBtn = $('btn-detect-open-tab');
   if (!bar || !pill || !summary || !cta) return;
 
-  const kind = state.detectedTab.kind || 'OTHER';
+  const effectiveInfo =
+    state.detectedTab.kind === 'OTHER' && state.detectedTab.customActiveTab
+      ? state.detectedTab.customActiveTab
+      : state.detectedTab;
+  const kind = effectiveInfo.kind || 'OTHER';
   bar.dataset.tabKind = kind;
 
   if (kind === 'FORUM_TOPIC') {
@@ -2243,15 +2288,28 @@ function renderActiveTabContext(info) {
       detectBtn.textContent = 'Refresh Tab';
       detectBtn.hidden = false;
     }
+  } else if (kind === 'CUSTOM_WEB_PAGE') {
+    const host = effectiveInfo.hostname || effectiveInfo.edition || 'Open Page';
+    pill.hidden = false;
+    setStatusPill(pill, `Open Docs · ${host}`, 'ok');
+    summary.textContent = sanitizeVisibleDisplayText(
+      effectiveInfo.title ? `${effectiveInfo.title} (${host})` : effectiveInfo.url || host
+    );
+    cta.textContent = 'Check / Attach Page →';
+    cta.hidden = false;
+    if (detectBtn) {
+      detectBtn.textContent = 'Refresh Tab';
+      detectBtn.hidden = false;
+    }
   } else if (kind === 'PERMISSION_NEEDED') {
     pill.hidden = true;
-    summary.textContent = 'Have a Zebra page open?';
+    summary.textContent = 'Have a documentation or forum tab open?';
     cta.textContent = 'Connect Active Tab';
     cta.hidden = false;
     if (detectBtn) detectBtn.hidden = true;
   } else {
     pill.hidden = true;
-    summary.textContent = 'Have a Zebra page open?';
+    summary.textContent = 'Have a documentation or forum tab open?';
     cta.hidden = true;
     if (detectBtn) {
       detectBtn.textContent = 'Connect Active Tab';
@@ -2425,7 +2483,7 @@ export function renderSingleAnswerCardDom(
       let safeHref = null;
       try {
         const u = new URL(String(row.targetUrl));
-        if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') safeHref = u.href;
+        if (isAllowedSafeDocHref(u, row.isCustomDocs || isCustomDocsCase(rawEntry))) safeHref = u.href;
       } catch {}
       if (safeHref) {
         const a = makeEl('a', 'btn btn-sm', row.targetSection ? `Guide: ${sanitizeVisibleDisplayText(row.targetSection)} ↗` : 'Open Official Guide ↗', doc);
@@ -3716,26 +3774,31 @@ async function runInstantLintOnOpenTab() {
   if (card) card.hidden = false;
   if (pill) setStatusPill(pill, 'Checking tab…', 'neutral');
   try {
-    const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
-    if (!granted) {
-      if (pill) setStatusPill(pill, 'Access Needed', 'warn');
-      if (meta) {
-        meta.textContent = 'Allow techdocs.zebra.com access in Chrome to scan open tabs automatically — or switch to "Paste URL / HTML / Text" above to run the 10 local checks right now.';
-        meta.hidden = false;
+    let captured = null;
+    try {
+      captured = await sendBackgroundMessage('CAPTURE_ACTIVE_HTTPS_TAB', {});
+    } catch {
+      const granted = await requestOriginsFromGesture(['https://techdocs.zebra.com/*']);
+      if (!granted) {
+        if (pill) setStatusPill(pill, 'Access Needed', 'warn');
+        if (meta) {
+          meta.textContent = 'Open any HTTPS docs tab and click the toolbar icon, or switch to "Paste URL / HTML" above to run all 10 offline checks immediately.';
+          meta.hidden = false;
+        }
+        if (list) {
+          clearChildren(list);
+          list.appendChild(makeEl('div', 'alert-box alert-warn', 'Click "Paste URL / HTML" or try a 1-click sample to run all 10 offline checks right now.'));
+        }
+        return null;
       }
-      if (list) {
-        clearChildren(list);
-        list.appendChild(makeEl('div', 'alert-box alert-warn', 'Site access for techdocs.zebra.com was not granted yet. Click "Paste URL / HTML / Text" or try a built-in Sample Check to run all 10 offline checks immediately.'));
-      }
-      return null;
+      captured = await sendBackgroundMessage('CAPTURE_TECHDOCS_TAB_FOR_LINT', {});
     }
-    const captured = await sendBackgroundMessage('CAPTURE_TECHDOCS_TAB_FOR_LINT', {});
     const extracted = extractLintInputFromHtml(captured.html, captured.url, { doc: getInertParserDoc() });
     const result = lintOfficialGuideText(extracted);
-    return renderInstantLintResult(result, extracted.title || captured.title || 'Open TechDocs Tab');
+    return renderInstantLintResult(result, extracted.title || captured.title || 'Open Docs Tab');
   } catch (err) {
-    if (pill) setStatusPill(pill, 'No TechDocs Tab', 'warn');
-    const msg = err?.message || 'Open a https://techdocs.zebra.com/ guide tab first, or switch to "Paste URL / HTML / Text" to check pasted guide content offline.';
+    if (pill) setStatusPill(pill, 'No Docs Tab', 'warn');
+    const msg = err?.message || 'Open any https:// documentation tab first, or switch to "Paste URL / HTML" to check pasted content offline.';
     if (meta) {
       meta.textContent = msg;
       meta.hidden = false;
@@ -4132,6 +4195,53 @@ export function renderExecutiveBriefDom(
     strip.appendChild(btn);
   }
   summaryEl.appendChild(strip);
+
+  // Visual-first proportional SVG Outcome Distribution Bar (no walls of prose!)
+  if (totalCases > 0 && typeof doc.createElementNS === 'function') {
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const mkDocSvg = (tag, attrs = {}) => {
+      const node = doc.createElementNS(svgNs, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+      return node;
+    };
+    const barWrap = makeEl('div', 'exec-outcome-bar-wrap', null, doc);
+    const barSvg = mkDocSvg('svg', {
+      viewBox: '0 0 400 12',
+      preserveAspectRatio: 'none',
+      class: 'exec-outcome-bar-svg',
+      role: 'img',
+      'aria-label': `Outcome balance across ${totalCases} cases: ${fixCount} suggested doc fixes, ${clearCount} already clear, ${infoCount} needs context${timedOutCount ? `, ${timedOutCount} timed out` : ''}`,
+    });
+    barSvg.appendChild(mkDocSvg('rect', { x: 0, y: 0, width: 400, height: 12, rx: 4, fill: 'var(--line-subtle)' }));
+    const segments = [
+      { count: fixCount, fill: 'var(--status-danger)', cls: 'is-fix', label: `Doc fixes (${fixCount})` },
+      { count: clearCount, fill: 'var(--status-ok)', cls: 'is-ok', label: `Already clear (${clearCount})` },
+      { count: infoCount, fill: 'var(--status-warn)', cls: 'is-info', label: `Needs info (${infoCount})` },
+      { count: timedOutCount, fill: 'var(--brand)', cls: 'is-timeout', label: `Timed out (${timedOutCount})` },
+    ].filter((s) => s.count > 0);
+    let cursorX = 0;
+    for (const seg of segments) {
+      const segW = Math.max(8, Math.round((seg.count / totalCases) * 400));
+      const clampedW = Math.min(segW, Math.max(0, 400 - cursorX));
+      if (clampedW > 0) {
+        barSvg.appendChild(mkDocSvg('rect', { x: cursorX, y: 0, width: clampedW, height: 12, rx: 2, fill: seg.fill }));
+        cursorX += clampedW + 2;
+      }
+    }
+    barWrap.appendChild(barSvg);
+    const legend = makeEl('div', 'exec-outcome-legend', null, doc);
+    for (const seg of segments) {
+      const item = makeEl('span', 'exec-outcome-legend-item', null, doc);
+      item.appendChild(makeEl('span', `exec-outcome-dot ${seg.cls}`, null, doc));
+      item.appendChild(doc.createTextNode(seg.label));
+      legend.appendChild(item);
+    }
+    barWrap.appendChild(legend);
+    summaryEl.appendChild(barWrap);
+  }
+
   return vm;
 }
 
@@ -4220,16 +4330,48 @@ export function renderPatternsAndExports(run) {
       head.appendChild(headBadges);
       card.appendChild(head);
 
-      const body = makeEl('div', 'kapa-gap-body');
-      const colFinding = makeEl('div', '');
-      colFinding.appendChild(makeEl('span', 'kapa-gap-label', 'Finding'));
+      const mkArrow = () => {
+        const a = makeSvgEl('svg', {
+          class: 'pt-arrow',
+          viewBox: '0 0 24 16',
+          width: 18,
+          height: 12,
+          'aria-hidden': 'true',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': '1.75',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+        });
+        a.appendChild(makeSvgEl('path', { d: 'M2 8h18M15 3l5 5-5 5' }));
+        return a;
+      };
+
+      const body = makeEl('div', 'pattern-tradeoff-strip');
+      const colFinding = makeEl('div', 'pt-col is-trap');
+      colFinding.appendChild(makeEl('span', 'kapa-gap-label', '1 · What breaks & scope'));
       colFinding.appendChild(makeEl('div', '', sanitizeVisibleDisplayText(hp.scopeLabel || hp.statusLabel)));
       body.appendChild(colFinding);
+      body.appendChild(mkArrow());
 
-      const colRec = makeEl('div', '');
-      colRec.appendChild(makeEl('span', 'kapa-gap-label', 'Recommendation'));
+      const colRec = makeEl('div', 'pt-col is-fix');
+      colRec.appendChild(makeEl('span', 'kapa-gap-label', '2 · Reusable writer / CI rule'));
       colRec.appendChild(makeEl('div', '', sanitizeVisibleDisplayText(hp.recommendation)));
       body.appendChild(colRec);
+      body.appendChild(mkArrow());
+
+      const colBoundary = makeEl('div', 'pt-col is-boundary');
+      colBoundary.appendChild(makeEl('span', 'kapa-gap-label', '3 · Verification & cases'));
+      colBoundary.appendChild(
+        makeEl(
+          'div',
+          '',
+          p.patternScope === 'NO_PATTERN_ESTABLISHED'
+            ? 'Single page check; verify before generalizing.'
+            : `${hp.caseCount} cited thread${hp.caseCount === 1 ? '' : 's'} · verify wording once in docs.`
+        )
+      );
+      body.appendChild(colBoundary);
       card.appendChild(body);
 
       const chipRow = makeEl('div', 'btn-row');
@@ -4324,7 +4466,7 @@ export function renderPatternsAndExports(run) {
         let safeUrl = null;
         try {
           const u = new URL(rawUrl);
-          if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') safeUrl = u.href;
+          if (isAllowedSafeDocHref(u, (run?.caseLedger || []).some(isCustomDocsCase))) safeUrl = u.href;
         } catch {}
         if (safeUrl) {
           const a = makeEl('a', '', 'TechDocs ↗');
@@ -4413,7 +4555,7 @@ function openQuoteInspectorModal(caseEntry, citation) {
   let safeEvHref = null;
   try {
     const u = new URL(String(ev?.url || ''));
-    if (u.protocol === 'https:' && u.hostname === 'techdocs.zebra.com') safeEvHref = u.href;
+    if (isAllowedSafeDocHref(u, isCustomDocsCase(caseEntry) || ev?.product === 'custom-docs')) safeEvHref = u.href;
   } catch {}
   if (link) {
     if (safeEvHref) {
@@ -6306,8 +6448,9 @@ async function loadZeroUrlScoutAction() {
 
 async function handleActiveTabCtaClick() {
   if (state.activeRun?.status === 'RUNNING') return;
-  const info = state.detectedTab;
-  if (!info) return;
+  const rawInfo = state.detectedTab;
+  if (!rawInfo) return;
+  const info = rawInfo.kind === 'OTHER' && rawInfo.customActiveTab ? rawInfo.customActiveTab : rawInfo;
 
   try {
     if (info.kind === 'PERMISSION_NEEDED') {
@@ -6341,6 +6484,33 @@ async function handleActiveTabCtaClick() {
       const merged = [...new Set([...existing, ...discovered])];
       $('input-forum-urls').value = merged.join('\n');
       setWorkbenchFeedback(`Found ${discovered.length} forum question link(s) from your open tab (${merged.length} queued).`, 'ok');
+      return;
+    }
+
+    if (info.kind === 'CUSTOM_WEB_PAGE') {
+      const captured = await sendBackgroundMessage(
+        'CAPTURE_ACTIVE_HTTPS_TAB',
+        Number.isInteger(info.tabId) ? { tabId: info.tabId } : {}
+      );
+      state.attachedCustomDoc = {
+        url: captured.url,
+        title: captured.title || info.title || info.hostname || 'Open Docs Page',
+        html: captured.html,
+      };
+      if ($('toggle-custom-docs-mode')) $('toggle-custom-docs-mode').checked = true;
+      if ($('custom-docs-url')) $('custom-docs-url').value = captured.url;
+      if ($('custom-docs-text')) $('custom-docs-text').value = captured.html.slice(0, 60000);
+      if ($('quick-triage-version') && info.hostname) $('quick-triage-version').value = info.hostname;
+      syncCustomDocsBoxVisibility();
+      const extracted = extractLintInputFromHtml(captured.html, captured.url, { doc: getInertParserDoc() });
+      const lintRes = lintOfficialGuideText(extracted);
+      renderInstantLintResult(lintRes, extracted.title || captured.title || 'Open Docs Tab');
+      setWorkbenchMode('single');
+      navigateToView('console');
+      setWorkbenchFeedback(
+        `Attached ${captured.url} (${lintRes.findings.length} instant lint item${lintRes.findings.length === 1 ? '' : 's'}). Ask any question below or switch to Instant Guide Check.`,
+        'ok'
+      );
       return;
     }
 
@@ -6456,14 +6626,60 @@ async function handleRunQuickTriageClick() {
     ? (rawTitle && rawTitle === state.lastLoadedSampleTitle ? rawTitle : '')
     : rawTitle;
 
+  const isCustomDocs = Boolean($('toggle-custom-docs-mode')?.checked);
+  const selectedProduct = isCustomDocs
+    ? 'custom-docs'
+    : $('quick-triage-product')?.value || ALLOWED_PRODUCTS[0];
+  let customSnapshots = [];
+  let customDocUrl = '';
+  let customSiteLabel = '';
+
+  if (isCustomDocs) {
+    const pastedUrl = String($('custom-docs-url')?.value || '').trim();
+    const pastedRaw = String($('custom-docs-text')?.value || '').trim();
+    const attached = state.attachedCustomDoc;
+    const effectiveUrl = pastedUrl || attached?.url || '';
+    const effectiveRaw =
+      attached?.html && (!pastedRaw || (attached.url === effectiveUrl && pastedRaw.length <= attached.html.length))
+        ? attached.html
+        : pastedRaw;
+    if (!effectiveUrl || !/^https:\/\//i.test(effectiveUrl)) {
+      setFieldInvalid('quick-triage-question', 'err-quick-triage', 'Attach an open https:// tab or enter an https:// documentation URL above.');
+      $('custom-docs-url')?.focus?.();
+      return;
+    }
+    if (!effectiveRaw) {
+      setFieldInvalid('quick-triage-question', 'err-quick-triage', 'Click Capture Open Tab or paste the documentation page text/HTML above.');
+      $('custom-docs-text')?.focus?.();
+      return;
+    }
+    try {
+      customSiteLabel = new URL(effectiveUrl).hostname;
+    } catch {
+      customSiteLabel = 'custom-docs';
+    }
+    customDocUrl = effectiveUrl;
+    const looksLikeHtml = /<[a-z][\s\S]*>/i.test(effectiveRaw);
+    const wrappedHtml = looksLikeHtml
+      ? effectiveRaw
+      : `<!doctype html><html><head><title>${customSiteLabel}</title></head><body><main><p>${effectiveRaw
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replace(/\r?\n\r?\n+/g, '</p><p>')}</p></main></body></html>`;
+    customSnapshots = [{ url: effectiveUrl, html: wrappedHtml }];
+  }
+
   let normalized;
   try {
     normalized = normalizeAdHocQuestions([
       {
-        product: $('quick-triage-product')?.value || ALLOWED_PRODUCTS[0],
-        version: $('quick-triage-version')?.value || '',
+        product: selectedProduct,
+        version: $('quick-triage-version')?.value || (isCustomDocs ? customSiteLabel : ''),
         title: safeTitle,
         question: $('quick-triage-question')?.value || '',
+        customDocUrl,
+        customSiteLabel,
       },
     ]);
   } catch (err) {
@@ -6480,10 +6696,10 @@ async function handleRunQuickTriageClick() {
     });
     if (!ready) return;
 
-    const granted = await requestOriginsFromGesture([
-      'https://techdocs.zebra.com/*',
-      ready.cfg.originPattern,
-    ]);
+    const neededOrigins = isCustomDocs
+      ? [ready.cfg.originPattern].filter(Boolean)
+      : ['https://techdocs.zebra.com/*', ready.cfg.originPattern].filter(Boolean);
+    const granted = neededOrigins.length ? await requestOriginsFromGesture(neededOrigins) : true;
     if (!granted) {
       setWorkbenchFeedback('Required site access was declined.', 'warn');
       return;
@@ -6500,13 +6716,16 @@ async function handleRunQuickTriageClick() {
     if ($('btn-launch-run')) $('btn-launch-run').disabled = true;
     if ($('btn-active-tab-cta')) $('btn-active-tab-cta').disabled = true;
     if ($('btn-run-quick-triage')) $('btn-run-quick-triage').disabled = true;
+    const startMsg = isCustomDocs
+      ? `Analyzing ${customSiteLabel || 'your attached docs page'} and drafting a cited answer…`
+      : 'Searching official Zebra TechDocs and drafting a verified answer…';
     resetLiveProgressForStart(
       $('human-stepper'),
       $('live-progress-sentence'),
       $('single-answer-card'),
-      'Searching official Zebra TechDocs and drafting a verified answer…'
+      startMsg
     );
-    setWorkbenchFeedback('Searching official Zebra TechDocs and drafting a verified answer…', 'ok');
+    setWorkbenchFeedback(startMsg, 'ok');
     if ($('run-status-pill')) {
       setStatusPill($('run-status-pill'), 'Live Run · Starting…', 'info');
       $('run-status-pill').hidden = false;
@@ -6532,14 +6751,14 @@ async function handleRunQuickTriageClick() {
         forumUrls: [],
         officialUrls: [],
         adHocQuestions: normalized,
-        snapshotInputs: { forumSnapshots: [] },
+        snapshotInputs: { forumSnapshots: [], officialSnapshots: customSnapshots },
         budget: {
           maxCases: 1,
           maxGateIterations: Math.max(1, Number($('input-max-iter')?.value) || 1),
           maxModelCalls: 30,
         },
         allowRepeatRuns: true,
-        autoScoutTechDocs: true,
+        autoScoutTechDocs: !isCustomDocs,
         hookConfig: state.hookConfig,
       });
       await applyRunToUi(finished);
@@ -7012,6 +7231,42 @@ function synthesizeLinkedRunFromSwarmSnapshot(snapshot, linkedRunId) {
     setWorkbenchMode('single');
     $('quick-triage-question').value = prefillQ;
   }
+  if (searchParams.get('customTab') === '1') {
+    const storageArea = globalThis.chrome?.storage?.session || globalThis.chrome?.storage?.local;
+    if (storageArea?.get) {
+      storageArea.get(STORAGE_PENDING_CUSTOM_TAB_KEY, (res) => {
+        const snap = res?.[STORAGE_PENDING_CUSTOM_TAB_KEY];
+        if (snap && snap.url && snap.html) {
+          state.attachedCustomDoc = { url: snap.url, title: snap.title || snap.url, html: snap.html };
+          if ($('toggle-custom-docs-mode')) $('toggle-custom-docs-mode').checked = true;
+          if ($('custom-docs-url')) $('custom-docs-url').value = snap.url;
+          if ($('custom-docs-text')) $('custom-docs-text').value = String(snap.html).slice(0, 60000);
+          try {
+            if ($('quick-triage-version')) $('quick-triage-version').value = new URL(snap.url).hostname;
+          } catch {}
+          setWorkbenchMode('single');
+          syncCustomDocsBoxVisibility();
+          storageArea.remove?.(STORAGE_PENDING_CUSTOM_TAB_KEY);
+        }
+      });
+    }
+  }
+  $('btn-capture-custom-tab')?.addEventListener('click', async () => {
+    try {
+      const captured = await sendBackgroundMessage('CAPTURE_ACTIVE_HTTPS_TAB', {});
+      state.attachedCustomDoc = { url: captured.url, title: captured.title || captured.url, html: captured.html };
+      if ($('custom-docs-url')) $('custom-docs-url').value = captured.url;
+      if ($('custom-docs-text')) $('custom-docs-text').value = String(captured.html || '').slice(0, 60000);
+      try {
+        if ($('quick-triage-version')) $('quick-triage-version').value = new URL(captured.url).hostname;
+      } catch {}
+      syncCustomDocsBoxVisibility();
+      setWorkbenchFeedback(`Captured active tab: ${captured.url}`, 'ok');
+    } catch (err) {
+      setWorkbenchFeedback(err?.message || 'Click the toolbar icon on an open HTTPS docs tab, or paste HTML/Markdown below.', 'warn');
+    }
+  });
+
   if (searchParams.get('paste') === '1') {
     setWorkbenchMode('lint');
     if ($('instant-lint-card')) $('instant-lint-card').hidden = false;

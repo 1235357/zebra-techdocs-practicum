@@ -17,7 +17,19 @@ import {
   validateProviderConfig,
 } from '../extension/llm-provider.mjs';
 import { selectIntentSections } from '../extension/intent-section-selection.mjs';
-import { captureOfficialDocument } from '../extension/official-document-intake.mjs';
+import {
+  admitOrQuarantineOfficialHtml,
+  captureOfficialDocument,
+  captureUniversalDocumentWithMeta,
+  officialLocator,
+} from '../extension/official-document-intake.mjs';
+import {
+  UNIVERSAL_PRODUCT_SLUG,
+  buildAdHocAuthorRecords,
+  buildHarnessCaseBatch,
+  normalizeAdHocQuestions,
+  verifyProposedRevisionDraft,
+} from '../extension/domain-skills.mjs';
 import { buildKnowledgeUniverseGraph, computeHumanStepStates } from '../extension/universe-model.mjs';
 import { buildExecutiveBriefViewModel } from '../extension/harness-exporter.mjs';
 import {
@@ -933,4 +945,111 @@ test('captureOfficialDocument extracts <tr> parameter tables with <br> spaces an
     ksSample.facts.includes('keystroke_action_char') && ksSample.facts.includes('KEYSTROKE'),
     `Expected smart verbatim window to include keystroke_action_char tail of long Java example, got: ${ksSample.facts.slice(0, 200)}`
   );
+});
+
+test('Universal non-Zebra docs intake & custom-docs Swarm batch work cleanly while preserving strict Zebra officialLocator', async () => {
+  const doc = createMinimalDomDocument();
+  const mdnUrl = 'https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch';
+  // Strict Zebra officialLocator must remain unchanged for Zebra safety guarantees
+  assert.throws(() => officialLocator(mdnUrl), /Exact edition-bound official TechDocs source required/);
+
+  const mdnHtml = `<!doctype html><html><head><title>Using the Fetch API - Web APIs | MDN</title></head><body>
+    <main>
+      <h1>Using the Fetch API</h1>
+      <h2 id="checking-that-the-fetch-was-successful">Checking that the fetch was successful</h2>
+      <p>A fetch() promise only rejects when the request fails due to a network error. It does not reject on HTTP 404 or 500 responses; check response.ok instead.</p>
+      <pre>const response = await fetch(url);
+if (!response.ok) {
+  throw new Error(\`Response status: \${response.status}\`);
+}</pre>
+    </main>
+  </body></html>`;
+
+  const captured = captureUniversalDocumentWithMeta(mdnHtml, mdnUrl, doc);
+  assert.equal(captured.body.product, UNIVERSAL_PRODUCT_SLUG);
+  assert.equal(captured.body.domain, 'developer.mozilla.org');
+  assert.ok(captured.body.blocks.some((b) => b.text.includes('response.ok')));
+
+  const admitted = await admitOrQuarantineOfficialHtml({
+    html: mdnHtml,
+    url: mdnUrl,
+    doc,
+    allowUniversalHttps: true,
+  });
+  assert.equal(admitted.admitted, true);
+  assert.equal(admitted.isUniversalCustomDoc, true);
+  assert.equal(admitted.state, 'UNIVERSAL_PUBLIC_DOC_ADMITTED');
+
+  const normalized = normalizeAdHocQuestions([
+    {
+      product: UNIVERSAL_PRODUCT_SLUG,
+      version: 'developer.mozilla.org',
+      question: 'Does fetch() reject on HTTP 404 responses, or do I need to check response.ok?',
+      customDocUrl: mdnUrl,
+      customSiteLabel: 'developer.mozilla.org',
+    },
+  ]);
+  const authors = await buildAdHocAuthorRecords(normalized);
+  const built = await buildHarnessCaseBatch(
+    authors,
+    [],
+    [admitted.receipt],
+    { ready: [], conflicts: [] },
+    { productScope: [UNIVERSAL_PRODUCT_SLUG], maxCases: 1 }
+  );
+  assert.equal(built.batch.length, 1, 'Universal custom-docs question must route into grounded batch case');
+  assert.equal(built.batch[0].hasExactEditionEvidence, true);
+  assert.ok(
+    built.batch[0].evidence.some((e) => e.url.startsWith(mdnUrl) && e.facts.includes('response.ok')),
+    'Grounded evidence excerpt must come verbatim from the universal non-Zebra page'
+  );
+
+  // Downstream Before -> After revision draft verification works for admitted universal hosts and still blocks untrusted hosts
+  const docsByDigest = new Map([[admitted.receipt.digest, admitted.receipt]]);
+  const universalCase = {
+    id: built.batch[0].id,
+    product: UNIVERSAL_PRODUCT_SLUG,
+    reportedProduct: UNIVERSAL_PRODUCT_SLUG,
+    finalDisposition: 'DOCUMENTATION_REVIEW_CANDIDATE',
+    hasExactEditionEvidence: true,
+    evidence: built.batch[0].evidence,
+  };
+  const validUniversalDraft = verifyProposedRevisionDraft(
+    universalCase,
+    {
+      caseId: universalCase.id,
+      targetUrl: `${mdnUrl}#checking-that-the-fetch-was-successful`,
+      sectionHeading: 'Checking that the fetch was successful',
+      originalExcerpt: 'A fetch() promise only rejects when the request fails due to a network error. It does not reject on HTTP 404 or 500 responses; check response.ok instead.',
+      proposedWording: 'A fetch() promise only rejects on network errors. It resolves on HTTP 404 or 500 responses, so always verify response.ok before parsing the body.',
+      editType: 'CLARIFY_BEHAVIOR',
+      engineeringVerificationQuestion: 'Confirm whether fetch() behavior across current browsers matches the documented response.ok check.',
+      rationale: 'Make the non-rejection behavior on HTTP error status codes immediately explicit.',
+    },
+    docsByDigest
+  );
+  assert.equal(validUniversalDraft.valid, true, `Universal revision draft should pass: ${validUniversalDraft.reason}`);
+
+  const blockedHostDraft = verifyProposedRevisionDraft(
+    universalCase,
+    {
+      caseId: universalCase.id,
+      targetUrl: 'https://evil.example.com/spoof',
+      sectionHeading: 'Spoof',
+      originalExcerpt: 'A fetch() promise only rejects when the request fails due to a network error. It does not reject on HTTP 404 or 500 responses; check response.ok instead.',
+      proposedWording: 'Spoofed wording',
+      editType: 'CLARIFY_BEHAVIOR',
+      rationale: 'Should be blocked.',
+    },
+    docsByDigest
+  );
+  assert.equal(blockedHostDraft.valid, false);
+  assert.equal(blockedHostDraft.reason, 'UNSAFE_OR_NON_TECHDOCS_TARGET_URL');
+
+  // Explicit BYOK max-speed tip present in both harness.html and popup.html
+  const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
+  const popupHtml = await fs.readFile(path.join(extDir, 'popup.html'), 'utf8');
+  assert.ok(harnessHtml.includes('id="custom-docs-context-box"'), 'harness.html must expose custom-docs context UI');
+  assert.ok(/own.*key/i.test(harnessHtml) && /max speed|highest speed/i.test(harnessHtml));
+  assert.ok(/own key/i.test(popupHtml) && /max speed/i.test(popupHtml));
 });

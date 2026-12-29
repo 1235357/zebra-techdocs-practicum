@@ -291,7 +291,7 @@ test('v1.2.0 Zero-Key First UX: popup CTA, first-class Instant Guide Check mode 
   const popupHtml = await fs.readFile(path.join(extDir, 'popup.html'), 'utf8');
   const harnessHtml = await fs.readFile(path.join(extDir, 'harness.html'), 'utf8');
 
-  assert.ok(popupHtml.includes('Check Open Zebra Guide (No Key · 10 Rules)'));
+  assert.ok(popupHtml.includes('Check Open Docs Page (No Key · 10 Rules)'));
   assert.ok(popupHtml.includes('Step-5 AI Ready · 10 Offline Rules'));
   assert.ok(popupHtml.includes('Open Swarm &amp; Map →'));
   assert.ok(popupHtml.includes('Side Panel'));
@@ -882,7 +882,7 @@ test('v1.2.0 Mention Replay Graph routes skip-column horizontal edges around int
 
   // Verify F-120-05 shortened Ask-1-Question placeholder in popup.html
   const popupHtml = await fs.readFile(path.join(extDir, 'popup.html'), 'utf8');
-  assert.ok(popupHtml.includes('placeholder="Ask a Zebra API or setup question…"'), 'popup.html must use unclipped placeholder');
+  assert.ok(popupHtml.includes('placeholder="Ask about this page or Zebra…"'), 'popup.html must use unclipped placeholder');
 
   ctrl.dispose();
 });

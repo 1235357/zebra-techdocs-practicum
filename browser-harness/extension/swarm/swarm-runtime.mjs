@@ -4433,7 +4433,8 @@ export function createSwarmRuntime({
       } = swarmCtx.runInputs;
 
       const snapshotOfficialUrls = new Set();
-      if (activeOfficialStore && activeDoc) {
+      ds.universalDocs = [];
+      if (activeDoc) {
         for (const snap of snapshotInputs?.officialSnapshots || []) {
           try {
             const snapUrl = String(snap.url || '').split('#')[0];
@@ -4443,8 +4444,12 @@ export function createSwarmRuntime({
               doc: activeDoc,
               auditStore: activeAuditStore,
               officialStore: activeOfficialStore,
+              allowUniversalHttps: true,
             });
             snapshotOfficialUrls.add(snapUrl.replace(/\/$/, '').toLowerCase());
+            if (intake?.admitted && intake?.isUniversalCustomDoc && intake?.receipt) {
+              ds.universalDocs.push(intake.receipt);
+            }
             if (intake?.admitted && typeof snap.html === 'string' && snap.html.length > 0) {
               ds.rawHtmlByUrl.set(String(intake.url || snapUrl).split('#')[0], snap.html);
             } else if (intake && intake.admitted === false) {
@@ -4467,7 +4472,8 @@ export function createSwarmRuntime({
             );
           }
         }
-        for (const rawUrl of officialUrls) {
+        if (activeOfficialStore) {
+          for (const rawUrl of officialUrls) {
           if (signal?.aborted) break;
           try {
             const loc = safeStripFragmentForOfficialLocator(rawUrl);
@@ -4503,6 +4509,7 @@ export function createSwarmRuntime({
               { channel: 'intake' }
             );
           }
+        }
         }
       }
 
@@ -4643,16 +4650,22 @@ export function createSwarmRuntime({
         });
       }
 
+      const zebraAuthorsForScout = candidateAuthors.filter(
+        a =>
+          a?.productSlug !== 'custom-docs' &&
+          a?.product !== 'custom-docs' &&
+          a?.adHocProduct !== 'custom-docs'
+      );
       if (
         autoScoutTechDocs &&
         activeOfficialStore &&
         activeAuditStore &&
         activeDoc &&
-        candidateAuthors.length > 0
+        zebraAuthorsForScout.length > 0
       ) {
         try {
           const scoutRes = await scoutOfficialDocsForForumAuthors({
-            authors: candidateAuthors,
+            authors: zebraAuthorsForScout,
             productScope,
             officialStore: activeOfficialStore,
             auditStore: activeAuditStore,
@@ -4697,11 +4710,15 @@ export function createSwarmRuntime({
         activeAuditStore ? activeAuditStore.read() : { ready: [], conflicts: [] },
         activeSourceStore ? activeSourceStore.read() : { ready: [] },
       ]);
-      ds.officialDocsByDigest = new Map((officialState.ready || []).map(d => [d.digest, d]));
+      const combinedOfficialDocs = [
+        ...(officialState.ready || []),
+        ...(ds.universalDocs || []),
+      ];
+      ds.officialDocsByDigest = new Map(combinedOfficialDocs.map(d => [d.digest, d]));
       const built = await buildHarnessCaseBatch(
         candidateAuthors,
         contractState.ready || [],
-        officialState.ready || [],
+        combinedOfficialDocs,
         auditState,
         { productScope, maxCases }
       );

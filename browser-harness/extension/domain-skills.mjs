@@ -195,6 +195,12 @@ export const ALLOWED_PRODUCTS = Object.freeze([
   'ehs',
 ]);
 
+export const UNIVERSAL_PRODUCT_SLUG = 'custom-docs';
+export const ADHOC_SUPPORTED_PRODUCTS = Object.freeze([
+  ...ALLOWED_PRODUCTS,
+  UNIVERSAL_PRODUCT_SLUG,
+]);
+
 export const ADHOC_URN_PREFIX = 'urn:zebra-adhoc:';
 
 export const ADHOC_PRODUCT_LABELS = Object.freeze({
@@ -204,6 +210,11 @@ export const ADHOC_PRODUCT_LABELS = Object.freeze({
   'emdk-for-xamarin': 'EMDK for Xamarin / MAUI',
   'stagenow': 'StageNow',
   'ehs': 'Enterprise Home Screen (EHS)',
+});
+
+export const UNIVERSAL_PRODUCT_LABELS = Object.freeze({
+  ...ADHOC_PRODUCT_LABELS,
+  'custom-docs': 'Custom Docs / Open Web Page',
 });
 
 export const SLUG_TO_CANONICAL_PRODUCT = Object.freeze({
@@ -295,10 +306,12 @@ export function normalizeAdHocQuestions(rawList = []) {
   }
   return rawList.map((item, idx) => {
     const product = String(item?.product ?? '').trim().toLowerCase();
-    if (!ALLOWED_PRODUCTS.includes(product)) {
+    if (!ADHOC_SUPPORTED_PRODUCTS.includes(product)) {
       throw new Error(`Unsupported EMC product in ad-hoc question: ${product || '(empty)'}`);
     }
-    const version = normalizeAdHocVersion(item?.version ?? '');
+    const version = product === UNIVERSAL_PRODUCT_SLUG
+      ? String(item?.version ?? '').trim().slice(0, 64)
+      : normalizeAdHocVersion(item?.version ?? '');
     const question = String(item?.question ?? '').trim();
     if (!question) {
       throw new Error('Ad-hoc question text is required.');
@@ -324,7 +337,14 @@ export function normalizeAdHocQuestions(rawList = []) {
     } else {
       id = `ADHOC-${idx + 1}-${fnv1a32Hex(`${product}|${version}|${question}`)}`;
     }
-    return { id, title, question, product, version };
+    const out = { id, title, question, product, version };
+    if (typeof item?.customDocUrl === 'string' && item.customDocUrl.trim()) {
+      out.customDocUrl = item.customDocUrl.trim().slice(0, 1200);
+    }
+    if (typeof item?.customSiteLabel === 'string' && item.customSiteLabel.trim()) {
+      out.customSiteLabel = item.customSiteLabel.trim().slice(0, 120);
+    }
+    return out;
   });
 }
 
@@ -536,12 +556,19 @@ export async function buildAdHocAuthorRecords(
     }
 
     const sourceUrl = `${ADHOC_URN_PREFIX}${item.id}`;
-    const canonicalProduct = SLUG_TO_CANONICAL_PRODUCT[item.product];
+    const canonicalProduct =
+      item.product === UNIVERSAL_PRODUCT_SLUG
+        ? (item.customSiteLabel || 'custom docs').toLowerCase()
+        : SLUG_TO_CANONICAL_PRODUCT[item.product];
     let versionMentions = [];
     let versionStatus = 'VERSION_OMITTED_UNVERIFIED';
     let versionInferredUnverified = true;
 
-    if (item.version !== '') {
+    if (item.product === UNIVERSAL_PRODUCT_SLUG) {
+      versionMentions = [{ product: canonicalProduct, version: item.version || 'live' }];
+      versionStatus = 'EXPLICIT_ADHOC_VERSION_PROVIDED';
+      versionInferredUnverified = false;
+    } else if (item.version !== '') {
       versionMentions = [{ product: canonicalProduct, version: item.version }];
       versionStatus = 'EXPLICIT_ADHOC_VERSION_PROVIDED';
       versionInferredUnverified = false;
@@ -1349,10 +1376,21 @@ export async function buildHarnessCaseBatch(
       .map(a => a.url)
   );
 
-  // Enforce HC-14: only version-agreed, conflict-free OfficialDocumentStore receipts enter retrieval!
-  const eligibleDocs = officialDocs.filter(
-    d => allowedProducts.has(d.product) && agreedUrls.has(d.url)
+  // Enforce HC-14: only version-agreed, conflict-free OfficialDocumentStore receipts enter retrieval,
+  // plus explicitly captured universal public HTTPS docs when custom-docs scope is active.
+  const hasUniversalAuthor = authors.some(
+    a =>
+      a?.productSlug === UNIVERSAL_PRODUCT_SLUG ||
+      a?.product === UNIVERSAL_PRODUCT_SLUG ||
+      a?.adHocProduct === UNIVERSAL_PRODUCT_SLUG
   );
+  const allowUniversalDocs = allowedProducts.has(UNIVERSAL_PRODUCT_SLUG) || hasUniversalAuthor;
+  const eligibleDocs = officialDocs.filter(
+    d =>
+      (allowedProducts.has(d.product) && agreedUrls.has(d.url)) ||
+      (allowUniversalDocs && d.isUniversalCustomDoc === true)
+  );
+  const universalDocsPool = eligibleDocs.filter(d => d.isUniversalCustomDoc === true);
   const eligibleContracts = allowedProducts.has('datawedge') ? contractReceipts : [];
 
   const canonicalForum = url => String(url || '').replace(/\/$/, '');
@@ -1371,6 +1409,7 @@ export async function buildHarnessCaseBatch(
       skipped.push({ forumUrl: r.forumUrl, reason: 'PRIOR_RUN_DEDUPLICATED' });
       continue;
     }
+    const author = authors.find(x => x.digest === r.authorDigest);
     const gr = genericRouteByDigest.get(r.authorDigest);
     const mergedCandidates = [...r.candidateSources];
     if (gr?.candidateSources?.length) {
@@ -1382,8 +1421,36 @@ export async function buildHarnessCaseBatch(
         }
       }
     }
-    const effectiveState =
-      r.candidateSources.length > 0 ? r.state : gr?.candidateSources?.length ? gr.state : r.state;
+    let universalMatched = false;
+    if (
+      universalDocsPool.length > 0 &&
+      (author?.productSlug === UNIVERSAL_PRODUCT_SLUG ||
+        author?.product === UNIVERSAL_PRODUCT_SLUG ||
+        author?.adHocProduct === UNIVERSAL_PRODUCT_SLUG ||
+        (mergedCandidates.length === 0 && allowUniversalDocs))
+    ) {
+      const seenDigests = new Set(mergedCandidates.map(c => c.digest));
+      for (const udoc of universalDocsPool) {
+        if (!seenDigests.has(udoc.digest)) {
+          seenDigests.add(udoc.digest);
+          mergedCandidates.push({
+            digest: udoc.digest,
+            url: udoc.url,
+            product: udoc.product,
+            edition: udoc.edition,
+            title: udoc.title,
+          });
+          universalMatched = true;
+        }
+      }
+    }
+    const effectiveState = universalMatched
+      ? 'EXACT_EDITION_DOCUMENT_CANDIDATES_REQUIRE_TOPIC_REVIEW'
+      : r.candidateSources.length > 0
+      ? r.state
+      : gr?.candidateSources?.length
+      ? gr.state
+      : r.state;
 
     if (!mergedCandidates.length) {
       skipped.push({ forumUrl: r.forumUrl, reason: effectiveState || 'NO_MATCHING_SOURCE' });
@@ -1394,7 +1461,6 @@ export async function buildHarnessCaseBatch(
       continue;
     }
 
-    const author = authors.find(x => x.digest === r.authorDigest);
     if (!author) {
       skipped.push({ forumUrl: r.forumUrl, reason: 'AUTHOR_RECORD_MISSING' });
       continue;
@@ -1787,6 +1853,21 @@ export function verifyProposedRevisionDraft(
       reason: 'DRAFT_DISALLOWED_FOR_NON_CANDIDATE_OR_UNVERIFIED_EDITION',
     };
   }
+  const allEv = getAllCaseEvidence(caseLedgerEntry, officialDocsByDigest);
+  const isCustomCase =
+    caseLedgerEntry?.product === UNIVERSAL_PRODUCT_SLUG ||
+    caseLedgerEntry?.reportedProduct === UNIVERSAL_PRODUCT_SLUG ||
+    allEv.some(e => e?.product === UNIVERSAL_PRODUCT_SLUG);
+  const allowedTargetHosts = new Set(['techdocs.zebra.com']);
+  if (isCustomCase) {
+    for (const ev of allEv) {
+      if (!isAdjudicableEvidence(ev)) continue;
+      try {
+        const eu = new URL(String(ev.url || ''));
+        if (eu.protocol === 'https:' && eu.hostname) allowedTargetHosts.add(eu.hostname);
+      } catch {}
+    }
+  }
   const rawTarget = String(draft.targetUrl || '').trim();
   let parsedTarget;
   try {
@@ -1796,22 +1877,22 @@ export function verifyProposedRevisionDraft(
   }
   if (
     parsedTarget.protocol !== 'https:' ||
-    parsedTarget.hostname !== 'techdocs.zebra.com' ||
+    !allowedTargetHosts.has(parsedTarget.hostname) ||
     parsedTarget.username ||
     parsedTarget.password ||
     parsedTarget.port ||
-    parsedTarget.search ||
+    (parsedTarget.hostname === 'techdocs.zebra.com' && parsedTarget.search) ||
     (parsedTarget.hash && !/^#[A-Za-z0-9_.:-]+$/.test(parsedTarget.hash))
   ) {
     return { valid: false, draft: null, reason: 'UNSAFE_OR_NON_TECHDOCS_TARGET_URL' };
   }
   const normalizedTargetHref = parsedTarget.href;
-  const cleanTarget = normalizedTargetHref.split('#')[0].replace(/\/?$/, '/');
-  const allEv = getAllCaseEvidence(caseLedgerEntry, officialDocsByDigest);
+  const canonNoHash = u => String(u || '').split('#')[0].replace(/\/+$/, '');
+  const cleanTarget = canonNoHash(normalizedTargetHref);
   const matchingEv = allEv.filter(
     e =>
       isAdjudicableEvidence(e) &&
-      String(e.url || '').split('#')[0].replace(/\/?$/, '/') === cleanTarget
+      canonNoHash(e.url) === cleanTarget
   );
   if (!matchingEv.length) {
     return { valid: false, draft: null, reason: 'TARGET_URL_NOT_IN_EXACT_EDITION_EVIDENCE' };

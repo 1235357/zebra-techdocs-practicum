@@ -106,6 +106,43 @@ function validateTechDocsLintUrl(input) {
   return parsed.href;
 }
 
+function validateUniversalHttpsUrl(input) {
+  if (typeof input !== 'string' || !input.trim() || input.length > 1500) {
+    throw new Error('Open an https:// documentation or forum page first.');
+  }
+  const clean = input.split('#')[0].trim();
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    throw new Error('Invalid page URL.');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+    throw new Error('Only clean https:// pages without embedded credentials can be captured.');
+  }
+  return parsed.href;
+}
+
+function classifyUniversalHttpsTab(tab) {
+  if (!Number.isInteger(tab?.id) || typeof tab?.url !== 'string') return null;
+  const cleanUrl = String(tab.url || '').split('#')[0];
+  try {
+    const parsed = new URL(cleanUrl);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
+    return {
+      kind: 'CUSTOM_WEB_PAGE',
+      tabId: tab.id,
+      url: parsed.href,
+      title: String(tab.title || parsed.hostname).slice(0, 300),
+      hostname: parsed.hostname,
+      product: 'custom-docs',
+      edition: parsed.hostname,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function classifyZebraTab(tab) {
   if (!Number.isInteger(tab?.id) || typeof tab?.url !== 'string') return null;
   const cleanUrl = String(tab.url || '').split('#')[0];
@@ -277,11 +314,15 @@ async function handle(message) {
         .sort((a, b) => Number(Boolean(b.active)) - Number(Boolean(a.active)) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
 
       let activeTabMatch = null;
+      let customActiveTab = null;
       for (const t of externalActiveWithUrls) {
         const hit = classifyZebraTab(t);
         if (hit) {
           activeTabMatch = hit;
           break;
+        }
+        if (!customActiveTab) {
+          customActiveTab = classifyUniversalHttpsTab(t);
         }
       }
 
@@ -308,10 +349,10 @@ async function handle(message) {
       }
 
       if (activeTabMatch) {
-        return { ...activeTabMatch, activeTabMatch, backgroundZebraTab, activeTabKind };
+        return { ...activeTabMatch, activeTabMatch, customActiveTab: null, backgroundZebraTab, activeTabKind };
       }
       if (backgroundZebraTab) {
-        return { ...backgroundZebraTab, activeTabMatch: null, backgroundZebraTab, activeTabKind };
+        return { ...backgroundZebraTab, activeTabMatch: null, customActiveTab, backgroundZebraTab, activeTabKind };
       }
 
       const hasZebraOrigins = await Promise.resolve(
@@ -342,6 +383,7 @@ async function handle(message) {
         product: null,
         edition: null,
         activeTabMatch: null,
+        customActiveTab,
         backgroundZebraTab: null,
         activeTabKind,
       };
@@ -393,6 +435,19 @@ async function handle(message) {
     case 'CAPTURE_TECHDOCS_TAB_FOR_LINT': {
       const tab=await resolveTargetTab(message.input?.tabId,'https://techdocs.zebra.com/*','Zebra TechDocs');
       return captureDoubleReadHtml(tab,extractOfficialPageSnapshot,validateTechDocsLintUrl);
+    }
+    case 'CAPTURE_ACTIVE_HTTPS_TAB': {
+      let tab = null;
+      if (Number.isInteger(message.input?.tabId)) {
+        tab = await chrome.tabs.get(message.input.tabId);
+      } else {
+        const activeTabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        tab = Array.isArray(activeTabs) ? activeTabs[0] : null;
+      }
+      if (!Number.isInteger(tab?.id) || typeof tab?.url !== 'string' || !tab.url) {
+        throw new Error('Click the toolbar icon on an open https:// documentation tab to inspect it.');
+      }
+      return captureDoubleReadHtml(tab, extractOfficialPageSnapshot, validateUniversalHttpsUrl);
     }
     case 'CAPTURE_RESULT_CONTRACT': {
       const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});

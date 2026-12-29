@@ -45,40 +45,39 @@ Your account (`zye1235357@gmail.com`) currently shows `2/2 extension limit`, wit
 ## Step 2 — Store Listing Tab (Copy-Paste Ready)
 
 - **Title (auto-populated from `manifest.json`):**
-  `Zebra TechDocs Assistant`
+  `TechDocs & Support Audit Assistant`
 - **Summary (auto-populated from `manifest.json`):**
-  `Get official Zebra TechDocs answers, explore a live 3D Knowledge Map, and spot docs that need clearer wording locally in your browser.`
+  `Audit any technical docs or forum page with 10 offline rules, built-in AI & a 3D Knowledge Map (Zebra TechDocs pre-loaded).`
 - **Category:** `Developer Tools`
 - **Language:** `English (United States)`
 - **Detailed Description (Copy-Paste):**
 
 ```text
-Independent research and documentation-auditing Chrome extension for evaluating public technical documentation (such as Enterprise Mobile Computing TechDocs and public developer forum questions). Not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any AI model provider.
+Universal technical documentation and developer-forum auditing assistant for Chrome & Firefox — works on any public technical documentation site or forum page, with Zebra Enterprise Mobile Computing TechDocs & Developer Forum pre-loaded as the built-in verified default example. Independent research project; not affiliated with, endorsed by, or sponsored by Zebra Technologies Corporation or any AI model provider.
 
 WHAT IT DOES
-TechDocs Research Harness turns Chrome's Side Panel (or a full browser tab) into a zero-database, 9-role multi-agent research workbench:
+TechDocs & Support Audit Assistant turns Chrome's Side Panel (or a full browser tab) into a zero-database, visual-first documentation & support review studio:
 
-1. Local-First Browser Storage + 100% Offline 10-Rule Guide Check
-   - Stores all captured documentation snapshots, version audits, run checkpoints, and human review notes locally in Chrome IndexedDB (no user accounts, no external database, no analytics/telemetry).
-   - Run 10 deterministic documentation quality checks completely offline on any Zebra TechDocs page ($0, zero network AI calls).
+1. Works on Any Documentation Site (Zebra TechDocs Pre-Loaded as Default Example)
+   - Click the toolbar icon on any open HTTPS documentation or developer forum tab to run 10 instant offline quality checks ($0/mo, zero network calls) or capture the page via activeTab to ask grounded questions and draft verified edits.
+   - Includes a pre-configured Zebra TechDocs & Developer Forum preset with strict URL-vs-content edition auditing and bundled 6-case and 20-case verified sample studies.
 
-2. Autonomous Version-Audited TechDocs Scout
-   - Automatically discovers matching-edition official technical documentation pages from public forum questions, or captures pages directly from open tabs you inspect.
-   - Enforces strict URL-vs-content version agreement: pages with mismatched or ambiguous version labels are quarantined from answer evidence.
+2. 10 Instant Offline Quality Rules + Local-First Storage ($0/mo)
+   - Catches raw Git merge conflict markers, broken inline JavaScript, dead internal #anchors, return-type/key mismatches, ambiguous transfer fields, archive redirects, and stale release links locally in under 1 second.
+   - Stores all captured snapshots, drafts, and review history locally in browser storage with zero cloud database and zero telemetry.
 
-3. Multi-Agent Swarm Pipeline with Stateless Cold Verification
-   - Scout -> 10-Rule Linter -> Grounded Case Workers -> Independent Blind Verifier -> Pattern Analyst -> Writer.
-   - Verifies every surviving claim verbatim against SHA-256-hashed source HTML with an interactive Exact Source Quote Provenance Inspector.
-   - Refuses to manufacture cross-case patterns when existing docs already suffice or when version/patch applicability is unverified.
+3. Multi-Agent Swarm Collaboration & Interactive 3D Knowledge Map
+   - Watch specialist roles (Scout, 10-Rule Linter, Case Workers, Independent Cold Verifier, Pattern Analyst, Writer) collaborate on a shared message board with a live Mention Replay Graph and interactive 3D Knowledge Map.
+   - Every surviving claim links back verbatim to SHA-256-verified source excerpts; clear documentation stays unchanged.
 
-4. Built-in Step-5 Demo HTTPS Relay + Optional Bring Your Own API Key (BYOK)
-   - Works out of the box via a stateless HTTPS demo relay (`https://zebra-step5-relay.vercel.app/v1` -> StepFun `step-5` at `https://co.air-outer.com/v1`) when you explicitly check the public-data consent box and run an AI query/audit (zero API key stored in the extension, zero prompt database).
-   - Switch anytime to Offline Only ($0) or your own personal API key for Google Gemini (`generativelanguage.googleapis.com`), OpenAI (`api.openai.com`), or StepFun (`co.air-outer.com`), kept strictly in volatile `chrome.storage.session` memory and cleared on browser close.
-   - Includes automatic client-side PII redaction before sending public excerpts to any AI endpoint.
+4. Built-in Step-5 Demo HTTPS Relay + Bring Your Own API Key (BYOK for Max Speed)
+   - Works out of the box on public docs via our stateless, rate-limited HTTPS Vercel relay (`https://zebra-step5-relay.vercel.app/v1` -> StepFun `step-5`) with zero API key setup required.
+   - For highest speed, large batch runs, and private/internal documentation, connect your own Google Gemini (`generativelanguage.googleapis.com`), OpenAI (`api.openai.com`), or StepFun (`co.air-outer.com`) API key in Settings (stored strictly in volatile browser session memory and cleared on browser close).
+   - Automatic client-side PII redaction scrubs emails, tokens, and keys before any AI request.
 
-5. Client-Ready Exports (No Mandatory ZIP Packaging)
-   - Download Executive Markdown Reports (.md), Consolidated Patch Bundle (.md), 14-Column Matrix CSV (.csv), 3-Sheet Native Excel Workbooks (.xlsx with section anchor hyperlinks, Live Status, and Edit Tier), Real 2-Page Print/PDF Executive Brief, and full Audit JSON (.json).
-   - Display themes use English-only labels everywhere (including public `docs/extension.html`): **Sunlit Paper 2.0**, **Forest Ink**, and **Midnight Ink**.
+5. Ready-to-Share Exports
+   - Export Executive Markdown Reports (.md), Consolidated Doc Fixes Bundles (.md), 14-Column Matrix CSV (.csv), 3-Sheet Native Excel Workbooks (.xlsx), 2-Page Print/PDF Briefs, and full Audit JSON (.json).
+   - Sunlit Paper 2.0, Forest Ink, and Midnight Ink reading themes.
 ```
 
 ### Graphic Assets to Upload (All in `browser-harness/cws-release/store-assets/`)

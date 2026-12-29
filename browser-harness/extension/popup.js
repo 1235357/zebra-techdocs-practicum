@@ -7,6 +7,7 @@ import { extractLintInputFromHtml, lintOfficialGuideText, V120_ZERO_KEY_SAMPLES 
 
 const STORAGE_APPEARANCE_KEY = 'zebra_studio_appearance_v1';
 const STORAGE_LIVE_STATUS_KEY = 'zebra_studio_live_status_v1';
+const STORAGE_PENDING_CUSTOM_TAB_KEY = 'pending_active_page_snapshot_v1';
 const MAX_POPUP_QUESTION_LEN = 500;
 const PRODUCT_LABELS = Object.freeze({
   datawedge: 'DataWedge',
@@ -133,7 +134,7 @@ function renderActiveStatus(inspectData) {
   const pill = $('popup-tab-pill');
   const summary = $('popup-tab-summary');
   const bgNote = $('popup-bg-note');
-  const active = inspectData?.activeTabMatch || null;
+  const active = inspectData?.activeTabMatch || inspectData?.customActiveTab || null;
   const bg = inspectData?.backgroundZebraTab || null;
   preFetchedActiveMatch = active;
   preFetchedInspectData = inspectData || null;
@@ -157,6 +158,12 @@ function renderActiveStatus(inspectData) {
     if (heroState) heroState.textContent = 'Forum thread detected';
     setPill(pill, 'Forum Thread', 'info');
     summary.textContent = active.title || 'Zebra developer forum page open.';
+  } else if (active?.kind === 'CUSTOM_WEB_PAGE') {
+    tone = 'ok';
+    const host = active.hostname || active.edition || 'Open Docs';
+    if (heroState) heroState.textContent = 'Ready to check this open page';
+    setPill(pill, `Open Docs · ${host}`, 'ok');
+    summary.textContent = active.title || active.url || 'Public HTTPS page open.';
   } else if (
     inspectData?.kind === 'PERMISSION_NEEDED' &&
     inspectData?.activeTabKind !== 'internal' &&
@@ -167,19 +174,19 @@ function renderActiveStatus(inspectData) {
     tone = 'warn';
     if (heroState) heroState.textContent = '1-click site access ready';
     setPill(pill, 'Click to Allow', 'warn');
-    summary.textContent = 'Click Check Open Zebra Guide below to grant TechDocs access and lint immediately.';
+    summary.textContent = 'Click Check Open Docs Page below to lint the active guide immediately.';
   } else {
     tone = 'neutral';
-    if (heroState) heroState.textContent = 'No Zebra guide open';
+    if (heroState) heroState.textContent = 'Open any HTTPS docs tab or try Zebra sample';
     if (pill) pill.hidden = true;
-    summary.textContent = 'Open a Zebra guide tab, or click Try Sample Check / Run Local Swarm below.';
+    summary.textContent = 'Open any HTTPS docs page, or click Try Sample Check / Run Local Swarm below.';
   }
 
   if (hero) hero.dataset.tone = tone;
 
   if (bgNote) {
     if (!active && bg?.kind) {
-      bgNote.textContent = 'Another tab has a Zebra page open — switch to it or open Full Tab.';
+      bgNote.textContent = 'Another tab has a Zebra page open; switch to it or open Full Tab.';
       bgNote.hidden = false;
     } else {
       bgNote.textContent = '';
@@ -290,8 +297,11 @@ async function runPopupQuickCheck() {
   clearEl(resultsEl);
   if (resultsEl) resultsEl.hidden = true;
 
-  // 1-click gesture permission grant if TechDocs host access was not granted yet
-  const needsPerm = preFetchedInspectData?.kind === 'PERMISSION_NEEDED' && preFetchedActiveMatch?.kind !== 'TECHDOCS_PAGE';
+  // 1-click gesture permission grant only when Zebra host access was flagged needed
+  const needsPerm =
+    preFetchedInspectData?.kind === 'PERMISSION_NEEDED' &&
+    preFetchedActiveMatch?.kind !== 'TECHDOCS_PAGE' &&
+    preFetchedActiveMatch?.kind !== 'CUSTOM_WEB_PAGE';
   const permPromise = needsPerm
     ? requestZebraPermissionsSynchronously(['https://techdocs.zebra.com/*'])
     : Promise.resolve(false);
@@ -304,21 +314,24 @@ async function runPopupQuickCheck() {
       const refreshed = await sendBg('INSPECT_ACTIVE_TAB', {}).catch(() => null);
       if (refreshed) renderActiveStatus(refreshed);
     }
-    if (!Number.isInteger(preFetchedTabId) || preFetchedActiveMatch?.kind !== 'TECHDOCS_PAGE') {
+    if (!Number.isInteger(preFetchedTabId)) {
       showLintMessage(
-        'No techdocs.zebra.com tab active — click "Try Sample Check" above for an instant 10-rule demo, or open a Zebra guide.',
+        'No open HTTPS docs tab detected. Click "Try Sample Check" above for an instant 10-rule demo.',
         'warn',
         { showPaste: true, showChecklist: false }
       );
       return;
     }
-    const captured = await sendBg('CAPTURE_TECHDOCS_TAB_FOR_LINT', { tabId: preFetchedTabId });
+    const captured =
+      preFetchedActiveMatch?.kind === 'TECHDOCS_PAGE'
+        ? await sendBg('CAPTURE_TECHDOCS_TAB_FOR_LINT', { tabId: preFetchedTabId })
+        : await sendBg('CAPTURE_ACTIVE_HTTPS_TAB', { tabId: preFetchedTabId });
     const extracted = extractLintInputFromHtml(captured.html, captured.url);
     const result = lintOfficialGuideText(extracted);
     renderLintFindings(result);
   } catch (err) {
     showLintMessage(
-      err?.message || 'Could not read this guide tab. Try Sample Check or Paste Guide Text.',
+      err?.message || 'Could not read this browser tab. Try Sample Check or Paste Guide Text.',
       'warn',
       { showPaste: true, showChecklist: false }
     );
@@ -393,7 +406,7 @@ function renderLiveStatusSnapshot(snap) {
     }
     if (openSwarmBtn) openSwarmBtn.textContent = 'Resume Swarm & Map →';
   } else if (st === 'QUOTA_EXHAUSTED' || st === 'RATE_LIMITED') {
-    if (swarmLabel) swarmLabel.textContent = 'Rate limit hit — Retry';
+    if (swarmLabel) swarmLabel.textContent = 'Rate limit hit: add own key or retry';
     if (prog) prog.hidden = true;
     if (openSwarmBtn) openSwarmBtn.textContent = 'Open Swarm & Map →';
   } else if (st === 'COMPLETED' && total > 0) {
@@ -492,12 +505,29 @@ function initPopup() {
     openExtensionPage('harness.html?view=reports');
   });
 
-  $('popup-ask-form')?.addEventListener('submit', (ev) => {
+  $('popup-ask-form')?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const raw = String($('popup-question-input')?.value || '').trim().slice(0, MAX_POPUP_QUESTION_LEN);
+    let customParam = '';
+    if (preFetchedActiveMatch?.kind === 'CUSTOM_WEB_PAGE' && Number.isInteger(preFetchedTabId)) {
+      try {
+        const cap = await sendBg('CAPTURE_ACTIVE_HTTPS_TAB', { tabId: preFetchedTabId });
+        const payload = {
+          url: cap.url,
+          title: cap.title,
+          html: cap.html,
+          capturedAt: new Date().toISOString(),
+        };
+        const storageArea = chrome.storage?.session || chrome.storage?.local;
+        if (storageArea?.set) {
+          await new Promise((res) => storageArea.set({ [STORAGE_PENDING_CUSTOM_TAB_KEY]: payload }, () => res()));
+          customParam = '&customTab=1';
+        }
+      } catch {}
+    }
     const target = raw
-      ? `harness.html?view=console&q=${encodeURIComponent(raw)}`
-      : 'harness.html?view=console';
+      ? `harness.html?view=console&q=${encodeURIComponent(raw)}${customParam}`
+      : `harness.html?view=console${customParam ? '?customTab=1'.replace('?', '&') : ''}`;
     openExtensionPage(target);
   });
 }

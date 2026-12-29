@@ -8,6 +8,41 @@ export const ARCHIVE_EMPTY_STUB_ERROR = 'Archived page redirects away without co
 export const INTAKE_META_SOURCE_VALUES = Object.freeze(['BODY', 'HEADER_DROPDOWN_SUBSTANTIVE_PAGE']);
 
 export function officialLocator(input){const m=typeof input==='string'&&EXACT.exec(input);if(!m)throw Error('Exact edition-bound official TechDocs source required');return {url:input.replace(/\/$/,'')+'/',product:m[1],edition:m[2].replaceAll('-','.')} }
+
+export function isZebraTechDocsHost(input) {
+  if (typeof input !== 'string' || !input.trim()) return false;
+  try {
+    const parsed = new URL(input.split('#')[0].trim());
+    return parsed.protocol === 'https:' && parsed.hostname === 'techdocs.zebra.com';
+  } catch {
+    return false;
+  }
+}
+
+export function universalDocumentLocator(input) {
+  if (typeof input !== 'string' || !input.trim() || input.length > 1500) {
+    throw Error('Valid public https:// documentation URL required');
+  }
+  const clean = input.split('#')[0].trim();
+  let parsed;
+  try {
+    parsed = new URL(clean);
+  } catch {
+    throw Error('Invalid documentation URL');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+    throw Error('Only clean https:// documentation URLs without embedded credentials are accepted');
+  }
+  const verMatch = parsed.pathname.match(/\/v?(\d+(?:[.-]\d+){0,2})(?:\/|$)/i);
+  const edition = verMatch ? verMatch[1].replaceAll('-', '.') : parsed.hostname;
+  return {
+    url: parsed.href,
+    product: 'custom-docs',
+    domain: parsed.hostname,
+    edition,
+    isUniversalCustomDoc: true,
+  };
+}
 const trim=s=>String(s??'').replace(/:\s*Click to enlarge;\s*ESC to exit\.?/gi,'').replace(/Click to enlarge;\s*ESC to exit\.?/gi,'').replace(/\s+/g,' ').trim();
 
 export async function computeIntakeMetaDigest(coreDigest, intakeMeta) {
@@ -186,13 +221,113 @@ export async function receiptForOfficialHtml(html, url, doc = globalThis.documen
   };
 }
 
+export function captureUniversalDocumentWithMeta(html, input, doc = globalThis.document) {
+  const loc = universalDocumentLocator(input);
+  if (typeof html !== 'string' || html.length > 1500000 || !doc) {
+    throw Error('Invalid bounded documentation HTML');
+  }
+  const t = doc.createElement('template');
+  t.innerHTML = html;
+  const rawTitle = trim(t.content.querySelector('title')?.textContent);
+  const firstH1 = trim(t.content.querySelector('h1')?.textContent);
+  const title = (rawTitle || firstH1 || loc.domain).slice(0, 500);
+  const visible = (e) =>
+    !e.closest(
+      'nav,header,footer,aside,script,style,noscript,template,[hidden],[aria-hidden="true"],[style*="display:none"],[style*="display: none"]'
+    );
+  const mainContainer = t.content.querySelector('main, article, [role="main"]');
+  let nodes = mainContainer
+    ? [...mainContainer.querySelectorAll('h1,h2,h3,h4,p,pre,li,tr')].filter(visible)
+    : [];
+  if (nodes.length < 2) {
+    nodes = [...t.content.querySelectorAll('h1,h2,h3,h4,p,pre,li,tr')].filter(visible);
+  }
+  if (!nodes.length) {
+    const plain = trim(t.content.textContent);
+    if (!plain) throw Error('Documentation page text missing');
+    nodes = [{ tagName: 'P', id: '', textContent: plain, querySelector: () => null }];
+  }
+  if (nodes.length > 5000) nodes = nodes.slice(0, 5000);
+  const blocks = nodes
+    .filter(
+      (e) =>
+        !(e.tagName === 'LI' && typeof e.querySelector === 'function' && e.querySelector('p,pre,li')) &&
+        !(e.tagName === 'TR' && typeof e.querySelector === 'function' && e.querySelector('p,pre,li,tr'))
+    )
+    .map((e) => ({
+      tag: e.tagName,
+      anchor: /^[A-Za-z][A-Za-z0-9_.:-]{0,127}$/.test(e.id || '') ? e.id : null,
+      text: e.tagName === 'TR' ? extractTableRowText(e) : (e.textContent ?? ''),
+    }))
+    .filter((b) => String(b.text || '').trim().length > 0);
+  const size = blocks.reduce((n, b) => n + b.text.length, 0);
+  if (!blocks.length || size > 1000000 || blocks.some((b) => b.text.length > 150000)) {
+    throw Error('Documentation text blocks exceed local bound or missing');
+  }
+  const body = {
+    url: loc.url,
+    product: loc.product,
+    domain: loc.domain,
+    edition: loc.edition,
+    isUniversalCustomDoc: true,
+    title,
+    editionMarker: `${loc.domain} ${loc.edition}`,
+    blocks,
+    provenance: 'UNIVERSAL_PUBLIC_HTML_TEXT_SNAPSHOT_NOT_RUNTIME_PROOF',
+  };
+  const intakeMeta = {
+    editionMarkerSource: 'BODY',
+    archiveRedirectNotice: false,
+    archiveTargetDomain: null,
+  };
+  return { body, intakeMeta };
+}
+
+export async function receiptForUniversalHtml(html, url, doc = globalThis.document) {
+  const { body, intakeMeta } = captureUniversalDocumentWithMeta(html, url, doc);
+  const digest = [
+    ...new Uint8Array(
+      await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(body)))
+    ),
+  ]
+    .map((x) => x.toString(16).padStart(2, '0'))
+    .join('');
+  const intakeMetaDigest = await computeIntakeMetaDigest(digest, intakeMeta);
+  return {
+    ...body,
+    digest,
+    intakeMeta,
+    intakeMetaDigest,
+    capturedAt: new Date().toISOString(),
+  };
+}
+
 export async function admitOrQuarantineOfficialHtml({
   html,
   url,
   doc = globalThis.document,
   auditStore,
   officialStore,
+  allowUniversalHttps = false,
 }) {
+  if (allowUniversalHttps && !isZebraTechDocsHost(url)) {
+    const receipt = await receiptForUniversalHtml(html, url, doc);
+    return {
+      admitted: true,
+      admittedAsAnswerEvidence: true,
+      isUniversalCustomDoc: true,
+      archiveRedirectNotice: false,
+      state: 'UNIVERSAL_PUBLIC_DOC_ADMITTED',
+      url: receipt.url,
+      audit: {
+        url: receipt.url,
+        state: 'UNIVERSAL_PUBLIC_DOC_ADMITTED',
+        archiveKind: 'NONE',
+      },
+      receipt,
+      message: `Captured public documentation page: ${receipt.title} (${receipt.domain})`,
+    };
+  }
   const cleanUrl = officialLocator(url).url;
   const audit = await auditStore.append(html, cleanUrl, doc);
   const audSnapshot = await auditStore.read();

@@ -2173,6 +2173,75 @@ body:has(#reader-workspace:not([hidden])) .portal-footer { display: none; }
 .workspace article[data-oem-view="original"] #oem-revised-active { display: none; }
 .workspace footer { margin-top: 1.6rem; padding-top: 0.8rem; border-top: 1px solid var(--line-subtle); font: 480 0.75rem/1.4 var(--font-mono); color: var(--muted); }
 
+/* ==================== Sunlit Paper 2.0 3-Column Trade-off Strip & Global Funnel ==================== */
+.solution-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.25rem 0 0.45rem;
+}
+.tradeoff-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.55rem 0.65rem;
+  margin-top: 1.05rem;
+}
+.story-tradeoff {
+  margin-top: 0.85rem;
+}
+.to-card {
+  padding: 0.72rem 0.85rem;
+  background: var(--elevated);
+  border: 1px solid var(--line);
+  border-top: 2.5px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.to-card.is-trap { border-top-color: var(--danger); background: var(--danger-soft); }
+.to-card.is-fix { border-top-color: var(--fix); background: var(--fix-soft); }
+.to-card.is-cost { border-top-color: var(--ok); background: var(--ok-soft); }
+.to-kicker {
+  font: 600 0.72rem/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.to-card.is-trap .to-kicker { color: var(--danger); }
+.to-card.is-fix .to-kicker { color: var(--fix); }
+.to-card.is-cost .to-kicker { color: var(--ok); }
+.to-card p {
+  margin: 0;
+  font: 440 0.83rem/1.44 var(--font-reading);
+  color: var(--ink);
+}
+.story-link-line {
+  margin-top: 0.35rem !important;
+  font-size: 0.8rem !important;
+}
+.to-arrow {
+  align-self: center;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.global-funnel-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 0.9rem;
+  padding: 0.45rem 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--r-md);
+}
+.global-funnel-svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+}
+
 /* ==================== Reduced Motion ==================== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
@@ -2270,6 +2339,8 @@ body:has(#reader-workspace:not([hidden])) .portal-footer { display: none; }
   .scope-grid,
   .swarm-stats { grid-template-columns: 1fr; }
   .panorama-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tradeoff-strip { grid-template-columns: 1fr; gap: 0.45rem; }
+  .to-arrow { transform: rotate(90deg); justify-self: center; }
   .linear-bar { gap: 0.42rem; }
   .linear-bar .filter-search { flex: 1 1 100%; min-width: 100%; }
   .pop-panel { right: auto; left: 0; }

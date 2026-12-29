@@ -138,6 +138,7 @@ const ALLOWED_ADHOC_PRODUCTS = new Set([
   'emdk-for-android',
   'emdk-for-xamarin',
   'ehs',
+  'custom-docs',
 ]);
 
 export function scrubSensitiveText(text) {

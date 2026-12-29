@@ -398,6 +398,8 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
             split_parts.append(f"{out['draft_note_fix']} note")
         split_parts.extend([f"{out['keep_guide']} keep", f"{out['needs_evidence']} info"])
         split_txt = ", ".join(split_parts)
+        wc_check = str(p['writerCheck']).replace('\u2014', ', ').replace(' -- ', ', ')
+        la_why = str(la['why']).replace('\u2014', ', ').replace(' -- ', ', ')
         writer_cards.append(
             f"""
             <article class="writer-card" style="border-top: 2px solid {esc(pcol)};">
@@ -405,8 +407,8 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
                 <span class="wc-name">{esc(p['name'])}</span>
                 <span class="wc-count mono" style="color:{esc(pcol)};">{p['total']}/54</span>
               </div>
-              <p class="wc-check">{esc(p['writerCheck'])} <span class="muted">({esc(split_txt)})</span></p>
-              <p class="wc-keep"><strong>Leave alone:</strong> <a href="{esc(la['url'])}">{esc(la['title'])}</a> — {esc(la['why'])}</p>
+              <p class="wc-check">{esc(wc_check)} <span class="muted">({esc(split_txt)})</span></p>
+              <p class="wc-keep"><strong>Leave alone:</strong> <a href="{esc(la['url'])}">{esc(la['title'])}</a>: {esc(la_why)}</p>
             </article>
             """
         )
@@ -1003,7 +1005,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
 
   <h1>Can AI &amp; TechDocs answer developers <span class="hl">on their own?</span></h1>
   <svg class="brush-line" viewBox="0 0 260 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7 C 68 2, 175 1, 258 6" stroke="#002fa7" stroke-width="2.3" stroke-linecap="round" fill="none" opacity="0.65"/></svg>
-  <p class="lead">Not reliably yet — 6 fixable patterns across <strong>16 Mobile Computer portals</strong> (+2 adjacent-org FYI), missing <code>llms.txt</code>, and <strong>905 MC SW forum threads</strong> (live forum: 62 accepted solutions in 6,000+ posts) stall both developers and AI tools. Every link is live; 0 Zebra-approved edits or device tests claimed.</p>
+  <p class="lead">Not reliably yet: 6 fixable patterns across <strong>16 Mobile Computer portals</strong> (+2 adjacent-org FYI), missing <code>llms.txt</code>, and <strong>905 MC SW forum threads</strong> (live forum: 62 accepted solutions in 6,000+ posts) stall both developers and AI tools. Every link is live; 0 Zebra-approved edits or device tests claimed.</p>
 
   <div class="kpi-strip">
     <div>
@@ -1062,7 +1064,7 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
   </div>
 
   <div class="collision-strip">
-    <strong>Root cause — two-era release-branch collision across 16 Mobile Computer portals (+2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022–23 HEAD vs. 2026 commit <code>{esc(short_sha)}</code>. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{mc_head_pgs} MC &lt;head&gt; breaks</strong> (+{adj_head_pgs} adjacent-org = {head_pgs} site-wide).
+    <strong>Root cause (two-era release-branch collision across 16 Mobile Computer portals + 2 adjacent-org FYI):</strong> All 5,275 MC markers (5,377 site-wide) collide 2022–23 HEAD vs. 2026 commit <code>{esc(short_sha)}</code>. Inside Mobile Computing: <strong>all {mc.get('mxjsonScriptPages',103)} inline var mxJSON JS crashes</strong> (Chromium SyntaxError), <strong>{tbl_pgs} broken tables</strong>, and <strong>{mc_head_pgs} MC &lt;head&gt; breaks</strong> (+{adj_head_pgs} adjacent-org = {head_pgs} site-wide).
     <div class="collision-eras">
       <div class="era-pill"><a href="https://techdocs.zebra.com/stagenow/latest/about/"><strong>StageNow</strong></a><br>72p · 45 JS crashes</div>
       <div class="era-pill"><a href="https://techdocs.zebra.com/ehs/latest/guide/about/"><strong>Enterprise Home Screen</strong></a><br>6p · 54 markers</div>
@@ -1180,8 +1182,8 @@ def build_html(corpus: dict, census: dict, live_browse: dict) -> str:
       </table>
 
       <div class="callout accent-bar" style="background:var(--surface); border-color:var(--line-subtle); margin-bottom:0;">
-        <div class="kicker" style="color:var(--slate);">Optional Browser Assistant · v{corpus['extensionVersion']} ({corpus['extensionChecks']} Local Checks)</div>
-        <p>$0/mo offline checks (zero database) + optional Step-5 demo relay (public docs only) or BYO key. <a href="{esc(cws_url)}"><strong>Chrome Web Store</strong></a>: <strong>v1.1.0 Published · v1.2.0 in review</strong> (<a href="https://github.com/1235357/zebra-techdocs-research-harness/releases">GitHub Release</a>). Offline rules catch conflict markers, JS crashes, dead #anchors, and broadcast gaps. {swarm['curatedCases']}-case replay: 10 fixes ({swarm['verifiedDrafts']} drafts), {swarm['noChangeControls']} clear, {swarm['needsDeviceInfo']} info, {swarm['timedOutRetry']} retry.</p>
+        <div class="kicker" style="color:var(--slate);">Reusable Browser Assistant · v{corpus['extensionVersion']} ({corpus['extensionChecks']} Local Checks · Any Docs Site)</div>
+        <p>Works on any technical docs or forum page (Zebra TechDocs pre-loaded as default preset). $0/mo offline checks (zero database) + built-in Vercel Step-5 relay out of the box (public docs); connect your own Gemini, OpenAI, or StepFun key in Settings for max speed &amp; private docs. <a href="{esc(cws_url)}"><strong>Chrome Web Store</strong></a>: <strong>v1.1.0 Published · v1.2.0 update</strong> (<a href="https://github.com/1235357/zebra-techdocs-research-harness/releases">GitHub Release</a>). {swarm['curatedCases']}-case replay: 10 fixes ({swarm['verifiedDrafts']} drafts), {swarm['noChangeControls']} clear, {swarm['needsDeviceInfo']} info, {swarm['timedOutRetry']} retry.</p>
       </div>
     </div>
   </div>
@@ -1277,7 +1279,7 @@ def main() -> None:
         writer = PdfWriter()
         writer.append_pages_from_reader(reader)
         writer.add_metadata({
-            "/Title": "Zebra TechDocs Documentation Study — Executive Brief (2 Pages)",
+            "/Title": "Zebra TechDocs Documentation Study: Executive Brief (2 Pages)",
             "/Author": "Northwestern FORGE",
             "/Subject": (
                 f"Independent documentation audit of Zebra Mobile Computing Software "

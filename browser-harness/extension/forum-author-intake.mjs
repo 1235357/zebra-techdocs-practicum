@@ -34,6 +34,38 @@ export function extractForumAuthorOnly(html,sourceUrl,doc=globalThis.document){
  const versionStatus=versionMentions.length===1?'REPORTED_MENTION_REQUIRES_REVIEW':versionMentions.length>=2?'MULTIPLE_VERSIONS_NEEDS_SELECTION':'VERSION_UNKNOWN';
  return {sourceUrl:url,title,authorQuestion:body,versionMentions,versionStatus,provenance:'AUTHOR_BODY_ONLY_STATIC_HTML_NO_REPLIES'};
 }
+export function extractUniversalQuestionSnapshot(html, sourceUrl, doc = globalThis.document) {
+  if (typeof sourceUrl !== 'string' || !sourceUrl.trim()) throw Error('Valid https:// question URL required');
+  let parsed;
+  try {
+    parsed = new URL(sourceUrl.split('#')[0].trim());
+  } catch {
+    throw Error('Invalid question URL');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+    throw Error('Only clean https:// URLs without credentials are accepted');
+  }
+  if (typeof html !== 'string' || html.length > 1500000 || !doc) {
+    throw Error('Invalid HTML snapshot');
+  }
+  const t = doc.createElement('template');
+  t.innerHTML = html;
+  const h1 = t.content.querySelector('h1');
+  const titleEl = t.content.querySelector('title');
+  const title = String(h1?.textContent || titleEl?.textContent || parsed.hostname).replace(/\s+/g, ' ').trim().slice(0, 500);
+  const mainNode = t.content.querySelector('main, article, [role="main"]') || t.content;
+  const body = canonicalText(mainNode).slice(0, 60000);
+  if (!body) throw Error('Question body missing');
+  return {
+    sourceUrl: parsed.href,
+    title,
+    authorQuestion: body,
+    versionMentions: extractVersionMentions(`${title}\n${body}`),
+    versionStatus: 'UNIVERSAL_PUBLIC_PAGE_SNAPSHOT',
+    provenance: 'UNIVERSAL_PUBLIC_HTML_SNAPSHOT',
+  };
+}
+
 export async function createForumReceipt(html,url,doc=globalThis.document){const r=extractForumAuthorOnly(html,url,doc);const content=JSON.stringify(r);const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content)))].map(v=>v.toString(16).padStart(2,'0')).join('');return {...r,digest,capturedAt:new Date().toISOString()}}
 function makeForumError(message, code, status = null) {
   const err = new Error(message);

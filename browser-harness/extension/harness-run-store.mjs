@@ -772,13 +772,23 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           }
         }
       }
-      const assertTechDocsHttps = (rawUrl, label) => {
+      const assertTechDocsHttps = (rawUrl, label, allowUniversal = false) => {
         const eu = new URL(String(rawUrl));
-        if (eu.protocol !== 'https:' || eu.hostname !== 'techdocs.zebra.com') {
+        if (
+          eu.protocol !== 'https:' ||
+          eu.username ||
+          eu.password ||
+          eu.port ||
+          (!allowUniversal && eu.hostname !== 'techdocs.zebra.com')
+        ) {
           throw new Error(`Untrusted ${label} URL in imported run.`);
         }
       };
       for (const c of cloned.caseLedger) {
+        const isCustomCase =
+          c?.product === 'custom-docs' ||
+          c?.reportedProduct === 'custom-docs' ||
+          (Array.isArray(c?.evidence) && c.evidence.some((e) => e?.product === 'custom-docs'));
         if (c?.forum_url) {
           const rawForumUrl = String(c.forum_url);
           if (!isAdHocSourceUrl(rawForumUrl)) {
@@ -789,14 +799,14 @@ export async function openHarnessRunStore(factory = globalThis.indexedDB) {
           }
         }
         for (const ev of c?.evidence || []) {
-          if (ev?.url) assertTechDocsHttps(ev.url, 'evidence');
+          if (ev?.url) assertTechDocsHttps(ev.url, 'evidence', isCustomCase || ev?.product === 'custom-docs');
         }
         if (c?.proposedRevisionDraft?.targetUrl) {
-          assertTechDocsHttps(c.proposedRevisionDraft.targetUrl, 'proposedRevisionDraft.targetUrl');
+          assertTechDocsHttps(c.proposedRevisionDraft.targetUrl, 'proposedRevisionDraft.targetUrl', isCustomCase);
         }
         for (const vc of c?.verifiedClaims || []) {
           for (const cit of vc?.citations || []) {
-            if (cit?.url) assertTechDocsHttps(cit.url, 'verifiedClaims.citations');
+            if (cit?.url) assertTechDocsHttps(cit.url, 'verifiedClaims.citations', isCustomCase);
           }
         }
       }

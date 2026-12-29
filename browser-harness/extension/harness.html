@@ -4,18 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zebra TechDocs Assistant</title>
+  <title>TechDocs &amp; Support Audit Assistant</title>
   <link rel="stylesheet" href="console.css">
   <link rel="stylesheet" href="swarm/swarm.css">
 </head>
 <body>
   <div class="app-shell">
-    <header class="app-topbar" aria-label="Zebra TechDocs Assistant Header">
+    <header class="app-topbar" aria-label="TechDocs and Support Audit Assistant Header">
       <div class="topbar-brand">
         <div id="studio-brand-mark" aria-hidden="true"></div>
         <div class="topbar-brand-text">
-          <h1 class="app-title">Zebra TechDocs <em class="brush-accent">Assistant<svg class="brush-underline" viewBox="0 0 120 8" aria-hidden="true"><path d="M2 5.5 Q60 1.5 118 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></em></h1>
-          <p class="app-subtitle">Official answers &amp; doc improvement checks</p>
+          <h1 class="app-title">TechDocs Audit <em class="brush-accent">Assistant<svg class="brush-underline" viewBox="0 0 120 8" aria-hidden="true"><path d="M2 5.5 Q60 1.5 118 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></em></h1>
+          <p class="app-subtitle">Any docs or forum site · Zebra TechDocs pre-loaded</p>
         </div>
       </div>
 
@@ -94,7 +94,7 @@
             <div class="active-tab-info">
               <span class="active-tab-icon" data-icon-slot="compass" aria-hidden="true"></span>
               <span id="active-tab-kind-pill" class="pill" hidden></span>
-              <span id="active-tab-summary" class="muted">Have a Zebra page open?</span>
+              <span id="active-tab-summary" class="muted">Have a documentation or forum tab open?</span>
             </div>
             <div class="btn-row">
               <button id="btn-active-tab-cta" class="btn-primary btn-sm" type="button" hidden>Connect Active Tab</button>
@@ -108,24 +108,24 @@
               <li class="setup-step" id="setup-step-1" data-done="false">
                 <span class="setup-step-badge" id="setup-step-1-badge">1</span>
                 <div class="setup-step-copy">
-                  <strong>Site Access or No-Key Check</strong>
-                  <span class="muted">Allow Zebra site access or try the instant check.</span>
+                  <strong>Any Docs Page or Zebra Preset</strong>
+                  <span class="muted">Inspect any open HTTPS docs tab on click, or use the pre-loaded Zebra preset.</span>
                 </div>
                 <button id="btn-setup-step-1" class="btn-sm" type="button">Allow Access</button>
               </li>
               <li class="setup-step" id="setup-step-2" data-done="false">
                 <span class="setup-step-badge" id="setup-step-2-badge">2</span>
                 <div class="setup-step-copy">
-                  <strong>AI Engine Ready</strong>
-                  <span class="muted" id="setup-step-2-desc">Built-in Step-5 AI works out of the box (or switch to Offline / personal key in Settings).</span>
+                  <strong>Built-in Step-5 Relay + Own Key Tip</strong>
+                  <span class="muted" id="setup-step-2-desc">Built-in Step-5 Vercel relay works out of the box for public docs. For highest speed, large batches, and private docs, add your own API key in Settings.</span>
                 </div>
                 <button id="btn-setup-step-2" class="btn-sm" type="button">Open Settings</button>
               </li>
               <li class="setup-step" id="setup-step-3" data-done="false">
                 <span class="setup-step-badge" id="setup-step-3-badge">3</span>
                 <div class="setup-step-copy">
-                  <strong>Paste URLs &amp; Audit</strong>
-                  <span class="muted">Paste or upload forum links and click Start Audit.</span>
+                  <strong>Audit &amp; Export Patterns</strong>
+                  <span class="muted">Run 10 offline checks or multi-agent Swarm audits and export visual diffs.</span>
                 </div>
                 <button id="btn-setup-step-3" class="btn-primary btn-sm" type="button">Audit Posts</button>
               </li>
@@ -153,8 +153,8 @@
               <label id="consent-callout-box" class="consent-banner">
                 <input id="input-public-consent" type="checkbox">
                 <span class="consent-banner-copy">
-                  <span>Use public Zebra forum posts and public TechDocs only.</span>
-                  <span id="consent-relay-note" class="consent-relay-note">Built-in Step-5 sends only your public Zebra question &amp; redacted excerpts via HTTPS relay; 10-rule Guide Check stays 100% offline.</span>
+                  <span>Use public documentation and public forum posts only.</span>
+                  <span id="consent-relay-note" class="consent-relay-note">Built-in Step-5 Vercel relay works out of the box (shared rate limit); connect your own Gemini, OpenAI, or StepFun key in Settings for max speed and private docs. 10-rule checks stay 100% offline.</span>
                 </span>
               </label>
 
@@ -169,12 +169,35 @@
               <section id="quick-triage-card" class="mode-pane" role="tabpanel" aria-labelledby="mode-btn-single">
                 <div class="field-row-2col">
                   <div class="field-group">
-                    <label class="field-label" for="quick-triage-product">Zebra Product</label>
+                    <label class="field-label" for="quick-triage-product">Docs Preset (Zebra Default)</label>
                     <select id="quick-triage-product"></select>
                   </div>
                   <div class="field-group">
-                    <label class="field-label" for="quick-triage-version">Version (Optional)</label>
-                    <input id="quick-triage-version" type="text" placeholder="e.g. 14.0 (optional)">
+                    <label class="field-label" for="quick-triage-version">Version / Site (Optional)</label>
+                    <input id="quick-triage-version" type="text" placeholder="e.g. 14.0 or docs.python.org">
+                  </div>
+                </div>
+
+                <label class="custom-docs-toggle">
+                  <input id="toggle-custom-docs-mode" type="checkbox">
+                  <span>Use any open HTTPS docs tab or custom URL instead of Zebra preset</span>
+                </label>
+
+                <div id="custom-docs-context-box" class="custom-docs-box" hidden>
+                  <div class="custom-docs-head">
+                    <span class="field-label">Custom Docs Page (Works on Any HTTPS Site)</span>
+                    <div class="btn-row">
+                      <span id="custom-docs-attached-pill" class="pill" hidden></span>
+                      <button id="btn-capture-custom-tab" class="btn-sm" type="button">Capture Open Tab</button>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="sr-only" for="custom-docs-url">Custom Documentation URL</label>
+                    <input id="custom-docs-url" type="url" placeholder="https://docs.example.com/guide/...">
+                  </div>
+                  <div class="field-group">
+                    <label class="sr-only" for="custom-docs-text">Custom Documentation HTML or Text</label>
+                    <textarea id="custom-docs-text" rows="3" placeholder="Auto-filled from your open tab, or paste any docs HTML / Markdown here…"></textarea>
                   </div>
                 </div>
 
@@ -185,7 +208,7 @@
 
                 <div class="field-group">
                   <label class="field-label" for="quick-triage-question">Question</label>
-                  <textarea id="quick-triage-question" rows="2" aria-describedby="err-quick-triage" placeholder="Ask any Zebra product, setup, or API question…"></textarea>
+                  <textarea id="quick-triage-question" rows="2" aria-describedby="err-quick-triage" placeholder="Ask about your open docs page or any Zebra preset…"></textarea>
                   <div id="err-quick-triage" class="field-error-text" hidden></div>
                 </div>
 
@@ -333,7 +356,7 @@
                   <button id="btn-close-instant-lint" class="btn-sm" type="button" hidden>Close</button>
                 </div>
               </div>
-              <p class="muted">Run 10 deterministic offline checks on an open Zebra TechDocs guide, pasted URL/HTML, or 1-click sample — zero AI key required.</p>
+              <p class="muted">Run 10 deterministic offline checks on any open HTTPS docs tab, pasted URL/HTML, or 1-click Zebra sample with zero AI key required.</p>
               <div class="lint-quick-samples-strip" aria-label="1-Click Sample Guide Checks">
                 <span class="lint-quick-samples-label">Try a 1-Click Sample (No Key):</span>
                 <div id="instant-lint-quick-samples" class="btn-row"></div>
@@ -738,12 +761,12 @@
               </div>
 
               <p class="muted settings-local-note">
-                Ready out of the box with Built-in Step-5 AI (calls our encrypted rate-limited Vercel relay; zero API key stored in this extension). Or switch to Offline Only ($0) or your own Gemini / OpenAI / StepFun key (RAM-only).
+                Built-in Step-5 AI works out of the box via our encrypted, rate-limited Vercel relay for public docs (zero API key stored in this package). For highest speed, large batch runs, and private docs, switch to your own Gemini, OpenAI, or StepFun API key below (RAM-only).
               </p>
 
               <div class="field-group">
                 <label class="field-label" for="input-api-key">Optional Personal API Key (Browser Memory Only)</label>
-                <input id="input-api-key" type="password" placeholder="Not needed for Built-in Step-5; optional for Gemini/OpenAI">
+                <input id="input-api-key" type="password" placeholder="Not needed for Built-in Step-5; recommended for max speed">
               </div>
 
               <div class="btn-row">
@@ -751,7 +774,7 @@
                 <button id="btn-probe-provider" type="button">Test Connection</button>
               </div>
 
-              <div id="provider-alert" class="alert-box alert-ok">Built-in Step-5 AI is active and ready out of the box (zero API key needed). Offline 10-rule checks and Instant Local Swarm also run locally at $0.</div>
+              <div id="provider-alert" class="alert-box alert-ok">Built-in Step-5 Vercel relay is active and ready out of the box (no key needed). Connect your own Gemini, OpenAI, or StepFun key for maximum speed, larger batch runs, and private docs.</div>
 
               <div id="settings-recovery-banner" class="alert-box alert-danger recovery-ladder-banner" role="alert" hidden>
                 <strong id="settings-recovery-title">Step-5 Relay Unavailable</strong>
@@ -859,7 +882,7 @@
                 <input id="file-import-bundle" type="file" accept=".json,application/json" hidden>
               </div>
 
-              <div id="storage-status-box" class="alert-box">Local storage and diagnostics load automatically — no secrets or API keys are ever exported.</div>
+              <div id="storage-status-box" class="alert-box">Local storage and diagnostics load automatically; no secrets or API keys are ever exported.</div>
 
               <div class="settings-divider" role="presentation"></div>
               <div class="field-group">
