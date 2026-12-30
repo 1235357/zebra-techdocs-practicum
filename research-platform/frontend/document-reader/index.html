@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Zebra TechDocs Maintenance Report</title>
-<meta name="description" content="Complete site-wide audit of Zebra TechDocs (58 portals, 2,687 URLs, 2,274 live pages linted) and full Zebra Developer Forum census (2,935 threads; 1,439 screened; 905 confirmed MC SW): 18 infected portals (217 conflict pages, 5,377 markers, 103 mxJSON JS crashes), 124 broken-#anchor pages, 239 live 404s, 68/69 sendBroadcast() gaps, 70 EB re2x casing bugs, 58 clean draft replies, and v1.2.2 browser assistant.">
+<meta name="description" content="Complete site-wide audit of Zebra TechDocs (58 portals, 2,687 URLs, 2,274 live pages linted) and full Zebra Developer Forum census (2,935 threads; 1,439 screened; 905 confirmed Mobile Computing threads): 18 affected portals (217 conflict pages, 5,377 markers, 103 mxJSON JS crashes), 124 broken-#anchor pages, 239 live 404s, 68/69 sendBroadcast() gaps, 70 EB re2x casing bugs, 58 clean draft replies, and v1.2.2 browser assistant.">
 <link rel="icon" type="image/svg+xml" href="/document-reader/favicon.svg">
 <link rel="stylesheet" href="/document-reader/style.css">
 <script src="/document-reader/knowledge-universe.js" defer></script>
@@ -102,8 +102,8 @@
           <span class="solution-num">01</span>
           <p class="monday-kicker">Week 1 · Publishing CI</p>
           <h3>Block broken pages before deploy</h3>
-          <div class="solution-pills"><span class="pill is-danger">16 MC portals</span><span class="pill is-danger">103 JS crashes</span></div>
-          <p>Add one pre-publish check that rejects Git merge markers and broken inline <code>mxJSON</code> scripts across all 182 affected MC pages.</p>
+          <div class="solution-pills"><span class="pill is-danger">16 Mobile Computer portals</span><span class="pill is-danger">103 JS crashes</span></div>
+          <p>Add one pre-publish check that rejects Git merge markers and broken inline <code>mxJSON</code> scripts across all 182 affected Mobile Computer pages.</p>
         </article>
         <article class="solution-card is-fix">
           <span class="solution-num">02</span>
@@ -117,7 +117,7 @@
           <p class="monday-kicker">Week 3 · Forum &amp; Support</p>
           <h3>Capture versions &amp; set boundaries</h3>
           <div class="solution-pills"><span class="pill is-warn">65% missing OS/SDK</span><span class="pill is-ok">58 cited replies</span></div>
-          <p>Ask device, Android/MX, and SDK up front, add a <em>Supported vs. Not Supported</em> box (29.9%), map symptoms to <code>OEMinfo</code>/<code>KeyMappingMgr</code>, and pilot 58 replies.</p>
+          <p>Ask device, Android/MX, and SDK up front, add a <em>Supported vs. Not Supported</em> scope box (30% ask unsupported setups), map symptoms to <code>OEMinfo</code>/<code>KeyMappingMgr</code>, and pilot 58 replies.</p>
         </article>
       </div>
       <div class="tradeoff-strip" role="region" aria-label="Engineering decision trade-off">
@@ -155,16 +155,16 @@
           <h2 id="evidence-stage-heading">Explore the evidence visually</h2>
         </div>
         <div id="evidence-stage-tabs" class="evidence-tabs" role="tablist" aria-label="Evidence views">
-          <button type="button" class="ev-tab-btn" role="tab" aria-selected="true" data-ev-pane="ai">1. Global pipeline &amp; AI</button>
+          <button type="button" class="ev-tab-btn" role="tab" aria-selected="true" data-ev-pane="patterns">1. Six root patterns</button>
           <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="portals">2. 58-portal sweep</button>
           <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="vocab">3. Boundaries &amp; vocab</button>
-          <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="patterns">4. Six root patterns</button>
+          <button type="button" class="ev-tab-btn" role="tab" aria-selected="false" data-ev-pane="ai">4. Global pipeline &amp; AI</button>
         </div>
       </div>
 
-      <div class="ev-pane" data-ev-panel="ai">
-        <p class="ev-lead">End-to-end audit funnel across 58 portals and 2,935 threads, plus the five structural gaps stalling external AI tools.</p>
-        <div id="ai-readiness-mount"></div>
+      <div class="ev-pane" data-ev-panel="patterns">
+        <p class="ev-lead">Every global finding rolls up into six root patterns under three clear owners. Click any card to inspect the live pages or matching threads.</p>
+        <div id="systemic-patterns-mount" class="pattern-card-grid"></div>
       </div>
 
       <div class="ev-pane" data-ev-panel="portals" hidden>
@@ -182,9 +182,9 @@
         <div id="vocab-gap-mount"></div>
       </div>
 
-      <div class="ev-pane" data-ev-panel="patterns" hidden>
-        <p class="ev-lead">Every global finding rolls up into six root patterns under three clear owners.</p>
-        <div id="systemic-patterns-mount" class="pattern-card-grid"></div>
+      <div class="ev-pane" data-ev-panel="ai" hidden>
+        <p class="ev-lead">End-to-end audit funnel across 58 portals and 2,935 threads, plus the five structural gaps stalling external AI tools.</p>
+        <div id="ai-readiness-mount"></div>
       </div>
     </section>
 
@@ -243,12 +243,12 @@
     <details id="scope" class="research-detail">
       <summary><span class="summary-title">Audit scope, data accounting &amp; honest limits</span></summary>
       <div class="scope-grid">
-        <div class="scope-stat is-fix"><p class="n">905</p><p class="lbl">Confirmed MC software threads (1,439 screened of 2,935)</p></div>
+        <div class="scope-stat is-fix"><p class="n">905</p><p class="lbl">Mobile Computing software threads (1,439 screened of 2,935)</p></div>
         <div class="scope-stat is-danger"><p class="n">2,274</p><p class="lbl">Live TechDocs pages linted across 58 portals (603 flagged)</p></div>
         <div class="scope-stat is-ok"><p class="n">58</p><p class="lbl">Cited draft replies (39 human-reviewed + 19 AI-screened)</p></div>
         <div class="scope-stat is-neutral"><p class="n">54</p><p class="lbl">Deep-reviewed cases (31 fix, 14 clear, 8 info, 1 note)</p></div>
       </div>
-      <p class="muted-note"><strong>Data scope.</strong> 2,935 forum threads (2,921 Oct 26 archive + 14 live through Dec 16; 1,439 screened: 905 MC software, 501 other products, 33 excluded RFID controls) and 58 live TechDocs portals (2,687 URLs, 2,274 HTTP 200 pages: 16 infected MC portals / 182 pages / all 103 <code>mxJSON</code> crashes / 14 MC <code>&lt;head&gt;</code> breaks, plus 2 adjacent-org portals bringing site-wide totals to 18 portals, 217 pages, 5,377 markers, 124 broken-#anchor pages, 239 live 404s, 68/69 <code>sendBroadcast()</code> gaps, and 30 EOL setup pages).</p>
+      <p class="muted-note"><strong>Data scope.</strong> 2,935 forum threads (2,921 Oct 26 archive + 14 live through Dec 16; 1,439 screened: 905 Mobile Computing software, 501 other products, 33 excluded RFID controls) and 58 live TechDocs portals (2,687 URLs, 2,274 HTTP 200 pages: 16 affected Mobile Computer portals / 182 pages / all 103 <code>mxJSON</code> crashes / 14 Mobile Computer <code>&lt;head&gt;</code> breaks, plus 2 adjacent-org portals bringing site-wide totals to 18 portals, 217 pages, 5,377 markers, 124 broken-#anchor pages, 239 live 404s, 68/69 <code>sendBroadcast()</code> gaps, and 30 EOL setup pages).</p>
       <p class="muted-note"><strong>Honest limits.</strong> Public Zebra docs and forum only (0 internal Zebra SPR tickets, 0 Zebra-approved edits, 0/57 physical device tests). Automated <code>developer.zebra.com</code> checks return Akamai HTTP 403 (no bypass attempted). Offline 10-rule checks run at $0/mo with zero database; optional Step-5 AI relay handles public docs only.</p>
       <div class="hero-actions">
         <a class="btn-secondary btn-sm" href="/document-reader/Zebra_Executive_Brief_2p.pdf" download>2-Page Brief (PDF)</a>
@@ -353,7 +353,7 @@
   <section id="cases" class="portal-panel" role="tabpanel" aria-labelledby="tab-cases" hidden>
     <div class="section-head">
       <div>
-        <p class="section-kicker">Full 905 confirmed MC SW (1,439 screened / 2,935 portal) panorama + Core 54 deep diffs</p>
+        <p class="section-kicker">Full 905 Mobile Computing threads (1,439 screened of 2,935) + 54 deep-reviewed diffs</p>
         <h1 class="page-h1" tabindex="-1" id="case-review-title">Replies, cases &amp; terminology</h1>
       </div>
       <div class="diff-meta-row">

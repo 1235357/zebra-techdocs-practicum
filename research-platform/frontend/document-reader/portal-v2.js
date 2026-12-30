@@ -482,7 +482,7 @@
           el('span', { className: 'pill is-danger', text: 'Page 1 · What We Found' }),
           el('h4', { text: 'Fix the shared pattern, not fifty threads.' }),
           el('ul', { className: 'pdf-preview-list' },
-            el('li', { text: '16 Mobile Computing portals ship broken live pages (182 pages, 14 MC <head> breaks, and all 103 inline mxJSON JavaScript crashes); two adjacent-org portals bring site-wide totals to 18 portals, 217 pages, and 28 <head> breaks.' }),
+            el('li', { text: '16 Mobile Computing portals ship broken live pages (182 pages, 14 Mobile Computer <head> breaks, and all 103 inline mxJSON JavaScript crashes); two adjacent-org portals bring site-wide totals to 18 portals, 217 pages, and 28 <head> breaks.' }),
             el('li', { text: 'AI tools hit four roadblocks right away: llms.txt returns 404, robots.txt still points to staging, sitemap.xml covers only 4 of 58 portals, and 124 pages contain 194 dead internal #anchor links.' }),
             el('li', { text: 'Across 905 confirmed Mobile Computing forum threads (1,439 screened of 2,935), 64.8% (586) leave out device, OS, or SDK (570 = 63.0% stall in insufficient context), 29.9% (271) ask for unsupported stacks, 23.1% (209) hit MDM handoffs, and 16.7% (151) fail Day-0 builds.' })
           )
@@ -731,7 +731,7 @@
         outcomeShort: '1 CI gate + 1 sentence fix',
         trapText: 'Target URI says “source file” while 45 live StageNow pages ship raw Git conflict markers that break SmartDocs JS.',
         fixText: 'Clarify Target URI as remote destination and block conflict markers in CI before deploy.',
-        resultText: 'Clears all 182 affected MC pages and prevents copy-paste upload confusion.',
+        resultText: 'Clears all 182 affected Mobile Computer pages and prevents copy-paste upload confusion.',
         url: 'https://techdocs.zebra.com/stagenow/5-14/csp/file/#target-uri',
         linkText: 'Inspect live StageNow page ↗'
       },
@@ -907,7 +907,7 @@
       { cls: '', k: 'AI Index (llms.txt)', val: '404 Missing', note: '/llms.txt and /llms-full.txt return HTTP 404, leaving AI tools without a map.', std: '2026 Std: llms.txt (Mintlify / ReadMe)' },
       { cls: '', k: 'Crawler Map (robots.txt)', val: 'Staging Leak', note: 'Live robots.txt points crawlers to zebra-stage.github.io instead of production.', std: 'Fix: Auto-generate in CI' },
       { cls: '', k: 'Sitemap Coverage', val: '4 / 58 (7%)', note: 'sitemap.xml skips 54 portals and indexes /test.html (“utiltiescomp”).', std: 'Fix: Full 58-portal sitemap' },
-      { cls: '', k: 'Live Build Integrity', val: '16 MC Broken', note: '182 MC pages (217 site-wide) ship raw git conflicts; 103 crash JS.', std: 'Fix: 1 pre-publish CI gate' },
+      { cls: '', k: 'Live Build Integrity', val: '16 Portals Broken', note: '182 Mobile Computer pages (217 site-wide) ship raw git conflicts; 103 crash JS.', std: 'Fix: 1 pre-publish CI gate' },
       { cls: 'is-warn', k: 'Live Forum Resolution', val: '62 / 6,000+', note: '~1% accepted solutions on developer.zebra.com; 64.8% omit OS/device/SDK.', std: 'Fix: 3-field intake + 58 replies' }
     ];
     mount.replaceChildren(
@@ -929,7 +929,7 @@
     var bars = [
       { label: 'Remap scan key → omit “KeyMappingMgr” / “StageNow” (26/26)', pct: 100, cls: '', sub: '26 of 26 hardware-key posts omit Zebra’s tool name even though the guide exists.' },
       { label: 'Serial / MAC / IMEI → omit “OEMinfo” / “AccessMgr” (28/35)', pct: 80, cls: '', sub: '28 of 35 posts search “serial number Android 11+” instead of OEMinfo.' },
-      { label: 'MC software posts omitting device, OS, or SDK (586/905)', pct: 64.8, cls: 'is-warn', sub: '586 of 905 threads need version confirmation before guessing an answer.' },
+      { label: 'Mobile Computing posts omitting device, OS, or SDK (586/905)', pct: 64.8, cls: 'is-warn', sub: '586 of 905 threads need version confirmation before guessing an answer.' },
       { label: 'Live sendBroadcast() pages missing Android 14 note (68/69)', pct: 98.6, cls: 'is-fix', sub: '68 of 69 live pages teach plain sendBroadcast() despite DW 15’s warning.' }
     ];
     // Use crisp SVG bars instead of inline style="" for strict CSP hygiene!
@@ -1286,7 +1286,7 @@
         title: 'Vocabulary & Intake Gate',
         aLabel: 'Ask Version First',
         bLabel: 'Clean Control',
-        capBroken: '586 of 905 (64.8%) MC SW posts omit version; 80% asking for Serial/MAC never name OEMinfo & 100% asking for scan keys never name KeyMappingMgr.',
+        capBroken: '586 of 905 (64.8%) Mobile Computing posts omit version; 80% asking for Serial/MAC never name OEMinfo & 100% asking for scan keys never name KeyMappingMgr.',
         capFixed: 'Proves editorial restraint: 14 of 54 deep-reviewed guides already answer the question and need zero edits (58 cited replies ready).'
       }
     ];
@@ -1340,12 +1340,12 @@
     var mount = document.getElementById('systemic-patterns-mount');
     if (!mount) return;
     var cards = [
-      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · Publishing CI', title: '1. Live Git Merge Conflicts & JS Crashes', badTop: '16 MC · 18 Site', badSub: '103 JS · 14 MC <head>', goodTop: '1 Pre-Publish Gate', goodSub: 'Blocks markers + JS ✓', stat: 'All 103 JS crashes & 14 MC <head> breaks (+14 other-org = 28 site-wide)', act: function () { jumpToTab('#live-techdocs-audit'); } },
+      { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · Publishing CI', title: '1. Live Git Merge Conflicts & JS Crashes', badTop: '16 Portals · 182 Pgs', badSub: '103 JS crashes · 14 <head>', goodTop: '1 Pre-Publish Gate', goodSub: 'Blocks markers + JS ✓', stat: 'All 103 JS crashes & 14 Mobile Computer <head> breaks (28 site-wide)', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-danger', pill: 'is-danger', badTone: 'danger', owner: 'Pillar A · AI Readability', title: '2. AI-Invisible Crawl, Links & 404 Rot', badTop: 'llms.txt 404', badSub: '134 linked 404s · 4/58', goodTop: 'llms.txt + Link CI', goodSub: '58/58 clean AI index ✓', stat: 'robots.txt leaks staging host; 124 broken-#anchor pages', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-fix', pill: 'is-fix', badTone: 'fix', owner: 'Pillar B · SDK & Writers', title: '3. Spec Tables Contradict Code Samples', badTop: '68/69 Broadcast', badSub: '70 EB · key drift', goodTop: '1-Source Schema', goodSub: 'Synced code + tables ✓', stat: '98.6% of sendBroadcast() pages omit sendOrderedBroadcast()', act: function () { jumpToTab('#live-techdocs-audit'); } },
       { tone: 'is-ok', pill: 'is-ok', badTone: 'warn', owner: 'Pillar B · Task Templates', title: '4. Open-Loop Guides & Day-0 Build Breakage', badTop: '151 Build · 30 EOL', badSub: '16.7% NuGet/Gradle/jcenter', goodTop: 'Verify + Build Matrix', goodSub: 'RESULT_INFO + CI deps ✓', stat: '19/54 deep verify gaps · 151/905 (16.7%) Day-0 build & packaging failures', act: function () { filterCasesByPattern('verification'); } },
       { tone: 'is-violet', pill: 'is-violet', badTone: 'violet', owner: 'Pillar C · Workflows & Vocab', title: '5. MDM Handoff, Edition & Vocabulary Gaps', badTop: '209 MDM · 80%+', badSub: '23.1% Intune/SOTI/WS1', goodTop: 'MDM + Symptom Map', goodSub: 'OEMConfig + OEMinfo ✓', stat: '209/905 (23.1%) MDM handoff · 80% serial & 100% scan-key omit Zebra names', act: function () { filterCasesByPattern('findability'); } },
-      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum & Boundaries', title: '6. Missing Context & Capability Boundaries', badTop: '65% No Ver · 30% OOS', badSub: '271/905 unsupported asks', goodTop: 'Intake + Boundary Box', goodSub: '58 draft replies ready ✓', stat: '586/905 omit OS/SDK · 271/905 (29.9%) ask for unsupported stacks or tools', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
+      { tone: 'is-warn', pill: 'is-warn', badTone: 'warn', owner: 'Pillar C · Forum & Boundaries', title: '6. Missing Context & Capability Boundaries', badTop: '65% No Version', badSub: '271/905 unsupported asks', goodTop: 'Intake + Boundary Box', goodSub: '58 draft replies ready ✓', stat: '586/905 omit OS/SDK · 271/905 (30%) ask for unsupported stacks or tools', act: function () { explorerState.subtab = 'replies'; jumpToTab('#cases', renderExplorer); } }
     ];
     mount.replaceChildren();
     cards.forEach(function (c) {
@@ -2085,14 +2085,14 @@
     return el('section', { className: 'tab3-panorama', id: 'tab3-panorama', 'aria-label': 'Dual-scale corpus panorama' },
       el('div', { className: 'panorama-top' },
         el('div', null,
-          el('h2', { text: 'Dual-Scale Corpus Panorama · ' + totMc + ' MC SW (' + totScreened.toLocaleString() + ' Screened / 2,935 Portal) + Core 54' })
+          el('h2', { text: 'Forum Thread Overview · ' + totMc + ' Mobile Computing Threads (' + totScreened.toLocaleString() + ' Screened of 2,935) + 54 Deep Diffs' })
         ),
         scopeSeg
       ),
       el('div', { className: 'panorama-grid' },
         el('div', { className: 'panorama-col' },
           el('div', { className: 'panorama-col-head' },
-            el('h3', { text: 'All ' + totMc + ' Confirmed MC SW by Product' }),
+            el('h3', { text: 'All ' + totMc + ' Mobile Computing Threads by Product' }),
             el('span', { className: 'panorama-col-stat', text: missN + '/' + totMc + ' (' + missPct + '%) omit OS/SDK' })
           ),
           mcMount,
@@ -2113,7 +2113,7 @@
             el('div', { className: 'panorama-kpi is-warn' }, el('strong', { text: '8' }), el('span', { text: 'Needs info' })),
             el('div', { className: 'panorama-kpi is-neutral' }, el('strong', { text: '1' }), el('span', { text: 'Audit note' }))
           ),
-          el('p', { className: 'muted-note', text: 'Full-portal reconciliation (2,935 threads): ' + totScreened.toLocaleString() + ' individually screened = ' + totMc + ' confirmed MC SW (54 deep + 132 curated + 719 AI Wave 1+2) + 501 verified out-of-scope + 33 RFID controls. Vocabulary gap: 80% asking Serial/MAC omit OEMinfo; 100% asking scan keys omit KeyMappingMgr.' })
+          el('p', { className: 'muted-note', text: 'Full-portal reconciliation (2,935 threads): ' + totScreened.toLocaleString() + ' individually screened = ' + totMc + ' confirmed Mobile Computing threads (54 deep + 132 curated + 719 AI Wave 1+2) + 501 verified out-of-scope + 33 RFID controls. Vocabulary gap: 80% asking Serial/MAC omit OEMinfo; 100% asking scan keys omit KeyMappingMgr.' })
         )
       )
     );
@@ -2137,7 +2137,7 @@
       [
         { lbl: 'Core 54 Deep Diffs', active: isCore54, fn: function () { explorerState.cohorts = { core54: true, pilot50: false, title107: false, targeted7: false, harness9: false, aiCensus: false, historicalSO: false }; explorerState.cardsLimit = 18; renderExplorer(); } },
         { lbl: '225 Curated', active: isCur225, fn: function () { explorerState.cohorts = { core54: true, pilot50: true, title107: true, targeted7: true, harness9: true, aiCensus: false, historicalSO: false }; explorerState.cardsLimit = 18; renderExplorer(); } },
-        { lbl: 'All 905 MC SW (1,439)', active: isAll682, fn: function () {
+        { lbl: 'All 905 Mobile Computing', active: isAll682, fn: function () {
             explorerState.cohorts = { core54: true, pilot50: true, title107: true, targeted7: true, harness9: true, aiCensus: true, historicalSO: false };
             if (Array.isArray(censusRows)) renderExplorer();
             else { renderExplorer(); ensureCensusRows(renderExplorer); }
@@ -2564,6 +2564,8 @@
     initModals();
     initSubtabs();
     initDemoVideoFacade();
+    var patDet = document.getElementById('patterns');
+    if (patDet) patDet.open = true;
 
     Promise.all([
       fetch('/document-reader/corpus-v2.json', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
